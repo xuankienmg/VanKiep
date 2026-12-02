@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Vận Kiếp — Tông Môn Truyền Thừa</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Noto+Serif:wght@600;700&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0908;display:flex;justify-content:center}
+button{font:inherit;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+.node{position:absolute;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng',serif;font-size:38px;line-height:1;padding:0;box-sizing:border-box}
+.cap{width:88px;height:88px;font-size:44px}
+.lbl{position:absolute;width:120px;text-align:center;font-size:12px;line-height:1.35}
+.lbl b{display:block;color:#F1E8D8}
+.lbl span{color:#A99A87;font-size:11px}
+</style>
+</head>
+<body>
+<div style="width: 1280px; height: 800px; overflow: hidden; display: flex; color: #F1E8D8; font-family: 'Be Vietnam Pro', sans-serif; font-size: 13px; background: #110E0C">
+
+  <!-- ============ CỘT TRÁI: tông môn + menu + chi tiết ============ -->
+  <aside style="position: relative; width: 360px; flex-shrink: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, #1A1410 0%, #120E0B 100%); border-right: 1px solid #3A2F25; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: #19130F; clip-path: polygon(0 55%, 18% 30%, 34% 52%, 52% 18%, 70% 46%, 86% 28%, 100% 44%, 100% 100%, 0 100%)"></div>
+    <div aria-hidden="true" style="position: absolute; right: -30px; bottom: 70px; width: 110px; height: 110px; border-radius: 50%; background: #C9442F; opacity: .22"></div>
+
+    <a href="Home.html" style="position: relative; align-self: flex-start; min-height: 44px; padding: 0 16px; box-sizing: border-box; color: #F1E8D8; text-decoration: none; background: #1F1915; border: 1px solid #3A2F25; border-radius: 8px; display: flex; align-items: center; gap: 8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>Màn hình chính</a>
+    <div style="position: relative; display: flex; align-items: center; gap: 12px">
+      <img src="../godot/assets/skills/nhap_mon.png" alt="" style="width: 52px; height: 52px">
+      <div><h1 style="margin: 0; font-family: 'Noto Serif', serif; font-size: 22px; color: #D4A64A; letter-spacing: 1px">Tông Môn Truyền Thừa</h1>
+        <div style="font-size: 11px; color: #A99A87">Áp dụng cho mọi ván mới</div></div>
+    </div>
+    <a href="Play.html" style="position: relative; min-height: 48px; box-sizing: border-box; font-weight: 700; letter-spacing: 1px; color: #1A120A; text-decoration: none; background: #D4A64A; border-radius: 10px; display: flex; align-items: center; justify-content: center">Vào ván mới</a>
+
+    <!-- nút đang chọn -->
+    <section style="position: relative; background: #1B1612; border: 1px solid #3E7A3E; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 9px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <img src="../godot/assets/skills/ngo_tinh.png" alt="" style="width: 60px; height: 60px">
+        <div><div style="font-family: 'Noto Serif', serif; font-size: 17px; font-weight: 700">Ngộ Tính</div><div style="font-size: 11px; color: #5CB85C">Mộc · Tu Luyện · Trung</div></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5">Lần <b>Trúc Cơ</b> đầu tiên mỗi ván chỉ tốn <b style="color: #F0C96A">2 tinh nguyên</b> thay vì 3.</p>
+      <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #A99A87">Yêu cầu</span><span style="color: #7FDB98">✓ Căn Cốt</span></div>
+      <button style="min-height: 44px; font-weight: 700; letter-spacing: 1px; color: #0C1A16; background: #5CB85C; border: none; border-radius: 8px">Lĩnh ngộ · 3 Đạo Vận</button>
+    </section>
+
+    <!-- áp dụng cho ván kế -->
+    <section style="position: relative; flex: 1; min-height: 0; background: rgba(27,22,18,.92); border: 1px solid #3A2F25; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 7px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Noto Serif', serif; font-size: 14px; color: #D4A64A">Áp dụng cho ván kế</h2><span style="font-size: 11px; color: #A99A87">gộp theo hiệu ứng</span></div>
+      <div style="display: flex; justify-content: space-between"><span>Linh thạch khởi đầu</span><b style="color: #F0C96A">+1</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Giới hạn linh thạch</span><b style="color: #F0C96A">+2</b></div>
+      <div style="display: flex; justify-content: space-between"><span>Chọn linh căn Thể tu</span><b style="color: #7FDB98">✓</b></div>
+      <div style="flex: 1"></div>
+      <div style="display: flex; gap: 6px">
+        <button style="flex: 1; min-height: 34px; font-size: 12px; font-weight: 700; color: #1A120A; background: #D4A64A; border: none; border-radius: 6px">Tâm pháp 1</button>
+        <button style="flex: 1; min-height: 34px; font-size: 12px; color: #CFC2AE; background: #1F1915; border: 1px solid #3A2F25; border-radius: 6px">Tâm pháp 2</button>
+        <button style="flex: 1; min-height: 34px; font-size: 12px; color: #CFC2AE; background: #1F1915; border: 1px solid #3A2F25; border-radius: 6px">Tâm pháp 3</button>
+      </div>
+      <button style="min-height: 34px; font-size: 12px; color: #F49080; background: transparent; border: 1px solid #5A3028; border-radius: 6px">Tẩy Tủy · hoàn lại 7 Đạo Vận</button>
+    </section>
+  </aside>
+
+  <!-- ============ PHẢI: cây kĩ năng ============ -->
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 0; box-sizing: border-box; background: radial-gradient(circle at 50% 54%, rgba(212,166,74,.10) 0%, rgba(17,14,12,0) 45%), radial-gradient(ellipse at 50% 100%, #241B14 0%, #110E0C 65%)">
+    <div style="height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 12px">
+      <div style="font-size: 12px; color: #A99A87">Nút gốc ở giữa · 5 hướng ngũ hành · kéo để di chuyển, cuộn để phóng to</div>
+      <div style="flex: 1"></div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #1F1915; border: 1px solid #6B4A22">
+        <img src="../godot/assets/skills/dao_van.png" alt="" style="width: 22px; height: 22px">
+        <b style="font-size: 16px; color: #F0C96A">7</b><span style="color: #CFC2AE">Đạo Vận</span></div>
+      <label for="tim" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tìm kĩ năng</label>
+      <div style="position: relative">
+        <svg style="position: absolute; left: 12px; top: 14px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A99A87" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="tim" placeholder="Tìm: Kiếm tu, linh thạch…" style="width: 200px; min-height: 44px; box-sizing: border-box; padding: 0 12px 0 36px; font: inherit; color: #F1E8D8; background: #1F1915; border: 1px solid #3A2F25; border-radius: 8px">
+      </div>
+      <button style="min-height: 44px; padding: 0 14px; color: #F1E8D8; background: #1F1915; border: 1px solid #3A2F25; border-radius: 8px">Lọc</button>
+    </div>
+    <section aria-label="Cây kĩ năng" style="position: relative; width: 880px; height: 668px; flex-shrink: 0">
+<svg width="880" height="668" viewBox="0 0 880 668" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<circle cx="440" cy="340" r="115" fill="none" stroke="#2A221C" stroke-dasharray="2 6"/><circle cx="440" cy="340" r="210" fill="none" stroke="#2A221C" stroke-dasharray="2 6"/><circle cx="440" cy="340" r="292" fill="none" stroke="#2A221C" stroke-dasharray="2 6"/>
+<line x1="440" y1="48" x2="440" y2="-22" stroke="rgba(224,194,90,0.35)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+<line x1="718" y1="250" x2="784" y2="228" stroke="rgba(92,184,92,0.35)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+<line x1="612" y1="576" x2="653" y2="633" stroke="rgba(192,138,82,0.35)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+<line x1="268" y1="576" x2="227" y2="633" stroke="rgba(74,163,232,0.35)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+<line x1="162" y1="250" x2="96" y2="228" stroke="rgba(232,87,74,0.35)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+<line x1="440" y1="340" x2="440" y2="225" stroke="#E0C25A" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="225" x2="382" y2="138" stroke="#E0C25A" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="225" x2="498" y2="138" stroke="rgba(224,194,90,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="382" y1="138" x2="440" y2="48" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="498" y1="138" x2="440" y2="48" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="340" x2="549" y2="304" stroke="#5CB85C" stroke-width="3" stroke-linecap="round"/>
+<line x1="549" y1="304" x2="614" y2="223" stroke="rgba(92,184,92,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="549" y1="304" x2="650" y2="333" stroke="rgba(92,184,92,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="614" y1="223" x2="718" y2="250" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="650" y1="333" x2="718" y2="250" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="340" x2="508" y2="433" stroke="rgba(192,138,82,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="508" y1="433" x2="605" y2="469" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="508" y1="433" x2="512" y2="537" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="605" y1="469" x2="612" y2="576" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="512" y1="537" x2="612" y2="576" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="340" x2="372" y2="433" stroke="rgba(74,163,232,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="372" y1="433" x2="368" y2="537" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="372" y1="433" x2="275" y2="469" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="368" y1="537" x2="268" y2="576" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="275" y1="469" x2="268" y2="576" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="440" y1="340" x2="331" y2="304" stroke="rgba(232,87,74,0.45)" stroke-width="3" stroke-linecap="round"/>
+<line x1="331" y1="304" x2="230" y2="333" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="331" y1="304" x2="266" y2="223" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="230" y1="333" x2="162" y2="250" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+<line x1="266" y1="223" x2="162" y2="250" stroke="#3A2F25" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<button aria-label="Nhập Môn — đã lĩnh ngộ" style="position: absolute; left: 392px; top: 292px; width: 96px; height: 96px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 48px; line-height: 1; overflow: hidden; color: #F6E7CF; background: rgba(212,166,74,0.22); border: 3px solid #D4A64A; box-shadow: 0 0 16px rgba(212,166,74,0.5)"><img src="../godot/assets/skills/nhap_mon.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<button aria-label="Tụ Bảo — đã lĩnh ngộ" style="position: absolute; left: 410px; top: 195px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #F6E7CF; background: rgba(224,194,90,0.22); border: 3px solid #E0C25A; box-shadow: 0 0 16px rgba(224,194,90,0.5)"><img src="../godot/assets/skills/tu_bao.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 385px; top: 258px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Tụ Bảo</b><span style="color: #A99A87; font-size: 10px">+1 linh thạch khởi đầu · 2</span></div>
+<button aria-label="Linh Khố — đã lĩnh ngộ" style="position: absolute; left: 352px; top: 108px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #F6E7CF; background: rgba(224,194,90,0.22); border: 3px solid #E0C25A; box-shadow: 0 0 16px rgba(224,194,90,0.5)"><img src="../godot/assets/skills/linh_kho.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 327px; top: 171px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Linh Khố</b><span style="color: #A99A87; font-size: 10px">Giới hạn linh thạch +2 · 3</span></div>
+<button aria-label="Thiên Cơ — có thể mở" style="position: absolute; left: 468px; top: 108px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #E0C25A; background: #1B1612; border: 2px solid #E0C25A"><img src="../godot/assets/skills/thien_co.png" alt="" style="width: 100%; height: 100%; display: block; opacity: .8;"></button>
+<div style="position: absolute; left: 443px; top: 171px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Thiên Cơ</b><span style="color: #A99A87; font-size: 10px">Tạp khí 12 → 9 · 4</span></div>
+<button aria-label="Đại Diễn — chưa mở" style="position: absolute; left: 404px; top: 12px; width: 72px; height: 72px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 36px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25"><img src="../godot/assets/skills/dai_dien_locked.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 385px; top: 87px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Đại Diễn</b><span style="color: #A99A87; font-size: 10px">Khai quẻ đầu miễn phí · 6</span></div>
+<button aria-label="Căn Cốt — đã lĩnh ngộ" style="position: absolute; left: 519px; top: 274px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #F6E7CF; background: rgba(92,184,92,0.22); border: 3px solid #5CB85C; box-shadow: 0 0 16px rgba(92,184,92,0.5)"><img src="../godot/assets/skills/can_cot.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 494px; top: 337px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Căn Cốt</b><span style="color: #A99A87; font-size: 10px">Chọn linh căn Thể tu · 2</span></div>
+<button aria-label="Ngộ Tính — có thể mở" style="position: absolute; left: 584px; top: 193px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5CB85C; background: #1B1612; border: 2px solid #5CB85C; box-shadow: 0 0 0 4px #110E0C, 0 0 0 6px #F1E8D8"><img src="../godot/assets/skills/ngo_tinh.png" alt="" style="width: 100%; height: 100%; display: block; opacity: .8;"></button>
+<div style="position: absolute; left: 559px; top: 256px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Ngộ Tính</b><span style="color: #A99A87; font-size: 10px">Trúc Cơ đầu −1 · 3</span></div>
+<button aria-label="Tàng Kinh Mở Rộng — có thể mở" style="position: absolute; left: 620px; top: 303px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5CB85C; background: #1B1612; border: 2px solid #5CB85C"><img src="../godot/assets/skills/tang_kinh_mo_rong.png" alt="" style="width: 100%; height: 100%; display: block; opacity: .8;"></button>
+<div style="position: absolute; left: 595px; top: 366px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Tàng Kinh Mở Rộng</b><span style="color: #A99A87; font-size: 10px">Tàng Kinh Các 7 · 3</span></div>
+<button aria-label="Song Tu — chưa mở" style="position: absolute; left: 682px; top: 214px; width: 72px; height: 72px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 36px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25"><img src="../godot/assets/skills/song_tu_locked.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 663px; top: 289px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Song Tu</b><span style="color: #A99A87; font-size: 10px">+1 đệ tử khởi đầu · 6</span></div>
+<button aria-label="Địa Mạch — có thể mở" style="position: absolute; left: 478px; top: 403px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #C08A52; background: #1B1612; border: 2px solid #C08A52"><img src="../godot/assets/skills/dia_mach.png" alt="" style="width: 100%; height: 100%; display: block; opacity: .8;"></button>
+<div style="position: absolute; left: 453px; top: 466px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Địa Mạch</b><span style="color: #A99A87; font-size: 10px">Linh mạch 22 · 2</span></div>
+<button aria-label="Hộ Sơn Trận — chưa mở" style="position: absolute; left: 575px; top: 439px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25"><img src="../godot/assets/skills/ho_son_tran_locked.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 550px; top: 502px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Hộ Sơn Trận</b><span style="color: #A99A87; font-size: 10px">Chặn 1 lần lọt · 3</span></div>
+<button aria-label="Bàn Thạch — chưa mở" style="position: absolute; left: 482px; top: 507px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">磐</button>
+<div style="position: absolute; left: 457px; top: 570px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Bàn Thạch</b><span style="color: #A99A87; font-size: 10px">Thể tu HP +8 · 3</span></div>
+<button aria-label="Trấn Sơn Chi Bảo — chưa mở" style="position: absolute; left: 576px; top: 540px; width: 72px; height: 72px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 36px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25"><img src="../godot/assets/skills/tran_son_chi_bao_locked.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 557px; top: 615px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Trấn Sơn Chi Bảo</b><span style="color: #A99A87; font-size: 10px">Pháp bảo khởi đầu · 6</span></div>
+<button aria-label="Thanh Tâm — có thể mở" style="position: absolute; left: 342px; top: 403px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #4AA3E8; background: #1B1612; border: 2px solid #4AA3E8">清</button>
+<div style="position: absolute; left: 317px; top: 466px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Thanh Tâm</b><span style="color: #A99A87; font-size: 10px">Đan sư hồi +1/giây · 2</span></div>
+<button aria-label="Ngọc Dịch — chưa mở" style="position: absolute; left: 338px; top: 507px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">玉</button>
+<div style="position: absolute; left: 313px; top: 570px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Ngọc Dịch</b><span style="color: #A99A87; font-size: 10px">Lá chắn 4 đầu đợt · 3</span></div>
+<button aria-label="Hồi Nguyên — chưa mở" style="position: absolute; left: 245px; top: 439px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">元</button>
+<div style="position: absolute; left: 220px; top: 502px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Hồi Nguyên</b><span style="color: #A99A87; font-size: 10px">Dưới 30% HP hồi ×2 · 3</span></div>
+<button aria-label="Bất Diệt Đan — chưa mở" style="position: absolute; left: 232px; top: 540px; width: 72px; height: 72px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 36px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">丹</button>
+<div style="position: absolute; left: 213px; top: 615px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Bất Diệt Đan</b><span style="color: #A99A87; font-size: 10px">Hồi sinh 1 lần/đợt · 6</span></div>
+<button aria-label="Phong Nhận — có thể mở" style="position: absolute; left: 301px; top: 274px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #E8574A; background: #1B1612; border: 2px solid #E8574A">刃</button>
+<div style="position: absolute; left: 276px; top: 337px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #F1E8D8">Phong Nhận</b><span style="color: #A99A87; font-size: 10px">Kiếm tu +1 sát thương · 2</span></div>
+<button aria-label="Ngũ Hành Tinh Thông — chưa mở" style="position: absolute; left: 200px; top: 303px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25"><img src="../godot/assets/skills/ngu_hanh_tinh_thong_locked.png" alt="" style="width: 100%; height: 100%; display: block;"></button>
+<div style="position: absolute; left: 175px; top: 366px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Ngũ Hành Tinh Thông</b><span style="color: #A99A87; font-size: 10px">Khắc ×1,35 · 4</span></div>
+<button aria-label="Lôi Động — chưa mở" style="position: absolute; left: 236px; top: 193px; width: 60px; height: 60px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 30px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">雷</button>
+<div style="position: absolute; left: 211px; top: 256px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Lôi Động</b><span style="color: #A99A87; font-size: 10px">Làm chậm +10% · 3</span></div>
+<button aria-label="Phần Thiên — chưa mở" style="position: absolute; left: 126px; top: 214px; width: 72px; height: 72px; padding: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', serif; font-size: 36px; line-height: 1; overflow: hidden; color: #5A4E42; background: #15110E; border: 2px solid #3A2F25">焚</button>
+<div style="position: absolute; left: 107px; top: 289px; width: 110px; text-align: center; font-size: 11px; line-height: 1.3"><b style="display: block; color: #A99A87">Phần Thiên</b><span style="color: #A99A87; font-size: 10px">Hạ bằng đòn khắc → nổ 6 · 6</span></div>
+<div style="position: absolute; left: 0; bottom: 0; display: flex; gap: 16px; font-size: 11px; color: #A99A87">
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; background: rgba(224,194,90,.22); border: 2px solid #E0C25A"></span>Đã lĩnh ngộ</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid #E0C25A"></span>Có thể mở</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid #3A2F25"></span>Chưa mở</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 3px dashed #6B5A45"></span>Vùng sẽ mở rộng</span>
+</div>
+<div style="position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 1px"><span style="padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(224,194,90,0.6); color: #E0C25A; background: #110E0C">KIM · KHÍ VẬN</span><span style="padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(92,184,92,0.6); color: #5CB85C; background: #110E0C">MỘC · TU LUYỆN</span><span style="padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(192,138,82,0.6); color: #C08A52; background: #110E0C">THỔ · HỘ SƠN</span><span style="padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(74,163,232,0.6); color: #4AA3E8; background: #110E0C">THỦY · LINH DƯỢC</span><span style="padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(232,87,74,0.6); color: #E8574A; background: #110E0C">HỎA · SÁT PHẠT</span></div>
+<div aria-label="Bản đồ thu nhỏ" role="img" style="position: absolute; right: 0; top: 0; width: 150px; height: 112px; box-sizing: border-box; border: 1px solid #3A2F25; border-radius: 8px; background: #15110E; overflow: hidden">
+<span style="position: absolute; left: 62px; top: 14px; width: 26px; height: 20px; border-radius: 50%; background: rgba(224,194,90,0.35)"></span><span style="position: absolute; left: 68px; top: 1px; width: 14px; height: 10px; border-radius: 50%; border: 1px dashed #4A3D30"></span><span style="position: absolute; left: 91px; top: 35px; width: 26px; height: 20px; border-radius: 50%; background: rgba(92,184,92,0.35)"></span><span style="position: absolute; left: 114px; top: 34px; width: 14px; height: 10px; border-radius: 50%; border: 1px dashed #4A3D30"></span><span style="position: absolute; left: 80px; top: 68px; width: 26px; height: 20px; border-radius: 50%; background: rgba(192,138,82,0.35)"></span><span style="position: absolute; left: 96px; top: 88px; width: 14px; height: 10px; border-radius: 50%; border: 1px dashed #4A3D30"></span><span style="position: absolute; left: 44px; top: 68px; width: 26px; height: 20px; border-radius: 50%; background: rgba(74,163,232,0.35)"></span><span style="position: absolute; left: 40px; top: 88px; width: 14px; height: 10px; border-radius: 50%; border: 1px dashed #4A3D30"></span><span style="position: absolute; left: 33px; top: 35px; width: 26px; height: 20px; border-radius: 50%; background: rgba(232,87,74,0.35)"></span><span style="position: absolute; left: 22px; top: 34px; width: 14px; height: 10px; border-radius: 50%; border: 1px dashed #4A3D30"></span><span style="position: absolute; left: 69px; top: 48px; width: 12px; height: 12px; border-radius: 50%; background: #D4A64A"></span>
+<span style="position: absolute; left: 28px; top: 14px; width: 94px; height: 80px; border: 1.5px solid #F1E8D8; border-radius: 3px"></span>
+<span style="position: absolute; right: 5px; bottom: 2px; font-size: 9px; color: #A99A87">5 hướng</span></div>
+<div role="group" aria-label="Thu phóng" style="position: absolute; right: 0; top: 124px; display: flex; flex-direction: column; border: 1px solid #3A2F25; border-radius: 8px; overflow: hidden; background: #1B1612">
+  <button aria-label="Phóng to" style="width: 44px; height: 44px; color: #F1E8D8; background: transparent; border: none; border-bottom: 1px solid #3A2F25; font-size: 20px">+</button>
+  <button aria-label="Thu nhỏ" style="width: 44px; height: 44px; color: #F1E8D8; background: transparent; border: none; border-bottom: 1px solid #3A2F25; font-size: 20px">−</button>
+  <button aria-label="Về nút gốc" style="width: 44px; height: 44px; color: #D4A64A; background: transparent; border: none; font-family: 'Ma Shan Zheng', serif; font-size: 20px">门</button>
+</div>
+</section>
+  </main>
+</div>
+</body>
+</html>

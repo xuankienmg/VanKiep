@@ -1,0 +1,14 @@
+# Godot cache / import
+.godot/
+godot/.godot/
+*.import.tmp
+export_presets.cfg
+# Brainstorm scratch
+.superpowers/
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/settings.local.json
+.env

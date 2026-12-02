@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Vận Kiếp — Thiết kế giao diện</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&amp;family=Noto+Serif:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0908;color:#F1E8D8;font-family:'Be Vietnam Pro',sans-serif;padding:32px 24px}
+h1{font-family:'Noto Serif',serif;color:#D4A64A;margin:0 0 6px;font-size:28px}
+p{color:#A99A87;margin:0 0 28px}
+.screen{margin:0 auto 40px;max-width:1280px}
+.screen h2{font-size:15px;margin:0 0 10px;color:#CFC2AE;font-weight:600}
+.screen h2 a{color:#D4A64A;font-weight:400;font-size:13px;margin-left:10px}
+.frame{width:100%;aspect-ratio:1280/800;border:1px solid #3A2F25;border-radius:8px;overflow:hidden;position:relative}
+iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0}
+</style>
+</head>
+<body>
+<div style="max-width:1280px;margin:0 auto">
+  <h1>Vận Kiếp — Thiết kế giao diện</h1>
+  <p>Bốn màn hình 1280×800 · thủy mặc tối, vàng kim, ấn son · biểu tượng môn phái bằng chữ thư pháp, viền màu theo ngũ hành. Các nút trong từng màn bấm được để đi qua lại.<br>
+  Luồng: <b style="color:#F1E8D8">Màn hình chính</b> ⇄ <b style="color:#F1E8D8">Tông Môn Truyền Thừa</b> · Màn hình chính → <b style="color:#F1E8D8">Màn hình game</b> (chuẩn bị ⇄ giao chiến, 1 sơn môn) → <b style="color:#F1E8D8">Màn hình tổng kết</b> → về Màn hình chính.</p>
+</div>
+<div class="screen"><h2>1 · Màn hình chính <a href="Home.html">mở riêng</a></h2><div class="frame"><iframe src="Home.html" title="Màn hình chính"></iframe></div></div>
+<div class="screen"><h2>1b · Tông Môn Truyền Thừa — cây kĩ năng <a href="SkillTree.html">mở riêng</a></h2><div class="frame"><iframe src="SkillTree.html" title="Tông Môn Truyền Thừa"></iframe></div></div>
+<div class="screen"><h2>2 · Màn hình game — giai đoạn chuẩn bị <a href="Play.html">mở riêng (bấm “Vào trận” để chuyển)</a></h2><div class="frame"><iframe src="Play.html" title="Màn hình game — chuẩn bị"></iframe></div></div>
+<div class="screen"><h2>2 · Màn hình game — giai đoạn giao chiến <a href="Play.html#battle">mở riêng</a></h2><div class="frame"><iframe src="Play.html#battle" title="Màn hình game — giao chiến"></iframe></div></div>
+<div class="screen"><h2>3 · Màn hình tổng kết <a href="Result.html">mở riêng</a></h2><div class="frame"><iframe src="Result.html" title="Màn hình tổng kết"></iframe></div></div>
+<script>
+function fit(){document.querySelectorAll('.frame').forEach(f=>{f.querySelector('iframe').style.transform='scale('+(f.clientWidth/1280)+')';});}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

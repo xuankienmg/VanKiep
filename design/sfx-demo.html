@@ -1,0 +1,783 @@
+<title>Vận Kiếp Âm Thanh</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Bố cục: một cột hẹp như cuộn trục; mỗi âm là một hàng so sánh Hiện tại / Đề xuất. Màu lấy theo bảng màu UI của game. */
+:root {
+  --bg: #110e0c; --panel: #1b1612; --line: #3b2e26;
+  --gold: #d4a64a; --jade: #6fb597; --red: #c9452e;
+  --text: #f1e8d8; --muted: #a89a86;
+  --f-display: "Noto Serif", Georgia, serif;
+  --f-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--f-display); font-size: 2rem; margin: 0; color: var(--gold); letter-spacing: .02em; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 62ch; margin: 8px 0 0; }
+h2 { font-family: var(--f-display); font-size: 1.15rem; margin: 0; color: var(--text); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+section { margin-top: 32px; display: grid; gap: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--muted); align-items: center; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.seqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.seq { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; }
+.seq p { margin: 0; font-size: 13px; color: var(--muted); }
+.rows { border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.row .name { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--gold); }
+.row .when { font-weight: 500; }
+.row .desc { font-size: 13px; color: var(--muted); }
+.btns { display: flex; gap: 6px; }
+button { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 4px; padding: 7px 12px; min-width: 92px;
+  background: transparent; color: var(--text); border: 1px solid var(--line); transition: background .12s, border-color .12s; }
+button.old { color: var(--muted); }
+button.old:hover { border-color: var(--muted); }
+button.mid:hover { border-color: var(--text); }
+button.new { border-color: var(--jade); color: var(--jade); }
+button.new:hover { background: color-mix(in srgb, var(--jade) 16%, transparent); }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.playing { background: color-mix(in srgb, var(--gold) 22%, transparent); border-color: var(--gold); color: var(--gold); }
+.vol { display: flex; align-items: center; gap: 8px; }
+input[type=range] { accent-color: var(--gold); width: 120px; }
+.note { margin-top: 32px; font-size: 13px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; max-width: 70ch; }
+@media (max-width: 520px) {
+  .row { grid-template-columns: 1fr; }
+  button { min-width: 0; flex: 1; }
+}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Vận Kiếp · bản nghe thử</div>
+  <h1>Bộ âm thanh thay thế</h1>
+  <p class="lede">Mỗi âm có ba nút: bản đang dùng trong <code>sfx.gd</code>, bản mộc thuần nhạc cụ cổ, và bản hiện đại (whoosh, sub-bass, impact, pad, lấp lánh và reverb, với đàn tranh, chuông, taiko làm lớp màu). Mọi âm đều được tổng hợp ngay trong trình duyệt.</p>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--muted)"></span>Hiện tại: chiptune</span>
+    <span><span class="dot" style="background:var(--text)"></span>Bản mộc: thuần nhạc cụ cổ</span>
+    <span><span class="dot" style="background:var(--jade)"></span>Hiện đại: sound design + nhạc cụ cổ</span>
+    <label class="vol" for="vol">Âm lượng <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+  </div>
+
+  <section>
+    <h2>Nghe theo chuỗi</h2>
+    <div class="seqs">
+      <div class="seq">
+        <div class="when">Khai quẻ có combo</div>
+        <p>Quẻ quay, ba cung dừng, trúng hàng, combo, Tam Tài, chiêu mộ.</p>
+        <div class="btns"><button class="old" data-seq="spin" data-set="old">Hiện tại</button><button class="mid" data-seq="spin" data-set="classic">Bản mộc</button><button class="new" data-seq="spin" data-set="new">Hiện đại</button></div>
+      </div>
+      <div class="seq">
+        <div class="when">Một đợt giao chiến</div>
+        <p>Trống mở đợt, kiếm, móng yêu, lôi phù, đấm, hồi máu, yêu tan, lọt sơn môn.</p>
+        <div class="btns"><button class="old" data-seq="battle" data-set="old">Hiện tại</button><button class="mid" data-seq="battle" data-set="classic">Bản mộc</button><button class="new" data-seq="battle" data-set="new">Hiện đại</button></div>
+      </div>
+      <div class="seq">
+        <div class="when">Nhạc nền (bản hiện đại)</div>
+        <p>Vòng lặp chạy dưới các âm. Lần bấm đầu mất vài giây để tạo nhạc.</p>
+        <div class="btns"><button class="new" data-bgm="prep">Chuẩn bị</button><button class="new" data-bgm="battle">Giao chiến</button><button class="old" data-bgm="off">Tắt</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="groups"></div>
+
+  <p class="note">Đây là bản phác tổng hợp bằng code để chọn hướng âm thanh. Nếu dùng file ghi âm hoặc file sinh bằng AI thì tiếng sẽ giàu hơn nhiều. Nhóm “Âm bổ sung” là các âm mới, game hiện chưa có.</p>
+</div>
+
+<script>
+// ================= DSP chung =================
+function mixInto(out, part, off, sr) {
+  const o = Math.round(off * sr);
+  for (let j = 0; j < part.length && o + j < out.length; j++) out[o + j] += part[j];
+}
+function mix(parts, offs, sr) {
+  let total = 0;
+  parts.forEach((p, i) => { total = Math.max(total, Math.round(offs[i] * sr) + p.length); });
+  const out = new Float32Array(total);
+  parts.forEach((p, i) => mixInto(out, p, offs[i], sr));
+  return out;
+}
+
+// ================= Bộ HIỆN TẠI: chép y nguyên sfx.gd =================
+const OR = 22050;
+function oNote(dur, f0, f1, wave = "sine", vol = 0.5, attack = 0.005) {
+  const n = Math.floor(dur * OR), out = new Float32Array(n);
+  let ph = 0, hold = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / n, f = f0 + (f1 - f0) * t;
+    ph += f / OR;
+    let s = 0;
+    if (wave === "sine") s = Math.sin(2 * Math.PI * ph);
+    else if (wave === "square") s = (ph % 1) < 0.5 ? 1 : -1;
+    else if (wave === "saw") s = 2 * (ph % 1) - 1;
+    else { if (i % Math.max(1, Math.floor(OR / Math.max(f, 1))) === 0) hold = Math.random() * 2 - 1; s = hold; }
+    const at = attack * OR, a = i < at ? i / at : 1;
+    out[i] = s * a * Math.pow(1 - t, 2.2) * vol;
+  }
+  return out;
+}
+const oMix = (p, o) => mix(p, o, OR);
+function oArp(fr, step, dur, wave = "sine", vol = 0.35) { return oMix(fr.map(f => oNote(dur, f, f, wave, vol)), fr.map((_, i) => i * step)); }
+const OLD = {
+  click: () => oNote(0.05, 900, 700, "square", 0.18),
+  tick: () => oNote(0.03, 2400, 1800, "square", 0.08),
+  stop: () => oMix([oNote(0.09, 420, 300, "sine", 0.4), oNote(0.05, 3000, 3000, "noise", 0.12)], [0, 0]),
+  hit_row: () => oArp([523.25, 659.25, 783.99, 1046.5], 0.07, 0.22, "sine", 0.3),
+  tam_tai: () => oMix([oArp([523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0], 0.06, 0.3, "sine", 0.28), oNote(0.9, 2093, 2093, "sine", 0.08, 0.2)], [0, 0.3]),
+  miss: () => oNote(0.22, 240, 150, "saw", 0.18),
+  recruit: () => oMix([oNote(0.35, 392, 392, "sine", 0.3, 0.02), oNote(0.35, 587.3, 587.3, "sine", 0.25, 0.02)], [0, 0.08]),
+  sword: () => oMix([oNote(0.12, 6000, 2500, "noise", 0.22), oNote(0.1, 1400, 700, "sine", 0.15)], [0, 0]),
+  zap: () => oMix([oNote(0.16, 180, 90, "square", 0.18), oNote(0.14, 8000, 4000, "noise", 0.18)], [0, 0]),
+  punch: () => oMix([oNote(0.14, 140, 50, "sine", 0.55), oNote(0.06, 1500, 800, "noise", 0.2)], [0, 0]),
+  heal: () => oArp([880, 1174.7], 0.06, 0.22, "sine", 0.18),
+  claw: () => oNote(0.08, 4000, 1500, "noise", 0.2),
+  enemy_die: () => oMix([oNote(0.25, 320, 70, "saw", 0.2), oNote(0.18, 2000, 500, "noise", 0.12)], [0, 0]),
+  unit_die: () => oNote(0.4, 260, 60, "square", 0.2),
+  leak: () => oMix([oNote(0.18, 110, 100, "square", 0.25), oNote(0.18, 110, 100, "square", 0.25)], [0, 0.24]),
+  wave_start: () => oMix([oNote(0.6, 98, 98, "sine", 0.5, 0.01), oNote(0.5, 196, 196, "sine", 0.2, 0.01)], [0, 0]),
+  win: () => oArp([523.25, 659.25, 783.99, 1046.5], 0.12, 0.45, "sine", 0.3),
+  lose: () => oArp([392.0, 329.63, 261.63, 196.0], 0.2, 0.5, "saw", 0.16),
+  unlock: () => oMix([oArp([659.25, 987.77, 1318.5], 0.07, 0.35, "sine", 0.25), oNote(0.6, 2637, 2637, "sine", 0.05, 0.1)], [0, 0.15]),
+  drop: () => oMix([oNote(0.08, 220, 160, "sine", 0.45), oNote(0.03, 3000, 3000, "noise", 0.1)], [0, 0]),
+  pop: () => oMix([oNote(0.12, 500, 1400, "sine", 0.35), oNote(0.05, 5000, 5000, "noise", 0.1)], [0, 0]),
+  ult: () => oMix([oNote(0.5, 200, 800, "saw", 0.15), oNote(0.4, 6000, 2000, "noise", 0.15)], [0, 0.1]),
+};
+
+// ================= Bộ ĐỀ XUẤT =================
+const SR = 44100;
+const N = d => new Float32Array(Math.max(1, Math.ceil(d * SR)));
+const nMix = (p, o) => mix(p, o, SR);
+const TAU = Math.PI * 2;
+// Ngũ cung (Đô cung): cung thương giốc chủy vũ
+const P = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.0, A4: 440.0, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760.0, C7: 2093.0 };
+
+// Đàn tranh: dây gảy Karplus-Strong
+function pluck(f, dur, vol = 0.4, bright = 0.6, decay = 0.997) {
+  const out = N(dur), L = Math.max(2, Math.round(SR / f)), d = new Float32Array(L);
+  let lp = 0;
+  for (let k = 0; k < L; k++) { lp += bright * ((Math.random() * 2 - 1) - lp); d[k] = lp; }
+  let idx = 0;
+  for (let i = 0; i < out.length; i++) {
+    const a = d[idx], b = d[(idx + 1) % L];
+    out[i] = a;
+    d[idx] = decay * 0.5 * (a + b);
+    idx = (idx + 1) % L;
+  }
+  const fade = Math.min(out.length, Math.floor(0.05 * SR));
+  for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
+  return gain(out, vol * 2.2);
+}
+// Chuông đồng / khánh: bội âm không hài hòa
+function bell(f, dur, vol = 0.3, ratios = [[1, 1, 1], [2.0, 0.55, 0.65], [2.76, 0.4, 0.5], [5.4, 0.22, 0.3], [8.93, 0.1, 0.18]]) {
+  const out = N(dur);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, att = Math.min(1, t / 0.002);
+    let s = 0;
+    for (const [r, a, dm] of ratios) s += a * Math.sin(TAU * f * r * t) * Math.exp(-t * 4 / (dur * dm));
+    out[i] = s * att * vol;
+  }
+  return out;
+}
+const STONE = [[1, 1, 1], [2.32, 0.5, 0.5], [4.25, 0.3, 0.3], [6.63, 0.15, 0.2]];
+// Mõ gỗ
+function wood(f, dur, vol = 0.5) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += f * (1 + 0.35 * Math.exp(-t * 90)) / SR;
+    out[i] = (Math.sin(TAU * ph) + 0.25 * Math.sin(TAU * ph * 2.7)) * Math.exp(-t * 55) * vol;
+  }
+  return nMix([out, noise(0.012, "bp", f * 3, 1.5, vol * 0.6, 0.0005)], [0, 0]);
+}
+// Trống
+function drum(f0, f1, dur, vol = 0.7) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (f1 + (f0 - f1) * Math.exp(-t * 18)) / SR;
+    out[i] = Math.sin(TAU * ph) * Math.exp(-t * 4.5 / dur) * Math.min(1, t / 0.002) * vol;
+  }
+  return nMix([out, noise(0.04, "lp", 1800, 0.7, vol * 0.5, 0.001)], [0, 0]);
+}
+// Biquad RBJ trên mảng
+function biq(type, f, q) {
+  const w = TAU * Math.min(f, SR * 0.45) / SR, c = Math.cos(w), al = Math.sin(w) / (2 * q);
+  let b0, b1, b2, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+  if (type === "lp") { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; }
+  else if (type === "hp") { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; }
+  else { b0 = al; b1 = 0; b2 = -al; }
+  return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+}
+function filt(src, type, f0, q, f1 = f0) {
+  const out = new Float32Array(src.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0, co = biq(type, f0, q);
+  for (let i = 0; i < src.length; i++) {
+    if (f1 !== f0 && i % 64 === 0) co = biq(type, f0 * Math.pow(f1 / f0, i / src.length), q);
+    const x = src[i], y = co[0] * x + co[1] * x1 + co[2] * x2 - co[3] * y1 - co[4] * y2;
+    x2 = x1; x1 = x; y2 = y1; y1 = y; out[i] = y;
+  }
+  return out;
+}
+// Nhiễu có lọc + đường bao (attack tuyến tính, decay cong)
+function noise(dur, type, f0, q, vol, attack = 0.005, f1 = f0, curve = 2) {
+  const src = N(dur);
+  for (let i = 0; i < src.length; i++) src[i] = Math.random() * 2 - 1;
+  const out = filt(src, type, f0, q, f1);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, a = Math.min(1, t / Math.max(attack, 1e-4));
+    out[i] *= a * Math.pow(1 - i / out.length, curve) * vol;
+  }
+  return out;
+}
+// Sáo trúc: sine + bội âm nhẹ + hơi thở + rung
+function flute(f, dur, vol = 0.25) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += f * (1 + 0.006 * Math.sin(TAU * 5.2 * t) * Math.min(1, t / 0.25)) / SR;
+    const env = Math.min(1, t / 0.07) * Math.min(1, (dur - t) / 0.12);
+    out[i] = (Math.sin(TAU * ph) + 0.12 * Math.sin(2 * TAU * ph)) * env * vol;
+  }
+  const br = noise(dur, "bp", f * 2, 2, vol * 0.25, 0.05, f * 2, 0.6);
+  return nMix([out, br], [0, 0]);
+}
+// Kèn sừng / tù và: răng cưa qua lọc thấp
+function horn(f, dur, vol = 0.2) {
+  const raw = N(dur);
+  let ph = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const t = i / SR;
+    ph += f * (1 + 0.004 * Math.sin(TAU * 4.5 * t)) / SR;
+    raw[i] = (2 * (ph % 1) - 1);
+  }
+  const out = filt(raw, "lp", 500, 0.8, 1400);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] *= Math.min(1, t / 0.18) * Math.min(1, (dur - t) / 0.3) * vol;
+  }
+  return out;
+}
+function sweepTone(f0, f1, dur, vol, k = 30) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (f1 + (f0 - f1) * Math.exp(-t * k)) / SR;
+    out[i] = Math.sin(TAU * ph) * Math.exp(-t * 3 / dur) * Math.min(1, t / 0.003) * vol;
+  }
+  return out;
+}
+// Va chạm trầm: tụt pitch rất nhanh, tắt gọn, có chút méo cho đanh
+function thump(f0, f1, dur, vol) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (f1 + (f0 - f1) * Math.exp(-t * 45)) / SR;
+    out[i] = Math.tanh(2.2 * Math.sin(TAU * ph)) * Math.exp(-t * 16) * Math.min(1, t / 0.001) * vol;
+  }
+  return out;
+}
+// Nốt êm: sine + bội âm nhẹ, vào chậm, tắt mềm
+function soft(f, dur, vol, attack = 0.05) {
+  const out = N(dur);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, env = Math.min(1, t / attack) * Math.pow(1 - t / dur, 1.6);
+    out[i] = (Math.sin(TAU * f * t) + 0.18 * Math.sin(TAU * 2 * f * t) + 0.06 * Math.sin(TAU * 3 * f * t)) * env * vol;
+  }
+  return out;
+}
+// Chiêng: nhiều bội âm lệch, có tiếng "ồ" dâng lên ở bội âm cao
+function gong(f, dur, vol) {
+  const parts = [[1, 1, 1], [1.52, 0.5, 0.8], [2.04, 0.45, 0.7], [2.8, 0.35, 0.55], [3.6, 0.25, 0.45], [5.1, 0.15, 0.3]];
+  const out = N(dur);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    let s = 0;
+    parts.forEach(([r, a, dm], k) => {
+      const swell = k >= 2 ? Math.min(1, t / 0.25) : 1;
+      s += a * swell * Math.sin(TAU * f * r * t * (1 + 0.003 * Math.exp(-t * 3))) * Math.exp(-t * 3 / (dur * dm));
+    });
+    out[i] = s * Math.min(1, t / 0.003) * vol;
+  }
+  return nMix([out, noise(0.08, "bp", 2500, 0.8, vol * 0.5, 0.001)], [0, 0]);
+}
+function gain(b, g) { for (let i = 0; i < b.length; i++) b[i] *= g; return b; }
+function clicks(dur, count, f, vol) {
+  const parts = [], offs = [];
+  for (let k = 0; k < count; k++) { parts.push(noise(0.006, "bp", f * (0.7 + Math.random() * 0.6), 3, vol * (0.4 + Math.random() * 0.6), 0.0003)); offs.push(Math.random() * dur); }
+  return nMix(parts, offs);
+}
+
+const CLASSIC = {
+  click: () => wood(1250, 0.07, 0.5),
+  tick: () => nMix([wood(2300, 0.035, 0.35), noise(0.02, "bp", 4200, 2, 0.15, 0.0005)], [0, 0]),
+  stop: () => nMix([wood(640, 0.12, 0.55), bell(2350, 0.35, 0.05, STONE)], [0, 0.005]),
+  hit_row: () => nMix([pluck(P.C5, 1.1, 0.35), pluck(P.E5, 1.1, 0.35), pluck(P.G5, 1.2, 0.4), bell(P.G6, 0.8, 0.05)], [0, 0.07, 0.14, 0.14]),
+  tam_tai: () => {
+    const g = [P.C5, P.D5, P.E5, P.G5, P.A5, P.C6, P.D6, P.E6, P.G6];
+    return nMix([...g.map(f => pluck(f, 1.6, 0.28, 0.7)), bell(P.C4, 2.6, 0.32), bell(P.C5, 2.0, 0.1), drum(110, 55, 0.6, 0.4)],
+      [...g.map((_, i) => i * 0.04), 0.4, 0.4, 0.4]);
+  },
+  miss: () => nMix([pluck(P.A4 / 2, 0.9, 0.35, 0.35, 0.994), pluck(174.6, 1.0, 0.3, 0.3, 0.994), noise(0.7, "lp", 500, 0.7, 0.08, 0.2, 300, 1.5)], [0, 0.13, 0.05]),
+  recruit: () => nMix([noise(0.35, "bp", 700, 1.2, 0.18, 0.15, 2200, 1.5), bell(P.A5, 1.6, 0.22, STONE), pluck(P.E5, 1.2, 0.25), pluck(P.A5, 1.2, 0.2)], [0, 0.22, 0.22, 0.3]),
+  sword: () => nMix([noise(0.2, "bp", 2200, 2.5, 0.55, 0.04, 7500, 1.2), bell(2793, 0.7, 0.07), bell(4186, 0.5, 0.035)], [0, 0.12, 0.13]),
+  zap: () => nMix([noise(0.06, "hp", 2500, 0.7, 0.55, 0.0005, 2500, 3), noise(0.4, "lp", 700, 0.7, 0.4, 0.002, 200, 2), noise(0.3, "bp", 6000, 2, 0.12, 0.02, 4000, 1.5), clicks(0.25, 14, 5000, 0.35)], [0, 0.005, 0.03, 0.03]),
+  // Đấm: tiếng áo vụt -> va chạm đanh (thịt + thân trầm) -> rung đất ngắn, thêm tiếng đồng tắt nhanh của Kim Cang
+  punch: () => nMix([
+    noise(0.09, "bp", 500, 1.2, 0.25, 0.06, 1600, 1),
+    thump(130, 42, 0.22, 0.95),
+    noise(0.035, "bp", 1300, 1.1, 0.7, 0.0005, 900, 2.5),
+    noise(0.25, "lp", 220, 0.8, 0.35, 0.002, 90, 2),
+    bell(392, 0.22, 0.06, STONE),
+  ], [0, 0.07, 0.07, 0.07, 0.075]),
+  // Hồi máu: linh khí dâng lên - ba nốt êm chồng lên nhau, hơi gió sáng, lấp lánh ở đỉnh
+  heal: () => {
+    const g = [P.C5, P.E5, P.G5, P.C6];
+    return nMix([
+      noise(0.9, "bp", 1800, 0.9, 0.08, 0.35, 4500, 1.4),
+      ...g.map(f => soft(f, 0.9, 0.16, 0.06)),
+      bell(P.E6 * 2, 0.7, 0.035), bell(P.G6 * 2, 0.6, 0.03), bell(P.C7 * 2, 0.6, 0.025),
+    ], [0, ...g.map((_, i) => i * 0.09), 0.3, 0.38, 0.46]);
+  },
+  claw: () => nMix([0, 1, 2].map(() => noise(0.08, "bp", 3600, 3, 0.4, 0.004, 1300, 1.5)), [0, 0.035, 0.07]),
+  enemy_die: () => {
+    const growl = N(0.4);
+    let ph = 0;
+    for (let i = 0; i < growl.length; i++) { const t = i / SR; ph += (115 - 55 * t / 0.4) * (1 + 0.08 * Math.sin(TAU * 28 * t)) / SR; growl[i] = (2 * (ph % 1) - 1) * Math.pow(1 - t / 0.4, 1.5) * 0.4; }
+    return nMix([filt(growl, "lp", 700, 1), noise(0.8, "lp", 1800, 0.8, 0.22, 0.06, 250, 1.5)], [0, 0.12]);
+  },
+  unit_die: () => nMix([noise(0.02, "hp", 5000, 0.7, 0.3, 0.0003), pluck(P.D4 / 2, 1.3, 0.4, 0.5, 0.995), bell(P.D6, 1.6, 0.05)], [0, 0, 0.15]),
+  leak: () => nMix([drum(115, 55, 0.35, 0.8), drum(115, 55, 0.35, 0.8), noise(0.6, "lp", 180, 0.7, 0.25, 0.05, 120, 1.5)], [0, 0.17, 0]),
+  wave_start: () => nMix([drum(95, 42, 1.1, 0.9), drum(95, 42, 1.0, 0.7), horn(146.83, 1.4, 0.22), horn(220, 1.2, 0.1)], [0, 0.42, 0.2, 0.35]),
+  // Chiến thắng: bốn nốt đàn tranh đi lên, nốt cuối có một tiếng trống và chuông
+  win: () => nMix([
+    pluck(P.G5 / 2, 0.8, 0.35), pluck(P.C5, 0.8, 0.35), pluck(P.E5, 0.8, 0.35), pluck(P.G5, 1.8, 0.42, 0.6, 0.998),
+    drum(100, 50, 0.5, 0.55), bell(P.C6, 1.8, 0.1),
+  ], [0, 0.13, 0.26, 0.42, 0.42, 0.43]),
+  lose: () => nMix([flute(P.A4, 0.5, 0.25), flute(P.G4, 0.5, 0.25), flute(P.E4, 0.5, 0.25), flute(P.D4, 1.1, 0.25), noise(2.2, "bp", 600, 0.8, 0.07, 0.6, 300, 1)], [0, 0.42, 0.84, 1.26, 0.2]),
+  unlock: () => {
+    const ch = [P.G6, P.A6, P.C7, P.D6 * 2, P.E6 * 2, P.A6];
+    return nMix([noise(0.2, "bp", 1500, 1, 0.12, 0.08, 4000, 1.5), ...ch.map(f => bell(f, 1.2, 0.07))], [0, ...ch.map((_, i) => 0.05 + i * 0.065 + Math.random() * 0.02)]);
+  },
+  drop: () => nMix([wood(430, 0.1, 0.55), bell(P.A6, 0.25, 0.04, STONE)], [0, 0.003]),
+  pop: () => nMix([sweepTone(380, 1300, 0.12, 0.4, 35), bell(2637, 0.4, 0.05)], [0, 0.04]),
+  ult: () => nMix([noise(0.65, "bp", 250, 1.5, 0.35, 0.55, 3200, 0.3), drum(120, 45, 0.8, 0.8), bell(130.81, 2.4, 0.35), bell(P.C5, 1.8, 0.1)], [0, 0.62, 0.62, 0.64]),
+  // ---- Âm bổ sung ----
+  khac_kim: () => nMix([bell(1568, 0.7, 0.18), bell(2349, 0.6, 0.1), noise(0.03, "hp", 4000, 0.7, 0.2, 0.0005)], [0, 0.005, 0]),
+  khac_moc: () => nMix([wood(320, 0.1, 0.5), noise(0.09, "bp", 1600, 1.2, 0.45, 0.001, 900, 2), clicks(0.08, 6, 2500, 0.3)], [0, 0.01, 0.01]),
+  khac_thuy: () => nMix([noise(0.3, "bp", 1400, 1, 0.4, 0.005, 500, 2), sweepTone(900, 1900, 0.08, 0.2, 45), sweepTone(1200, 2400, 0.07, 0.15, 45)], [0, 0.1, 0.18]),
+  khac_hoa: () => nMix([noise(0.4, "lp", 400, 0.8, 0.4, 0.03, 3000, 1.5), clicks(0.4, 18, 3000, 0.3)], [0, 0.05]),
+  khac_tho: () => nMix([drum(80, 38, 0.5, 0.75), noise(0.5, "lp", 350, 0.7, 0.35, 0.005, 150, 1.5), clicks(0.3, 12, 1800, 0.25)], [0, 0, 0.03]),
+  boss_appear: () => {
+    const choir = nMix([horn(73.42, 2.6, 0.2), horn(110, 2.4, 0.12), horn(103.83, 2.2, 0.06)], [0, 0.15, 0.3]);
+    return nMix([drum(62, 38, 0.3, 0.9), drum(62, 38, 0.3, 0.6), drum(62, 38, 0.3, 0.9), drum(62, 38, 0.3, 0.6), choir, bell(65.41, 3.0, 0.2)], [0, 0.22, 0.9, 1.12, 0.3, 1.8]);
+  },
+};
+
+// ================= Bộ HIỆN ĐẠI (hybrid): sound design hiện đại + lớp nhạc cụ cổ =================
+function sub(f0, f1, dur, vol, k = 25) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (f1 + (f0 - f1) * Math.exp(-t * k)) / SR;
+    out[i] = Math.tanh(1.8 * Math.sin(TAU * ph)) * Math.pow(1 - i / out.length, 1.5) * Math.min(1, t / 0.0015) * vol;
+  }
+  return out;
+}
+// Synth pluck: hai răng cưa lệch, lọc thấp có đường bao, bend tính bằng nửa cung
+function spluck(f, dur, vol = 0.3, cut = 4000, bend = 0) {
+  const out = N(dur);
+  let p1 = Math.random(), p2 = Math.random(), y1 = 0, y2 = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, fm = f * Math.pow(2, bend * (t / dur) / 12);
+    p1 += fm * 1.004 / SR; p2 += fm * 0.996 / SR;
+    const x = (p1 % 1) + (p2 % 1) - 1;
+    const c = Math.min(fm * 1.5 + cut * Math.exp(-t * 14), SR * 0.4), a = 1 - Math.exp(-TAU * c / SR);
+    y1 += a * (x - y1); y2 += a * (y1 - y2);
+    out[i] = y2 * Math.exp(-t * 4 / dur) * Math.min(1, t / 0.002) * vol;
+  }
+  return out;
+}
+function pad(freqs, dur, vol, attack = 0.2, cut = 1800, release = 0.4) {
+  const raw = N(dur);
+  for (const f of freqs) for (const d of [-0.006, 0, 0.007]) {
+    let ph = Math.random();
+    for (let i = 0; i < raw.length; i++) { ph += f * (1 + d) / SR; raw[i] += 2 * (ph % 1) - 1; }
+  }
+  const out = filt(raw, "lp", cut, 0.7), g = vol / Math.sqrt(freqs.length * 3);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] *= Math.min(1, t / attack) * Math.max(0, Math.min(1, (dur - t) / release)) * g;
+  }
+  return out;
+}
+const SPK = [P.C7, P.D6 * 2, P.E6 * 2, P.G6 * 2, P.A6 * 2];
+function sparkle(n, span, vol) {
+  const parts = [], offs = [];
+  for (let k = 0; k < n; k++) { parts.push(bell(SPK[Math.floor(Math.random() * SPK.length)], 0.45, vol)); offs.push(Math.random() * span); }
+  return nMix(parts, offs);
+}
+const riser = (dur, vol, f0 = 300, f1 = 5000) => noise(dur, "bp", f0, 1.6, vol, dur * 0.95, f1, 0.05);
+const whoosh = (dur, vol, f0 = 500, f1 = 2500) => noise(dur, "bp", f0, 1.2, vol, dur * 0.45, f1, 1.5);
+const revCym = (dur, vol) => noise(dur, "hp", 5000, 0.7, vol, dur * 0.97, 5000, 0.05);
+function toneRise(f0, f1, dur, vol) {
+  const out = N(dur);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) { const t = i / SR; ph += f0 * Math.pow(f1 / f0, t / dur) / SR; out[i] = Math.sin(TAU * ph) * Math.pow(t / dur, 2) * vol; }
+  return out;
+}
+const impact = vol => nMix([sub(110, 36, 0.9, vol), noise(0.14, "lp", 3500, 0.7, vol * 0.55, 0.001, 300, 2), noise(0.025, "hp", 3000, 0.7, vol * 0.35, 0.0003)], [0, 0, 0]);
+// Braam: răng cưa trầm nhiều lớp, mở bộ lọc, méo nhẹ
+function braam(f, dur, vol) {
+  const raw = N(dur);
+  for (const r of [1, 1.5, 2]) for (const d of [-0.008, 0, 0.009]) {
+    let ph = Math.random();
+    for (let i = 0; i < raw.length; i++) { ph += f * r * (1 + d) / SR; raw[i] += (2 * (ph % 1) - 1) * (r === 1 ? 1 : 0.6); }
+  }
+  const out = filt(raw, "lp", 220, 1.2, 1600);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i] = Math.tanh(out[i] * 0.6) * Math.min(1, t / 0.06) * Math.max(0, Math.min(1, (dur - t) / (dur * 0.5))) * vol;
+  }
+  return out;
+}
+const taiko = vol => nMix([drum(140, 58, 0.7, vol), noise(0.05, "bp", 650, 1, vol * 0.5, 0.001)], [0, 0]);
+function growl(dur, vol) {
+  const g = N(dur);
+  let ph = 0;
+  for (let i = 0; i < g.length; i++) { const t = i / SR; ph += (115 - 55 * t / dur) * (1 + 0.08 * Math.sin(TAU * 28 * t)) / SR; g[i] = (2 * (ph % 1) - 1) * Math.pow(1 - t / dur, 1.5); }
+  const o = filt(g, "lp", 900, 1);
+  for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 2.5) * vol;
+  return o;
+}
+function buzz(dur, vol) {
+  const raw = N(dur);
+  let ph = 0, gate = 1;
+  for (let i = 0; i < raw.length; i++) {
+    ph += 95 / SR;
+    if (i % 500 === 0) gate = Math.random() < 0.6 ? 1 : 0.15;
+    raw[i] = ((ph % 1) < 0.5 ? 1 : -1) * gate * Math.pow(1 - i / raw.length, 1.5);
+  }
+  return gain(filt(raw, "hp", 300, 0.7), vol);
+}
+// Tape-stop: đoạn cuối chậm dần tới dừng
+function tapeStop(b, tail) {
+  const n = Math.floor(tail * SR), start = Math.max(0, b.length - n), out = new Float32Array(b.length);
+  out.set(b.subarray(0, start));
+  let pos = start;
+  for (let i = start; i < b.length; i++) {
+    const r = 1 - (i - start) / n;
+    pos += r;
+    const j = Math.floor(pos);
+    out[i] = j < b.length - 1 ? (b[j] + (b[j + 1] - b[j]) * (pos - j)) * Math.min(1, r * 4) : 0;
+  }
+  return out;
+}
+
+const NEW = {
+  click: () => nMix([noise(0.012, "hp", 3500, 0.7, 0.5, 0.0003), wood(1500, 0.04, 0.3), sub(1000, 700, 0.03, 0.15)], [0, 0, 0]),
+  tick: () => nMix([noise(0.012, "bp", 5200, 2, 0.45, 0.0003), wood(2600, 0.03, 0.25)], [0, 0]),
+  stop: () => nMix([noise(0.015, "hp", 2500, 0.7, 0.45, 0.0003), sub(240, 90, 0.12, 0.45, 40), bell(2350, 0.35, 0.05, STONE)], [0, 0, 0.005]),
+  hit_row: () => nMix([
+    spluck(P.C5, 0.6, 0.22), pluck(P.C5, 0.9, 0.22),
+    spluck(P.E5, 0.6, 0.22), pluck(P.E5, 0.9, 0.22),
+    spluck(P.G5, 0.9, 0.26), pluck(P.G5, 1.1, 0.26),
+    pad([P.C5, P.G5], 1.1, 0.14, 0.04, 3200, 0.6), sparkle(4, 0.35, 0.05),
+  ], [0, 0, 0.07, 0.07, 0.14, 0.14, 0.14, 0.16]),
+  tam_tai: () => {
+    const g = [P.C5, P.D5, P.E5, P.G5, P.A5, P.C6, P.D6, P.E6, P.G6];
+    return nMix([riser(0.5, 0.3, 400, 6000), toneRise(300, 1200, 0.5, 0.08), impact(0.5),
+      ...g.map(f => pluck(f, 1.4, 0.22, 0.7)), ...g.map(f => spluck(f, 0.5, 0.1, 5000)),
+      bell(P.C4, 2.4, 0.25), pad([P.C4, P.G4, P.D5], 2.0, 0.2, 0.02, 2600, 1.0), sparkle(7, 0.9, 0.04)],
+      [0, 0, 0.5, ...g.map((_, i) => 0.5 + i * 0.035), ...g.map((_, i) => 0.5 + i * 0.035), 0.5, 0.5, 0.6]);
+  },
+  miss: () => nMix([spluck(P.E5, 0.7, 0.28, 2500, -2), spluck(P.C5, 0.9, 0.28, 2000, -3), pad([P.A4 / 2, P.E4], 1.0, 0.08, 0.1, 900, 0.5), noise(0.8, "lp", 600, 0.7, 0.07, 0.2, 300, 1.5)], [0, 0.14, 0, 0.05]),
+  recruit: () => nMix([whoosh(0.3, 0.3, 600, 3000), bell(P.A5, 1.5, 0.2, STONE), spluck(P.E5, 0.8, 0.22), pluck(P.E5, 1, 0.18), spluck(P.A5, 0.9, 0.2), pluck(P.A5, 1.1, 0.16), sparkle(5, 0.5, 0.04), sub(120, 60, 0.25, 0.25)],
+    [0, 0.26, 0.26, 0.26, 0.33, 0.33, 0.28, 0.26]),
+  drop: () => nMix([sub(170, 60, 0.15, 0.55, 40), noise(0.01, "hp", 3000, 0.7, 0.2, 0.0003), bell(P.A6, 0.2, 0.04, STONE)], [0, 0, 0.003]),
+  pop: () => nMix([sweepTone(380, 1300, 0.12, 0.4, 35), noise(0.05, "hp", 4000, 0.7, 0.18, 0.0005), sparkle(3, 0.12, 0.04)], [0, 0, 0.04]),
+  unlock: () => nMix([riser(0.25, 0.2, 800, 6000), pad([P.G5, P.D6], 1.0, 0.1, 0.01, 5000, 0.6), sparkle(7, 0.5, 0.06), bell(P.C6, 1.2, 0.08)], [0, 0.24, 0.24, 0.24]),
+  sword: () => nMix([whoosh(0.12, 0.45, 1500, 7000), noise(0.04, "hp", 4000, 0.7, 0.5, 0.0005), sub(320, 120, 0.08, 0.2, 50), bell(2793, 0.5, 0.07), bell(4186, 0.35, 0.035)], [0, 0.1, 0.1, 0.1, 0.105]),
+  zap: () => nMix([noise(0.05, "hp", 2500, 0.7, 0.6, 0.0005, 2500, 3), sub(170, 45, 0.22, 0.55, 30), buzz(0.3, 0.18), noise(0.3, "bp", 6000, 2, 0.12, 0.02, 3500, 1.5), clicks(0.25, 14, 5000, 0.3)], [0, 0, 0.02, 0.03, 0.03]),
+  punch: () => nMix([whoosh(0.07, 0.25, 500, 1600), sub(140, 40, 0.3, 0.9, 35), noise(0.035, "bp", 1300, 1.1, 0.7, 0.0005, 900, 2.5), noise(0.02, "hp", 2500, 0.7, 0.35, 0.0003), noise(0.25, "lp", 220, 0.8, 0.3, 0.002, 90, 2), bell(392, 0.2, 0.05, STONE)],
+    [0, 0.06, 0.06, 0.06, 0.06, 0.065]),
+  heal: () => {
+    const g = [P.C5, P.E5, P.G5, P.C6];
+    return nMix([pad([P.C4, P.G4, P.D5], 1.2, 0.2, 0.35, 2200, 0.5), noise(0.9, "bp", 1800, 0.9, 0.07, 0.35, 4500, 1.4), ...g.map(f => soft(f, 0.9, 0.14, 0.06)), sparkle(5, 0.5, 0.035)],
+      [0, 0, ...g.map((_, i) => i * 0.09), 0.3]);
+  },
+  claw: () => nMix([whoosh(0.06, 0.2, 1500, 5000), ...[0, 1, 2].map(() => noise(0.07, "bp", 3800, 3, 0.4, 0.003, 1300, 1.5))], [0, 0.02, 0.05, 0.08]),
+  enemy_die: () => nMix([growl(0.35, 0.45), sub(120, 50, 0.2, 0.3), noise(0.7, "bp", 700, 1, 0.22, 0.45, 4000, 0.4), sparkle(3, 0.3, 0.02)], [0, 0, 0.12, 0.45]),
+  unit_die: () => filt(nMix([noise(0.02, "hp", 5000, 0.7, 0.3, 0.0003), pluck(P.D4 / 2, 1.4, 0.4, 0.5, 0.995), spluck(P.D4, 1.0, 0.15, 1500, -5), bell(P.D6, 1.5, 0.05), pad([P.D4 / 2, P.A4 / 2], 1.6, 0.1, 0.2, 1200, 0.8)],
+    [0, 0, 0, 0.15, 0.05]), "lp", 6000, 0.7, 350),
+  leak: () => nMix([taiko(0.8), sub(75, 38, 0.45, 0.6), taiko(0.8), sub(75, 38, 0.45, 0.6), braam(55, 0.7, 0.25), noise(0.6, "lp", 180, 0.7, 0.2, 0.05, 120, 1.5)], [0, 0, 0.17, 0.17, 0.05, 0]),
+  ult: () => nMix([riser(0.65, 0.35, 250, 5000), toneRise(200, 1200, 0.65, 0.1), revCym(0.62, 0.22), impact(0.9), bell(130.81, 2.4, 0.3), bell(P.C5, 1.8, 0.1), pad([130.81, 196, 293.66], 1.8, 0.2, 0.01, 1800, 1.0), sparkle(6, 0.8, 0.04)],
+    [0, 0, 0, 0.62, 0.62, 0.64, 0.62, 0.7]),
+  wave_start: () => nMix([taiko(0.9), sub(90, 30, 1.4, 0.8, 6), braam(65.41, 1.5, 0.35), horn(146.83, 1.1, 0.1), taiko(0.7)], [0, 0, 0.05, 0.25, 0.42]),
+  win: () => nMix([
+    spluck(P.G5 / 2, 0.6, 0.25), pluck(P.G5 / 2, 0.8, 0.25), spluck(P.C5, 0.6, 0.25), pluck(P.C5, 0.8, 0.25),
+    spluck(P.E5, 0.6, 0.25), pluck(P.E5, 0.8, 0.25), spluck(P.G5, 1.2, 0.28), pluck(P.G5, 1.8, 0.3, 0.6, 0.998),
+    pad([P.C5, P.D5, P.G5], 1.8, 0.15, 0.05, 3000, 0.8), impact(0.3), bell(P.C6, 1.8, 0.1),
+  ], [0, 0, 0.13, 0.13, 0.26, 0.26, 0.42, 0.42, 0.42, 0.42, 0.43]),
+  lose: () => tapeStop(nMix([flute(P.A4, 0.5, 0.25), flute(P.G4, 0.5, 0.25), flute(P.E4, 0.5, 0.25), flute(P.D4, 1.1, 0.25), pad([220, 329.63], 2.6, 0.14, 0.3, 700, 0.6), noise(2.4, "bp", 600, 0.8, 0.07, 0.6, 300, 1)],
+    [0, 0.42, 0.84, 1.26, 0, 0.2]), 0.5),
+  khac_kim: () => nMix([bell(1568, 0.7, 0.18), bell(2349, 0.6, 0.1), noise(0.03, "hp", 4000, 0.7, 0.3, 0.0005), sub(200, 90, 0.1, 0.3, 40)], [0, 0.005, 0, 0]),
+  khac_moc: () => nMix([wood(320, 0.1, 0.5), noise(0.09, "bp", 1600, 1.2, 0.45, 0.001, 900, 2), clicks(0.08, 6, 2500, 0.3), sub(150, 60, 0.15, 0.4, 40)], [0, 0.01, 0.01, 0]),
+  khac_thuy: () => nMix([whoosh(0.12, 0.2, 800, 2500), noise(0.3, "bp", 1400, 1, 0.4, 0.005, 500, 2), sweepTone(900, 1900, 0.08, 0.2, 45), sweepTone(1200, 2400, 0.07, 0.15, 45), sub(110, 50, 0.15, 0.3)], [0, 0.08, 0.18, 0.26, 0.08]),
+  khac_hoa: () => nMix([sub(90, 40, 0.3, 0.5, 20), noise(0.4, "lp", 400, 0.8, 0.4, 0.03, 3000, 1.5), clicks(0.4, 18, 3000, 0.3)], [0, 0, 0.05]),
+  khac_tho: () => nMix([sub(80, 30, 0.5, 0.8, 15), drum(80, 38, 0.5, 0.5), noise(0.5, "lp", 350, 0.7, 0.35, 0.005, 150, 1.5), clicks(0.3, 12, 1800, 0.25)], [0, 0, 0, 0.03]),
+  boss_appear: () => nMix([sub(60, 35, 0.3, 0.9), sub(60, 35, 0.3, 0.6), sub(60, 35, 0.3, 0.9), sub(60, 35, 0.3, 0.6), braam(55, 2.6, 0.4), horn(73.42, 2.4, 0.12), revCym(0.5, 0.15), bell(65.41, 3.0, 0.22), impact(0.6)],
+    [0, 0.22, 0.9, 1.12, 0.3, 0.4, 1.3, 1.8, 1.8]),
+};
+// Độ vang (reverb send) cho từng âm hiện đại
+const REV = { click: 0.05, tick: 0, stop: 0.08, drop: 0.08, claw: 0.08, punch: 0.1, zap: 0.12, sword: 0.15, leak: 0.15,
+  hit_row: 0.3, tam_tai: 0.4, recruit: 0.3, unlock: 0.35, heal: 0.35, win: 0.35, lose: 0.4, wave_start: 0.3, ult: 0.35,
+  boss_appear: 0.35, unit_die: 0.3, miss: 0.3, pop: 0.2, enemy_die: 0.2 };
+
+// ================= Nhạc nền (vòng lặp liền mạch) =================
+function mixLoop(out, part, off) {
+  const o = Math.round(off * SR);
+  for (let j = 0; j < part.length; j++) out[(o + j) % out.length] += part[j];
+}
+const hat = vol => noise(0.04, "hp", 8000, 0.7, vol, 0.0005, 8000, 3);
+const kick = vol => sub(150, 45, 0.35, vol, 30);
+const snare = (vol, lofi) => nMix([noise(lofi ? 0.12 : 0.18, "bp", lofi ? 1500 : 2000, 0.8, vol, 0.001, lofi ? 1500 : 2000, 2.5), sub(220, 180, 0.08, vol * 0.4, 30)], [0, 0]);
+const BGM = {
+  // Lo-fi tu tiên, 80 BPM, 4 ô nhịp
+  prep: () => {
+    const beat = 60 / 80, bars = 4, out = N(bars * 4 * beat);
+    const chords = [[220, 329.63, 392, 523.25], [146.83, 220, 293.66, 329.63], [130.81, 196, 293.66, 329.63], [98, 146.83, 220, 293.66]];
+    const mel = [P.C5, P.D5, P.E5, P.G5, P.A5, P.C6];
+    let m = 3;
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = chords[b];
+      mixLoop(out, pad(ch.slice(1), 4 * beat + 0.4, 0.16, 0.4, 1100, 0.5), t0);
+      mixLoop(out, soft(ch[0] / 2, 2 * beat, 0.35, 0.02), t0);
+      mixLoop(out, soft(ch[0] / 2, 2 * beat, 0.3, 0.02), t0 + 2 * beat);
+      for (let s = 0; s < 8; s++) {
+        const t = t0 + Math.floor(s / 2) * beat + (s % 2 ? beat * 0.58 : 0);
+        if (s === 0 || s === 5) mixLoop(out, kick(0.55), t);
+        if (s === 2 || s === 6) mixLoop(out, snare(0.22, true), t);
+        mixLoop(out, hat(s % 2 ? 0.04 : 0.07), t);
+        if (Math.random() < 0.4) {
+          m = Math.max(0, Math.min(mel.length - 1, m + Math.floor(Math.random() * 5) - 2));
+          mixLoop(out, pluck(mel[m], 1.3, 0.2, 0.5), t);
+        }
+      }
+    }
+    mixLoop(out, clicks(out.length / SR, 60, 3000, 0.04), 0);
+    return filt(out, "lp", 6500, 0.7);
+  },
+  // Hybrid giao chiến, 125 BPM, 8 ô nhịp
+  battle: () => {
+    const st = 60 / 125 / 4, bars = 8, out = N(bars * 16 * st);
+    const roots = [55, 55, 65.41, 49];
+    const arps = [[440, 523.25, 659.25, 880], [440, 523.25, 659.25, 783.99], [392, 523.25, 659.25, 783.99], [392, 587.33, 783.99, 880]];
+    const pat = [0, 2, 1, 3, 0, 2, 1, 2];
+    for (let b = 0; b < bars; b++) {
+      const k = Math.floor(b / 2), root = roots[k], arp = arps[k];
+      if (b % 2 === 0) mixLoop(out, braam(root * 2, 32 * st, 0.1), b * 16 * st);
+      for (let s = 0; s < 16; s++) {
+        const t = (b * 16 + s) * st;
+        if (s === 0 || s === 8 || s === 10) mixLoop(out, kick(0.75), t);
+        if (s === 4 || s === 12) mixLoop(out, snare(0.4, false), t);
+        mixLoop(out, hat(s % 2 ? 0.035 : 0.08), t);
+        if (s === 0 || s === 6 || s === 11) mixLoop(out, taiko(0.45), t);
+        if (b % 2 === 1 && (s === 14 || s === 15)) mixLoop(out, taiko(0.3), t);
+        if (s % 2 === 0) mixLoop(out, spluck(root, st * 2, 0.35, 600), t);
+        mixLoop(out, spluck(arp[pat[s % 8]], st * 2.2, 0.1, 3000), t);
+        if (s % 4 === 0) mixLoop(out, pluck(arp[pat[s % 8]], 0.6, 0.12, 0.6), t);
+      }
+    }
+    return out;
+  },
+};
+
+// Chuẩn hóa đỉnh để so sánh công bằng
+const PEAK = { tick: 0.35, click: 0.5, drop: 0.55, stop: 0.55 };
+function normalize(b, key) {
+  let m = 0;
+  for (const v of b) m = Math.max(m, Math.abs(v));
+  const target = PEAK[key] ?? 0.8;
+  if (m > 0) for (let i = 0; i < b.length; i++) b[i] = Math.tanh(b[i] / m * target * 1.1) / Math.tanh(1.1);
+  return b;
+}
+
+// ================= Phát =================
+let ctx = null, master = null, rev = null;
+const LIBS = { old: OLD, classic: CLASSIC, new: NEW };
+const cache = { old: {}, classic: {}, new: {} };
+// Phòng vang tổng hợp: nhiễu stereo tắt dần 2,4 s, có pre-delay 15 ms
+function makeIR(dur) {
+  const sr = ctx.sampleRate, n = Math.floor(dur * sr), pre = Math.floor(0.015 * sr), b = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    let lp = 0;
+    for (let i = pre; i < n; i++) { lp += 0.35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-(i - pre) / sr * 2.8); }
+  }
+  return b;
+}
+function ensureCtx() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 4;
+    master = ctx.createGain();
+    master.gain.value = +document.getElementById("vol").value;
+    master.connect(comp); comp.connect(ctx.destination);
+    rev = ctx.createConvolver();
+    rev.buffer = makeIR(2.4);
+    const revOut = ctx.createGain(); revOut.gain.value = 0.8;
+    rev.connect(revOut); revOut.connect(master);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+}
+function getBuf(set, key) {
+  if (!cache[set][key]) {
+    const data = set === "old" ? OLD[key]() : normalize(LIBS[set][key](), key);
+    const b = ctx.createBuffer(1, data.length, set === "old" ? OR : SR);
+    b.getChannelData(0).set(data);
+    cache[set][key] = b;
+  }
+  return cache[set][key];
+}
+function play(set, key, pitch = 1, when = 0) {
+  if (!LIBS[set][key]) return 0;
+  const b = getBuf(set, key), s = ctx.createBufferSource();
+  s.buffer = b; s.playbackRate.value = pitch;
+  // bộ cũ quá to so với bộ mới đã chuẩn hóa: giữ nguyên như trong game (-6 dB)
+  const g = ctx.createGain(); g.gain.value = set === "old" ? 0.9 : 0.55;
+  s.connect(g); g.connect(master);
+  if (set === "new") { const r = ctx.createGain(); r.gain.value = REV[key] ?? 0.18; g.connect(r); r.connect(rev); }
+  s.start(ctx.currentTime + when);
+  return b.duration / pitch;
+}
+let bgm = null;
+const bgmCache = {};
+function setBgm(name, btn) {
+  if (bgm) {
+    const cur = bgm;
+    cur.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+    setTimeout(() => cur.s.stop(), 700);
+    bgm = null;
+  }
+  if (name === "off") return;
+  const label = btn.textContent;
+  if (!bgmCache[name]) btn.textContent = "Đang tạo…";
+  setTimeout(() => {
+    if (!bgmCache[name]) {
+      const d = normalize(BGM[name](), "bgm"), b = ctx.createBuffer(1, d.length, SR);
+      b.getChannelData(0).set(d);
+      bgmCache[name] = b;
+    }
+    btn.textContent = label;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), r = ctx.createGain();
+    s.buffer = bgmCache[name]; s.loop = true;
+    g.gain.value = 0; g.gain.setTargetAtTime(0.28, ctx.currentTime, 0.2);
+    r.gain.value = 0.15;
+    s.connect(g); g.connect(master); g.connect(r); r.connect(rev);
+    s.start();
+    bgm = { s, g };
+  }, 30);
+}
+function flash(btn, ms) { btn.classList.add("playing"); setTimeout(() => btn.classList.remove("playing"), Math.max(200, ms)); }
+
+const SEQ = {
+  spin: [
+    ...Array.from({ length: 14 }, (_, i) => ["tick", i * 0.065, 0.9 + Math.random() * 0.3]),
+    ["stop", 0.95, 1.0], ["stop", 1.15, 1.05], ["stop", 1.35, 0.98],
+    ["hit_row", 1.65, 1.0], ["pop", 2.2, 1], ["drop", 2.45, 1], ["hit_row", 2.7, 1.12], ["tam_tai", 3.3, 1],
+    ["recruit", 4.9, 1],
+  ],
+  battle: [
+    ["wave_start", 0, 1], ["sword", 1.5, 1], ["claw", 1.85, 1], ["zap", 2.2, 1], ["punch", 2.65, 1],
+    ["sword", 2.95, 1.08], ["heal", 3.3, 1], ["enemy_die", 3.7, 1], ["claw", 4.25, 0.95], ["enemy_die", 4.55, 0.9], ["leak", 5.2, 1],
+  ],
+};
+
+const GROUPS = [
+  ["Khai quẻ & Tông Môn", [
+    ["click", "Bấm nút", "Mõ gỗ nhỏ, khô."],
+    ["tick", "Quẻ đang quay", "Thẻ tre lách cách. Game đổi pitch ngẫu nhiên mỗi lần."],
+    ["stop", "Một cung dừng", "Thẻ ngọc đặt xuống mặt gỗ."],
+    ["hit_row", "Trúng hàng", "Ba nốt đàn tranh ngũ cung. Combo sau phát cao hơn."],
+    ["tam_tai", "Tam Tài Hội Tụ", "Lướt cả dây đàn tranh, rồi chuông đồng lớn ngân."],
+    ["miss", "Khai quẻ trượt", "Dây chùng đi xuống, có gió thở dài."],
+    ["recruit", "Chiêu mộ đệ tử", "Áo phất, khánh đá ngân, hai nốt đàn."],
+    ["drop", "Thả đệ tử vào ô", "Quân cờ ngọc đặt xuống."],
+    ["pop", "Phế bỏ / bong bóng", "Bong bóng linh khí vỡ."],
+    ["unlock", "Mở nút cây kỹ năng", "Chuông gió ngọc rung."],
+  ]],
+  ["Chiến đấu", [
+    ["sword", "Kiếm tu chém", "Kiếm rời vỏ, ngân kim loại."],
+    ["zap", "Lôi Phù", "Sét nổ giòn, giấy phù cháy xèo."],
+    ["punch", "Thể tu / Kim Cang đấm", "Áo vụt, cú đấm đanh và nặng, đất rung ngắn, tiếng đồng tắt nhanh."],
+    ["heal", "Đan tu hồi máu", "Linh khí dâng: ba nốt êm chồng lên nhau, gió sáng, lấp lánh ở đỉnh."],
+    ["claw", "Yêu cào", "Ba vệt móng liên tiếp."],
+    ["enemy_die", "Yêu bị diệt", "Gầm khàn rồi tan thành gió."],
+    ["unit_die", "Đệ tử ngã xuống", "Dây đàn đứt, chuông nhỏ lặng dần."],
+    ["leak", "Yêu lọt sơn môn", "Hai tiếng trống báo động, có rung trầm."],
+    ["ult", "Tuyệt kỹ", "Gom khí hút lên, bùng nổ chuông đồng."],
+  ]],
+  ["Mốc trận", [
+    ["wave_start", "Mở đợt yêu triều", "Hai tiếng trống chiến, tù và thổi."],
+    ["win", "Chiến thắng", "Bốn nốt đàn tranh đi lên, nốt cuối có một tiếng trống và chuông."],
+    ["lose", "Thất thủ", "Sáo trúc đi xuống trong gió."],
+  ]],
+  ["Âm bổ sung (game chưa có)", [
+    ["khac_kim", "Khắc hệ: Kim", "Lớp phủ khi sát thương ×1,3. Kim loại ngân."],
+    ["khac_moc", "Khắc hệ: Mộc", "Gỗ gãy."],
+    ["khac_thuy", "Khắc hệ: Thủy", "Nước bắn, giọt rơi."],
+    ["khac_hoa", "Khắc hệ: Hỏa", "Lửa phụt, lách tách."],
+    ["khac_tho", "Khắc hệ: Thổ", "Đất rung, đá vỡ."],
+    ["boss_appear", "Huyết Ảnh Ma Quân xuất hiện", "Tim đập trầm, hợp xướng thấp, chuông lớn."],
+  ]],
+];
+
+const host = document.getElementById("groups");
+for (const [title, rows] of GROUPS) {
+  const sec = document.createElement("section");
+  sec.innerHTML = `<h2>${title}</h2>`;
+  const list = document.createElement("div");
+  list.className = "rows";
+  for (const [key, when, desc] of rows) {
+    const r = document.createElement("div");
+    r.className = "row";
+    const hasOld = !!OLD[key];
+    r.innerHTML = `<div><div class="when">${when} <span class="name">${key}</span></div><div class="desc">${desc}</div></div>
+      <div class="btns">${hasOld ? `<button class="old" data-key="${key}" data-set="old">Hiện tại</button>` : ""}<button class="mid" data-key="${key}" data-set="classic">Bản mộc</button><button class="new" data-key="${key}" data-set="new">Hiện đại</button></div>`;
+    list.appendChild(r);
+  }
+  sec.appendChild(list);
+  host.appendChild(sec);
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  ensureCtx();
+  if (btn.dataset.bgm) {
+    const name = btn.dataset.bgm;
+    setBgm(name, btn);
+    document.querySelectorAll("[data-bgm]").forEach(x => x.classList.toggle("playing", name !== "off" && x.dataset.bgm === name));
+    return;
+  }
+  const set = btn.dataset.set;
+  if (btn.dataset.key) {
+    flash(btn, play(set, btn.dataset.key) * 1000);
+  } else if (btn.dataset.seq) {
+    let end = 0;
+    for (const [k, t, p] of SEQ[btn.dataset.seq]) end = Math.max(end, t + play(set, k, p, t));
+    flash(btn, end * 1000);
+  }
+});
+document.getElementById("vol").addEventListener("input", e => { if (master) master.gain.value = +e.target.value; });
+</script>

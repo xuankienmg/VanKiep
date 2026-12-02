@@ -1,0 +1,117 @@
+extends RefCounted
+## Hàm thuần cho giao diện màn chơi (không phụ thuộc Node) — kiểm thử ở tests/ui_test.gd.
+
+const VK = preload("res://scripts/data.gd")
+const Game = preload("res://scripts/game.gd")
+
+## Hệ toạ độ vẽ của sân (battle_view.gd): giữ nguyên, chỉ phóng cả khung.
+const FIELD_W := 900.0
+const FIELD_H := 380.0
+
+
+## Hệ số phóng sân để vừa khung avail, giữ tỉ lệ 900:380, không nhỏ hơn 0,5.
+static func field_scale(avail: Vector2) -> float:
+	return maxf(0.5, minf(avail.x / FIELD_W, avail.y / FIELD_H))
+
+
+## Các nhóm yêu của đợt: [{type, el, count, alive, boss}].
+## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
+static func wave_groups(wave: int, battle = null) -> Array:
+	var out := []
+	for g in VK.WAVES[wave - 1]:
+		var n: int = int(g[2])
+		var alive := n
+		if battle != null:
+			alive = 0
+			for e in battle.enemies:
+				if e.alive and e.type == g[0] and e.el == g[1]:
+					alive += 1
+			for sp in battle.q:
+				if sp.type == g[0] and sp.el == g[1]:
+					alive += 1
+		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": g[0] == "boss"})
+	return out
+
+
+## 1 nếu hành u_el khắc g_el, -1 nếu bị g_el khắc, 0 nếu không liên quan.
+static func khac_mark(u_el: String, g_el: String) -> int:
+	if VK.KHAC[u_el] == g_el:
+		return 1
+	if VK.KHAC[g_el] == u_el:
+		return -1
+	return 0
+
+
+## "Đội hình: X đệ tử trên sân · khắc A/B nhóm yêu".
+static func team_summary(game) -> String:
+	var groups := wave_groups(game.wave)
+	var khac := 0
+	for g in groups:
+		for u in game.on_field():
+			if khac_mark(u.el, g.el) == 1:
+				khac += 1
+				break
+	return "Đội hình: %d đệ tử trên sân · khắc %d/%d nhóm yêu" % [game.on_field().size(), khac, groups.size()]
+
+
+## "còn N lần hợp → Trúc Cơ" / "… → Kết Đan" / "đã tới Kết Đan". u chỉ cần realm và pts.
+static func next_realm_text(u) -> String:
+	if int(u.realm) >= 2:
+		return "đã tới Kết Đan"
+	var goal: int = Game.TRUC_CO_PTS if int(u.realm) == 0 else Game.KET_DAN_PTS
+	return "còn %d lần hợp → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
+
+
+## Linh mạch dưới 30% tối đa.
+static func low_veins(veins: int, vein_max: int) -> bool:
+	return float(veins) < 0.3 * float(vein_max)
+
+
+## Tỉ lệ (0..1) mỗi ô ra từng biểu tượng, theo trọng số của Game.roll_sym.
+static func roll_odds(tap_bonus: int) -> Dictionary:
+	var tap := maxi(0, Game.TAP_WEIGHT + tap_bonus)
+	var total := float(Game.SECT_WEIGHT * 4 + tap)
+	var out := {}
+	for k in VK.SECT_KEYS:
+		out[k] = Game.SECT_WEIGHT / total
+	out["tap"] = tap / total
+	return out
+
+
+static var _hit_cache := {}
+
+
+## Xác suất một lần khai quẻ (bàn mới, chưa tính combo/Khí vận/Định quẻ) trúng ít nhất một đường.
+## Ước lượng Monte Carlo với luồng ngẫu nhiên riêng (không đụng luồng của bàn), seed cố định, có cache.
+static func hit_chance(tap_bonus: int, trials := 20000) -> float:
+	var key := "%d|%d|%s" % [tap_bonus, trials, Game.ONLY_ROWS]
+	if _hit_cache.has(key):
+		return _hit_cache[key]
+	var odds := roll_odds(tap_bonus)
+	var syms: Array = odds.keys()
+	var cum: Array = []
+	var acc := 0.0
+	for k in syms:
+		acc += float(odds[k])
+		cum.append(acc)
+	var r := RandomNumberGenerator.new()
+	r.seed = 12345
+	var hit := 0
+	var g := []
+	g.resize(9)
+	var nlines: int = 3 if Game.ONLY_ROWS else Game.LINES.size()
+	for t in trials:
+		for i in 9:
+			var x := r.randf()
+			var j := 0
+			while j < cum.size() - 1 and x >= float(cum[j]):
+				j += 1
+			g[i] = syms[j]
+		for li in nlines:
+			var l: Array = Game.LINES[li]
+			if g[l[0]] != "tap" and g[l[0]] == g[l[1]] and g[l[0]] == g[l[2]]:
+				hit += 1
+				break
+	var p := float(hit) / float(trials)
+	_hit_cache[key] = p
+	return p

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Vận Kiếp — Màn chơi (chuẩn bị + giao chiến)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Noto+Serif:wght@600;700&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#110E0C;--p:#1B1612;--p2:#241D17;--line:#3A2F25;--tx:#F1E8D8;--mu:#A99A87;--gold:#D4A64A;--good:#7FDB98;--bad:#F49080;--blue:#8FD3F0;
+--kim:#E0C25A;--moc:#5CB85C;--thuy:#4AA3E8;--hoa:#E8574A;--tho:#B07A45}
+body{margin:0;background:#0B0908;display:flex;justify-content:center}
+button{font:inherit;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+#app{position:relative;width:1280px;height:800px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Be Vietnam Pro',sans-serif;font-size:13px;display:flex;flex-direction:column}
+#app[data-phase=prep] .battle-only{display:none!important}
+#app[data-phase=battle] .prep-only{display:none!important}
+#app[data-phase=battle] .lockable{opacity:.4;pointer-events:none;filter:saturate(.5)}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:10px}
+.h2{margin:0;font-family:'Noto Serif',serif;font-size:15px;color:var(--gold)}
+.el{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#140D0B}
+.seal{display:flex;align-items:center;justify-content:center;border-radius:8px;background:#2B231B;font-family:'Ma Shan Zheng',serif;line-height:1}
+.chip{white-space:nowrap;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#1F1915;border:1px solid var(--line)}
+.btn{white-space:nowrap;min-height:40px;padding:0 14px;color:var(--tx);background:#1F1915;border:1px solid var(--line);border-radius:8px}
+.primary{color:#1A120A;background:var(--gold);border:none;font-weight:700;letter-spacing:1px}
+.cell{height:64px;color:var(--tx);background:var(--p2);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cell b{font-family:'Ma Shan Zheng',serif;font-size:26px;line-height:1;font-weight:400}
+.cell span{font-size:10px;color:var(--mu)}
+.lane{position:relative;height:380px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,14,12,.15),rgba(17,14,12,.55)),url(../godot/assets/backgrounds/bg_lane.png) left center/auto 100% no-repeat,#15110E;overflow:hidden}
+.lane .name{background:rgba(17,14,12,.75);padding:3px 10px;border-radius:999px;position:absolute;left:16px;top:12px;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.lane .info{background:rgba(17,14,12,.75);padding:4px 10px;border-radius:999px;position:absolute;right:16px;top:10px;font-size:12px;display:flex;align-items:center;gap:6px}
+.ground{position:absolute;left:100px;right:36px;top:330px;height:1px;background:var(--line)}
+.ticks{position:absolute;left:100px;right:36px;top:336px;display:flex;justify-content:space-between;font-size:10px;color:#6E6255}
+.gate{position:absolute;left:16px;top:90px;width:70px;height:240px;border-radius:8px 8px 0 0;background:rgba(58,38,20,.55);border:1px solid #6B4A22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gate b{font-family:'Ma Shan Zheng',serif;font-size:46px;font-weight:400;color:var(--gold);line-height:1}
+.gate span{font-size:9px;letter-spacing:1px;color:#C9B48F}
+.slotlbl{position:absolute;top:130px;width:72px;text-align:center;font-size:9px;font-weight:600;color:#E8DCC8;text-shadow:0 1px 2px #000,0 0 4px #000}
+.unit{position:absolute;top:150px;width:72px;height:170px;box-sizing:border-box;color:var(--tx);background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.unit .hp{align-self:stretch}
+
+.unit .nm{font-weight:700;font-size:11px;line-height:1.2;text-align:center}
+.unit .meta{font-size:10px;color:var(--mu)}
+.tag{font-size:11px;font-weight:700}
+.hp{height:5px;border-radius:3px;background:#2E2620;overflow:hidden}
+.hp i{display:block;height:5px;background:#6FCF8A}
+.empty{position:absolute;top:150px;width:72px;height:170px;box-sizing:border-box;border:2px dashed #4A3D30;border-radius:10px;background:transparent;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px}
+.foe{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#140D0B;border:2px solid #15110E}
+.foe-hp{position:absolute;height:4px;background:#2E2620}
+.foe-hp i{display:block;height:4px;background:#F07A6A}
+.dmg{position:absolute;font-weight:800}
+.ghost{opacity:.45;border-style:dashed;border-color:#F1E8D8}
+.cell img{width:40px;height:40px;display:block}
+.spr{position:relative;width:72px;height:74px;display:flex;justify-content:center;align-items:flex-end}
+.spr img{position:relative;z-index:1;width:74px;height:74px;display:block}
+.spr i{position:absolute;bottom:3px;left:14px;right:14px;height:9px;border-radius:50%;background:var(--c);opacity:.6;filter:blur(1px)}
+.sprite{position:absolute;display:block}
+.ering{position:absolute;height:8px;border-radius:50%;opacity:.7;filter:blur(1px)}
+.ghostspr{display:inline-flex;flex-direction:column;align-items:center;gap:2px;opacity:.65}
+.ghostspr img{display:block}
+.ghostspr i{display:block;height:4px;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app" data-phase="prep">
+
+  <!-- ============ TOP BAR ============ -->
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #16120F; border-bottom: 1px solid var(--line)">
+    <div class="seal" style="width: 38px; height: 38px; border-radius: 6px; background: #C9442F; color: #F6E7CF; font-size: 26px">劫</div>
+    <div style="display: flex; flex-direction: column; line-height: 1.25">
+      <span style="font-family: 'Noto Serif', serif; font-weight: 700; font-size: 17px; color: var(--gold)">Đợt 3 / 6 <span class="prep-only" style="font-family: 'Be Vietnam Pro'; font-size: 12px; font-weight: 600; color: var(--mu); white-space: nowrap">· Chuẩn bị</span><span class="battle-only" style="font-family: 'Be Vietnam Pro'; font-size: 12px; font-weight: 600; color: var(--bad)">· Giao chiến</span></span>
+      <span style="display: flex; gap: 5px; align-items: center; margin-top: 3px" aria-hidden="true">
+        <span style="width: 8px; height: 8px; transform: rotate(45deg); background: #6B5A45"></span><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #6B5A45"></span>
+        <span style="width: 10px; height: 10px; transform: rotate(45deg); background: var(--gold)"></span>
+        <span style="width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #6B5A45; box-sizing: border-box"></span><span style="width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #6B5A45; box-sizing: border-box"></span>
+        <span style="width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid #C9442F; box-sizing: border-box"></span>
+      </span>
+    </div>
+    <div class="chip"><span style="color: var(--mu)">Linh thạch</span><b style="font-size: 15px">4</b><span style="color: var(--mu)">/12</span></div>
+    <div class="chip"><span style="color: var(--mu)">Linh mạch</span><b style="font-size: 15px"><span class="prep-only">18</span><span class="battle-only">16</span></b>
+      <div style="width: 60px; height: 6px; border-radius: 3px; background: #2E2620; overflow: hidden; display: flex"><div style="width: 80%; height: 6px; background: #6FCF8A"></div><div class="battle-only" style="width: 10%; height: 6px; background: #F07A6A"></div></div></div>
+    <div class="chip"><span style="color: var(--mu)">Tinh nguyên</span><b style="font-size: 15px">2</b></div>
+    <div style="flex: 1"></div>
+    <!-- prep actions -->
+    <button class="btn prep-only" title="2 tinh nguyên → +2 linh mạch">Bồi linh mạch</button>
+    <button class="btn primary prep-only" style="min-height: 44px; padding: 0 20px; white-space: nowrap; display: flex; align-items: center; gap: 8px" onclick="setPhase('battle')">Vào trận
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    <!-- battle controls -->
+    <div class="chip battle-only"><span style="color: var(--mu)">Thời gian</span><b style="font-variant-numeric: tabular-nums">06,4s</b></div>
+    <div class="battle-only" role="group" aria-label="Tốc độ" style="display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+      <button style="min-width: 44px; min-height: 40px; color: var(--tx); background: #1F1915; border: none; border-right: 1px solid var(--line)">1×</button>
+      <button style="min-width: 44px; min-height: 40px; color: #1A120A; background: var(--gold); border: none; font-weight: 700">2×</button>
+      <button style="min-width: 44px; min-height: 40px; color: var(--tx); background: #1F1915; border: none; border-left: 1px solid var(--line)">4×</button>
+    </div>
+    <button class="btn battle-only" onclick="setPhase('prep')">Bỏ qua ⏭</button>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px 24px">
+
+    <!-- ============ LEFT: chiêu mộ + tàng kinh ============ -->
+    <div style="position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+      <section class="panel lockable" style="padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Tông Môn Chiêu Mộ</h2>
+          <span style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--mu)">Khí vận <span style="width: 16px; height: 5px; border-radius: 3px; background: var(--line)"></span><span style="width: 16px; height: 5px; border-radius: 3px; background: var(--line)"></span></span></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+          <button class="cell" style="border: 2px solid var(--gold); color: #A8E0B0; position: relative"><img src="../godot/assets/board/sym_dan.png" alt=""><span>Đan · khoá</span></button>
+          <button class="cell" style="color: var(--kim)"><img src="../godot/assets/board/sym_kim_cang.png" alt=""><span>Kim Cang</span></button>
+          <button class="cell" style="color: #6E645A; background: #1E1814"><img src="../godot/assets/board/sym_tap_khi.png" alt=""><span>Tạp khí</span></button>
+          <button class="cell" style="border: 2px solid var(--gold); background: #2C2419; box-shadow: 0 0 12px rgba(212,166,74,.3)"><img src="../godot/assets/board/sym_kiem.png" alt=""><span>Kiếm</span></button>
+          <button class="cell" style="border: 2px solid var(--gold); background: #2C2419; box-shadow: 0 0 12px rgba(212,166,74,.3)"><img src="../godot/assets/board/sym_kiem.png" alt=""><span>Kiếm</span></button>
+          <button class="cell" style="border: 2px solid var(--gold); background: #2C2419; box-shadow: 0 0 12px rgba(212,166,74,.3)"><img src="../godot/assets/board/sym_kiem.png" alt=""><span>Kiếm</span></button>
+          <button class="cell" style="color: #9CC7F5"><img src="../godot/assets/board/sym_loi_phu.png" alt=""><span>Lôi Phù</span></button>
+          <button class="cell" style="color: #A8E0B0"><img src="../godot/assets/board/sym_dan.png" alt=""><span>Đan</span></button>
+          <button class="cell" style="color: var(--kim)"><img src="../godot/assets/board/sym_kim_cang.png" alt=""><span>Kim Cang</span></button>
+        </div>
+        <div style="font-size: 12px; text-align: center">Hàng giữa trúng — <b style="color: var(--gold)">chiêu mộ Kiếm tu</b> (Kim)</div>
+        <button style="min-height: 44px; font-weight: 700; letter-spacing: 1px; color: #F6E7CF; background: #8E2F20; border: 1px solid #C9442F; border-radius: 8px">Khai quẻ · 2 linh thạch</button>
+      </section>
+
+      <section class="panel lockable" style="flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h2">Tàng Kinh Các</h2><span style="font-size: 12px; color: var(--mu)">2 / 6 · kéo vào ô</span></div>
+        <button style="text-align: left; color: var(--tx); background: var(--p2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; gap: 10px; align-items: center">
+          <img src="../godot/assets/characters/portrait_dan_su.png" alt="" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; object-fit: cover; object-position: top; border: 2px solid var(--hoa); background: #2B231B">
+          <div><b>Đan sư</b> <span style="font-size: 11px; color: var(--mu)">· Hỏa · Luyện Khí</span><div style="font-size: 11px; color: var(--mu)">không khắc nhóm nào</div></div></button>
+        <button style="text-align: left; color: var(--tx); background: var(--p2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; gap: 10px; align-items: center">
+          <img src="../godot/assets/characters/portrait_kiem_tu.png" alt="" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; object-fit: cover; object-position: top; border: 2px solid var(--moc); background: #2B231B">
+          <div><b>Kiếm tu</b> <span style="font-size: 11px; color: var(--mu)">· Mộc · Luyện Khí</span><div style="font-size: 11px"><span style="color: var(--good)">✓ khắc Thổ (nhóm 2)</span></div></div></button>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><div style="height: 26px; border: 1px dashed var(--line); border-radius: 6px"></div><div style="height: 26px; border: 1px dashed var(--line); border-radius: 6px"></div><div style="height: 26px; border: 1px dashed var(--line); border-radius: 6px"></div><div style="height: 26px; border: 1px dashed var(--line); border-radius: 6px"></div></div>
+      </section>
+
+      <div class="battle-only" style="position: absolute; left: 20px; right: 20px; top: 300px; padding: 12px 14px; border-radius: 10px; background: #1F1612; border: 1px solid #6B4A22; text-align: center; font-size: 12px; line-height: 1.5">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4A64A" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><br>
+        <b style="color: var(--gold)">Đang giao chiến</b><br><span style="color: var(--mu)">Chiêu mộ và Tàng Kinh Các mở lại khi hết đợt.</span>
+      </div>
+    </div>
+
+    <!-- ============ CENTER: chiến trường ============ -->
+    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0">
+
+      <!-- SƠN MÔN (duy nhất) -->
+      <section class="lane" aria-label="Sơn môn">
+        <div class="name">SƠN MÔN</div>
+        <div class="info prep-only">
+          <span style="color: var(--mu)">Nhóm 1</span> 4 × Phong hồ <span class="el" style="background: var(--hoa)">Hỏa</span>
+          <span style="color: var(--mu); margin-left: 10px">Nhóm 2</span> 2 × Thạch quy <span class="el" style="background: var(--tho)">Thổ</span>
+          <span style="color: var(--mu); margin-left: 10px">khắc chế</span><span class="el" style="background: var(--thuy); color: #0B1218">Thủy</span><span class="el" style="background: var(--moc)">Mộc</span>
+        </div>
+        <div class="info battle-only"><span style="color: var(--mu)">Còn 4 yêu · đã diệt 2</span><b style="color: var(--bad)">· −2 linh mạch</b></div>
+        <div class="ground"></div>
+        <div class="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+        <div style="position: absolute; left: 40px; top: 316px; padding: 2px 8px; border-radius: 4px; background: rgba(17,14,12,.75); font-size: 10px; letter-spacing: 1px; color: #C9B48F">TÔNG MÔN</div>
+        <div class="battle-only" style="position: absolute; left: 16px; top: 60px; font-size: 13px; font-weight: 700; color: var(--bad)">−2 linh mạch</div>
+
+        <!-- nhãn ô -->
+        <div class="slotlbl" style="left: 216px">Ô 1 · vị trí 2</div>
+        <div class="slotlbl" style="left: 292px">Ô 2 · vị trí 3</div>
+        <div class="slotlbl" style="left: 368px">Ô 3 · vị trí 4</div>
+        <div class="slotlbl" style="left: 444px">Ô 4 · vị trí 5</div>
+
+        <!-- ô 1: Kiếm tu Kim (đang chọn) -->
+        <button class="unit" style="left: 216px; border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(212,166,74,.15)">
+          <div class="hp battle-only"><i style="width: 100%"></i></div>
+          <div class="spr" style="--c: var(--kim)"><i></i><img src="../godot/assets/characters/kiem_tu.png" alt=""></div>
+          <div class="nm">Kiếm tu</div>
+          <span class="el" style="background: var(--kim)">Kim</span>
+          <div class="tag prep-only" style="color: var(--bad)">✗ Hỏa</div>
+          <div class="meta battle-only">24/24</div>
+        </button>
+        <!-- ô 2: Lôi phù sư Mộc -->
+        <button class="unit" style="left: 292px">
+          <div class="hp battle-only"><i style="width: 100%"></i></div>
+          <div class="spr" style="--c: var(--moc)"><i></i><img src="../godot/assets/characters/loi_phu_su.png" alt=""></div>
+          <div class="nm">Lôi phù sư</div>
+          <span class="el" style="background: var(--moc)">Mộc</span>
+          <div class="tag prep-only" style="color: var(--good)">✓ Thổ</div>
+          <div class="meta battle-only">26/26</div>
+        </button>
+        <!-- ô 3: trống -->
+        <button class="empty prep-only" style="left: 368px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Trống</button>
+        <div class="battle-only" style="position: absolute; left: 368px; top: 150px; width: 72px; height: 170px; box-sizing: border-box; border: 2px dashed #2F2620; border-radius: 10px"></div>
+        <!-- ô 4: Thể tu Thủy -->
+        <button class="unit" style="left: 444px">
+          <div class="hp battle-only" style="height: 4px"><i style="width: 70%; height: 4px; background: var(--blue)"></i></div>
+          <div class="hp battle-only"><i style="width: 62%"></i></div>
+          <div class="spr" style="--c: var(--thuy)"><i></i><img src="../godot/assets/characters/the_tu.png" alt=""></div>
+          <div class="nm">Thể tu</div>
+          <span class="el" style="background: var(--thuy); color: #0B1218">Thủy</span>
+          <div class="tag prep-only" style="color: var(--good)">✓ Hỏa</div>
+          <div class="meta battle-only">30/48</div>
+        </button>
+
+        <!-- prep: dự báo yêu ở cửa vào -->
+        <div class="prep-only" style="position: absolute; left: 616px; top: 110px; width: 264px; box-sizing: border-box; padding: 12px; border-radius: 10px; background: rgba(17,14,12,.8); border: 1px solid #3A2F25; display: flex; flex-direction: column; gap: 14px; align-items: flex-end">
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+            <div style="display: flex; gap: 5px"><span class="ghostspr"><img src="../godot/assets/enemies/phong_ho.png" alt="" style="width: 38px; height: 38px"><i style="width: 23px; background: var(--hoa)"></i></span><span class="ghostspr"><img src="../godot/assets/enemies/phong_ho.png" alt="" style="width: 38px; height: 38px"><i style="width: 23px; background: var(--hoa)"></i></span><span class="ghostspr"><img src="../godot/assets/enemies/phong_ho.png" alt="" style="width: 38px; height: 38px"><i style="width: 23px; background: var(--hoa)"></i></span><span class="ghostspr"><img src="../godot/assets/enemies/phong_ho.png" alt="" style="width: 38px; height: 38px"><i style="width: 23px; background: var(--hoa)"></i></span></div>
+            <div style="font-size: 12px"><b>← Nhóm 1 · 4 Phong hồ</b> <span style="color: var(--mu)">nhanh, HP 10</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+            <div style="display: flex; gap: 6px"><span class="ghostspr"><img src="../godot/assets/enemies/thach_quy.png" alt="" style="width: 48px; height: 48px"><i style="width: 29px; background: var(--tho)"></i></span><span class="ghostspr"><img src="../godot/assets/enemies/thach_quy.png" alt="" style="width: 48px; height: 48px"><i style="width: 29px; background: var(--tho)"></i></span></div>
+            <div style="font-size: 12px"><b>← Nhóm 2 · 2 Thạch quy</b> <span style="color: var(--mu)">nặng, đánh 7/s</span></div>
+          </div>
+          <div style="font-size: 11px; color: var(--mu); text-align: right">Hai nhóm ra song song, mỗi giây một con.<br>Ô 4 là ô đỡ đòn đầu tiên.</div>
+        </div>
+
+        <!-- battle: yêu đang đánh -->
+        <div class="battle-only">
+          <span class="ering" style="left: 518.72px; top: 204px; width: 35px; background: var(--hoa)"></span><img class="sprite" src="../godot/assets/enemies/phong_ho.png" alt="Phong hồ" style="left: 509px; top: 154px; width: 54px; height: 54px;">
+          <div class="foe-hp" style="left: 522px; top: 146px; width: 28px"><i style="width: 30%"></i></div>
+          <span class="ering" style="left: 530.72px; top: 252px; width: 35px; background: var(--hoa)"></span><img class="sprite" src="../godot/assets/enemies/phong_ho.png" alt="Phong hồ" style="left: 521px; top: 202px; width: 54px; height: 54px;">
+          <div class="foe-hp" style="left: 534px; top: 194px; width: 28px"><i style="width: 100%"></i></div>
+          <span class="ering" style="left: 600.24px; top: 294px; width: 44px; background: var(--tho)"></span><img class="sprite" src="../godot/assets/enemies/thach_quy.png" alt="Thạch quy" style="left: 588px; top: 230px; width: 68px; height: 68px; filter: drop-shadow(0 0 6px #8FD3F0) drop-shadow(0 0 2px #8FD3F0);">
+          <div class="foe-hp" style="left: 600px; top: 214px; width: 44px"><i style="width: 45%"></i></div>
+          <div style="position: absolute; left: 598px; top: 300px; font-size: 10px; color: var(--blue)">chậm 25%</div>
+          <span class="ering" style="left: 796.72px; top: 228px; width: 35px; background: var(--hoa)"></span><img class="sprite" src="../godot/assets/enemies/phong_ho.png" alt="Phong hồ" style="left: 787px; top: 178px; width: 54px; height: 54px;">
+          <div class="foe-hp" style="left: 800px; top: 170px; width: 28px"><i style="width: 100%"></i></div>
+          <div style="position: absolute; left: 834px; top: 213px; width: 36px; height: 2px; background: linear-gradient(90deg, rgba(232,87,74,.5), rgba(232,87,74,0))"></div>
+          <span class="ering" style="left: 740.24px; top: 294px; width: 44px; background: var(--tho)"></span><img class="sprite" src="../godot/assets/enemies/thach_quy.png" alt="Thạch quy" style="left: 728px; top: 230px; width: 68px; height: 68px;">
+          <div class="foe-hp" style="left: 740px; top: 214px; width: 44px"><i style="width: 100%"></i></div>
+          <div class="dmg" style="left: 556px; top: 150px; font-size: 18px; color: var(--good)">5,2</div>
+          <div class="dmg" style="left: 590px; top: 182px; font-size: 15px; color: var(--bad)">6,4</div>
+          <div class="dmg" style="left: 612px; top: 214px; font-size: 20px; color: var(--good)">13</div>
+          <div class="dmg" style="left: 456px; top: 112px; font-size: 13px; color: var(--bad)">−2,4</div>
+        </div>
+      </section>
+
+      <!-- BOTTOM: prep = đệ tử đang chọn / battle = diễn biến -->
+      <section class="panel prep-only" aria-label="Đệ tử đang chọn" style="flex: 1; min-height: 0; padding: 12px 14px; display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--line); padding-right: 14px">
+          <div style="display: flex; align-items: center; gap: 10px"><img src="../godot/assets/characters/portrait_kiem_tu.png" alt="" style="width: 56px; height: 56px; border-radius: 10px; object-fit: cover; object-position: top; border: 2px solid var(--kim); background: #2B231B">
+            <div><b style="font-family: 'Noto Serif', serif; font-size: 15px">Kiếm tu</b><div style="font-size: 11px; color: var(--mu)">Ô 1 · vị trí 2 · Luyện Khí</div></div></div>
+          <div style="font-size: 12px; color: #CFC2AE">HP 24 · 8 sát thương/s · tầm 4</div>
+          <div style="display: flex; gap: 6px; margin-top: auto"><button class="btn" style="flex: 1; font-size: 12px; min-height: 34px">Về Tàng Kinh</button><button class="btn" style="flex: 1; font-size: 12px; min-height: 34px; color: var(--bad); border-color: #5A3028">Tán công</button></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between"><b style="font-size: 12px">Trúc Cơ</b><span style="font-size: 11px; color: var(--bad)">cần 3 tinh nguyên</span></div>
+          <button disabled style="text-align: left; color: #CFC2AE; background: #201A15; border: 1px solid var(--line); border-radius: 8px; padding: 8px; opacity: .75"><b style="color: var(--tx)">Nhất Kiếm Phá</b><br><span style="font-size: 11px">Sát thương 8 → 13</span></button>
+          <button disabled style="text-align: left; color: #CFC2AE; background: #201A15; border: 1px solid var(--line); border-radius: 8px; padding: 8px; opacity: .75"><b style="color: var(--tx)">Phân Quang Kiếm</b><br><span style="font-size: 11px">+4 lên một yêu khác</span></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between"><b style="font-size: 12px">Chuyển linh căn</b><span style="font-size: 11px; color: var(--mu)">2 tinh nguyên · 1 lần/đợt</span></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+            <button style="min-height: 36px; font-size: 12px; font-weight: 700; color: #0B1218; background: var(--thuy); border: 2px solid #CDE9FB; border-radius: 6px">Thủy · khắc Hỏa</button>
+            <button class="btn" style="min-height: 36px; font-size: 12px; color: var(--moc)">Mộc</button>
+            <button class="btn" style="min-height: 36px; font-size: 12px; color: var(--hoa)">Hỏa</button>
+            <button class="btn" style="min-height: 36px; font-size: 12px; color: #C99363">Thổ</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="battle-only" style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 12px; color: var(--gold); letter-spacing: 1px">TÁC ĐỘNG LÊN TÔNG MÔN</b>
+          <div style="display: flex; justify-content: space-between"><span>Linh mạch đã mất</span><b style="color: var(--bad)">−2</b></div>
+          <div style="display: flex; justify-content: space-between"><span>Yêu đã lọt qua</span><b>1</b></div></div>
+        <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 12px; color: var(--gold); letter-spacing: 1px">CHÚ GIẢI</b>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px"><span><b style="color: var(--good)">Xanh</b> khắc ×1,3</span><span><b style="color: var(--bad)">Đỏ</b> bị khắc ×0,8</span><span><b style="color: var(--blue)">Viền lam</b> làm chậm</span><span><b style="color: #F0C96A">Viền vàng</b> choáng</span></div></div>
+        <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #BFB09C"><b style="font-size: 12px; color: var(--gold); letter-spacing: 1px">DIỄN BIẾN</b>
+          <div>06,1s · Lôi phù sư đánh Thạch quy <span style="color: var(--good)">13</span></div>
+          <div>05,8s · Phong hồ lọt qua sơn môn</div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+function setPhase(p){document.getElementById('app').dataset.phase=p;}
+if(location.hash==='#battle')setPhase('battle');
+addEventListener('hashchange',function(){setPhase(location.hash==='#battle'?'battle':'prep');});
+</script>
+</body>
+</html>

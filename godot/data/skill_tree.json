@@ -1,0 +1,625 @@
+{
+  "version": 2,
+  "layout": {
+    "type": "radial",
+    "center": [
+      440,
+      340
+    ],
+    "rings": [
+      115,
+      210,
+      292
+    ],
+    "note": "Hướng theo vòng tương khắc Kim → Mộc → Thổ → Thủy → Hỏa. Vòng ngoài R3+ dành cho nút mở rộng."
+  },
+  "regions": [
+    {
+      "id": "goc",
+      "name": "Nhập Môn",
+      "color": "#D4A64A"
+    },
+    {
+      "id": "kim",
+      "element": "Kim",
+      "name": "Khí Vận",
+      "desc": "Chiêu mộ · kinh tế",
+      "angle": -90,
+      "color": "#E0C25A"
+    },
+    {
+      "id": "moc",
+      "element": "Mộc",
+      "name": "Tu Luyện",
+      "desc": "Đệ tử · cảnh giới",
+      "angle": -18,
+      "color": "#5CB85C"
+    },
+    {
+      "id": "tho",
+      "element": "Thổ",
+      "name": "Hộ Sơn",
+      "desc": "Linh mạch · phòng thủ",
+      "angle": 54,
+      "color": "#C08A52"
+    },
+    {
+      "id": "thuy",
+      "element": "Thủy",
+      "name": "Linh Dược",
+      "desc": "Hồi máu · hồi sinh",
+      "angle": 126,
+      "color": "#4AA3E8"
+    },
+    {
+      "id": "hoa",
+      "element": "Hỏa",
+      "name": "Sát Phạt",
+      "desc": "Sát thương · tương khắc",
+      "angle": 198,
+      "color": "#E8574A"
+    }
+  ],
+  "caps": {
+    "board.cost.discount_pct": 50,
+    "element.mult.ally.khac": 1.6
+  },
+  "nodes": [
+    {
+      "id": "goc",
+      "name": "Nhập Môn",
+      "region": "goc",
+      "tier": "dai",
+      "pos": [
+        440,
+        340
+      ],
+      "cost": 0,
+      "requires": {},
+      "icon": "nhap_mon",
+      "glyph": "门",
+      "effects": [],
+      "desc": "Gốc"
+    },
+    {
+      "id": "kim.tu_bao",
+      "name": "Tụ Bảo",
+      "region": "kim",
+      "tier": "tieu",
+      "pos": [
+        440,
+        225
+      ],
+      "cost": 2,
+      "requires": {
+        "any": [
+          "goc"
+        ]
+      },
+      "icon": "tu_bao",
+      "glyph": "宝",
+      "effects": [
+        {
+          "type": "start.resource",
+          "resource": "linh_thach",
+          "add": 1
+        }
+      ],
+      "desc": "+1 linh thạch khởi đầu"
+    },
+    {
+      "id": "kim.linh_kho",
+      "name": "Linh Khố",
+      "region": "kim",
+      "tier": "trung",
+      "pos": [
+        382,
+        138
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "kim.tu_bao"
+        ]
+      },
+      "icon": "linh_kho",
+      "glyph": "库",
+      "effects": [
+        {
+          "type": "cap.resource",
+          "resource": "linh_thach",
+          "add": 2
+        }
+      ],
+      "desc": "Giới hạn linh thạch +2"
+    },
+    {
+      "id": "kim.thien_co",
+      "name": "Thiên Cơ",
+      "region": "kim",
+      "tier": "trung",
+      "pos": [
+        498,
+        138
+      ],
+      "cost": 4,
+      "requires": {
+        "any": [
+          "kim.tu_bao"
+        ]
+      },
+      "icon": "thien_co",
+      "glyph": "机",
+      "effects": [
+        {
+          "type": "board.weight",
+          "symbol": "tap",
+          "add": -3
+        }
+      ],
+      "desc": "Tạp khí 24 → 21"
+    },
+    {
+      "id": "kim.dai_dien",
+      "name": "Đại Diễn",
+      "region": "kim",
+      "tier": "dai",
+      "pos": [
+        440,
+        48
+      ],
+      "cost": 6,
+      "requires": {
+        "all": [
+          "kim.linh_kho",
+          "kim.thien_co"
+        ]
+      },
+      "icon": "dai_dien",
+      "glyph": "衍",
+      "effects": [
+        {
+          "type": "board.cost",
+          "first_free": true
+        }
+      ],
+      "desc": "Khai quẻ đầu miễn phí"
+    },
+    {
+      "id": "moc.can_cot",
+      "name": "Căn Cốt",
+      "region": "moc",
+      "tier": "tieu",
+      "pos": [
+        549,
+        304
+      ],
+      "cost": 2,
+      "requires": {
+        "any": [
+          "goc"
+        ]
+      },
+      "icon": "can_cot",
+      "glyph": "骨",
+      "effects": [
+        {
+          "type": "rule.flag",
+          "flag": "choose_starter_element"
+        }
+      ],
+      "desc": "Thể tu khởi đầu khắc yêu đợt 1"
+    },
+    {
+      "id": "moc.ngo_tinh",
+      "name": "Ngộ Tính",
+      "region": "moc",
+      "tier": "trung",
+      "pos": [
+        614,
+        223
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "moc.can_cot"
+        ]
+      },
+      "icon": "ngo_tinh",
+      "glyph": "悟",
+      "effects": [
+        {
+          "type": "merge.bonus",
+          "add": 1,
+          "once_per_run": true
+        }
+      ],
+      "desc": "Hợp thành đầu +1 tu vi"
+    },
+    {
+      "id": "moc.tang_kinh_mo_rong",
+      "name": "Thanh Mộc Hộ Mạch",
+      "region": "moc",
+      "tier": "trung",
+      "pos": [
+        650,
+        333
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "moc.can_cot"
+        ]
+      },
+      "icon": "tang_kinh_mo_rong",
+      "glyph": "脈",
+      "effects": [
+        {
+          "type": "start.resource",
+          "resource": "linh_mach",
+          "add": 3
+        },
+        {
+          "type": "cap.resource",
+          "resource": "linh_mach",
+          "add": 3
+        }
+      ],
+      "desc": "Linh mạch đầu ván & tối đa +3"
+    },
+    {
+      "id": "moc.song_tu",
+      "name": "Song Tu",
+      "region": "moc",
+      "tier": "dai",
+      "pos": [
+        718,
+        250
+      ],
+      "cost": 6,
+      "requires": {
+        "all": [
+          "moc.ngo_tinh",
+          "moc.tang_kinh_mo_rong"
+        ]
+      },
+      "icon": "song_tu",
+      "glyph": "双",
+      "effects": [
+        {
+          "type": "start.unit",
+          "sect": "random",
+          "element": "random"
+        }
+      ],
+      "desc": "+1 đệ tử khởi đầu"
+    },
+    {
+      "id": "tho.dia_mach",
+      "name": "Địa Mạch",
+      "region": "tho",
+      "tier": "tieu",
+      "pos": [
+        508,
+        433
+      ],
+      "cost": 2,
+      "requires": {
+        "any": [
+          "goc"
+        ]
+      },
+      "icon": "dia_mach",
+      "glyph": "地",
+      "effects": [
+        {
+          "type": "start.resource",
+          "resource": "linh_mach",
+          "add": 2
+        },
+        {
+          "type": "cap.resource",
+          "resource": "linh_mach",
+          "add": 2
+        }
+      ],
+      "desc": "Linh mạch 22"
+    },
+    {
+      "id": "tho.ho_son_tran",
+      "name": "Hộ Sơn Trận",
+      "region": "tho",
+      "tier": "trung",
+      "pos": [
+        605,
+        469
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "tho.dia_mach"
+        ]
+      },
+      "icon": "ho_son_tran",
+      "glyph": "护",
+      "effects": [
+        {
+          "type": "rule.flag",
+          "flag": "block_first_leak",
+          "excludes_boss": true
+        }
+      ],
+      "desc": "Chặn 1 lần lọt"
+    },
+    {
+      "id": "tho.ban_thach",
+      "name": "Bàn Thạch",
+      "region": "tho",
+      "tier": "trung",
+      "pos": [
+        512,
+        537
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "tho.dia_mach"
+        ]
+      },
+      "icon": "ban_thach",
+      "glyph": "磐",
+      "effects": [
+        {
+          "type": "sect.stat",
+          "sect": "the",
+          "stat": "hp",
+          "add": 8
+        }
+      ],
+      "desc": "Thể tu HP +8"
+    },
+    {
+      "id": "tho.tran_son_chi_bao",
+      "name": "Trấn Sơn Chi Bảo",
+      "region": "tho",
+      "tier": "dai",
+      "pos": [
+        612,
+        576
+      ],
+      "cost": 6,
+      "requires": {
+        "all": [
+          "tho.ho_son_tran",
+          "tho.ban_thach"
+        ]
+      },
+      "icon": "tran_son_chi_bao",
+      "glyph": "镇",
+      "effects": [
+        {
+          "type": "start.relic",
+          "pool": "all"
+        }
+      ],
+      "desc": "Pháp bảo khởi đầu"
+    },
+    {
+      "id": "thuy.thanh_tam",
+      "name": "Thanh Tâm",
+      "region": "thuy",
+      "tier": "tieu",
+      "pos": [
+        372,
+        433
+      ],
+      "cost": 2,
+      "requires": {
+        "any": [
+          "goc"
+        ]
+      },
+      "icon": "thanh_tam",
+      "glyph": "清",
+      "effects": [
+        {
+          "type": "sect.stat",
+          "sect": "dan",
+          "stat": "heal",
+          "add": 1
+        }
+      ],
+      "desc": "Đan sư hồi +1/giây"
+    },
+    {
+      "id": "thuy.ngoc_dich",
+      "name": "Ngọc Dịch",
+      "region": "thuy",
+      "tier": "trung",
+      "pos": [
+        368,
+        537
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "thuy.thanh_tam"
+        ]
+      },
+      "icon": "ngoc_dich",
+      "glyph": "玉",
+      "effects": [
+        {
+          "type": "sect.stat",
+          "sect": "dan",
+          "stat": "heal",
+          "add": 2
+        }
+      ],
+      "desc": "Đan sư hồi +2"
+    },
+    {
+      "id": "thuy.hoi_nguyen",
+      "name": "Hồi Nguyên",
+      "region": "thuy",
+      "tier": "trung",
+      "pos": [
+        275,
+        469
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "thuy.thanh_tam"
+        ]
+      },
+      "icon": "hoi_nguyen",
+      "glyph": "元",
+      "effects": [
+        {
+          "type": "rule.flag",
+          "flag": "low_hp_heal_mult",
+          "threshold": 0.3,
+          "mul": 2
+        }
+      ],
+      "desc": "Dưới 30% HP hồi ×2"
+    },
+    {
+      "id": "thuy.bat_diet_dan",
+      "name": "Bất Diệt Đan",
+      "region": "thuy",
+      "tier": "dai",
+      "pos": [
+        268,
+        576
+      ],
+      "cost": 6,
+      "requires": {
+        "all": [
+          "thuy.ngoc_dich",
+          "thuy.hoi_nguyen"
+        ]
+      },
+      "icon": "bat_diet_dan",
+      "glyph": "丹",
+      "effects": [
+        {
+          "type": "rule.flag",
+          "flag": "revive_first_fallen",
+          "hp_pct": 0.3
+        }
+      ],
+      "desc": "Hồi sinh 1 lần/đợt"
+    },
+    {
+      "id": "hoa.phong_nhan",
+      "name": "Phong Nhận",
+      "region": "hoa",
+      "tier": "tieu",
+      "pos": [
+        331,
+        304
+      ],
+      "cost": 2,
+      "requires": {
+        "any": [
+          "goc"
+        ]
+      },
+      "icon": "phong_nhan",
+      "glyph": "刃",
+      "effects": [
+        {
+          "type": "sect.stat",
+          "sect": "kiem",
+          "stat": "dmg",
+          "add": 1
+        }
+      ],
+      "desc": "Kiếm tu +1 sát thương"
+    },
+    {
+      "id": "hoa.ngu_hanh_tinh_thong",
+      "name": "Ngũ Hành Tinh Thông",
+      "region": "hoa",
+      "tier": "trung",
+      "pos": [
+        230,
+        333
+      ],
+      "cost": 4,
+      "requires": {
+        "any": [
+          "hoa.phong_nhan"
+        ]
+      },
+      "icon": "ngu_hanh_tinh_thong",
+      "glyph": "五",
+      "effects": [
+        {
+          "type": "element.mult",
+          "side": "ally",
+          "case": "khac",
+          "add": 0.05
+        }
+      ],
+      "desc": "Khắc ×1,35"
+    },
+    {
+      "id": "hoa.loi_dong",
+      "name": "Lôi Động",
+      "region": "hoa",
+      "tier": "trung",
+      "pos": [
+        266,
+        223
+      ],
+      "cost": 3,
+      "requires": {
+        "any": [
+          "hoa.phong_nhan"
+        ]
+      },
+      "icon": "loi_dong",
+      "glyph": "雷",
+      "effects": [
+        {
+          "type": "sect.stat",
+          "sect": "loi",
+          "stat": "slow",
+          "add": 0.1
+        }
+      ],
+      "desc": "Làm chậm +10%"
+    },
+    {
+      "id": "hoa.phan_thien",
+      "name": "Phần Thiên",
+      "region": "hoa",
+      "tier": "dai",
+      "pos": [
+        162,
+        250
+      ],
+      "cost": 6,
+      "requires": {
+        "all": [
+          "hoa.ngu_hanh_tinh_thong",
+          "hoa.loi_dong"
+        ]
+      },
+      "icon": "phan_thien",
+      "glyph": "焚",
+      "effects": [
+        {
+          "type": "rule.flag",
+          "flag": "khac_kill_burst",
+          "dmg": 6,
+          "radius": 1
+        }
+      ],
+      "desc": "Hạ bằng đòn khắc → nổ 6"
+    }
+  ]
+}
