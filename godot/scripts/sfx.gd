@@ -1,23 +1,15 @@
 extends Node
-## Âm thanh game. Gọi play("ten") cho hiệu ứng, play_music("prep"|"battle"|"") cho nhạc nền.
-## File res://assets/sfx/<ten>.ogg|.wav được ưu tiên (bộ "Hiện đại" sinh bằng tools/sfx/build_sfx.mjs);
+## Âm thanh game. Gọi play("ten") cho hiệu ứng.
+## File res://assets/sfx/<ten>.ogg|.wav được ưu tiên (bộ "Mẫu mới" sinh bằng tools/sfx/build_sfx.mjs);
 ## thiếu file thì dùng âm tổng hợp bằng code bên dưới làm dự phòng.
 
 const RATE := 22050
-const MUSIC_DB := -17.0
 var streams := {}
 var players: Array = []
 var next_player := 0
 var last_played := {}
-var muted := false:
-	set(v):
-		muted = v
-		if music_player != null:
-			music_player.stream_paused = v
+var muted := false
 var volume_db := -6.0
-var music_player: AudioStreamPlayer
-var music_name := ""
-var music_tween: Tween
 
 
 func _ready() -> void:
@@ -26,9 +18,6 @@ func _ready() -> void:
 		p.volume_db = volume_db
 		add_child(p)
 		players.append(p)
-	music_player = AudioStreamPlayer.new()
-	music_player.volume_db = -80.0
-	add_child(music_player)
 	_build()
 
 
@@ -45,39 +34,6 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	p.pitch_scale = pitch
 	p.volume_db = volume_db + vol_db
 	p.play()
-
-
-## Chuyển nhạc nền có fade. "" = tắt. Gọi lại cùng tên thì bỏ qua.
-func play_music(name: String) -> void:
-	if name == music_name:
-		return
-	music_name = name
-	if music_tween != null:
-		music_tween.kill()
-	music_tween = create_tween()
-	if music_player.playing:
-		music_tween.tween_property(music_player, "volume_db", -60.0, 0.6)
-		music_tween.tween_callback(music_player.stop)
-	if name == "":
-		return
-	var path := "res://assets/music/%s_loop.wav" % name
-	if not ResourceLoader.exists(path):
-		path = "res://assets/music/%s_loop.ogg" % name
-		if not ResourceLoader.exists(path):
-			return
-	var st: AudioStream = load(path)
-	if st is AudioStreamWAV and st.loop_mode == AudioStreamWAV.LOOP_DISABLED:
-		st.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		st.loop_begin = 0
-		st.loop_end = int(st.get_length() * st.mix_rate)
-	elif st is AudioStreamOggVorbis:
-		st.loop = true
-	music_tween.tween_callback(func():
-		music_player.stream = st
-		music_player.volume_db = -40.0
-		music_player.stream_paused = muted
-		music_player.play())
-	music_tween.tween_property(music_player, "volume_db", MUSIC_DB, 0.8)
 
 
 # ---------------- tổng hợp ----------------

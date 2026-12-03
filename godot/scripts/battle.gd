@@ -492,7 +492,7 @@ func _cast_active(u, ev: Array) -> void:
 		"dan":
 			for o in units:
 				if o.alive:
-					o.hp = minf(o.max_hp, o.hp + 18.0 * u.pm)
+					o.hp = minf(o.max_hp, o.hp + VK.DAN_ACTIVE_HEAL * u.pm)
 					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.6, u.row, o.row, u.el)
 			add_vfx("act_dan", u.pos, u.pos, Color(0.5, 0.95, 0.75), 0.7, u.row, u.row, u.el)
 			add_fx(u.pos, "Linh Đan Phổ Tế!", C_BLUE, -30.0, true, true, u.row)

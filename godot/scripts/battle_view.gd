@@ -11,6 +11,7 @@ const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
+const DAMAGE_FONT = preload("res://assets/fonts/damage_numbers.fnt")
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -56,8 +57,10 @@ var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên
 var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
 var battle = null
 var sfx = null
+var forest_map := VK.BG_DEFAULT_FOREST
 var speed := 1.0
 var acc := 0.0
+var claw_tick := -1
 var notified := false
 var clock := 0.0
 var drop_hover: Dictionary = {}
@@ -121,7 +124,7 @@ func ux(pos: float) -> float:
 
 
 func ex(pos: float) -> float:
-	return xp(pos) + 56.0
+	return xp(pos)
 
 
 func snd(name: String, pitch := 1.0, vol_db := 0.0) -> void:
@@ -141,6 +144,7 @@ func start(b) -> void:
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	acc = 0.0
+	claw_tick = -1
 	notified = false
 	show_banner("ĐỢT %d" % game.wave)
 	snd("wave_start")
@@ -182,6 +186,8 @@ func _process(delta: float) -> void:
 		for v in battle.vfx:
 			if v.new:
 				v.new = false
+				if v.kind == "claw":
+					claw_tick = battle.n
 				_vfx_sound(v)
 				if String(v.kind).begins_with("sk_"):
 					skill_vfx.play(v)
@@ -212,10 +218,10 @@ func _process(delta: float) -> void:
 		if battle.over != "" and not notified:
 			notified = true
 			if battle.over == "win":
-				show_banner("ĐẨY LÙI YÊU TRIỀU", Color(0.5, 0.9, 0.6), 1.8)
+				show_banner("Chiến thắng", Color(0.5, 0.9, 0.6), 1.8)
 				snd("win")
 			else:
-				show_banner("TÔNG MÔN THẤT THỦ", Color(1, 0.4, 0.35), 2.2)
+				show_banner("THẤT THỦ",Color(1, 0.4, 0.35), 2.2)
 				snd("lose")
 			finished.emit()
 	queue_redraw()
@@ -443,6 +449,20 @@ func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
 	draw_string(font(), Vector2(c.x - 140, c.y), s, HORIZONTAL_ALIGNMENT_CENTER, 280, fs, col)
 
 
+func _draw_damage_number(text: String, center: Vector2, color: Color) -> void:
+	var size := 18
+	var width := DAMAGE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var origin := Vector2(roundf(center.x - width / 2.0), roundf(center.y))
+	var shade := Color(0.10, 0.065, 0.05, color.a * 0.9)
+	for offset in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 2)]:
+		draw_string(DAMAGE_FONT, origin + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, shade)
+	draw_string(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+func _uses_damage_font(text: String) -> bool:
+	return text.is_valid_float() and not text.begins_with("+") and not text.containsn("e")
+
+
 func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0) -> void:
 	draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.65))
 	draw_rect(Rect2(x, y, w * clampf(f, 0.0, 1.0), h), col)
@@ -515,6 +535,36 @@ func _bg_layers() -> Array:
 	return out
 
 
+func _forest_background() -> Texture2D:
+	var path := String(VK.BG_FOREST_MAPS.get(forest_map, ""))
+	return VK.tex(path) if not path.is_empty() else null
+
+
+func _draw_forest_atmosphere() -> void:
+	var mist := VK.tex(VK.BG_FOREST_MIST)
+	if mist != null:
+		_draw_forest_mist(mist, Vector2(288, 49), 42.0, 48.0, 23.0, 0.34, 5.0)
+		_draw_forest_mist(mist, Vector2(396, 53), 80.0, 37.0, 26.0, 0.38, 10.0)
+		_draw_forest_mist(mist, Vector2(459, 57), 117.0, 30.0, 15.0, 0.22, 14.0)
+	var cranes := VK.tex(VK.BG_FOREST_CRANES)
+	if cranes == null:
+		return
+	var progress := fposmod(clock + 11.0, 38.0) / 38.0
+	var flock := Vector2(lerpf(-108.0, W + 72.0, progress), 51.0 - sin(progress * PI) * 17.0)
+	var frame_size := Vector2(cranes.get_width() / 4.0, cranes.get_height())
+	for i in 3:
+		var frame := int(fposmod(clock + i * 0.23, 0.68) / 0.17) % 4
+		var at := flock + Vector2(54.0 - 27.0 * i, 10.0 * i)
+		draw_texture_rect_region(cranes, Rect2(at, Vector2(28.0, 21.0)),
+			Rect2(Vector2(frame_size.x * frame, 0), frame_size), Color(1, 1, 1, 0.92))
+
+
+func _draw_forest_mist(texture: Texture2D, size: Vector2, y: float, period: float, delay: float, opacity: float, parallax: float) -> void:
+	var phase := fposmod(clock + delay, period) / period
+	var x := lerpf(-size.x - parallax, W + parallax, phase) - par.x * parallax
+	draw_texture_rect(texture, Rect2(Vector2(x, y), size), false, Color(1, 1, 1, opacity))
+
+
 func _draw() -> void:
 	var off := Vector2.ZERO
 	if shake > 0.0:
@@ -522,10 +572,16 @@ func _draw() -> void:
 	draw_set_transform(off, 0.0, Vector2.ONE)
 	var rect := Rect2(Vector2.ZERO, Vector2(W, H))
 	draw_rect(rect, Color(0.08, 0.065, 0.055))
-	var bg: Texture2D = VK.tex(VK.BG_LANE)
-	var layers := _bg_layers()
+	var forest := _forest_background()
+	var bg: Texture2D = VK.tex(VK.BG_LANE) if forest == null else null
+	var layers := _bg_layers() if forest == null else []
 	var bg_full := false
-	if not layers.is_empty():
+	if forest != null:
+		bg_full = true
+		draw_texture_rect(forest, rect, false)
+		_draw_forest_atmosphere()
+		_draw_footer()
+	elif not layers.is_empty():
 		# nhiều lớp, xa → gần; mỗi lớp lệch theo par (chuột + lắc nhẹ) nhân biên độ của lớp, mây trôi liên tục
 		bg_full = true
 		for i in layers.size():
@@ -720,6 +776,9 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 
 func _draw_battle() -> void:
 	var alpha := clampf(acc / 0.1, 0.0, 1.0) if battle.over == "" else 1.0
+	# Sát thương cận chiến và hiệu ứng dùng vị trí ở bước vừa xử lý.
+	if battle.n == claw_tick:
+		alpha = 1.0
 	# vẽ theo độ sâu (xa → gần) để có chiều sâu
 	var items: Array = []
 	for u in battle.units:
@@ -727,10 +786,7 @@ func _draw_battle() -> void:
 	for e in battle.enemies:
 		if not e.alive and e.death_t <= 0.0:
 			continue
-		var d: float = float(e.row)
-		if e.has("vd"):
-			d = e.vd
-		items.append([d, 1, e])
+		items.append([_enemy_depth(e, alpha), 1, e])
 	items.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	for it in items:
 		if it[1] == 0:
@@ -742,8 +798,12 @@ func _draw_battle() -> void:
 	for f in battle.fx:
 		var r: float = float(f.get("row", 1.0))
 		var on_u: bool = f.get("on_unit", false)
-		var p := Vector2(xp(f.pos) + f.jx + (0.0 if on_u else 56.0), (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
-		ctext(f.text, p, 16 if f.big else 13, Color(f.col, clampf(f.life * 1.6, 0.0, 1.0)))
+		var p := Vector2(xp(f.pos) + f.jx, (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
+		var color := Color(f.col, clampf(f.life * 1.6, 0.0, 1.0))
+		if _uses_damage_font(f.text):
+			_draw_damage_number(f.text, p, color)
+		else:
+			ctext(f.text, p, 16 if f.big else 13, color)
 
 
 func _draw_battle_unit(u, alpha := 1.0) -> void:
@@ -768,23 +828,18 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		draw_arc(Vector2(cx, by - 44 * s), 44 * s + sin(clock * 12.0) * 2.0, 0, TAU, 40, Color(1, 0.84, 0.42), 3.0)
 
 
+func _enemy_depth(e, alpha: float) -> float:
+	return lerpf(e.prev_row, e.row, alpha) if e.alive else e.row
+
+
 func _draw_enemy(e, alpha: float) -> void:
 	var d = VK.ENEMY[e.type]
 	var pos: float = lerpf(e.prev_pos, e.pos, alpha) if e.alive else e.pos
-	var tx := ex(pos) + float(int(e.ord) % 2) * 14.0
-	if e.boss:
-		tx = xp(pos) + 70.0
-	var td: float = float(e.row)
-	if not e.has("vx"):
-		e.vx = tx
-		e.vd = td
-	var sm := 1.0 - exp(-get_process_delta_time() * 12.0)
-	e.vx = lerpf(e.vx, tx, sm)
-	e.vd = lerpf(e.vd, td, sm * 0.6) # đổi hướng sang người đứng trước một cách mượt
-	var s := sc(e.vd)
+	var depth := _enemy_depth(e, alpha)
+	var s := sc(depth)
 	var sz: float = float(d.size) * s
-	var cx: float = e.vx + _lunge(e.atk_t, -1.0, 14.0)
-	var by: float = gy(e.vd)
+	var cx := ex(pos) + _lunge(e.atk_t, -1.0, 14.0)
+	var by := gy(depth)
 	if e.alive and e.stun_t <= 0.0 and absf(e.pos - e.prev_pos) > 0.0001:
 		by -= absf(sin(clock * 7.0 + e.ord)) * 2.5
 	var mod := Color.WHITE
@@ -802,7 +857,7 @@ func _draw_enemy(e, alpha: float) -> void:
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], mod.a))
 	if e.get("shell_t", 0.0) > 0.0: # Huyền Giáp
 		draw_arc(Vector2(cx, by - sz * 0.45), sz * 0.5 + sin(clock * 8.0) * 3.0, 0, TAU, 48, Color(0.5, 0.83, 1.0, 0.8), 4.0)
-	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(e.vd, mod))
+	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(depth, mod))
 	if e.alive:
 		bar(cx - sz * 0.3, by - sz - 4, sz * 0.6, e.hp / e.max_hp, Color(0.94, 0.48, 0.42), 4.0)
 		if e.stun_t > 0.0:

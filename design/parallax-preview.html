@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơn Môn · Thử parallax</title>
+<style>
+  :root { color-scheme: dark; background: #171310; color: #eee4d5; font: 16px system-ui, sans-serif; }
+  body { margin: 0; }
+  main { max-width: 1100px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+  h1 { font: 600 clamp(28px, 5vw, 46px) Georgia, serif; margin: 0 0 8px; }
+  p { color: #c0ae98; margin: 0 0 20px; }
+  canvas { display: block; width: 100%; height: auto; border: 1px solid #655442; border-radius: 6px; box-sizing: border-box; background: #30261f; }
+  .controls { display: flex; gap: 14px 24px; flex-wrap: wrap; align-items: center; padding: 18px 0; }
+  label { display: inline-flex; align-items: center; gap: 8px; }
+  button { font: inherit; background: #292119; color: inherit; border: 1px solid #655442; border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #d4a64a; color: #efd39c; }
+  input { accent-color: #d4a64a; }
+  #forest-layers { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #655442; }
+  #forest-layers[hidden] { display: none; }
+</style>
+<main>
+  <h1>Sơn Môn</h1>
+  <p>Kéo thanh góc nhìn để so chuyển động của núi, mây và tiền cảnh.</p>
+  <canvas id="scene" width="900" height="380" aria-label="Bản thử parallax sân Sơn Môn"></canvas>
+  <div class="controls">
+    <div role="group" aria-label="Phiên bản">
+      <button id="current" type="button" aria-pressed="false">Hiện tại</button>
+      <button id="proposal" type="button" aria-pressed="false">Sân đá</button>
+      <button id="forest" type="button" aria-pressed="true">Rừng Sơn Môn</button>
+    </div>
+    <label>Góc nhìn <input id="pan" type="range" min="-100" max="100" value="0"></label>
+    <label><input id="motion" type="checkbox"> Tự chuyển động</label>
+    <label><input id="foreground" type="checkbox" checked> Tiền cảnh</label>
+  </div>
+  <fieldset id="forest-layers"><legend>Lớp rừng</legend></fieldset>
+  <p id="status" role="status">Đang tải lớp ảnh…</p>
+</main>
+<script>
+const canvas = document.querySelector("#scene");
+const ctx = canvas.getContext("2d");
+const width = canvas.width;
+const height = canvas.height;
+const controls = Object.fromEntries(["current", "proposal", "forest", "pan", "motion", "foreground", "status", "forest-layers"]
+  .map(id => [id, document.getElementById(id)]));
+const sources = {
+  sky: "backgrounds/bg_lane_sky.png",
+  far: "backgrounds/bg_lane_mountains_far.png",
+  mid: "backgrounds/bg_lane_mountains_mid.png",
+  clouds: "backgrounds/bg_lane_clouds.png",
+  trees: "backgrounds/bg_lane_trees.png",
+  ground: "backgrounds/bg_lane_ground.png",
+  unit: "characters/kiem_tu.png",
+  enemy: "enemies_chibi/yeu_lang.png",
+  forestGround: "parallax-art/forest-ground.png",
+  forestRidge: "parallax-art/forest-ridge.png",
+  forestFoothill: "parallax-art/forest-foothill.png",
+  forestCloud: "parallax-art/forest-cloud.png",
+  forestMidPine: "parallax-art/forest-mid-pine.png",
+  forestMidMaple: "parallax-art/forest-mid-maple.png",
+  forestTallPine: "parallax-art/forest-tall-pine.png",
+  forestTallTree: "parallax-art/forest-tall-tree.png",
+  forestGrassLeft: "parallax-art/forest-grass-a.png",
+  forestGrassRight: "parallax-art/forest-grass-b.png",
+};
+const layers = [
+  ["sky", 0],
+  ["far", 2.4],
+  ["mid", 5.6],
+  ["clouds", 8.8],
+  ["trees", 12.8],
+  ["ground", 0],
+];
+const actors = [
+  ["unit", 219, 290, 57],
+  ["unit", 353, 344, 70],
+  ["enemy", 598, 236, 30],
+  ["enemy", 661, 290, 39],
+  ["enemy", 747, 344, 48],
+];
+const proposalRows = [275, 306, 337];
+const proposalActorSize = 52;
+const landscape = [
+  ["sky", 0, 0, 0, 1],
+  ["far", 5, 34, 0, 0.63],
+  ["clouds", 9, 50, 1.5, 0.37],
+  ["far", 11, 76, 0, 0.48],
+  ["mid", 16, 73, 0, 1],
+  ["clouds", 22, 85, 4, 0.53],
+  ["trees", 25, 78, 0, 0.77],
+];
+const foliage = {
+  pine: [266, 240, 154, 113],
+  red: [478, 258, 126, 95],
+  grass: [666, 307, 97, 47],
+  scrub: [1226, 315, 87, 39],
+};
+const grove = [
+  ["pine", 127, 248, 68], ["red", 206, 250, 55], ["pine", 293, 251, 59],
+  ["red", 428, 247, 47], ["pine", 553, 250, 67], ["red", 647, 249, 56],
+  ["pine", 738, 249, 69], ["red", 822, 247, 49],
+];
+const backGrass = [
+  ["grass", 105, 251, 34], ["scrub", 161, 250, 39], ["grass", 239, 250, 32],
+  ["scrub", 335, 252, 38], ["grass", 394, 250, 28], ["scrub", 482, 251, 42],
+  ["grass", 582, 252, 40], ["scrub", 697, 251, 35], ["grass", 779, 251, 37],
+  ["scrub", 872, 251, 42],
+];
+const forestGroundY = 240;
+// Each placement is [image, horizontal center, base Y, size, optional horizontal flip].
+// For tall trees, the base is the trunk-to-ground contact and size is tree height.
+const rootStart = { forestTallPine: 0.73, forestTallTree: 0.76, forestGrassLeft: 0.79, forestGrassRight: 0.80 };
+const forestLayers = [
+  { key: "ridge", label: "Núi xa", shift: 6, opacity: 0.76, feather: 0.18, items: [
+    ["forestRidge", 250, 174, 585], ["forestRidge", 687, 159, 560, true],
+  ] },
+  { key: "foothill", label: "Sườn núi", shift: 16, opacity: 0.89, feather: 0.23, items: [
+    ["forestFoothill", 156, 225, 540], ["forestFoothill", 630, 227, 690],
+  ] },
+  { key: "high-cloud", label: "Mây ngang đỉnh núi", shift: 11, drift: 17, opacity: 0.76, items: [
+    ["forestCloud", 158, 111, 355], ["forestCloud", 631, 128, 465, true],
+  ] },
+  { key: "low-cloud", label: "Sương thấp", shift: 22, drift: 27, opacity: 0.46, items: [
+    ["forestCloud", 216, 196, 420], ["forestCloud", 739, 218, 490, true],
+  ] },
+  { key: "canopy", label: "Rừng trung cảnh", shift: 20, opacity: 0.87, items: [
+    ["forestMidPine", 58, 241, 76], ["forestMidMaple", 168, 238, 62],
+    ["forestMidPine", 278, 243, 89, true], ["forestMidMaple", 397, 239, 64, true],
+    ["forestMidPine", 503, 241, 81], ["forestMidMaple", 612, 237, 69],
+    ["forestMidPine", 723, 243, 84, true], ["forestMidMaple", 838, 239, 68, true],
+  ] },
+  { key: "grove", label: "Tán rừng cao", shift: 0, sizeByHeight: true, items: [
+    ["forestTallTree", 683, forestGroundY + 6, 313, true],
+    ["forestTallTree", 5, forestGroundY + 20, 421],
+    ["forestTallPine", 897, forestGroundY + 20, 409, true],
+  ] },
+  { key: "edge-grass", label: "Bụi cỏ ven sân", shift: 0, items: [
+    ["forestGrassLeft", 50, 264, 62], ["forestGrassRight", 180, 256, 54],
+    ["forestGrassLeft", 330, 254, 53], ["forestGrassRight", 552, 252, 46],
+    ["forestGrassLeft", 669, 262, 73], ["forestGrassRight", 871, 265, 77],
+  ] },
+  { key: "front-grass", label: "Cỏ tiền cảnh", shift: 28, items: [
+    ["forestGrassLeft", 44, 369, 112], ["forestGrassRight", 858, 371, 115],
+  ] },
+];
+const forestLayerControls = new Map();
+for (const { key, label } of forestLayers) {
+  const wrapper = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = true;
+  wrapper.append(input, label);
+  controls["forest-layers"].append(wrapper);
+  forestLayerControls.set(key, input);
+}
+let version = "forest";
+let elapsed = 0;
+let previousTime;
+
+function selectVersion(value) {
+  version = value;
+  for (const id of ["current", "proposal", "forest"]) {
+    controls[id].setAttribute("aria-pressed", String(id === version));
+  }
+  controls.foreground.disabled = version === "current";
+  controls["forest-layers"].hidden = version !== "forest";
+}
+for (const id of ["current", "proposal", "forest"]) controls[id].onclick = () => selectVersion(id);
+controls.pan.oninput = () => { controls.motion.checked = false; };
+
+function drawLayer(image, offset, y, wrap, overscan) {
+  const baseWidth = image.naturalWidth * height / image.naturalHeight;
+  if (wrap) {
+    const first = ((offset % baseWidth) + baseWidth) % baseWidth - baseWidth;
+    for (let x = first; x < width; x += baseWidth) ctx.drawImage(image, x, y, baseWidth, height);
+    return;
+  }
+  const layerWidth = Math.max(baseWidth, width + overscan * 2);
+  const x = (overscan ? (width - layerWidth) / 2 : 0) + offset;
+  ctx.drawImage(image, x, y, layerWidth, height);
+  if (x > 0) ctx.drawImage(image, 0, 0, 1, image.naturalHeight, 0, y, x, height);
+  if (x + layerWidth < width) {
+    ctx.drawImage(image, image.naturalWidth - 1, 0, 1, image.naturalHeight,
+      x + layerWidth, y, width - x - layerWidth, height);
+  }
+}
+
+function drawForeground(trees, pan) {
+  // Crop the existing bamboo patch. Only the outer edges cross the near row.
+  ctx.save();
+  ctx.globalAlpha = 0.72;
+  ctx.filter = "brightness(0.63) saturate(0.78) blur(0.7px)";
+  const shift = -pan * 27;
+  ctx.drawImage(trees, 1580, 115, 340, 240, 856 + shift, 315, 120, 85);
+  ctx.translate(42 + shift, 318);
+  ctx.scale(-1, 1);
+  ctx.drawImage(trees, 1580, 115, 340, 240, 0, 0, 107, 76);
+  ctx.restore();
+  drawPlants(trees, [["grass", 47, 376, 58], ["scrub", 94, 379, 48],
+    ["grass", 814, 377, 52], ["scrub", 865, 381, 68]], shift, 0.88);
+}
+
+function drawPlants(texture, plants, shift, opacity) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  for (const [kind, x, y, size] of plants) {
+    const [sx, sy, sw, sh] = foliage[kind];
+    const drawnHeight = size * sh / sw;
+    ctx.drawImage(texture, sx, sy, sw, sh, x + shift - size / 2, y - drawnHeight, size, drawnHeight);
+  }
+  ctx.restore();
+}
+
+function drawLandscape(images, pan) {
+  for (const [key, amp, y, drift, opacity] of landscape) {
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    drawLayer(images[key], -pan * amp - elapsed * drift, y, drift > 0, amp);
+    ctx.restore();
+  }
+  drawLayer(images.ground, 0, 76, false, 0);
+  drawPlazaEdge(images, pan);
+}
+
+function drawPlazaEdge(images, pan) {
+  // A little mist crosses the stone edge at the same altitude as the foothills.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(99, 230, width - 99, 27);
+  ctx.clip();
+  ctx.globalAlpha = 0.28;
+  drawLayer(images.clouds, -pan * 9 - elapsed * 2.5, 101, true, 0);
+  ctx.restore();
+
+  // These plants are attached to the fixed plaza plane.
+  ctx.save();
+  ctx.fillStyle = "rgba(48, 43, 29, 0.18)";
+  for (const [, x, y, size] of grove) {
+    ctx.beginPath();
+    ctx.ellipse(x, y - 1, size * 0.3, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  drawPlants(images.trees, grove, 0, 0.9);
+  drawPlants(images.trees, backGrass, 0, 0.96);
+}
+
+const softenedRoots = new WeakMap();
+const softenedLandscapeEdges = new WeakMap();
+let blendedSoil;
+
+function featherLandscapeEdges(image, feather) {
+  if (!softenedLandscapeEdges.has(image)) {
+    const sprite = document.createElement("canvas");
+    sprite.width = image.naturalWidth;
+    sprite.height = image.naturalHeight;
+    const paint = sprite.getContext("2d");
+    paint.drawImage(image, 0, 0);
+    paint.globalCompositeOperation = "destination-in";
+    const fade = paint.createLinearGradient(0, 0, sprite.width, 0);
+    fade.addColorStop(0, "transparent");
+    fade.addColorStop(feather * 0.48, "rgba(255,255,255,0.42)");
+    fade.addColorStop(feather, "#fff");
+    fade.addColorStop(1 - feather, "#fff");
+    fade.addColorStop(1 - feather * 0.48, "rgba(255,255,255,0.42)");
+    fade.addColorStop(1, "transparent");
+    paint.fillStyle = fade;
+    paint.fillRect(0, 0, sprite.width, sprite.height);
+    softenedLandscapeEdges.set(image, sprite);
+  }
+  return softenedLandscapeEdges.get(image);
+}
+
+function rootSprite(image, contact) {
+  if (!softenedRoots.has(image)) {
+    const sprite = document.createElement("canvas");
+    sprite.width = image.naturalWidth;
+    sprite.height = image.naturalHeight;
+    const paint = sprite.getContext("2d");
+    paint.drawImage(image, 0, 0);
+    paint.globalCompositeOperation = "destination-in";
+    const fade = paint.createLinearGradient(0, 0, 0, sprite.height);
+    fade.addColorStop(0, "#fff");
+    fade.addColorStop(contact, "#fff");
+    fade.addColorStop(contact + 0.024, "rgba(255,255,255,0.54)");
+    fade.addColorStop(contact + 0.072, "rgba(255,255,255,0)");
+    fade.addColorStop(1, "rgba(255,255,255,0)");
+    paint.fillStyle = fade;
+    paint.fillRect(0, 0, sprite.width, sprite.height);
+    softenedRoots.set(image, sprite);
+  }
+  return softenedRoots.get(image);
+}
+
+function drawRootShadow(plantWidth, tall) {
+  ctx.save();
+  ctx.scale(plantWidth * (tall ? 0.21 : 0.15), plantWidth * (tall ? 0.045 : 0.035));
+  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shadow.addColorStop(0, "rgba(42,28,18,0.54)");
+  shadow.addColorStop(0.52, "rgba(57,36,20,0.28)");
+  shadow.addColorStop(1, "rgba(57,36,20,0)");
+  ctx.fillStyle = shadow;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function drawForestLayer(images, layer, pan) {
+  if (!forestLayerControls.get(layer.key).checked) return;
+  const offset = -pan * layer.shift;
+  ctx.save();
+  ctx.globalAlpha = layer.opacity ?? 1;
+  for (const [key, x, bottom, size, flip] of layer.items) {
+    const image = images[key];
+    const contact = rootStart[key];
+    const ratio = image.naturalWidth / image.naturalHeight;
+    const itemWidth = layer.sizeByHeight ? size * ratio : size;
+    const itemHeight = layer.sizeByHeight ? size : size / ratio;
+    let center = x;
+    if (layer.drift) {
+      const margin = itemWidth / 2 + layer.shift;
+      center = (x + margin + elapsed * layer.drift) % (width + margin * 2) - margin;
+    }
+    ctx.save();
+    ctx.translate(center + offset, bottom);
+    if (flip) ctx.scale(-1, 1);
+    if (contact) drawRootShadow(itemWidth, layer.sizeByHeight);
+    const sprite = contact ? rootSprite(image, contact)
+      : layer.feather ? featherLandscapeEdges(image, layer.feather) : image;
+    ctx.drawImage(sprite,
+      -itemWidth / 2, -itemHeight * (contact ?? 1), itemWidth, itemHeight);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawForestSoil(image) {
+  const top = forestGroundY - 26;
+  if (!blendedSoil) {
+    blendedSoil = document.createElement("canvas");
+    blendedSoil.width = width;
+    blendedSoil.height = height - top;
+    const paint = blendedSoil.getContext("2d");
+    paint.drawImage(image, 0, 0, blendedSoil.width, blendedSoil.height);
+    paint.globalCompositeOperation = "destination-in";
+    const blend = paint.createLinearGradient(0, 0, 0, 20);
+    blend.addColorStop(0, "rgba(255,255,255,0)");
+    blend.addColorStop(0.46, "rgba(255,255,255,0.72)");
+    blend.addColorStop(1, "#fff");
+    paint.fillStyle = blend;
+    paint.fillRect(0, 0, blendedSoil.width, blendedSoil.height);
+  }
+  ctx.drawImage(blendedSoil, 0, top);
+}
+
+function drawForest(images, pan) {
+  drawLayer(images.sky, 0, 0, false, 0);
+  for (const layer of forestLayers.slice(0, 5)) drawForestLayer(images, layer, pan);
+  drawForestSoil(images.forestGround);
+  for (const layer of forestLayers.slice(5, -1)) drawForestLayer(images, layer, pan);
+}
+
+function drawFrame(images, time) {
+  if (controls.motion.checked && previousTime !== undefined) elapsed += Math.min(0.05, (time - previousTime) / 1000);
+  previousTime = time;
+  const pan = controls.motion.checked ? Math.sin(elapsed * 0.55) : Number(controls.pan.value) / 100;
+  ctx.clearRect(0, 0, width, height);
+  if (version === "forest") {
+    drawForest(images, pan);
+  } else if (version === "proposal") {
+    drawLandscape(images, pan);
+  } else {
+    for (const [key, amp] of layers) {
+      const drift = key === "clouds" ? elapsed * 3 : 0;
+      drawLayer(images[key], -pan * amp - drift, key === "sky" ? 0 : 23.75, key === "clouds", 0);
+    }
+  }
+  const baseline = ctx.createLinearGradient(0, 348, 0, 380);
+  baseline.addColorStop(0, "#1c171300");
+  baseline.addColorStop(1, "#1c1713ef");
+  ctx.fillStyle = baseline;
+  ctx.fillRect(0, 348, width, 32);
+  for (const [key, x, originalY, originalSize] of [...actors].sort((a, b) => a[2] - b[2])) {
+    const row = [236, 290, 344].indexOf(originalY);
+    const y = version === "current" ? originalY : proposalRows[row];
+    const size = version === "current" ? originalSize : proposalActorSize;
+    const image = images[key];
+    const spriteWidth = size * image.naturalWidth / image.naturalHeight;
+    if (version === "forest") {
+      ctx.fillStyle = "rgba(35, 26, 15, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 1, 11, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.drawImage(image, x - spriteWidth / 2, y - size, spriteWidth, size);
+  }
+  if (controls.foreground.checked) {
+    if (version === "forest") drawForestLayer(images, forestLayers.at(-1), pan);
+    if (version === "proposal") drawForeground(images.trees, pan);
+  }
+  requestAnimationFrame(next => drawFrame(images, next));
+}
+
+Promise.all(Object.entries(sources).map(([key, path]) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.onload = () => resolve([key, image]);
+  image.onerror = () => reject(new Error(path));
+  image.src = path.startsWith("parallax-art/") ? path : "../godot/assets/" + path;
+}))).then(entries => {
+  controls.status.textContent = "Bật Tự chuyển động để xem mây bay ngang các đỉnh núi.";
+  requestAnimationFrame(time => drawFrame(Object.fromEntries(entries), time));
+}).catch(error => {
+  controls.status.textContent = "Không tải được ảnh " + error.message;
+});
+</script>
+</html>
