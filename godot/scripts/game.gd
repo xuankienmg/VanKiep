@@ -105,6 +105,11 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		extra.row = sp.y
 		units.append(extra)
 		add_log("Song Tu: thêm %s linh căn %s." % [VK.SECT[extra.sect].name, extra.el])
+	for id in mods.get("start_items", []):
+		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
+		if shop.bag.size() < Shop.BAG_MAX:
+			shop.bag.append({"id": id})
+			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
 	for i in int(mods.get("start_relic", 0)):
 		var pool := Shop.items().keys().filter(func(id): return Shop.item(id).kind == "co_vat" and not shop.has_active(id))
 		if not pool.is_empty():
@@ -227,7 +232,10 @@ func spin_cost() -> int:
 	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
 		return 0
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
-	return maxi(1, roundi(base * (1.0 - shop.eff("spin_discount_pct") / 100.0)))
+	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
+	if paid_spins == 0: # Đại Diễn: lần quay trả phí đầu tiên của mỗi đợt (paid_spins reset mỗi đợt)
+		k *= 1.0 - float(mods.get("wave_first_spin_discount_pct", 0)) / 100.0
+	return maxi(1, roundi(base * k))
 
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).

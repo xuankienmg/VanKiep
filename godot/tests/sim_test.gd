@@ -97,8 +97,8 @@ func _init() -> void:
 	gsw.place(sw1.id, sw2p.x, sw2p.y)
 	check(Vector2(sw1.pos, sw1.row).is_equal_approx(sw2p) and Vector2(sw2.pos, sw2.row).is_equal_approx(sw1p), "Hai người trên sân thả đè nhau thì đổi chỗ")
 	var gsu = Game.new(35, {"start_unit": 1})
-	check(gsu.units.size() == 2 and gsu.units.all(func(u): return u.pos >= 0.0), "Song Tu: cả hai đệ tử đều trên sân")
-	check(is_equal_approx(gsu.units[1].pos, 2.0) and is_equal_approx(gsu.units[1].row, 1.0), "Song Tu: đệ tử thêm đứng ở chỗ trống đầu tiên (2,0; 1,0)")
+	check(gsu.units.size() == 2 and gsu.units.all(func(u): return u.pos >= 0.0), "Mod start_unit: cả hai đệ tử đều trên sân")
+	check(is_equal_approx(gsu.units[1].pos, 2.0) and is_equal_approx(gsu.units[1].row, 1.0), "Mod start_unit: đệ tử thêm đứng ở chỗ trống đầu tiên (2,0; 1,0)")
 	var gv = Game.new(36, {"start_veins": 3, "cap_veins": 3})
 	check(gv.veins <= gv.vein_max, "Linh mạch đầu ván không vượt mức tối đa khi có cả hai hiệu ứng")
 	var tree_js = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_tree.json"))
@@ -193,7 +193,15 @@ func _init() -> void:
 	gl2.units.clear() # trận không có đệ tử
 	var bl2 = gl2.begin_battle()
 	bl2.run_to_end()
-	check(bl2.veins_lost == 0 and gl2.veins == 10, "Hộ Sơn Trận: lần thua đầu không mất máu")
+	var gl2n = Game.new(36)
+	gl2n.units.clear()
+	var bl2n = gl2n.begin_battle()
+	bl2n.run_to_end()
+	var full_loss: int = bl2n.veins_lost
+	check(full_loss > 1 and bl2.veins_lost == ceili(full_loss / 2.0) and gl2.veins == 10 - ceili(full_loss / 2.0), "Hộ Sơn Trận: lần thua đầu chỉ mất nửa máu (làm tròn lên)")
+	var bl2b = gl2.begin_battle()
+	bl2b.run_to_end()
+	check(bl2b.veins_lost == full_loss, "Hộ Sơn Trận: chỉ áp dụng lần thua đầu")
 	var ga9 = Game.new(37)
 	ga9.units[0].pos = 1.0
 	var ba9 = ga9.begin_battle()
@@ -732,7 +740,7 @@ func _init() -> void:
 	mt.unlock("moc.ngo_tinh")
 	var g4 = Game.new(5, mt.mods())
 	check(g4.stones == 51 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 51 linh thạch, giới hạn 14")
-	check(g4.veins == 12 and g4.vein_max == 12, "Địa Mạch: linh mạch 12")
+	check(g4.veins == 11 and g4.vein_max == 11, "Địa Mạch: linh mạch 11")
 	var m1 = g4.make_unit("loi")
 	var m2 = g4.make_unit("loi")
 	g4.units.append_array([m1, m2])
@@ -741,6 +749,27 @@ func _init() -> void:
 	check(m1.pts == 3 and mpre.pts_to == 3, "Ngộ Tính: lần hợp thành đầu +1 tu vi (xem trước tính cả thưởng)")
 	mt.reset_tree()
 	check(mt.owned.size() == 1 and mt.dao_van == 100, "Tẩy Tủy hoàn đủ Đạo Vận")
+
+	print("== Cây kĩ năng: nút tài nguyên đã giảm")
+	var mm = Meta.new("")
+	mm.dao_van = 100
+	for id in ["moc.can_cot", "moc.ngo_tinh", "moc.tang_kinh_mo_rong", "moc.song_tu"]:
+		mm.unlock(id)
+	var gm = Game.new(6, mm.mods())
+	check(gm.veins == 11 and gm.vein_max == 11, "Thanh Mộc Hộ Mạch: linh mạch 11")
+	check(gm.units.size() == (1 if Game.STARTER_UNIT else 0), "Song Tu: không còn đệ tử khởi đầu thêm")
+	check(gm.shop.bag.size() == 1 and gm.shop.bag[0].id == "tay_tuy_dan", "Song Tu: túi đan có sẵn 1 Tẩy Tủy Đan")
+	var mk = Meta.new("")
+	mk.dao_van = 100
+	for id in ["kim.tu_bao", "kim.linh_kho", "kim.thien_co", "kim.dai_dien"]:
+		mk.unlock(id)
+	var gdd = Game.new(7, mk.mods())
+	check(gdd.spin_cost() == 8, "Đại Diễn: lần khai quẻ đầu mỗi đợt −20% (10 → 8)")
+	gdd.spin()
+	check(gdd.spin_cost() == Game.SPIN_BASE + Game.SPIN_STEP, "Đại Diễn: lần quay sau trong đợt giá đủ")
+	gdd.veins = 99
+	gdd.finish_wave("lose")
+	check(gdd.spin_cost() == 8, "Đại Diễn: sang đợt mới lại được giảm")
 
 	print("== Tái lập")
 	var r1 = Bot.play(42, {})

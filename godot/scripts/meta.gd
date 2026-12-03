@@ -109,8 +109,8 @@ func add_dao_van(n: int) -> void:
 func mods() -> Dictionary:
 	var m := {
 		"start_stones": 0, "cap_stones": 0, "start_veins": 0, "cap_veins": 0,
-		"tap_weight": 0, "first_spin_free": false, "choose_starter_el": false,
-		"merge_bonus_first": 0, "start_unit": 0, "start_relic": 0,
+		"tap_weight": 0, "first_spin_free": false, "wave_first_spin_discount_pct": 0, "choose_starter_el": false,
+		"merge_bonus_first": 0, "start_unit": 0, "start_items": [], "start_relic": 0,
 		"block_first_leak": false, "the_hp": 0.0, "dan_heal": 0.0, "kiem_dmg": 0.0, "loi_slow": 0.0,
 		"low_hp_heal_mult": 1.0, "revive_first": 0.0, "khac_add": 0.0, "khac_burst": 0.0,
 	}
@@ -124,7 +124,12 @@ func mods() -> Dictionary:
 				"board.weight":
 					m.tap_weight += int(e.add)
 				"board.cost":
-					m.first_spin_free = true
+					if e.has("wave_first_discount_pct"):
+						m.wave_first_spin_discount_pct += int(e.wave_first_discount_pct)
+					else:
+						m.first_spin_free = true
+				"start.item":
+					m.start_items.append(String(e.item))
 				"merge.bonus":
 					m.merge_bonus_first += int(e.add)
 				"start.unit":
@@ -158,11 +163,13 @@ func summary() -> Array:
 	if m.cap_stones: out.append(["Giới hạn linh thạch", "+%d" % m.cap_stones])
 	if m.tap_weight: out.append(["Trọng số Tạp khí", "%d" % m.tap_weight])
 	if m.first_spin_free: out.append(["Khai quẻ đầu miễn phí", "✓"])
+	if m.wave_first_spin_discount_pct: out.append(["Lần khai quẻ đầu mỗi đợt", "−%d%%" % m.wave_first_spin_discount_pct])
 	if m.choose_starter_el: out.append(["Thể tu khởi đầu mang linh căn khắc yêu đợt 1", "✓"])
 	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
 	if m.start_unit: out.append(["Đệ tử khởi đầu", "+%d" % m.start_unit])
+	if not m.start_items.is_empty(): out.append(["Túi đan khởi đầu", "+%d" % m.start_items.size()])
 	if m.start_veins: out.append(["Linh mạch khởi đầu & tối đa", "+%d" % m.start_veins])
-	if m.block_first_leak: out.append(["Lần thua trận đầu không mất máu", "✓"])
+	if m.block_first_leak: out.append(["Lần thua trận đầu chỉ mất nửa máu", "✓"])
 	if m.the_hp: out.append(["HP Thể tu", "+%d" % int(m.the_hp)])
 	if m.start_relic: out.append(["Pháp bảo khởi đầu", "+%d" % m.start_relic])
 	if m.dan_heal: out.append(["Hồi máu Đan sư", "+%d/s" % int(m.dan_heal)])

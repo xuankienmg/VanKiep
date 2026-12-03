@@ -391,7 +391,7 @@ func step() -> void:
 
 
 ## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (Ma Quân tính BOSS_LOSS).
-## Hộ Sơn Trận (block_first_leak): lần thua đầu tiên của ván không mất máu.
+## Hộ Sơn Trận (block_first_leak): lần thua đầu tiên của ván chỉ mất nửa máu (làm tròn lên).
 func _lose() -> void:
 	over = "lose"
 	survivors = 0
@@ -405,9 +405,10 @@ func _lose() -> void:
 		loss += VK.BOSS_LOSS if sp.type == "boss" else 1
 	if loss > 0 and bool(m.get("block_first_leak", false)) and not g.leak_block_used:
 		g.leak_block_used = true
-		add_fx(1.0, "Hộ Sơn Trận chặn!", C_BLUE, 0.0, true, true, 1.0)
-		note("Hộ Sơn Trận: lần thua này không mất máu.")
-		loss = 0
+		var saved := loss / 2 # giữ phần làm tròn xuống → mất phần làm tròn lên
+		loss -= saved
+		add_fx(1.0, "Hộ Sơn Trận chặn %d!" % saved, C_BLUE, 0.0, true, true, 1.0)
+		note("Hộ Sơn Trận: lần thua này chỉ mất %d máu (chặn %d)." % [loss, saved])
 	g.veins -= loss
 	veins_lost = loss
 	if loss > 0:
