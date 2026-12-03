@@ -1189,7 +1189,9 @@ func _render_shop() -> void:
 		var pb := btn(pit.name, func(): act(func(): G.shop.use_pill(G, bi, G.sel)))
 		pb.tooltip_text = pit.desc + ("
 Chọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
-		pb.disabled = G.phase != "prep" or rolling or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
+		if sh.pill_blocked(G, i):
+			pb.tooltip_text += "\nMáu tông môn đã đầy."
+		pb.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
 		bag_row.add_child(pb)
 
 
@@ -1415,6 +1417,7 @@ func do_spin() -> void:
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
 	rolling = true
+	_render_shop() # khoá nút Mua / Làm mới / Dùng đan khi bàn đang quay
 	roll_t = 0.0
 	roll_tick = 0.0
 	roll_stop = []

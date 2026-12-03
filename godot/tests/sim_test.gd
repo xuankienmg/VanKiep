@@ -276,6 +276,9 @@ func _init() -> void:
 	check(not sh.buy(gs1, 1), "Túi đan tối đa 3")
 	gs1.veins = 5
 	check(sh.use_pill(gs1, 0) and gs1.veins == 7 and sh.bag.size() == 2, "Hồi Linh Đan +2 máu tông môn")
+	gs1.veins = gs1.vein_max
+	check(sh.pill_blocked(gs1, 0) and not sh.use_pill(gs1, 0) and sh.bag.size() == 2, "Máu đầy: không dùng được Hồi Linh Đan, đan còn trong túi")
+	gs1.veins = 7
 	check(sh.buy(gs1, 3) and is_equal_approx(sh.eff("aspd_pct", "the"), 25.0), "Bùa cả đội cộng cho mọi môn")
 	sh.on_wave_end()
 	check(sh.has_active("cuong_phong_phu"), "Bùa 2 trận: còn sau trận 1")
@@ -355,6 +358,35 @@ func _init() -> void:
 	var slots_before := JSON.stringify(ghp.shop.slots)
 	ghp.finish_wave("win")
 	check(JSON.stringify(ghp.shop.slots) != slots_before, "Sang đợt mới cửa hàng đổi hàng")
+	var gna = Game.new(5)
+	var gnb = Game.new(5)
+	gnb.stones = 999
+	gnb.shop.slots = [{"id": "de_tu_luyen_khi", "sect": "kiem", "el": "Hỏa", "sold": false}]
+	gnb.shop.buy(gnb, 0)
+	gna.stones = 999
+	gna.spin()
+	gnb.spin()
+	check(JSON.stringify(gna.steps[0].grid) == JSON.stringify(gnb.steps[0].grid), "Mua đệ tử ở cửa hàng không làm lệch bàn quay")
+	var gbt = Game.new(86)
+	gbt.stones = 50
+	gbt.begin_battle()
+	check(not gbt.shop.refresh(gbt) and gbt.stones == 50, "Không làm mới hàng ngoài pha chuẩn bị")
+	var snm = Shop.new(87)
+	for k in VK.SECT_KEYS:
+		if k != "loi":
+			snm.active.append({"id": "nhat_mon_phu", "sect": k, "dur": "spins", "left": 3})
+	var nm_ok := true
+	for i in 80:
+		snm.restock()
+		for x in snm.slots:
+			if x.id == "nhat_mon_phu" and x.sect != "loi":
+				nm_ok = false
+	snm.active.append({"id": "nhat_mon_phu", "sect": "loi", "dur": "spins", "left": 3})
+	for i in 80:
+		snm.restock()
+		if snm.slots.any(func(x): return x.id == "nhat_mon_phu"):
+			nm_ok = false
+	check(nm_ok, "Nhất Môn Phù không bày bán lại cho môn đang hiệu lực")
 
 	print("== Hợp thành & cảnh giới")
 	var h = Game.new(11)

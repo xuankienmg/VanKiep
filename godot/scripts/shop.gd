@@ -42,15 +42,26 @@ func has_active(id: String) -> bool:
 	return active.any(func(a): return a.id == id)
 
 
-## Món có thể bày bán: bỏ cổ vật/bùa đang hiệu lực (trừ món gán môn như Nhất Môn Phù).
+## Món có thể bày bán: bỏ cổ vật/bùa đang hiệu lực; bùa gán môn (Nhất Môn Phù) chỉ bỏ khi môn nào cũng đang có.
 func _eligible() -> Array:
 	var out := []
 	for id in items():
 		var it: Dictionary = items()[id]
-		if (it.kind == "co_vat" or it.kind == "bua") and not it.get("sect_pick", false) and has_active(id):
-			continue
+		if it.kind == "co_vat" or it.kind == "bua":
+			if it.get("sect_pick", false):
+				if _free_sects(id).is_empty():
+					continue
+			elif has_active(id):
+				continue
 		out.append(id)
 	return out
+
+
+## Các môn có thể gán cho món id khi bày bán: bùa gán môn không lặp lại môn đang hiệu lực.
+func _free_sects(id: String) -> Array:
+	if item(id).kind != "bua":
+		return VK.SECT_KEYS.duplicate()
+	return VK.SECT_KEYS.filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
 
 
 ## Hàng mới cho đợt mới: rút lại 4 ô, giá làm mới về REFRESH_BASE.
@@ -79,7 +90,8 @@ func _roll() -> void:
 		var it := item(pick)
 		var s := {"id": pick, "sect": "", "el": "", "sold": false}
 		if it.get("sect_pick", false):
-			s.sect = VK.SECT_KEYS[rng.randi_range(0, 3)]
+			var fs := _free_sects(pick)
+			s.sect = fs[rng.randi_range(0, fs.size() - 1)]
 		if it.kind == "de_tu":
 			s.el = VK.ELS[rng.randi_range(0, 4)]
 		slots.append(s)
@@ -91,7 +103,7 @@ func refresh_cost() -> int:
 
 func refresh(g) -> bool:
 	var c := refresh_cost()
-	if g.stones < c:
+	if g.phase != "prep" or g.stones < c:
 		return false
 	g.stones -= c
 	refreshes += 1
@@ -119,7 +131,7 @@ func buy(g, idx: int) -> bool:
 		"dan":
 			bag.append({"id": s.id})
 		"de_tu":
-			g.recruit(s.sect, int(it.pts), s.el)
+			g.recruit(s.sect, int(it.pts), s.el, rng) # rng của cửa hàng: không làm lệch bàn quay
 		_:
 			grant(s.id, s.sect)
 	g.add_log("Mua %s (−%d linh thạch)." % [it.name, int(it.price)])
@@ -139,13 +151,21 @@ func pill_needs_target(bag_idx: int) -> bool:
 	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "pts_add")
 
 
-## Dùng đan trong pha chuẩn bị. Tẩy Tủy Đan cần target_id hợp lệ, thiếu thì không mất đan.
+## Đan hồi máu tông môn (Hồi Linh Đan) vô dụng khi máu đã đầy.
+func pill_blocked(g, bag_idx: int) -> bool:
+	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "veins_add") and g.veins >= g.vein_max
+
+
+## Dùng đan trong pha chuẩn bị. Tẩy Tủy Đan cần target_id hợp lệ; Hồi Linh Đan cần máu chưa đầy;
+## không dùng được thì không mất đan.
 func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 	if bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
 		return false
 	var it := item(bag[bag_idx].id)
 	var target = g.get_unit(target_id)
 	if pill_needs_target(bag_idx) and target == null:
+		return false
+	if pill_blocked(g, bag_idx):
 		return false
 	if it.has("use_waves"):
 		active.append({"id": it.id, "sect": "", "dur": "waves", "left": int(it.use_waves)})

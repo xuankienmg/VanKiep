@@ -112,10 +112,14 @@ func _init(s: int, m: Dictionary = {}) -> void:
 
 
 # ---------- tiện ích ----------
-func make_unit(sect: String) -> Dictionary:
-	var el: String = VK.ELS[rng.randi_range(0, 4)]
+## r: luồng ngẫu nhiên để rút linh căn/bị động; mặc định là rng của bàn quay. Cửa hàng truyền rng riêng
+## để mua đệ tử không làm lệch bàn quay.
+func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
+	if r == null:
+		r = rng
+	var el: String = VK.ELS[r.randi_range(0, 4)]
 	var pool: Array = VK.pool(sect, "luyen_khi")
-	var passive: String = pool[rng.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
+	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
 	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "skills": {passive: 1}, "choice": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false}
 	nid += 1
@@ -293,7 +297,7 @@ func spin() -> void:
 			count[a] = int(count.get(a, 0)) + 1
 			if not first_step.has(a):
 				first_step[a] = steps.size()
-		if h.size() == LINES.size():
+		if cur[0] != "tap" and cur.all(func(x): return x == cur[0]): # cả 9 ô cùng môn (đúng cả khi ONLY_ROWS)
 			full[cur[0]] = true
 		if h.size() >= TAM_TAI_LINES:
 			stones += TAM_TAI_STONES
@@ -366,9 +370,9 @@ static func line_cells(line_ids: Array) -> Array:
 
 
 ## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (jackpot, cửa hàng).
-## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). Trả về đệ tử đó.
-func recruit(sect: String, pts := 1, el := "") -> Dictionary:
-	var u := make_unit(sect)
+## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit. Trả về đệ tử đó.
+func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) -> Dictionary:
+	var u := make_unit(sect, r)
 	if el != "":
 		u.el = el
 	if pts > 1:
