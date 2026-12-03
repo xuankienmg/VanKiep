@@ -49,6 +49,7 @@ Nhiều nguồn cùng kiểu cộng lại rồi bị chặn bởi trần:
 | Tổng tỉ lệ đánh thêm (`extra_strike`) | 60% |
 | Tổng tỉ lệ choáng khi đánh | 50% |
 | Tổng tỉ lệ né | 50% |
+| Tổng tỉ lệ hồi bạo kích (`heal_crit`) | 75% |
 | Tổng giảm sát thương nhận (`low_hp_dr`, `heal_dr`) | 50% |
 | Làm chậm | 90% (giữ `minf(0.9, …)` hiện có, gồm cả nút cây Lôi Động) |
 
@@ -344,3 +345,8 @@ Các quyết định và khác biệt phát sinh khi triển khai, để tài li
 8. **Hệ số cửa hàng.** Tốc đánh và hồi máu vẫn nhân thêm hệ số của hệ thống cửa hàng (`shop.eff`) như trước tính năng.
 9. **Hiệu ứng pixelfx.** Một số effect gốc bake thân nhân vật nên đã thay: slow → arcane/time-stop, guard → impacts/parry, dodge → spawn/poof, heal_pop → pickups/heart-pickup, aura → holy/sunburst (xem `godot/assets/MANIFEST.md`). Lớp phát `skill_vfx.gd` tính tốc độ theo từng sheet để mỗi lần phát tối đa 1,2s (`MIN_SPEED` 1,6; `MAX_DUR` 1,2).
 10. **Kết quả cân bằng (bot, N=300, đo trước/sau).** Cây trống chênh tối đa 0,6 điểm so với baseline (baseline đã thấp hơn mục tiêu 25–35%: 16–20%); cây đầy cao nhất 68%. Bot hiếm chạm Trúc Cơ/Lv3 nên phép đo chỉ chứng minh chưa phá cân bằng, chưa đánh giá độ mạnh từng skill; số liệu từng skill thiên lệch (chỉ tính ván có hợp thành tới Trúc Cơ). Số liệu mục 4 không phải chỉnh.
+11. **Trần tốc đánh.** Trần +100% chỉ áp cho tổng `aspd_pct` từ chỉ số skill; `aura_aspd` (Dẫn Lôi) và `heal_speed` (Hồi Xuân Đan) nhân thêm ngoài trần đó.
+12. **Phạm vi buff.** `wave_buff` (Canh Kim) và `aura_power` (Ly Hỏa) chỉ nhân vào đòn đánh thường (`strike`) và hồi máu, không nhân vào sát thương chủ động/thần thông (`_cast_active`).
+13. **Xem trước hợp thành.** `capped` trong `merge_preview` chỉ báo khi cùng môn.
+14. **Ví dụ mục 6 là minh hoạ.** Code dùng khoá `fx3`/`fx5` và bỏ các chỉ số bằng 0 khỏi `stats`.
+15. **Chọn Trúc Cơ và làm chậm.** `choose_passive` cộng +1 cấp nếu đã có skill (do hợp thành giữa chừng), không đặt lại Lv1. `PassiveFx.apply_slow` đặt chậm mới khi chậm cũ đã hết hạn, lấy max khi đang chậm, và áp trần `FX_CAPS.slow`.
