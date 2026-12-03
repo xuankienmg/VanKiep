@@ -1,0 +1,132 @@
+extends "res://scripts/ui/ui_home.gd"
+## Màn Tông Môn Truyền Thừa (cây kĩ năng).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
+
+# ================= TÔNG MÔN TRUYỀN THỪA =================
+func _build_tree() -> void:
+	tree_scr = full(Control.new())
+	add_child(tree_scr)
+	var h := full(HBoxContainer.new())
+	h.add_theme_constant_override("separation", 0)
+	tree_scr.add_child(h)
+	var left := PanelContainer.new()
+	left.custom_minimum_size.x = 340
+	left.add_theme_stylebox_override("panel", box(Color(0.09, 0.075, 0.06), C_LINE, 0, 0, 20))
+	h.add_child(left)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 12)
+	left.add_child(lv)
+	var back := btn("←  Màn hình chính", func(): show_screen("home"))
+	back.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	back.custom_minimum_size.y = 42
+	lv.add_child(back)
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 10)
+	lv.add_child(th)
+	th.add_child(texrect("res://assets/skills/nhap_mon.png", 52))
+	var tvv := VBoxContainer.new()
+	tvv.add_theme_constant_override("separation", 0)
+	tvv.add_child(heading("Tông Môn Truyền Thừa", 20))
+	tvv.add_child(label("Áp dụng cho mọi ván mới", 11, Color(0.66, 0.6, 0.54)))
+	th.add_child(tvv)
+	var go := primary(btn("Vào ván mới", start_run))
+	go.custom_minimum_size.y = 46
+	lv.add_child(go)
+	t_detail = panel(lv, "")
+	t_summary = panel(lv, "Áp dụng cho ván kế", true)
+	var reset := btn("Tẩy Tủy · hoàn lại toàn bộ Đạo Vận", func():
+		meta.reset_tree()
+		render_tree())
+	reset.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
+	lv.add_child(reset)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 0)
+	h.add_child(right)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 10)
+	var bm := MarginContainer.new()
+	for s in ["left", "right", "top"]:
+		bm.add_theme_constant_override("margin_" + s, 14)
+	bm.add_child(bar)
+	right.add_child(bm)
+	bar.add_child(label("Nút gốc ở giữa · 5 hướng ngũ hành · kéo để di chuyển, cuộn để phóng to", 12, Color(0.66, 0.6, 0.54)))
+	var spc := Control.new()
+	spc.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.add_child(spc)
+	bar.add_child(texrect(VK.ICON_DAO_VAN, 26))
+	t_dao = label("", 16, Color(0.94, 0.79, 0.42))
+	bar.add_child(t_dao)
+	bar.add_child(btn("+", func(): tv.zoom_by(1.15)))
+	bar.add_child(btn("−", func(): tv.zoom_by(1.0 / 1.15)))
+	bar.add_child(btn("Về gốc", func(): tv.reset_view()))
+	tv = TreeView.new()
+	tv.meta = meta
+	tv.size_flags_vertical = SIZE_EXPAND_FILL
+	tv.size_flags_horizontal = SIZE_EXPAND_FILL
+	tv.node_selected.connect(func(_id): render_tree())
+	right.add_child(tv)
+
+
+func render_tree() -> void:
+	t_dao.text = "%d Đạo Vận" % meta.dao_van
+	clear(t_detail)
+	var n = meta.nodes[tv.selected]
+	var reg = meta.regions[n.region]
+	var st: String = meta.state(n.id)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var icon := "res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" else ""]
+	if ResourceLoader.exists(icon):
+		row.add_child(texrect(icon, 60))
+	else:
+		var gl := label(n.glyph, 34, Color(reg.color))
+		gl.custom_minimum_size = Vector2(60, 60)
+		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(gl)
+	var nv := VBoxContainer.new()
+	nv.add_theme_constant_override("separation", 0)
+	nv.add_child(heading(n.name, 18))
+	var sub: String = ("%s · %s · %s" % [reg.get("element", ""), reg.name, TIER.get(n.tier, "")]) if n.id != "goc" else "Gốc của cây"
+	nv.add_child(label(sub, 11, Color(reg.color)))
+	row.add_child(nv)
+	t_detail.add_child(row)
+	t_detail.add_child(rich(n.desc if n.id != "goc" else "Nút gốc, mở sẵn. Mọi hướng đều bắt đầu từ đây.", 14))
+	if n.id != "goc":
+		var req: Dictionary = n.requires
+		var lst: Array = req.get("all", req.get("any", []))
+		var parts := []
+		for r in lst:
+			parts.append("[color=%s]%s %s[/color]" % [GOOD if meta.is_owned(r) else BAD, "✓" if meta.is_owned(r) else "✗", meta.nodes[r].name])
+		var joiner := " và " if req.has("all") else " hoặc "
+		t_detail.add_child(rich("[color=%s]Yêu cầu:[/color] %s" % [MUTED, joiner.join(parts)], 12))
+		var b: Button
+		if st == "owned":
+			b = btn("Đã lĩnh ngộ", func(): pass, false)
+		else:
+			var nid: String = n.id
+			var do_unlock := func():
+				if meta.unlock(nid):
+					sfx.play("unlock")
+				render_tree()
+			b = btn("Lĩnh ngộ · %d Đạo Vận" % int(n.cost), do_unlock, meta.can_unlock(nid))
+			primary(b, Color(reg.color), Color(0.06, 0.05, 0.04))
+		b.custom_minimum_size.y = 44
+		t_detail.add_child(b)
+	# tổng hợp
+	while t_summary.get_child_count() > 1:
+		var c := t_summary.get_child(1)
+		t_summary.remove_child(c)
+		c.queue_free()
+	var sm: Array = meta.summary()
+	if sm.is_empty():
+		t_summary.add_child(label("Chưa lĩnh ngộ kĩ năng nào.", 12, Color(0.66, 0.6, 0.54)))
+	for line in sm:
+		var r2 := HBoxContainer.new()
+		var l := label(line[0], 13)
+		l.size_flags_horizontal = SIZE_EXPAND_FILL
+		r2.add_child(l)
+		r2.add_child(label(line[1], 13, Color(0.94, 0.79, 0.42)))
+		t_summary.add_child(r2)
