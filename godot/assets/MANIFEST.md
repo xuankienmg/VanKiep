@@ -97,13 +97,13 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx>`; danh sách effect �
 | pierce | melee/thrust | đòn xuyên |
 | thunder_blast | lightning/thunderclap | sét nổ |
 | stun | status/stunned | choáng |
-| slow | status/slowed | làm chậm |
+| slow | arcane/time-stop | làm chậm |
 | thorns | nature/thorns | phản sát thương |
 | shield | impacts/shield-block | giáp |
-| guard | holy/divine-shield | giảm sát thương nhận |
-| dodge | status/haste | né |
-| heal_pop | holy/heal | hồi máu, hồi dần |
+| guard | impacts/parry | giảm sát thương nhận |
+| dodge | spawn/poof | né |
+| heal_pop | pickups/heart-pickup | hồi máu, hồi dần |
 | bloom | nature/healing-bloom | hồi khi diệt yêu |
 | heal_ring | holy/heal-aoe | hồi nhiều người, hồi bạo kích |
-| aura | holy/blessing | aura, buff đầu đợt |
+| aura | holy/sunburst | aura, buff đầu đợt |
 | exec_spark | impacts/hit-spark | kết liễu, thêm sát thương lên yêu yếu |
