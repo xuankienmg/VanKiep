@@ -84,3 +84,26 @@
 | enemies_chibi/huyet_anh_ma_quan.png | 384×384 | Redraw the attached original as a single new full-body chibi arena sprite for the original game Van Kiep. The reference defines the character identity and equipment. Intimidating blood demon lord with two black swept horns, enlarged pale stern face and white swept hair, black antique-gold armor, shredded cinnabar cape flowing right and a compact blood-red aura behind the shoulders. Preserve the large hooked polearm blade in the reference but keep it above the grounded feet. Distinct commanding broad silhouette, with head and nose turned left. Three-quarter view, head, nose and eyes clearly facing screen LEFT. Exaggerate the head to 40% of head-to-feet height, with short compact limbs and large expressive mature eyes. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines, limited palette of dark ink, aged paper and muted gold, soft top-left lighting, transparent background, centered, no text, no watermark, readable silhouette at small size. Favor bold value groups and clear negative space at 40 pixels. Fill roughly 85% of a square canvas, feet at 92% of canvas height, full silhouette inside the frame. No floor, cast shadow, backdrop, pale rim or border. Single character on true alpha. | chibi, đợt 6 |
 | enemies_chibi/huyet_anh_phan_than.png | 160×160 | Redraw the attached original as a single new full-body chibi arena sprite for the original game Van Kiep. The reference defines the character identity and equipment. Smaller spectral duplicate of the same blood demon lord, same two black sweeping horns, pale stern face and white swept hair, antique-gold-trimmed black armor and hooked polearm. Muted crimson ghost smoke curls behind the shoulders and dissolves to transparent toward the right, tinted red and with lower contrast than the boss. Short visible grounded boots; left-facing nose. Three-quarter view, head, nose and eyes clearly facing screen LEFT. Exaggerate the head to 40% of head-to-feet height, with short compact limbs and large expressive mature eyes. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines, limited palette of dark ink, aged paper and muted gold, soft top-left lighting, transparent background, centered, no text, no watermark, readable silhouette at small size. Favor bold value groups and clear negative space at 40 pixels. Fill roughly 85% of a square canvas, feet at 92% of canvas height, full silhouette inside the frame. No floor, cast shadow, backdrop, pale rim or border. Single character on true alpha. | chibi, đợt 6 |
 
+
+## fx/skill_* — hiệu ứng bị động (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx>`; danh sách effect ở `tools/skill_fx_config.json`; mỗi kind xuất 5 màu theo linh căn (`kim`, `moc`, `thuy`, `hoa`, `tho`) thành `skill_<kind>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| double_slash | melee/double-slash | đánh thêm 2 đòn |
+| chain_bolt | lightning/chain-lightning | nảy, lan sét |
+| crit_hit | impacts/crit-hit | bạo kích |
+| pierce | melee/thrust | đòn xuyên |
+| thunder_blast | lightning/thunderclap | sét nổ |
+| stun | status/stunned | choáng |
+| slow | status/slowed | làm chậm |
+| thorns | nature/thorns | phản sát thương |
+| shield | impacts/shield-block | giáp |
+| guard | holy/divine-shield | giảm sát thương nhận |
+| dodge | status/haste | né |
+| heal_pop | holy/heal | hồi máu, hồi dần |
+| bloom | nature/healing-bloom | hồi khi diệt yêu |
+| heal_ring | holy/heal-aoe | hồi nhiều người, hồi bạo kích |
+| aura | holy/blessing | aura, buff đầu đợt |
+| exec_spark | impacts/hit-spark | kết liễu, thêm sát thương lên yêu yếu |
