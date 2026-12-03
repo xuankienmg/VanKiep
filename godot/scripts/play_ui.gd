@@ -14,7 +14,7 @@ static func field_scale(avail: Vector2) -> float:
 	return maxf(0.5, minf(avail.x / FIELD_W, avail.y / FIELD_H))
 
 
-## Các nhóm yêu của đợt: [{type, el, count, alive, boss}].
+## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name}].
 ## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
 static func wave_groups(wave: int, battle = null) -> Array:
 	var out := []
@@ -29,8 +29,16 @@ static func wave_groups(wave: int, battle = null) -> Array:
 			for sp in battle.q:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
-		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": g[0] == "boss"})
+		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.ENEMY[g[0]].n})
 	return out
+
+
+## Nhãn trên cùng "Đợt x/30  ●○○": mỗi chấm là một chương (boss đợt 10/20/30), đầy khi đã hạ boss chương đó.
+static func wave_label(wave: int, bosses_slain: Array) -> String:
+	var dots := ""
+	for w in VK.boss_waves():
+		dots += "●" if bosses_slain.has(w) else "○"
+	return "Đợt %d/%d  %s" % [wave, Game.WAVE_COUNT, dots]
 
 
 ## 1 nếu hành u_el khắc g_el, -1 nếu bị g_el khắc, 0 nếu không liên quan.

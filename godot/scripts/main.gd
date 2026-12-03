@@ -59,7 +59,7 @@ var t_dao: Label
 var t_detail: VBoxContainer
 var t_summary: VBoxContainer
 # play
-var p_wave: Label # "Đợt 1/6 ●○○○○○"
+var p_wave: Label # "Đợt 1/30  ○○○" (chấm = chương, đầy khi đã hạ boss)
 var p_phase: Label # nhãn pha CHUẨN BỊ / GIAO CHIẾN · 12.4s
 var p_stones: Label
 var p_veins: Label
@@ -366,7 +366,7 @@ func _build_home() -> void:
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))
 	v.add_child(quit)
-	var foot := label("Bản thử · 6 đợt · 1 sơn môn · 4 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
+	var foot := label("Bản thử · %d đợt · 3 boss ·" % Game.WAVE_COUNT + " 1 sơn môn · 4 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
 	foot.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	foot.position += Vector2(24, -30)
 	foot.add_theme_constant_override("outline_size", 5)
@@ -795,7 +795,8 @@ func _render_wave_strip() -> void:
 			border = Color(0.96, 0.56, 0.5)
 		var pc := PanelContainer.new()
 		pc.add_theme_stylebox_override("panel", box(C_PANEL2, border, 2 if (mark != 0 or grp.boss) else 1, 6, 4))
-		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\nYêu rải khắp sân, nhắm người đứng trước nhất." % [d.n, int(d.hp), float(d.sp), int(d.dmg)]
+		var ws: Vector2 = VK.wave_scale(G.wave)
+		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(d.hp * ws.x), float(d.sp), int(d.dmg * ws.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")]
 		pc.mouse_filter = MOUSE_FILTER_STOP
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
@@ -805,7 +806,7 @@ func _render_wave_strip() -> void:
 		pc.add_child(h)
 		if grp.boss:
 			h.add_child(label("☠ BOSS", 11, Color(0.96, 0.56, 0.5)))
-		h.add_child(texrect(d.tex, 22))
+		h.add_child(texrect(VK.enemy_tex(grp.type), 22))
 		var cnt: String = "%d×" % grp.count if b == null else "%d/%d" % [grp.alive, grp.count]
 		h.add_child(label("%s %s" % [cnt, d.n], 12))
 		h.add_child(el_pill(grp.el))
@@ -875,7 +876,7 @@ func _render_bar_battle(b) -> void:
 	l.add_child(bar_status)
 	if b.over != "":
 		var lose: bool = b.over == "lose"
-		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == 6 else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 		l.add_child(rich("[color=%s][b]%s[/b][/color]" % [BAD if lose else GOOD, msg], 15))
 		var gain: int = G.wave_end_reward(b.over)
 		if gain > 0:
@@ -1112,10 +1113,7 @@ func _continue_after_battle() -> void:
 
 
 func _render_header() -> void:
-	var dots := ""
-	for i in 6:
-		dots += "●" if i < G.wave else "○"
-	p_wave.text = "Đợt %d/6  %s" % [G.wave, dots]
+	p_wave.text = PlayUI.wave_label(G.wave, G.stats.bosses)
 	var b = bview.battle
 	if b == null:
 		p_phase.text = "CHUẨN BỊ"
@@ -1270,11 +1268,13 @@ func render_result() -> void:
 	var hv := VBoxContainer.new()
 	hv.size_flags_vertical = SIZE_SHRINK_CENTER
 	head.add_child(hv)
-	hv.add_child(label("ĐỢT %d / 6 · %s" % [6 if win else G.wave, "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
+	var cleared: int = Game.WAVE_COUNT if win else G.wave - 1
+	hv.add_child(label("VƯỢT %d/%d ĐỢT · HẠ %d BOSS · %s" % [cleared, Game.WAVE_COUNT, G.stats.bosses.size(), "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
 	hv.add_child(heading("Tông môn trụ vững" if win else "Tông môn thất thủ", 40))
 	var sub_txt: String = "Yêu triều tràn qua sơn môn ở đợt %d." % G.wave
 	if win:
-		sub_txt = "Huyết Ảnh Ma Quân đã bị diệt. Linh mạch còn %d / %d." % [maxi(0, G.veins), G.vein_max]
+		var last_boss: String = VK.WAVES[Game.WAVE_COUNT - 1][0][0]
+		sub_txt = "%s đã bị hạ. Linh mạch còn %d / %d." % [VK.ENEMY[last_boss].n, maxi(0, G.veins), G.vein_max]
 	hv.add_child(label(sub_txt, 15, Color(0.85, 0.8, 0.72)))
 
 	var cols := HBoxContainer.new()

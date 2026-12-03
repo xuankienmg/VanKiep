@@ -197,6 +197,10 @@ func _process(delta: float) -> void:
 		for s in battle.sfx_q:
 			if s == "boss_appear":
 				snd(s)
+				for e in battle.enemies:
+					if e.boss and e.alive:
+						show_banner("☠ %s" % String(e.name).to_upper(), Color(1, 0.4, 0.35), 2.0)
+						break
 			elif s != "":
 				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ khắc hệ: nhỏ hơn đòn chính
 		battle.sfx_q.clear()
@@ -796,7 +800,9 @@ func _draw_enemy(e, alpha: float) -> void:
 	if e.alive and e.hit_t > 0.0:
 		mod = Color(1.8, 1.5, 1.5)
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], mod.a))
-	sprite(d.tex, Vector2(cx, by), sz, haze(e.vd, mod))
+	if e.get("shell_t", 0.0) > 0.0: # Huyền Giáp
+		draw_arc(Vector2(cx, by - sz * 0.45), sz * 0.5 + sin(clock * 8.0) * 3.0, 0, TAU, 48, Color(0.5, 0.83, 1.0, 0.8), 4.0)
+	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(e.vd, mod))
 	if e.alive:
 		bar(cx - sz * 0.3, by - sz - 4, sz * 0.6, e.hp / e.max_hp, Color(0.94, 0.48, 0.42), 4.0)
 		if e.stun_t > 0.0:
