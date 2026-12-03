@@ -585,7 +585,7 @@ func _init() -> void:
 	check(Game.jackpot_pts(1, true) == Game.KET_DAN_PTS, "Cả bàn cùng môn → Kết Đan")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
-	check(uj.realm == 1 and uj.skills.has("kiem.a") and uj.skills.has("kiem.b"), "Đệ tử Trúc Cơ từ jackpot có đủ bị động môn mình")
+	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ từ jackpot: có bảng chọn 3 bị động, không tự cấp thêm skill")
 	var uk = gj.recruit("loi", Game.KET_DAN_PTS)
 	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan từ jackpot tính vào thống kê Kết Đan")
 	var jp_ok := true
