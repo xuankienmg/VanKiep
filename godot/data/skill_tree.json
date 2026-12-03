@@ -349,7 +349,7 @@
           "excludes_boss": true
         }
       ],
-      "desc": "Chặn 1 lần lọt"
+      "desc": "Lần thua đầu không mất máu"
     },
     {
       "id": "tho.ban_thach",

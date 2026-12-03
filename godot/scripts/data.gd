@@ -16,45 +16,45 @@ const A := "res://assets/"
 const SECT_KEYS := ["the", "kiem", "loi", "dan"]
 const SECT := {
 	"the": {
-		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 4.0, "range": 1.0,
+		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 4.0, "aspd": 1.0, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
-		"skills": {"a": ["Bất Hoại Thể", "+24 máu mỗi cấp"], "b": ["Kim Chung Tráo", "+2 thủ mỗi cấp"]},
+		"skills": {"a": ["Bất Hoại Thể", "+24 máu mỗi cấp"], "b": ["Kim Chung Tráo", "+16 máu mỗi cấp"]},
 		"active": {"name": "Kim Cương Chấn", "desc": "Mỗi 7s: dậm đất, 10 sát thương mọi yêu trong bán kính 1,5 và choáng 0,8s", "cd": 7.0, "first": 3.0},
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
-		"name": "Kiếm tu", "short": "Kiếm", "hp": 24.0, "dmg": 8.0, "range": 4.0,
+		"name": "Kiếm tu", "short": "Kiếm", "hp": 24.0, "dmg": 8.0, "aspd": 0.8, "range": 4.0,
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
 		"skills": {"a": ["Nhất Kiếm Phá", "+4 công mỗi cấp"], "b": ["Phân Quang Kiếm", "+2 công mỗi cấp; Kiếm tu: +4 sát thương lên một yêu khác trong tầm"]},
 		"active": {"name": "Ngự Kiếm Phi Hành", "desc": "Mỗi 6s: phi kiếm đánh yêu gần tông môn nhất trên toàn sân, 3× sát thương", "cd": 6.0, "first": 2.0},
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
 	"loi": {
-		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 5.0, "range": 3.0,
+		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 5.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/loi_phu_su.png", "portrait": A + "characters/portrait_loi_phu_su.png",
-		"skills": {"a": ["Định Thân Phù", "+1 công, +1 thủ mỗi cấp; Lôi phù sư: làm chậm 45% (thay 25%)"], "b": ["Ngũ Lôi Chính Pháp", "+4 công mỗi cấp"]},
+		"skills": {"a": ["Định Thân Phù", "+1 công, +8 máu mỗi cấp; Lôi phù sư: làm chậm 45% (thay 25%)"], "b": ["Ngũ Lôi Chính Pháp", "+4 công mỗi cấp"]},
 		"active": {"name": "Lôi Võng", "desc": "Mỗi 7s: tối đa 3 yêu trong tầm chịu 12 sát thương, chậm 50% trong 2s", "cd": 7.0, "first": 3.0},
 		"ult": ["Thiên Lôi Dẫn", "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"],
 	},
 	"dan": {
-		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 0.0, "range": 3.0,
+		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 3.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
-		"skills": {"a": ["Hồi Xuân Đan", "+12 máu mỗi cấp; Đan sư: hồi máu +4 mỗi cấp"], "b": ["Hộ Tâm Đan", "+12 máu, +1 thủ mỗi cấp; Đan sư: mỗi lần hồi máu cho 2 người"]},
+		"skills": {"a": ["Hồi Xuân Đan", "+12 máu mỗi cấp; Đan sư: hồi máu +4 mỗi cấp"], "b": ["Hộ Tâm Đan", "+20 máu mỗi cấp; Đan sư: mỗi lần hồi máu cho 2 người"]},
 		"active": {"name": "Linh Đan Phổ Tế", "desc": "Mỗi 8s: hồi 18 HP cho cả đội", "cd": 8.0, "first": 4.0},
 		"ult": ["Cửu Chuyển Hoàn Hồn", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP"],
 	},
 }
 ## Bị động có cấp (id "<môn>.<a|b>"). Chỉ số cộng mỗi cấp, áp cho MỌI người sở hữu (kể cả khác môn):
-## atk = công (sát thương mỗi đòn), arm = thủ (trừ thẳng sát thương nhận vào), hp = máu.
+## atk = công (sát thương mỗi đòn), hp = máu.
 const PASSIVE_STATS := {
-	"the.a": {"atk": 0, "arm": 0, "hp": 24}, # Bất Hoại Thể
-	"the.b": {"atk": 0, "arm": 2, "hp": 0}, # Kim Chung Tráo
-	"kiem.a": {"atk": 4, "arm": 0, "hp": 0}, # Nhất Kiếm Phá
-	"kiem.b": {"atk": 2, "arm": 0, "hp": 0}, # Phân Quang Kiếm
-	"loi.a": {"atk": 1, "arm": 1, "hp": 0}, # Định Thân Phù
-	"loi.b": {"atk": 4, "arm": 0, "hp": 0}, # Ngũ Lôi Chính Pháp
-	"dan.a": {"atk": 0, "arm": 0, "hp": 12}, # Hồi Xuân Đan
-	"dan.b": {"atk": 0, "arm": 1, "hp": 12}, # Hộ Tâm Đan
+	"the.a": {"atk": 0, "hp": 24}, # Bất Hoại Thể
+	"the.b": {"atk": 0, "hp": 16}, # Kim Chung Tráo
+	"kiem.a": {"atk": 4, "hp": 0}, # Nhất Kiếm Phá
+	"kiem.b": {"atk": 2, "hp": 0}, # Phân Quang Kiếm
+	"loi.a": {"atk": 1, "hp": 8}, # Định Thân Phù
+	"loi.b": {"atk": 4, "hp": 0}, # Ngũ Lôi Chính Pháp
+	"dan.a": {"atk": 0, "hp": 12}, # Hồi Xuân Đan
+	"dan.b": {"atk": 0, "hp": 20}, # Hộ Tâm Đan
 }
 ## Hiệu ứng riêng: chỉ có khi người sở hữu cùng môn (không tăng theo cấp, trừ Hồi Xuân Đan).
 const PASSIVE_SPECIAL := {
@@ -74,11 +74,11 @@ const SYM_TEX := {
 const REALMS := ["Luyện Khí", "Trúc Cơ", "Kết Đan"]
 
 const ENEMY := {
-	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
-	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "tex": A + "enemies/phong_ho.png", "size": 52.0},
-	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "tex": A + "enemies/thach_quy.png", "size": 68.0},
-	"boss": {"n": "Huyết Ảnh Ma Quân", "hp": 110.0, "sp": 0.7, "dmg": 10.0, "tex": A + "enemies/huyet_anh_ma_quan.png", "size": 120.0},
-	"clone": {"n": "Phân thân", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "tex": A + "enemies/huyet_anh_phan_than.png", "size": 52.0},
+	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
+	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
+	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
+	"boss": {"n": "Huyết Ảnh Ma Quân", "hp": 110.0, "sp": 0.7, "dmg": 10.0, "aspd": 0.8, "range": 1.2, "tex": A + "enemies/huyet_anh_ma_quan.png", "size": 120.0},
+	"clone": {"n": "Phân thân", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/huyet_anh_phan_than.png", "size": 52.0},
 }
 ## Một sơn môn. Mỗi đợt có 1–2 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
 const WAVES := [
@@ -89,16 +89,15 @@ const WAVES := [
 	[["quy", "Thổ", 3], ["ho", "Hỏa", 6]],
 	[["boss", "Hỏa", 1], ["lang", "Thủy", 5]],
 ]
-const RELICS := {
-	"tu": ["Tụ Linh Trận", "Thưởng vượt đợt tăng từ 4 lên 5 linh thạch"],
-	"luyen": ["Luyện Hư Đỉnh", "Khí vận tích tụ chỉ cần 1 lần trượt (thay vì 2)"],
-	"bat": ["Bát Quái La Bàn", "Lần khai quẻ đầu tiên mỗi đợt chỉ tốn 1 linh thạch"],
-}
 ## 4 ô nối tiếp trên sơn môn; S4 gần yêu nhất.
 const SLOT_KEYS := ["S1", "S2", "S3", "S4"]
 const SLOT_POS := {"S1": 2.0, "S2": 3.0, "S3": 4.0, "S4": 5.0}
 const STONE_CAP := 12
-const VEIN_MAX := 20
+## Tốc chạy của đệ tử trên sân (ô/giây) khi lao vào yêu.
+const UNIT_SPEED := 1.6
+## Thua trận: mất 1 máu cho mỗi yêu còn sống (kể cả chưa xuất hiện); Ma Quân tính BOSS_LOSS.
+const BOSS_LOSS := 5
+const VEIN_MAX := 10
 
 const BG_HOME := A + "backgrounds/bg_title.png"
 const BG_LANE := A + "backgrounds/bg_lane.png"

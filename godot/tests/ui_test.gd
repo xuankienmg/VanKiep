@@ -40,7 +40,7 @@ func _init() -> void:
 
 	print("== Tóm tắt đội hình")
 	var G2 = Game.new(3)
-	check(PlayUI.team_summary(G2).begins_with("Đội hình: 1 đệ tử trên sân · khắc "), "ván mới: 1 Thể tu trên sân")
+	check(PlayUI.team_summary(G2).begins_with("Đội hình: 0 đệ tử trên sân · khắc 0/"), "ván mới: chưa có đệ tử")
 
 	print("== Chữ cảnh giới kế")
 	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d lần hợp → Trúc Cơ" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
@@ -52,14 +52,15 @@ func _init() -> void:
 	check(not PlayUI.low_veins(7, 22), "7/22 chưa thấp")
 
 	print("== Tỉ lệ khai quẻ")
-	var od: Dictionary = PlayUI.roll_odds(0)
+	var gw = Game.new(1)
+	var od: Dictionary = PlayUI.roll_odds(gw.sym_weights())
 	var sum := 0.0
 	for k in od:
 		sum += float(od[k])
 	check(is_equal_approx(sum, 1.0) and is_equal_approx(float(od.kiem), 22.0 / 112.0) and is_equal_approx(float(od.tap), 24.0 / 112.0), "mỗi ô: môn phái ~20%, Tạp khí ~21%")
-	check(float(PlayUI.roll_odds(-24).tap) == 0.0, "cây kĩ năng bớt hết Tạp khí → 0%")
-	var hc: float = PlayUI.hit_chance(0)
-	check(hc > 0.0 and hc < 1.0 and hc > PlayUI.hit_chance(12), "xác suất trúng nằm trong (0,1), nhiều Tạp khí thì thấp hơn")
+	check(float(PlayUI.roll_odds({"the": 22, "kiem": 22, "loi": 22, "dan": 22, "tap": 0}).tap) == 0.0, "không còn Tạp khí → 0%")
+	var hc: float = PlayUI.hit_chance(gw.sym_weights())
+	check(hc > 0.0 and hc < 1.0 and hc > PlayUI.hit_chance({"the": 22, "kiem": 22, "loi": 22, "dan": 22, "tap": 36}), "xác suất trúng nằm trong (0,1), nhiều Tạp khí thì thấp hơn")
 	print("  (tham khảo) trúng ≥1 đường: ", snappedf(hc, 0.001))
 
 	print("FAILS: ", fails)

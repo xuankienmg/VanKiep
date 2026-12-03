@@ -632,7 +632,7 @@ func _draw_battle() -> void:
 	items.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	for it in items:
 		if it[1] == 0:
-			_draw_battle_unit(it[2])
+			_draw_battle_unit(it[2], alpha)
 		else:
 			_draw_enemy(it[2], alpha)
 	for v in battle.vfx:
@@ -644,12 +644,13 @@ func _draw_battle() -> void:
 		ctext(f.text, p, 16 if f.big else 13, Color(f.col, clampf(f.life * 1.6, 0.0, 1.0)))
 
 
-func _draw_battle_unit(u) -> void:
-	var d: float = float(u.row)
+func _draw_battle_unit(u, alpha := 1.0) -> void:
+	# nội suy giữa hai bước mô phỏng: đệ tử giờ chạy trên sân
+	var d: float = lerpf(float(u.get("prev_row", u.row)), float(u.row), alpha)
 	var s := sc(d)
 	var g := gy(d)
 	var a := 1.0 if u.alive else 0.35
-	var base_x := xp(u.pos)
+	var base_x := xp(lerpf(float(u.get("prev_pos", u.pos)), float(u.pos), alpha))
 	var melee: bool = u.sect == "the"
 	var cx := base_x + _lunge(u.atk_t, 1.0, 18.0 if melee else -5.0)
 	var by := g + (sin(clock * 2.4 + u.ord) * 1.5 if u.alive else 6.0)

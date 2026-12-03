@@ -1,0 +1,23 @@
+{
+  "items": [
+    {"id": "tu_linh_tran", "name": "Tụ Linh Trận", "kind": "co_vat", "rarity": "hiem", "price": 10, "duration": {"type": "forever"}, "effects": [{"stat": "wave_reward_add", "value": 3}], "desc": "+3 linh thạch thưởng mỗi đợt"},
+    {"id": "luyen_hu_dinh", "name": "Luyện Hư Đỉnh", "kind": "co_vat", "rarity": "hiem", "price": 10, "duration": {"type": "forever"}, "effects": [{"stat": "qi_need_minus", "value": 1}], "desc": "Khí vận chỉ cần 1 lần trượt"},
+    {"id": "bat_quai_la_ban", "name": "Bát Quái La Bàn", "kind": "co_vat", "rarity": "hiem", "price": 12, "duration": {"type": "forever"}, "effects": [{"stat": "spin_discount_pct", "value": 30}], "desc": "−30% giá khai quẻ"},
+    {"id": "huyen_thiet_lenh", "name": "Huyền Thiết Lệnh", "kind": "co_vat", "rarity": "hiem", "price": 10, "duration": {"type": "forever"}, "effects": [{"stat": "atk_pct", "value": 10}], "desc": "+10% công cả đội"},
+    {"id": "thanh_moc_tam", "name": "Thanh Mộc Tâm", "kind": "co_vat", "rarity": "hiem", "price": 10, "duration": {"type": "forever"}, "effects": [{"stat": "hp_pct", "value": 15}], "desc": "+15% máu cả đội"},
+    {"id": "kiem_y_phu", "name": "Kiếm Ý Phù", "kind": "bua", "rarity": "thuong", "price": 7, "duration": {"type": "forever"}, "effects": [{"stat": "aspd_pct", "value": 20, "sect": "kiem"}], "desc": "+20% tốc đánh Kiếm tu"},
+    {"id": "kim_cang_phu", "name": "Kim Cang Phù", "kind": "bua", "rarity": "thuong", "price": 7, "duration": {"type": "forever"}, "effects": [{"stat": "hp_pct", "value": 25, "sect": "the"}], "desc": "+25% máu Thể tu"},
+    {"id": "loi_an", "name": "Lôi Ấn", "kind": "bua", "rarity": "thuong", "price": 6, "duration": {"type": "forever"}, "effects": [{"stat": "range_add", "value": 1, "sect": "loi"}], "desc": "+1 tầm Lôi phù sư"},
+    {"id": "dan_huong_phu", "name": "Đan Hương Phù", "kind": "bua", "rarity": "thuong", "price": 6, "duration": {"type": "forever"}, "effects": [{"stat": "heal_pct", "value": 30}], "desc": "+30% hồi máu của Đan sư"},
+    {"id": "cuong_phong_phu", "name": "Cuồng Phong Phù", "kind": "bua", "rarity": "thuong", "price": 5, "duration": {"type": "waves", "n": 2}, "effects": [{"stat": "aspd_pct", "value": 25}], "desc": "+25% tốc đánh cả đội trong 2 trận"},
+    {"id": "huyet_chien_phu", "name": "Huyết Chiến Phù", "kind": "bua", "rarity": "thuong", "price": 5, "duration": {"type": "waves", "n": 2}, "effects": [{"stat": "atk_pct", "value": 30}], "desc": "+30% công cả đội trong 2 trận"},
+    {"id": "tu_khi_phu", "name": "Tụ Khí Phù", "kind": "bua", "rarity": "thuong", "price": 4, "duration": {"type": "spins", "n": 3}, "effects": [{"stat": "tap_weight_pct", "value": -50}], "desc": "−50% Tạp khí trong 3 lần khai quẻ"},
+    {"id": "nhat_mon_phu", "name": "Nhất Môn Phù", "kind": "bua", "rarity": "thuong", "price": 5, "sect_pick": true, "duration": {"type": "spins", "n": 3}, "effects": [{"stat": "sect_weight_pct", "value": 100, "sect": "*"}], "desc": "Môn này ×2 tỉ lệ trên bàn trong 3 lần khai quẻ"},
+    {"id": "hoi_linh_dan", "name": "Hồi Linh Đan", "kind": "dan", "rarity": "thuong", "price": 3, "duration": {"type": "once"}, "effects": [{"stat": "veins_add", "value": 2}], "desc": "+2 máu tông môn"},
+    {"id": "tay_tuy_dan", "name": "Tẩy Tủy Đan", "kind": "dan", "rarity": "thuong", "price": 5, "duration": {"type": "once"}, "effects": [{"stat": "pts_add", "value": 1}], "desc": "+1 tu vi cho đệ tử đang chọn"},
+    {"id": "cuong_bao_dan", "name": "Cuồng Bạo Đan", "kind": "dan", "rarity": "thuong", "price": 2, "duration": {"type": "once"}, "use_waves": 1, "effects": [{"stat": "atk_pct", "value": 30}], "desc": "+30% công cả đội trận kế"},
+    {"id": "ho_the_dan", "name": "Hộ Thể Đan", "kind": "dan", "rarity": "thuong", "price": 2, "duration": {"type": "once"}, "use_waves": 1, "effects": [{"stat": "hp_pct", "value": 30}], "desc": "+30% máu cả đội trận kế"},
+    {"id": "de_tu_luyen_khi", "name": "Đệ tử Luyện Khí", "kind": "de_tu", "rarity": "thuong", "price": 6, "pts": 1, "sect_pick": true, "duration": {"type": "once"}, "effects": [], "desc": "Nhận ngay 1 đệ tử tu vi 1"},
+    {"id": "de_tu_tu_vi_3", "name": "Đệ tử tu vi 3", "kind": "de_tu", "rarity": "hiem", "price": 14, "pts": 3, "sect_pick": true, "duration": {"type": "once"}, "effects": [], "desc": "Nhận ngay 1 đệ tử tu vi 3"}
+  ]
+}

@@ -1,11 +1,14 @@
 extends RefCounted
 ## Mô phỏng một đợt trên một sơn môn, bước 0,1 giây. Tất định (không dùng ngẫu nhiên).
+## Autobattle: đệ tử và yêu cùng lao vào nhau. Mỗi bên nhắm kẻ địch gần nhất, chạy tới khi vào tầm đánh rồi đánh.
+## Chỉ số chính: máu, công, tốc đánh (đòn/giây), tầm đánh (đo thẳng theo cả vị trí lẫn độ sâu).
+## Thua khi cả đội gục (hoặc hết giờ): mất 1 máu cho mỗi yêu còn sống / chưa xuất hiện, Ma Quân tính BOSS_LOSS.
 ## Thứ tự mỗi bước: yêu xuất hiện → di chuyển → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc.
 
 const VK = preload("res://scripts/data.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 1.0 # chỉnh thử cân bằng
+static var ENEMY_HP_MULT := 3.5 # chỉnh thử cân bằng
 static var ENEMY_DMG_MULT := 1.0
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
@@ -22,9 +25,10 @@ var units: Array = []
 var enemies: Array = []
 var q: Array = []
 var ord := 0
-var leaked := 0
 var veins_lost := 0
-var boss_leak := false
+var survivors := 0 # số yêu còn sống/chưa ra khi thua trận
+const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
+const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
 var split := false
 var revive_first_used := false
 var over := "" # "" | win | lose
@@ -47,9 +51,8 @@ func _init(game) -> void:
 		var mh: float = g.u_max_hp(u)
 		units.append({
 			"is_unit": true, "u": u, "sect": u.sect, "el": u.el, "pos": float(u.pos), "row": float(u.row),
-			"hp": mh, "max_hp": mh, "dmg": g.u_dmg(u), "range": VK.SECT[u.sect].range,
-			"cd": 0.0, "inv_t": 0.0, "alive": true,
-			"armor": g.u_armor(u), # thủ: trừ thẳng vào mỗi lần chịu sát thương (tối thiểu 1)
+			"hp": mh, "max_hp": mh, "dmg": g.u_dmg(u), "range": g.u_range(u), "aspd": g.u_aspd(u),
+			"cd": 0.0, "acd": 0.0, "inv_t": 0.0, "alive": true, "prev_pos": float(u.pos), "prev_row": float(u.row),
 			"kt_used": false, "rev_used": false, "ult": u.realm == 2,
 			"next_ult": 5.0 if u.sect == "kiem" else 3.0, "ord": ord, "hit_t": 0.0, "atk_t": 0.0,
 			"act": u.realm >= 1, "act_next": float(VK.SECT[u.sect].active.first), "pm": g.pts_mult(u),
@@ -73,8 +76,9 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	var e := {
 		"is_unit": false, "type": sp.type, "el": sp.el, "pos": pos,
 		"hp": d.hp * ENEMY_HP_MULT, "max_hp": d.hp * ENEMY_HP_MULT, "sp": d.sp, "dmg": d.dmg * ENEMY_DMG_MULT, "boss": sp.type == "boss",
+		"aspd": float(d.aspd), "range": float(d.range),
 		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": d.n,
-		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)),
+		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)), "prev_row": float(sp.get("row", 1.0)),
 	}
 	ord += 1
 	enemies.append(e)
@@ -83,21 +87,64 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	return e
 
 
-## Yêu ưu tiên đệ tử đứng trước nhất (gần yêu nhất) ở BẤT KỲ hàng nào, không đi thẳng theo hàng.
-## Hoà vị trí: chọn người ở hàng gần yêu nhất, rồi theo thứ tự tạo.
-func blocker(e):
+## Khoảng cách giữa hai người trên sân (vị trí ngang và độ sâu cùng đơn vị).
+static func dist(a, b) -> float:
+	return Vector2(float(a.pos) - float(b.pos), float(a.row) - float(b.row)).length()
+
+
+## Kẻ địch còn sống gần nhất trong danh sách (hoà: thứ tự tạo).
+func nearest(src, pool: Array):
 	var best = null
-	for u in units:
-		if not u.alive or u.pos > e.pos + EPS:
+	var bd := INF
+	for o in pool:
+		if not o.alive:
 			continue
-		if best == null or u.pos > best.pos + EPS:
-			best = u
-		elif absf(u.pos - best.pos) <= EPS:
-			var du: float = absf(float(u.row) - float(e.row))
-			var db: float = absf(float(best.row) - float(e.row))
-			if du < db or (du == db and u.ord < best.ord):
-				best = u
+		var d := dist(src, o)
+		if d < bd - EPS or (absf(d - bd) <= EPS and best != null and o.ord < best.ord):
+			best = o
+			bd = d
 	return best
+
+
+## Những người còn sống trong tầm r của src, gần nhất trước.
+func in_range(src, pool: Array, r: float) -> Array:
+	var out := pool.filter(func(o): return o.alive and dist(src, o) <= r + EPS)
+	out.sort_custom(func(x, y):
+		var dx := dist(src, x)
+		var dy := dist(src, y)
+		return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
+	return out
+
+
+## Chạy về phía tgt với tốc độ spd, dừng lại khi vừa vào tầm r.
+func approach(f, tgt, spd: float, r: float) -> void:
+	var d := dist(f, tgt)
+	if d <= r + EPS:
+		return
+	var dir := Vector2(float(tgt.pos) - float(f.pos), float(tgt.row) - float(f.row)) / d
+	var stepv := minf(spd * DT, d - r)
+	f.pos = clampf(float(f.pos) + dir.x * stepv, 0.0, 10.0)
+	f.row = clampf(float(f.row) + dir.y * stepv, 0.0, 2.0)
+
+
+## Đẩy nhẹ những người cùng phe đứng quá sát nhau (tất định).
+func separate(pool: Array) -> void:
+	for i in pool.size():
+		for j in range(i + 1, pool.size()):
+			var a = pool[i]
+			var b = pool[j]
+			if not a.alive or not b.alive:
+				continue
+			var v := Vector2(float(b.pos) - float(a.pos), float(b.row) - float(a.row))
+			var d := v.length()
+			if d >= SEP:
+				continue
+			var dir := v / d if d > EPS else Vector2(0.0, 1.0)
+			var push := (SEP - d) * 0.5
+			a.pos = clampf(float(a.pos) - dir.x * push, 0.0, 10.0)
+			a.row = clampf(float(a.row) - dir.y * push, 0.0, 2.0)
+			b.pos = clampf(float(b.pos) + dir.x * push, 0.0, 10.0)
+			b.row = clampf(float(b.row) + dir.y * push, 0.0, 2.0)
 
 
 func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_unit := false, row := 1.0) -> void:
@@ -108,10 +155,6 @@ func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.
 	vfx.append({"kind": kind, "from": from, "to": to, "col": col, "life": dur, "max": dur, "new": true, "fr": fr, "tr": tr})
 
 
-## Tầm theo độ sâu (0 xa → 2 gần): cận chiến (Thể tu) lệch ≤ 0,5; đánh xa & hồi máu lệch ≤ 1,5.
-func row_ok(u, other_row: float) -> bool:
-	var d: float = absf(float(u.row) - other_row)
-	return d <= 0.5 + EPS if u.sect == "the" else d <= 1.5 + EPS
 
 
 func note(s: String) -> void:
@@ -139,7 +182,6 @@ func hit(src, tgt, base: float) -> void:
 		if tgt.inv_t > 0.0:
 			add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
 			return
-		d = maxf(1.0, d - float(tgt.get("armor", 0.0)))
 		tgt.hp -= d
 		if tgt.hp <= 0.0 and tgt.ult and tgt.sect == "the" and not tgt.kt_used:
 			tgt.hp = 1.0
@@ -160,55 +202,40 @@ func step() -> void:
 		spawn(q.pop_front(), 10.0)
 	var alive_u := units.filter(func(u): return u.alive)
 	var alive_e := enemies.filter(func(e): return e.alive)
-	for e in enemies:
-		e.prev_pos = e.pos # cho lớp hiển thị nội suy giữa hai bước
+	for f in units + enemies:
+		f.prev_pos = f.pos # cho lớp hiển thị nội suy giữa hai bước
+		f.prev_row = f.row
 	for e in alive_e:
 		e.slow_t = maxf(0.0, e.slow_t - DT)
 		e.stun_t = maxf(0.0, e.stun_t - DT)
 
-	# di chuyển
+	# di chuyển: hai bên lao vào nhau
+	for u in alive_u:
+		var tg = nearest(u, alive_e)
+		if tg != null:
+			approach(u, tg, VK.UNIT_SPEED, u.range)
 	for e in alive_e:
 		if e.stun_t > 0.0:
 			continue
-		var b = blocker(e)
-		var factor: float = (1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0
-		var np: float = e.pos - e.sp * factor * DT
-		if b != null:
-			e.row = b.row # chuyển sang hàng của người đứng trước để giao chiến
-			e.pos = maxf(np, b.pos)
-		else:
-			e.pos = np
-			if e.pos <= 0.0:
-				e.alive = false
-				leaked += 1
-				if e.boss:
-					boss_leak = true
-					add_vfx("leak", 0.0, 0.0, Color(1, 0.1, 0.1), 0.8, e.row, e.row)
-					add_fx(0.6, "MA QUÂN LỌT QUA!", Color.RED, 0.0, true, true, e.row)
-					note("Huyết Ảnh Ma Quân lọt qua tông môn!")
-				elif bool(m.get("block_first_leak", false)) and not g.leak_block_used:
-					g.leak_block_used = true
-					add_fx(0.6, "Hộ Sơn Trận chặn!", C_BLUE, 0.0, true, true, e.row)
-					note("Hộ Sơn Trận chặn một %s." % e.name)
-				else:
-					g.veins -= 2
-					veins_lost += 2
-					add_vfx("leak", 0.0, 0.0, Color(1, 0.3, 0.2), 0.5, e.row, e.row)
-					add_fx(0.6, "−2 linh mạch", C_LEAK, 0.0, true, true, e.row)
-					note("%s lọt qua sơn môn, −2 linh mạch." % e.name)
+		var tu = nearest(e, alive_u)
+		if tu != null:
+			var factor: float = (1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0
+			approach(e, tu, e.sp * factor, e.range)
+	separate(alive_u)
+	separate(alive_e)
 
 	# đánh & thần thông
 	var ev: Array = []
 	for u in alive_u:
-		if u.sect != "dan":
-			u.cd = maxf(0.0, u.cd - DT)
-		var in_r := enemies.filter(func(e): return e.alive and row_ok(u, e.row) and absf(e.pos - u.pos) <= u.range + EPS)
-		in_r.sort_custom(func(a, b): return a.pos < b.pos if a.pos != b.pos else a.ord < b.ord)
-		if u.sect != "dan" and u.cd <= EPS and not in_r.is_empty():
+		# Đan sư: "cd" dành cho hồi máu, đánh thường dùng "acd" riêng
+		var ck := "acd" if u.sect == "dan" else "cd"
+		u[ck] = maxf(0.0, float(u[ck]) - DT)
+		var in_r := in_range(u, enemies, u.range)
+		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			ev.append([u, in_r[0], u.dmg])
-			u.cd = 1.0
+			u[ck] = 1.0 / u.aspd
 			u.atk_t = 0.28
-			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row)
+			add_vfx("kiem" if u.sect == "dan" else u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row)
 			if u.sect == "kiem" and g.has_skill(u.u, "b") and in_r.size() > 1:
 				ev.append([u, in_r[1], 4.0])
 				add_vfx("kiem", u.pos, in_r[1].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[1].row)
@@ -236,10 +263,10 @@ func step() -> void:
 		if not e.alive or e.stun_t > 0.0:
 			continue
 		e.cd = maxf(0.0, e.cd - DT)
-		var b = blocker(e)
-		if b != null and absf(e.pos - b.pos) < EPS and e.cd <= EPS:
+		var b = nearest(e, units)
+		if b != null and dist(e, b) <= e.range + EPS and e.cd <= EPS:
 			ev.append([e, b, e.dmg])
-			e.cd = 1.0
+			e.cd = 1.0 / e.aspd
 			e.atk_t = 0.28
 			add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row)
 	for x in ev:
@@ -271,7 +298,7 @@ func step() -> void:
 				continue
 			add_fx(k.pos, "Phần Thiên!", C_BAD, -20.0, true, false, k.row)
 			for o in enemies:
-				if o.alive and absf(float(o.row) - float(k.row)) <= 0.75 and absf(o.pos - k.pos) <= 1.0 + EPS:
+				if o.alive and dist(o, k) <= 1.0 + EPS:
 					o.hp -= burst
 					add_fx(o.pos, str(int(burst)), C_BAD, 0.0, false, false, o.row)
 					if o.hp <= 0.0:
@@ -294,7 +321,7 @@ func step() -> void:
 		u.cd = maxf(0.0, u.cd - DT)
 		if u.cd > EPS:
 			continue
-		var c := units.filter(func(o): return o != u and o.alive and row_ok(u, o.row) and absf(o.pos - u.pos) <= u.range + EPS and o.max_hp - o.hp > EPS)
+		var c := units.filter(func(o): return o != u and o.alive and dist(u, o) <= u.range + EPS and o.max_hp - o.hp > EPS)
 		if c.is_empty():
 			continue
 		c.sort_custom(func(a, b):
@@ -310,7 +337,7 @@ func step() -> void:
 			o.hp += amt
 			add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row)
 			add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
-		u.cd = 1.0
+		u.cd = 1.0 / u.aspd
 		u.atk_t = 0.28
 
 	# hồi sinh: Cửu Chuyển (Đan sư) trước, rồi Bất Diệt Đan
@@ -344,10 +371,36 @@ func step() -> void:
 
 	n += 1
 	t = n / 10.0
-	if g.veins <= 0 or boss_leak:
-		over = "lose"
-	elif q.is_empty() and enemies.all(func(e): return not e.alive):
+	if q.is_empty() and enemies.all(func(e): return not e.alive):
 		over = "win"
+	elif units.all(func(u): return not u.alive) or t >= TIME_LIMIT - EPS:
+		_lose()
+
+
+## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (Ma Quân tính BOSS_LOSS).
+## Hộ Sơn Trận (block_first_leak): lần thua đầu tiên của ván không mất máu.
+func _lose() -> void:
+	over = "lose"
+	survivors = 0
+	var loss := 0
+	for e in enemies:
+		if e.alive:
+			survivors += 1
+			loss += VK.BOSS_LOSS if e.boss else 1
+	for sp in q:
+		survivors += 1
+		loss += VK.BOSS_LOSS if sp.type == "boss" else 1
+	if loss > 0 and bool(m.get("block_first_leak", false)) and not g.leak_block_used:
+		g.leak_block_used = true
+		add_fx(1.0, "Hộ Sơn Trận chặn!", C_BLUE, 0.0, true, true, 1.0)
+		note("Hộ Sơn Trận: lần thua này không mất máu.")
+		loss = 0
+	g.veins -= loss
+	veins_lost = loss
+	if loss > 0:
+		add_vfx("leak", 0.0, 0.0, Color(1, 0.3, 0.2), 0.6, 1.0, 1.0)
+		add_fx(1.0, "−%d máu" % loss, C_LEAK, 0.0, true, true, 1.0)
+		note("Đội hình gục ngã, còn %d yêu: −%d máu." % [survivors, loss])
 
 
 ## Kĩ năng chủ động (từ Trúc Cơ). Sát thương đi qua hit() nên vẫn chịu ngũ hành & giảm sát thương.
@@ -357,7 +410,7 @@ func _cast_active(u, ev: Array) -> void:
 		"the":
 			var any := false
 			for e in enemies:
-				if e.alive and absf(float(e.row) - float(u.row)) <= 1.0 + EPS and absf(e.pos - u.pos) <= 1.5 + EPS:
+				if e.alive and dist(u, e) <= 1.5 + EPS:
 					ev.append([u, e, 10.0 * u.pm])
 					e.stun_t = maxf(e.stun_t, 0.4 if e.boss else 0.8)
 					any = true
@@ -374,8 +427,7 @@ func _cast_active(u, ev: Array) -> void:
 				add_vfx("act_kiem", u.pos, tg.pos, col, 0.55, u.row, tg.row)
 				add_fx(u.pos, "Ngự Kiếm!", C_YEL, -30.0, true, true, u.row)
 		"loi":
-			var in_r := enemies.filter(func(e): return e.alive and row_ok(u, e.row) and absf(e.pos - u.pos) <= u.range + EPS)
-			in_r.sort_custom(func(a, b): return a.pos < b.pos if a.pos != b.pos else a.ord < b.ord)
+			var in_r := in_range(u, enemies, u.range)
 			for i in mini(3, in_r.size()):
 				var e = in_r[i]
 				ev.append([u, e, 12.0 * u.pm])
