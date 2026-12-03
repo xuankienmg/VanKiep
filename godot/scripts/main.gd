@@ -9,6 +9,7 @@ const TreeView = preload("res://scripts/tree_view.gd")
 const Sfx = preload("res://scripts/sfx.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Shop = preload("res://scripts/shop.gd")
+const Passives = preload("res://scripts/passives.gd")
 ## Chiều cao dành cho mọi thứ không phải sân trong cột giữa (đo thực tế): thanh trên 61, lề 28, dải yêu triều 32, khoảng cách 24, thanh dưới 124.
 const FIELD_RESERVED_H := 270.0
 
@@ -1013,24 +1014,21 @@ func _tab_skill(body: Control, u) -> void:
 		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1])
 	if u.realm >= 1:
 		_skill_line(body, "[color=#f0c96a]◆ Chủ động:[/color] [b]%s[/b]" % a.name, a.desc)
-	# chỉ bị động đã có: môn mình trước, rồi bị động khác môn (bản chung: chỉ cộng chỉ số)
+	# chỉ bị động đã có: bị động có hiệu ứng (cùng môn / ngũ hành) trước, rồi bị động khác môn (bản chung: chỉ cộng chỉ số)
+	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()
-	var pre: String = u.sect + "."
 	ids.sort_custom(func(x, y):
-		var ox: bool = x.begins_with(pre)
-		var oy: bool = y.begins_with(pre)
-		return ox if ox != oy else x < y)
+		var ox: bool = Passives.effect_active(u, x)
+		var oy: bool = Passives.effect_active(u, y)
+		return ox if ox != oy else order.find(x) < order.find(y))
 	for id in ids:
-		var lvl: int = int(u.skills[id])
-		var own: bool = id.begins_with(u.sect + ".")
-		var extra := ""
-		if not own:
-			extra = " (bản chung)"
-		elif VK.PASSIVE_SPECIAL.has(id):
-			var sp: String = "hồi máu +%d" % int(VK.DAN_HEAL_PER_LV * lvl) if id == "dan.a" else VK.PASSIVE_SPECIAL[id]
-			extra = " (%s: %s)" % [s.short, sp]
-		var tip: String = VK.SECT[id.get_slice(".", 0)].skills[id.get_slice(".", 1)][1]
-		_skill_line(body, "[color=#f0c96a]◆[/color] [b]%s Lv%d[/b] [color=%s]— %s%s[/color]" % [Game.skill_name(id), lvl, MUTED, Game.passive_stat_text(id, lvl), extra], tip)
+		var lvl: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var active: bool = Passives.effect_active(u, id)
+		var extra := "" if active else " (bản chung, chỉ cộng chỉ số)"
+		var marks := ""
+		if active:
+			marks = " · Lv3 %s · Lv5 %s" % ["✓" if lvl >= 3 else "—", "✓" if lvl >= 5 else "—"]
+		_skill_line(body, "[color=#f0c96a]◆[/color] [b]%s Lv%d/%d[/b] [color=%s]— %s%s%s[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV, MUTED, Game.passive_stat_text(id, lvl), marks, extra], Passives.tooltip(id, lvl))
 
 
 func _tab_merge(body: Control, u, mates: Array) -> void:
