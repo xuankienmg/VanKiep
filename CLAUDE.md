@@ -22,6 +22,7 @@ godot --headless --path godot -s res://tests/sim_test.gd     # luật game, kinh
 godot --headless --path godot -s res://tests/passive_test.gd  # bộ bị động 5 cấp: dữ liệu, bộ tích lũy, hiệu ứng trong trận, bảng chọn Trúc Cơ, sprite sheet
 godot --headless --path godot -s res://tests/ui_test.gd      # hàm thuần của play_ui.gd
 godot --headless --path godot -s res://tests/audio_test.gd   # mọi âm gọi tới đều có file trong assets/sfx
+godot --headless --path godot -s res://tests/fx_test.gd      # mọi đòn đánh có sprite pixelfx đủ 5 hành
 godot --headless --path godot -s res://tests/balance.gd      # bot cân bằng (300 ván/biến thể), in tỉ lệ thắng
 godot --headless --path godot -s res://tests/tree_ablation.gd # cây đầy bỏ từng nút → nút nào kéo tỉ lệ thắng lên nhiều nhất
 godot --path godot -s res://tests/shot.gd                    # chụp các màn -> user://shot_*.png (cần cửa sổ, không headless)
@@ -35,6 +36,7 @@ Công cụ asset (chạy từ thư mục gốc):
 - `node tools/sfx/build_sfx.mjs` — trích DSP từ `design/sfx-demo.html`, xuất `godot/assets/sfx/*.wav` và `godot/assets/music/*_loop.wav`.
 - `node tools/export_summon_fx.mjs <repo pixelfx>` — xuất sprite sheet triệu hồi `godot/assets/fx/summon_<hành>.png/.json`.
 - `node tools/export_skill_fx.mjs <repo pixelfx>` — xuất sprite sheet hiệu ứng bị động `godot/assets/fx/skill_<kind>_<hành>.png/.json` (danh sách effect ở `tools/skill_fx_config.json`).
+- `node tools/export_skill_fx.mjs <repo pixelfx> [--config tools/attack_fx_config.json --prefix atk]` — với `--config/--prefix` xuất sprite sheet đòn đánh `godot/assets/fx/atk_<kind>_<hành>.png/.json`. Repo pixelfx clone ở `D:\projects\pixelfx`.
 - `godot --headless --path godot -s res://tools/split_bg_lane.gd` — tách ảnh nền sân thành lớp trời/đất.
 
 ## Kiến trúc
@@ -42,7 +44,7 @@ Công cụ asset (chạy từ thư mục gốc):
 Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headless) và **giao diện** (Control):
 
 - `scripts/data.gd` — dữ liệu tĩnh: ngũ hành & bảng khắc (`KHAC`, `mult`), môn phái, yêu, đợt, đường dẫn asset, `tex()`.
-- `scripts/passives.gd` (truy vấn bảng `VK.PASSIVES`: hiệu ứng đang hiệu lực, bảng chọn Trúc Cơ, chữ mô tả — hàm thuần) và `scripts/passive_fx.gd` (mọi điểm móc hiệu ứng bị động trong trận; xác suất dùng bộ tích lũy tất định, `battle.gd` chỉ gọi). `scripts/skill_vfx.gd` chỉ phát hình ảnh pixelfx cho sự kiện `vfx` bắt đầu `sk_`.
+- `scripts/passives.gd` (truy vấn bảng `VK.PASSIVES`: hiệu ứng đang hiệu lực, bảng chọn Trúc Cơ, chữ mô tả — hàm thuần) và `scripts/passive_fx.gd` (mọi điểm móc hiệu ứng bị động trong trận; xác suất dùng bộ tích lũy tất định, `battle.gd` chỉ gọi). `scripts/skill_vfx.gd` chỉ phát hình ảnh: phát pixelfx cho vfx `sk_*` (bị động) và đòn đánh trong `ATTACK_FX` của `battle_view.gd` (`atk_*`); thiếu sheet thì `battle_view.gd` vẽ tay như cũ.
 - `scripts/game.gd` — trạng thái một ván + mọi hành động pha chuẩn bị: khai quẻ trên bàn 3×3 (8 `LINES`, rơi/combo, khí vận), chiêu mộ & tự đặt đệ tử (`free_spot`), đặt/đổi chỗ, hợp thành (`merge_preview`/`merge`), cổ vật, chỉ số đệ tử (`u_dmg`, `u_max_hp`…), `begin_battle`/`finish_wave`. Có `rng` riêng (seed) cho bàn quay.
 - `scripts/battle.gd` — mô phỏng một đợt, bước `DT = 0.1`s, **tất định** (không random). `step()` theo thứ tự: yêu xuất hiện → di chuyển → đầu đợt/tick bị động → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc. Sinh ra hàng đợi fx/vfx/sfx để view phát lại; `run_to_end()` dùng cho test/bot.
 - `scripts/meta.gd` — tiến trình giữa các ván: Đạo Vận, cây kĩ năng đọc từ `data/skill_tree.json`, lưu `user://profile.json`; `mods()` trả dict modifier truyền vào `Game.new(seed, mods)`.
