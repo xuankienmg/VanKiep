@@ -27,7 +27,7 @@ Ván 6 đợt hiện tại trở nên **khá khó**. Người chơi thắng nh�
 
 ## Luật hiện hành giữ nguyên
 
-Autobattle hai bên lao vào nhau; 4 chỉ số chính máu / công / tốc đánh / tầm; tông môn 10 máu; thua trận mất 1 máu mỗi yêu còn sống (Ma Quân tính 5), còn máu thì sang đợt kế; vào ván không có đệ tử; khởi đầu 20 linh thạch; giá khai quẻ 10, mỗi lần trả đủ giá sau đó +5 (không reset giữa các đợt); linh thạch không giới hạn.
+Autobattle hai bên lao vào nhau; 4 chỉ số chính máu / công / tốc đánh / tầm; tông môn 10 máu; thua trận mất 1 máu mỗi yêu còn sống (Ma Quân tính 5), còn máu thì sang đợt kế và vẫn nhận thưởng linh thạch như thắng; vào ván không có đệ tử; khởi đầu 50 linh thạch; giá khai quẻ 10, mỗi lần trả đủ giá sau đó +5 (không reset giữa các đợt); linh thạch không giới hạn.
 
 ## 1. Kinh tế
 

@@ -10,6 +10,7 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const PlayUI = preload("res://scripts/play_ui.gd")
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -43,6 +44,7 @@ var acc := 0.0
 var notified := false
 var clock := 0.0
 var drop_hover: Dictionary = {}
+var hover_at := Vector2(-9999, -9999) # vị trí chuột trên sân (để hiện tooltip đệ tử); ngoài sân = -9999
 var drop_at := Vector2(-9999, -9999) # điểm thả đang xét gần nhất (toạ độ sân)
 var press_id := -1
 var shake := 0.0
@@ -246,8 +248,26 @@ func can_edit() -> bool:
 	return game != null and battle == null and game.phase == "prep"
 
 
+## Đệ tử trong trận (bản ghi battle.units) dưới điểm p, xét người ở gần trước.
+func battle_unit_at(p: Vector2):
+	if battle == null:
+		return null
+	var f: Array = battle.units.duplicate()
+	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
+	for u in f:
+		var s := sc(u.row)
+		if Rect2(xp(u.pos) - 28 * s, gy(u.row) - 88 * s, 56 * s, 92 * s).has_point(p):
+			return u
+	return null
+
+
 func _gui_input(ev: InputEvent) -> void:
-	if game == null or battle != null:
+	if game == null:
+		return
+	if ev is InputEventMouseMotion:
+		hover_at = ev.position
+		return
+	if battle != null:
 		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		var u = unit_at(ev.position)
@@ -380,6 +400,8 @@ func _drop_data(at: Vector2, data) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END or what == NOTIFICATION_MOUSE_EXIT:
 		drop_hover = {}
+	if what == NOTIFICATION_MOUSE_EXIT:
+		hover_at = Vector2(-9999, -9999)
 
 
 # ---------------- helpers vẽ ----------------
@@ -516,6 +538,49 @@ func _draw() -> void:
 			_draw_battle()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_banner()
+	_draw_hover_tip()
+
+
+## Tooltip chỉ số + cảnh giới khi rê chuột lên đệ tử (chuẩn bị lẫn trong trận); ẩn khi đang kéo.
+func _draw_hover_tip() -> void:
+	if game == null or get_viewport().gui_is_dragging():
+		return
+	var lines: Array = []
+	var anchor := Vector2.ZERO
+	if battle != null:
+		var f = battle_unit_at(hover_at)
+		if f == null:
+			return
+		lines = PlayUI.unit_tip(game, f.u, f)
+		anchor = Vector2(xp(f.pos) + 30 * sc(f.row), gy(f.row) - 90 * sc(f.row))
+	else:
+		var u = unit_at(hover_at)
+		if u == null:
+			return
+		lines = PlayUI.unit_tip(game, u)
+		anchor = Vector2(xp(u.pos) + 30 * sc(u.row), gy(u.row) - 90 * sc(u.row))
+	var fnt := font()
+	var sizes := [14, 12, 12, 12]
+	var w := 0.0
+	for i in lines.size():
+		w = maxf(w, fnt.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i]).x)
+	var pad := 8.0
+	var lh := 17.0
+	var box := Rect2(anchor, Vector2(w + pad * 2, lh * lines.size() + pad * 2 - 2))
+	# giữ trong khung sân: tràn phải thì lật sang trái người
+	if box.end.x > W - 4:
+		box.position.x = anchor.x - 60 * sc(1.0) - box.size.x
+	box.position.x = clampf(box.position.x, 4, W - 4 - box.size.x)
+	box.position.y = clampf(box.position.y, 4, H - 4 - box.size.y)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.065, 0.055, 0.92)
+	sb.border_color = Color(GOLD, 0.8)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	draw_style_box(sb, box)
+	for i in lines.size():
+		var col: Color = GOLD if i == 0 else (Color(0.93, 0.88, 0.8) if i == 1 else Color(0.85, 0.82, 0.76))
+		draw_string(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i], col)
 
 
 func _draw_banner() -> void:

@@ -10,7 +10,7 @@ var seed_val := 0
 var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tông Môn Chiêu Mộ
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var mods: Dictionary = {}
-var stones := 20
+var stones := 50
 ## Số lần khai quẻ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
 var paid_spins := 0
 const SPIN_BASE := 10
@@ -708,7 +708,7 @@ func begin_battle():
 	return Battle.new(self)
 
 
-## Thua trận chỉ mất máu (đã trừ trong trận); còn máu thì sang đợt kế (không thưởng linh thạch).
+## Thua trận chỉ mất máu (đã trừ trong trận); còn máu thì sang đợt kế và vẫn nhận thưởng linh thạch như thắng.
 ## Hết máu, hoặc thua đợt cuối (Ma Quân), là thua cả ván.
 func finish_wave(res: String) -> void:
 	var run_lost := res == "lose" and (veins <= 0 or wave == 6)
@@ -725,12 +725,12 @@ func finish_wave(res: String) -> void:
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
 		return
+	var reward := wave_reward()
+	stones += reward
 	if res == "win":
-		var reward := wave_reward()
-		stones += reward
 		add_log("Vượt đợt %d: +%d linh thạch." % [wave, reward])
 	else:
-		add_log("Thua đợt %d, còn %d máu." % [wave, veins])
+		add_log("Thua đợt %d, còn %d máu: +%d linh thạch." % [wave, veins, reward])
 	wave += 1
 	grid = []
 	hits = []

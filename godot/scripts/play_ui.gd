@@ -62,6 +62,24 @@ static func next_realm_text(u) -> String:
 	return "còn %d lần hợp → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
 
 
+## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
+## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
+static func unit_tip(game, u, f = null) -> Array:
+	var lines := [
+		"%s · %s" % [VK.SECT[u.sect].name, u.el],
+		"%s · tu vi %d" % [Game.realm_name(u), int(u.pts)],
+	]
+	if f != null:
+		lines.append("♥ Máu %d/%d · ⚔ Công %.1f" % [ceili(maxf(f.hp, 0.0)), ceili(f.max_hp), f.dmg])
+		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [f.aspd, f.range])
+	else:
+		lines.append("♥ Máu %d · ⚔ Công %.1f" % [ceili(game.u_max_hp(u)), game.u_dmg(u)])
+		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [game.u_aspd(u), game.u_range(u)])
+	if u.sect == "dan":
+		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
+	return lines
+
+
 ## Linh mạch dưới 30% tối đa.
 static func low_veins(veins: int, vein_max: int) -> bool:
 	return float(veins) < 0.3 * float(vein_max)

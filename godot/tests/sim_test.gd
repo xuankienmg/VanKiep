@@ -22,10 +22,10 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
-	check(g0.units.is_empty() and g0.stones == 20 and g0.veins == 10, "Ván mới: không đệ tử, 20 linh thạch, 10 máu")
+	check(g0.units.is_empty() and g0.stones == 50 and g0.veins == 10, "Ván mới: không đệ tử, 50 linh thạch, 10 máu")
 	check(g0.spin_cost() == 10, "Khai quẻ lần đầu tốn 10")
 	g0.spin()
-	check(g0.stones == 10 and g0.spin_cost() == 15, "Mỗi lần khai quẻ giá +5")
+	check(g0.stones == 40 and g0.spin_cost() == 15, "Mỗi lần khai quẻ giá +5")
 	Game.STARTER_UNIT = true # các test dưới dùng Thể tu khởi đầu (units[0])
 
 	print("== Ngũ hành")
@@ -176,8 +176,11 @@ func _init() -> void:
 	var bl0 = gl0.begin_battle()
 	bl0.run_to_end()
 	check(bl0.over == "lose" and bl0.veins_lost == 6 and gl0.veins == 4, "Không có đệ tử: thua ngay, −1 máu mỗi yêu (6)")
+	var st0: int = gl0.stones
+	var rw0: int = gl0.wave_reward()
 	gl0.finish_wave("lose")
 	check(gl0.phase != "end" and gl0.wave == 3, "Thua trận còn máu thì sang đợt kế")
+	check(rw0 > 0 and gl0.stones == st0 + rw0, "Thua trận còn máu vẫn nhận thưởng linh thạch như thắng")
 	var gl1 = Game.new(35)
 	gl1.wave = 6
 	gl1.units.clear() # trận không có đệ tử
@@ -668,7 +671,7 @@ func _init() -> void:
 	mt.unlock("moc.can_cot")
 	mt.unlock("moc.ngo_tinh")
 	var g4 = Game.new(5, mt.mods())
-	check(g4.stones == 21 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 21 linh thạch, giới hạn 14")
+	check(g4.stones == 51 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 51 linh thạch, giới hạn 14")
 	check(g4.veins == 12 and g4.vein_max == 12, "Địa Mạch: linh mạch 12")
 	var m1 = g4.make_unit("loi")
 	var m2 = g4.make_unit("loi")

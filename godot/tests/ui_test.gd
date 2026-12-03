@@ -3,6 +3,7 @@ extends SceneTree
 
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Game = preload("res://scripts/game.gd")
+const VK = preload("res://scripts/data.gd")
 
 var fails := 0
 
@@ -46,6 +47,24 @@ func _init() -> void:
 	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d lần hợp → Trúc Cơ" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
 	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.TRUC_CO_PTS}) == "còn %d lần hợp → Kết Đan" % (Game.KET_DAN_PTS - Game.TRUC_CO_PTS), "Trúc Cơ")
 	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "đã tới Kết Đan", "Kết Đan")
+
+	print("== Tooltip đệ tử")
+	var gt = Game.new(1)
+	var ut: Dictionary = gt.recruit("dan", Game.TRUC_CO_PTS, "Hỏa")
+	var tip: Array = PlayUI.unit_tip(gt, ut)
+	check(tip.size() >= 4 and tip[0].begins_with(VK.SECT[ut.sect].name) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
+	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
+	var joined := "\n".join(tip)
+	check(joined.contains("Máu %d" % ceili(gt.u_max_hp(ut))) and joined.contains("Công %.1f" % gt.u_dmg(ut)) \
+		and joined.contains("Tốc đánh %.1f/s" % gt.u_aspd(ut)) and joined.contains("Tầm %.1f" % gt.u_range(ut)), "đủ 4 chỉ số lúc chuẩn bị")
+	check(tip[1].begins_with("Trúc Cơ") and joined.contains("Hồi %.1f" % gt.u_heal(ut)), "Đan sư Trúc Cơ: có cảnh giới và chỉ số Hồi")
+	var uk: Dictionary = gt.recruit("kiem", 1, "Kim")
+	check(not "\n".join(PlayUI.unit_tip(gt, uk)).contains("Hồi"), "Kiếm tu không có chỉ số Hồi")
+	var bt = gt.begin_battle()
+	var fu = bt.units[0]
+	fu.hp = fu.max_hp * 0.5
+	var tipb: Array = PlayUI.unit_tip(gt, fu.u, fu)
+	check("\n".join(tipb).contains("Máu %d/%d" % [ceili(fu.hp), ceili(fu.max_hp)]), "trong trận: máu hiện tại / tối đa")
 
 	print("== Linh mạch thấp")
 	check(PlayUI.low_veins(6, 22), "6/22 là thấp (< 30%)")
