@@ -1,0 +1,14 @@
+{
+  "the": "impacts/blunt-hit",
+  "kiem": "melee/sword-slash",
+  "dan": "arcane/mana-burst",
+  "loi": "lightning/zap-hit",
+  "heal": "holy/heal",
+  "claw": "melee/claw-swipe",
+  "act_the": "impacts/ground-slam",
+  "act_kiem": "melee/heavy-cleave",
+  "act_loi": "lightning/lightning-strike",
+  "act_dan": "holy/blessing",
+  "van_kiem": "melee/dagger-flurry",
+  "thien_loi": "lightning/storm-cloud"
+}

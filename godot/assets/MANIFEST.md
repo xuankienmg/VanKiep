@@ -107,3 +107,23 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx>`; danh sách effect �
 | heal_ring | holy/heal-aoe | hồi nhiều người, hồi bạo kích |
 | aura | holy/sunburst | aura, buff đầu đợt |
 | exec_spark | impacts/hit-spark | kết liễu, thêm sát thương lên yêu yếu |
+
+
+## fx/atk_* — hiệu ứng đòn đánh (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_fx_config.json --prefix atk`; mỗi kind xuất 5 màu theo linh căn (`kim`, `moc`, `thuy`, `hoa`, `tho`) thành `atk_<kind>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| the | impacts/blunt-hit | Thể tu đánh thường |
+| kiem | melee/sword-slash | Kiếm tu đánh thường |
+| dan | arcane/mana-burst | Đan sư đánh thường |
+| loi | lightning/zap-hit | Lôi phù sư đánh thường |
+| heal | holy/heal | Đan sư hồi máu |
+| claw | melee/claw-swipe | yêu cào |
+| act_the | impacts/ground-slam | Kim Cương Chấn |
+| act_kiem | melee/heavy-cleave | Ngự Kiếm Phi Hành |
+| act_loi | lightning/lightning-strike | Lôi Võng |
+| act_dan | holy/blessing | Linh Đan Phổ Tế |
+| van_kiem | melee/dagger-flurry | Vạn Kiếm |
+| thien_loi | lightning/storm-cloud | Thiên Lôi |

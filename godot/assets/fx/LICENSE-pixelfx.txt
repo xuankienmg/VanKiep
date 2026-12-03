@@ -1,6 +1,7 @@
 Hiệu ứng trong thư mục này xuất từ pixelfx (https://github.com/patch-gg/pixelfx), tô lại màu theo linh căn.
 - summon_*: arcane/magic-circle-cast
 - skill_*: melee/double-slash, lightning/chain-lightning, impacts/crit-hit, melee/thrust, lightning/thunderclap, status/stunned, arcane/time-stop, nature/thorns, impacts/shield-block, impacts/parry, spawn/poof, pickups/heart-pickup, nature/healing-bloom, holy/heal-aoe, holy/sunburst, impacts/hit-spark
+- atk_*: impacts/blunt-hit, melee/sword-slash, arcane/mana-burst, lightning/zap-hit, holy/heal, melee/claw-swipe, impacts/ground-slam, melee/heavy-cleave, lightning/lightning-strike, holy/blessing, melee/dagger-flurry, lightning/storm-cloud
 
 MIT License
 
