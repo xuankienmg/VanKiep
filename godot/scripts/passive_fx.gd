@@ -178,3 +178,105 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		if amt > 0.0:
 			u.hp += amt
 			emit(b, "on_hit_heal", u, u, 3.0)
+
+
+## Sát thương unit tgt nhận từ src: né → 0; giảm theo máu thấp / buff Thanh Tâm Chú (tổng giảm ≤ FX_CAPS.dr);
+## rồi giáp hấp thụ trước máu. Trả sát thương còn trừ vào máu.
+static func incoming(b, src, tgt, d: float) -> float:
+	for e in fx(tgt, "dodge"):
+		if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
+			b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+			emit(b, "dodge", tgt, tgt, 1.0)
+			return 0.0
+	var dr := 0.0
+	for e in fx(tgt, "low_hp_dr"):
+		if tgt.hp < tgt.max_hp * float(e.threshold):
+			dr += float(e.pct)
+	if float(tgt.get("dr_t", 0.0)) > 0.0:
+		dr += float(tgt.get("dr_pct", 0.0))
+	if dr > 0.0:
+		d *= 1.0 - minf(dr, float(VK.FX_CAPS.dr))
+	var sh: float = float(tgt.get("shield", 0.0))
+	if sh > 0.0 and d > 0.0:
+		var ab := minf(sh, d)
+		tgt["shield"] = sh - ab
+		d -= ab
+		emit(b, "shield_start", tgt, tgt, 1.0)
+	return d
+
+
+## Sau khi unit tgt nhận d sát thương từ src (kẻ địch): phản sát thương, làm chậm kẻ đánh.
+static func on_hit_taken(b, src, tgt, d: float) -> void:
+	if src.get("is_unit", true) or not src.has("hp"):
+		return
+	for e in fx(tgt, "thorns"):
+		if proc(tgt, e.src + ":thorns", float(e.get("rate", 1.0))):
+			var dmg: float = float(e.pct) * d if e.has("pct") else float(e.flat)
+			src.hp -= dmg
+			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
+			if e.has("slow"):
+				src.slow_t = maxf(src.slow_t, float(e.get("dur", 1.0)))
+				src.slow_amt = maxf(src.slow_amt, float(e.slow))
+			emit(b, "thorns", tgt, src, 0.5)
+	for e in fx(tgt, "hit_slow_attacker"):
+		src.slow_t = maxf(src.slow_t, float(e.dur))
+		src.slow_amt = maxf(src.slow_amt, float(e.amt))
+		emit(b, "hit_slow_attacker", tgt, src, 1.0)
+
+
+## Đầu đợt (bước đầu tiên): giáp đầu đợt, buff công/hồi máu.
+static func wave_start(b) -> void:
+	for u in b.units:
+		for e in fx(u, "shield_start"):
+			u.shield += u.max_hp * float(e.pct)
+			emit(b, "shield_start", u, u)
+		for e in fx(u, "wave_buff"):
+			u.buff_pct = maxf(float(u.buff_pct), float(e.pct))
+			u.buff_t = maxf(float(u.buff_t), float(e.dur))
+			emit(b, "wave_buff", u, u)
+
+
+## Mỗi bước (dt giây): hạn buff/giảm sát thương, hồi dần, aura, giáp cả đội theo nhịp.
+static func tick(b, dt: float) -> void:
+	var alive: Array = b.units.filter(func(o): return o.alive)
+	for u in alive:
+		u.buff_t = maxf(0.0, u.buff_t - dt)
+		u.dr_t = maxf(0.0, u.dr_t - dt)
+		for e in fx(u, "regen"):
+			u.hp = minf(u.max_hp, u.hp + u.max_hp * float(e.pct) * dt)
+			emit(b, "regen", u, u, 4.0)
+		if u.hot_t > 0.0:
+			u.hot_t = maxf(0.0, u.hot_t - dt)
+			u.hp = minf(u.max_hp, u.hp + float(u.hot) * dt)
+	# aura: mỗi đồng đội nhận nguồn mạnh nhất cùng kiểu (kể cả từ chính mình)
+	for u in alive:
+		u.aura_aspd = 0.0
+		u.aura_pow = 0.0
+	for s in alive:
+		for e in fx(s, "aura_aspd"):
+			for o in alive:
+				if o.sect == s.sect and b.dist(s, o) <= float(e.radius) + EPS:
+					o.aura_aspd = maxf(float(o.aura_aspd), float(e.pct))
+			emit(b, "aura_aspd", s, s, 3.0)
+		for e in fx(s, "aura_power"):
+			for o in alive:
+				if b.dist(s, o) <= float(e.radius) + EPS:
+					o.aura_pow = maxf(float(o.aura_pow), float(e.pct))
+			emit(b, "aura_power", s, s, 3.0)
+		for e in fx(s, "team_shield_pulse"):
+			if b.t >= float(s.pulse_next) - EPS:
+				s.pulse_next += float(e.every)
+				for o in alive:
+					if b.dist(s, o) <= float(s.range) + EPS:
+						o.shield += float(e.amt) * float(s.pm)
+						emit(b, "team_shield_pulse", s, o, 1.0)
+
+
+## Mỗi khi một yêu bị diệt: đệ tử còn sống có Ất Mộc hồi máu.
+static func on_kill(b) -> void:
+	for u in b.units:
+		if not u.alive:
+			continue
+		for e in fx(u, "on_kill_heal"):
+			u.hp = minf(u.max_hp, u.hp + u.max_hp * float(e.pct))
+			emit(b, "on_kill_heal", u, u, 1.0)

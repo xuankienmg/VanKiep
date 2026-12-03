@@ -63,6 +63,7 @@ func _init() -> void:
 	test_game_stats()
 	test_truc_co()
 	test_fx_attack()
+	test_fx_defense()
 	test_set_pts()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
@@ -447,3 +448,130 @@ func test_fx_attack() -> void:
 	u11.hp = u11.max_hp - 10.0
 	a11[0].step()
 	check(is_equal_approx(u11.hp, u11.max_hp - 7.0), "Mỗi đòn đánh hồi 3 máu")
+
+
+func test_fx_defense() -> void:
+	print("== Phòng thủ: giáp đầu đợt (Kim Chung Tráo Lv3)")
+	var a1 := arena([["the", {"the.b": 3}, 3.0, 1.0]])
+	var b1 = a1[0]
+	var u1 = b1.units[0]
+	b1.step()
+	check(is_equal_approx(u1.shield, u1.max_hp * 0.20), "Đầu đợt có giáp = 20%% máu tối đa (%.1f)" % u1.shield)
+	var hp0: float = u1.hp
+	var sh0: float = u1.shield
+	b1.hit(a1[1], u1, 10.0)
+	check(is_equal_approx(u1.hp, hp0) and is_equal_approx(u1.shield, sh0 - 10.0), "Giáp hấp thụ sát thương trước máu")
+	b1.hit(a1[1], u1, sh0)
+	check(is_equal_approx(u1.shield, 0.0) and is_equal_approx(u1.hp, hp0 - 10.0), "Giáp hết thì phần dư trừ máu")
+
+	print("== Phòng thủ: né (Lăng Ba Vi Bộ Lv3)")
+	var a2 := arena([["kiem", {"kiem.lang_ba": 3}, 3.0, 1.0]])
+	var u2 = a2[0].units[0]
+	u2.hp = 1000.0
+	u2.max_hp = 1000.0
+	for i in 20:
+		a2[0].hit(a2[1], u2, 5.0)
+	check(is_equal_approx(1000.0 - u2.hp, 17.0 * 5.0), "20 đòn, né 15%: đúng 3 đòn bị né (7, 14, 20)")
+	check(vfx_count(a2[0], "sk_dodge") >= 1, "Phát vfx né")
+
+	print("== Phòng thủ: giảm sát thương khi máu thấp (Hậu Thổ Lv3 / Lv5)")
+	var a3 := arena([["the", {"hanh.tho": 3}, 3.0, 1.0]])
+	var u3 = a3[0].units[0]
+	u3.max_hp = 100.0
+	u3.hp = 100.0
+	a3[0].hit(a3[1], u3, 10.0)
+	check(is_equal_approx(u3.hp, 90.0), "Máu ≥ 50%: nhận đủ")
+	u3.hp = 40.0
+	a3[0].hit(a3[1], u3, 10.0)
+	check(is_equal_approx(u3.hp, 40.0 - 8.5), "Máu < 50%: giảm 15% → 8,5")
+	var a3b := arena([["the", {"hanh.tho": 5}, 3.0, 1.0]])
+	var u3b = a3b[0].units[0]
+	u3b.max_hp = 100.0
+	u3b.hp = 40.0
+	a3b[0].hit(a3b[1], u3b, 10.0)
+	check(is_equal_approx(u3b.hp, 40.0 - 7.5), "Lv5: giảm 25% → 7,5")
+	var a3c := arena([["dan", {"hanh.tho": 3}, 3.0, 1.0]])
+	var u3c = a3c[0].units[0]
+	u3c.max_hp = 100.0
+	u3c.hp = 40.0
+	a3c[0].hit(a3c[1], u3c, 10.0)
+	check(is_equal_approx(u3c.hp, 40.0 - 8.5), "Ngũ hành hoạt động cả với Đan sư")
+
+	print("== Phòng thủ: phản sát thương")
+	var a4 := arena([["the", {"the.thiet_bo": 3}, 3.0, 1.0]])
+	a4[0].hit(a4[1], a4[0].units[0], 10.0)
+	check(is_equal_approx(1e9 - a4[1].hp, 2.0), "Thiết Bố Sam Lv3: phản 20% của 10 = 2")
+	var a4b := arena([["loi", {"loi.ho_the": 5}, 3.0, 1.0]])
+	var u4b = a4b[0].units[0]
+	u4b.max_hp = 1000.0
+	u4b.hp = 1000.0
+	for i in 5:
+		a4b[0].hit(a4b[1], u4b, 1.0)
+	check(is_equal_approx(1e9 - a4b[1].hp, 16.0) and a4b[1].slow_t > 0.0, "Lôi Điện Hộ Thể Lv5: 5 lần bị đánh (40%) → giật đúng 2 lần (lần 3 và 5), mỗi lần 8 sát thương + làm chậm")
+
+	print("== Phòng thủ: làm chậm kẻ đánh (Quý Thủy Lv3)")
+	var a5 := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
+	a5[0].hit(a5[1], a5[0].units[0], 1.0)
+	check(is_equal_approx(a5[1].slow_t, 2.0) and is_equal_approx(a5[1].slow_amt, 0.20), "Kẻ đánh mình bị chậm 20% trong 2s")
+
+	print("== Đầu đợt: buff công (Canh Kim Lv3)")
+	var a6 := arena([["kiem", {"hanh.kim": 3}, 3.0, 1.0]])
+	a6[0].step()
+	var u6 = a6[0].units[0]
+	check(is_equal_approx(u6.buff_pct, 0.25) and u6.buff_t > 5.5, "Đầu đợt: +25% trong 6s")
+	check(is_equal_approx(PassiveFx.strike(a6[0], u6, a6[1], 10.0)[0], 12.5), "Sát thương ×1,25 khi còn buff")
+	for i in 62:
+		a6[0].step()
+	check(is_equal_approx(PassiveFx.strike(a6[0], u6, a6[1], 10.0)[0], 10.0), "Hết 6s: buff mất")
+
+	print("== Hồi dần (Bất Hoại Thể Lv3)")
+	var a7 := arena([["the", {"the.a": 3}, 3.0, 1.0]])
+	var u7 = a7[0].units[0]
+	u7.hp = u7.max_hp - 50.0
+	var before: float = u7.hp
+	for i in 10:
+		a7[0].step()
+	check(absf((u7.hp - before) - u7.max_hp * 0.01) < 0.01, "Hồi 1% máu tối đa mỗi giây")
+
+	print("== Aura")
+	var a8 := arena([["loi", {"loi.dan_loi": 3}, 3.0, 0.0], ["loi", {}, 3.0, 1.0], ["loi", {}, 5.0, 1.0], ["kiem", {}, 3.0, 0.5]])
+	a8[0].step()
+	# begin_battle sắp lại thứ tự đệ tử → tìm theo môn và vị trí
+	var us = a8[0].units
+	var l_self = us.filter(func(o): return o.sect == "loi" and o.row == 0.0)[0]
+	var l_near = us.filter(func(o): return o.sect == "loi" and o.row == 1.0 and o.pos == 3.0)[0]
+	var l_far = us.filter(func(o): return o.sect == "loi" and o.pos == 5.0)[0]
+	var k_near = us.filter(func(o): return o.sect == "kiem")[0]
+	check(is_equal_approx(l_self.aura_aspd, 0.10) and is_equal_approx(l_near.aura_aspd, 0.10), "Dẫn Lôi: đồng môn trong 2 ô (kể cả chính mình) +10% tốc đánh")
+	check(is_equal_approx(l_far.aura_aspd, 0.0), "Đồng môn ngoài 2 ô không nhận")
+	check(is_equal_approx(k_near.aura_aspd, 0.0), "Khác môn không nhận aura của Dẫn Lôi")
+	var a9 := arena([["dan", {"hanh.hoa": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 5.0, 1.0]])
+	a9[0].step()
+	var us9 = a9[0].units
+	check(is_equal_approx(us9[1].aura_pow, 0.10) and is_equal_approx(us9[0].aura_pow, 0.10), "Ly Hỏa: đồng đội trong 1,5 ô +10% công và hồi máu (mọi môn)")
+	check(is_equal_approx(us9[2].aura_pow, 0.0), "Ngoài 1,5 ô không nhận")
+	check(is_equal_approx(PassiveFx.power(us9[1]), 1.10), "power() cộng aura")
+
+	print("== Giáp cả đội mỗi 5s (Bách Thảo Quyết Lv3)")
+	var a10 := arena([["dan", {"dan.bach_thao": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])
+	for i in 49:
+		a10[0].step()
+	check(is_equal_approx(a10[0].units[1].shield, 0.0), "Trước 5s: chưa có giáp")
+	a10[0].step()
+	a10[0].step()
+	check(is_equal_approx(a10[0].units[1].shield, 10.0) and is_equal_approx(a10[0].units[0].shield, 10.0), "Giây 5: cả đội trong tầm được 10 giáp")
+
+	print("== Diệt yêu hồi máu (Ất Mộc Trường Sinh Lv3)")
+	var a11 := arena([["the", {"hanh.moc": 3}, 3.0, 1.0]])
+	var u11 = a11[0].units[0]
+	u11.hp = u11.max_hp - 50.0
+	var h11: float = u11.hp
+	PassiveFx.on_kill(a11[0])
+	check(is_equal_approx(u11.hp, h11 + u11.max_hp * 0.05), "Mỗi yêu bị diệt: hồi 5% máu tối đa")
+	var a12 := arena([["the", {"hanh.moc": 3}, 3.0, 1.0]])
+	var u12 = a12[0].units[0]
+	a12[1].hp = 1.0
+	u12.hp = u12.max_hp - 50.0
+	var h12: float = u12.hp
+	a12[0].step()
+	check(not a12[1].alive and is_equal_approx(u12.hp, h12 + u12.max_hp * 0.05), "Trong trận: diệt yêu thật cũng hồi máu")

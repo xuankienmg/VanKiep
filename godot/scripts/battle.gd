@@ -188,12 +188,16 @@ func hit(src, tgt, base: float) -> void:
 		if tgt.inv_t > 0.0:
 			add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
 			return
+		d = PassiveFx.incoming(self, src, tgt, d) # né, giảm sát thương, giáp
+		if d <= 0.0:
+			return
 		tgt.hp -= d
 		if tgt.hp <= 0.0 and tgt.ult and tgt.sect == "the" and not tgt.kt_used:
 			tgt.hp = 1.0
 			tgt.inv_t = 2.0
 			tgt.kt_used = true
 			add_fx(tgt.pos, "Kim Thân!", C_YEL, -18.0, true, true, tgt.row)
+		PassiveFx.on_hit_taken(self, src, tgt, d)
 	else:
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
@@ -215,6 +219,9 @@ func step() -> void:
 	for e in alive_e:
 		e.slow_t = maxf(0.0, e.slow_t - DT)
 		e.stun_t = maxf(0.0, e.stun_t - DT)
+	if n == 0:
+		PassiveFx.wave_start(self)
+	PassiveFx.tick(self, DT)
 
 	# di chuyển: hai bên lao vào nhau
 	for u in alive_u:
@@ -299,6 +306,7 @@ func step() -> void:
 			killed.append(e)
 			add_vfx("enemy_die", e.pos, e.pos, Color.WHITE, 0.3, e.row, e.row)
 			note("Diệt %s%s." % [e.name, " bằng đòn khắc" if e.last_khac else ""])
+			PassiveFx.on_kill(self)
 	# Phần Thiên: yêu bị hạ bằng đòn khắc nổ lan
 	if burst > 0.0:
 		for k in killed:
