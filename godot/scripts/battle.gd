@@ -157,8 +157,8 @@ func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_un
 	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy, "jx": randf_range(-10.0, 10.0), "big": big, "on_unit": on_unit, "row": row})
 
 
-func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.3, fr := 1.0, tr := 1.0) -> void:
-	vfx.append({"kind": kind, "from": from, "to": to, "col": col, "life": dur, "max": dur, "new": true, "fr": fr, "tr": tr})
+func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.3, fr := 1.0, tr := 1.0, el := "") -> void:
+	vfx.append({"kind": kind, "from": from, "to": to, "col": col, "life": dur, "max": dur, "new": true, "fr": fr, "tr": tr, "el": el})
 
 
 
@@ -254,7 +254,7 @@ func step() -> void:
 			ev.append([u, in_r[0], s0[0]])
 			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd)))
 			u.atk_t = 0.28
-			add_vfx("kiem" if u.sect == "dan" else u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row)
+			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
@@ -268,7 +268,7 @@ func step() -> void:
 			u.next_ult += 5.0
 			for e in in_r:
 				ev.append([u, e, 12.0])
-				add_vfx("van_kiem", u.pos, e.pos, VK.EL_COLOR[u.el], 0.6, u.row, e.row)
+				add_vfx("van_kiem", u.pos, e.pos, VK.EL_COLOR[u.el], 0.6, u.row, e.row, u.el)
 			if not in_r.is_empty():
 				add_fx(u.pos, "Vạn Kiếm!", C_YEL, -20.0, true, true, u.row)
 		if u.ult and u.sect == "loi" and t >= u.next_ult - EPS:
@@ -276,7 +276,7 @@ func step() -> void:
 			if not in_r.is_empty():
 				var e0 = in_r[0]
 				e0.stun_t = maxf(e0.stun_t, 0.75 if e0.boss else 1.5)
-				add_vfx("thien_loi", e0.pos, e0.pos, Color(1, 0.9, 0.5), 0.5, e0.row, e0.row)
+				add_vfx("thien_loi", e0.pos, e0.pos, Color(1, 0.9, 0.5), 0.5, e0.row, e0.row, u.el)
 				add_fx(e0.pos, "Choáng!", C_YEL, -20.0, true, false, e0.row)
 	for e in alive_e:
 		if not e.alive or e.stun_t > 0.0:
@@ -287,7 +287,7 @@ func step() -> void:
 			ev.append([e, b, e.dmg])
 			e.cd = 1.0 / e.aspd
 			e.atk_t = 0.28
-			add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row)
+			add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row, e.el)
 	for x in ev:
 		hit(x[0], x[1], x[2])
 	for u in units:
@@ -428,7 +428,7 @@ func _cast_active(u, ev: Array) -> void:
 					ev.append([u, e, 10.0 * u.pm])
 					e.stun_t = maxf(e.stun_t, 0.4 if e.boss else 0.8)
 					any = true
-			add_vfx("act_the", u.pos, u.pos, col, 0.6, u.row, u.row)
+			add_vfx("act_the", u.pos, u.pos, col, 0.6, u.row, u.row, u.el)
 			add_fx(u.pos, "Kim Cương Chấn!", C_YEL, -30.0, true, true, u.row)
 			u.atk_t = 0.28
 		"kiem":
@@ -438,7 +438,7 @@ func _cast_active(u, ev: Array) -> void:
 					tg = e
 			if tg != null:
 				ev.append([u, tg, u.dmg * 3.0])
-				add_vfx("act_kiem", u.pos, tg.pos, col, 0.55, u.row, tg.row)
+				add_vfx("act_kiem", u.pos, tg.pos, col, 0.55, u.row, tg.row, u.el)
 				add_fx(u.pos, "Ngự Kiếm!", C_YEL, -30.0, true, true, u.row)
 		"loi":
 			var in_r := in_range(u, enemies, u.range)
@@ -447,15 +447,15 @@ func _cast_active(u, ev: Array) -> void:
 				ev.append([u, e, 12.0 * u.pm])
 				e.slow_t = maxf(e.slow_t, 2.0)
 				e.slow_amt = maxf(e.slow_amt, 0.5)
-				add_vfx("act_loi", u.pos, e.pos, Color(0.7, 0.85, 1.0), 0.5, u.row, e.row)
+				add_vfx("act_loi", u.pos, e.pos, Color(0.7, 0.85, 1.0), 0.5, u.row, e.row, u.el)
 			if not in_r.is_empty():
 				add_fx(u.pos, "Lôi Võng!", C_YEL, -30.0, true, true, u.row)
 		"dan":
 			for o in units:
 				if o.alive:
 					o.hp = minf(o.max_hp, o.hp + 18.0 * u.pm)
-					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.6, u.row, o.row)
-			add_vfx("act_dan", u.pos, u.pos, Color(0.5, 0.95, 0.75), 0.7, u.row, u.row)
+					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.6, u.row, o.row, u.el)
+			add_vfx("act_dan", u.pos, u.pos, Color(0.5, 0.95, 0.75), 0.7, u.row, u.row, u.el)
 			add_fx(u.pos, "Linh Đan Phổ Tế!", C_BLUE, -30.0, true, true, u.row)
 
 

@@ -771,6 +771,30 @@ func _init() -> void:
 	gdd.finish_wave("lose")
 	check(gdd.spin_cost() == 8, "Đại Diễn: sang đợt mới lại được giảm")
 
+	print("== Vfx đòn đánh")
+	var gvx = Game.new(91)
+	gvx.units.clear()
+	var dvx: Dictionary = gvx.recruit("dan", 1, "Thủy")
+	dvx.pos = 4.5
+	var bvx = gvx.begin_battle()
+	var vx_seen_dan := false
+	var vx_seen_claw := false
+	var vx_dan_ok := true
+	var vx_claw_ok := true
+	for i in 400:
+		bvx.step()
+		for v in bvx.vfx:
+			if v.kind == "dan":
+				vx_seen_dan = true
+				vx_dan_ok = vx_dan_ok and v.get("el", "") == "Thủy"
+			if v.kind == "claw":
+				vx_seen_claw = true
+				vx_claw_ok = vx_claw_ok and v.get("el", "") == "Mộc" # đợt 1: yêu lang Mộc
+		if bvx.over != "":
+			break
+	check(vx_seen_dan and vx_dan_ok, "Đan sư đánh thường phát vfx 'dan' mang hành của Đan sư")
+	check(vx_seen_claw and vx_claw_ok, "Yêu cào phát vfx 'claw' mang hành của yêu")
+
 	print("== Tái lập")
 	var r1 = Bot.play(42, {})
 	var r2 = Bot.play(42, {})

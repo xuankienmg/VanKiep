@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 func _vfx_sound(v) -> void:
 	match v.kind:
 		"the": snd("punch", randf_range(0.9, 1.1))
-		"kiem": snd("sword", randf_range(0.9, 1.15))
+		"kiem", "dan": snd("sword", randf_range(0.9, 1.15))
 		"loi": snd("zap", randf_range(0.9, 1.1))
 		"heal": snd("heal")
 		"claw": snd("claw", randf_range(0.8, 1.2))
@@ -788,7 +788,7 @@ func _draw_vfx(v) -> void:
 	var fr: float = float(v.get("fr", 1.0))
 	var tr: float = float(v.get("tr", 1.0))
 	match v.kind:
-		"kiem":
+		"kiem", "dan":
 			var s := Vector2(ux(v.from) + 18, uy(fr) - 10)
 			var t := Vector2(ex(v.to) - 10, ey(tr))
 			var hp: float = clampf(p / 0.6, 0.0, 1.0)
