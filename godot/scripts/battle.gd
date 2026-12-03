@@ -188,8 +188,12 @@ func hit(src, tgt, base: float) -> void:
 		if tgt.inv_t > 0.0:
 			add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
 			return
-		d = PassiveFx.incoming(self, src, tgt, d) # né, giảm sát thương, giáp
+		var inc: Array = PassiveFx.incoming(self, src, tgt, d) # né, giảm sát thương, giáp
+		if inc.is_empty():
+			return # bị né: không có phản ứng khi bị đánh
+		d = inc[0]
 		if d <= 0.0:
+			PassiveFx.on_hit_taken(self, src, tgt, inc[1]) # giáp nuốt hết vẫn phản/làm chậm
 			return
 		tgt.hp -= d
 		if tgt.hp <= 0.0 and tgt.ult and tgt.sect == "the" and not tgt.kt_used:
@@ -197,7 +201,7 @@ func hit(src, tgt, base: float) -> void:
 			tgt.inv_t = 2.0
 			tgt.kt_used = true
 			add_fx(tgt.pos, "Kim Thân!", C_YEL, -18.0, true, true, tgt.row)
-		PassiveFx.on_hit_taken(self, src, tgt, d)
+		PassiveFx.on_hit_taken(self, src, tgt, inc[1])
 	else:
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
@@ -319,6 +323,7 @@ func step() -> void:
 					add_fx(o.pos, str(int(burst)), C_BAD, 0.0, false, false, o.row)
 					if o.hp <= 0.0:
 						o.alive = false
+						PassiveFx.on_kill(self)
 
 	# Huyết ảnh phân thân
 	for e in enemies:
@@ -341,19 +346,11 @@ func step() -> void:
 		if c.is_empty():
 			continue
 		c.sort_custom(func(a, b):
-			var ma: float = a.max_hp - a.hp
-			var mb: float = b.max_hp - b.hp
-			return ma > mb if ma != mb else a.ord < b.ord)
-		# Hộ Tâm Đan: mỗi lần hồi cho 2 người (hai người mất máu nhiều nhất)
-		for o in c.slice(0, 1):
-			var base: float = g.u_heal(u.u)
-			if o.hp < o.max_hp * 0.3:
-				base *= low_mul
-			var amt: float = minf(base, o.max_hp - o.hp)
-			o.hp += amt
-			add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row)
-			add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
-		u.cd = 1.0 / u.aspd
+			var ra: float = a.hp / a.max_hp
+			var rb: float = b.hp / b.max_hp
+			return ra < rb if absf(ra - rb) > EPS else a.ord < b.ord)
+		PassiveFx.heal_round(self, u, c, low_mul)
+		u.cd = 1.0 / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd)))
 		u.atk_t = 0.28
 
 	# hồi sinh: Cửu Chuyển (Đan sư) trước, rồi Bất Diệt Đan

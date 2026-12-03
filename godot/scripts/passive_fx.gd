@@ -181,13 +181,14 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 
 
 ## Sát thương unit tgt nhận từ src: né → 0; giảm theo máu thấp / buff Thanh Tâm Chú (tổng giảm ≤ FX_CAPS.dr);
-## rồi giáp hấp thụ trước máu. Trả sát thương còn trừ vào máu.
-static func incoming(b, src, tgt, d: float) -> float:
+## rồi giáp hấp thụ trước máu. Trả [sát thương còn trừ vào máu, sát thương sau giảm nhưng trước giáp];
+## mảng rỗng nghĩa là đòn bị né.
+static func incoming(b, src, tgt, d: float) -> Array:
 	for e in fx(tgt, "dodge"):
 		if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
 			b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
 			emit(b, "dodge", tgt, tgt, 1.0)
-			return 0.0
+			return []
 	var dr := 0.0
 	for e in fx(tgt, "low_hp_dr"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -196,13 +197,14 @@ static func incoming(b, src, tgt, d: float) -> float:
 		dr += float(tgt.get("dr_pct", 0.0))
 	if dr > 0.0:
 		d *= 1.0 - minf(dr, float(VK.FX_CAPS.dr))
+	var pre := d
 	var sh: float = float(tgt.get("shield", 0.0))
 	if sh > 0.0 and d > 0.0:
 		var ab := minf(sh, d)
 		tgt["shield"] = sh - ab
 		d -= ab
 		emit(b, "shield_start", tgt, tgt, 1.0)
-	return d
+	return [d, pre]
 
 
 ## Sau khi unit tgt nhận d sát thương từ src (kẻ địch): phản sát thương, làm chậm kẻ đánh.
@@ -265,7 +267,7 @@ static func tick(b, dt: float) -> void:
 			emit(b, "aura_power", s, s, 3.0)
 		for e in fx(s, "team_shield_pulse"):
 			if b.t >= float(s.pulse_next) - EPS:
-				s.pulse_next += float(e.every)
+				s.pulse_next = maxf(float(s.pulse_next) + float(e.every), b.t + float(e.every)) # sống lại không bắt nhịp bù
 				for o in alive:
 					if b.dist(s, o) <= float(s.range) + EPS:
 						o.shield += float(e.amt) * float(s.pm)
@@ -280,3 +282,40 @@ static func on_kill(b) -> void:
 		for e in fx(u, "on_kill_heal"):
 			u.hp = minf(u.max_hp, u.hp + u.max_hp * float(e.pct))
 			emit(b, "on_kill_heal", u, u, 1.0)
+
+
+## Tổng % nhịp hồi nhanh hơn của Đan sư u.
+static func heal_speed(u) -> float:
+	var s := 0.0
+	for e in fx(u, "heal_speed"):
+		s += float(e.pct)
+	return s
+
+
+## Một nhịp hồi của Đan sư u lên danh sách c (đã xếp: tỉ lệ máu thấp nhất trước). Số người = Hộ Tâm Đan (mặc định 1).
+static func heal_round(b, u, c: Array, low_mul: float) -> void:
+	var n := 1
+	for e in fx(u, "heal_targets"):
+		n = maxi(n, int(e.n))
+	for o in c.slice(0, n):
+		var base: float = b.g.u_heal(u.u) * power(u)
+		if o.hp < o.max_hp * 0.3:
+			base *= low_mul
+		for e in fx(u, "heal_crit"):
+			if proc(u, e.src + ":hcrit", eff_rate(u, e)):
+				base *= float(e.mult)
+				b.add_fx(o.pos, "Bạo!", C_YEL, -20.0, true, true, o.row)
+				emit(b, "heal_crit", u, o, 1.0)
+				break
+		var amt: float = minf(base, o.max_hp - o.hp)
+		o.hp += amt
+		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row)
+		b.add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
+		for e in fx(u, "heal_hot"):
+			o.hot = maxf(float(o.hot), float(e.per_sec))
+			o.hot_t = maxf(float(o.hot_t), float(e.dur))
+		for e in fx(u, "heal_dr"):
+			o.dr_pct = maxf(float(o.dr_pct), float(e.pct))
+			o.dr_t = maxf(float(o.dr_t), float(e.dur))
+	if n > 1 and not c.is_empty():
+		emit(b, "heal_targets", u, c[0], 1.0)

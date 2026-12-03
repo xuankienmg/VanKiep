@@ -64,6 +64,8 @@ func _init() -> void:
 	test_truc_co()
 	test_fx_attack()
 	test_fx_defense()
+	test_fx_review()
+	test_fx_heal()
 	test_set_pts()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
@@ -575,3 +577,169 @@ func test_fx_defense() -> void:
 	var h12: float = u12.hp
 	a12[0].step()
 	check(not a12[1].alive and is_equal_approx(u12.hp, h12 + u12.max_hp * 0.05), "Trong trận: diệt yêu thật cũng hồi máu")
+
+
+## Tìm đệ tử theo vị trí/hàng đã đặt (begin_battle sắp lại thứ tự units).
+func at(b, sect: String, pos: float, row: float):
+	return b.units.filter(func(o): return o.sect == sect and o.pos == pos and o.row == row)[0]
+
+
+func test_fx_review() -> void:
+	print("== Giáp nuốt hết đòn vẫn kích hoạt phản ứng khi bị đánh")
+	var r1 := arena([["the", {"the.b": 3, "the.thiet_bo": 3}, 3.0, 1.0]])
+	var ur1 = r1[0].units[0]
+	r1[0].step()
+	var e_hp: float = r1[1].hp
+	var sh_before: float = ur1.shield
+	r1[0].hit(r1[1], ur1, 1.0)
+	check(is_equal_approx(ur1.shield, sh_before - 1.0), "Đòn nhỏ hơn giáp: giáp nuốt hết")
+	check(is_equal_approx(e_hp - r1[1].hp, 0.2), "Giáp nuốt hết đòn vẫn phản 20%% của đòn (%.3f)" % (e_hp - r1[1].hp))
+	var r2 := arena([["the", {"the.b": 3, "hanh.thuy": 3}, 3.0, 1.0]])
+	r2[0].step()
+	r2[1].slow_t = 0.0
+	r2[1].slow_amt = 0.0
+	r2[0].hit(r2[1], r2[0].units[0], 1.0)
+	check(is_equal_approx(r2[1].slow_t, 2.0), "Quý Thủy: giáp nuốt hết đòn vẫn làm chậm kẻ đánh")
+	var r3 := arena([["kiem", {"kiem.lang_ba": 3, "hanh.thuy": 3}, 3.0, 1.0]])
+	var ur3 = r3[0].units[0]
+	ur3.max_hp = 1000.0
+	ur3.hp = 1000.0
+	for i in 6:
+		r3[0].hit(r3[1], ur3, 1.0)
+	r3[1].slow_t = 0.0
+	var u_hp3: float = ur3.hp
+	r3[0].hit(r3[1], ur3, 1.0) # đòn thứ 7 bị né
+	check(is_equal_approx(ur3.hp, u_hp3) and r3[1].slow_t == 0.0, "Né thì không làm chậm kẻ đánh")
+
+	print("== Yêu chết do Phần Thiên nổ lan cũng kích Ất Mộc")
+	var r4 := arena([["the", {"hanh.moc": 3}, 3.0, 1.0]])
+	r4[0].m["khac_burst"] = 100.0
+	var u4 = r4[0].units[0]
+	u4.dmg = 0.0 # để đòn của đệ tử không xoá cờ last_khac
+	var e2 = add_dummy(r4[0], 3.5, 1.0)
+	e2.hp = 50.0
+	r4[1].hp = 0.0
+	r4[1].last_khac = true
+	u4.hp = u4.max_hp - 50.0
+	var h4: float = u4.hp
+	r4[0].step()
+	check(not r4[1].alive and not e2.alive, "Yêu thứ nhất chết, Phần Thiên nổ chết yêu thứ hai")
+	check(is_equal_approx(u4.hp, h4 + u4.max_hp * 0.10), "Ất Mộc hồi 5%% cho mỗi yêu chết (2 yêu → 10%%)")
+
+	print("== pulse_next sau hồi sinh không phát giáp liên tiếp")
+	var r5 := arena([["dan", {"dan.bach_thao": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])
+	var d5 = at(r5[0], "dan", 3.0, 1.0)
+	var k5 = at(r5[0], "kiem", 3.0, 0.0)
+	for i in 51:
+		r5[0].step()
+	check(is_equal_approx(k5.shield, 10.0), "Nhịp đầu giây 5 phát giáp")
+	d5.alive = false
+	for i in 120:
+		r5[0].step()
+	d5.alive = true
+	var s5: float = k5.shield
+	for i in 5:
+		r5[0].step()
+	check(is_equal_approx(k5.shield, s5 + 10.0), "Sống lại: chỉ phát đúng 1 lần giáp (%.1f → %.1f)" % [s5, k5.shield])
+
+
+## Đan sư + 3 Kiếm tu không kĩ năng. Trả về [battle, yêu, đan sư, k1, k2, k3] (tìm theo vị trí vì units bị sắp lại).
+func heal_arena(dan_skills: Dictionary) -> Array:
+	var a := arena([["dan", dan_skills, 3.0, 1.0], ["kiem", {}, 2.5, 0.0], ["kiem", {}, 3.5, 0.0], ["kiem", {}, 2.5, 2.0]])
+	var b = a[0]
+	return [b, a[1], at(b, "dan", 3.0, 1.0), at(b, "kiem", 2.5, 0.0), at(b, "kiem", 3.5, 0.0), at(b, "kiem", 2.5, 2.0)]
+
+
+func test_fx_heal() -> void:
+	print("== Hồi máu: ưu tiên tỉ lệ máu thấp nhất")
+	var a1 := heal_arena({"dan.a": 1})
+	var k1 = a1[3]
+	var k2 = a1[4]
+	var k3 = a1[5]
+	k1.max_hp = 100.0
+	k1.hp = 50.0
+	k2.max_hp = 100.0
+	k2.hp = 30.0
+	k3.max_hp = 100.0
+	k3.hp = 90.0
+	a1[0].step()
+	check(k2.hp > 30.0 and k1.hp == 50.0 and k3.hp == 90.0, "Hồi 1 người: người có tỉ lệ máu thấp nhất (30%)")
+	var a1b := heal_arena({"dan.a": 1})
+	a1b[3].max_hp = 1000.0
+	a1b[3].hp = 500.0 # mất 500 nhưng tỉ lệ 50%
+	a1b[4].max_hp = 20.0
+	a1b[4].hp = 8.0 # chỉ mất 12 nhưng tỉ lệ 40%
+	a1b[5].max_hp = 100.0
+	a1b[5].hp = 100.0
+	a1b[0].step()
+	check(a1b[4].hp > 8.0 and a1b[3].hp == 500.0, "Xếp theo tỉ lệ, không theo số máu thiếu tuyệt đối")
+
+	print("== Hồi máu: số người mỗi nhịp (Hộ Tâm Đan)")
+	for pair in [[1, 1], [2, 1], [3, 2], [4, 2], [5, 3]]:
+		var ah := heal_arena({"dan.a": 1, "dan.b": pair[0]})
+		for x in ah[0].units:
+			if x.sect != "dan":
+				x.max_hp = 100.0
+				x.hp = 50.0
+		ah[0].step()
+		var healed := 0
+		for x in ah[0].units:
+			if x.sect != "dan" and x.hp > 50.01:
+				healed += 1
+		check(healed == pair[1], "Hộ Tâm Đan Lv%d: hồi %d người" % [pair[0], pair[1]])
+	var ah2 := heal_arena({"dan.b": 3})
+	var ord_hp := [60.0, 20.0, 40.0]
+	for i in 3:
+		ah2[3 + i].max_hp = 100.0
+		ah2[3 + i].hp = ord_hp[i]
+	ah2[0].step()
+	check(ah2[4].hp > 20.0 and ah2[5].hp > 40.0 and ah2[3].hp == 60.0, "2 người: lấy lần lượt từ tỉ lệ thấp lên (20%, 40%), bỏ 60%")
+
+	print("== Hồi máu: bạo kích (Diệu Thủ Hồi Xuân Lv5)")
+	var ac := heal_arena({"dan.dieu_thu": 5})
+	var tg = ac[3]
+	tg.max_hp = 1000.0
+	tg.hp = 1.0
+	var prev: float = tg.hp
+	var deltas := []
+	for i in 21:
+		ac[0].step()
+		if tg.hp > prev + 0.001:
+			deltas.append(tg.hp - prev)
+			prev = tg.hp
+	check(deltas.size() == 3 and is_equal_approx(deltas[0], 26.0) and is_equal_approx(deltas[1], 26.0) and is_equal_approx(deltas[2], 52.0), "Nhịp hồi 1, 2 bình thường (26), nhịp 3 bạo kích ×2 (52): %s" % str(deltas))
+
+	print("== Hồi máu: nhịp nhanh hơn (Hồi Xuân Đan Lv5)")
+	var af := heal_arena({"dan.a": 5})
+	var tf = af[3]
+	tf.max_hp = 10000.0
+	tf.hp = 1.0
+	var n_heals := 0
+	var pf: float = tf.hp
+	for i in 100:
+		af[0].step()
+		if tf.hp > pf + 0.001:
+			n_heals += 1
+		pf = tf.hp
+	check(n_heals >= 12 and n_heals <= 14, "Nhịp +30%%: ~13 lần hồi trong 10s (thực tế %d)" % n_heals)
+
+	print("== Hồi máu: hồi dần và giảm sát thương (Bồ Đề / Thanh Tâm)")
+	var ahot := heal_arena({"dan.bo_de": 3})
+	var th = ahot[3]
+	th.max_hp = 1000.0
+	th.hp = 100.0
+	ahot[0].step()
+	check(is_equal_approx(th.hot, 2.0) and is_equal_approx(th.hot_t, 3.0), "Người được hồi có hồi dần +2/giây trong 3s")
+	var adr := heal_arena({"dan.thanh_tam": 3})
+	var td = adr[3]
+	td.max_hp = 1000.0
+	td.hp = 100.0
+	adr[0].step()
+	var hp_before: float = td.hp
+	adr[0].hit(adr[1], td, 10.0)
+	check(is_equal_approx(hp_before - td.hp, 8.5), "Người được hồi giảm 15% sát thương nhận: 10 → 8,5")
+	td.hp = td.max_hp # đầy máu: Đan sư không hồi nữa nên buff không được làm mới
+	for i in 32:
+		adr[0].step()
+	adr[0].hit(adr[1], td, 10.0)
+	check(is_equal_approx(td.max_hp - td.hp, 10.0), "Hết 3s: buff giảm sát thương mất, nhận đủ 10")
