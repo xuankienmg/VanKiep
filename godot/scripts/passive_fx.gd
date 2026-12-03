@@ -314,7 +314,7 @@ static func heal_round(b, u, c: Array, low_mul: float) -> void:
 				break
 		var amt: float = minf(base, o.max_hp - o.hp)
 		o.hp += amt
-		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row)
+		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.el)
 		b.add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
 		for e in fx(u, "heal_hot"):
 			o.hot = maxf(float(o.hot), float(e.per_sec))

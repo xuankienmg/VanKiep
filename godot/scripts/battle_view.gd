@@ -33,10 +33,25 @@ const BG_GROUND := [0.617, 0.917]
 ## Ảnh nền có tỉ lệ rộng/cao ≤ mức này (vd 1920×800 = 2,4) được coi là nền 3/4 vẽ sẵn cho 3 hàng: vẽ nguyên ảnh, không ghép dải.
 ## Ảnh dải ngang cũ (1920×360 = 5,3) vẫn đi theo cách ghép BG_SCENE / BG_GROUND.
 const BG_FULL_MAX_ASPECT := 3.0
+## Đòn đánh phát bằng pixelfx (assets/fx/atk_<kind>_<hành>): neo "to" (đích) hay "from" (người tung), đích là yêu hay đệ tử, lật ngang.
+const ATTACK_FX := {
+	"the": {"from": false, "enemy": true, "flip": false},
+	"kiem": {"from": false, "enemy": true, "flip": false},
+	"dan": {"from": false, "enemy": true, "flip": false},
+	"loi": {"from": false, "enemy": true, "flip": false},
+	"heal": {"from": false, "enemy": false, "flip": false},
+	"claw": {"from": false, "enemy": false, "flip": true},
+	"act_the": {"from": true, "enemy": false, "flip": false},
+	"act_kiem": {"from": false, "enemy": true, "flip": false},
+	"act_loi": {"from": false, "enemy": true, "flip": false},
+	"act_dan": {"from": true, "enemy": false, "flip": false},
+	"van_kiem": {"from": false, "enemy": true, "flip": false},
+	"thien_loi": {"from": false, "enemy": true, "flip": false},
+}
 
 var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
-var skill_vfx = null # hiệu ứng bị động (skill_vfx.gd), vẽ đè lên sân
+var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
 var battle = null
 var sfx = null
 var speed := 1.0
@@ -168,6 +183,10 @@ func _process(delta: float) -> void:
 				_vfx_sound(v)
 				if String(v.kind).begins_with("sk_"):
 					skill_vfx.play(v)
+				elif ATTACK_FX.has(v.kind) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
+					var a: Dictionary = ATTACK_FX[v.kind]
+					skill_vfx.play(v, "atk", a.from, a.enemy, a.flip)
+					v.px = true # đã phát bằng pixelfx: _draw_vfx bỏ nét vẽ tay
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
 		for s in battle.sfx_q:
@@ -782,6 +801,8 @@ func _draw_enemy(e, alpha: float) -> void:
 
 
 func _draw_vfx(v) -> void:
+	if v.get("px", false):
+		return
 	var p: float = 1.0 - v.life / v.max # tiến độ 0→1
 	var a: float = clampf(v.life / v.max * 1.5, 0.0, 1.0)
 	var col: Color = v.col
