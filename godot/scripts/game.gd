@@ -397,17 +397,14 @@ static func jackpot_pts(n: int, full := false) -> int:
 	return 1
 
 
-## Đặt tu vi cho u (jackpot, đan dược): cập nhật cảnh giới; từ Trúc Cơ có đủ bị động môn mình;
+## Đặt tu vi cho u (jackpot, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
 ## lần đầu tới Kết Đan thì ghi thống kê.
 func set_pts(u: Dictionary, pts: int) -> void:
 	var old_realm: int = int(u.realm)
 	u.pts = pts
 	u.realm = realm_for(pts)
-	if int(u.realm) >= 1:
-		for k in ["a", "b"]:
-			var id: String = u.sect + "." + k
-			if not u.skills.has(id):
-				u.skills[id] = 1
+	if old_realm == 0 and int(u.realm) >= 1:
+		offer_truc_co(u)
 	if int(u.realm) == 2 and old_realm < 2:
 		stats.ket_dan.append(VK.SECT[u.sect].ult[0])
 
@@ -665,12 +662,40 @@ func merge(target_id: int, donor_id: int) -> bool:
 	if t.realm > old_realm:
 		add_log("%s đột phá %s! Lĩnh ngộ chủ động %s." % [VK.SECT[t.sect].name, VK.REALMS[t.realm], VK.SECT[t.sect].active.name] if t.realm == 1 else "%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]])
 		if old_realm == 0 and t.realm >= 1:
-			t.choice = Passives.offer(t, skill_rng)
-			if not t.choice.is_empty():
-				add_log("%s đột phá Trúc Cơ: chọn 1 trong %d bị động mới." % [VK.SECT[t.sect].name, t.choice.size()])
+			offer_truc_co(t)
 		if t.realm == 2:
 			stats.ket_dan.append(VK.SECT[t.sect].ult[0])
 	return true
+
+
+## Mở bảng chọn bị động Trúc Cơ cho u (dùng skill_rng riêng); dùng chung cho merge và set_pts.
+func offer_truc_co(u: Dictionary) -> void:
+	u.choice = Passives.offer(u, skill_rng)
+	if not u.choice.is_empty():
+		add_log("%s đột phá Trúc Cơ: chọn 1 trong %d bị động mới." % [VK.SECT[u.sect].name, u.choice.size()])
+
+
+## Id các đệ tử còn bảng chọn Trúc Cơ đang chờ.
+func pending_choice_ids() -> Array:
+	return units.filter(func(u): return not u.choice.is_empty()).map(func(u): return u.id)
+
+
+## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill nhận ở Lv1. False nếu không hợp lệ.
+func choose_passive(unit_id: int, skill_id: String) -> bool:
+	var u = get_unit(unit_id)
+	if u == null or not u.choice.has(skill_id):
+		return false
+	u.skills[skill_id] = 1
+	u.choice = []
+	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
+	return true
+
+
+## Bot/test: mọi bảng chọn đang chờ → chọn phần tử đầu (skill Trúc Cơ theo môn đầu tiên trong bảng).
+func auto_choose_all() -> void:
+	for u in units:
+		if not u.choice.is_empty():
+			choose_passive(u.id, u.choice[0])
 
 
 # ---------- trận ----------

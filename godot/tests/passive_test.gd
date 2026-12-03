@@ -21,6 +21,8 @@ func _init() -> void:
 	test_data()
 	test_passives()
 	test_game_stats()
+	test_truc_co()
+	test_set_pts()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -195,3 +197,97 @@ func test_game_stats() -> void:
 	gm.units.append_array([t5, d5])
 	gm.merge(t5.id, d5.id)
 	check(t5.skills.has("the.a") and not t5.skills.has("the.b"), "Khác môn: hoà cấp thì lấy skill đứng trước trong kho (a trước b)")
+
+
+func test_truc_co() -> void:
+	print("== Trúc Cơ: bảng chọn")
+	var g = Game.new(21)
+	var a = g.make_unit("kiem")
+	a.skills = {"kiem.a": 1}
+	a.pts = 5
+	var b = g.make_unit("kiem")
+	b.skills = {}
+	g.units.append_array([a, b])
+	check(a.choice.is_empty(), "Trước khi đột phá: chưa có lựa chọn")
+	g.merge(a.id, b.id)
+	check(a.realm == 1 and a.choice.size() == 3, "Đột phá Trúc Cơ: 3 lựa chọn (2 theo môn + 1 theo hành)")
+	check(a.choice[2] == VK.HANH_ID[a.el], "Lựa chọn thứ 3 là skill ngũ hành đúng linh căn")
+	check(g.pending_choice_ids() == [a.id], "pending_choice_ids liệt kê đệ tử còn lựa chọn")
+	check(not g.choose_passive(a.id, "the.a"), "Không chọn được skill ngoài bảng")
+	check(not g.choose_passive(b.id, a.choice[0]), "Không chọn được cho người không có bảng chọn")
+	var pick: String = a.choice[1]
+	check(g.choose_passive(a.id, pick), "Chọn một skill trong bảng")
+	check(a.skills.get(pick, 0) == 1 and a.choice.is_empty() and g.pending_choice_ids().is_empty(), "Skill được chọn nhận Lv1, bảng chọn đóng")
+	check(not g.choose_passive(a.id, pick), "Không chọn lại lần hai")
+
+	print("== Trúc Cơ: tự chọn cho bot")
+	var g2 = Game.new(22)
+	var c = g2.make_unit("loi")
+	c.pts = 5
+	var e = g2.make_unit("loi")
+	g2.units.append_array([c, e])
+	g2.merge(c.id, e.id)
+	var first: String = c.choice[0]
+	g2.auto_choose_all()
+	check(c.skills.has(first) and c.choice.is_empty(), "auto_choose_all chọn skill theo môn đầu tiên trong bảng")
+
+	print("== Trúc Cơ: nhảy thẳng lên Kết Đan vẫn có bảng chọn")
+	var g3 = Game.new(23)
+	var f = g3.make_unit("the")
+	var big = g3.make_unit("the")
+	big.pts = 10
+	g3.units.append_array([f, big])
+	g3.merge(f.id, big.id)
+	check(f.realm == 2 and f.choice.size() > 0, "Từ Luyện Khí lên thẳng Kết Đan: vẫn được chọn bị động")
+
+	print("== Trúc Cơ: skill_rng không làm lệch luồng của bàn")
+	var s1 = Game.new(30)
+	var s2 = Game.new(30)
+	for gg in [s1, s2]:
+		gg.units.append(gg.make_unit("kiem"))
+		gg.units.append(gg.make_unit("kiem"))
+		gg.units[0].pts = 5
+	s1.merge(s1.units[0].id, s1.units[1].id) # s1 đột phá Trúc Cơ (dùng skill_rng), s2 thì không
+	check(s1.units[0].realm == 1 and s2.units[0].realm == 0, "s1 Trúc Cơ, s2 vẫn Luyện Khí")
+	check(s1.rng.randi() == s2.rng.randi(), "Sau khi đột phá, rng của bàn vẫn cùng dãy với ván không đột phá")
+	var s3 = Game.new(31)
+	var s4 = Game.new(31)
+	var x1 = s3.make_unit("the")
+	var x2 = s4.make_unit("the")
+	x1.pts = 5
+	x2.pts = 5
+	var y1 = s3.make_unit("the")
+	var y2 = s4.make_unit("the")
+	s3.units.append_array([x1, y1])
+	s4.units.append_array([x2, y2])
+	s3.merge(x1.id, y1.id)
+	s4.merge(x2.id, y2.id)
+	check(x1.choice == x2.choice, "Cùng seed, cùng thao tác → cùng bảng chọn Trúc Cơ")
+
+
+func test_set_pts() -> void:
+	print("== Trúc Cơ qua set_pts (jackpot/đan dược)")
+	var g = Game.new(40)
+	var u = g.make_unit("dan")
+	g.units.append(u)
+	var before: int = u.skills.size()
+	g.set_pts(u, Game.TRUC_CO_PTS)
+	check(u.realm == 1 and u.choice.size() == 3, "set_pts lên Trúc Cơ: có bảng chọn 3 phần tử")
+	check(u.skills.size() == before, "set_pts lên Trúc Cơ: không tự cấp thêm skill")
+	var snap: Array = u.choice.duplicate()
+	g.set_pts(u, Game.TRUC_CO_PTS + 1)
+	check(u.choice == snap, "Đã ở Trúc Cơ: không tạo lại bảng chọn")
+	g.choose_passive(u.id, snap[0])
+	g.set_pts(u, Game.TRUC_CO_PTS + 2)
+	check(u.choice.is_empty(), "Đã chọn xong, tăng tu vi trong Trúc Cơ: không mở bảng mới")
+	var g2 = Game.new(41)
+	var w = g2.make_unit("loi")
+	g2.set_pts(w, Game.KET_DAN_PTS)
+	check(w.realm == 2 and w.choice.size() > 0, "set_pts nhảy thẳng Kết Đan: vẫn có bảng chọn")
+	var g3 = Game.new(40)
+	var u3 = g3.make_unit("dan")
+	g3.set_pts(u3, Game.TRUC_CO_PTS)
+	check(u3.choice == snap, "Cùng seed → cùng bảng chọn qua set_pts")
+	var g4 = Game.new(42)
+	var r = g4.recruit("kiem", Game.TRUC_CO_PTS)
+	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (jackpot) lên Trúc Cơ: có bảng chọn")
