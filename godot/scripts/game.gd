@@ -35,8 +35,8 @@ const TAM_TAI_LINES := 3
 const JACKPOT_LINES := 5
 ## Núm kinh tế (static var để bot cân bằng chỉnh thử).
 static var TAM_TAI_STONES := 5
-static var WAVE_REWARD_BASE := 20
-static var WAVE_REWARD_PER := 2
+static var WAVE_REWARD_BASE := 6
+static var WAVE_REWARD_PER := 4
 static var DISCARD_PER_PTS := 2
 var steps: Array = [] # các bước rơi của lần khai quẻ gần nhất (cho hiệu ứng)
 const MAX_COMBO := 2

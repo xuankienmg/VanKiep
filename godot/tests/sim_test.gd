@@ -229,6 +229,17 @@ func _init() -> void:
 	s0 = ge.stones
 	ge.finish_wave("win")
 	check(ge.stones == s0 + Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * 5, "Thắng đợt 5: + thưởng cơ bản + 5 × thưởng mỗi đợt")
+	var gw = Game.new(52)
+	var rws: Array = []
+	for w in range(1, 6):
+		gw.wave = w
+		rws.append(gw.wave_reward())
+	var rising := true
+	for i in range(1, rws.size()):
+		rising = rising and rws[i] > rws[i - 1]
+	check(rising, "Thưởng đợt tăng ngặt theo đợt: %s" % str(rws))
+	check(rws[0] >= 10, "Thưởng đợt 1 ≥ 10 (đủ một lần khai quẻ)")
+	check(float(rws[4]) >= 2.5 * float(rws[0]), "Thưởng đợt 5 ≥ 2,5 × đợt 1")
 	var gd2 = Game.new(51)
 	var dz = gd2.recruit("kiem")
 	dz.pts = 3
