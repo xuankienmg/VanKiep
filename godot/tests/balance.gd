@@ -11,12 +11,12 @@ var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ p
 
 const VARIANTS := [
 	# tên, HP yêu, sát thương yêu, thưởng gốc, thưởng mỗi đợt, cây đầy?
-	["Mặc định, cây trống", 10.0, 6.0, 6, 4, false],
-	["Mặc định, cây đầy", 10.0, 6.0, 6, 4, true],
-	["Yêu ×10.0 / ×3.0, cây trống", 10.0, 3.0, 6, 4, false],
-	["Yêu ×10.0 / ×3.0, cây đầy", 10.0, 3.0, 6, 4, true],
-	["Yêu ×15.0 / ×6.0, cây trống", 15.0, 6.0, 6, 4, false],
-	["Yêu ×15.0 / ×6.0, cây đầy", 15.0, 6.0, 6, 4, true],
+	["Mặc định, cây trống", 3.5, 1.0, 6, 4, false],
+	["Mặc định, cây đầy", 3.5, 1.0, 6, 4, true],
+	["Yêu ×4 / ×1, cây trống", 4.0, 1.0, 6, 4, false],
+	["Yêu ×4 / ×1, cây đầy", 4.0, 1.0, 6, 4, true],
+	["Yêu ×4,5 / ×1,2, cây trống", 4.5, 1.2, 6, 4, false],
+	["Yêu ×4,5 / ×1,2, cây đầy", 4.5, 1.2, 6, 4, true],
 ]
 
 

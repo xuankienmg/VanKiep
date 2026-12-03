@@ -147,18 +147,12 @@ func _init() -> void:
 	g8.units[0].pts = 4 # đủ trâu để đỡ cả đợt 1
 	g8.units[0].pos = 1.0
 	g8.wave = 1
-	var hp8_saved: float = Battle.ENEMY_HP_MULT
-	var dmg8_saved: float = Battle.ENEMY_DMG_MULT
-	Battle.ENEMY_HP_MULT = 1.0 # kiểm tra hành vi lao vào nhau, không phụ thuộc núm cân bằng
-	Battle.ENEMY_DMG_MULT = 1.0
 	var b8 = g8.begin_battle()
 	var start_pos: float = b8.units[0].pos
 	for i in 10:
 		b8.step()
 	check(b8.units[0].pos > start_pos + 0.5, "Đệ tử tự chạy về phía yêu")
 	b8.run_to_end()
-	Battle.ENEMY_HP_MULT = hp8_saved
-	Battle.ENEMY_DMG_MULT = dmg8_saved
 	check(b8.over == "win" and g8.veins == 10, "Thắng trận không mất máu")
 	var hp_mult_saved: float = Battle.ENEMY_HP_MULT
 	Battle.ENEMY_HP_MULT = 1.0 # kiểm tra hành vi di chuyển, không phụ thuộc núm cân bằng
