@@ -240,6 +240,55 @@ func _init() -> void:
 	check(rising, "Thưởng đợt tăng ngặt theo đợt: %s" % str(rws))
 	check(rws[0] >= 10, "Thưởng đợt 1 ≥ 10 (đủ một lần khai quẻ)")
 	check(float(rws[4]) >= 2.5 * float(rws[0]), "Thưởng đợt 5 ≥ 2,5 × đợt 1")
+	# chuỗi thua gỡ thế
+	var gls = Game.new(53)
+	gls.veins = 99 # đủ máu để thua nhiều lần
+	gls.wave = 1
+	var b0: int = gls.stones
+	var lt1: int = gls.wave_reward()
+	check(gls.wave_end_reward("lose") == lt1, "Thua lần 1: wave_end_reward = thưởng đợt")
+	gls.finish_wave("lose")
+	check(gls.loss_streak == 1 and gls.stones == b0 + lt1, "Thua lần 1: +thưởng đợt, chuỗi thua 1")
+	b0 = gls.stones
+	var lt2: int = gls.wave_reward() + Game.LOSS_STREAK_BONUS[1]
+	check(gls.wave_end_reward("lose") == lt2, "Thua lần 2: wave_end_reward có phụ thu")
+	gls.finish_wave("lose")
+	check(gls.loss_streak == 2 and gls.stones == b0 + lt2, "Thua lần 2 liên tiếp: + phụ thu LOSS_STREAK_BONUS[1]")
+	b0 = gls.stones
+	var lt3: int = gls.wave_reward() + Game.LOSS_STREAK_BONUS[2]
+	gls.finish_wave("lose")
+	b0 = gls.stones - b0
+	check(b0 == lt3, "Thua lần 3: + LOSS_STREAK_BONUS[2]")
+	check(gls.loss_streak_bonus(7) == Game.LOSS_STREAK_BONUS[-1] and gls.loss_streak_bonus(0) == 0, "Chuỗi vượt bảng dùng phần tử cuối; chuỗi 0 không phụ thu")
+	b0 = gls.stones
+	var rw: int = gls.wave_reward()
+	check(gls.wave_end_reward("win") == rw, "Thắng: wave_end_reward = thưởng đợt")
+	gls.finish_wave("win")
+	check(gls.loss_streak == 0 and gls.stones == b0 + rw, "Thắng: chuỗi thua về 0, chỉ nhận thưởng đợt")
+	check(gls.stats.lost_waves == 3, "Đếm số đợt thua còn máu")
+	# ván kết thúc: không thưởng
+	var gend = Game.new(54)
+	gend.wave = 6
+	var be: int = gend.stones
+	check(gend.wave_end_reward("lose") == 0 and gend.wave_end_reward("win") == 0, "Đợt cuối: wave_end_reward = 0")
+	gend.finish_wave("lose")
+	check(gend.phase == "end" and gend.stones == be, "Thua Ma Quân: hết ván, không cộng linh thạch")
+	var gdead = Game.new(55)
+	gdead.wave = 2
+	gdead.veins = 0
+	be = gdead.stones
+	gdead.finish_wave("lose")
+	check(gdead.phase == "end" and gdead.stones == be, "Hết máu: hết ván, không cộng linh thạch")
+	# reset giá khai quẻ mỗi đợt
+	for res in ["win", "lose"]:
+		var gsr = Game.new(56)
+		gsr.veins = 99
+		gsr.stones = 999
+		gsr.spin()
+		gsr.spin()
+		check(gsr.spin_cost() > Game.SPIN_BASE, "(%s) đã quay thì giá tăng" % res)
+		gsr.finish_wave(res)
+		check(gsr.paid_spins == 0 and gsr.spin_cost() == Game.SPIN_BASE, "(%s) hết đợt: giá khai quẻ về %d" % [res, Game.SPIN_BASE])
 	var gd2 = Game.new(51)
 	var dz = gd2.recruit("kiem")
 	dz.pts = 3

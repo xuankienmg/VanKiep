@@ -38,6 +38,9 @@ static var TAM_TAI_STONES := 5
 static var WAVE_REWARD_BASE := 6
 static var WAVE_REWARD_PER := 4
 static var DISCARD_PER_PTS := 2
+## Phụ thu gỡ thế cho lần thua thứ 1, 2, 3+ liên tiếp (còn máu). Chuỗi vượt bảng dùng phần tử cuối.
+static var LOSS_STREAK_BONUS := [0, 5, 10]
+var loss_streak := 0 # số đợt thua liên tiếp (còn máu); thắng thì về 0
 var steps: Array = [] # các bước rơi của lần khai quẻ gần nhất (cho hiệu ứng)
 const MAX_COMBO := 2
 var qi := false
@@ -70,7 +73,7 @@ var dao_van_earned := 0
 var dao_van_breakdown: Array = []
 var stats := {
 	"khac": 0, "bi": 0, "neu": 0, "early": 0, "recruited": 0, "spins": 0, "combos": 0,
-	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0,
+	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
 }
 
 
@@ -487,6 +490,27 @@ func wave_reward() -> int:
 	return WAVE_REWARD_BASE + WAVE_REWARD_PER * wave + int(shop.eff("wave_reward_add"))
 
 
+## Phụ thu gỡ thế khi đang có chuỗi thua k (k ≥ 1).
+func loss_streak_bonus(k: int) -> int:
+	if k <= 0:
+		return 0
+	return int(LOSS_STREAK_BONUS[mini(k, LOSS_STREAK_BONUS.size()) - 1])
+
+
+## Ván có kết thúc sau đợt hiện tại với kết quả res không.
+func run_ends(res: String) -> bool:
+	return wave == 6 or (res == "lose" and veins <= 0)
+
+
+## Linh thạch nhận khi kết thúc đợt hiện tại với kết quả res (gọi TRƯỚC finish_wave). Hết ván thì 0.
+func wave_end_reward(res: String) -> int:
+	if run_ends(res):
+		return 0
+	if res == "win":
+		return wave_reward()
+	return wave_reward() + loss_streak_bonus(loss_streak + 1)
+
+
 # ---------- hợp thành & cảnh giới ----------
 ## "Luyện Khí tầng 3", "Trúc Cơ", "Kết Đan".
 static func realm_name(u) -> String:
@@ -708,11 +732,11 @@ func begin_battle():
 	return Battle.new(self)
 
 
-## Thua trận chỉ mất máu (đã trừ trong trận); còn máu thì sang đợt kế và vẫn nhận thưởng linh thạch như thắng.
-## Hết máu, hoặc thua đợt cuối (Ma Quân), là thua cả ván.
+## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
+## Hết máu, hoặc kết thúc đợt cuối (Ma Quân), là hết ván. Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
 func finish_wave(res: String) -> void:
-	var run_lost := res == "lose" and (veins <= 0 or wave == 6)
-	if run_lost or (res == "win" and wave == 6):
+	if run_ends(res):
+		var run_lost := res == "lose"
 		phase = "end"
 		result = "lose" if run_lost else "win"
 		var cleared := wave - 1 if res == "lose" else 6
@@ -725,12 +749,17 @@ func finish_wave(res: String) -> void:
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
 		return
-	var reward := wave_reward()
+	var reward := wave_end_reward(res)
 	stones += reward
 	if res == "win":
+		loss_streak = 0
 		add_log("Vượt đợt %d: +%d linh thạch." % [wave, reward])
 	else:
-		add_log("Thua đợt %d, còn %d máu: +%d linh thạch." % [wave, veins, reward])
+		loss_streak += 1
+		stats.lost_waves += 1
+		var bonus := loss_streak_bonus(loss_streak)
+		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
+	paid_spins = 0
 	wave += 1
 	grid = []
 	hits = []
