@@ -82,7 +82,8 @@ static func power(f) -> float:
 
 ## Phát sự kiện vfx pixelfx cho lớp hiển thị. type = kiểu hiệu ứng (tra FX_VFX).
 ## cd > 0: mỗi cặp nguồn-đích chỉ phát lại sau cd giây. Trong một bước, cùng kind lên cùng mục tiêu chỉ phát một lần.
-static func emit(b, type: String, src, tgt, cd := 0.0) -> void:
+## origin (tuỳ chọn): điểm xuất phát của hiệu ứng nối (nảy đòn / sét lan đi từ mục tiêu chính tới mục tiêu phụ).
+static func emit(b, type: String, src, tgt, cd := 0.0, origin = null) -> void:
 	var kind: String = VK.FX_VFX.get(type, "")
 	if kind == "" or b.vfx.size() >= VFX_MAX:
 		return
@@ -95,10 +96,13 @@ static func emit(b, type: String, src, tgt, cd := 0.0) -> void:
 			return
 		b.fxlast[key] = b.t
 	b.fxdup[key] = true
-	b.add_vfx(kind, src.pos, tgt.pos, VK.EL_COLOR[src.el], 0.8, src.row, tgt.row)
+	var o = src if origin == null else origin
+	b.add_vfx(kind, o.pos, tgt.pos, VK.EL_COLOR[src.el], 0.8, o.row, tgt.row)
 	var v: Dictionary = b.vfx[b.vfx.size() - 1]
 	v["el"] = src.el
 	v["on_enemy"] = not tgt.is_unit
+	if origin != null:
+		v["link"] = true # vẽ nối từ v.from (mục tiêu chính) tới v.to
 
 
 ## Làm chậm khi đánh của Lôi phù sư: mặc định 25%, Định Thân Phù mở mốc thì lấy giá trị cao nhất.
@@ -147,7 +151,7 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		for i in mini(int(e.n), in_r.size() - 1):
 			var o = in_r[i + 1]
 			ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
-			emit(b, "bounce", u, o)
+			emit(b, "bounce", u, o, 0.0, tg)
 	for e in fx(u, "chain"):
 		var near: Array = b.enemies.filter(func(o): return o.alive and o != tg and b.dist(o, tg) <= float(e.radius) + EPS)
 		near.sort_custom(func(x, y):
@@ -156,7 +160,7 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 			return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
 		for i in mini(int(e.n), near.size()):
 			ev.append([u, near[i], strike(b, u, near[i], base * float(e.dmg_pct))[0]])
-			emit(b, "chain", u, near[i])
+			emit(b, "chain", u, near[i], 0.0, tg)
 	for e in fx(u, "pierce"):
 		if count(u, e.src + ":pierce", int(e.every)):
 			for o in in_r:

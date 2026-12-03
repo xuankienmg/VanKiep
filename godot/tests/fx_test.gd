@@ -18,6 +18,18 @@ func check(cond: bool, name: String) -> void:
 
 
 func _init() -> void:
+	var view := View.new()
+	var damage_font: Font = View.DAMAGE_FONT
+	check(Array("0123456789.".split("")).all(func(ch): return damage_font.has_char(ch.unicode_at(0))), "Font sát thương có đủ chữ số và dấu thập phân")
+	check(view._uses_damage_font("12.6") and not view._uses_damage_font("+4") and not view._uses_damage_font("né"),
+		"Font sát thương dùng cho số damage, chữ hồi máu và thông báo dùng font giao diện")
+	check(is_equal_approx(view.ex(5.0), view.ux(5.0)), "Yêu và đệ tử cùng vị trí dùng cùng tọa độ ngang")
+	check(view.forest_map == "bamboo" and view._forest_background() != null, "Thung lũng trúc là nền mặc định và nạp được")
+	for key in ["pine", "maple"]:
+		view.forest_map = key
+		check(view._forest_background() != null, "Nạp được nền dự phòng " + key)
+	check(VK.tex(VK.BG_FOREST_MIST) != null and VK.tex(VK.BG_FOREST_CRANES) != null, "Nạp được ảnh mây và dải khung hạc")
+	view.free()
 	print("== Sprite sheet đòn đánh")
 	check(View.ATTACK_FX.size() == 12, "Bảng ATTACK_FX có 12 đòn")
 	for kind in View.ATTACK_FX:

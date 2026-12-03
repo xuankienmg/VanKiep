@@ -294,12 +294,6 @@ func show_screen(s: String) -> void:
 	tree_scr.visible = s == "tree"
 	play.visible = s == "play"
 	result_scr.visible = s == "result"
-	if s == "result":
-		sfx.play_music("")
-	elif s == "play" and G != null and G.phase == "battle":
-		sfx.play_music("battle")
-	else:
-		sfx.play_music("prep")
 	match s:
 		"home": render_home()
 		"tree": render_tree()
@@ -717,9 +711,10 @@ func _build_play() -> void:
 	field_btns.add_theme_constant_override("separation", 6)
 	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
 	field_wrap.add_child(field_btns)
-	btn_go = primary(btn("⚔  VÀO TRẬN  →", start_battle))
-	btn_go.custom_minimum_size = Vector2(200, 52)
-	btn_go.add_theme_font_size_override("font_size", 18)
+	btn_go = primary(btn("⚔", start_battle))
+	btn_go.custom_minimum_size = Vector2(52, 52)
+	btn_go.add_theme_font_size_override("font_size", 22)
+	btn_go.tooltip_text = "Vào trận"
 	btn_go.focus_mode = FOCUS_NONE # không cho Enter/Space bấm nhầm khi đang kéo
 	field_btns.add_child(btn_go)
 	speed_box = HBoxContainer.new()
@@ -885,7 +880,7 @@ func _render_bar_battle(b) -> void:
 	l.add_child(bar_status)
 	if b.over != "":
 		var lose: bool = b.over == "lose"
-		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+		var msg: String = ("Thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 		l.add_child(rich("[color=%s][b]%s[/b][/color]" % [BAD if lose else GOOD, msg], 15))
 		var gain: int = G.wave_end_reward(b.over)
 		if gain > 0:
@@ -1089,7 +1084,6 @@ func start_battle() -> void:
 	var b = G.begin_battle()
 	G.sel = -1
 	bview.speed = 1.0
-	sfx.play_music("battle")
 	bview.start(b)
 	render_play()
 
@@ -1116,7 +1110,6 @@ func _continue_after_battle() -> void:
 		meta.add_dao_van(G.dao_van_earned)
 		show_screen("result")
 	else:
-		sfx.play_music("prep")
 		render_play()
 		_render_overlay()
 
@@ -1277,7 +1270,7 @@ func render_result() -> void:
 	head.add_child(hv)
 	var cleared: int = Game.WAVE_COUNT if win else G.wave - 1
 	hv.add_child(label("VƯỢT %d/%d ĐỢT · HẠ %d BOSS · %s" % [cleared, Game.WAVE_COUNT, G.stats.bosses.size(), "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
-	hv.add_child(heading("Tông môn trụ vững" if win else "Tông môn thất thủ", 40))
+	hv.add_child(heading("Tông môn trụ vững" if win else "Thất thủ", 40))
 	var sub_txt: String = "Yêu triều tràn qua sơn môn ở đợt %d." % G.wave
 	if win:
 		var last_boss: String = VK.WAVES[Game.WAVE_COUNT - 1][0][0]
@@ -1382,22 +1375,14 @@ func _render_overlay() -> void:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
 		var tag: String = "Ngũ hành " + String(p.element) if p.tier == "truc_co_hanh" else "Môn " + String(VK.SECT[u.sect].short)
-		var fx3 := []
-		for e in p.fx3:
-			fx3.append(Passives.fx_text(e))
-		var fx5 := []
-		for e in p.fx5:
-			fx5.append(Passives.fx_text(e))
-		var label := "%s  [%s]
-%s mỗi cấp
-Lv3: %s
-Lv5: %s" % [p.name, tag, Passives.stat_text(skill_id, 1), "; ".join(fx3), "; ".join(fx5)]
+		var label := "%s  [%s]\n%s" % [p.name, tag, Passives.stat_text(skill_id, 1)]
 		var b := btn(label, func():
 			G.choose_passive(uid, skill_id)
 			sfx.play("unlock")
 			render_play()) # render_play tự gọi _render_overlay: đóng hộp thoại hoặc sang đệ tử kế
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = 96
+		b.size_flags_horizontal = SIZE_FILL
+		b.custom_minimum_size.y = 56
 		modal_box.add_child(b)
 
 

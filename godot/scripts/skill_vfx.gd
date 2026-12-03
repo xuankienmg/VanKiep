@@ -13,6 +13,7 @@ const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): 
 const ACT_MAX_DUR := 1.0 # thần thông act_*, Vạn Kiếm, Thiên Lôi
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
+const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
 const EL_KEY := {"Kim": "kim", "Mộc": "moc", "Thủy": "thuy", "Hỏa": "hoa", "Thổ": "tho"}
 const VK = preload("res://scripts/data.gd") # VK.EL_COLOR: màu hành cho vệt kiếm
 
@@ -120,6 +121,8 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
 		"enemy": enemy, "flip": flip,
+		# hiệu ứng nối (nảy đòn): kéo sheet từ mục tiêu chính (from) tới mục tiêu phụ (to)
+		"link": bool(v.get("link", false)), "from": float(v.from), "fr": float(v.get("fr", 1.0)),
 	})
 
 
@@ -219,6 +222,9 @@ func _draw() -> void:
 		var sh: Dictionary = it.sh
 		var f: int = mini(_frame(it), int(sh.frames) - 1)
 		var src := _src(sh, f)
+		if it.link:
+			_draw_link(it, sh, src)
+			continue
 		var x: float = view.ex(it.pos) if it.enemy else view.ux(it.pos)
 		var foot := Vector2(x, view.gy(it.row))
 		var s: float = view.sc(it.row) * float(it.k)
@@ -232,6 +238,19 @@ func _draw() -> void:
 			draw_texture_rect_region(sh.tex, rect, src)
 	for pr in projs:
 		_draw_proj(pr)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Hiệu ứng nối (chain-lightning): gốc sheet (pivot = tay người tung) đặt ở thân mục tiêu chính, xoay về phía
+## mục tiêu phụ và kéo dài theo trục ngang để tia chạm đúng thân mục tiêu phụ.
+func _draw_link(it: Dictionary, sh: Dictionary, src: Rect2) -> void:
+	var a := Vector2(view.ex(it.from), view.ey(it.fr)) if it.enemy else Vector2(view.ux(it.from), view.uy(it.fr))
+	var b := Vector2(view.ex(it.pos), view.ey(it.row)) if it.enemy else Vector2(view.ux(it.pos), view.uy(it.row))
+	var d := b - a
+	var s: float = view.sc((it.fr + it.row) / 2.0) * float(it.k)
+	var sx: float = maxf(d.length(), 8.0) / LINK_REACH
+	draw_set_transform(a, d.angle(), Vector2(sx, s))
+	draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, Vector2(sh.fw, sh.fh)), src)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

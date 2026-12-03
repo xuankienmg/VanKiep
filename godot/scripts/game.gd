@@ -219,7 +219,8 @@ func u_range(u) -> float:
 
 
 func u_heal(u) -> float:
-	return (VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + float(mods.get("dan_heal", 0.0))) * pts_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0)
+	var raw_heal := VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + float(mods.get("dan_heal", 0.0))
+	return raw_heal * pts_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0) * VK.DAN_HEAL_MULT
 
 
 func lane_els() -> Array:
