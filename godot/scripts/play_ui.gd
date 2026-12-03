@@ -14,7 +14,7 @@ static func field_scale(avail: Vector2) -> float:
 	return maxf(0.5, minf(avail.x / FIELD_W, avail.y / FIELD_H))
 
 
-## Các nhóm yêu của đợt: [{type, el, count, alive, boss}].
+## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name}].
 ## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
 static func wave_groups(wave: int, battle = null) -> Array:
 	var out := []
@@ -29,8 +29,16 @@ static func wave_groups(wave: int, battle = null) -> Array:
 			for sp in battle.q:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
-		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": g[0] == "boss"})
+		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.ENEMY[g[0]].n})
 	return out
+
+
+## Nhãn trên cùng "Đợt x/30  ●○○": mỗi chấm là một chương (boss đợt 10/20/30), đầy khi đã hạ boss chương đó.
+static func wave_label(wave: int, bosses_slain: Array) -> String:
+	var dots := ""
+	for w in VK.boss_waves():
+		dots += "●" if bosses_slain.has(w) else "○"
+	return "Đợt %d/%d  %s" % [wave, Game.WAVE_COUNT, dots]
 
 
 ## 1 nếu hành u_el khắc g_el, -1 nếu bị g_el khắc, 0 nếu không liên quan.
@@ -60,6 +68,24 @@ static func next_realm_text(u) -> String:
 		return "đã tới Kết Đan"
 	var goal: int = Game.TRUC_CO_PTS if int(u.realm) == 0 else Game.KET_DAN_PTS
 	return "còn %d lần hợp → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
+
+
+## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
+## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
+static func unit_tip(game, u, f = null) -> Array:
+	var lines := [
+		"%s · %s" % [VK.SECT[u.sect].name, u.el],
+		"%s · tu vi %d" % [Game.realm_name(u), int(u.pts)],
+	]
+	if f != null:
+		lines.append("♥ Máu %d/%d · ⚔ Công %.1f" % [ceili(maxf(f.hp, 0.0)), ceili(f.max_hp), f.dmg])
+		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [f.aspd, f.range])
+	else:
+		lines.append("♥ Máu %d · ⚔ Công %.1f" % [ceili(game.u_max_hp(u)), game.u_dmg(u)])
+		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [game.u_aspd(u), game.u_range(u)])
+	if u.sect == "dan":
+		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
+	return lines
 
 
 ## Linh mạch dưới 30% tối đa.

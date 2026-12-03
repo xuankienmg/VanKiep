@@ -54,7 +54,7 @@ func _process(_d: float) -> bool:
 		310:
 			main.bview.skip()
 		312:
-			main.G.wave = 6
+			main.G.wave = preload("res://scripts/game.gd").WAVE_COUNT
 			main.G.veins = 0
 			main.bview.battle.over = "lose"
 			main._continue_after_battle()

@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Vận Kiếp** — roguelite thủ thành chơi đơn, chủ đề tu tiên, viết bằng **Godot 4.7 / GDScript** (renderer `gl_compatibility`, viewport 1440×810). Toàn bộ tài liệu, comment, chuỗi UI và tên test đều bằng tiếng Việt — giữ nguyên quy ước này khi sửa code.
 
 - `godot/` — dự án Godot (mở bằng `--path godot`). Không có class_name/autoload: các script nạp nhau bằng `preload("res://scripts/...")` và thường đặt alias `VK` (data), `Game`, `Battle`, `Meta`.
-- `van-kiep-dac-ta.md` — đặc tả cơ chế chính; `cay-ky-nang-dac-ta.md` — đặc tả cây kĩ năng meta. **Con số trong đặc tả có thể lệch với code** (vd. đặc tả ghi 8 linh thạch khởi đầu, code/test là 20). Khi lệch, `tests/sim_test.gd` phản ánh luật hiện hành.
+- `van-kiep-dac-ta.md` — đặc tả cơ chế chính; `cay-ky-nang-dac-ta.md` — đặc tả cây kĩ năng meta. **Con số trong đặc tả có thể lệch với code** (vd. đặc tả ghi 8 linh thạch khởi đầu, code/test là 50). Khi lệch, `tests/sim_test.gd` phản ánh luật hiện hành.
 - `docs/superpowers/specs|plans/` — thiết kế & kế hoạch triển khai đang làm (vd. mở rộng roguelite 30 đợt).
 - `design/` — mockup HTML các màn (Home/Play/Result/SkillTree), brief sinh asset/âm thanh, `sfx-demo.html` (nguồn DSP của bộ âm thanh).
 - `index.html` (gốc) — bản demo web cũ, độc lập với bản Godot.
@@ -22,7 +22,9 @@ godot --headless --path godot -s res://tests/sim_test.gd     # luật game, kinh
 godot --headless --path godot -s res://tests/passive_test.gd  # bộ bị động 5 cấp: dữ liệu, bộ tích lũy, hiệu ứng trong trận, bảng chọn Trúc Cơ, sprite sheet
 godot --headless --path godot -s res://tests/ui_test.gd      # hàm thuần của play_ui.gd
 godot --headless --path godot -s res://tests/audio_test.gd   # mọi âm gọi tới đều có file trong assets/sfx
+godot --headless --path godot -s res://tests/fx_test.gd      # mọi đòn đánh có sprite pixelfx đủ 5 hành
 godot --headless --path godot -s res://tests/balance.gd      # bot cân bằng (300 ván/biến thể), in tỉ lệ thắng
+godot --headless --path godot -s res://tests/tree_ablation.gd # cây đầy bỏ từng nút → nút nào kéo tỉ lệ thắng lên nhiều nhất
 godot --path godot -s res://tests/shot.gd                    # chụp các màn -> user://shot_*.png (cần cửa sổ, không headless)
 godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd   # -> user://ui_*.png
 godot --path godot                                           # chạy game
@@ -34,14 +36,16 @@ Công cụ asset (chạy từ thư mục gốc):
 - `node tools/sfx/build_sfx.mjs` — trích DSP từ `design/sfx-demo.html`, xuất `godot/assets/sfx/*.wav` và `godot/assets/music/*_loop.wav`.
 - `node tools/export_summon_fx.mjs <repo pixelfx>` — xuất sprite sheet triệu hồi `godot/assets/fx/summon_<hành>.png/.json`.
 - `node tools/export_skill_fx.mjs <repo pixelfx>` — xuất sprite sheet hiệu ứng bị động `godot/assets/fx/skill_<kind>_<hành>.png/.json` (danh sách effect ở `tools/skill_fx_config.json`).
+- `node tools/export_skill_fx.mjs <repo pixelfx> [--config tools/attack_fx_config.json --prefix atk]` — với `--config/--prefix` xuất sprite sheet đòn đánh `godot/assets/fx/atk_<kind>_<hành>.png/.json`. Repo pixelfx clone ở `D:\projects\pixelfx`.
+- `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/projectile_fx_config.json --prefix proj` — xuất sheet đạn bay `godot/assets/fx/proj_<arrow|missile|ball>_<hành>.png/.json`. Ảnh phi kiếm `proj_sword.png` vẽ riêng (không xuất).
 - `godot --headless --path godot -s res://tools/split_bg_lane.gd` — tách ảnh nền sân thành lớp trời/đất.
 
 ## Kiến trúc
 
 Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headless) và **giao diện** (Control):
 
-- `scripts/data.gd` — dữ liệu tĩnh: ngũ hành & bảng khắc (`KHAC`, `mult`), môn phái, yêu, đợt, đường dẫn asset, `tex()`.
-- `scripts/passives.gd` (truy vấn bảng `VK.PASSIVES`: hiệu ứng đang hiệu lực, bảng chọn Trúc Cơ, chữ mô tả — hàm thuần) và `scripts/passive_fx.gd` (mọi điểm móc hiệu ứng bị động trong trận; xác suất dùng bộ tích lũy tất định, `battle.gd` chỉ gọi). `scripts/skill_vfx.gd` chỉ phát hình ảnh pixelfx cho sự kiện `vfx` bắt đầu `sk_`.
+- `scripts/data.gd` — dữ liệu tĩnh: ngũ hành & bảng khắc (`KHAC`, `mult`), môn phái, yêu, đợt, đường dẫn asset, `tex()`. Một ván **30 đợt** (`VK.WAVES` viết tay, `Game.WAVE_COUNT`); boss ở đợt 10/20/30 (Lang Vương `frenzy`, Hồ Vương `summon_fox`, Huyền Quy `shell` — mục `VK.ENEMY` có `"boss": true` + `"skill"`, chiêu chạy trong `battle.gd` `_boss_skills`; thiếu sprite boss thì `VK.enemy_tex` dùng sprite cùng loài `"alt"`). Yêu mạnh dần theo `VK.wave_scale(đợt)`.
+- `scripts/passives.gd` (truy vấn bảng `VK.PASSIVES`: hiệu ứng đang hiệu lực, bảng chọn Trúc Cơ, chữ mô tả — hàm thuần) và `scripts/passive_fx.gd` (mọi điểm móc hiệu ứng bị động trong trận; xác suất dùng bộ tích lũy tất định, `battle.gd` chỉ gọi). `scripts/skill_vfx.gd` chỉ phát hình ảnh: phát pixelfx cho vfx `sk_*` (bị động) và đòn đánh trong `ATTACK_FX` của `battle_view.gd` (`atk_*`); thiếu sheet thì `battle_view.gd` vẽ tay như cũ. Mục `ATTACK_FX` có `proj` thì `skill_vfx.play_proj` cho đạn (kiếm `proj_sword.png`/dự phòng `proj_arrow`, `proj_missile` one-shot kéo giãn tới đích, `proj_ball`) bay từ tay đệ tử tới đích (~0,2 s, theo tốc độ trận) rồi mới phát nổ `atk_*` (`hit: false` = bỏ nổ).
 - `scripts/game.gd` — trạng thái một ván + mọi hành động pha chuẩn bị: khai quẻ trên bàn 3×3 (8 `LINES`, rơi/combo, khí vận), chiêu mộ & tự đặt đệ tử (`free_spot`), đặt/đổi chỗ, hợp thành (`merge_preview`/`merge`), cổ vật, chỉ số đệ tử (`u_dmg`, `u_max_hp`…), `begin_battle`/`finish_wave`. Có `rng` riêng (seed) cho bàn quay.
 - `scripts/battle.gd` — mô phỏng một đợt, bước `DT = 0.1`s, **tất định** (không random). `step()` theo thứ tự: yêu xuất hiện → di chuyển → đầu đợt/tick bị động → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc. Sinh ra hàng đợi fx/vfx/sfx để view phát lại; `run_to_end()` dùng cho test/bot.
 - `scripts/meta.gd` — tiến trình giữa các ván: Đạo Vận, cây kĩ năng đọc từ `data/skill_tree.json`, lưu `user://profile.json`; `mods()` trả dict modifier truyền vào `Game.new(seed, mods)`.
@@ -54,7 +58,9 @@ Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headle
 
 Quy ước quan trọng:
 - Logic luật đặt trong `game.gd`/`battle.gd`, không trong UI; giữ battle tất định.
-- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Giá trị mặc định hiện tại đã được `balance.gd` chỉnh tới ~20% thắng (cây trống) / ~60% (cây đầy) — đổi núm thì chạy lại balance.
+- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.LOSS_STREAK_BONUS`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`, `VK.HP_PER_WAVE`, `VK.DMG_PER_WAVE` (tăng máu/công yêu mỗi đợt). Số đợt là hằng `Game.WAVE_COUNT` (30) — đừng ghi cứng số đợt trong code/UI/test. Đổi núm/luật kinh tế thì chạy lại `balance.gd`; muốn cân bằng thì dùng skill `balancing-van-kiep` (`.claude/skills/`).
+- **30 đợt (2026-12-03, chưa chỉnh núm):** thưởng `15 + 4 × đợt`, `wave_scale` 0,08 / 0,05 → bot (`balance.gd`, N = 300) thắng 87,3% (cây trống, đợt TB 26,6, thua 1,1/ván) / 99,0% (cây đầy). Chỉnh `HP_PER_WAVE`/`DMG_PER_WAVE` theo skill `balancing-van-kiep` khi người dùng duyệt số.
+- **Cân bằng bản 6 đợt cũ (trước 30 đợt): chủ ý để game DỄ cho bản demo** (người dùng chấp nhận). Bot thắng ~85% (cây trống) / ~99,7% (cây đầy) với kinh tế mới (khởi đầu 50, thưởng `6 + 4 × đợt`, thua còn máu vẫn được thưởng + phụ thu chuỗi thua `[0, 5, 10]`, giá khai quẻ reset về 10 mỗi đợt) và yêu ×3,5 / ×1. Mục tiêu dài hạn vẫn là ~20% / ~60%. Đã thử: chỉ vặn sức yêu không đạt cả hai (×10 / ×6 → 23% / 98%); đã giảm 4 nút tài nguyên của cây (Song Tu, Đại Diễn, Thanh Mộc Hộ Mạch, Địa Mạch, Hộ Sơn Trận) theo `tree_ablation.gd` — ở mức dễ hiện tại cả hai đều bão hoà nên chưa thấy khác. Muốn khó lại: chỉnh kinh tế (reset giá khai quẻ, linh thạch khởi đầu) trước, theo skill `balancing-van-kiep`.
 - Đệ tử là `Dictionary` (id, sect, el, pos, row/depth, pts, skills…), không phải object.
 - Vị trí đệ tử: `pos` 0,5 → 5 (từ cổng ra giữa sân), độ sâu 0 (xa) → 2 (gần); đổi toạ độ màn hình qua `xp/gy/sc` trong `battle_view.gd`.
 - `godot/assets/MANIFEST.md` và `assets/sfx/MANIFEST.md` ghi prompt/nguồn của từng asset — cập nhật khi thêm asset. Thư mục `assets/*/min/` và `characters_chibi/` là biến thể đang dùng trên sân (`VK.chibi_path`).

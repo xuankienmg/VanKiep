@@ -61,10 +61,11 @@ const FX_CAPS := {
 	"dr": 0.5, "slow": 0.9, "aspd_pct": 100.0,
 }
 ## Kiểu hiệu ứng → kind vfx (lớp hiển thị chơi sprite sheet pixelfx `assets/fx/skill_<kind bỏ sk_>_<hành>.png`).
+## "thorns" (phản đòn) cố ý không có vfx: chỉ hiện số sát thương phản.
 const FX_VFX := {
 	"extra_strike": "sk_double_slash", "bounce": "sk_chain_bolt", "chain": "sk_chain_bolt", "crit": "sk_crit_hit",
 	"pierce": "sk_pierce", "blast": "sk_thunder_blast", "stun_on_hit": "sk_stun", "slow_override": "sk_slow",
-	"hit_slow_attacker": "sk_slow", "thorns": "sk_thorns", "shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
+	"hit_slow_attacker": "sk_slow", "shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
 	"heal_dr": "sk_guard", "low_hp_dr": "sk_guard", "dodge": "sk_dodge", "on_hit_heal": "sk_heal_pop",
 	"heal_hot": "sk_heal_pop", "regen": "sk_heal_pop", "on_kill_heal": "sk_bloom", "heal_crit": "sk_heal_ring",
 	"heal_targets": "sk_heal_ring", "aura_aspd": "sk_aura", "aura_power": "sk_aura", "wave_buff": "sk_aura",
@@ -156,25 +157,58 @@ const ENEMY := {
 	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
 	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
 	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
-	"boss": {"n": "Huyết Ảnh Ma Quân", "hp": 110.0, "sp": 0.7, "dmg": 10.0, "aspd": 0.8, "range": 1.2, "tex": A + "enemies/huyet_anh_ma_quan.png", "size": 120.0},
-	"clone": {"n": "Phân thân", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/huyet_anh_phan_than.png", "size": 52.0},
+	# Ba boss yêu thú (đợt 10/20/30): "boss" là cờ, "skill" là chiêu riêng (battle.gd), "alt" là sprite cùng loài
+	# dùng tạm (phóng to) khi chưa có sprite boss trong enemies_chibi/.
+	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies/lang_vuong.png", "alt": A + "enemies/yeu_lang.png", "size": 260.0, "boss": true, "skill": "frenzy",
+		"desc": "BOSS · Huyết Nguyệt Cuồng Hoá: lần đầu còn ≤ 50% máu, tốc đánh và tốc chạy ×1,5 tới hết trận."},
+	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies/ho_vuong.png", "alt": A + "enemies/phong_ho.png", "size": 260.0, "boss": true, "skill": "summon_fox",
+		"desc": "BOSS · Cửu Vĩ Hô Phong: mỗi 6 giây (lần đầu sau 4 giây) triệu 2 Phong hồ cùng hành."},
+	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies/huyen_quy.png", "alt": A + "enemies/thach_quy.png", "size": 300.0, "boss": true, "skill": "shell",
+		"desc": "BOSS · Huyền Giáp: lần đầu còn ≤ 50% máu, giảm 60% sát thương nhận trong 4 giây."},
 }
-## Một sơn môn. Mỗi đợt có 1–2 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
+## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
 const WAVES := [
 	[["lang", "Mộc", 3]],
 	[["lang", "Mộc", 3], ["lang", "Thủy", 3]],
-	[["ho", "Hỏa", 4], ["quy", "Thổ", 2]],
-	[["lang", "Kim", 5], ["ho", "Thủy", 4]],
-	[["quy", "Thổ", 3], ["ho", "Hỏa", 6]],
-	[["boss", "Hỏa", 1], ["lang", "Thủy", 5]],
+	[["ho", "Hỏa", 4], ["lang", "Kim", 2]],
+	[["lang", "Kim", 4], ["ho", "Thủy", 3]],
+	[["quy", "Thổ", 2], ["ho", "Hỏa", 4]],
+	[["lang", "Thủy", 5], ["ho", "Kim", 3]],
+	[["quy", "Mộc", 3], ["lang", "Hỏa", 4]],
+	[["ho", "Thủy", 6], ["quy", "Thổ", 2]],
+	[["lang", "Kim", 5], ["ho", "Mộc", 4], ["quy", "Hỏa", 1]],
+	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 6]],
+	[["ho", "Hỏa", 6], ["quy", "Thủy", 3]],
+	[["lang", "Thổ", 6], ["ho", "Kim", 4]],
+	[["quy", "Kim", 4], ["lang", "Hỏa", 5]],
+	[["ho", "Mộc", 7], ["quy", "Thổ", 3]],
+	[["lang", "Thủy", 6], ["ho", "Hỏa", 4], ["quy", "Kim", 2]],
+	[["quy", "Mộc", 5], ["ho", "Thủy", 5]],
+	[["lang", "Hỏa", 7], ["quy", "Thổ", 4]],
+	[["ho", "Kim", 8], ["lang", "Mộc", 4]],
+	[["lang", "Thổ", 6], ["ho", "Thủy", 5], ["quy", "Hỏa", 3]],
+	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 6]],
+	[["quy", "Thủy", 5], ["lang", "Kim", 6]],
+	[["ho", "Mộc", 8], ["quy", "Thổ", 4]],
+	[["lang", "Hỏa", 8], ["ho", "Kim", 5]],
+	[["quy", "Kim", 6], ["lang", "Thủy", 6]],
+	[["ho", "Thổ", 8], ["quy", "Mộc", 4], ["lang", "Hỏa", 3]],
+	[["lang", "Kim", 8], ["ho", "Thủy", 6]],
+	[["quy", "Hỏa", 6], ["ho", "Mộc", 7]],
+	[["lang", "Thủy", 8], ["quy", "Thổ", 5], ["ho", "Kim", 3]],
+	[["ho", "Hỏa", 9], ["lang", "Mộc", 5], ["quy", "Kim", 3]],
+	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["lang", "Thủy", 6]],
 ]
+## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1), công 1 + DMG_PER_WAVE × (đợt − 1).
+static var HP_PER_WAVE := 0.08
+static var DMG_PER_WAVE := 0.05
 ## 4 ô nối tiếp trên sơn môn; S4 gần yêu nhất.
 const SLOT_KEYS := ["S1", "S2", "S3", "S4"]
 const SLOT_POS := {"S1": 2.0, "S2": 3.0, "S3": 4.0, "S4": 5.0}
 const STONE_CAP := 12
 ## Tốc chạy của đệ tử trên sân (ô/giây) khi lao vào yêu.
 const UNIT_SPEED := 1.6
-## Thua trận: mất 1 máu cho mỗi yêu còn sống (kể cả chưa xuất hiện); Ma Quân tính BOSS_LOSS.
+## Thua trận: mất 1 máu cho mỗi yêu còn sống (kể cả chưa xuất hiện); boss tính BOSS_LOSS.
 const BOSS_LOSS := 5
 const VEIN_MAX := 10
 
@@ -217,6 +251,32 @@ static func counter_of(el: String) -> String:
 
 static func el_tag(el: String) -> String:
 	return "[bgcolor=#%s][color=#111111] %s [/color][/bgcolor]" % [EL_COLOR[el].to_html(false), el]
+
+
+## Hệ số (máu, công) của yêu ở đợt w; đợt 1 = (1, 1).
+static func wave_scale(w: int) -> Vector2:
+	return Vector2(1.0 + HP_PER_WAVE * (w - 1), 1.0 + DMG_PER_WAVE * (w - 1))
+
+
+static func is_boss(type: String) -> bool:
+	return bool(ENEMY[type].get("boss", false))
+
+
+## Các đợt có boss (tăng dần).
+static func boss_waves() -> Array:
+	var out := []
+	for w in range(1, WAVES.size() + 1):
+		if WAVES[w - 1].any(func(g): return is_boss(g[0])):
+			out.append(w)
+	return out
+
+
+## Sprite của loại yêu: boss chưa có sprite riêng thì dùng sprite cùng loài ("alt").
+static func enemy_tex(type: String) -> String:
+	var d: Dictionary = ENEMY[type]
+	if d.has("alt") and tex(d.tex) == null:
+		return d.alt
+	return d.tex
 
 
 static func wave_els(wave: int) -> Array:

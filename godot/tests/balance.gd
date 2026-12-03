@@ -10,13 +10,13 @@ const N := 300
 var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ phương án hợp thành, cây trống)
 
 const VARIANTS := [
-	# tên, HP yêu, sát thương yêu, thưởng đợt cơ bản, cây đầy?
-	["Mặc định, cây trống", 3.5, 1.0, 20, false],
-	["Mặc định, cây đầy", 3.5, 1.0, 20, true],
-	["Yêu ×3 / ×1, cây trống", 3.0, 1.0, 20, false],
-	["Yêu ×3 / ×1, cây đầy", 3.0, 1.0, 20, true],
-	["Yêu ×4 / ×1,2, cây trống", 4.0, 1.2, 20, false],
-	["Yêu ×4 / ×1,2, cây đầy", 4.0, 1.2, 20, true],
+	# tên, HP yêu, sát thương yêu, thưởng gốc, thưởng mỗi đợt, cây đầy?
+	["Mặc định, cây trống", 3.5, 1.0, 15, 4, false],
+	["Mặc định, cây đầy", 3.5, 1.0, 15, 4, true],
+	["Yêu ×4 / ×1, cây trống", 4.0, 1.0, 15, 4, false],
+	["Yêu ×4 / ×1, cây đầy", 4.0, 1.0, 15, 4, true],
+	["Yêu ×4,5 / ×1,2, cây trống", 4.5, 1.2, 15, 4, false],
+	["Yêu ×4,5 / ×1,2, cây đầy", 4.5, 1.2, 15, 4, true],
 ]
 
 
@@ -30,19 +30,21 @@ func _init() -> void:
 			if mt.unlock(n.id):
 				ch = true
 	full_mods = mt.mods()
-	print("%-36s %7s %8s %9s %9s %8s" % ["Phương án", "Thắng", "Hợp/ván", "Tu vi max", "Kết Đan", "Đợt TB"])
+	print("%-36s %7s %8s %9s %9s %8s %9s" % ["Phương án", "Thắng", "Hợp/ván", "Tu vi max", "Kết Đan", "Đợt TB", "Thua/ván"])
 	for v in VARIANTS:
 		Battle.ENEMY_HP_MULT = v[1]
 		Battle.ENEMY_DMG_MULT = v[2]
 		Game.WAVE_REWARD_BASE = v[3]
+		Game.WAVE_REWARD_PER = v[4]
 		var wins := 0
 		var merges := 0
 		var maxpts := 0
 		var kd := 0
 		var waves := 0
+		var lost := 0
 		for s in range(1, N + 1):
-			var G = Bot.play(s, full_mods if v[4] else {})
-			if not v[4]:
+			var G = Bot.play(s, full_mods if v[5] else {})
+			if not v[5]:
 				var seen := {}
 				for u in G.units:
 					for id in u.skills:
@@ -62,8 +64,9 @@ func _init() -> void:
 			maxpts += mp
 			if not G.stats.ket_dan.is_empty():
 				kd += 1
-			waves += 6 if G.result == "win" else G.wave
-		print("%-36s %6.1f%% %8.2f %9.2f %8.1f%% %8.2f" % [v[0], 100.0 * wins / N, float(merges) / N, float(maxpts) / N, 100.0 * kd / N, float(waves) / N])
+			lost += G.stats.lost_waves
+			waves += Game.WAVE_COUNT if G.result == "win" else G.wave # đợt đã tới
+		print("%-36s %6.1f%% %8.2f %9.2f %8.1f%% %8.2f %9.2f" % [v[0], 100.0 * wins / N, float(merges) / N, float(maxpts) / N, 100.0 * kd / N, float(waves) / N, float(lost) / N])
 	print("\n%-26s %8s %8s" % ["Skill (cây trống)", "Số ván", "Thắng"])
 	var rows := skill_stats.keys()
 	rows.sort_custom(func(x, y): return float(skill_stats[x][1]) / skill_stats[x][0] > float(skill_stats[y][1]) / skill_stats[y][0])

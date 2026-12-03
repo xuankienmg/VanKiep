@@ -27,7 +27,7 @@ Ván 6 đợt hiện tại trở nên **khá khó**. Người chơi thắng nh�
 
 ## Luật hiện hành giữ nguyên
 
-Autobattle hai bên lao vào nhau; 4 chỉ số chính máu / công / tốc đánh / tầm; tông môn 10 máu; thua trận mất 1 máu mỗi yêu còn sống (Ma Quân tính 5), còn máu thì sang đợt kế; vào ván không có đệ tử; khởi đầu 20 linh thạch; giá khai quẻ 10, mỗi lần trả đủ giá sau đó +5 (không reset giữa các đợt); linh thạch không giới hạn.
+Autobattle hai bên lao vào nhau; 4 chỉ số chính máu / công / tốc đánh / tầm; tông môn 10 máu; thua trận mất 1 máu mỗi yêu còn sống (Ma Quân tính 5), còn máu thì sang đợt kế và vẫn nhận thưởng linh thạch như thắng; vào ván không có đệ tử; khởi đầu 50 linh thạch; giá khai quẻ 10, mỗi lần trả đủ giá sau đó +5, reset về 10 mỗi đợt; thua còn máu nhận thưởng đợt + phụ thu chuỗi thua (+0/+5/+10); linh thạch không giới hạn.
 
 ## 1. Kinh tế
 
@@ -43,6 +43,8 @@ Linh thạch là tiền duy nhất, chia cho khai quẻ và Phường Thị.
 Mọi con số là `static var` trong `game.gd` (`WAVE_REWARD_BASE`, `WAVE_REWARD_PER`, `TAM_TAI_STONES`, `DISCARD_PER_PTS`) để bot chỉnh khi cân bằng.
 
 ## 2. Jackpot khai quẻ
+
+> **Đã bỏ (2026-12-03):** theo yêu cầu người dùng, quay về luật **mỗi đường trúng (kể cả combo) ra 1 đệ tử tu vi 1** của môn đó. `jackpot_pts` và banner JACKPOT đã xoá; banner chiêu mộ gộp theo môn ("Chiêu mộ 2 Kiếm tu"). Phần dưới chỉ còn giá trị lịch sử.
 
 Trong **một lần khai quẻ**, đếm tổng số đường trúng của từng môn qua mọi bước rơi (combo). Mỗi môn có trúng cho **đúng 1 đệ tử**, tu vi theo bảng:
 

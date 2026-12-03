@@ -10,6 +10,7 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const PlayUI = preload("res://scripts/play_ui.gd")
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -32,10 +33,27 @@ const BG_GROUND := [0.617, 0.917]
 ## Ảnh nền có tỉ lệ rộng/cao ≤ mức này (vd 1920×800 = 2,4) được coi là nền 3/4 vẽ sẵn cho 3 hàng: vẽ nguyên ảnh, không ghép dải.
 ## Ảnh dải ngang cũ (1920×360 = 5,3) vẫn đi theo cách ghép BG_SCENE / BG_GROUND.
 const BG_FULL_MAX_ASPECT := 3.0
+## Đòn đánh phát bằng pixelfx (assets/fx/atk_<kind>_<hành>): neo "to" (đích) hay "from" (người tung), đích là yêu hay đệ tử, lật ngang.
+## proj: đạn bay từ tay người ra đòn tới đích trước (skill_vfx.play_proj: sword = ảnh kiếm/proj_arrow, missile, ball), proj_scale: cỡ đạn;
+## hit = false: không phát nổ atk_* khi tới (magic-missile đã có nổ sẵn).
+const ATTACK_FX := {
+	"the": {"from": false, "enemy": true, "flip": false},
+	"kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword"},
+	"dan": {"from": false, "enemy": true, "flip": false, "proj": "missile", "hit": false},
+	"loi": {"from": false, "enemy": true, "flip": false, "proj": "ball"},
+	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
+	"claw": {"from": false, "enemy": false, "flip": true},
+	"act_the": {"from": true, "enemy": false, "flip": false},
+	"act_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
+	"act_loi": {"from": false, "enemy": true, "flip": false, "proj": "ball", "proj_scale": 1.25},
+	"act_dan": {"from": true, "enemy": false, "flip": false},
+	"van_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
+	"thien_loi": {"from": false, "enemy": true, "flip": false},
+}
 
 var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
-var skill_vfx = null # hiệu ứng bị động (skill_vfx.gd), vẽ đè lên sân
+var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
 var battle = null
 var sfx = null
 var speed := 1.0
@@ -43,6 +61,7 @@ var acc := 0.0
 var notified := false
 var clock := 0.0
 var drop_hover: Dictionary = {}
+var hover_at := Vector2(-9999, -9999) # vị trí chuột trên sân (để hiện tooltip đệ tử); ngoài sân = -9999
 var drop_at := Vector2(-9999, -9999) # điểm thả đang xét gần nhất (toạ độ sân)
 var press_id := -1
 var shake := 0.0
@@ -166,11 +185,22 @@ func _process(delta: float) -> void:
 				_vfx_sound(v)
 				if String(v.kind).begins_with("sk_"):
 					skill_vfx.play(v)
+				elif ATTACK_FX.has(v.kind) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
+					var a: Dictionary = ATTACK_FX[v.kind]
+					if a.has("proj"):
+						skill_vfx.play_proj(v, a) # đạn bay tới đích rồi mới nổ
+					else:
+						skill_vfx.play(v, "atk", a.from, a.enemy, a.flip)
+					v.px = true # đã phát bằng pixelfx: _draw_vfx bỏ nét vẽ tay
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
 		for s in battle.sfx_q:
 			if s == "boss_appear":
 				snd(s)
+				for e in battle.enemies:
+					if e.boss and e.alive:
+						show_banner("☠ %s" % String(e.name).to_upper(), Color(1, 0.4, 0.35), 2.0)
+						break
 			elif s != "":
 				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ khắc hệ: nhỏ hơn đòn chính
 		battle.sfx_q.clear()
@@ -194,7 +224,7 @@ func _process(delta: float) -> void:
 func _vfx_sound(v) -> void:
 	match v.kind:
 		"the": snd("punch", randf_range(0.9, 1.1))
-		"kiem": snd("sword", randf_range(0.9, 1.15))
+		"kiem", "dan": snd("sword", randf_range(0.9, 1.15))
 		"loi": snd("zap", randf_range(0.9, 1.1))
 		"heal": snd("heal")
 		"claw": snd("claw", randf_range(0.8, 1.2))
@@ -246,8 +276,26 @@ func can_edit() -> bool:
 	return game != null and battle == null and game.phase == "prep"
 
 
+## Đệ tử trong trận (bản ghi battle.units) dưới điểm p, xét người ở gần trước.
+func battle_unit_at(p: Vector2):
+	if battle == null:
+		return null
+	var f: Array = battle.units.duplicate()
+	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
+	for u in f:
+		var s := sc(u.row)
+		if Rect2(xp(u.pos) - 28 * s, gy(u.row) - 88 * s, 56 * s, 92 * s).has_point(p):
+			return u
+	return null
+
+
 func _gui_input(ev: InputEvent) -> void:
-	if game == null or battle != null:
+	if game == null:
+		return
+	if ev is InputEventMouseMotion:
+		hover_at = ev.position
+		return
+	if battle != null:
 		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		var u = unit_at(ev.position)
@@ -380,6 +428,8 @@ func _drop_data(at: Vector2, data) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END or what == NOTIFICATION_MOUSE_EXIT:
 		drop_hover = {}
+	if what == NOTIFICATION_MOUSE_EXIT:
+		hover_at = Vector2(-9999, -9999)
 
 
 # ---------------- helpers vẽ ----------------
@@ -516,6 +566,49 @@ func _draw() -> void:
 			_draw_battle()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_banner()
+	_draw_hover_tip()
+
+
+## Tooltip chỉ số + cảnh giới khi rê chuột lên đệ tử (chuẩn bị lẫn trong trận); ẩn khi đang kéo.
+func _draw_hover_tip() -> void:
+	if game == null or get_viewport().gui_is_dragging():
+		return
+	var lines: Array = []
+	var anchor := Vector2.ZERO
+	if battle != null:
+		var f = battle_unit_at(hover_at)
+		if f == null:
+			return
+		lines = PlayUI.unit_tip(game, f.u, f)
+		anchor = Vector2(xp(f.pos) + 30 * sc(f.row), gy(f.row) - 90 * sc(f.row))
+	else:
+		var u = unit_at(hover_at)
+		if u == null:
+			return
+		lines = PlayUI.unit_tip(game, u)
+		anchor = Vector2(xp(u.pos) + 30 * sc(u.row), gy(u.row) - 90 * sc(u.row))
+	var fnt := font()
+	var sizes := [14, 12, 12, 12]
+	var w := 0.0
+	for i in lines.size():
+		w = maxf(w, fnt.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i]).x)
+	var pad := 8.0
+	var lh := 17.0
+	var box := Rect2(anchor, Vector2(w + pad * 2, lh * lines.size() + pad * 2 - 2))
+	# giữ trong khung sân: tràn phải thì lật sang trái người
+	if box.end.x > W - 4:
+		box.position.x = anchor.x - 60 * sc(1.0) - box.size.x
+	box.position.x = clampf(box.position.x, 4, W - 4 - box.size.x)
+	box.position.y = clampf(box.position.y, 4, H - 4 - box.size.y)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.065, 0.055, 0.92)
+	sb.border_color = Color(GOLD, 0.8)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	draw_style_box(sb, box)
+	for i in lines.size():
+		var col: Color = GOLD if i == 0 else (Color(0.93, 0.88, 0.8) if i == 1 else Color(0.85, 0.82, 0.76))
+		draw_string(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i], col)
 
 
 func _draw_banner() -> void:
@@ -707,7 +800,9 @@ func _draw_enemy(e, alpha: float) -> void:
 	if e.alive and e.hit_t > 0.0:
 		mod = Color(1.8, 1.5, 1.5)
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], mod.a))
-	sprite(d.tex, Vector2(cx, by), sz, haze(e.vd, mod))
+	if e.get("shell_t", 0.0) > 0.0: # Huyền Giáp
+		draw_arc(Vector2(cx, by - sz * 0.45), sz * 0.5 + sin(clock * 8.0) * 3.0, 0, TAU, 48, Color(0.5, 0.83, 1.0, 0.8), 4.0)
+	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(e.vd, mod))
 	if e.alive:
 		bar(cx - sz * 0.3, by - sz - 4, sz * 0.6, e.hp / e.max_hp, Color(0.94, 0.48, 0.42), 4.0)
 		if e.stun_t > 0.0:
@@ -717,13 +812,15 @@ func _draw_enemy(e, alpha: float) -> void:
 
 
 func _draw_vfx(v) -> void:
+	if v.get("px", false):
+		return
 	var p: float = 1.0 - v.life / v.max # tiến độ 0→1
 	var a: float = clampf(v.life / v.max * 1.5, 0.0, 1.0)
 	var col: Color = v.col
 	var fr: float = float(v.get("fr", 1.0))
 	var tr: float = float(v.get("tr", 1.0))
 	match v.kind:
-		"kiem":
+		"kiem", "dan":
 			var s := Vector2(ux(v.from) + 18, uy(fr) - 10)
 			var t := Vector2(ex(v.to) - 10, ey(tr))
 			var hp: float = clampf(p / 0.6, 0.0, 1.0)

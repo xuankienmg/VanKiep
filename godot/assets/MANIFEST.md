@@ -107,3 +107,48 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx>`; danh sách effect �
 | heal_ring | holy/heal-aoe | hồi nhiều người, hồi bạo kích |
 | aura | holy/sunburst | aura, buff đầu đợt |
 | exec_spark | impacts/hit-spark | kết liễu, thêm sát thương lên yêu yếu |
+
+
+## fx/atk_* — hiệu ứng đòn đánh (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_fx_config.json --prefix atk`; mỗi kind xuất 5 màu theo linh căn (`kim`, `moc`, `thuy`, `hoa`, `tho`) thành `atk_<kind>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| the | impacts/blunt-hit | Thể tu đánh thường |
+| kiem | melee/sword-slash | Kiếm tu đánh thường |
+| dan | arcane/mana-burst | Đan sư đánh thường |
+| loi | lightning/zap-hit | Lôi phù sư đánh thường |
+| heal | holy/heal | Đan sư hồi máu |
+| claw | melee/claw-swipe | yêu cào |
+| act_the | impacts/ground-slam | Kim Cương Chấn |
+| act_kiem | melee/heavy-cleave | Ngự Kiếm Phi Hành |
+| act_loi | lightning/lightning-strike | Lôi Võng |
+| act_dan | holy/blessing | Linh Đan Phổ Tế |
+| van_kiem | melee/dagger-flurry | Vạn Kiếm |
+| thien_loi | lightning/storm-cloud | Thiên Lôi |
+
+## fx/proj_* — đạn bay (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/projectile_fx_config.json --prefix proj`; 5 màu theo linh căn thành `proj_<tên>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| Tên | Effect pixelfx | Dùng cho |
+|---|---|---|
+| arrow | projectiles/arrow (lặp, mũi ở trụ, quay phải) | dự phòng phi kiếm khi thiếu `proj_sword.png` |
+| missile | projectiles/magic-missile (one-shot: tụ → bay 112 px → nổ khung ~25) | `dan`, `heal` |
+| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi`, `act_loi` |
+
+## Phi kiếm
+
+| File | Kích thước | Prompt đã dùng | Ghi chú |
+|---|---|---|---|
+| `godot/assets/fx/proj_sword.png` | 128×32 px | Create one isolated pixel-art game sprite for Vận Kiếp: a Chinese xianxia straight double-edged jian flying sword projectile, exact side profile, perfectly horizontal, pommel on the left, sharp tapered tip on the right. Use the character reference for the straight silver jian and dark grip with small muted-gold fittings; use the two VFX sheets only for crisp pixel edges. Long blade about 75% of overall length, narrow and straight, center line of silver-white highlight, two flat silver blade faces, simple compact flared gold guard, dark brown grip and gold pommel. Tight dark outline, hard pixel clusters, limited flat colors, readable at 48×12. Center the whole sword vertically with ample transparent margin. One sword, neutral silver/white and muted aged gold only, true transparent background, no tassel, glow, trail, magic, sparks, shadow, text, or watermark. | phi kiếm, đạn Kiếm tu |
+
+
+## Boss yêu thú chibi
+
+| File | Kích thước | Prompt đã dùng | Ghi chú |
+|---|---|---|---|
+| `godot/assets/enemies_chibi/lang_vuong.png` | 384×384 px | Create one full-body monster sprite for Vận Kiếp. First reference is its ordinary species counterpart: preserve its facial species cues, ornamental brush style and proportions as a more imposing royal evolution. Second reference is the old boss, for visual weight only. Three-quarter view with face unmistakably pointing to the LEFT of the image, enlarged rounded chibi head, compact powerful body, bold readable shape at 90–120 px. Chinese xianxia cultivation fantasy, ink wash blended with clean 2D game art, dark ink, aged paper and muted gold, top-left light. Square centered frame, whole silhouette within canvas, grounded stance, true transparent background, no ground shadow, no white fringe, no border, no text. Lang Vương, giant ash-gray wolf with a massive shaggy deep-crimson mane, prominent scar across its near bright red eye, both eyes glowing red, huge fangs, and a heavy linked collar with an ornate jade pendant. Add one subtle translucent cinnabar blood-moon brushstroke behind its upper back, tucked close to its silhouette. Wave 10, Wood. | boss chibi, 30 đợt |
+| `godot/assets/enemies_chibi/ho_vuong.png` | 384×384 px | Original Vận Kiếp full-body game sprite of Hồ Vương, a Fire wave-20 nine-tailed fox beast from East Asian folklore. Reference 1 (contact sheet) for ink brush rendering and the game's chibi boss scale only; reference 2 (existing fox) for fox identity and facing only. Redesign the fox completely as a heavyweight muscular quadruped with massive shoulder muscles, oversized rounded chibi head, short broad feral muzzle, small ragged fox ears, thick planted paws, lunging toward the LEFT in three-quarter view, snarling with exposed fangs and glowing red eyes. No markings around eyes. Blazing vermilion-orange fur darkening to burnt umber across the back, ink-wash cloud swirls on fur, golden leaf-shaped talisman seal on forehead with abstract emblem, snapped aged bronze binding chain around neck and ankles. Compact red fire-smoke curls near feet and shoulders, no ground shadow. The true fox tail fan is crucial: exactly NINE impressively thick fox tails curling like flames, each with one unmistakable tip, countable by nine separated outer silhouettes sweeping clockwise from above the head, across the top, and down the right to the lower right. Clear negative-space notches between every adjacent tip. No extra wisps at the outer tips. Keep all paws and all nine tail ends within a square crop, a compact near-square silhouette. Actual transparent background, no white fringe, no lettering, no watermark. Chinese xianxia ink wash combined with clean painted 2D game art, bold brush outlines, dark ink, old-paper highlights, aged gold, cinnabar, upper-left light, readable at 48 pixels. Original creature design. **ImageGen edit.** Surgical edit of this original Vận Kiếp game sprite. It currently has EIGHT large bushy tails that must remain intact and individually countable. Add one single NINTH tail at the bottom of the fan, BELOW the existing bottommost tail on the right, emerging behind the rump and curling to the lower right between the current bottom tail and the right hind paw. Its endpoint is near 92% x, 84% y of the whole image. This added tail is full and thick like the others, with a single curled flame tip and a clear transparent notch separating the tip from the tail above. Result must show precisely nine independent thick fox tails. Preserve the left-facing snarling chibi beast, golden talisman, snapped bronze chains, all four paws, ink-wash cloud motifs, palette and brush style. Zoom out slightly to leave generous clear margins on all sides and fit the entire art without clipping. Truly transparent background. No text, no floor shadow. | boss chibi, 30 đợt, v2 hung dữ |
+| `godot/assets/enemies_chibi/huyen_quy.png` | 384×384 px | Create one full-body monster sprite for Vận Kiếp. First reference is its ordinary species counterpart: preserve its facial species cues, ornamental brush style and proportions as a more imposing royal evolution. Second reference is the old boss, for visual weight only. Three-quarter view with face unmistakably pointing to the LEFT of the image, enlarged rounded chibi head, compact powerful body, bold readable shape at 90–120 px. Chinese xianxia cultivation fantasy, ink wash blended with clean 2D game art, dark ink, aged paper and muted gold, top-left light. Square centered frame, whole silhouette within canvas, grounded stance, true transparent background, no ground shadow, no white fringe, no border, no text. Huyền Quy, giant stone tortoise with big glowing gold eyes, column-like stone legs, a mountain-shaped shell with glowing ornamental gold runes, moss and several prominent crystals growing on the shell. Keep the gold shell trim and weathered rock identity of its species. Wave 30, Earth. | boss chibi, 30 đợt |

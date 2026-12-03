@@ -59,7 +59,7 @@ var t_dao: Label
 var t_detail: VBoxContainer
 var t_summary: VBoxContainer
 # play
-var p_wave: Label # "Đợt 1/6 ●○○○○○"
+var p_wave: Label # "Đợt 1/30  ○○○" (chấm = chương, đầy khi đã hạ boss)
 var p_phase: Label # nhãn pha CHUẨN BỊ / GIAO CHIẾN · 12.4s
 var p_stones: Label
 var p_veins: Label
@@ -69,7 +69,7 @@ var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nh�
 var last_stones := -1
 var last_veins := -1
 var board_grid: GridContainer
-var board_info: RichTextLabel
+var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
 var odds_box: RichTextLabel # bảng tỉ lệ khai quẻ, ẩn mặc định
 var spin_btn: Button
@@ -366,7 +366,7 @@ func _build_home() -> void:
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))
 	v.add_child(quit)
-	var foot := label("Bản thử · 6 đợt · 1 sơn môn · 4 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
+	var foot := label("Bản thử · %d đợt · 3 boss ·" % Game.WAVE_COUNT + " 1 sơn môn · 4 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
 	foot.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	foot.position += Vector2(24, -30)
 	foot.add_theme_constant_override("outline_size", 5)
@@ -601,6 +601,17 @@ func _build_play() -> void:
 	odds_box = rich("", 11)
 	odds_box.visible = false
 	bp.add_child(odds_box)
+	# 3 mũi tên ▼ trên đầu 3 cột: xoay lại cột đó (miễn phí, 1 lần mỗi đợt)
+	var arrows := HBoxContainer.new()
+	arrows.add_theme_constant_override("separation", 6)
+	bp.add_child(arrows)
+	for c in 3:
+		var ab := btn("▼", do_respin.bind(c))
+		ab.custom_minimum_size = Vector2(86, 22)
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.tooltip_text = "Xoay lại cột này (miễn phí, 1 lần mỗi đợt)"
+		arrows.add_child(ab)
+		respin_btns.append(ab)
 	board_grid = GridContainer.new()
 	board_grid.columns = 3
 	board_grid.add_theme_constant_override("h_separation", 6)
@@ -637,8 +648,6 @@ func _build_play() -> void:
 		holder.add_child(l)
 		board_grid.add_child(pc)
 		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow})
-	board_info = rich("", 12)
-	bp.add_child(board_info)
 	spin_btn = primary(btn("", do_spin), Color(0.56, 0.18, 0.13), Color(0.96, 0.9, 0.81))
 	spin_btn.custom_minimum_size.y = 44
 	bp.add_child(spin_btn)
@@ -795,7 +804,8 @@ func _render_wave_strip() -> void:
 			border = Color(0.96, 0.56, 0.5)
 		var pc := PanelContainer.new()
 		pc.add_theme_stylebox_override("panel", box(C_PANEL2, border, 2 if (mark != 0 or grp.boss) else 1, 6, 4))
-		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\nYêu rải khắp sân, nhắm người đứng trước nhất." % [d.n, int(d.hp), float(d.sp), int(d.dmg)]
+		var ws: Vector2 = VK.wave_scale(G.wave)
+		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(d.hp * ws.x), float(d.sp), int(d.dmg * ws.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")]
 		pc.mouse_filter = MOUSE_FILTER_STOP
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
@@ -805,7 +815,7 @@ func _render_wave_strip() -> void:
 		pc.add_child(h)
 		if grp.boss:
 			h.add_child(label("☠ BOSS", 11, Color(0.96, 0.56, 0.5)))
-		h.add_child(texrect(d.tex, 22))
+		h.add_child(texrect(VK.enemy_tex(grp.type), 22))
 		var cnt: String = "%d×" % grp.count if b == null else "%d/%d" % [grp.alive, grp.count]
 		h.add_child(label("%s %s" % [cnt, d.n], 12))
 		h.add_child(el_pill(grp.el))
@@ -875,8 +885,14 @@ func _render_bar_battle(b) -> void:
 	l.add_child(bar_status)
 	if b.over != "":
 		var lose: bool = b.over == "lose"
-		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == 6 else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 		l.add_child(rich("[color=%s][b]%s[/b][/color]" % [BAD if lose else GOOD, msg], 15))
+		var gain: int = G.wave_end_reward(b.over)
+		if gain > 0:
+			var extra := ""
+			if lose and G.loss_streak_bonus(G.loss_streak + 1) > 0:
+				extra = " (gồm +%d gỡ thế)" % G.loss_streak_bonus(G.loss_streak + 1)
+			l.add_child(rich("[color=%s]+%d linh thạch%s[/color]" % [GOLD, gain, extra], 13))
 	bar_box.add_child(VSeparator.new())
 	bar_log = rich("\n".join(b.log_lines.slice(0, 3)), 12)
 	bar_log.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -1106,10 +1122,7 @@ func _continue_after_battle() -> void:
 
 
 func _render_header() -> void:
-	var dots := ""
-	for i in 6:
-		dots += "●" if i < G.wave else "○"
-	p_wave.text = "Đợt %d/6  %s" % [G.wave, dots]
+	p_wave.text = PlayUI.wave_label(G.wave, G.stats.bosses)
 	var b = bview.battle
 	if b == null:
 		p_phase.text = "CHUẨN BỊ"
@@ -1207,9 +1220,6 @@ func render_play() -> void:
 	# Tông Môn Chiêu Mộ
 	if not rolling:
 		_update_cells()
-	var info := "[center]Khí vận: %d/%d" % [mini(G.miss, G.qi_need()), G.qi_need()]
-	if G.miss >= G.qi_need():
-		info += " — [color=%s]hàng giữa chắc trúng[/color]" % GOOD
 	var odds: Dictionary = PlayUI.roll_odds(G.sym_weights())
 	var parts := []
 	for k in VK.SECT_KEYS + ["tap"]:
@@ -1217,7 +1227,8 @@ func render_play() -> void:
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần khai quẻ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
-	board_info.text = info + "[/center]"
+	for rb in respin_btns:
+		rb.disabled = rolling or in_battle or not G.can_respin()
 	var cost: int = G.spin_cost()
 	spin_btn.text = "Khai quẻ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
@@ -1225,7 +1236,7 @@ func render_play() -> void:
 
 	_render_shop()
 	_render_bar()
-	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, jackpot, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
+	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
 
 
 # ================= TỔNG KẾT =================
@@ -1264,11 +1275,13 @@ func render_result() -> void:
 	var hv := VBoxContainer.new()
 	hv.size_flags_vertical = SIZE_SHRINK_CENTER
 	head.add_child(hv)
-	hv.add_child(label("ĐỢT %d / 6 · %s" % [6 if win else G.wave, "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
+	var cleared: int = Game.WAVE_COUNT if win else G.wave - 1
+	hv.add_child(label("VƯỢT %d/%d ĐỢT · HẠ %d BOSS · %s" % [cleared, Game.WAVE_COUNT, G.stats.bosses.size(), "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
 	hv.add_child(heading("Tông môn trụ vững" if win else "Tông môn thất thủ", 40))
 	var sub_txt: String = "Yêu triều tràn qua sơn môn ở đợt %d." % G.wave
 	if win:
-		sub_txt = "Huyết Ảnh Ma Quân đã bị diệt. Linh mạch còn %d / %d." % [maxi(0, G.veins), G.vein_max]
+		var last_boss: String = VK.WAVES[Game.WAVE_COUNT - 1][0][0]
+		sub_txt = "%s đã bị hạ. Linh mạch còn %d / %d." % [VK.ENEMY[last_boss].n, maxi(0, G.veins), G.vein_max]
 	hv.add_child(label(sub_txt, 15, Color(0.85, 0.8, 0.72)))
 
 	var cols := HBoxContainer.new()
@@ -1434,6 +1447,37 @@ func do_spin() -> void:
 	_render_header()
 
 
+## Xoay lại cột c: chỉ 3 ô của cột đó quay, các ô khác đứng yên; sau đó chạy chuỗi rơi như khai quẻ.
+func do_respin(c: int) -> void:
+	if rolling or G == null or not G.can_respin() or bview.battle != null:
+		return
+	var units_before: int = G.units.size()
+	G.respin_col(c)
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
+	for nu in roll_info.new_units:
+		bview.summon_fx.hide_unit(nu.id)
+	rolling = true
+	_render_shop()
+	roll_t = 0.0
+	roll_tick = 0.0
+	roll_stop = []
+	roll_done = []
+	for i in 9:
+		var mine: bool = i % 3 == c
+		roll_stop.append(0.35 + float(i / 3) * 0.12)
+		roll_done.append(not mine)
+		cells[i].glow.modulate = Color(1, 1, 1, 0)
+		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 8, 4))
+		if not mine:
+			_set_cell(i, roll_info.steps[0].grid[i])
+			cells[i].tr.modulate = Color.WHITE
+	spin_btn.disabled = true
+	btn_go.disabled = true
+	for rb in respin_btns:
+		rb.disabled = true
+	_render_header()
+
+
 func _set_cell(i: int, s: String) -> void:
 	cells[i].tr.texture = VK.tex(VK.SYM_TEX[s])
 	cells[i].lbl.text = VK.SYM[s]
@@ -1485,7 +1529,7 @@ func _play_cascade() -> void:
 		if hits.is_empty():
 			if si == 0:
 				sfx.play("miss")
-				_banner("Trượt · Khí vận %d/%d" % [mini(G.miss, G.qi_need()), G.qi_need()], Color(0.75, 0.69, 0.6), 22)
+				_banner("Trượt", Color(0.75, 0.69, 0.6), 22)
 			break
 		# 1. sáng các ô của đường trúng
 		for i in hcells:
@@ -1508,35 +1552,30 @@ func _play_cascade() -> void:
 			var nu = run_g.get_unit(int(st.recruit_ids[k]))
 			if nu == null or bview.battle != null:
 				continue
-			var line: Array = Game.LINES[hits[0]]
-			for li in hits: # đường trúng của đúng môn đệ tử này (mỗi môn một đệ tử)
-				if st.grid[Game.LINES[li][0]] == nu.sect:
-					line = Game.LINES[li]
-					break
+			# mỗi đường trúng ra 1 đệ tử, cùng thứ tự với hits → đệ tử thứ k bay ra từ đường thứ k
+			var line: Array = Game.LINES[hits[mini(k, hits.size() - 1)]]
 			var from: Vector2 = to_field * cells[line[1]].pc.get_global_rect().get_center()
 			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from)
+		# gộp theo môn: "Chiêu mộ 2 Kiếm tu, Lôi phù sư!"
+		var per_sect := {}
+		var order := []
+		for s in st.recruits:
+			if not per_sect.has(s):
+				order.append(s)
+			per_sect[s] = int(per_sect.get(s, 0)) + 1
 		var names := []
-		var jackpot := false
-		for k in st.recruit_ids.size():
-			var nu2 = run_g.get_unit(int(st.recruit_ids[k]))
-			if nu2 == null:
-				continue
-			names.append("%s (%s)" % [VK.SECT[nu2.sect].name, Game.realm_name(nu2)])
-			if int(nu2.pts) >= Game.KET_DAN_PTS:
-				jackpot = true
+		for s in order:
+			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
-		if jackpot:
-			txt = "JACKPOT! %s" % ", ".join(names)
-			sfx.play("ult")
-		elif tam_tai:
+		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường" % hits.size()
 			sfx.play("tam_tai")
 		else:
 			sfx.play("hit_row", 1.0 + 0.12 * si)
-		if si > 0 and not jackpot:
+		if si > 0:
 			txt = "COMBO ×%d!  %s" % [si + 1, txt]
-		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai or jackpot else Color(0.94, 0.79, 0.42), 34 if jackpot else (30 if si > 0 else 26))
+		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
 		await _wait(0.65)
 		if G != run_g:
 			return

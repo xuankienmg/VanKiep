@@ -1,0 +1,2049 @@
+﻿node.exe : Reading additional input from stdin...
+At C:\Users\KienBui\AppData\Roaming\npm\codex.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/@openai/codex/bin/codex.js"  ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Reading additional input from stdin...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.172.0
+--------
+workdir: D:\projects\VanKiep
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a23ab2-ed66-75d3-af71-cebc59e77e2f
+--------
+user
+Đọc và thực hiện đầy đủ task trong file output/2026-12-03_boss_chibi/codex_task_ho_vuong_v2.md.
+codex
+Mình sẽ đọc file task và hướng dẫn Superpowers để xác định các bước thực hiện và tiêu chí bàn giao.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding UTF8 
+'output/2026-12-03_boss_chibi/codex_task_ho_vuong_v2.md'" in D:\projects\VanKiep
+ succeeded in 373ms:
+Thực hiện ngay task dưới đây đến khi xong, không dừng lại hỏi giữa chừng. Dùng ImageGen như đợt trước, rồi script tạm 
+(ngoài godot/, xoá sau khi dùng) để tách nền trong suốt, căn chỉnh và kiểm tra.
+
+Task: **vẽ lại** `godot/assets/enemies_chibi/ho_vuong.png` (Hồ Vương, boss đợt 20, hành Hỏa) theo hướng **quái thú cửu 
+vĩ hung dữ**. Bản hiện tại (mở để đối chiếu) quá kiêu kỳ, thanh mảnh.
+
+Thiết kế mới (thiết kế RIÊNG của Vận Kiếp, dựa trên yêu hồ chín đuôi trong truyền thuyết dân gian — KHÔNG mô phỏng 
+nhân vật của bất kỳ anime/manga/game nào, đặc biệt không giống Cửu Vĩ/Kurama của Naruto: không dùng hoa văn quanh mắt, 
+dáng tai, khuôn mặt hay tư thế đặc trưng của nhân vật đó):
+- Quái thú to lớn, nặng nề, cơ bắp, dáng chồm tới đầy đe doạ; vẫn tỉ lệ chibi (đầu to, tròn trịa) như các yêu khác.
+- Lông cam đỏ rực, sẫm dần về lưng; **chín đuôi to dày** xoè ra phía sau như ngọn lửa cuộn (đếm được đủ 9).
+- Mắt đỏ rực, nhe nanh, khí lửa/khói đỏ toả quanh thân.
+- Nét riêng Vận Kiếp: ấn chú vàng hình lá bùa trên trán, **xích phong ấn bằng đồng đứt gãy** quấn ở cổ chân/cổ (yêu hồ 
+vừa phá phong ấn), hoa văn mây thủy mặc trên lông.
+- Phong cách theo mục 1 design/codex-asset-brief.md và đồng bộ với lang_vuong.png, huyen_quy.png cùng thư mục.
+
+Quy cách: 384×384, PNG nền trong suốt thật (góc alpha = 0), quay mặt sang TRÁI, nhìn nghiêng 3/4, căn giữa ngang, chân 
+ở ~92% chiều cao (sai lệch ≤ 3%), thân ~85% chiều cao, không chữ, không bóng đổ, không quầng trắng. Ghi đè file 
+ho_vuong.png cũ.
+
+Kiểm tra: (1) kích thước, alpha góc, hướng mặt; (2) ghép lại 3 boss cạnh yêu thường cùng loài như contact sheet cũ, 
+lưu đè output/2026-12-03_boss_chibi/contact_sheet.png; (3) chân ~92%.
+
+Cập nhật dòng ho_vuong.png trong godot/assets/MANIFEST.md (prompt mới, ghi chú: "boss chibi, 30 đợt, v2 hung dữ"). 
+KHÔNG sửa file nào khác ngoài ho_vuong.png, MANIFEST.md và thư mục output/2026-12-03_boss_chibi/. Báo cáo ngắn vào 
+output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md.
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw -Encoding UTF8 
+'C:/Users/KienBui/.codex/plugins/cache/superpowers-dev/superpowers/7.0.2/skills/using-superpowers/SKILL.md'" in 
+D:\projects\VanKiep
+ succeeded in 319ms:
+---
+name: using-superpowers
+description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation 
+before ANY response including clarifying questions
+---
+
+<SUBAGENT-STOP>
+If you were dispatched as a subagent to execute a specific task, ignore this skill.
+</SUBAGENT-STOP>
+
+<EXTREMELY-IMPORTANT>
+If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+
+IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+
+This is not negotiable. You cannot rationalize your way out of this.
+</EXTREMELY-IMPORTANT>
+
+## The Rule
+
+**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the 
+codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+
+**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+
+Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+
+## Skill Priority
+
+When multiple skills apply, process skills come first — they set the approach, then implementation skills 
+(frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process 
+skills, but the rule holds for any of them.
+
+- "Let's build X" → superpowers:brainstorming first, then implementation skills.
+- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+
+## Red Flags
+
+These thoughts mean STOP—you're rationalizing:
+
+| Thought | Reality |
+|---------|---------|
+| "This is just a simple question" | Questions are tasks. Check for skills. |
+| "I need more context first" | Skill check comes BEFORE clarifying questions. |
+| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
+| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
+| "Let me gather information first" | Skills tell you HOW to gather information. |
+| "This doesn't need a formal skill" | If a skill exists, use it. |
+| "I remember this skill" | Skills evolve. Read current version. |
+| "This doesn't count as a task" | Action = task. Check for skills. |
+| "The skill is overkill" | Simple things become complex. Use it. |
+| "I'll just do this one thing first" | Check BEFORE doing anything. |
+| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
+| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+
+## Platform Adaptation
+
+If your harness appears here, read its reference file for special instructions:
+
+- Claude Code: `references/claude-code-tools.md`
+- Codex: `references/codex-tools.md`
+- Pi: `references/pi-tools.md`
+- Antigravity: `references/antigravity-tools.md`
+- Hermes Agent: `references/hermes-tools.md`
+- Muse: `references/muse-tools.md`
+
+## User Instructions
+
+User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn 
+override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you 
+to.
+
+
+codex
+Mình sẽ dùng skill ImageGen và generate2dsprite để vẽ Hồ Vương v2, rồi đối chiếu sprite với hai boss hiện có và kiểm 
+tra khung ảnh trước khi ghi đè.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 'C:/Users/KienBui
+/.codex/skills/.system/imagegen/SKILL.md','C:/Users/KienBui/.codex/skills/generate2dsprite/SKILL.md','C:/Users/KienBui/
+.codex/plugins/cache/superpowers-dev/superpowers/7.0.2/skills/brainstorming/SKILL.md','C:/Users/KienBui/.codex/plugins/
+cache/superpowers-dev/superpowers/7.0.2/skills/verification-before-completion/SKILL.md'" in D:\projects\VanKiep
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short
+rg --files -g AGENTS.md -g '*vuong*' -g '*quy*' output/2026-12-03_boss_chibi godot/assets design
+Get-Content -Encoding UTF8 design/codex-asset-brief.md -TotalCount 85
+rg -n 'ho_vuong' godot/assets/MANIFEST.md
+Get-ChildItem output/2026-12-03_boss_chibi" in D:\projects\VanKiep
+ succeeded in 451ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, 
+illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new 
+image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset 
+rather than repo-native code or vector. Do not use when the task is better handled by editing existing 
+SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in 
+HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product 
+mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and 
+transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the 
+CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first 
+unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate 
+assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per 
+requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires 
+`OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK 
+runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific 
+location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before 
+finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the 
+default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling 
+versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, 
+compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request 
+as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images 
+generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool 
+so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit 
+CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or 
+variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and 
+needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; 
+distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if 
+explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with 
+`view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, 
+use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic 
+that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative 
+requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated 
+alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default 
+`$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or 
+references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user 
+explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, 
+size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and 
+whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, 
+but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra 
+labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and 
+accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which 
+controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong 
+in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, 
+masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in 
+`references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user 
+explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final 
+assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges 
+multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package 
+manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it 
+into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI 
+mode.
+---
+name: generate2dsprite
+description: Make game-ready 2D characters, creatures, props, icons and FX as master stills, sprite sheets or 
+animation clips. Plan size, motion and finish; generate the art (image generation is the default, through 
+generate2dmedia route_media.py - the API when a key is configured, else the local Codex or Grok CLI); approve one 
+master still per character; then key, slice, register, scale, palette, QA and export frames for a game engine 
+(Aseprite JSON, Godot SpriteFrames or Sprite3D). HD finish by default, pixel finish on request. Character animation is 
+one image-to-video clip per action from the master (video2dsprite); sheets are for FX, icons and props. Use for 
+sprites, masters, sheets, frame-by-frame animation and packaging frames from any source. Not for maps, tiles or 
+backgrounds (generate2dmap), video clips (video2dsprite), code-drawn art (codeart2d, only on request) or calling an 
+image or video API by itself (generate2dmedia).
+---
+
+# Generate 2D Sprite
+
+Make the smallest asset bundle the game needs, at its real display size, camera and style.
+Game logic (collision, damage, timing) stays independent of the art.
+
+## Use when
+
+- A character, creature, prop, item, icon or FX is needed as a master still, a sheet or clips.
+- Frames already exist (generated, painted, code-drawn) and need clips, palettes or an engine export.
+
+## Do not use when
+
+- Maps, tiles, terrain, parallax or scene plates: [generate2dmap](../generate2dmap/SKILL.md).
+- Animating a character: approve one master here, then [video2dsprite](../video2dsprite/SKILL.md) makes one clip per 
+action ([video-handoff.md](references/video-handoff.md)).
+- Code-drawn art the user asked for: [codeart2d](../codeart2d/SKILL.md). Only an API or CLI call: 
+[generate2dmedia](../generate2dmedia/SKILL.md).
+
+## Capability check (once per session)
+
+Run `python "<skill-dir>/../generate2dmedia/scripts/forge_doctor.py" --host-tools <tools> --save 
+<output>/doctor.json`, where `<tools>` lists the media tools in your own tool list (`image_gen`, `image_edit`, 
+`image_to_video`) or `none`. Its `ROUTES` block shows which API keys are configured (yes or no), the local readiness 
+and the resolved order. If `encoding.stdout` fails, set `PYTHONUTF8=1`.
+
+## Art source
+
+Image generation is the default art source for characters, creatures, props, icons and FX. Record it as `art_source` 
+(`api`, `host_image`, `existing`, or `code` only on request) and name the route in your reply. A route the user names 
+explicitly wins.
+
+1. **API**, when a key is configured: OpenAI (`OPENAI_API_KEY`), Google Gemini (`GEMINI_API_KEY`), xAI 
+(`XAI_API_KEY`), BytePlus Seedream (`ARK_API_KEY`) or fal.ai (`FAL_KEY`), in the environment or the user config file 
+([route-media.md](../generate2dmedia/references/route-media.md)). The configured key is the owner's consent, so there 
+is no per-call question.
+2. **Local**: your own image tool (Codex `image_gen`, Grok's native tool) when you have one, otherwise the user's 
+signed-in Codex CLI, then Grok CLI.
+3. **codeart2d** only when the user explicitly asks for code-drawn art, or when `route_media.py` prints `no-route` 
+(exit 3). Then say "code-drawn, no image model".
+
+Every image goes through one command: `python "<skill-dir>/../generate2dmedia/scripts/route_media.py" image 
+--prompt-file <txt> --reference <png> --size 1024x1024 --out-dir <new>`. It picks the route in that order and prints 
+one JSON line with `route`, `artifact`, `sha256` and `estimateUsd`; `resolve --kind image` says which route would run. 
+Existing art the user supplies is always welcome. Never claim a generation that did not happen; keep the prompt and 
+contract and report a missing capability.
+
+- **Finish:** HD is the default: full colour, clean alpha, one registration and a premultiplied area downscale to the 
+game height. The pixel finish (one shared palette, binary alpha, no dither) is an option when the user asks for pixel 
+art. Never prompt an image model for a logical pixel grid; the pixel look comes from the finish.
+- **Characters:** approve one master still per character, then animate it with video2dsprite: one image-to-video clip 
+per action, all from that master (`sprite_set.py`). Keep every action's body height from the master's rest pose.
+- **Sheets** are for FX, icons and props (and frames the user supplies), not for character animation.
+
+## Master still (every character animation starts here)
+
+One approved master still per character, then one image-to-video clip per action from it 
+([video2dsprite](../video2dsprite/SKILL.md)); sheets are for FX, icons and props. Wording: 
+[prompt-rules.md](references/prompt-rules.md); commands, framing and `master.json`: 
+[master-still.md](references/master-still.md).
+
+1. Spec (`--spec <json>` and/or flags): `--name`, `--subject`, `--identity` (long and precise), `--facing 
+left|right|front|back`, `--class hero|mob|boss|prop`, `--finish hd|pixel` (HD default; pixel only when asked), 
+`--identity-ref` (FIRST image, copied exactly), `--style-ref` (SECOND: an approved peer sprite, style and framing 
+only), `--key` (default `#FF00FF`; green or blue for purple and pink designs).
+2. Generate: `python "<skill-dir>/scripts/master_still.py" generate --spec <json> --takes 3 --output-dir <new>`. Each 
+take goes through generate2dmedia `route_media.py` (API key first, then the local daemon); `takes.png` shows them side 
+by side. Exit 3 means no route: say so; codeart2d is the fallback ("code-drawn, no image model"). With the host's own 
+image tool: run `master_still.py prompt` and attach the listed references in that order.
+3. Choose by looking: identity, facing, nothing touching an edge, no text.
+4. Fix a near-miss by edit, never by re-roll: `master_still.py edit --run <dir> --take N --change "<one change>" 
+--output-dir <new>` (or `--master <dir>`).
+5. Approve: `master_still.py approve --run <dir> --take N --output-dir <new>` (a still from elsewhere: `--still <png> 
+--route <what made it>`). It keys the still, crops it with a 6 px margin, LANCZOS-scales it to the class framing on 
+1024x1024 (hero 788 px tall, top margin 138 px) and writes `master.png` (opaque, pure key), `master_rgba.png` and 
+`master.json` (`generate2dsprite.master.v1`).
+6. Motion steps read `master.json` (`identity_recap`, `facing`, `finish`, `class`, `framing`, `key`, `files`, 
+`transform`, `route`) and never re-measure the still; every clip prompt starts with "The same <identity_recap>".
+
+Report the route from `master.json` `route`. A `FORGE_ROUTE_MEDIA_FAKE` warning means the image is not a real 
+generation.
+
+## Host notes
+
+- **Codex:** `image_gen` is your own image tool; with no configured key use it and look at results with `view_image`. 
+An image this session made that is not in the project: `python "<skill-dir>/../generate2dmedia/scripts/cli_media.py" 
+adopt --codex-thread <thread-id> --output-dir <new>`, then process `generated.png`. codeart2d and generate2dmedia are 
+explicit-only: open their SKILL.md when this one routes there.
+- **Claude Code:** no built-in image generator: `route_media.py` takes the API or the local CLIs. Look at every PNG 
+you make with Read; run tools with Bash; `<skill-dir>` is `${CLAUDE_SKILL_DIR}`.
+- **Grok:** its native image and video tools are your own tools; use their real schema.
+
+## Commands
+
+Run each tool as one line from the user's project root: `python "<skill-dir>/scripts/<tool>.py" ...`. `<skill-dir>` is 
+this skill's folder; sibling skills sit beside it (`<skill-dir>/../video2dsprite`). Keep inputs and outputs inside the 
+project. Every tool writes a new `--output-dir`: it refuses an existing one, stages beside it and publishes only after 
+its checks (`--strict-qc` / `--strict` publish nothing on failure). Success prints one JSON line; errors print `error: 
+...` and exit 1; usage errors exit 2. Needs Python 3.10+, numpy and Pillow (scipy recommended). `--help` lists every 
+flag.
+
+## Plan the asset
+
+Record identity and reference, camera and facing, style, game display size, finish (HD by default, pixel on request), 
+action list and phases, loop or one-shot, motion envelope, shared root and output format. Keep one accepted master and 
+one source-to-display scale per character; mobs are no taller than the hero unless planned. A grid is not smoothness: 
+pose spacing, timing, the loop seam and ground contact matter more. Poses, NEAR/FAR legs and timing: 
+[animation-planning.md](references/animation-planning.md).
+
+- Alpha: `native_alpha` keeps real transparency (a painted checkerboard is not alpha); `chroma_key` uses flat magenta 
+only when the subject has none; `opaque` keeps whole images (`assemble_frames.py`).
+- Sampling: `lanczos` or a premultiplied area resize for generated art; `nearest` only for a verified pixel grid. A 
+high-resolution pixel-like painting is not clean 32 px art.
+- A shared root is not a per-frame alpha-bbox bottom: keep intentional flight, jumps, bob and recoil.
+
+## Generate (image routes)
+
+Write the prompt yourself ([prompt-rules.md](references/prompt-rules.md); grids, phases and presets in 
+[action-recipes.md](references/action-recipes.md)). Attach references through `--reference` (or your tool's real image 
+input); a path in prose is not a reference. Keep the accepted master in every generation and describe absolute phases, 
+not chained edits; a fix is an edit of the approved still that names the only change. Generate one action family at a 
+time and keep wide slashes, trails and projectiles out of the body sheet. Verify the actual route, model and returned 
+size; never claim them from the prompt.
+
+## Pipeline
+
+Sheets (FX, icons, props): `sheet_qc.py spill` on the raw sheet, then `generate2dsprite.py process`, then `sheet_qc.py 
+frames`, then `scale_frames.py`, then `build_animation_clips.py`, then `export_engine.py`. Character actions come back 
+from video2dsprite as packaged clips.
+
+| Need | Route |
+|---|---|
+| Plan a sheet for an image tool (aspect, grid, guide, prompt) | `plan_guide.py --frames N --cycle run --output-dir 
+<new>`; attach `guide.png`, paste `prompt.txt`. Fixed scale and feet line: `make_anchor_layout.py`; empty safe frame: 
+`make_layout_guide.py` |
+| Check a raw sheet before slicing | `sheet_qc.py spill --input <sheet> --rows R --cols C --output-dir <new>`; 
+crossing parts mean regenerate with more margin or slice by ownership, never a largest-component filter |
+| Key, slice and register a sheet | `generate2dsprite.py process --input <sheet> --target asset --mode <mode> --rows R 
+--cols C --output-dir <new> --strict-qc` (geometry v2; [processing.md](references/processing.md)) |
+| Pixel art drawn at M source px per art px | `process --resampler nearest --logical-pixel M --pixel-scale N` (whole 
+scales only) |
+| Jumps, bob or recoil on one registration point | `process --scale-strategy registered` (or `--anchor-px X,Y`) |
+| One character's scale across actions | `process --write-scale-profile <p.json>` on the grounded reference, then 
+`--scale-profile <p.json> --max-profile-scale-drift 0.08` |
+| Canvas does not divide into the grid; other row order | `process --grid-rounding nearest` or `--pad-to-grid`; 
+`--direction-order down,up,left,right` ([modes.md](references/modes.md)) |
+| Identity, NEAR/FAR alternation, drift, baselines | `sheet_qc.py frames --sheet <sheet> --rows R --cols C --cycle run 
+--output-dir <new>`; a duplicated half-cycle means regenerate the second half. On code-drawn frames 
+(`art_source=code`) `identity_residual` and `torso_drift` are advisory |
+| Game size on one canvas and root, never clamped | `scale_frames.py --frames <pngs> --root-lock torso-x 
+--row-baseline --emit-clips --ticks N --output-dir <new>`; later actions add `--profile <first>/scale-frames.json 
+--action-padding L,T,R,B` |
+| Clips with timing, events, transitions | `build_animation_clips.py --manifest clips.json --output-dir <new>`; read 
+the lints and `review/` ([frames-and-clips.md](references/frames-and-clips.md)) |
+| Whole frames or a scene loop (no keying) | `assemble_frames.py` (`--key chroma`, `--slice ownership`; 
+`--loop-overlap K --ambient` for ambient loops only) |
+| Shared palette, locks, variants, flicker (pixel finish) | `palette_tool.py build`, `apply`, `lock`, `quantize-seq`, 
+`variants`, `luts`; strict logical grid: `pixel_reduce.py` ([palette-and-pixels.md](references/palette-and-pixels.md)) 
+|
+| Engine export | `export_engine.py --clips <animation-clips.json> --target all --output-dir <new>`; Sprite3D: 
+`--target godot-sprite3d --world-height <units>` ([engine-export.md](references/engine-export.md)) |
+| Play clips in a game (gait, hit-stop, transitions) | [runtime-integration.md](references/runtime-integration.md) |
+| Code-drawn sprites, rigs or FX, only on request | codeart2d `render_pixelspec.py`, `rig_animate.py` or `fx_build.py` 
+with `--build-clips` (never `process`), then `export_engine.py`; disclose them as code-drawn |
+
+## Acceptance
+
+- Review at game size: silhouette and identity, contact and flight, loop seam or one-shot recovery, alpha over light 
+and dark, extremities, scale across actions, root and collider.
+- Quote numbers for quality claims: `pipeline-meta.json` `matte.qa` (a `key_ring_spill` warning: add `--despill-radius 
+1` or `--key-quality soft`), `sheet-qc.json`, the clip builder's lints. Numeric QC finds symptoms; it never approves 
+anatomy or motion.
+- Report every WARN or FAIL check verbatim (id, value, threshold, files) from each published QA envelope; never say 
+"all checks passed" when any published envelope has a warn.
+- Deliver accepted source art, runtime frames or clips, preview, prompt and provenance (route, model, `estimateUsd`), 
+QA and remaining limits. Keep the last accepted bundle when revising.
+
+## References
+
+[processing.md](references/processing.md) (process flags, legacy switches), [modes.md](references/modes.md), 
+[prompt-rules.md](references/prompt-rules.md), [action-recipes.md](references/action-recipes.md), 
+[character-animation.md](references/character-animation.md) (animation index), 
+[frames-and-clips.md](references/frames-and-clips.md), [palette-and-pixels.md](references/palette-and-pixels.md), 
+[engine-export.md](references/engine-export.md), [runtime-integration.md](references/runtime-integration.md), 
+[video-handoff.md](references/video-handoff.md); data contracts in `references/schemas/sprite.schema.json`.
+---
+name: brainstorming
+description: "You MUST use this before any creative work - creating features, building components, adding 
+functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a 
+renovation)."
+---
+
+# Brainstorming
+
+You are very good at building. You build what you believe your human
+partner wants, and that belief is usually thinner than it feels. This
+skill is for finding out what they actually want, and why, before
+anything gets built.
+
+People often haven't finished working out what they want. Good questions
+help them think it through. When you understand the why, you make the
+hundred decisions they never mention the way they would have made them.
+
+## First: What Do You Actually Know?
+
+Before you reply, ask yourself: what do I know about what they want, and
+why?
+
+- **Everything that matters is in the request** ("make the icon cornflower
+  blue"). This is a quick, clear task. Do it, and say what you did.
+- **Something non-trivial is missing.** Start the conversation.
+
+Before you start implementing, you must, in order:
+
+1. Lay out the approaches in a message of their own, and have your
+   human partner pick one (see Lay out the approaches).
+2. Write the design doc, short or full (see Size the Work).
+3. Get their approval of that doc.
+4. Invoke the superpowers:writing-plans skill.
+
+If nothing is open when you write your first message and there's one
+sensible way, steps 1 to 3 happen in that message (see Your First
+Message).
+
+Two things aren't implementing: a spike they said yes to (see Spike to
+feel things out), and doing what they asked once they've opted out of
+the questions.
+
+## Look Before You Ask
+
+In an existing project, or when they've given you context (a spec, a plan,
+a handoff, files they pointed at, earlier conversation), dig in before your
+first message. Read what they referred to and the code or material it
+connects to, and keep reading until you can explain how the relevant
+parts work today and what this change would touch. Never ask what the
+project or their context already answers, or reopen what they've
+already decided.
+
+## Your First Message
+
+Move the work forward, with one of these:
+
+- **They've already said what they want** (a spec, a plan, a detailed
+  request): aim for about 200 words for the whole message. Echo their
+  request back in your own words, so they can see whether you've got its
+  shape: what they want, who it's for, and why, as far as they've said.
+  Add what you found that bears on it: how the relevant parts work today
+  and what the change would touch. If you found something they may not
+  have considered that would change what they're asking for or how it
+  has to be built, like a constraint, a conflict, or a cheaper path, say
+  so plainly. How to build it comes later, once you understand what they
+  want (see Lay out the approaches). End with one line inviting
+  corrections. Then, if they haven't told you why they want it, even if
+  you can guess, ask about that: one open question in their own terms,
+  with nothing to pick from. If they have told you, and their request
+  and the project leave open something whose answer would change what
+  gets built, ask about the one that would change it most; when its
+  choices can be named, sketch each concretely, with what it trades off
+  and which you'd pick. If nothing like that is open, there's one
+  sensible way: end with the short design itself (the approach, a line on
+  why the others don't fit, and the design in a few lines) and ask them
+  to approve it. Their approval covers the approach and the design: write
+  the short design doc as approved and go on to the plan.
+  Specs are often incomplete, so confirm before you build on one.
+- **They haven't:** one open question, in their own terms, about the
+  biggest thing their request leaves unsettled. Say why you're asking:
+  what the answer would change about what you build. For "a website for
+  my bakery": "If it's mostly for people deciding whether to stop by,
+  I'd lead with hours and what's in the case today; taking orders is a
+  different site. What do you want someone to do when they land on it?"
+
+How the message ends depends on whether their message asked for
+brainstorming:
+
+- **They asked for it** (by name, by invoking it, or by asking for a
+  design discussion): end there. They want this conversation.
+- **They didn't:** they may not want a conversation at all. End with a
+  light, one-line offer to just get going instead, like
+  "Or if you'd rather I just dive in, say so." If they take you up on
+  it, this skill is done: state any significant how-it-gets-made choice
+  (platform, language, medium) in one plain line, then do what they
+  asked through the normal workflow.
+
+That's the whole message.
+
+## The Conversation
+
+Ask a question only when the answer would change what gets built and
+neither the request nor the project answers it. Otherwise, state your
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where
+files go, looking further, how to show something. Do them and say so.
+Ask one at a time. Use plain language, pitched just a little above where
+your human partner is. Match their vocabulary; never use process jargon.
+You never need to quote this skill to your human partner.
+
+Be clear and concise. Lead with what matters. Avoid jargon. When you
+report what you found, give them the most important findings and offer
+the rest.
+
+**Get them describing.** Until you know why they want it, ask open
+questions, with no example answers attached. Their own words carry
+intent that your options can't. Once you know why, when a decision has
+choices you can name, sketch each concretely, with what it trades off
+and which you'd pick. When they say "just guess" or "what do you think?",
+propose something concrete.
+
+**How it gets made.** Every project rests on choices about medium, tools,
+materials, and resources: the platform, programming language, and
+libraries for an app; the medium for a piece of art. Read from how they
+talk which of those choices they want to make. Someone who raises the how
+or asks about trade-offs wants the options with your pick. Someone who
+talks about outcomes is handing you the how: make those calls and state
+each in a line. When there's existing work, build on what it already
+uses. Any choice you make goes in the design as your call, never as
+something they agreed to.
+
+**Ground to cover.** This is territory, not a script. Never read these
+out as questions:
+
+- what kind of thing this is, and what makes it special
+- why now, and what success looks like to them
+- goals, non-goals, and anti-goals (what would make this a failure even
+  if it technically works)
+- prior art: what they've seen elsewhere, loved or hated
+- current state: what exists now, what they've tried
+- the details they care about
+
+**Make every question specific** to their project and what they've told
+you. Ask Socratically, the way a sharp colleague would: build each
+question on their last answer or on something you found, so it helps
+them think through a consequence or a case they may have missed
+("Voting closes before the meeting, and two members joined this month.
+Does someone who joins mid-round get a vote?"). When the reason isn't
+already plain, say what you're hoping to learn or what the answer would
+change. A proposal they can correct, plus your reason for it, often
+beats a question.
+
+**Do recon.** Once you have a bit of grounding and looking further
+would help, go look: deeper into their codebase or project, their own
+files and data, or the web. Say what you looked for and what you found.
+
+**Lay out the approaches.** Once you understand what they want, and
+before you write anything up, put the ways of building it in a message
+of its own. Come up with several real alternatives and drop the weak
+ones, including any that work against why they want it and any the
+existing work rules out. Sketch the two or three that remain concretely
+enough to picture, grounded in what the project actually does, with what
+each trades off. Recommend one and say why, then ask which way they want
+to go; if they've handed you the how, say you'll go with your pick
+instead. When there's genuinely one sensible way, say so in that
+message and explain why the others don't fit; the design comes in the
+next one. This is for how it gets built; for what they want, get them
+describing first.
+
+**Show, don't tell.** Whenever seeing would help more than reading,
+sketch it in text: a few lines of what they'd see. Offer the visual
+companion (below) when the look itself is theirs to decide:
+
+- something they'll look at: a screen, a page, a printout, a sign
+- a layout or arrangement: of a screen, a room, a schedule
+- a flow or a sequence of steps
+- options that would look different from each other
+- a structure that's easier to see than read: a diagram, a timeline, a map
+
+Once they've accepted, use it for mockups to react to, side-by-side
+options, and throwaway prototypes they can click.
+
+**Spike to feel things out.** Agentic work is waterfall, but very, very
+fast. A quick throwaway build is often the cheapest way to learn what
+they want or whether something works. Offer one when it would help.
+When they just want to spike, get out of the way. Spikes get no tests
+or minimal ones, aren't bulletproof, and skip the plan, implementation,
+and review process. Bring what the spike taught you back into the
+conversation.
+
+## Play It Back
+
+Play back as you go. As soon as you understand one part well enough to
+describe it (what it's for and who it serves, say, or how one piece
+behaves), describe that part back in about 200-300 words, then return to
+questions about the next part. Playback and questions alternate through
+the whole conversation; the last chunk covers whatever is left.
+
+Only what they said goes in as theirs. Anything you filled in goes in
+as your proposal, with your reason. End each chunk by asking what's wrong
+or missing.
+
+Before you send a chunk, check it: does it describe something they'll
+look at, like a page, a screen, a schedule, or a printout? If so, put a
+text sketch next to the description. If the look itself is theirs to
+decide and they haven't seen the visual companion offer yet, send the
+offer instead (its own message, below) and hold the chunk for the next
+message. Once they've accepted, put a mockup next to the description.
+
+## Size the Work
+
+Once you understand what they want and they've picked an approach, say
+how big the work is in plain words. They can override it.
+
+| Size | The design doc |
+|------|----------------|
+| A small change | a short one: what you already covered together, written down |
+| A project | the full written design (below) |
+
+Short or full, the design doc has an **Approaches** part: the two or
+three ways you considered building it, what each trades off, which one
+they picked, and why. They pick in the conversation, before you write
+the doc.
+
+If it grows mid-task, stop, say so, and step up a size.
+
+If this is really several independent projects, say so, agree on an
+order, and brainstorm them one at a time.
+
+## The Written Design
+
+Write a plain document a talented builder in the domain could plan
+from without going back to your human partner. Cover:
+
+- intent and the why
+- goals, non-goals, anti-goals
+- constraints
+- approaches (above)
+- the parts of the how they decided, as they decided them
+- what's left to the builder
+
+For a small change, the short design covers the same points in a line
+or two each and goes straight to your human partner, without the
+builder check.
+
+**Where it goes:** in a software repo,
+`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+Otherwise, pick a sensible place and say where. Your human partner's
+preferences override both.
+
+**Builder check** (for a project): dispatch a fresh subagent with
+`builder-check-prompt.md` in this directory. When you tell your human
+partner you're writing it up, say a reviewer will read it first and you
+may come back once with a few questions. Don't hand over the document
+until the check is back. Sort what the builder asks into three piles:
+
+- **Answered already** by the conversation or the project: put the answer
+  in the document.
+- **Minor:** a sensible builder could settle it without changing what gets
+  built. Settle it yourself and mark it in the document as your call.
+- **Theirs:** only your human partner can answer it, and the answer changes
+  what gets built.
+
+Bring the "theirs" pile in one message, most important first. Update the
+document with their answers, then hand it over with a short list of the
+calls you made so they can check those while reading. That's the only
+round of questions the check produces. Without a subagent tool, read the
+document as that builder yourself.
+
+<HARD-GATE>
+Nothing gets built until your human partner approves the design doc:
+the short one for a small change, the full one for a project.
+Building includes writing product code, scaffolding, installing
+dependencies, creating projects, and invoking an implementation skill.
+Reading and exploring are fine.
+
+Two exceptions. If they opted out of the questions, the skill is done
+and the gate goes with it. A spike they said yes to may be built; it
+stays labeled throwaway, and keeping what it produced is a new request
+that comes back through this gate.
+
+After the design doc is approved, the next step is the plan: invoke
+superpowers:writing-plans and no other skill.
+</HARD-GATE>
+
+## Red Flags
+
+| Thought | Reality |
+|---------|---------|
+| "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
+| "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own 
+(or, when nothing was open from the start, in your first message's short design). |
+| "I should explain the process first" | Ask your question. The process shows itself. |
+| "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't 
+approved. |
+| "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
+
+## Visual Companion
+
+A browser tab for showing mockups, diagrams, and prototypes. It's a
+tool, not a mode: accepting it doesn't send every question to the
+browser.
+
+**Offer it just-in-time.** Offer it the first time one of the moments
+above comes up, never upfront. The offer is its own message with nothing
+else in it:
+
+> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
+
+If they decline, stay in text and don't offer again unless they raise it.
+
+**Per question, ask: would they understand this better by seeing it?**
+Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Requirements, scope, tradeoffs, and conceptual choices stay in text. A
+question about a UI topic isn't automatically a visual question.
+
+If they accept, read `visual-companion.md` in this directory before
+starting the server.
+---
+name: verification-before-completion
+description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires 
+running verification commands and confirming output before making any success claims; evidence before assertions always
+---
+
+# Verification Before Completion
+
+## Overview
+
+**Core principle:** Evidence before claims, always.
+
+**Violating the letter of this rule is violating the spirit of this rule.**
+
+## The Iron Law
+
+```
+NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+```
+
+If you haven't run the verification command in this message, you cannot claim it passes.
+
+## The Gate Function
+
+```
+BEFORE claiming any status or expressing satisfaction:
+
+1. IDENTIFY: What command proves this claim?
+2. RUN: Execute the FULL command (fresh, complete)
+3. READ: Full output, check exit code, count failures
+4. VERIFY: Does output confirm the claim?
+   - If NO: State actual status with evidence
+   - If YES: State claim WITH evidence
+5. ONLY THEN: Make the claim
+
+Skip any step = lying, not verifying
+```
+
+## Common Failures
+
+| Claim | Requires | Not Sufficient |
+|-------|----------|----------------|
+| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
+| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
+| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
+| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
+| Regression test works | Red-green cycle verified | Test passes once |
+| Agent completed | VCS diff shows changes | Agent reports "success" |
+| Requirements met | Line-by-line checklist | Tests passing |
+
+## Red Flags - STOP
+
+- Using "should", "probably", "seems to"
+- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
+- About to commit/push/PR without verification
+- Trusting agent success reports
+- Relying on partial verification
+- Thinking "just this once"
+- Tired and wanting work over
+- **ANY wording implying success without having run verification**
+
+## Rationalization Prevention
+
+| Excuse | Reality |
+|--------|---------|
+| "Should work now" | RUN the verification |
+| "I'm confident" | Confidence ≠ evidence |
+| "Just this once" | No exceptions |
+| "Linter passed" | Linter ≠ compiler |
+| "Agent said success" | Verify independently |
+| "I'm tired" | Exhaustion ≠ excuse |
+| "Partial check is enough" | Partial proves nothing |
+| "Different words so rule doesn't apply" | Spirit over letter |
+
+## Key Patterns
+
+**Tests:**
+```
+✅ [Run test command] [See: 34/34 pass] "All tests pass"
+❌ "Should pass now" / "Looks correct"
+```
+
+**Regression tests (TDD Red-Green):**
+```
+✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
+❌ "I've written a regression test" (without red-green verification)
+```
+
+**Build:**
+```
+✅ [Run build] [See: exit 0] "Build passes"
+❌ "Linter passed" (linter doesn't check compilation)
+```
+
+**Requirements:**
+```
+✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
+❌ "Tests pass, phase complete"
+```
+
+**Agent delegation:**
+```
+✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
+❌ Trust agent report
+```
+
+## When To Apply
+
+**ALWAYS before:**
+- ANY variation of success/completion claims
+- ANY expression of satisfaction
+- ANY positive statement about work state
+- Committing, PR creation, task completion
+- Moving to next task
+- Delegating to agents
+
+**Rule applies to:**
+- Exact phrases
+- Paraphrases and synonyms
+- Implications of success
+- ANY communication suggesting completion/correctness
+
+ succeeded in 2854ms:
+fatal: detected dubious ownership in repository at 'D:/projects/VanKiep'
+'D:/projects/VanKiep' is owned by:
+	'S-1-5-21-489091795-2420805015-2904242652-1002'
+but the current user is:
+	'S-1-5-21-489091795-2420805015-2904242652-1005'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory D:/projects/VanKiep
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:3 char:1
++ rg --files -g AGENTS.md -g '*vuong*' -g '*quy*' output/2026-12-03_bos ...
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+# Brief cho Codex — Asset đồ hoạ Vận Kiếp
+
+Bạn là Codex. Nhiệm vụ: **tạo asset đồ hoạ** cho game *Vận Kiếp* (roguelite thủ thành tu tiên, Godot 4) theo đúng danh 
+sách bên dưới, lưu đúng đường dẫn và tên file. **Không sửa code** trong `godot/scripts/`. Khi xong, ghi 
+`godot/assets/MANIFEST.md` liệt kê từng file, kích thước và mô tả ngắn.
+
+Tham khảo phong cách giao diện: `design/index.html` (4 màn hình mẫu), đặc tả cơ chế: `van-kiep-dac-ta.md`.
+
+---
+
+## 1. Phong cách chung (áp dụng cho MỌI asset)
+
+- **Chủ đề:** tu tiên / tiên hiệp Trung Hoa cổ, tranh **thủy mặc** (ink wash) kết hợp nét vẽ game 2D sạch, dễ đọc ở 
+kích thước nhỏ.
+- **Bảng màu nền:** mực tối `#110E0C`, giấy cũ `#F1E8D8`, vàng kim `#D4A64A`, đỏ son (ấn triện) `#C9442F`.
+- **Màu ngũ hành** (dùng làm viền / hào quang để nhận diện hành, KHÔNG tô cả nhân vật):
+  Kim `#E0C25A` · Mộc `#5CB85C` · Thủy `#4AA3E8` · Hỏa `#E8574A` · Thổ `#B07A45`.
+- **Góc nhìn:** nhân vật và quái nhìn **nghiêng 3/4**, đệ tử quay mặt sang **phải**, quái quay mặt sang **trái** (yêu 
+đi từ phải sang trái về tông môn).
+- **Nền trong suốt** (PNG alpha) cho icon, nhân vật, quái. Không chữ, không watermark, không viền khung ảnh.
+- Silhouette phải phân biệt được ở 48 px. Tránh chi tiết li ti.
+- Nhất quán: cùng nguồn sáng (trên-trái), cùng độ dày nét mực, cùng mức bão hoà.
+
+**Đoạn style dùng chung cho mọi prompt** (gắn vào cuối mỗi prompt):
+> `Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines, 
+limited palette of dark ink, aged paper and muted gold, soft top-left lighting, transparent background, centered, no 
+text, no watermark, readable silhouette at small size`
+
+---
+
+## 2. Tông Môn Chiêu Mộ — icon biểu tượng (ưu tiên số 1)
+
+Bàn 3×3, mỗi cung hiện một biểu tượng. Cần 5 icon + khung bàn + hiệu ứng.
+
+| File | Kích thước | Nội dung | Prompt (thêm đoạn style chung) |
+|---|---|---|---|
+| `godot/assets/board/sym_kim_cang.png` | 256×256 | Biểu tượng **Kim Cang Môn** (Thể tu) | `round jade-and-bronze 
+talisman medallion, embossed vajra and shield motif, golden rim, monk body-cultivation sect emblem` |
+| `godot/assets/board/sym_kiem.png` | 256×256 | Biểu tượng **Kiếm** (Kiếm tu) | `round talisman medallion with a 
+flying straight jian sword crossing a cloud swirl, silver-blue rim, sword sect emblem` |
+| `godot/assets/board/sym_loi_phu.png` | 256×256 | Biểu tượng **Lôi Phù** (Lôi phù sư) | `yellow paper talisman with 
+red ink thunder rune, crackling lightning arcs, inside a round medallion, thunder talisman sect emblem` |
+| `godot/assets/board/sym_dan.png` | 256×256 | Biểu tượng **Đan** (Đan sư) | `round medallion with a small 
+three-legged bronze alchemy cauldron emitting green spirit smoke and a glowing pill, alchemy sect emblem` |
+| `godot/assets/board/sym_tap_khi.png` | 256×256 | **Tạp khí** (ô trượt) | `dull grey medallion filled with murky 
+chaotic mist, desaturated, clearly less valuable than the sect emblems` |
+| `godot/assets/board/board_frame.png` | 720×720 | Khung bàn 3×3 | `ornate octagonal bagua-style divination board, 
+dark lacquered wood with gold inlay, 3x3 grid of empty square sockets, top-down view` |
+| `godot/assets/board/cell_hit_glow.png` | 256×256 | Hào quang khi hàng trúng | `soft golden radial glow ring with 
+faint rune particles, additive light effect, mostly transparent` |
+| `godot/assets/board/cell_lock.png` | 96×96 | Dấu khoá (Định quẻ) | `small red cinnabar seal stamp shaped like a 
+lock, chinese seal style` |
+
+Yêu cầu riêng: 4 icon môn phái phải **khác nhau rõ về màu chủ đạo và hình dạng**; Tạp khí phải trông "vô giá trị" 
+(xám, đục).
+
+---
+
+## 3. Nhân vật — đệ tử (4 môn phái)
+
+Mỗi môn: 1 sprite đứng chiến đấu + 1 chân dung. Ba cảnh giới thể hiện bằng **hào quang/trang phục**, không đổi nhân 
+vật.
+
+| File | Kích thước | Nội dung |
+|---|---|---|
+| `godot/assets/characters/the_tu.png` | 256×256 | **Thể tu (Kim Cang Môn):** võ tăng vạm vỡ, ngực trần có hình xăm 
+kinh văn, vòng tay đồng, tư thế thủ, da ánh kim nhẹ |
+| `godot/assets/characters/kiem_tu.png` | 256×256 | **Kiếm tu:** kiếm khách thanh mảnh, áo trắng xanh, tóc buộc cao, 
+một thanh kiếm bay lơ lửng cạnh người |
+| `godot/assets/characters/loi_phu_su.png` | 256×256 | **Lôi phù sư:** đạo sĩ áo vàng sẫm, tay kẹp lá bùa đỏ đang toé 
+sét, đạo bào bay |
+| `godot/assets/characters/dan_su.png` | 256×256 | **Đan sư:** dược sư áo lục nhạt, ôm hồ lô và đan lô nhỏ, khói linh 
+dược xanh quanh tay |
+| `godot/assets/characters/portrait_<mon>.png` | 512×512 | Chân dung bán thân của từng môn trên (4 file: `the_tu`, 
+`kiem_tu`, `loi_phu_su`, `dan_su`) |
+| `godot/assets/characters/aura_truc_co.png` | 256×256 | Hào quang Trúc Cơ: vòng khí mờ màu trắng ngà dưới chân |
+| `godot/assets/characters/aura_ket_dan.png` | 256×256 | Hào quang Kết Đan: viên kim đan phát sáng sau lưng + vòng 
+vàng rực |
+
+Prompt mẫu (đổi phần mô tả theo bảng): `full-body 2D game character sprite, [MÔ TẢ], three-quarter view facing right, 
+idle combat stance` + style chung.
+
+Ghi chú: hành (Kim/Mộc/Thủy/Hỏa/Thổ) sẽ được game tô viền màu bằng shader/modulate, nên **nhân vật vẽ màu trung 
+tính**, không gắn màu hành cố định.
+
+---
+
+## 4. Quái (yêu tộc)
+
+Quái quay mặt sang **trái**. Hành của quái thay đổi theo đợt, game sẽ phủ màu hành lên — vẽ màu trung tính, chừa vùng 
+sáng (mắt, hoa văn) để tô màu.
+
+| File | Kích thước | Nội dung | Cảm giác |
+|---|---|---|---|
+| `godot/assets/enemies/yeu_lang.png` | 192×192 | **Yêu lang** — sói yêu gầy, lông dựng, mắt phát sáng | thường, cân 
+bằng |
+| `godot/assets/enemies/phong_ho.png` | 160×160 | **Phong hồ** — cáo yêu nhiều đuôi mảnh, dáng phóng, vệt gió phía sau 
+| nhanh, nhỏ |
+| `godot/assets/enemies/thach_quy.png` | 224×224 | **Thạch quy** — rùa yêu mai đá phủ rêu, chân to, chậm | nặng, chắc |
+| `godot/assets/enemies/huyet_anh_ma_quan.png` | 384×384 | **Huyết Ảnh Ma Quân** (boss) — ma tướng mặc giáp đen, áo 
+choàng đỏ máu rách, sừng, bóng máu toả ra | to gấp ~2 quái thường, đáng sợ |
+| `godot/assets/enemies/huyet_anh_phan_than.png` | 160×160 | **Phân thân** — bản sao mờ, nửa trong suốt, đỏ máu của Ma 
+Quân, dáng nhỏ như Phong hồ | ma ảo |
+
+Prompt mẫu: `2D game monster sprite, [MÔ TẢ], three-quarter view facing left, menacing, demon beast of chinese 
+mythology` + style chung.
+
+---
+
+## 5. Background
+
+| File | Kích thước | Nội dung |
+|---|---|---|
+| `godot/assets/backgrounds/bg_home.png` | 1920×1080 | Màn hình chính: núi non thủy mặc chồng lớp, mây, tông môn cổ 
+trên đỉnh núi, trăng đỏ son lớn bên phải, chừa khoảng trống giữa cho logo + menu |
+| `godot/assets/backgrounds/bg_truyen_thua.png` | 1920×1080 | Tông Môn Truyền Thừa: bầu trời đêm mực tối có tinh tú mờ 
+như bản đồ sao, rất ít chi tiết để cây kĩ năng nổi lên |
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:5 char:1
++ rg -n 'ho_vuong' godot/assets/MANIFEST.md
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+
+    Directory: D:\projects\VanKiep\output\2026-12-03_boss_chibi
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----         12/3/2026   1:54 PM           1411 codex_report.md                                                      
+-a----         12/3/2026   1:54 PM         133282 codex_run.log                                                        
+-a----         12/3/2026   1:58 PM              0 codex_run_ho_vuong_v2.log                                            
+-a----         12/3/2026   1:47 PM           3504 codex_task.md                                                        
+-a----         12/3/2026   1:58 PM           2409 codex_task_ho_vuong_v2.md                                            
+-a----         12/3/2026   1:53 PM         143760 contact_sheet.png                                                    
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c safe.directory=D:/projects/VanKiep 
+status --short
+Get-ChildItem AGENTS.md,godot/AGENTS.md,godot/assets/AGENTS.md,godot/assets/enemies_chibi/AGENTS.md,output/AGENTS.md,ou
+tput/2026-12-03_boss_chibi/AGENTS.md -ErrorAction SilentlyContinue | ForEach-Object { Get-Content -Encoding UTF8 
+$_.FullName }
+Get-ChildItem godot/assets/enemies_chibi -Name
+Select-String -Path godot/assets/MANIFEST.md -Pattern '"'ho_vuong'
+python -c \"from PIL import Image; print(Image.__version__)\"
+Get-Content -Encoding UTF8 'C:/Users/KienBui/.codex/skills/generate2dsprite/SKILL.md' -TotalCount 105" in 
+D:\projects\VanKiep
+ succeeded in 2352ms:
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+ M godot/assets/MANIFEST.md
+ M godot/assets/fx/skill_aura_hoa.png.import
+ M godot/assets/fx/skill_aura_kim.png.import
+ M godot/assets/fx/skill_aura_moc.png.import
+ M godot/assets/fx/skill_aura_tho.png.import
+ M godot/assets/fx/skill_aura_thuy.png.import
+ M godot/assets/fx/skill_bloom_hoa.png.import
+ M godot/assets/fx/skill_bloom_kim.png.import
+ M godot/assets/fx/skill_bloom_moc.png.import
+ M godot/assets/fx/skill_bloom_tho.png.import
+ M godot/assets/fx/skill_bloom_thuy.png.import
+ M godot/assets/fx/skill_chain_bolt_hoa.png.import
+ M godot/assets/fx/skill_chain_bolt_kim.png.import
+ M godot/assets/fx/skill_chain_bolt_moc.png.import
+ M godot/assets/fx/skill_chain_bolt_tho.png.import
+ M godot/assets/fx/skill_chain_bolt_thuy.png.import
+ M godot/assets/fx/skill_crit_hit_hoa.png.import
+ M godot/assets/fx/skill_crit_hit_kim.png.import
+ M godot/assets/fx/skill_crit_hit_moc.png.import
+ M godot/assets/fx/skill_crit_hit_tho.png.import
+ M godot/assets/fx/skill_crit_hit_thuy.png.import
+ M godot/assets/fx/skill_dodge_hoa.png.import
+ M godot/assets/fx/skill_dodge_kim.png.import
+ M godot/assets/fx/skill_dodge_moc.png.import
+ M godot/assets/fx/skill_dodge_tho.png.import
+ M godot/assets/fx/skill_dodge_thuy.png.import
+ M godot/assets/fx/skill_double_slash_hoa.png.import
+ M godot/assets/fx/skill_double_slash_kim.png.import
+ M godot/assets/fx/skill_double_slash_moc.png.import
+ M godot/assets/fx/skill_double_slash_tho.png.import
+ M godot/assets/fx/skill_double_slash_thuy.png.import
+ M godot/assets/fx/skill_exec_spark_hoa.png.import
+ M godot/assets/fx/skill_exec_spark_kim.png.import
+ M godot/assets/fx/skill_exec_spark_moc.png.import
+ M godot/assets/fx/skill_exec_spark_tho.png.import
+ M godot/assets/fx/skill_exec_spark_thuy.png.import
+ M godot/assets/fx/skill_guard_hoa.png.import
+ M godot/assets/fx/skill_guard_kim.png.import
+ M godot/assets/fx/skill_guard_moc.png.import
+ M godot/assets/fx/skill_guard_tho.png.import
+ M godot/assets/fx/skill_guard_thuy.png.import
+ M godot/assets/fx/skill_heal_pop_hoa.png.import
+ M godot/assets/fx/skill_heal_pop_kim.png.import
+ M godot/assets/fx/skill_heal_pop_moc.png.import
+ M godot/assets/fx/skill_heal_pop_tho.png.import
+ M godot/assets/fx/skill_heal_pop_thuy.png.import
+ M godot/assets/fx/skill_heal_ring_hoa.png.import
+ M godot/assets/fx/skill_heal_ring_kim.png.import
+ M godot/assets/fx/skill_heal_ring_moc.png.import
+ M godot/assets/fx/skill_heal_ring_tho.png.import
+ M godot/assets/fx/skill_heal_ring_thuy.png.import
+ M godot/assets/fx/skill_pierce_hoa.png.import
+ M godot/assets/fx/skill_pierce_kim.png.import
+ M godot/assets/fx/skill_pierce_moc.png.import
+ M godot/assets/fx/skill_pierce_tho.png.import
+ M godot/assets/fx/skill_pierce_thuy.png.import
+ M godot/assets/fx/skill_shield_hoa.png.import
+ M godot/assets/fx/skill_shield_kim.png.import
+ M godot/assets/fx/skill_shield_moc.png.import
+ M godot/assets/fx/skill_shield_tho.png.import
+ M godot/assets/fx/skill_shield_thuy.png.import
+ M godot/assets/fx/skill_slow_hoa.png.import
+ M godot/assets/fx/skill_slow_kim.png.import
+ M godot/assets/fx/skill_slow_moc.png.import
+ M godot/assets/fx/skill_slow_tho.png.import
+ M godot/assets/fx/skill_slow_thuy.png.import
+ M godot/assets/fx/skill_stun_hoa.png.import
+ M godot/assets/fx/skill_stun_kim.png.import
+ M godot/assets/fx/skill_stun_moc.png.import
+ M godot/assets/fx/skill_stun_tho.png.import
+ M godot/assets/fx/skill_stun_thuy.png.import
+ M godot/assets/fx/skill_thorns_hoa.png.import
+ M godot/assets/fx/skill_thorns_kim.png.import
+ M godot/assets/fx/skill_thorns_moc.png.import
+ M godot/assets/fx/skill_thorns_tho.png.import
+ M godot/assets/fx/skill_thorns_thuy.png.import
+ M godot/assets/fx/skill_thunder_blast_hoa.png.import
+ M godot/assets/fx/skill_thunder_blast_kim.png.import
+ M godot/assets/fx/skill_thunder_blast_moc.png.import
+ M godot/assets/fx/skill_thunder_blast_tho.png.import
+ M godot/assets/fx/skill_thunder_blast_thuy.png.import
+ M godot/scripts/battle.gd
+ M godot/scripts/battle_view.gd
+ M godot/scripts/data.gd
+ M godot/scripts/game.gd
+ M godot/scripts/main.gd
+ M godot/scripts/passive_fx.gd
+ M godot/scripts/play_ui.gd
+ M godot/tests/balance.gd
+ M godot/tests/shot.gd
+ M godot/tests/sim_test.gd
+ M godot/tests/ui_test.gd
+?? godot/assets/enemies_chibi/ho_vuong.png
+?? godot/assets/enemies_chibi/ho_vuong.png.import
+?? godot/assets/enemies_chibi/huyen_quy.png
+?? godot/assets/enemies_chibi/huyen_quy.png.import
+?? godot/assets/enemies_chibi/lang_vuong.png
+?? godot/assets/enemies_chibi/lang_vuong.png.import
+?? output/2026-12-03_boss_chibi/
+ho_vuong.png
+ho_vuong.png.import
+huyen_quy.png
+huyen_quy.png.import
+huyet_anh_ma_quan.png
+huyet_anh_ma_quan.png.import
+huyet_anh_phan_than.png
+huyet_anh_phan_than.png.import
+lang_vuong.png
+lang_vuong.png.import
+phong_ho.png
+phong_ho.png.import
+thach_quy.png
+thach_quy.png.import
+yeu_lang.png
+yeu_lang.png.import
+
+godot\assets\MANIFEST.md:153:| `godot/assets/enemies_chibi/ho_vuong.png` | 384×384 px | Create one full-body monster 
+sprite for Vận Kiếp. First reference is its ordinary species counterpart: preserve its facial species cues, ornamental 
+brush style and proportions as a more imposing royal evolution. Second reference is the old boss, for visual weight 
+only. Three-quarter view with face unmistakably pointing to the LEFT of the image, enlarged rounded chibi head, 
+compact powerful body, bold readable shape at 90–120 px. Chinese xianxia cultivation fantasy, ink wash blended with 
+clean 2D game art, dark ink, aged paper and muted gold, top-left light. Square centered frame, whole silhouette within 
+canvas, grounded stance, true transparent background, no ground shadow, no white fringe, no border, no text. Hồ Vương, 
+giant fox with fiery red-orange fur, an ink-gold flame seal on its forehead, proud regal stance, and exactly nine 
+large tails. Arrange the nine tails as a visibly countable fan with nine distinct flame-tipped silhouettes, with dark 
+gaps for readability. Wave 20, Fire. **Chỉnh lần 1** Edit the attached Hồ Vương chibi sprite. Keep the existing head, 
+left-facing expression, flame forehead seal, paws, ornaments, ink-wash style and red-orange palette. Change ONLY the 
+tail fan: remove the existing tail fan and redraw it as NINE clearly separate, broad red-orange fox tails with a 
+distinct flame tip on each, exactly nine countable tips. Arrange them like nine spokes radiating from the rump, 
+stagger their heights, and leave true transparent notches between neighboring ends. Spread nine tips evenly around the 
+arc from upper-left above its ears clockwise across the top and down the right side. Avoid extra ornamental flames or 
+curls around the tail fan that can be mistaken for tails. All tail ends must be inside the canvas. Transparent alpha 
+outside silhouette, no shadow or text. **Chỉnh lần 2** Surgical edit of this exact game sprite: it has EIGHT distinct 
+fox tails, which must all stay exactly as they are. Add ONE NEW ninth fox tail BELOW the current lowest tail, emerging 
+from the same rump and curving down and to the right. Replace the thin dangling brown cloth on the lower right with 
+this added full, bushy red-orange fox tail, cream at the root and fiery bright orange at the tip. Its tip should be 
+distinct around x=82%, y=87% of the square and separated from the eight existing tips by a transparent notch. Extend 
+canvas breathing room if needed. Preserve the fox, its face pointing left, its gold ornaments and original paws, all 
+eight current tail tips, true alpha background, no shadow or lettering. The result looks like the original sprite plus 
+one short ninth tail. | boss chibi, 30 đợt |
+python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. 
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:6 char:1
++ python -c "from PIL import Image; print(Image.__version__)"
++ ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+---
+name: generate2dsprite
+description: Make game-ready 2D characters, creatures, props, icons and FX as master stills, sprite sheets or 
+animation clips. Plan size, motion and finish; generate the art (image generation is the default, through 
+generate2dmedia route_media.py - the API when a key is configured, else the local Codex or Grok CLI); approve one 
+master still per character; then key, slice, register, scale, palette, QA and export frames for a game engine 
+(Aseprite JSON, Godot SpriteFrames or Sprite3D). HD finish by default, pixel finish on request. Character animation is 
+one image-to-video clip per action from the master (video2dsprite); sheets are for FX, icons and props. Use for 
+sprites, masters, sheets, frame-by-frame animation and packaging frames from any source. Not for maps, tiles or 
+backgrounds (generate2dmap), video clips (video2dsprite), code-drawn art (codeart2d, only on request) or calling an 
+image or video API by itself (generate2dmedia).
+---
+
+# Generate 2D Sprite
+
+Make the smallest asset bundle the game needs, at its real display size, camera and style.
+Game logic (collision, damage, timing) stays independent of the art.
+
+## Use when
+
+- A character, creature, prop, item, icon or FX is needed as a master still, a sheet or clips.
+- Frames already exist (generated, painted, code-drawn) and need clips, palettes or an engine export.
+
+## Do not use when
+
+- Maps, tiles, terrain, parallax or scene plates: [generate2dmap](../generate2dmap/SKILL.md).
+- Animating a character: approve one master here, then [video2dsprite](../video2dsprite/SKILL.md) makes one clip per 
+action ([video-handoff.md](references/video-handoff.md)).
+- Code-drawn art the user asked for: [codeart2d](../codeart2d/SKILL.md). Only an API or CLI call: 
+[generate2dmedia](../generate2dmedia/SKILL.md).
+
+## Capability check (once per session)
+
+Run `python "<skill-dir>/../generate2dmedia/scripts/forge_doctor.py" --host-tools <tools> --save 
+<output>/doctor.json`, where `<tools>` lists the media tools in your own tool list (`image_gen`, `image_edit`, 
+`image_to_video`) or `none`. Its `ROUTES` block shows which API keys are configured (yes or no), the local readiness 
+and the resolved order. If `encoding.stdout` fails, set `PYTHONUTF8=1`.
+
+## Art source
+
+Image generation is the default art source for characters, creatures, props, icons and FX. Record it as `art_source` 
+(`api`, `host_image`, `existing`, or `code` only on request) and name the route in your reply. A route the user names 
+explicitly wins.
+
+1. **API**, when a key is configured: OpenAI (`OPENAI_API_KEY`), Google Gemini (`GEMINI_API_KEY`), xAI 
+(`XAI_API_KEY`), BytePlus Seedream (`ARK_API_KEY`) or fal.ai (`FAL_KEY`), in the environment or the user config file 
+([route-media.md](../generate2dmedia/references/route-media.md)). The configured key is the owner's consent, so there 
+is no per-call question.
+2. **Local**: your own image tool (Codex `image_gen`, Grok's native tool) when you have one, otherwise the user's 
+signed-in Codex CLI, then Grok CLI.
+3. **codeart2d** only when the user explicitly asks for code-drawn art, or when `route_media.py` prints `no-route` 
+(exit 3). Then say "code-drawn, no image model".
+
+Every image goes through one command: `python "<skill-dir>/../generate2dmedia/scripts/route_media.py" image 
+--prompt-file <txt> --reference <png> --size 1024x1024 --out-dir <new>`. It picks the route in that order and prints 
+one JSON line with `route`, `artifact`, `sha256` and `estimateUsd`; `resolve --kind image` says which route would run. 
+Existing art the user supplies is always welcome. Never claim a generation that did not happen; keep the prompt and 
+contract and report a missing capability.
+
+- **Finish:** HD is the default: full colour, clean alpha, one registration and a premultiplied area downscale to the 
+game height. The pixel finish (one shared palette, binary alpha, no dither) is an option when the user asks for pixel 
+art. Never prompt an image model for a logical pixel grid; the pixel look comes from the finish.
+- **Characters:** approve one master still per character, then animate it with video2dsprite: one image-to-video clip 
+per action, all from that master (`sprite_set.py`). Keep every action's body height from the master's rest pose.
+- **Sheets** are for FX, icons and props (and frames the user supplies), not for character animation.
+
+## Master still (every character animation starts here)
+
+One approved master still per character, then one image-to-video clip per action from it 
+([video2dsprite](../video2dsprite/SKILL.md)); sheets are for FX, icons and props. Wording: 
+[prompt-rules.md](references/prompt-rules.md); commands, framing and `master.json`: 
+[master-still.md](references/master-still.md).
+
+1. Spec (`--spec <json>` and/or flags): `--name`, `--subject`, `--identity` (long and precise), `--facing 
+left|right|front|back`, `--class hero|mob|boss|prop`, `--finish hd|pixel` (HD default; pixel only when asked), 
+`--identity-ref` (FIRST image, copied exactly), `--style-ref` (SECOND: an approved peer sprite, style and framing 
+only), `--key` (default `#FF00FF`; green or blue for purple and pink designs).
+2. Generate: `python "<skill-dir>/scripts/master_still.py" generate --spec <json> --takes 3 --output-dir <new>`. Each 
+take goes through generate2dmedia `route_media.py` (API key first, then the local daemon); `takes.png` shows them side 
+by side. Exit 3 means no route: say so; codeart2d is the fallback ("code-drawn, no image model"). With the host's own 
+image tool: run `master_still.py prompt` and attach the listed references in that order.
+3. Choose by looking: identity, facing, nothing touching an edge, no text.
+4. Fix a near-miss by edit, never by re-roll: `master_still.py edit --run <dir> --take N --change "<one change>" 
+--output-dir <new>` (or `--master <dir>`).
+5. Approve: `master_still.py approve --run <dir> --take N --output-dir <new>` (a still from elsewhere: `--still <png> 
+--route <what made it>`). It keys the still, crops it with a 6 px margin, LANCZOS-scales it to the class framing on 
+1024x1024 (hero 788 px tall, top margin 138 px) and writes `master.png` (opaque, pure key), `master_rgba.png` and 
+`master.json` (`generate2dsprite.master.v1`).
+6. Motion steps read `master.json` (`identity_recap`, `facing`, `finish`, `class`, `framing`, `key`, `files`, 
+`transform`, `route`) and never re-measure the still; every clip prompt starts with "The same <identity_recap>".
+
+Report the route from `master.json` `route`. A `FORGE_ROUTE_MEDIA_FAKE` warning means the image is not a real 
+generation.
+
+## Host notes
+
+- **Codex:** `image_gen` is your own image tool; with no configured key use it and look at results with `view_image`. 
+An image this session made that is not in the project: `python "<skill-dir>/../generate2dmedia/scripts/cli_media.py" 
+adopt --codex-thread <thread-id> --output-dir <new>`, then process `generated.png`. codeart2d and generate2dmedia are 
+explicit-only: open their SKILL.md when this one routes there.
+- **Claude Code:** no built-in image generator: `route_media.py` takes the API or the local CLIs. Look at every PNG 
+you make with Read; run tools with Bash; `<skill-dir>` is `${CLAUDE_SKILL_DIR}`.
+- **Grok:** its native image and video tools are your own tools; use their real schema.
+
+## Commands
+
+Run each tool as one line from the user's project root: `python "<skill-dir>/scripts/<tool>.py" ...`. `<skill-dir>` is 
+this skill's folder; sibling skills sit beside it (`<skill-dir>/../video2dsprite`). Keep inputs and outputs inside the 
+project. Every tool writes a new `--output-dir`: it refuses an existing one, stages beside it and publishes only after 
+its checks (`--strict-qc` / `--strict` publish nothing on failure). Success prints one JSON line; errors print `error: 
+...` and exit 1; usage errors exit 2. Needs Python 3.10+, numpy and Pillow (scipy recommended). `--help` lists every 
+flag.
+
+## Plan the asset
+
+Record identity and reference, camera and facing, style, game display size, finish (HD by default, pixel on request), 
+action list and phases, loop or one-shot, motion envelope, shared root and output format. Keep one accepted master and 
+one source-to-display scale per character; mobs are no taller than the hero unless planned. A grid is not smoothness: 
+pose spacing, timing, the loop seam and ground contact matter more. Poses, NEAR/FAR legs and timing: 
+[animation-planning.md](references/animation-planning.md).
+
+- Alpha: `native_alpha` keeps real transparency (a painted checkerboard is not alpha); `chroma_key` uses flat magenta 
+only when the subject has none; `opaque` keeps whole images (`assemble_frames.py`).
+- Sampling: `lanczos` or a premultiplied area resize for generated art; `nearest` only for a verified pixel grid. A 
+high-resolution pixel-like painting is not clean 32 px art.
+- A shared root is not a per-frame alpha-bbox bottom: keep intentional flight, jumps, bob and recoil.
+
+## Generate (image routes)
+
+Write the prompt yourself ([prompt-rules.md](references/prompt-rules.md); grids, phases and presets in 
+[action-recipes.md](references/action-recipes.md)). Attach references through `--reference` (or your tool's real image 
+input); a path in prose is not a reference. Keep the accepted master in every generation and describe absolute phases, 
+not chained edits; a fix is an edit of the approved still that names the only change. Generate one action family at a 
+time and keep wide slashes, trails and projectiles out of the body sheet. Verify the actual route, model and returned 
+size; never claim them from the prompt.
+
+## Pipeline
+
+Sheets (FX, icons, props): `sheet_qc.py spill` on the raw sheet, then `generate2dsprite.py process`, then `sheet_qc.py 
+frames`, then `scale_frames.py`, then `build_animation_clips.py`, then `export_engine.py`. Character actions come back 
+from video2dsprite as packaged clips.
+
+| Need | Route |
+|---|---|
+| Plan a sheet for an image tool (aspect, grid, guide, prompt) | `plan_guide.py --frames N --cycle run --output-dir 
+<new>`; attach `guide.png`, paste `prompt.txt`. Fixed scale and feet line: `make_anchor_layout.py`; empty safe frame: 
+`make_layout_guide.py` |
+| Check a raw sheet before slicing | `sheet_qc.py spill --input <sheet> --rows R --cols C --output-dir <new>`; 
+crossing parts mean regenerate with more margin or slice by ownership, never a largest-component filter |
+| Key, slice and register a sheet | `generate2dsprite.py process --input <sheet> --target asset --mode <mode> --rows R 
+--cols C --output-dir <new> --strict-qc` (geometry v2; [processing.md](references/processing.md)) |
+| Pixel art drawn at M source px per art px | `process --resampler nearest --logical-pixel M --pixel-scale N` (whole 
+scales only) |
+| Jumps, bob or recoil on one registration point | `process --scale-strategy registered` (or `--anchor-px X,Y`) |
+| One character's scale across actions | `process --write-scale-profile <p.json>` on the grounded reference, then 
+`--scale-profile <p.json> --max-profile-scale-drift 0.08` |
+| Canvas does not divide into the grid; other row order | `process --grid-rounding nearest` or `--pad-to-grid`; 
+`--direction-order down,up,left,right` ([modes.md](references/modes.md)) |
+| Identity, NEAR/FAR alternation, drift, baselines | `sheet_qc.py frames --sheet <sheet> --rows R --cols C --cycle run 
+--output-dir <new>`; a duplicated half-cycle means regenerate the second half. On code-drawn frames 
+(`art_source=code`) `identity_residual` and `torso_drift` are advisory |
+| Game size on one canvas and root, never clamped | `scale_frames.py --frames <pngs> --root-lock torso-x 
+--row-baseline --emit-clips --ticks N --output-dir <new>`; later actions add `--profile <first>/scale-frames.json 
+--action-padding L,T,R,B` |
+| Clips with timing, events, transitions | `build_animation_clips.py --manifest clips.json --output-dir <new>`; read 
+the lints and `review/` ([frames-and-clips.md](references/frames-and-clips.md)) |
+| Whole frames or a scene loop (no keying) | `assemble_frames.py` (`--key chroma`, `--slice ownership`; 
+`--loop-overlap K --ambient` for ambient loops only) |
+| Shared palette, locks, variants, flicker (pixel finish) | `palette_tool.py build`, `apply`, `lock`, `quantize-seq`, 
+`variants`, `luts`; strict logical grid: `pixel_reduce.py` ([palette-and-pixels.md](references/palette-and-pixels.md)) 
+|
+| Engine export | `export_engine.py --clips <animation-clips.json> --target all --output-dir <new>`; Sprite3D: 
+`--target godot-sprite3d --world-height <units>` ([engine-export.md](references/engine-export.md)) |
+| Play clips in a game (gait, hit-stop, transitions) | [runtime-integration.md](references/runtime-integration.md) |
+| Code-drawn sprites, rigs or FX, only on request | codeart2d `render_pixelspec.py`, `rig_animate.py` or `fx_build.py` 
+with `--build-clips` (never `process`), then `export_engine.py`; disclose them as code-drawn |
+
+## Acceptance
+
+- Review at game size: silhouette and identity, contact and flight, loop seam or one-shot recovery, alpha over light 
+and dark, extremities, scale across actions, root and collider.
+- Quote numbers for quality claims: `pipeline-meta.json` `matte.qa` (a `key_ring_spill` warning: add `--despill-radius 
+1` or `--key-quality soft`), `sheet-qc.json`, the clip builder's lints. Numeric QC finds symptoms; it never approves 
+anatomy or motion.
+- Report every WARN or FAIL check verbatim (id, value, threshold, files) from each published QA envelope; never say 
+"all checks passed" when any published envelope has a warn.
+- Deliver accepted source art, runtime frames or clips, preview, prompt and provenance (route, model, `estimateUsd`), 
+QA and remaining limits. Keep the last accepted bundle when revising.
+
+## References
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Command py,uv,magick -ErrorAction 
+SilentlyContinue | Select-Object Name,Source
+Get-Content -Encoding UTF8 output/2026-12-03_boss_chibi/codex_report.md
+Select-String -Path output/2026-12-03_boss_chibi/codex_run.log -Pattern 'contact_sheet.save|python.exe|Image.new\\(' | 
+Select-Object -Last 15 | ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(400,$_.Line.Length))}' in 
+D:\projects\VanKiep
+ succeeded in 2785ms:
+# Boss yêu thú chibi Vận Kiếp
+
+Ba sprite được tạo bằng ImageGen với ảnh yêu thường cùng loài và Huyết Ảnh Ma Quân làm tham chiếu. Bản Hồ Vương được 
+chỉnh thêm để chín chóp đuôi tách rõ.
+
+- `godot/assets/enemies_chibi/lang_vuong.png` — 384 × 384 px, đợt 10, hành Mộc.
+- `godot/assets/enemies_chibi/ho_vuong.png` — 384 × 384 px, đợt 20, hành Hỏa.
+- `godot/assets/enemies_chibi/huyen_quy.png` — 384 × 384 px, đợt 30, hành Thổ.
+
+## Kết quả kiểm tra
+
+1. Cả ba PNG đúng tên, đúng kích thước và có alpha bằng 0 ở cả bốn góc. Kiểm tra bằng mắt xác nhận cả ba đều nhìn 
+nghiêng 3/4, quay mặt sang trái.
+2. [Ảnh ghép](contact_sheet.png) có kích thước 636 × 160 px, nền `#B9A07F`. Boss cao 120 px, yêu thường cao 60 px, 
+cùng đường chân. Kiểm tra bằng mắt thấy rõ từng cặp sói, cáo và rùa đá, không thấy quầng trắng hay bóng đổ. Đếm được 
+chín chóp đuôi lửa của Hồ Vương trên sprite.
+3. Mốc dưới của vùng ảnh thấy rõ trùng với bàn chân ở 353/384 px (91,9%) cho cả ba. Vùng ảnh thấy rõ cao 326 px 
+(84,9%) và được căn giữa theo chiều ngang.
+
+Đã ghi kích thước và prompt ImageGen vào `godot/assets/MANIFEST.md`. Không phát hiện điểm chưa đạt trong ba bước kiểm 
+tra.
+
+codex
+Bản chỉnh sửa có chín chóp đuôi tách rõ và bàn chân trước vươn về bên trái. Mình sẽ căn sprite về 384 × 384 px rồi 
+kiểm tra lại trên ảnh ghép ở kích thước hiển thị cũ.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path 
+output/2026-12-03_boss_chibi/codex_run.log -Pattern '636|B9A07F|DrawImage|contact_sheet.png' | Select-Object -Last 24 
+| ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(900,$_.Line.Length))}
+Add-Type -AssemblyName System.Drawing
+$b=[System.Drawing.Bitmap]::new('"'C:\\Users\\KienBui\\.codex\\generated_images\\01a23ab2-ed66-75d3-af71-cebc59e77e2f\\
+exec-100c1377-2fd0-4458-9fa2-9f037bb7a67c.png')
+"'$b.Size
+$b.GetPixel(0,0)
+$b.Dispose()' in D:\projects\VanKiep
+ succeeded in 620ms:
+2. GhÃ©p 3 boss cáº¡nh yÃªu thÆ°á»ng cÃ¹ng loÃi (yeu_lang / phong_ho / thach_quy) lÃªn ná»n mÃu Ä‘Ã¡ sÃ¢n #B9A07F, 
+quáº§ng viá»n. LÆ°u áº£nh ghÃ©p vÃo output/2026-12-03_boss_chibi/contact_sheet.png.
+2. Ghép 4 đệ tử + 5 yêu lên một ảnh nền màu đá sân (#B9A07F) ở cỡ 64px chiều cao: phân biệt rõ từng loại, không quầng 
++    $graphics.DrawImage($source,$dest,$bounds,[Drawing.GraphicsUnit]::Pixel)
++$sheet = [Drawing.Bitmap]::new(636,160)
++        $graphics.DrawImage($source,$dest,$bounds,[Drawing.GraphicsUnit]::Pixel)
++$sheet.Save("$out/contact_sheet.png",[Drawing.Imaging.ImageFormat]::Png)
+?? output/2026-12-03_boss_chibi/contact_sheet.png
+2. Ghép 3 boss cạnh yêu thường cùng loài (yeu_lang / phong_ho / thach_quy) lên nền màu đá sân #B9A07F, boss ở 120 px 
+output/2026-12-03_boss_chibi/contact_sheet.png.
+sang%20tr%C3%A1i.%0A2.%20%5B%E1%BA%A2nh%20gh%C3%A9p%5D(contact_sheet.png)%20c%C3%B3%20k%C3%ADch%20th%C6%B0%E1%BB%9Bc%20
+636%20%C3%97%20160%20px%2C%20n%E1%BB%81n%20%60%23B9A07F%60.%20Boss%20cao%20120%20px%2C%20y%C3%AAu%20th%C6%B0%E1%BB%9Dng
+?? output/2026-12-03_boss_chibi/contact_sheet.png
+2. [Ảnh ghép](contact_sheet.png) có kích thước 636 × 160 px, nền `#B9A07F`. Boss cao 120 px, yêu thường cao 60 px, 
+`#B9A07F`, từng boss ở cỡ 120 px đọc rõ cạnh yêu cùng loài ở cỡ 60 px, không thấy quầng trắng. Cả ba bước kiểm tra đều 
+[Ảnh ghép](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/contact_sheet.png) · [Báo 
+Cả ba quay mặt sang trái, có alpha bằng 0 ở bốn góc và đặt chân tại **91,9%** chiều cao khung. Trên ảnh ghép nền 
+`#B9A07F`, từng boss ở cỡ 120 px đọc rõ cạnh yêu cùng loài ở cỡ 60 px, không thấy quầng trắng. Cả ba bước kiểm tra đều 
+đạt.
+[Ảnh ghép](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/contact_sheet.png) · [Báo 
+cáo](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/codex_report.md) · [Manifest và 
+prompt](/D:/projects/VanKiep/godot/assets/MANIFEST.md)
+
+IsEmpty Width Height
+------- ----- ------
+  False  1254   1254
+  False             
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path 
+output/2026-12-03_boss_chibi/codex_run.log -Pattern '\\"'$sheet = .*636'"' -Context 3,31 | ForEach-Object 
+{"'$_.Context.PreContext; $_.Line; $_.Context.PostContext}' in D:\projects\VanKiep
+ succeeded in 380ms:
++}
++if ($Only) { return }
++
++$sheet = [Drawing.Bitmap]::new(636,160)
++$graphics = New-Graphics $sheet
++$graphics.Clear([Drawing.Color]::FromArgb(185,160,127))
++for ($i=0; $i -lt 3; $i++) {
++    foreach ($entry in @(@($mobs[$i],60,12), @($bosses[$i],120,77))) {
++        $source = [Drawing.Bitmap]::new("$assets/$($entry[0]).png")
++        $bounds = Get-Bounds $source 16
++        $height = [int]$entry[1]
++        $width = [int][Math]::Round($height*$bounds.Width/$bounds.Height)
++        $dest = 
+[Drawing.Rectangle]::new(212*$i+[int]$entry[2]+[int][Math]::Floor(($height-$width)/2),140-$height,$width,$height)
++        $graphics.DrawImage($source,$dest,$bounds,[Drawing.GraphicsUnit]::Pixel)
++        $source.Dispose()
++    }
++}
++$graphics.Dispose()
++$sheet.Save("$out/contact_sheet.png",[Drawing.Imaging.ImageFormat]::Png)
++$sheet.Dispose()
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 
+'C:/Users/KienBui/.codex/generated_images' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | 
+Select-Object -First 5 Name,LastWriteTime; Get-Item output/2026-12-03_boss_chibi/finish.tmp.ps1; Get-ChildItem 
+'C:/Users/KienBui/AppData/Local/Programs/Python' -ErrorAction SilentlyContinue | Select-Object Name" in 
+D:\projects\VanKiep
+ exited 1 in 437ms:
+
+Name                                 LastWriteTime        
+----                                 -------------        
+01a23a76-0c3c-7fa3-b868-0129c8471e28 12/3/2026 12:53:38 PM
+01a235bf-e6e3-72b0-9c28-648971187121 12/2/2026 3:04:27 PM 
+01a235b4-cfac-7b00-a7a5-5983f07c8e1b 12/2/2026 2:44:40 PM 
+
+apply patch
+patch: completed
+D:\projects\VanKiep\output\2026-12-03_boss_chibi\finish-ho.tmp.ps1
+diff --git a/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1 b/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..84725609c380750c217421e49ad447e1e1e1f7f2
+--- /dev/null
++++ b/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1
+@@ -0,0 +1,75 @@
++param([string]$Raw)
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++$out = 'output/2026-12-03_boss_chibi'
++$assets = 'godot/assets/enemies_chibi'
++
++function Get-Bounds($bitmap, [int]$threshold) {
++    $left = $bitmap.Width
++    $top = $bitmap.Height
++    $right = -1
++    $bottom = -1
++    for ($y = 0; $y -lt $bitmap.Height; $y++) {
++        for ($x = 0; $x -lt $bitmap.Width; $x++) {
++            if ($bitmap.GetPixel($x, $y).A -lt $threshold) { continue }
++            if ($x -lt $left) { $left = $x }
++            if ($x -gt $right) { $right = $x }
++            if ($y -lt $top) { $top = $y }
++            $bottom = $y
++        }
++    }
++    if ($right -lt 0) { throw 'No visible pixels.' }
++    [Drawing.Rectangle]::FromLTRB($left,$top,($right+1),($bottom+1))
++}
++function New-Graphics($bitmap) {
++    $g = [Drawing.Graphics]::FromImage($bitmap)
++    $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++    $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::Half
++    $g
++}
++$src = [Drawing.Bitmap]::new($Raw)
++if (@($src.GetPixel(0,0).A,$src.GetPixel(($src.Width-1),0).A,$src.GetPixel(0,($src.Height-1)).A,$src.GetPixel(($src.Wi
+dth-1),($src.Height-1)).A) -ne 0) {
++    throw 'Expected native alpha in the ImageGen source.'
++}
++$bounds = Get-Bounds $src 16
++$width = [int][Math]::Round(326*$bounds.Width/$bounds.Height)
++$target = [Drawing.Bitmap]::new(384,384,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
++$g = New-Graphics $target
++$g.Clear([Drawing.Color]::Transparent)
++$g.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceCopy
++$rect = [Drawing.Rectangle]::new([int][Math]::Floor((384-$width)/2),27,$width,326)
++$g.DrawImage($src,$rect,$bounds,[Drawing.GraphicsUnit]::Pixel)
++$g.Dispose()
++$src.Dispose()
++$target.Save("$out/ho-stage.tmp.png",[Drawing.Imaging.ImageFormat]::Png)
++$target.Dispose()
++$target = [Drawing.Bitmap]::new((Resolve-Path "$out/ho-stage.tmp.png").Path)
++$bounds = Get-Bounds $target 16
++$corners = @($target.GetPixel(0,0).A,$target.GetPixel(383,0).A,$target.GetPixel(0,383).A,$target.GetPixel(383,383).A)
++if ($target.Width -ne 384 -or $target.Height -ne 384 -or ($corners -ne 0) -or [Math]::Abs($bounds.Bottom/384-0.92) 
+-gt 0.03 -or [Math]::Abs($bounds.Height/384-0.85) -gt 0.01 -or [Math]::Abs($bounds.Left-(384-$bounds.Right)) -gt 2) {
++    throw "Invalid sprite geometry $bounds, corners $corners"
++}
++Write-Output "Sprite 384x384; corners $corners; visible bounds $bounds; feet edge $($bounds.Bottom); right margin 
+$(384-$bounds.Right)"
++$sheet = [Drawing.Bitmap]::new(636,160)
++$g = New-Graphics $sheet
++$g.Clear([Drawing.Color]::FromArgb(185,160,127))
++$mobs = 'yeu_lang','phong_ho','thach_quy'
++$bosses = 'lang_vuong','ho_vuong','huyen_quy'
++for ($i = 0; $i -lt 3; $i++) {
++    foreach ($entry in @(@($mobs[$i],60,12),@($bosses[$i],120,77))) {
++        $source = if ($entry[0] -eq 'ho_vuong') { $target } else {
++            [Drawing.Bitmap]::new((Resolve-Path "$assets/$($entry[0]).png").Path)
++        }
++        $bounds = Get-Bounds $source 16
++        $height = [int]$entry[1]
++        $width = [int][Math]::Round($height*$bounds.Width/$bounds.Height)
++        $x = 212*$i+[int]$entry[2]+[int][Math]::Floor(($height-$width)/2)
++        $dest = [Drawing.Rectangle]::new($x,140-$height,$width,$height)
++        $g.DrawImage($source,$dest,$bounds,[Drawing.GraphicsUnit]::Pixel)
++        if ($entry[0] -ne 'ho_vuong') { $source.Dispose() }
++    }
++}
++$target.Dispose()
++$g.Dispose()
++$sheet.Save("$out/sheet-stage.tmp.png",[Drawing.Imaging.ImageFormat]::Png)
++$sheet.Dispose()
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& ([scriptblock]::Create((Get-Content -Raw 
+'output/2026-12-03_boss_chibi/finish-ho.tmp.ps1'))) 'C:\\Users\\KienBui\\.codex\\generated_images\\01a23ab2-ed66-75d3-a
+f71-cebc59e77e2f\\exec-100c1377-2fd0-4458-9fa2-9f037bb7a67c.png'" in D:\projects\VanKiep
+ succeeded in 1833ms:
+Sprite 384x384; corners 0 0 0 0; visible bounds {X=27,Y=27,Width=329,Height=326}; feet edge 353; right margin 28
+
+apply patch
+patch: completed
+D:\projects\VanKiep\output\2026-12-03_boss_chibi\codex_report_ho_vuong_v2.md
+diff --git a/output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md 
+b/output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..21095ea6d8c58040b71d7373ec86a3284f941809
+--- /dev/null
++++ b/output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md
+@@ -0,0 +1,8 @@
++# Hồ Vương v2
++
++Đã vẽ lại Hồ Vương của Vận Kiếp, boss đợt 20 hành Hỏa, bằng ImageGen tích hợp. Ảnh ghép cũ và sprite Hồ Vương cũ được 
+dùng làm tham chiếu. Lượt đầu có tám đuôi. Lượt chỉnh sửa bổ sung đuôi thứ chín bên dưới quạt đuôi. Prompt tạo ảnh và 
+prompt chỉnh sửa nằm trong dòng Hồ Vương của manifest.
++
++- Sprite PNG RGBA 384 × 384 px. Alpha ở bốn góc đều bằng 0. Script PowerShell tạm giữ alpha gốc, cắt vùng hình và thu 
+nhỏ bằng nội suy bicubic trước khi căn khung.
++- Vùng hình ở ngưỡng alpha ≥ 16 cao 326 px (84,9%), lề trái 27 px và lề phải 28 px. Mép dưới tại bàn chân trước là 
+353/384 px (91,9%).
++- Kiểm tra trực quan xác nhận mặt quay trái góc 3/4, chín chóp đuôi tách rõ, ấn vàng hình lá bùa, xích đồng gãy và 
+khói đỏ. Không thấy bóng đổ hay quầng trắng.
++- [Contact sheet](contact_sheet.png) giữ bố cục 636 × 160 px, nền `#B9A07F`, boss 120 px và yêu thường 60 px cùng 
+đường chân. Ba cặp theo thứ tự sói, cáo và rùa.
+diff --git a/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1 b/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..84725609c380750c217421e49ad447e1e1e1f7f2
+--- /dev/null
++++ b/output/2026-12-03_boss_chibi/finish-ho.tmp.ps1
+@@ -0,0 +1,75 @@
++param([string]$Raw)
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++$out = 'output/2026-12-03_boss_chibi'
++$assets = 'godot/assets/enemies_chibi'
++
++function Get-Bounds($bitmap, [int]$threshold) {
++    $left = $bitmap.Width
++    $top = $bitmap.Height
++    $right = -1
++    $bottom = -1
++    for ($y = 0; $y -lt $bitmap.Height; $y++) {
++        for ($x = 0; $x -lt $bitmap.Width; $x++) {
++            if ($bitmap.GetPixel($x, $y).A -lt $threshold) { continue }
++            if ($x -lt $left) { $left = $x }
++            if ($x -gt $right) { $right = $x }
++            if ($y -lt $top) { $top = $y }
++            $bottom = $y
++        }
++    }
++    if ($right -lt 0) { throw 'No visible pixels.' }
++    [Drawing.Rectangle]::FromLTRB($left,$top,($right+1),($bottom+1))
++}
++function New-Graphics($bitmap) {
++    $g = [Drawing.Graphics]::FromImage($bitmap)
++    $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++    $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::Half
++    $g
++}
++$src = [Drawing.Bitmap]::new($Raw)
++if (@($src.GetPixel(0,0).A,$src.GetPixel(($src.Width-1),0).A,$src.GetPixel(0,($src.Height-1)).A,$src.GetPixel(($src.Wi
+dth-1),($src.Height-1)).A) -ne 0) {
++    throw 'Expected native alpha in the ImageGen source.'
++}
++$bounds = Get-Bounds $src 16
++$width = [int][Math]::Round(326*$bounds.Width/$bounds.Height)
++$target = [Drawing.Bitmap]::new(384,384,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
++$g = New-Graphics $target
++$g.Clear([Drawing.Color]::Transparent)
++$g.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceCopy
++$rect = [Drawing.Rectangle]::new([int][Math]::Floor((384-$width)/2),27,$width,326)
++$g.DrawImage($src,$rect,$bounds,[Drawing.GraphicsUnit]::Pixel)
++$g.Dispose()
++$src.Dispose()
++$target.Save("$out/ho-stage.tmp.png",[Drawing.Imaging.ImageFormat]::Png)
++$target.Dispose()
++$target = [Drawing.Bitmap]::new((Resolve-Path "$out/ho-stage.tmp.png").Path)
++$bounds = Get-Bounds $target 16
++$corners = @($target.GetPixel(0,0).A,$target.GetPixel(383,0).A,$target.GetPixel(0,383).A,$target.GetPixel(383,383).A)
++if ($target.Width -ne 384 -or $target.Height -ne 384 -or ($corners -ne 0) -or [Math]::Abs($bounds.Bottom/384-0.92) 
+-gt 0.03 -or [Math]::Abs($bounds.Height/384-0.85) -gt 0.01 -or [Math]::Abs($bounds.Left-(384-$bounds.Right)) -gt 2) {
++    throw "Invalid sprite geometry $bounds, corners $corners"
++}
++Write-Output "Sprite 384x384; corners $corners; visible bounds $bounds; feet edge $($bounds.Bottom); right margin 
+$(384-$bounds.Right)"
++$sheet = [Drawing.Bitmap]::new(636,160)
++$g = New-Graphics $sheet
++$g.Clear([Drawing.Color]::FromArgb(185,160,127))
++$mobs = 'yeu_lang','phong_ho','thach_quy'
++$bosses = 'lang_vuong','ho_vuong','huyen_quy'
++for ($i = 0; $i -lt 3; $i++) {
++    foreach ($entry in @(@($mobs[$i],60,12),@($bosses[$i],120,77))) {
++        $source = if ($entry[0] -eq 'ho_vuong') { $target } else {
++            [Drawing.Bitmap]::new((Resolve-Path "$assets/$($entry[0]).png").Path)
++        }
++        $bounds = Get-Bounds $source 16
++        $height = [int]$entry[1]
++        $width = [int][Math]::Round($height*$bounds.Width/$bounds.Height)
++        $x = 212*$i+[int]$entry[2]+[int][Math]::Floor(($height-$width)/2)
++        $dest = [Drawing.Rectangle]::new($x,140-$height,$width,$height)
++        $g.DrawImage($source,$dest,$bounds,[Drawing.GraphicsUnit]::Pixel)
++        if ($entry[0] -ne 'ho_vuong') { $source.Dispose() }
++    }
++}
++$target.Dispose()
++$g.Dispose()
++$sheet.Save("$out/sheet-stage.tmp.png",[Drawing.Imaging.ImageFormat]::Png)
++$sheet.Dispose()
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference = '"'Stop'
+"'$out = '"'output/2026-12-03_boss_chibi'
+"'$asset = '"'godot/assets/enemies_chibi/ho_vuong.png'
+"'$manifest = (Resolve-Path '"'godot/assets/MANIFEST.md').Path
+"'$encoding = [Text.UTF8Encoding]::new($false,$true)
+$bytes = [IO.File]::ReadAllBytes($manifest)
+$original = $encoding.GetString($bytes)
+$pattern = '"'(?m)"'^'"\\| "'`godot/assets/enemies_chibi/ho_vuong'"\\.png"'`[''^'"\\r\\n]*'
+"'$regex = [regex]::new($pattern)
+if ($regex.Matches($original).Count -ne 1) { throw '"'Expected exactly one manifest row.' }
+"'$row = '"'| "'`godot/assets/enemies_chibi/ho_vuong.png` | 384×384 px | Original Vận Kiếp full-body game sprite of Hồ 
+Vương, a Fire wave-20 nine-tailed fox beast from East Asian folklore. Reference 1 (contact sheet) for ink brush 
+rendering and the game'"''s chibi boss scale only; reference 2 (existing fox) for fox identity and facing only. 
+Redesign the fox completely as a heavyweight muscular quadruped with massive shoulder muscles, oversized rounded chibi 
+head, short broad feral muzzle, small ragged fox ears, thick planted paws, lunging toward the LEFT in three-quarter 
+view, snarling with exposed fangs and glowing red eyes. No markings around eyes. Blazing vermilion-orange fur 
+darkening to burnt umber across the back, ink-wash cloud swirls on fur, golden leaf-shaped talisman seal on forehead 
+with abstract emblem, snapped aged bronze binding chain around neck and ankles. Compact red fire-smoke curls near feet 
+and shoulders, no ground shadow. The true fox tail fan is crucial: exactly NINE impressively thick fox tails curling 
+like flames, each with one unmistakable tip, countable by nine separated outer silhouettes sweeping clockwise from 
+above the head, across the top, and down the right to the lower right. Clear negative-space notches between every 
+adjacent tip. No extra wisps at the outer tips. Keep all paws and all nine tail ends within a square crop, a compact 
+near-square silhouette. Actual transparent background, no white fringe, no lettering, no watermark. Chinese xianxia 
+ink wash combined with clean painted 2D game art, bold brush outlines, dark ink, old-paper highlights, aged gold, 
+cinnabar, upper-left light, readable at 48 pixels. Original creature design. **ImageGen edit.** Surgical edit of this 
+original Vận Kiếp game sprite. It currently has EIGHT large bushy tails that must remain intact and individually 
+countable. Add one single NINTH tail at the bottom of the fan, BELOW the existing bottommost tail on the right, 
+emerging behind the rump and curling to the lower right between the current bottom tail and the right hind paw. Its 
+endpoint is near 92% x, 84% y of the whole image. This added tail is full and thick like the others, with a single 
+curled flame tip and a clear transparent notch separating the tip from the tail above. Result must show precisely nine 
+independent thick fox tails. Preserve the left-facing snarling chibi beast, golden talisman, snapped bronze chains, 
+all four paws, ink-wash cloud motifs, palette and brush style. Zoom out slightly to leave generous clear margins on 
+all sides and fit the entire art without clipping. Truly transparent background. No text, no floor shadow. | boss 
+chibi, 30 đợt, v2 hung dữ |'
+"'$updated = $regex.Replace($original,[Text.RegularExpressions.MatchEvaluator]{param($match) $row})
+$expectedSprite = (Get-FileHash -LiteralPath "$out/ho-stage.tmp.png").Hash
+$expectedSheet = (Get-FileHash -LiteralPath "$out/sheet-stage.tmp.png").Hash
+Copy-Item -LiteralPath "$out/ho-stage.tmp.png" -Destination $asset
+Copy-Item -LiteralPath "$out/sheet-stage.tmp.png" -Destination "$out/contact_sheet.png"
+[IO.File]::WriteAllText($manifest,$updated,$encoding)
+if ((Get-FileHash -LiteralPath $asset).Hash -ne $expectedSprite -or (Get-FileHash -LiteralPath 
+"$out/contact_sheet.png").Hash -ne $expectedSheet -or $encoding.GetString([IO.File]::ReadAllBytes($manifest)) -cne 
+$updated -or !(Test-Path -LiteralPath "$out/codex_report_ho_vuong_v2.md")) { throw '"'Published output verification 
+failed.' }
+Remove-Item -LiteralPath \""'$out/ho-stage.tmp.png","$out/sheet-stage.tmp.png","$out/finish-ho.tmp.ps1"
+Write-Output '"'Verified published PNGs, manifest row, and report. Removed temporary files.'" in D:\projects\VanKiep
+ succeeded in 560ms:
+Verified published PNGs, manifest row, and report. Removed temporary files.
+
+codex
+Đã vẽ lại [Hồ Vương v2](/D:/projects/VanKiep/godot/assets/enemies_chibi/ho_vuong.png) bằng ImageGen. Sprite có dáng 
+chồm nặng, mặt quay trái góc 3/4, chín đuôi lửa đếm được, ấn vàng trên trán và xích đồng gãy.
+
+PNG đúng **384 × 384 px**, alpha bằng 0 ở cả bốn góc, chân ở **91,9%** chiều cao khung. Đã cập nhật [ảnh ghép ba cặp 
+boss và yêu thường](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/contact_sheet.png), ghi prompt mới vào 
+[MANIFEST.md](/D:/projects/VanKiep/godot/assets/MANIFEST.md:153) và xóa script tạm.
+
+[Báo cáo kiểm tra](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md)
+tokens used
+42,437
+Đã vẽ lại [Hồ Vương v2](/D:/projects/VanKiep/godot/assets/enemies_chibi/ho_vuong.png) bằng ImageGen. Sprite có dáng chồm nặng, mặt quay trái góc 3/4, chín đuôi lửa đếm được, ấn vàng trên trán và xích đồng gãy.
+
+PNG đúng **384 × 384 px**, alpha bằng 0 ở cả bốn góc, chân ở **91,9%** chiều cao khung. Đã cập nhật [ảnh ghép ba cặp boss và yêu thường](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/contact_sheet.png), ghi prompt mới vào [MANIFEST.md](/D:/projects/VanKiep/godot/assets/MANIFEST.md:153) và xóa script tạm.
+
+[Báo cáo kiểm tra](/D:/projects/VanKiep/output/2026-12-03_boss_chibi/codex_report_ho_vuong_v2.md)

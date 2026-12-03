@@ -19,13 +19,177 @@ func check(cond: bool, name: String) -> void:
 		print("  FAIL ", name)
 
 
+## Trận chỉ có 1 boss (hàng đợi trống) ở đợt w; đệ tử khởi đầu không đánh và không chết để đo chiêu boss.
+func boss_battle(w: int, type: String, el: String) -> Array:
+	var g = Game.new(70 + w)
+	g.wave = w
+	g.veins = 99
+	var b = g.begin_battle()
+	b.q.clear()
+	for u in b.units:
+		u.dmg = 0.0
+		u.hp = 1e9
+		u.max_hp = 1e9
+	var e = b.spawn({"type": type, "el": el, "row": 1.0}, 10.0)
+	return [b, e]
+
+
+func count_fx(b, text: String) -> int:
+	return b.fx.filter(func(f): return f.text == text).size()
+
+
+func test_30_dot_boss() -> void:
+	print("== 30 đợt và boss")
+	check(Game.WAVE_COUNT == 30 and VK.WAVES.size() == Game.WAVE_COUNT, "Một ván 30 đợt")
+	var boss_at := {}
+	for w in range(1, VK.WAVES.size() + 1):
+		for grp in VK.WAVES[w - 1]:
+			if VK.is_boss(grp[0]):
+				boss_at[w] = grp[0]
+	check(boss_at == {10: "lang_vuong", 20: "ho_vuong", 30: "huyen_quy"}, "Boss đúng ở đợt 10/20/30, không đợt nào khác: %s" % str(boss_at))
+	check(not VK.ENEMY.has("boss") and not VK.ENEMY.has("clone"), "Bỏ Huyết Ảnh Ma Quân và phân thân")
+	var skills := {"lang_vuong": "frenzy", "ho_vuong": "summon_fox", "huyen_quy": "shell"}
+	var sk_ok := true
+	for id in skills:
+		sk_ok = sk_ok and VK.ENEMY.has(id) and VK.ENEMY[id].get("boss", false) and VK.ENEMY[id].get("skill", "") == skills[id]
+	check(sk_ok, "Ba boss có cờ boss và chiêu riêng")
+	check(VK.boss_waves() == [10, 20, 30], "boss_waves() = [10, 20, 30]")
+	check(VK.enemy_tex("lang") == VK.ENEMY.lang.tex, "Yêu thường dùng sprite của mình")
+	check(VK.tex(VK.enemy_tex("lang_vuong")) != null and VK.tex(VK.enemy_tex("huyen_quy")) != null, "Boss luôn có sprite (thiếu thì dùng sprite cùng loài)")
+
+	# tăng sức theo đợt
+	check(VK.wave_scale(1) == Vector2(1, 1), "wave_scale(1) = (1, 1)")
+	var inc_ok := true
+	for w in range(2, 31):
+		inc_ok = inc_ok and VK.wave_scale(w).x > VK.wave_scale(w - 1).x and VK.wave_scale(w).y > VK.wave_scale(w - 1).y
+	check(inc_ok, "wave_scale tăng ngặt theo đợt")
+	var ga = Game.new(60)
+	ga.wave = 1
+	var ea = ga.begin_battle().spawn({"type": "lang", "el": "Mộc"}, 10.0)
+	var gb = Game.new(60)
+	gb.wave = 20
+	var eb = gb.begin_battle().spawn({"type": "lang", "el": "Mộc"}, 10.0)
+	check(eb.max_hp > ea.max_hp and eb.dmg > ea.dmg, "Yêu lang đợt 20 máu & công lớn hơn đợt 1")
+	check(is_equal_approx(eb.max_hp, ea.max_hp * VK.wave_scale(20).x), "Máu yêu nhân wave_scale")
+
+	# Lang Vương — Cuồng hoá
+	var r: Array = boss_battle(10, "lang_vuong", "Mộc")
+	var b = r[0]
+	var e = r[1]
+	var asp0: float = e.aspd
+	var sp0: float = e.sp
+	e.hp = e.max_hp * 0.6
+	b.step()
+	check(is_equal_approx(e.aspd, asp0) and count_fx(b, "Cuồng hoá!") == 0, "Lang Vương: trên 50% máu chưa cuồng hoá")
+	e.hp = e.max_hp * 0.5
+	b.step()
+	check(is_equal_approx(e.aspd, asp0 * 1.5) and is_equal_approx(e.sp, sp0 * 1.5) and count_fx(b, "Cuồng hoá!") == 1, "Lang Vương: ≤ 50% máu → tốc đánh & tốc chạy ×1,5")
+	e.hp = e.max_hp * 0.2
+	for i in 5:
+		b.step()
+	check(is_equal_approx(e.aspd, asp0 * 1.5) and count_fx(b, "Cuồng hoá!") == 1, "Lang Vương: cuồng hoá chỉ 1 lần")
+
+	# Hồ Vương — triệu Phong hồ
+	r = boss_battle(20, "ho_vuong", "Hỏa")
+	b = r[0]
+	e = r[1]
+	var times: Array = []
+	var last := 0
+	var new_rows: Array = []
+	while b.n < 170 and b.over == "":
+		var t0: float = b.n / 10.0
+		b.step()
+		var foxes: Array = b.enemies.filter(func(x): return x.type == "ho")
+		if foxes.size() != last:
+			times.append([t0, foxes.size() - last])
+			for x in foxes.slice(last):
+				new_rows.append(x.row)
+			last = foxes.size()
+	check(times.size() == 3 and times.all(func(x): return x[1] == 2), "Hồ Vương: mỗi lần triệu đúng 2 Phong hồ: %s" % str(times))
+	check(times.size() == 3 and is_equal_approx(times[0][0], 4.0) and is_equal_approx(times[1][0], 10.0) and is_equal_approx(times[2][0], 16.0), "Hồ Vương: lần đầu sau 4 s, rồi mỗi 6 s")
+	var foxes2: Array = b.enemies.filter(func(x): return x.type == "ho")
+	check(foxes2.all(func(x): return x.el == "Hỏa") and new_rows == [0.0, 2.0, 0.0, 2.0, 0.0, 2.0], "Phong hồ triệu ra cùng hành boss, hàng 0 và 2")
+	check(is_equal_approx(foxes2[0].max_hp, VK.ENEMY.ho.hp * Battle.ENEMY_HP_MULT * VK.wave_scale(20).x), "Phong hồ được triệu cũng nhân wave_scale")
+	var alive_fox: int = foxes2.filter(func(x): return x.alive).size()
+	b._lose()
+	check(b.veins_lost == VK.BOSS_LOSS + alive_fox, "Thua trận: boss 5 máu, mỗi hồ được triệu còn sống 1 máu")
+
+	# Huyền Quy — Huyền Giáp
+	r = boss_battle(30, "huyen_quy", "Thổ")
+	b = r[0]
+	e = r[1]
+	var src = b.units[0]
+	var full_d: float = 10.0 * VK.mult(src.el, e.el)
+	e.hp = e.max_hp * 0.8
+	var h0: float = e.hp
+	b.hit(src, e, 10.0)
+	check(is_equal_approx(h0 - e.hp, full_d), "Huyền Quy: trên 50% máu nhận đủ sát thương")
+	e.hp = e.max_hp * 0.5
+	b.step()
+	check(count_fx(b, "Huyền Giáp!") == 1, "Huyền Quy: ≤ 50% máu → Huyền Giáp")
+	h0 = e.hp
+	b.hit(src, e, 10.0)
+	check(is_equal_approx(h0 - e.hp, full_d * 0.4), "Huyền Giáp: giảm 60% sát thương nhận")
+	for i in 35:
+		b.step()
+	h0 = e.hp
+	b.hit(src, e, 10.0)
+	check(is_equal_approx(h0 - e.hp, full_d * 0.4), "Huyền Giáp: vẫn còn ở giây 3,5")
+	for i in 10:
+		b.step()
+	h0 = e.hp
+	b.hit(src, e, 10.0)
+	check(is_equal_approx(h0 - e.hp, full_d), "Huyền Giáp: hết sau 4 s")
+	e.hp = e.max_hp * 0.2
+	for i in 5:
+		b.step()
+	h0 = e.hp
+	b.hit(src, e, 10.0)
+	check(is_equal_approx(h0 - e.hp, full_d) and count_fx(b, "Huyền Giáp!") == 1, "Huyền Giáp: chỉ 1 lần")
+
+	# luật ván 30 đợt
+	var gf = Game.new(61)
+	gf.wave = 29
+	gf.finish_wave("win")
+	check(gf.phase == "prep" and gf.wave == 30, "Thắng đợt 29 → sang đợt 30")
+	gf.finish_wave("win")
+	check(gf.phase == "end" and gf.result == "win", "Thắng đợt 30 → thắng ván")
+	var gl10 = Game.new(62)
+	gl10.wave = 10
+	gl10.veins = 4
+	gl10.finish_wave("lose")
+	check(gl10.phase == "prep" and gl10.wave == 11, "Thua đợt 10 còn máu → sang đợt 11")
+	check(gl10.stats.bosses.is_empty(), "Thua đợt boss: không tính đã hạ boss")
+
+	# Đạo Vận
+	var gdv = Game.new(63)
+	gdv.veins = 99
+	gdv.wave = 10
+	gdv.finish_wave("win")
+	gdv.wave = 20
+	gdv.finish_wave("lose")
+	gdv.wave = 30
+	gdv.finish_wave("win")
+	check(gdv.stats.bosses == [10, 30], "Ghi lại các boss đã hạ")
+	check(gdv.dao_van_earned == 10 + 2 * 2 + 4, "Đạo Vận thắng: 30/3 + 2 boss × 2 + 4 = 18 (được %d)" % gdv.dao_van_earned)
+	check(gdv.dao_van_breakdown.any(func(x): return x[0] == "Vượt 30 đợt" and x[1] == 10), "Dòng Đạo Vận 'Vượt 30 đợt' = 10")
+	var gdl = Game.new(64)
+	gdl.veins = 99
+	gdl.wave = 10
+	gdl.finish_wave("win")
+	gdl.wave = 14
+	gdl.veins = 0
+	gdl.finish_wave("lose")
+	check(gdl.result == "lose" and gdl.dao_van_earned == 13 / 3 + 2, "Đạo Vận thua đợt 14: 13/3 + 1 boss × 2 = 6 (được %d)" % gdl.dao_van_earned)
+
+
 func _init() -> void:
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
-	check(g0.units.is_empty() and g0.stones == 20 and g0.veins == 10, "Ván mới: không đệ tử, 20 linh thạch, 10 máu")
+	check(g0.units.is_empty() and g0.stones == 50 and g0.veins == 10, "Ván mới: không đệ tử, 50 linh thạch, 10 máu")
 	check(g0.spin_cost() == 10, "Khai quẻ lần đầu tốn 10")
 	g0.spin()
-	check(g0.stones == 10 and g0.spin_cost() == 15, "Mỗi lần khai quẻ giá +5")
+	check(g0.stones == 40 and g0.spin_cost() == 15, "Mỗi lần khai quẻ giá +5")
 	Game.STARTER_UNIT = true # các test dưới dùng Thể tu khởi đầu (units[0])
 
 	print("== Ngũ hành")
@@ -97,8 +261,8 @@ func _init() -> void:
 	gsw.place(sw1.id, sw2p.x, sw2p.y)
 	check(Vector2(sw1.pos, sw1.row).is_equal_approx(sw2p) and Vector2(sw2.pos, sw2.row).is_equal_approx(sw1p), "Hai người trên sân thả đè nhau thì đổi chỗ")
 	var gsu = Game.new(35, {"start_unit": 1})
-	check(gsu.units.size() == 2 and gsu.units.all(func(u): return u.pos >= 0.0), "Song Tu: cả hai đệ tử đều trên sân")
-	check(is_equal_approx(gsu.units[1].pos, 2.0) and is_equal_approx(gsu.units[1].row, 1.0), "Song Tu: đệ tử thêm đứng ở chỗ trống đầu tiên (2,0; 1,0)")
+	check(gsu.units.size() == 2 and gsu.units.all(func(u): return u.pos >= 0.0), "Mod start_unit: cả hai đệ tử đều trên sân")
+	check(is_equal_approx(gsu.units[1].pos, 2.0) and is_equal_approx(gsu.units[1].row, 1.0), "Mod start_unit: đệ tử thêm đứng ở chỗ trống đầu tiên (2,0; 1,0)")
 	var gv = Game.new(36, {"start_veins": 3, "cap_veins": 3})
 	check(gv.veins <= gv.vein_max, "Linh mạch đầu ván không vượt mức tối đa khi có cả hai hiệu ứng")
 	var tree_js = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_tree.json"))
@@ -176,21 +340,32 @@ func _init() -> void:
 	var bl0 = gl0.begin_battle()
 	bl0.run_to_end()
 	check(bl0.over == "lose" and bl0.veins_lost == 6 and gl0.veins == 4, "Không có đệ tử: thua ngay, −1 máu mỗi yêu (6)")
+	var st0: int = gl0.stones
+	var rw0: int = gl0.wave_reward()
 	gl0.finish_wave("lose")
 	check(gl0.phase != "end" and gl0.wave == 3, "Thua trận còn máu thì sang đợt kế")
+	check(rw0 > 0 and gl0.stones == st0 + rw0, "Thua trận còn máu vẫn nhận thưởng linh thạch như thắng")
 	var gl1 = Game.new(35)
-	gl1.wave = 6
+	gl1.wave = 10
 	gl1.units.clear() # trận không có đệ tử
 	var bl1 = gl1.begin_battle()
 	bl1.run_to_end()
-	check(bl1.veins_lost == 5 + 5, "Ma Quân tính 5 máu")
+	check(bl1.veins_lost == VK.BOSS_LOSS + 6, "Boss (Lang Vương) tính 5 máu, 6 yêu lang mỗi con 1")
 	gl1.finish_wave("lose")
-	check(gl1.phase == "end" and gl1.result == "lose", "Thua đợt Ma Quân hoặc hết máu là thua ván")
+	check(gl1.phase == "end" and gl1.result == "lose", "Thua đợt boss mà hết máu là thua ván")
 	var gl2 = Game.new(36, {"block_first_leak": true})
 	gl2.units.clear() # trận không có đệ tử
 	var bl2 = gl2.begin_battle()
 	bl2.run_to_end()
-	check(bl2.veins_lost == 0 and gl2.veins == 10, "Hộ Sơn Trận: lần thua đầu không mất máu")
+	var gl2n = Game.new(36)
+	gl2n.units.clear()
+	var bl2n = gl2n.begin_battle()
+	bl2n.run_to_end()
+	var full_loss: int = bl2n.veins_lost
+	check(full_loss > 1 and bl2.veins_lost == ceili(full_loss / 2.0) and gl2.veins == 10 - ceili(full_loss / 2.0), "Hộ Sơn Trận: lần thua đầu chỉ mất nửa máu (làm tròn lên)")
+	var bl2b = gl2.begin_battle()
+	bl2b.run_to_end()
+	check(bl2b.veins_lost == full_loss, "Hộ Sơn Trận: chỉ áp dụng lần thua đầu")
 	var ga9 = Game.new(37)
 	ga9.units[0].pos = 1.0
 	var ba9 = ga9.begin_battle()
@@ -226,6 +401,69 @@ func _init() -> void:
 	s0 = ge.stones
 	ge.finish_wave("win")
 	check(ge.stones == s0 + Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * 5, "Thắng đợt 5: + thưởng cơ bản + 5 × thưởng mỗi đợt")
+	var gw = Game.new(52)
+	var rws: Array = []
+	for w in range(1, 6):
+		gw.wave = w
+		rws.append(gw.wave_reward())
+	var rising := true
+	for i in range(1, rws.size()):
+		rising = rising and rws[i] > rws[i - 1]
+	check(rising, "Thưởng đợt tăng ngặt theo đợt: %s" % str(rws))
+	check(Game.WAVE_REWARD_BASE == 15 and Game.WAVE_REWARD_PER == 4, "Thưởng đợt = 15 + 4 × đợt")
+	gw.wave = 1
+	var rw_1: int = gw.wave_reward()
+	gw.wave = 29
+	check(rw_1 == 19 and gw.wave_reward() == 131, "Thưởng đợt 1 = 19, đợt 29 = 131")
+	# chuỗi thua gỡ thế
+	var gls = Game.new(53)
+	gls.veins = 99 # đủ máu để thua nhiều lần
+	gls.wave = 1
+	var b0: int = gls.stones
+	var lt1: int = gls.wave_reward()
+	check(gls.wave_end_reward("lose") == lt1, "Thua lần 1: wave_end_reward = thưởng đợt")
+	gls.finish_wave("lose")
+	check(gls.loss_streak == 1 and gls.stones == b0 + lt1, "Thua lần 1: +thưởng đợt, chuỗi thua 1")
+	b0 = gls.stones
+	var lt2: int = gls.wave_reward() + Game.LOSS_STREAK_BONUS[1]
+	check(gls.wave_end_reward("lose") == lt2, "Thua lần 2: wave_end_reward có phụ thu")
+	gls.finish_wave("lose")
+	check(gls.loss_streak == 2 and gls.stones == b0 + lt2, "Thua lần 2 liên tiếp: + phụ thu LOSS_STREAK_BONUS[1]")
+	b0 = gls.stones
+	var lt3: int = gls.wave_reward() + Game.LOSS_STREAK_BONUS[2]
+	gls.finish_wave("lose")
+	b0 = gls.stones - b0
+	check(b0 == lt3, "Thua lần 3: + LOSS_STREAK_BONUS[2]")
+	check(gls.loss_streak_bonus(7) == Game.LOSS_STREAK_BONUS[-1] and gls.loss_streak_bonus(0) == 0, "Chuỗi vượt bảng dùng phần tử cuối; chuỗi 0 không phụ thu")
+	b0 = gls.stones
+	var rw: int = gls.wave_reward()
+	check(gls.wave_end_reward("win") == rw, "Thắng: wave_end_reward = thưởng đợt")
+	gls.finish_wave("win")
+	check(gls.loss_streak == 0 and gls.stones == b0 + rw, "Thắng: chuỗi thua về 0, chỉ nhận thưởng đợt")
+	check(gls.stats.lost_waves == 3, "Đếm số đợt thua còn máu")
+	# ván kết thúc: không thưởng
+	var gend = Game.new(54)
+	gend.wave = Game.WAVE_COUNT
+	var be: int = gend.stones
+	check(gend.wave_end_reward("lose") == 0 and gend.wave_end_reward("win") == 0, "Đợt cuối: wave_end_reward = 0")
+	gend.finish_wave("lose")
+	check(gend.phase == "end" and gend.stones == be, "Thua đợt cuối (Huyền Quy): hết ván, không cộng linh thạch")
+	var gdead = Game.new(55)
+	gdead.wave = 2
+	gdead.veins = 0
+	be = gdead.stones
+	gdead.finish_wave("lose")
+	check(gdead.phase == "end" and gdead.stones == be, "Hết máu: hết ván, không cộng linh thạch")
+	# reset giá khai quẻ mỗi đợt
+	for res in ["win", "lose"]:
+		var gsr = Game.new(56)
+		gsr.veins = 99
+		gsr.stones = 999
+		gsr.spin()
+		gsr.spin()
+		check(gsr.spin_cost() > Game.SPIN_BASE, "(%s) đã quay thì giá tăng" % res)
+		gsr.finish_wave(res)
+		check(gsr.paid_spins == 0 and gsr.spin_cost() == Game.SPIN_BASE, "(%s) hết đợt: giá khai quẻ về %d" % [res, Game.SPIN_BASE])
 	var gd2 = Game.new(51)
 	var dz = gd2.recruit("kiem")
 	dz.pts = 3
@@ -249,6 +487,8 @@ func _init() -> void:
 			if gt3.stones != before - cost + Game.TAM_TAI_STONES * n_tam:
 				tam_ok = false
 	check(tam_seen and tam_ok, "Tam Tài: +5 mỗi bước rơi trúng ≥3 đường")
+
+	test_30_dot_boss()
 
 	print("== Phường Thị")
 	var Shop = load("res://scripts/shop.gd")
@@ -612,50 +852,43 @@ func _init() -> void:
 	check(gl.line_hits(["kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem"]).size() == 8, "Bàn toàn Kiếm → trúng cả 8 đường")
 	check(gl.line_hits(["tap", "tap", "tap", "the", "kiem", "loi", "dan", "the", "kiem"]).is_empty(), "Tạp khí không bao giờ trúng")
 	check(Game.line_cells([0, 3]) == [0, 1, 2, 3, 6], "Ô của hàng trên + cột trái (ô góc tính một lần)")
-	print("== Jackpot")
-	check(Game.jackpot_pts(1) == 1 and Game.jackpot_pts(2) == 3 and Game.jackpot_pts(3) == Game.TRUC_CO_PTS and Game.jackpot_pts(4) == Game.TRUC_CO_PTS and Game.jackpot_pts(5) == Game.KET_DAN_PTS and Game.jackpot_pts(8) == Game.KET_DAN_PTS, "Bảng jackpot: 1/2/3/4/5+ đường → tu vi 1/3/6/6/11")
-	check(Game.jackpot_pts(1, true) == Game.KET_DAN_PTS, "Cả bàn cùng môn → Kết Đan")
+	print("== Khai quẻ: mỗi đường trúng 1 đệ tử")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
-	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ từ jackpot: có bảng chọn 3 bị động, không tự cấp thêm skill")
+	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ (cửa hàng/đan dược): có bảng chọn 3 bị động, không tự cấp thêm skill")
 	var uk = gj.recruit("loi", Game.KET_DAN_PTS)
-	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan từ jackpot tính vào thống kê Kết Đan")
-	var jp_ok := true
+	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan tính vào thống kê Kết Đan")
+	var per_line_ok := true
 	var multi_seen := false
 	for k in 300:
 		var gm = Game.new(1000 + k)
 		gm.units.clear()
 		gm.stones = 999
-		var before: int = gm.units.size()
 		gm.spin()
-		var count := {}
-		var full := {}
-		var n_rec := 0
+		var n_hits := 0
+		var per_sect := {}
 		for st in gm.steps:
-			if st.recruits.size() != st.recruit_ids.size():
-				jp_ok = false
-			n_rec += st.recruits.size()
+			if st.recruits.size() != st.hits.size() or st.recruit_ids.size() != st.hits.size():
+				per_line_ok = false
 			for li in st.hits:
 				var s: String = st.grid[Game.LINES[li][0]]
-				count[s] = int(count.get(s, 0)) + 1
-			if st.hits.size() == 8:
-				full[st.grid[0]] = true
-		if gm.units.size() - before != count.size() or n_rec != count.size():
-			jp_ok = false
-		for s in count:
-			if int(count[s]) >= 2:
+				per_sect[s] = int(per_sect.get(s, 0)) + 1
+			n_hits += st.hits.size()
+		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != 1):
+			per_line_ok = false
+		for s in per_sect:
+			if int(per_sect[s]) >= 2:
 				multi_seen = true
-			var nu = gm.units.filter(func(x): return x.sect == s)
-			if nu.size() != 1 or int(nu[0].pts) != Game.jackpot_pts(int(count[s]), full.has(s)):
-				jp_ok = false
-	check(jp_ok, "Mỗi môn trúng ra đúng 1 đệ tử, tu vi theo tổng số đường (tính combo)")
-	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường")
+			if gm.units.filter(func(x): return x.sect == s).size() != int(per_sect[s]):
+				per_line_ok = false
+	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử tu vi 1 của môn đó")
+	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường (→ ≥2 đệ tử)")
 
 	print("== Một sơn môn")
 	var g3 = Game.new(3)
 	g3.wave = 3
 	var b3 = g3.begin_battle()
-	check(b3.q.size() == 6, "Đợt 3 gộp 4 Phong hồ + 2 Thạch quy")
+	check(b3.q.size() == 6, "Đợt 3 gộp 4 Phong hồ + 2 Yêu lang")
 	check(b3.units.size() == 1 and is_equal_approx(b3.units[0].pos, 5.0) and b3.units[0].row == 1, "Trận dùng vị trí & hàng của đệ tử")
 
 	print("== Cây kĩ năng")
@@ -668,8 +901,8 @@ func _init() -> void:
 	mt.unlock("moc.can_cot")
 	mt.unlock("moc.ngo_tinh")
 	var g4 = Game.new(5, mt.mods())
-	check(g4.stones == 21 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 21 linh thạch, giới hạn 14")
-	check(g4.veins == 12 and g4.vein_max == 12, "Địa Mạch: linh mạch 12")
+	check(g4.stones == 51 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 51 linh thạch, giới hạn 14")
+	check(g4.veins == 11 and g4.vein_max == 11, "Địa Mạch: linh mạch 11")
 	var m1 = g4.make_unit("loi")
 	var m2 = g4.make_unit("loi")
 	g4.units.append_array([m1, m2])
@@ -678,6 +911,51 @@ func _init() -> void:
 	check(m1.pts == 3 and mpre.pts_to == 3, "Ngộ Tính: lần hợp thành đầu +1 tu vi (xem trước tính cả thưởng)")
 	mt.reset_tree()
 	check(mt.owned.size() == 1 and mt.dao_van == 100, "Tẩy Tủy hoàn đủ Đạo Vận")
+
+	print("== Cây kĩ năng: nút tài nguyên đã giảm")
+	var mm = Meta.new("")
+	mm.dao_van = 100
+	for id in ["moc.can_cot", "moc.ngo_tinh", "moc.tang_kinh_mo_rong", "moc.song_tu"]:
+		mm.unlock(id)
+	var gm = Game.new(6, mm.mods())
+	check(gm.veins == 11 and gm.vein_max == 11, "Thanh Mộc Hộ Mạch: linh mạch 11")
+	check(gm.units.size() == (1 if Game.STARTER_UNIT else 0), "Song Tu: không còn đệ tử khởi đầu thêm")
+	check(gm.shop.bag.size() == 1 and gm.shop.bag[0].id == "tay_tuy_dan", "Song Tu: túi đan có sẵn 1 Tẩy Tủy Đan")
+	var mk = Meta.new("")
+	mk.dao_van = 100
+	for id in ["kim.tu_bao", "kim.linh_kho", "kim.thien_co", "kim.dai_dien"]:
+		mk.unlock(id)
+	var gdd = Game.new(7, mk.mods())
+	check(gdd.spin_cost() == 8, "Đại Diễn: lần khai quẻ đầu mỗi đợt −20% (10 → 8)")
+	gdd.spin()
+	check(gdd.spin_cost() == Game.SPIN_BASE + Game.SPIN_STEP, "Đại Diễn: lần quay sau trong đợt giá đủ")
+	gdd.veins = 99
+	gdd.finish_wave("lose")
+	check(gdd.spin_cost() == 8, "Đại Diễn: sang đợt mới lại được giảm")
+
+	print("== Vfx đòn đánh")
+	var gvx = Game.new(91)
+	gvx.units.clear()
+	var dvx: Dictionary = gvx.recruit("dan", 1, "Thủy")
+	dvx.pos = 4.5
+	var bvx = gvx.begin_battle()
+	var vx_seen_dan := false
+	var vx_seen_claw := false
+	var vx_dan_ok := true
+	var vx_claw_ok := true
+	for i in 400:
+		bvx.step()
+		for v in bvx.vfx:
+			if v.kind == "dan":
+				vx_seen_dan = true
+				vx_dan_ok = vx_dan_ok and v.get("el", "") == "Thủy"
+			if v.kind == "claw":
+				vx_seen_claw = true
+				vx_claw_ok = vx_claw_ok and v.get("el", "") == "Mộc" # đợt 1: yêu lang Mộc
+		if bvx.over != "":
+			break
+	check(vx_seen_dan and vx_dan_ok, "Đan sư đánh thường phát vfx 'dan' mang hành của Đan sư")
+	check(vx_seen_claw and vx_claw_ok, "Yêu cào phát vfx 'claw' mang hành của yêu")
 
 	print("== Tái lập")
 	var r1 = Bot.play(42, {})
@@ -709,6 +987,33 @@ func _init() -> void:
 		if Bot.play(s, full.mods()).result == "win":
 			wins2 += 1
 	print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
+
+	print("== Xoay lại 1 cột (1 lần mỗi đợt)")
+	var gr0 = Game.new(7)
+	check(not gr0.can_respin(), "Chưa khai quẻ thì chưa xoay lại được")
+	gr0.stones = 99
+	gr0.spin()
+	var miss0: int = gr0.miss
+	var spins0: int = gr0.stats.spins
+	var rbefore: Array = gr0.grid.duplicate()
+	var rub: int = gr0.units.size()
+	check(gr0.can_respin(), "Có bàn rồi thì xoay lại được")
+	gr0.respin_col(1)
+	var rgrid: Array = gr0.steps[0].grid
+	check(rgrid[0] == rbefore[0] and rgrid[3] == rbefore[3] and rgrid[6] == rbefore[6] and rgrid[2] == rbefore[2] and rgrid[5] == rbefore[5] and rgrid[8] == rbefore[8], "Xoay cột 2: cột 1 và 3 giữ nguyên")
+	var rnh := 0
+	for s in gr0.steps:
+		rnh += s.hits.size()
+	check(gr0.units.size() - rub == rnh, "Xoay lại: mỗi đường trúng chiêu mộ 1 đệ tử")
+	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Xoay lại không đổi Khí vận, không tính lần khai quẻ")
+	check(not gr0.can_respin(), "Đã dùng thì hết lượt trong đợt")
+	var rbt = gr0.begin_battle()
+	rbt.run_to_end()
+	gr0.finish_wave(rbt.over)
+	if gr0.phase == "prep":
+		gr0.stones = 99
+		gr0.spin()
+		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
 
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

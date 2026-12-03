@@ -1,0 +1,5 @@
+{
+  "arrow": "projectiles/arrow",
+  "missile": "projectiles/magic-missile",
+  "ball": "lightning/ball-lightning"
+}

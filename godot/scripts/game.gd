@@ -10,7 +10,7 @@ var seed_val := 0
 var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tông Môn Chiêu Mộ
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var mods: Dictionary = {}
-var stones := 20
+var stones := 50
 ## Số lần khai quẻ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
 var paid_spins := 0
 const SPIN_BASE := 10
@@ -22,22 +22,29 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
+var respin_used := false # đã dùng lượt xoay lại 1 cột của đợt này chưa
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần khai quẻ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
 ## 8 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo.
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+## Số đợt một ván (= VK.WAVES.size()); thắng đợt cuối là thắng ván.
+const WAVE_COUNT := 30
+## Đạo Vận cuối ván: mỗi boss đã hạ, và khi thắng ván.
+const DAO_VAN_PER_BOSS := 2
+const DAO_VAN_WIN := 4
 ## Chỉ xét 3 hàng ngang như luật cũ (để bộ cân bằng so sánh; luật hiện hành = false).
 static var ONLY_ROWS := false
 ## Số đường trúng cùng lúc (trong một bước rơi) để được Tam Tài Hội Tụ.
 const TAM_TAI_LINES := 3
-## Số đường cùng môn trong một lần quay để ra thẳng Kết Đan (JACKPOT).
-const JACKPOT_LINES := 5
 ## Núm kinh tế (static var để bot cân bằng chỉnh thử).
 static var TAM_TAI_STONES := 5
-static var WAVE_REWARD_BASE := 20
-static var WAVE_REWARD_PER := 2
+static var WAVE_REWARD_BASE := 15
+static var WAVE_REWARD_PER := 4
 static var DISCARD_PER_PTS := 2
+## Phụ thu gỡ thế cho lần thua thứ 1, 2, 3+ liên tiếp (còn máu). Chuỗi vượt bảng dùng phần tử cuối.
+static var LOSS_STREAK_BONUS := [0, 5, 10]
+var loss_streak := 0 # số đợt thua liên tiếp (còn máu); thắng thì về 0
 var steps: Array = [] # các bước rơi của lần khai quẻ gần nhất (cho hiệu ứng)
 const MAX_COMBO := 2
 var qi := false
@@ -70,7 +77,8 @@ var dao_van_earned := 0
 var dao_van_breakdown: Array = []
 var stats := {
 	"khac": 0, "bi": 0, "neu": 0, "early": 0, "recruited": 0, "spins": 0, "combos": 0,
-	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0,
+	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
+	"bosses": [], # các đợt boss đã thắng (10/20/30)
 }
 
 
@@ -102,6 +110,11 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		extra.row = sp.y
 		units.append(extra)
 		add_log("Song Tu: thêm %s linh căn %s." % [VK.SECT[extra.sect].name, extra.el])
+	for id in mods.get("start_items", []):
+		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
+		if shop.bag.size() < Shop.BAG_MAX:
+			shop.bag.append({"id": id})
+			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
 	for i in int(mods.get("start_relic", 0)):
 		var pool := Shop.items().keys().filter(func(id): return Shop.item(id).kind == "co_vat" and not shop.has_active(id))
 		if not pool.is_empty():
@@ -224,7 +237,10 @@ func spin_cost() -> int:
 	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
 		return 0
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
-	return maxi(1, roundi(base * (1.0 - shop.eff("spin_discount_pct") / 100.0)))
+	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
+	if paid_spins == 0: # Đại Diễn: lần quay trả phí đầu tiên của mỗi đợt (paid_spins reset mỗi đợt)
+		k *= 1.0 - float(mods.get("wave_first_spin_discount_pct", 0)) / 100.0
+	return maxi(1, roundi(base * k))
 
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).
@@ -277,6 +293,35 @@ func spin() -> void:
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
+	var any_hit := _resolve(gr)
+	if not any_hit:
+		miss += 1
+		add_log("Khai quẻ trượt.")
+	else:
+		miss = 0
+	shop.on_spin()
+
+
+## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
+## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần khai quẻ.
+func can_respin() -> bool:
+	return phase == "prep" and not respin_used and grid.size() == 9
+
+
+func respin_col(c: int) -> void:
+	if not can_respin() or c < 0 or c > 2:
+		return
+	respin_used = true
+	stats["respins"] = int(stats.get("respins", 0)) + 1
+	var gr: Array = grid.duplicate()
+	for r in 3:
+		gr[r * 3 + c] = roll_sym()
+	if not _resolve(gr):
+		add_log("Xoay lại cột %d: trượt." % (c + 1))
+
+
+## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
+func _resolve(gr: Array) -> bool:
 	# Đánh giá 8 đường (3 hàng, 3 cột, 2 chéo) + combo kiểu rơi: mọi ô thuộc đường trúng biến mất,
 	# trong từng cột ô còn lại dồn xuống, ô mới rơi vào từ trên. Tối đa MAX_COMBO lần rơi mỗi lần khai quẻ.
 	# Ô mới rút trên luồng ngẫu nhiên của bàn (cột trái → phải) → vẫn tất định.
@@ -286,19 +331,9 @@ func spin() -> void:
 	var combo := 0
 	var h: Array = []
 	var cells: Array = []
-	var count := {} # môn → tổng số đường trúng cả lần quay
-	var full := {} # môn → có bước cả 9 ô cùng môn
-	var first_step := {} # môn → chỉ số bước đầu tiên trúng (để hiệu ứng triệu hồi)
 	while true:
 		h = line_hits(cur)
 		cells = line_cells(h)
-		for li in h:
-			var a: String = cur[LINES[li][0]]
-			count[a] = int(count.get(a, 0)) + 1
-			if not first_step.has(a):
-				first_step[a] = steps.size()
-		if cur[0] != "tap" and cur.all(func(x): return x == cur[0]): # cả 9 ô cùng môn (đúng cả khi ONLY_ROWS)
-			full[cur[0]] = true
 		if h.size() >= TAM_TAI_LINES:
 			stones += TAM_TAI_STONES
 			add_log("Tam Tài Hội Tụ! +%d linh thạch." % TAM_TAI_STONES)
@@ -325,26 +360,17 @@ func spin() -> void:
 			for r in 3:
 				ng[r * 3 + c] = col[r]
 		cur = ng
-	# mỗi môn trúng ra đúng 1 đệ tử, tu vi theo tổng số đường (JACKPOT khi đủ JACKPOT_LINES hoặc cả bàn)
-	for s in VK.SECT_KEYS:
-		if not count.has(s):
-			continue
-		var pts := jackpot_pts(int(count[s]), full.has(s))
-		var nu := recruit(s, pts)
-		var st0: Dictionary = steps[int(first_step[s])]
-		st0.recruits.append(s)
-		st0.recruit_ids.append(nu.id)
-		if pts >= KET_DAN_PTS:
-			add_log("JACKPOT! %s Kết Đan." % VK.SECT[s].name)
-	if not any_hit:
-		miss += 1
-		add_log("Khai quẻ trượt. Khí vận %d/%d." % [mini(miss, qi_need()), qi_need()])
-	else:
-		miss = 0
+	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
+	for st in steps:
+		for li in st.hits:
+			var s: String = st.grid[LINES[li][0]]
+			var nu := recruit(s)
+			st.recruits.append(s)
+			st.recruit_ids.append(nu.id)
 	grid = cur
 	hits = h
 	hit_cells = cells
-	shop.on_spin()
+	return any_hit
 
 
 ## Các đường trúng trên bàn g (chỉ số trong LINES): ba ô cùng một biểu tượng môn phái (Tạp khí không tính).
@@ -369,7 +395,7 @@ static func line_cells(line_ids: Array) -> Array:
 	return out
 
 
-## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (jackpot, cửa hàng).
+## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (cửa hàng).
 ## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit. Trả về đệ tử đó.
 func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) -> Dictionary:
 	var u := make_unit(sect, r)
@@ -389,19 +415,7 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) 
 	return u
 
 
-## Tu vi đệ tử nhận từ khai quẻ khi một môn trúng n đường trong cả lần quay (tính combo).
-## full: có bước rơi cả 9 ô cùng môn đó.
-static func jackpot_pts(n: int, full := false) -> int:
-	if full or n >= JACKPOT_LINES:
-		return KET_DAN_PTS
-	if n >= 3:
-		return TRUC_CO_PTS
-	if n == 2:
-		return 3
-	return 1
-
-
-## Đặt tu vi cho u (jackpot, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
+## Đặt tu vi cho u (cửa hàng, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
 ## lần đầu tới Kết Đan thì ghi thống kê.
 func set_pts(u: Dictionary, pts: int) -> void:
 	var old_realm: int = int(u.realm)
@@ -485,6 +499,27 @@ static func discard_value(u) -> int:
 ## Thưởng vượt đợt hiện tại.
 func wave_reward() -> int:
 	return WAVE_REWARD_BASE + WAVE_REWARD_PER * wave + int(shop.eff("wave_reward_add"))
+
+
+## Phụ thu gỡ thế khi đang có chuỗi thua k (k ≥ 1).
+func loss_streak_bonus(k: int) -> int:
+	if k <= 0:
+		return 0
+	return int(LOSS_STREAK_BONUS[mini(k, LOSS_STREAK_BONUS.size()) - 1])
+
+
+## Ván có kết thúc sau đợt hiện tại với kết quả res không.
+func run_ends(res: String) -> bool:
+	return wave == WAVE_COUNT or (res == "lose" and veins <= 0)
+
+
+## Linh thạch nhận khi kết thúc đợt hiện tại với kết quả res (gọi TRƯỚC finish_wave). Hết ván thì 0.
+func wave_end_reward(res: String) -> int:
+	if run_ends(res):
+		return 0
+	if res == "win":
+		return wave_reward()
+	return wave_reward() + loss_streak_bonus(loss_streak + 1)
 
 
 # ---------- hợp thành & cảnh giới ----------
@@ -708,29 +743,41 @@ func begin_battle():
 	return Battle.new(self)
 
 
-## Thua trận chỉ mất máu (đã trừ trong trận); còn máu thì sang đợt kế (không thưởng linh thạch).
-## Hết máu, hoặc thua đợt cuối (Ma Quân), là thua cả ván.
+## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
+## Hết máu, hoặc kết thúc đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
+## Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
+## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1.
 func finish_wave(res: String) -> void:
-	var run_lost := res == "lose" and (veins <= 0 or wave == 6)
-	if run_lost or (res == "win" and wave == 6):
+	if res == "win" and VK.boss_waves().has(wave):
+		stats.bosses.append(wave)
+	if run_ends(res):
+		var run_lost := res == "lose"
 		phase = "end"
 		result = "lose" if run_lost else "win"
-		var cleared := wave - 1 if res == "lose" else 6
-		dao_van_breakdown = [["Vượt %d đợt" % cleared, cleared]]
+		var cleared := wave - 1 if res == "lose" else WAVE_COUNT
+		dao_van_breakdown = [["Vượt %d đợt" % cleared, cleared / 3]]
+		if not stats.bosses.is_empty():
+			dao_van_breakdown.append(["Hạ %d boss" % stats.bosses.size(), DAO_VAN_PER_BOSS * stats.bosses.size()])
 		if result == "win":
-			dao_van_breakdown.append(["Chiến thắng", 4])
+			dao_van_breakdown.append(["Chiến thắng", DAO_VAN_WIN])
 		if not stats.ket_dan.is_empty():
 			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size()])
 		dao_van_earned = 0
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
 		return
+	var reward := wave_end_reward(res)
+	stones += reward
 	if res == "win":
-		var reward := wave_reward()
-		stones += reward
+		loss_streak = 0
 		add_log("Vượt đợt %d: +%d linh thạch." % [wave, reward])
 	else:
-		add_log("Thua đợt %d, còn %d máu." % [wave, veins])
+		loss_streak += 1
+		stats.lost_waves += 1
+		var bonus := loss_streak_bonus(loss_streak)
+		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
+	paid_spins = 0
+	respin_used = false
 	wave += 1
 	grid = []
 	hits = []

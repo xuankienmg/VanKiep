@@ -180,10 +180,10 @@
       "effects": [
         {
           "type": "board.cost",
-          "first_free": true
+          "wave_first_discount_pct": 20
         }
       ],
-      "desc": "Khai quẻ đầu miễn phí"
+      "desc": "Lần khai quẻ đầu mỗi đợt −20% giá"
     },
     {
       "id": "moc.can_cot",
@@ -257,15 +257,15 @@
         {
           "type": "start.resource",
           "resource": "linh_mach",
-          "add": 3
+          "add": 1
         },
         {
           "type": "cap.resource",
           "resource": "linh_mach",
-          "add": 3
+          "add": 1
         }
       ],
-      "desc": "Linh mạch đầu ván & tối đa +3"
+      "desc": "Linh mạch đầu ván & tối đa +1"
     },
     {
       "id": "moc.song_tu",
@@ -287,12 +287,11 @@
       "glyph": "双",
       "effects": [
         {
-          "type": "start.unit",
-          "sect": "random",
-          "element": "random"
+          "type": "start.item",
+          "item": "tay_tuy_dan"
         }
       ],
-      "desc": "+1 đệ tử khởi đầu"
+      "desc": "Túi đan có sẵn 1 Tẩy Tủy Đan (+1 tu vi)"
     },
     {
       "id": "tho.dia_mach",
@@ -315,15 +314,15 @@
         {
           "type": "start.resource",
           "resource": "linh_mach",
-          "add": 2
+          "add": 1
         },
         {
           "type": "cap.resource",
           "resource": "linh_mach",
-          "add": 2
+          "add": 1
         }
       ],
-      "desc": "Linh mạch 22"
+      "desc": "Linh mạch đầu ván & tối đa +1"
     },
     {
       "id": "tho.ho_son_tran",
@@ -349,7 +348,7 @@
           "excludes_boss": true
         }
       ],
-      "desc": "Lần thua đầu không mất máu"
+      "desc": "Lần thua đầu chỉ mất nửa máu"
     },
     {
       "id": "tho.ban_thach",
