@@ -2,8 +2,9 @@ extends RefCounted
 ## Mô phỏng một đợt trên một sơn môn, bước 0,1 giây. Tất định (không dùng ngẫu nhiên).
 ## Autobattle: đệ tử và yêu cùng lao vào nhau. Mỗi bên nhắm kẻ địch gần nhất, chạy tới khi vào tầm đánh rồi đánh.
 ## Chỉ số chính: máu, công, tốc đánh (đòn/giây), tầm đánh (đo thẳng theo cả vị trí lẫn độ sâu).
-## Thua khi cả đội gục (hoặc hết giờ): mất 1 máu cho mỗi yêu còn sống / chưa xuất hiện, Ma Quân tính BOSS_LOSS.
-## Thứ tự mỗi bước: yêu xuất hiện → di chuyển → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc.
+## Thua khi cả đội gục (hoặc hết giờ): mất 1 máu cho mỗi yêu còn sống / chưa xuất hiện, boss tính BOSS_LOSS.
+## Thứ tự mỗi bước: yêu xuất hiện → di chuyển → đánh & thần thông → chiêu boss → hồi máu → hồi sinh → kiểm tra kết thúc.
+## Máu/công yêu = chỉ số gốc × ENEMY_*_MULT × VK.wave_scale(đợt) (cả yêu do boss triệu).
 
 const VK = preload("res://scripts/data.gd")
 const Passives = preload("res://scripts/passives.gd")
@@ -31,14 +32,19 @@ var veins_lost := 0
 var survivors := 0 # số yêu còn sống/chưa ra khi thua trận
 const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
 const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
-var split := false
+## Chiêu boss: Cuồng hoá (×tốc), Hồ Vương triệu hồ (lần đầu / chu kỳ, giây), Huyền Giáp (giảm sát thương, giây).
+const FRENZY_MULT := 1.5
+const SUMMON_FIRST := 4.0
+const SUMMON_EVERY := 6.0
+const SHELL_CUT := 0.6
+const SHELL_DUR := 4.0
 var revive_first_used := false
 var over := "" # "" | win | lose
 var fx: Array = [] # số bay, tách khỏi mô phỏng
 var vfx: Array = [] # hiệu ứng đòn đánh/âm thanh cho lớp hiển thị (không ảnh hưởng mô phỏng)
 var fxdup := {} # khoá vfx đã phát trong bước hiện tại (gộp hiệu ứng trùng)
 var fxlast := {} # lần phát vfx gần nhất theo khoá (cho hiệu ứng có thời gian chờ)
-var sfx_q: Array = [] # tên âm phụ (khắc hệ, ma quân xuất hiện) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
+var sfx_q: Array = [] # tên âm phụ (khắc hệ, boss xuất hiện) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
 const KHAC_SFX := {"Kim": "khac_kim", "Mộc": "khac_moc", "Thủy": "khac_thuy", "Hỏa": "khac_hoa", "Thổ": "khac_tho"}
 
 
@@ -68,29 +74,66 @@ func _init(game) -> void:
 	for grp in VK.WAVES[g.wave - 1]:
 		var i := 0
 		for c in grp[2]:
-			q.append({"t": 2.0 if grp[0] == "boss" else float(i), "type": grp[0], "el": grp[1], "i": idx})
+			q.append({"t": 2.0 if VK.is_boss(grp[0]) else float(i), "type": grp[0], "el": grp[1], "i": idx})
 			i += 1
 			idx += 1
 	q.sort_custom(func(a, b): return a.t < b.t if a.t != b.t else a.i < b.i)
-	# chia yêu đều 3 hàng theo thứ tự xuất hiện: giữa → trên → dưới; Ma Quân đi hàng giữa
+	# chia yêu đều 3 hàng theo thứ tự xuất hiện: giữa → trên → dưới; boss đi hàng giữa
 	for k in q.size():
-		q[k].row = 1.0 if q[k].type == "boss" else float(ROW_CYCLE[k % 3])
+		q[k].row = 1.0 if VK.is_boss(q[k].type) else float(ROW_CYCLE[k % 3])
 
 
 func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	var d = VK.ENEMY[sp.type]
+	var ws: Vector2 = VK.wave_scale(g.wave)
+	var hp: float = d.hp * ENEMY_HP_MULT * ws.x
 	var e := {
 		"is_unit": false, "type": sp.type, "el": sp.el, "pos": pos,
-		"hp": d.hp * ENEMY_HP_MULT, "max_hp": d.hp * ENEMY_HP_MULT, "sp": d.sp, "dmg": d.dmg * ENEMY_DMG_MULT, "boss": sp.type == "boss",
+		"hp": hp, "max_hp": hp, "sp": d.sp, "dmg": d.dmg * ENEMY_DMG_MULT * ws.y, "boss": VK.is_boss(sp.type),
 		"aspd": float(d.aspd), "range": float(d.range),
 		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": d.n,
 		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)), "prev_row": float(sp.get("row", 1.0)),
+		"skill": String(d.get("skill", "")), "skill_used": false, "shell_t": 0.0, "summon_t": t + SUMMON_FIRST,
 	}
 	ord += 1
 	enemies.append(e)
 	if e.boss:
 		queue_sfx("boss_appear")
 	return e
+
+
+## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT). Mọi nguồn gây sát thương lên yêu đi qua đây.
+func enemy_dmg(e, d: float) -> float:
+	return d * (1.0 - SHELL_CUT) if float(e.get("shell_t", 0.0)) > 0.0 else d
+
+
+## Chiêu riêng của boss còn sống (sau lượt đánh, trước hồi máu).
+func _boss_skills() -> void:
+	for e in enemies.duplicate(): # summon thêm yêu vào enemies trong lúc duyệt
+		if not e.boss or not e.alive:
+			continue
+		var low: bool = e.hp <= e.max_hp * 0.5 + EPS
+		match e.skill:
+			"frenzy":
+				if low and not e.skill_used:
+					e.skill_used = true
+					e.aspd *= FRENZY_MULT
+					e.sp *= FRENZY_MULT
+					add_fx(e.pos, "Cuồng hoá!", Color.RED, -20.0, true, false, e.row)
+					note("%s cuồng hoá." % e.name)
+			"shell":
+				if low and not e.skill_used:
+					e.skill_used = true
+					e.shell_t = SHELL_DUR
+					add_fx(e.pos, "Huyền Giáp!", C_BLUE, -20.0, true, false, e.row)
+					note("%s khoác Huyền Giáp." % e.name)
+			"summon_fox":
+				if t >= e.summon_t - EPS:
+					e.summon_t += SUMMON_EVERY
+					for r in [0.0, 2.0]:
+						spawn({"type": "ho", "el": e.el, "row": r}, e.pos)
+					add_fx(e.pos, "Cửu Vĩ Hô Phong!", C_BAD, -20.0, true, false, e.row)
+					note("%s triệu 2 Phong hồ." % e.name)
 
 
 ## Khoảng cách giữa hai người trên sân (vị trí ngang và độ sâu cùng đơn vị).
@@ -203,6 +246,7 @@ func hit(src, tgt, base: float) -> void:
 			add_fx(tgt.pos, "Kim Thân!", C_YEL, -18.0, true, true, tgt.row)
 		PassiveFx.on_hit_taken(self, src, tgt, inc[1])
 	else:
+		d = enemy_dmg(tgt, d)
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
 	add_fx(tgt.pos, str(snappedf(d, 0.1)), col, 0.0, false, tgt.is_unit, tgt.row)
@@ -223,6 +267,7 @@ func step() -> void:
 	for e in alive_e:
 		e.slow_t = maxf(0.0, e.slow_t - DT)
 		e.stun_t = maxf(0.0, e.stun_t - DT)
+		e.shell_t = maxf(0.0, e.shell_t - DT)
 	if n == 0:
 		PassiveFx.wave_start(self)
 	PassiveFx.tick(self, DT)
@@ -319,20 +364,14 @@ func step() -> void:
 			add_fx(k.pos, "Phần Thiên!", C_BAD, -20.0, true, false, k.row)
 			for o in enemies:
 				if o.alive and dist(o, k) <= 1.0 + EPS:
-					o.hp -= burst
-					add_fx(o.pos, str(int(burst)), C_BAD, 0.0, false, false, o.row)
+					var bd: float = enemy_dmg(o, burst)
+					o.hp -= bd
+					add_fx(o.pos, str(int(bd)), C_BAD, 0.0, false, false, o.row)
 					if o.hp <= 0.0:
 						o.alive = false
 						PassiveFx.on_kill(self)
 
-	# Huyết ảnh phân thân
-	for e in enemies:
-		if e.boss and e.alive and e.hp <= 55.0 and not split:
-			split = true
-			for cr in [0.0, 2.0]:
-				spawn({"type": "clone", "el": "Hỏa", "row": cr}, 10.0)
-			add_fx(9.0, "Huyết ảnh phân thân!", Color.RED, -20.0, true, false, 1)
-			note("Ma Quân sinh 2 phân thân.")
+	_boss_skills()
 
 	# hồi máu
 	var low_mul: float = float(m.get("low_hp_heal_mult", 1.0))
@@ -390,7 +429,7 @@ func step() -> void:
 		_lose()
 
 
-## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (Ma Quân tính BOSS_LOSS).
+## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (boss tính BOSS_LOSS).
 ## Hộ Sơn Trận (block_first_leak): lần thua đầu tiên của ván chỉ mất nửa máu (làm tròn lên).
 func _lose() -> void:
 	over = "lose"
@@ -402,7 +441,7 @@ func _lose() -> void:
 			loss += VK.BOSS_LOSS if e.boss else 1
 	for sp in q:
 		survivors += 1
-		loss += VK.BOSS_LOSS if sp.type == "boss" else 1
+		loss += VK.BOSS_LOSS if VK.is_boss(sp.type) else 1
 	if loss > 0 and bool(m.get("block_first_leak", false)) and not g.leak_block_used:
 		g.leak_block_used = true
 		var saved := loss / 2 # giữ phần làm tròn xuống → mất phần làm tròn lên

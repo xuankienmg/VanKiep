@@ -220,7 +220,7 @@ static func on_hit_taken(b, src, tgt, d: float) -> void:
 		return
 	for e in fx(tgt, "thorns"):
 		if proc(tgt, e.src + ":thorns", float(e.get("rate", 1.0))):
-			var dmg: float = float(e.pct) * d if e.has("pct") else float(e.flat)
+			var dmg: float = b.enemy_dmg(src, float(e.pct) * d if e.has("pct") else float(e.flat)) # Huyền Giáp
 			src.hp -= dmg
 			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
 			if e.has("slow"):

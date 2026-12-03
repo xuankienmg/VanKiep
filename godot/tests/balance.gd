@@ -11,12 +11,12 @@ var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ p
 
 const VARIANTS := [
 	# tên, HP yêu, sát thương yêu, thưởng gốc, thưởng mỗi đợt, cây đầy?
-	["Mặc định, cây trống", 3.5, 1.0, 6, 4, false],
-	["Mặc định, cây đầy", 3.5, 1.0, 6, 4, true],
-	["Yêu ×4 / ×1, cây trống", 4.0, 1.0, 6, 4, false],
-	["Yêu ×4 / ×1, cây đầy", 4.0, 1.0, 6, 4, true],
-	["Yêu ×4,5 / ×1,2, cây trống", 4.5, 1.2, 6, 4, false],
-	["Yêu ×4,5 / ×1,2, cây đầy", 4.5, 1.2, 6, 4, true],
+	["Mặc định, cây trống", 3.5, 1.0, 15, 4, false],
+	["Mặc định, cây đầy", 3.5, 1.0, 15, 4, true],
+	["Yêu ×4 / ×1, cây trống", 4.0, 1.0, 15, 4, false],
+	["Yêu ×4 / ×1, cây đầy", 4.0, 1.0, 15, 4, true],
+	["Yêu ×4,5 / ×1,2, cây trống", 4.5, 1.2, 15, 4, false],
+	["Yêu ×4,5 / ×1,2, cây đầy", 4.5, 1.2, 15, 4, true],
 ]
 
 
@@ -65,7 +65,7 @@ func _init() -> void:
 			if not G.stats.ket_dan.is_empty():
 				kd += 1
 			lost += G.stats.lost_waves
-			waves += 6 if G.result == "win" else G.wave
+			waves += Game.WAVE_COUNT if G.result == "win" else G.wave # đợt đã tới
 		print("%-36s %6.1f%% %8.2f %9.2f %8.1f%% %8.2f %9.2f" % [v[0], 100.0 * wins / N, float(merges) / N, float(maxpts) / N, 100.0 * kd / N, float(waves) / N, float(lost) / N])
 	print("\n%-26s %8s %8s" % ["Skill (cây trống)", "Số ván", "Thắng"])
 	var rows := skill_stats.keys()

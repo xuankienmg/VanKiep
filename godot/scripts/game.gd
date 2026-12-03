@@ -27,13 +27,18 @@ var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cu�
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
 ## 8 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo.
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+## Số đợt một ván (= VK.WAVES.size()); thắng đợt cuối là thắng ván.
+const WAVE_COUNT := 30
+## Đạo Vận cuối ván: mỗi boss đã hạ, và khi thắng ván.
+const DAO_VAN_PER_BOSS := 2
+const DAO_VAN_WIN := 4
 ## Chỉ xét 3 hàng ngang như luật cũ (để bộ cân bằng so sánh; luật hiện hành = false).
 static var ONLY_ROWS := false
 ## Số đường trúng cùng lúc (trong một bước rơi) để được Tam Tài Hội Tụ.
 const TAM_TAI_LINES := 3
 ## Núm kinh tế (static var để bot cân bằng chỉnh thử).
 static var TAM_TAI_STONES := 5
-static var WAVE_REWARD_BASE := 6
+static var WAVE_REWARD_BASE := 15
 static var WAVE_REWARD_PER := 4
 static var DISCARD_PER_PTS := 2
 ## Phụ thu gỡ thế cho lần thua thứ 1, 2, 3+ liên tiếp (còn máu). Chuỗi vượt bảng dùng phần tử cuối.
@@ -72,6 +77,7 @@ var dao_van_breakdown: Array = []
 var stats := {
 	"khac": 0, "bi": 0, "neu": 0, "early": 0, "recruited": 0, "spins": 0, "combos": 0,
 	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
+	"bosses": [], # các đợt boss đã thắng (10/20/30)
 }
 
 
@@ -479,7 +485,7 @@ func loss_streak_bonus(k: int) -> int:
 
 ## Ván có kết thúc sau đợt hiện tại với kết quả res không.
 func run_ends(res: String) -> bool:
-	return wave == 6 or (res == "lose" and veins <= 0)
+	return wave == WAVE_COUNT or (res == "lose" and veins <= 0)
 
 
 ## Linh thạch nhận khi kết thúc đợt hiện tại với kết quả res (gọi TRƯỚC finish_wave). Hết ván thì 0.
@@ -713,16 +719,22 @@ func begin_battle():
 
 
 ## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
-## Hết máu, hoặc kết thúc đợt cuối (Ma Quân), là hết ván. Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
+## Hết máu, hoặc kết thúc đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
+## Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
+## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1.
 func finish_wave(res: String) -> void:
+	if res == "win" and VK.boss_waves().has(wave):
+		stats.bosses.append(wave)
 	if run_ends(res):
 		var run_lost := res == "lose"
 		phase = "end"
 		result = "lose" if run_lost else "win"
-		var cleared := wave - 1 if res == "lose" else 6
-		dao_van_breakdown = [["Vượt %d đợt" % cleared, cleared]]
+		var cleared := wave - 1 if res == "lose" else WAVE_COUNT
+		dao_van_breakdown = [["Vượt %d đợt" % cleared, cleared / 3]]
+		if not stats.bosses.is_empty():
+			dao_van_breakdown.append(["Hạ %d boss" % stats.bosses.size(), DAO_VAN_PER_BOSS * stats.bosses.size()])
 		if result == "win":
-			dao_van_breakdown.append(["Chiến thắng", 4])
+			dao_van_breakdown.append(["Chiến thắng", DAO_VAN_WIN])
 		if not stats.ket_dan.is_empty():
 			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size()])
 		dao_van_earned = 0
