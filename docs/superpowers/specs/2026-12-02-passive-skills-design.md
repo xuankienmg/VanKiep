@@ -231,11 +231,12 @@ const PASSIVES := {
 			3: [{"type": "extra_strike", "rate": 0.20, "dmg_pct": 0.60}],
 			5: [{"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.00}],
 		},
-		"vfx": "double_slash",
 	},
 	# ... hanh.*: "element": "Kim" thay cho "sect", "tier": "truc_co_hanh"
 }
 ```
+
+Kiểu hiệu ứng → kind vfx nằm ở hằng `FX_VFX` (theo bảng mục 7.1), không lưu trong từng skill.
 
 - `SECT[...].skills` (mảng `a`/`b` hiện có) được thay bằng danh sách id theo tầng của môn; tên skill lấy từ `PASSIVES`.
 - `Game.skill_bonus` cộng đủ 4 loại chỉ số; `passive_stat_text` in đủ 4 loại.
@@ -271,7 +272,7 @@ Effect cho `on_hit_heal`/`regen` chỉ hiện ở lần kích hoạt đầu mỗ
 
 ### 7.2 Xuất sprite sheet
 
-Mở rộng `tools/export_summon_fx.mjs` thành công cụ xuất tổng quát `tools/export_skill_fx.mjs <thư mục repo pixelfx>`, đọc danh sách effect từ một bảng cấu hình. Mỗi effect được xuất 5 màu theo linh căn bằng cách truyền `palette` 8 màu (cùng bảng `PAL` hiện có). Kết quả: `godot/assets/fx/skill_<kind>_<hành>.png` và `.json`. Khoảng 16 kind × 5 hành = 80 sprite sheet nhỏ. `LICENSE-pixelfx.txt` được cập nhật liệt kê các effect dùng; `godot/assets/MANIFEST.md` ghi nguồn từng asset theo quy ước dự án.
+Mở rộng `tools/export_summon_fx.mjs` thành công cụ xuất tổng quát `tools/export_skill_fx.mjs <thư mục repo pixelfx>`, đọc danh sách effect từ một bảng cấu hình. Mỗi effect được xuất 5 màu theo linh căn bằng cách truyền `palette` 8 màu (cùng bảng `PAL` hiện có). Bảng màu linh căn dùng chung ở `tools/fx_palettes.mjs`. Kết quả: `godot/assets/fx/skill_<kind>_<hành>.png` và `.json`. Khoảng 16 kind × 5 hành = 80 sprite sheet nhỏ. `LICENSE-pixelfx.txt` được cập nhật liệt kê các effect dùng; `godot/assets/MANIFEST.md` ghi nguồn từng asset theo quy ước dự án.
 
 ### 7.3 Hiển thị
 
@@ -294,7 +295,7 @@ Mở rộng `tools/export_summon_fx.mjs` thành công cụ xuất tổng quát `
 
 ## 10. Kiểm thử
 
-Mỗi test là khối trong `tests/sim_test.gd` dùng `check(cond, name)`.
+Test mới nằm trong `tests/passive_test.gd` (dùng `check(cond, name)`); `tests/sim_test.gd` được cập nhật ở những chỗ luật cũ đổi (Đan sư không còn cố định Hồi Xuân Đan, Trúc Cơ không tự nhận bị động, Hộ Tâm Đan mở ở Lv3).
 
 **Đơn vị theo kiểu hiệu ứng** (mỗi kiểu ở Lv1/Lv3/Lv5, có và không cùng môn, lặp 2 lần cùng seed cho kết quả giống nhau):
 `extra_strike`, `bounce`, `chain`, `crit`, `pierce`, `blast`, `stun_on_hit`, `slow_override`, `thorns`, `shield_start`, `dodge`, `regen`, `on_hit_heal`, `bonus_vs_status`, `execute`, `aura_aspd`, `heal_speed`, `heal_targets`, `heal_crit`, `heal_hot`, `heal_dr`, `team_shield_pulse`, `wave_buff`, `on_kill_heal`, `hit_slow_attacker`, `aura_power`, `low_hp_dr`.
@@ -311,7 +312,7 @@ Mỗi test là khối trong `tests/sim_test.gd` dùng `check(cond, name)`.
 
 **Hình ảnh:** test kiểm tra mọi `vfx kind` mà `PASSIVES` dùng đều có file `skill_<kind>_<hành>.png/.json` (giống `audio_test.gd` cho âm thanh). Việc nhìn hiệu ứng bằng mắt thực hiện bằng `shot.gd`/`ui_shot.gd`, không tự động.
 
-**Cân bằng (`tests/balance.gd`):** chạy bot nhiều seed trước và sau thay đổi, so tỉ lệ thắng. Mục tiêu theo `cay-ky-nang-dac-ta.md`: cây trống khoảng 25–35%, cây đầy không quá 70%. Thêm báo cáo từng skill: số lần được chọn, tỉ lệ thắng khi sở hữu, để phát hiện skill quá mạnh hoặc quá yếu. Số liệu trong mục 4 là giá trị khởi điểm và sẽ chỉnh sau lần chạy đầu.
+**Cân bằng (`tests/balance.gd`):** chạy bot nhiều seed trước và sau thay đổi, so tỉ lệ thắng. Mục tiêu theo `cay-ky-nang-dac-ta.md`: cây trống khoảng 25–35%, cây đầy không quá 70%. Thêm báo cáo từng skill: số lần được chọn, tỉ lệ thắng khi sở hữu, để phát hiện skill quá mạnh hoặc quá yếu. Số liệu trong mục 4 là giá trị khởi điểm; kết quả đo thực tế ở mục 13.
 
 ## 11. Giai đoạn triển khai
 
@@ -328,3 +329,18 @@ Một spec, bốn giai đoạn trong kế hoạch:
 - **Độ rối hình ảnh:** nhiều effect cùng lúc. Giảm thiểu bằng giới hạn và gộp effect (mục 7.3).
 - **Kích thước asset:** khoảng 80 sprite sheet nhỏ thêm vào `godot/assets/fx/`; chấp nhận được, nhưng nếu quá lớn thì chỉ tô màu theo hành cho effect nổi bật.
 - **Thay đổi hành vi cũ:** Phân Quang Kiếm, Định Thân Phù, Hộ Tâm Đan mở hiệu ứng ở Lv3 thay vì Lv1; luật Đan sư khởi đầu bị bỏ. Đã được xác nhận trong thiết kế.
+
+## 13. Ghi chú triển khai
+
+Các quyết định và khác biệt phát sinh khi triển khai, để tài liệu khớp code:
+
+1. **Đường lên Trúc Cơ.** `set_pts` (lên Trúc Cơ qua jackpot, đan dược, cửa hàng) cũng tạo bảng chọn Trúc Cơ, không chỉ `merge`. Hàm dùng chung `Game.offer_truc_co(u)` cho cả hai.
+2. **Phản sát thương.** `thorns` và `hit_slow_attacker` tính trên sát thương SAU giảm nhưng TRƯỚC khi giáp hấp thụ; giáp nuốt hết đòn vẫn kích hoạt; chỉ NÉ mới không kích hoạt. `PassiveFx.incoming` trả `[]` khi né, ngược lại trả `[sát thương trừ vào máu, sát thương sau giảm trước giáp]`.
+3. **Nổ lan Phần Thiên.** Yêu chết do nổ lan Phần Thiên cũng tính là "bị diệt" cho Ất Mộc (`on_kill`).
+4. **Giáp cả đội Bách Thảo.** `pulse_next = maxf(pulse_next + every, b.t + every)` để không phát bù sau hồi sinh.
+5. **Bạo kích dùng chung bộ tích lũy cho đòn chính và đòn phụ.** Đòn thêm/nảy/lan/xuyên/nổ đều đi qua `strike`, nên khi một đệ tử có cả bạo kích lẫn đòn phụ, số lần bạo kích tính theo mọi đòn gây sát thương, không chỉ đòn chính. Hồi bạo kích: mỗi người được hồi trong một nhịp tiêu một cơ hội.
+6. **Đan sư có đòn đánh thường.** Trong game thật Đan sư CÓ đòn đánh thường (cooldown `acd`, điều kiện `u.dmg > 0.0`) song song với nhịp hồi (cooldown `cd`); `aura_aspd` áp lên cooldown đánh/hồi tương ứng. Mọi hiệu ứng "khi đánh" áp dụng cho Đan sư nếu có.
+7. **Thứ tự đệ tử.** `begin_battle` sắp xếp lại đệ tử (theo hàng/vị trí); đừng giả định thứ tự khai báo.
+8. **Hệ số cửa hàng.** Tốc đánh và hồi máu vẫn nhân thêm hệ số của hệ thống cửa hàng (`shop.eff`) như trước tính năng.
+9. **Hiệu ứng pixelfx.** Một số effect gốc bake thân nhân vật nên đã thay: slow → arcane/time-stop, guard → impacts/parry, dodge → spawn/poof, heal_pop → pickups/heart-pickup, aura → holy/sunburst (xem `godot/assets/MANIFEST.md`). Lớp phát `skill_vfx.gd` tính tốc độ theo từng sheet để mỗi lần phát tối đa 1,2s (`MIN_SPEED` 1,6; `MAX_DUR` 1,2).
+10. **Kết quả cân bằng (bot, N=300, đo trước/sau).** Cây trống chênh tối đa 0,6 điểm so với baseline (baseline đã thấp hơn mục tiêu 25–35%: 16–20%); cây đầy cao nhất 68%. Bot hiếm chạm Trúc Cơ/Lv3 nên phép đo chỉ chứng minh chưa phá cân bằng, chưa đánh giá độ mạnh từng skill; số liệu từng skill thiên lệch (chỉ tính ván có hợp thành tới Trúc Cơ). Số liệu mục 4 không phải chỉnh.
