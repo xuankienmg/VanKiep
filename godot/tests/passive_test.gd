@@ -265,6 +265,26 @@ func test_truc_co() -> void:
 	check(a.skills.get(pick, 0) == 1 and a.choice.is_empty() and g.pending_choice_ids().is_empty(), "Skill được chọn nhận Lv1, bảng chọn đóng")
 	check(not g.choose_passive(a.id, pick), "Không chọn lại lần hai")
 
+	print("== Trúc Cơ: chọn skill đã có (do hợp thành giữa chừng) không hạ cấp")
+	var g4 = Game.new(24)
+	var h = g4.make_unit("kiem")
+	h.skills = {"kiem.a": 1}
+	h.pts = 5
+	var h2 = g4.make_unit("kiem")
+	h2.skills = {}
+	var h3 = g4.make_unit("kiem")
+	h3.skills = {"kiem.tru_tien": 2}
+	g4.units.append_array([h, h2, h3])
+	g4.merge(h.id, h2.id)
+	h.choice = ["kiem.tru_tien"]
+	g4.merge(h.id, h3.id)
+	check(h.skills.get("kiem.tru_tien", 0) == 2, "Hợp thành xong: đã có kiem.tru_tien Lv2")
+	check(g4.choose_passive(h.id, "kiem.tru_tien") and h.skills["kiem.tru_tien"] == 3, "Chọn skill đã có Lv2 → Lv3 (không bị đặt lại Lv1)")
+	h.skills["kiem.tru_tien"] = VK.MAX_LV
+	h.choice = ["kiem.tru_tien"]
+	g4.choose_passive(h.id, "kiem.tru_tien")
+	check(h.skills["kiem.tru_tien"] == VK.MAX_LV, "Đã Lv tối đa thì giữ nguyên")
+
 	print("== Trúc Cơ: tự chọn cho bot")
 	var g2 = Game.new(22)
 	var c = g2.make_unit("loi")
@@ -516,6 +536,18 @@ func test_fx_defense() -> void:
 	var a5 := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
 	a5[0].hit(a5[1], a5[0].units[0], 1.0)
 	check(is_equal_approx(a5[1].slow_t, 2.0) and is_equal_approx(a5[1].slow_amt, 0.20), "Kẻ đánh mình bị chậm 20% trong 2s")
+
+	print("== Làm chậm: slow_amt cũ đã hết hạn không còn sót")
+	var a5b := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
+	a5b[1].slow_t = 0.0
+	a5b[1].slow_amt = 0.6
+	a5b[0].hit(a5b[1], a5b[0].units[0], 1.0)
+	check(is_equal_approx(a5b[1].slow_amt, 0.20) and is_equal_approx(a5b[1].slow_t, 2.0), "Chậm cũ hết hạn (60%): chậm mới đặt đúng 20% / 2s")
+	var a5c := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
+	a5c[1].slow_t = 1.0
+	a5c[1].slow_amt = 0.6
+	a5c[0].hit(a5c[1], a5c[0].units[0], 1.0)
+	check(is_equal_approx(a5c[1].slow_amt, 0.6) and is_equal_approx(a5c[1].slow_t, 2.0), "Đang chậm 60%: giữ 60%, kéo dài tới 2s")
 
 	print("== Đầu đợt: buff công (Canh Kim Lv3)")
 	var a6 := arena([["kiem", {"hanh.kim": 3}, 3.0, 1.0]])

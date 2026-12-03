@@ -680,12 +680,12 @@ func pending_choice_ids() -> Array:
 	return units.filter(func(u): return not u.choice.is_empty()).map(func(u): return u.id)
 
 
-## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill nhận ở Lv1. False nếu không hợp lệ.
+## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill mới nhận Lv1, đã có thì +1 cấp. False nếu không hợp lệ.
 func choose_passive(unit_id: int, skill_id: String) -> bool:
 	var u = get_unit(unit_id)
 	if u == null or not u.choice.has(skill_id):
 		return false
-	u.skills[skill_id] = 1
+	u.skills[skill_id] = mini(VK.MAX_LV, int(u.skills.get(skill_id, 0)) + 1) # đã có (do hợp thành giữa chừng) thì +1 cấp
 	u.choice = []
 	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
 	return true

@@ -207,6 +207,13 @@ static func incoming(b, src, tgt, d: float) -> Array:
 	return [d, pre]
 
 
+## Gây chậm amt trong dur giây lên yêu src: hết chậm thì đặt mới (không giữ mức cũ đã hết hạn), đang chậm thì lấy mức mạnh hơn; luôn ≤ FX_CAPS.slow.
+static func apply_slow(src, amt: float, dur: float) -> void:
+	var cur: float = float(src.slow_amt) if src.slow_t > 0.0 else 0.0
+	src.slow_amt = minf(maxf(cur, amt), float(VK.FX_CAPS.slow))
+	src.slow_t = maxf(src.slow_t, dur)
+
+
 ## Sau khi unit tgt nhận d sát thương từ src (kẻ địch): phản sát thương, làm chậm kẻ đánh.
 static func on_hit_taken(b, src, tgt, d: float) -> void:
 	if src.get("is_unit", true) or not src.has("hp"):
@@ -217,12 +224,10 @@ static func on_hit_taken(b, src, tgt, d: float) -> void:
 			src.hp -= dmg
 			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
 			if e.has("slow"):
-				src.slow_t = maxf(src.slow_t, float(e.get("dur", 1.0)))
-				src.slow_amt = maxf(src.slow_amt, float(e.slow))
+				apply_slow(src, float(e.slow), float(e.get("dur", 1.0)))
 			emit(b, "thorns", tgt, src, 0.5)
 	for e in fx(tgt, "hit_slow_attacker"):
-		src.slow_t = maxf(src.slow_t, float(e.dur))
-		src.slow_amt = maxf(src.slow_amt, float(e.amt))
+		apply_slow(src, float(e.amt), float(e.dur))
 		emit(b, "hit_slow_attacker", tgt, src, 1.0)
 
 

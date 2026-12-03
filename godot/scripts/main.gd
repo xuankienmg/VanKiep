@@ -1373,10 +1373,11 @@ func _render_overlay() -> void:
 		var fx5 := []
 		for e in p.fx5:
 			fx5.append(Passives.fx_text(e))
-		var b := btn("%s  [%s]
+		var label := "%s  [%s]
 %s mỗi cấp
 Lv3: %s
-Lv5: %s" % [p.name, tag, Passives.stat_text(skill_id, 1), "; ".join(fx3), "; ".join(fx5)], func():
+Lv5: %s" % [p.name, tag, Passives.stat_text(skill_id, 1), "; ".join(fx3), "; ".join(fx5)]
+		var b := btn(label, func():
 			G.choose_passive(uid, skill_id)
 			sfx.play("unlock")
 			render_play()) # render_play tự gọi _render_overlay: đóng hộp thoại hoặc sang đệ tử kế
