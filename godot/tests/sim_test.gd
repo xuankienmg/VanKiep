@@ -5,6 +5,7 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Meta = preload("res://scripts/meta.gd")
+const Passives = preload("res://scripts/passives.gd")
 const Bot = preload("res://tests/bot.gd")
 
 var fails := 0
@@ -381,7 +382,7 @@ func _init() -> void:
 	var x5 = h.make_unit("kiem")
 	h.units.append(x5)
 	h.merge(a.id, x5.id)
-	check(a.pts == 6 and a.realm == 1 and a.skills.has("kiem.a") and a.skills.has("kiem.b"), "Hợp 5 lần → Trúc Cơ, tự nhận bị động mới (đủ 2 bị động)")
+	check(a.pts == 6 and a.realm == 1 and a.choice.size() == 3, "Hợp 5 lần → Trúc Cơ, có bảng chọn 3 bị động đang chờ (không tự nhận)")
 	var d = h.make_unit("kiem")
 	d.pts = 5
 	h.units.append(d)
@@ -394,11 +395,11 @@ func _init() -> void:
 	h.units.append_array([lk1, lk2])
 	check(lk1.realm == 0 and lk1.skills.size() == 1, "Luyện Khí có sẵn 1 bị động")
 	var gd = Game.new(15)
-	var all_heal := true
-	for i in 20:
-		if gd.make_unit("dan").skills != {"dan.a": 1}:
-			all_heal = false
-	check(all_heal, "Đan sư luôn khởi đầu với bị động hồi máu Hồi Xuân Đan")
+	var seen_dan := {}
+	for i in 60:
+		for k in gd.make_unit("dan").skills:
+			seen_dan[k] = true
+	check(seen_dan.size() == 3 and seen_dan.has("dan.a") and seen_dan.has("dan.thanh_tam") and seen_dan.has("dan.bo_de"), "Đan sư mới rút 1 trong 3 bị động Luyện Khí (không còn cố định Hồi Xuân Đan)")
 	h.merge(lk1.id, lk2.id)
 	check(lk1.realm == 0 and lk1.skills.get("loi.a", 0) == 2 and lk1.skills.get("loi.b", 0) == 1, "Luyện Khí thừa kế bị động khi hợp thành (bị động cũ lên cấp)")
 
@@ -446,7 +447,7 @@ func _init() -> void:
 			if nu.skills.size() != 1 or int(nu.skills.values()[0]) != 1 or not String(nu.skills.keys()[0]).begins_with(sk + "."):
 				one_passive = false
 	check(one_passive, "Đệ tử mới: đúng 1 bị động môn mình, cấp 1")
-	check(gsk.make_unit("dan").skills == {"dan.a": 1}, "Đan sư mới có Hồi Xuân Đan cấp 1")
+	check(VK.pool("dan", "luyen_khi").has(gsk.make_unit("dan").skills.keys()[0]), "Đan sư mới có 1 bị động Luyện Khí của Đan")
 	# cùng môn: mọi bị động người nhận +1 cấp, bị động chỉ người bị hợp có thì học ở cấp của người đó
 	var sa = gsk.make_unit("the")
 	var sb = gsk.make_unit("the")
@@ -490,11 +491,11 @@ func _init() -> void:
 	check(is_equal_approx(gsk.u_heal(st_d), 14.0) and is_equal_approx(gsk.u_max_hp(st_d), 54.0), "Hồi Xuân Đan Lv2: hồi 6+4×2, máu +24")
 	# bị động khác môn: chỉ cộng chỉ số, không có hiệu ứng riêng
 	var ft = gsk.make_unit("the")
-	ft.skills = {"loi.a": 1}
-	check(not Game.has_skill(ft, "a") and Game.skill_level(ft, "loi.a") == 1 , "Thể tu có Định Thân Phù (bản chung): has_skill(a) không tính bị động Lôi")
+	ft.skills = {"loi.a": 3}
+	check(Passives.effects(ft).is_empty() and Game.skill_level(ft, "loi.a") == 3, "Thể tu có Định Thân Phù Lv3 (bản chung): không có hiệu ứng riêng")
 	var fl = gsk.make_unit("loi")
-	fl.skills = {"loi.b": 1, "the.a": 1}
-	check(not Game.has_skill(fl, "a") and Game.has_skill(fl, "b"), "has_skill xét bị động môn mình")
+	fl.skills = {"loi.a": 3, "the.a": 3}
+	check(Passives.effects(fl).size() == 1 and Passives.effects(fl)[0].type == "slow_override", "Lôi phù sư có hiệu ứng bị động môn mình (bản chung Thể tu thì không)")
 	# Trúc Cơ: thêm bị động môn mình còn thiếu ở cấp 1
 	var gt = Game.new(33)
 	var tcu = gt.make_unit("kiem")
@@ -504,7 +505,7 @@ func _init() -> void:
 	tcd.skills = {"loi.b": 1}
 	gt.units.append_array([tcu, tcd])
 	gt.merge(tcu.id, tcd.id)
-	check(tcu.realm == 1 and tcu.skills == {"kiem.a": 3, "the.a": 1, "loi.b": 1, "kiem.b": 1}, "Trúc Cơ: nhận bị động môn mình còn thiếu ở cấp 1")
+	check(tcu.realm == 1 and tcu.skills == {"kiem.a": 3, "the.a": 1, "loi.b": 1} and tcu.choice.size() == 3, "Trúc Cơ: không tự nhận bị động, có bảng chọn 3 skill")
 
 	print("== Tông Môn Chiêu Mộ")
 	var g2 = Game.new(9)
@@ -524,8 +525,12 @@ func _init() -> void:
 	check(is_equal_approx(hp_k - bk.units[0].hp, 8.0), "Nhận đủ sát thương (không còn thủ)")
 	var gh = Game.new(17)
 	var dn = gh.recruit("dan")
-	dn.skills = {"dan.a": 1, "dan.b": 1}
+	dn.skills = {"dan.a": 1, "dan.b": 3}
 	var k2 = gh.recruit("kiem")
+	var k3 = gh.recruit("kiem")
+	var k4 = gh.recruit("kiem")
+	for kk in [k2, k3, k4]:
+		kk.skills = {}
 	var bh = gh.begin_battle()
 	for x in bh.units:
 		if x.sect != "dan":
@@ -535,7 +540,7 @@ func _init() -> void:
 	for x in bh.units:
 		if x.sect != "dan" and x.hp > x.max_hp * 0.5 + 0.01:
 			healed += 1
-	check(healed == 2, "Hộ Tâm Đan: một lần hồi cho 2 người")
+	check(healed == 2, "Hộ Tâm Đan Lv3: một lần hồi cho 2 người")
 	check(not FileAccess.get_file_as_string("res://data/skill_tree.json").contains("shield"), "Cây kĩ năng không còn lá chắn")
 	var gcc = Game.new(14, {"choose_starter_el": true})
 	check(VK.KHAC[gcc.units[0].el] == VK.wave_els(1)[0], "Căn Cốt: Thể tu khởi đầu khắc yêu đợt 1")

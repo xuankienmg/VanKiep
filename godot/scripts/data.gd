@@ -18,54 +18,30 @@ const SECT := {
 	"the": {
 		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 4.0, "aspd": 1.0, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
-		"skills": {"a": ["Bất Hoại Thể", "+24 máu mỗi cấp"], "b": ["Kim Chung Tráo", "+16 máu mỗi cấp"]},
 		"active": {"name": "Kim Cương Chấn", "desc": "Mỗi 7s: dậm đất, 10 sát thương mọi yêu trong bán kính 1,5 và choáng 0,8s", "cd": 7.0, "first": 3.0},
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
 		"name": "Kiếm tu", "short": "Kiếm", "hp": 24.0, "dmg": 8.0, "aspd": 0.8, "range": 4.0,
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
-		"skills": {"a": ["Nhất Kiếm Phá", "+4 công mỗi cấp"], "b": ["Phân Quang Kiếm", "+2 công mỗi cấp; Kiếm tu: +4 sát thương lên một yêu khác trong tầm"]},
 		"active": {"name": "Ngự Kiếm Phi Hành", "desc": "Mỗi 6s: phi kiếm đánh yêu gần tông môn nhất trên toàn sân, 3× sát thương", "cd": 6.0, "first": 2.0},
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
 	"loi": {
 		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 5.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/loi_phu_su.png", "portrait": A + "characters/portrait_loi_phu_su.png",
-		"skills": {"a": ["Định Thân Phù", "+1 công, +8 máu mỗi cấp; Lôi phù sư: làm chậm 45% (thay 25%)"], "b": ["Ngũ Lôi Chính Pháp", "+4 công mỗi cấp"]},
 		"active": {"name": "Lôi Võng", "desc": "Mỗi 7s: tối đa 3 yêu trong tầm chịu 12 sát thương, chậm 50% trong 2s", "cd": 7.0, "first": 3.0},
 		"ult": ["Thiên Lôi Dẫn", "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"],
 	},
 	"dan": {
 		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 3.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
-		"skills": {"a": ["Hồi Xuân Đan", "+12 máu mỗi cấp; Đan sư: hồi máu +4 mỗi cấp"], "b": ["Hộ Tâm Đan", "+20 máu mỗi cấp; Đan sư: mỗi lần hồi máu cho 2 người"]},
 		"active": {"name": "Linh Đan Phổ Tế", "desc": "Mỗi 8s: hồi 18 HP cho cả đội", "cd": 8.0, "first": 4.0},
 		"ult": ["Cửu Chuyển Hoàn Hồn", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP"],
 	},
 }
-## Bị động có cấp (id "<môn>.<a|b>"). Chỉ số cộng mỗi cấp, áp cho MỌI người sở hữu (kể cả khác môn):
-## atk = công (sát thương mỗi đòn), hp = máu.
-const PASSIVE_STATS := {
-	"the.a": {"atk": 0, "hp": 24}, # Bất Hoại Thể
-	"the.b": {"atk": 0, "hp": 16}, # Kim Chung Tráo
-	"kiem.a": {"atk": 4, "hp": 0}, # Nhất Kiếm Phá
-	"kiem.b": {"atk": 2, "hp": 0}, # Phân Quang Kiếm
-	"loi.a": {"atk": 1, "hp": 8}, # Định Thân Phù
-	"loi.b": {"atk": 4, "hp": 0}, # Ngũ Lôi Chính Pháp
-	"dan.a": {"atk": 0, "hp": 12}, # Hồi Xuân Đan
-	"dan.b": {"atk": 0, "hp": 20}, # Hộ Tâm Đan
-}
-## Hiệu ứng riêng: chỉ có khi người sở hữu cùng môn (không tăng theo cấp, trừ Hồi Xuân Đan).
-const PASSIVE_SPECIAL := {
-	"kiem.b": "+4 sát thương lên một yêu khác trong tầm",
-	"loi.a": "làm chậm 45%",
-	"dan.a": "hồi máu +4 mỗi cấp",
-	"dan.b": "mỗi lần hồi máu cho 2 người",
-}
-## Hồi máu của Đan sư = DAN_HEAL_BASE + DAN_HEAL_PER_LV × cấp Hồi Xuân Đan.
+## Hồi máu của Đan sư = DAN_HEAL_BASE + Σ chỉ số heal của mọi bị động.
 const DAN_HEAL_BASE := 6.0
-const DAN_HEAL_PER_LV := 4.0
 ## ---- Bộ bị động 5 cấp (đặc tả 2026-12-02-passive-skills-design.md) ----
 ## stats = chỉ số cộng MỖI CẤP cho mọi người sở hữu (kể cả khác môn): atk (công), hp (máu), heal (hồi máu), aspd_pct (% tốc đánh).
 ## fx3 / fx5 = hiệu ứng mở ở Lv3 / Lv5 (Lv5 THAY Lv3, không cộng chồng). Tham số xác suất `rate` chạy theo bộ tích lũy tất định.

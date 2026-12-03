@@ -4,6 +4,7 @@ extends SceneTree
 
 const VK = preload("res://scripts/data.gd")
 const Passives = preload("res://scripts/passives.gd")
+const Game = preload("res://scripts/game.gd")
 
 var fails := 0
 
@@ -19,6 +20,7 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	test_data()
 	test_passives()
+	test_game_stats()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -113,3 +115,83 @@ func test_passives() -> void:
 	check(Passives.fx_text({"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.0}) == "khoảng mỗi 3 lần đánh thêm 1 đòn (100% sát thương)", "Nhịp làm tròn: 0,35 → mỗi 3 lần")
 	var tip: String = Passives.tooltip("kiem.doc_co", 3)
 	check(tip.contains("Lv3 (đã mở)") and tip.contains("Lv5 (chưa mở)"), "Tooltip ghi trạng thái từng mốc")
+
+
+func test_game_stats() -> void:
+	print("== Game: chỉ số 4 loại")
+	var g = Game.new(5)
+	var u = g.make_unit("kiem")
+	u.skills = {"kiem.doc_co": 2}
+	u.pts = 1
+	check(is_equal_approx(g.u_dmg(u), (VK.SECT.kiem.dmg + 2.0) * g.pts_mult(u)), "Công: +1 mỗi cấp Độc Cô")
+	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.10), "Tốc đánh: +5% mỗi cấp, 2 cấp = ×1,10")
+	u.skills = {"kiem.lang_ba": 5, "kiem.doc_co": 5, "loi.dan_loi": 5, "loi.tu_tieu": 5}
+	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
+	var d = g.make_unit("dan")
+	d.skills = {"dan.a": 2, "dan.dieu_thu": 1}
+	check(is_equal_approx(g.u_heal(d), (VK.DAN_HEAL_BASE + 8.0 + 4.0) * g.pts_mult(d)), "Hồi máu = nền + Σ chỉ số heal của mọi bị động")
+	check(is_equal_approx(g.u_max_hp(d), (VK.SECT.dan.hp + 24.0 + 10.0) * g.pts_mult(d)), "Máu cộng từ bị động của cả hai skill")
+	var cap := {"sect": "the", "skills": {"the.a": 9}}
+	check(Game.skill_bonus(cap, "hp") == 24 * 5, "Cấp quá 5 chỉ tính 5 cấp")
+	check(Game.skill_name("kiem.doc_co") == "Độc Cô Cửu Kiếm", "skill_name đọc từ PASSIVES")
+
+	print("== Game: chiêu mộ rút trong 3 skill Luyện Khí")
+	for sect in VK.SECT_KEYS:
+		var seen := {}
+		var shape_ok := true
+		for i in 80:
+			var nu = g.make_unit(sect)
+			if nu.skills.size() != 1 or not VK.pool(sect, "luyen_khi").has(nu.skills.keys()[0]) or nu.skills.values()[0] != 1 or not nu.choice.is_empty():
+				shape_ok = false
+			seen[nu.skills.keys()[0]] = true
+		check(shape_ok, "%s mới: 1 skill Luyện Khí Lv1, chưa có lựa chọn" % sect)
+		check(seen.size() == 3, "%s: cả 3 skill Luyện Khí đều có thể được rút" % sect)
+	var ga = Game.new(9)
+	var gb = Game.new(9)
+	var seq_a := []
+	var seq_b := []
+	for i in 10:
+		seq_a.append(ga.rng.randi())
+		seq_b.append(gb.rng.randi())
+	check(seq_a == seq_b, "rng của bàn vẫn tất định theo seed")
+
+	print("== Game: hợp thành, cấp tối đa 5")
+	var gm = Game.new(11)
+	var t = gm.make_unit("the")
+	var dn = gm.make_unit("the")
+	t.skills = {"the.a": 5}
+	dn.skills = {"the.a": 1}
+	gm.units.append_array([t, dn])
+	var pv: Dictionary = gm.merge_preview(t.id, dn.id)
+	check(pv.capped == ["the.a"], "Xem trước: báo skill đã đạt cấp tối đa")
+	gm.merge(t.id, dn.id)
+	check(t.skills == {"the.a": 5} and t.pts == 2, "Hợp thành vượt Lv5: giữ Lv5, vẫn cộng tu vi")
+	var t2 = gm.make_unit("the")
+	var d2 = gm.make_unit("the")
+	t2.skills = {"the.a": 2}
+	d2.skills = {"the.a": 1}
+	gm.units.append_array([t2, d2])
+	var pv2: Dictionary = gm.merge_preview(t2.id, d2.id)
+	check(pv2.unlocks == [["the.a", 3]], "Xem trước: Lv2→3 báo mở hiệu ứng Lv3")
+	check(Game.merge_preview_lines(pv2).has("Bất Hoại Thể: mở hiệu ứng Lv3"), "Dòng xem trước 'mở hiệu ứng Lv3'")
+	var t3 = gm.make_unit("kiem")
+	var d3 = gm.make_unit("the")
+	t3.skills = {"kiem.a": 1}
+	d3.skills = {"the.a": 2, "hanh.kim": 2}
+	gm.units.append_array([t3, d3])
+	gm.merge(t3.id, d3.id)
+	check(t3.skills == {"kiem.a": 1, "the.a": 1}, "Khác môn: học 1 skill của người bị hợp ở cấp 1; hoà cấp (the.a Lv2, hanh.kim Lv2) thì lấy the.a đứng trước trong kho")
+	var t4 = gm.make_unit("kiem")
+	var d4 = gm.make_unit("the")
+	t4.skills = {"kiem.a": 1}
+	d4.skills = {"the.a": 2, "hanh.kim": 3}
+	gm.units.append_array([t4, d4])
+	gm.merge(t4.id, d4.id)
+	check(t4.skills.has("hanh.kim") and t4.skills["hanh.kim"] == 1 and not t4.skills.has("the.a"), "Khác môn: chọn skill cấp cao nhất ở MỌI tầng (kể cả ngũ hành)")
+	var t5 = gm.make_unit("kiem")
+	var d5 = gm.make_unit("the")
+	t5.skills = {"kiem.a": 1}
+	d5.skills = {"the.b": 2, "the.a": 2}
+	gm.units.append_array([t5, d5])
+	gm.merge(t5.id, d5.id)
+	check(t5.skills.has("the.a") and not t5.skills.has("the.b"), "Khác môn: hoà cấp thì lấy skill đứng trước trong kho (a trước b)")
