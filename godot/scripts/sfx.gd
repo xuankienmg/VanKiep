@@ -15,6 +15,8 @@ var muted := false:
 		if music_player != null:
 			music_player.stream_paused = v
 var volume_db := -6.0
+## Nhạc nền đang tắt; đổi thành true để bật lại. Hiệu ứng âm thanh không bị ảnh hưởng.
+var music_enabled := false
 var music_player: AudioStreamPlayer
 var music_name := ""
 var music_tween: Tween
@@ -49,6 +51,8 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 
 ## Chuyển nhạc nền có fade. "" = tắt. Gọi lại cùng tên thì bỏ qua.
 func play_music(name: String) -> void:
+	if not music_enabled:
+		name = ""
 	if name == music_name:
 		return
 	music_name = name
