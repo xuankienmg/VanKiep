@@ -7,6 +7,7 @@ const Meta = preload("res://scripts/meta.gd")
 const Bot = preload("res://tests/bot.gd")
 var full_mods := {}
 const N := 300
+var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ phương án hợp thành, cây trống)
 
 const VARIANTS := [
 	# tên, HP yêu, sát thương yêu, thưởng đợt cơ bản, cây đầy?
@@ -41,6 +42,17 @@ func _init() -> void:
 		var waves := 0
 		for s in range(1, N + 1):
 			var G = Bot.play(s, full_mods if v[4] else {})
+			if not v[4]:
+				var seen := {}
+				for u in G.units:
+					for id in u.skills:
+						seen[id] = true
+				for id in seen:
+					var rec: Array = skill_stats.get(id, [0, 0])
+					rec[0] += 1
+					if G.result == "win":
+						rec[1] += 1
+					skill_stats[id] = rec
 			if G.result == "win":
 				wins += 1
 			merges += G.stats.merges
@@ -52,4 +64,9 @@ func _init() -> void:
 				kd += 1
 			waves += 6 if G.result == "win" else G.wave
 		print("%-36s %6.1f%% %8.2f %9.2f %8.1f%% %8.2f" % [v[0], 100.0 * wins / N, float(merges) / N, float(maxpts) / N, 100.0 * kd / N, float(waves) / N])
+	print("\n%-26s %8s %8s" % ["Skill (cây trống)", "Số ván", "Thắng"])
+	var rows := skill_stats.keys()
+	rows.sort_custom(func(x, y): return float(skill_stats[x][1]) / skill_stats[x][0] > float(skill_stats[y][1]) / skill_stats[y][0])
+	for id in rows:
+		print("%-26s %8d %7.1f%%" % [id, skill_stats[id][0], 100.0 * skill_stats[id][1] / skill_stats[id][0]])
 	quit()

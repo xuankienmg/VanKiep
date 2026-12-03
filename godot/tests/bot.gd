@@ -17,6 +17,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 			G.spin()
 		if do_merge:
 			merge_all(G)
+		G.auto_choose_all() # chọn bị động Trúc Cơ theo môn đầu tiên trong bảng
 		var bt = G.begin_battle()
 		bt.run_to_end()
 		G.finish_wave(bt.over)
