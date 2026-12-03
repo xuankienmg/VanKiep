@@ -66,6 +66,7 @@ func _init() -> void:
 	test_fx_defense()
 	test_fx_review()
 	test_fx_heal()
+	test_vfx_assets()
 	test_set_pts()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
@@ -743,3 +744,40 @@ func test_fx_heal() -> void:
 		adr[0].step()
 	adr[0].hit(adr[1], td, 10.0)
 	check(is_equal_approx(td.max_hp - td.hp, 10.0), "Hết 3s: buff giảm sát thương mất, nhận đủ 10")
+
+func test_vfx_assets() -> void:
+	print("== Hình ảnh: mọi vfx của bị động có sprite sheet")
+	var kinds := {}
+	for type in VK.FX_VFX:
+		kinds[VK.FX_VFX[type]] = true
+	check(kinds.size() == 16, "Có 16 kind vfx khác nhau")
+	for kind in kinds:
+		for el in ["kim", "moc", "thuy", "hoa", "tho"]:
+			var base := "res://assets/fx/skill_%s_%s" % [String(kind).trim_prefix("sk_"), el]
+			check(FileAccess.file_exists(base + ".png") and FileAccess.file_exists(base + ".json"), "Có sprite sheet %s (%s)" % [kind, el])
+	check(FileAccess.file_exists("res://assets/fx/LICENSE-pixelfx.txt"), "Kèm giấy phép MIT của pixelfx")
+	# sự kiện vfx phát ra từ trận mang đủ thông tin cho lớp hiển thị
+	var a := arena([["kiem", {"kiem.doc_co": 3}, 3.0, 1.0]])
+	run_attacks(a[0], a[0].units[0], 5)
+	var ev = a[0].vfx.filter(func(v): return v.kind == "sk_double_slash")
+	check(ev.size() == 1 and ev[0].el == "Thổ" and ev[0].on_enemy == true, "vfx mang el và on_enemy")
+	var a2 := arena([["the", {"the.b": 3}, 3.0, 1.0]])
+	a2[0].step()
+	var ev2 = a2[0].vfx.filter(func(v): return v.kind == "sk_shield")
+	check(ev2.size() == 1 and ev2[0].on_enemy == false, "vfx lên chính mình: on_enemy = false")
+	var SkillVfx = load("res://scripts/skill_vfx.gd")
+	var sh: Dictionary = SkillVfx.sheet("sk_double_slash", "Hỏa")
+	check(not sh.is_empty() and sh.frames > 1 and sh.fw > 0 and sh.tex != null, "SkillVfx.sheet đọc được sprite sheet")
+	check(SkillVfx.sheet("sk_khong_ton_tai", "Hỏa").is_empty(), "Kind không có sheet → rỗng (hiển thị bỏ qua lặng lẽ)")
+	var sl: Dictionary = SkillVfx.sheet("sk_slow", "Hỏa")
+	check(float(sl.frames) / (float(sl.fps) * float(sl.speed)) <= 1.2 + 1e-6, "Tốc độ theo sheet: sk_slow phát không quá 1,2 s")
+	var worst := 0.0
+	var min_speed := 99.0
+	for kind in kinds:
+		for el in ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"]:
+			var s: Dictionary = SkillVfx.sheet(kind, el)
+			worst = maxf(worst, float(s.frames) / (float(s.fps) * float(s.speed)))
+			min_speed = minf(min_speed, float(s.speed))
+	check(worst <= 1.2 + 1e-6, "Mọi sheet phát không quá 1,2 s (dài nhất %.2f s)" % worst)
+	check(is_equal_approx(min_speed, 1.6), "Sheet ngắn nhất phát đúng 1,6×")
+	check(is_equal_approx(float(SkillVfx.sheet("sk_exec_spark", "Hỏa").speed), 1.6), "sk_exec_spark ngắn: speed = 1,6")

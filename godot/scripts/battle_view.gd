@@ -9,6 +9,7 @@ signal unit_merged(target_id: int, donor_id: int)
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -34,6 +35,7 @@ const BG_FULL_MAX_ASPECT := 3.0
 
 var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
+var skill_vfx = null # hiệu ứng bị động (skill_vfx.gd), vẽ đè lên sân
 var battle = null
 var sfx = null
 var speed := 1.0
@@ -63,6 +65,9 @@ func _ready() -> void:
 	summon_fx = SummonFx.new()
 	summon_fx.view = self
 	add_child(summon_fx)
+	skill_vfx = SkillVfx.new()
+	skill_vfx.view = self
+	add_child(skill_vfx)
 
 
 func xp(p: float) -> float:
@@ -113,6 +118,7 @@ func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
 
 
 func start(b) -> void:
+	skill_vfx.clear_all()
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	acc = 0.0
@@ -127,6 +133,7 @@ func skip() -> void:
 	battle.run_to_end()
 	battle.fx.clear()
 	battle.vfx.clear()
+	skill_vfx.clear_all()
 	battle.sfx_q.clear()
 
 
@@ -157,6 +164,8 @@ func _process(delta: float) -> void:
 			if v.new:
 				v.new = false
 				_vfx_sound(v)
+				if String(v.kind).begins_with("sk_"):
+					skill_vfx.play(v)
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
 		for s in battle.sfx_q:
