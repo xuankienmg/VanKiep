@@ -9,11 +9,13 @@ const Battle = preload("res://scripts/battle.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 
 var fails := 0
+## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
+var VERBOSE := OS.get_environment("VK_VERBOSE") != ""
 
 
 func check(cond: bool, name: String) -> void:
 	if cond:
-		print("  PASS ", name)
+		if VERBOSE: print("  PASS ", name)
 	else:
 		fails += 1
 		print("  FAIL ", name)

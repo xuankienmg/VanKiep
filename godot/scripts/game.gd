@@ -73,6 +73,7 @@ var phase := "prep" # prep | battle | end
 var result := ""
 var first_merge_used := false
 var leak_block_used := false
+var can_cot_used := false
 var dao_van_earned := 0
 var dao_van_breakdown: Array = []
 var stats := {
@@ -95,9 +96,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	if STARTER_UNIT:
 		var u := make_unit("the")
 		u.starter = true
-		if bool(mods.get("choose_starter_el", false)):
-			# Căn Cốt: Thể tu khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1 (không còn Chuyển linh căn)
-			u.el = VK.counter_of(VK.wave_els(1)[0])
+		_apply_can_cot(u) # Căn Cốt: Thể tu khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1
 		u.pos = FIELD_MAX # Thể tu khởi đầu đứng ở đầu sân (FIELD_MAX, giáp giữa sân)
 		units.append(u)
 		add_log("Ván mới. Tông môn có 1 Thể tu linh căn %s." % u.el)
@@ -105,6 +104,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		add_log("Ván mới. Tông môn chưa có đệ tử nào.")
 	for i in int(mods.get("start_unit", 0)):
 		var extra := make_unit(VK.SECT_KEYS[rng.randi_range(0, 3)])
+		_apply_can_cot(extra)
 		var sp := free_spot()
 		extra.pos = sp.x
 		extra.row = sp.y
@@ -402,6 +402,8 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) 
 	var u := make_unit(sect, r)
 	if el != "":
 		u.el = el
+	else:
+		_apply_can_cot(u)
 	if pts > 1:
 		set_pts(u, pts)
 	stats.recruited += 1
@@ -414,6 +416,16 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) 
 	sel = u.id
 	add_log("Chiêu mộ %s linh căn %s (%s) → ra sân." % [VK.SECT[sect].name, u.el, realm_name(u)])
 	return u
+
+
+## Căn Cốt: đệ tử đầu tiên vào tông môn trong ván (không tính món mua có sẵn linh căn) mang linh căn
+## khắc nhóm yêu đầu tiên của đợt 1. Chỉ ghi đè linh căn sau khi rút, nên không làm lệch luồng ngẫu nhiên.
+func _apply_can_cot(u: Dictionary) -> void:
+	if can_cot_used or not bool(mods.get("choose_starter_el", false)):
+		return
+	can_cot_used = true
+	u.el = VK.counter_of(VK.wave_els(1)[0])
+	add_log("Căn Cốt: %s mang linh căn %s." % [VK.SECT[u.sect].name, u.el])
 
 
 ## Đặt tu vi cho u (cửa hàng, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
