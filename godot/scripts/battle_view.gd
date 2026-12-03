@@ -9,6 +9,7 @@ signal unit_merged(target_id: int, donor_id: int)
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -34,6 +35,7 @@ const BG_FULL_MAX_ASPECT := 3.0
 
 var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
+var skill_vfx = null # hiệu ứng bị động (skill_vfx.gd), vẽ đè lên sân
 var battle = null
 var sfx = null
 var speed := 1.0
@@ -63,6 +65,9 @@ func _ready() -> void:
 	summon_fx = SummonFx.new()
 	summon_fx.view = self
 	add_child(summon_fx)
+	skill_vfx = SkillVfx.new()
+	skill_vfx.view = self
+	add_child(skill_vfx)
 
 
 func xp(p: float) -> float:
@@ -113,6 +118,7 @@ func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
 
 
 func start(b) -> void:
+	skill_vfx.clear_all()
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	acc = 0.0
@@ -127,6 +133,7 @@ func skip() -> void:
 	battle.run_to_end()
 	battle.fx.clear()
 	battle.vfx.clear()
+	skill_vfx.clear_all()
 	battle.sfx_q.clear()
 
 
@@ -157,6 +164,8 @@ func _process(delta: float) -> void:
 			if v.new:
 				v.new = false
 				_vfx_sound(v)
+				if String(v.kind).begins_with("sk_"):
+					skill_vfx.play(v)
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
 		for s in battle.sfx_q:
@@ -632,7 +641,7 @@ func _draw_battle() -> void:
 	items.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	for it in items:
 		if it[1] == 0:
-			_draw_battle_unit(it[2])
+			_draw_battle_unit(it[2], alpha)
 		else:
 			_draw_enemy(it[2], alpha)
 	for v in battle.vfx:
@@ -644,12 +653,13 @@ func _draw_battle() -> void:
 		ctext(f.text, p, 16 if f.big else 13, Color(f.col, clampf(f.life * 1.6, 0.0, 1.0)))
 
 
-func _draw_battle_unit(u) -> void:
-	var d: float = float(u.row)
+func _draw_battle_unit(u, alpha := 1.0) -> void:
+	# nội suy giữa hai bước mô phỏng: đệ tử giờ chạy trên sân
+	var d: float = lerpf(float(u.get("prev_row", u.row)), float(u.row), alpha)
 	var s := sc(d)
 	var g := gy(d)
 	var a := 1.0 if u.alive else 0.35
-	var base_x := xp(u.pos)
+	var base_x := xp(lerpf(float(u.get("prev_pos", u.pos)), float(u.pos), alpha))
 	var melee: bool = u.sect == "the"
 	var cx := base_x + _lunge(u.atk_t, 1.0, 18.0 if melee else -5.0)
 	var by := g + (sin(clock * 2.4 + u.ord) * 1.5 if u.alive else 6.0)

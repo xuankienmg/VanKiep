@@ -1,0 +1,18 @@
+{
+  "double_slash": "melee/double-slash",
+  "chain_bolt": "lightning/chain-lightning",
+  "crit_hit": "impacts/crit-hit",
+  "pierce": "melee/thrust",
+  "thunder_blast": "lightning/thunderclap",
+  "stun": "status/stunned",
+  "slow": "arcane/time-stop",
+  "thorns": "nature/thorns",
+  "shield": "impacts/shield-block",
+  "guard": "impacts/parry",
+  "dodge": "spawn/poof",
+  "heal_pop": "pickups/heart-pickup",
+  "bloom": "nature/healing-bloom",
+  "heal_ring": "holy/heal-aoe",
+  "aura": "holy/sunburst",
+  "exec_spark": "impacts/hit-spark"
+}

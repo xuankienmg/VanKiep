@@ -162,7 +162,7 @@ func summary() -> Array:
 	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
 	if m.start_unit: out.append(["Đệ tử khởi đầu", "+%d" % m.start_unit])
 	if m.start_veins: out.append(["Linh mạch khởi đầu & tối đa", "+%d" % m.start_veins])
-	if m.block_first_leak: out.append(["Chặn 1 lần yêu lọt / ván", "✓"])
+	if m.block_first_leak: out.append(["Lần thua trận đầu không mất máu", "✓"])
 	if m.the_hp: out.append(["HP Thể tu", "+%d" % int(m.the_hp)])
 	if m.start_relic: out.append(["Pháp bảo khởi đầu", "+%d" % m.start_relic])
 	if m.dan_heal: out.append(["Hồi máu Đan sư", "+%d/s" % int(m.dan_heal)])

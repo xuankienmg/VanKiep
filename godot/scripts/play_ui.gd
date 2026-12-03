@@ -67,27 +67,27 @@ static func low_veins(veins: int, vein_max: int) -> bool:
 	return float(veins) < 0.3 * float(vein_max)
 
 
-## Tỉ lệ (0..1) mỗi ô ra từng biểu tượng, theo trọng số của Game.roll_sym.
-static func roll_odds(tap_bonus: int) -> Dictionary:
-	var tap := maxi(0, Game.TAP_WEIGHT + tap_bonus)
-	var total := float(Game.SECT_WEIGHT * 4 + tap)
+## Tỉ lệ (0..1) mỗi ô ra từng biểu tượng, từ bảng trọng số Game.sym_weights().
+static func roll_odds(w: Dictionary) -> Dictionary:
+	var total := 0.0
+	for k in w:
+		total += float(w[k])
 	var out := {}
-	for k in VK.SECT_KEYS:
-		out[k] = Game.SECT_WEIGHT / total
-	out["tap"] = tap / total
+	for k in VK.SECT_KEYS + ["tap"]:
+		out[k] = float(w.get(k, 0)) / total
 	return out
 
 
 static var _hit_cache := {}
 
 
-## Xác suất một lần khai quẻ (bàn mới, chưa tính combo/Khí vận/Định quẻ) trúng ít nhất một đường.
+## Xác suất một lần khai quẻ (bàn mới, chưa tính combo/Khí vận) trúng ít nhất một đường.
 ## Ước lượng Monte Carlo với luồng ngẫu nhiên riêng (không đụng luồng của bàn), seed cố định, có cache.
-static func hit_chance(tap_bonus: int, trials := 20000) -> float:
-	var key := "%d|%d|%s" % [tap_bonus, trials, Game.ONLY_ROWS]
+static func hit_chance(w: Dictionary, trials := 20000) -> float:
+	var key := "%s|%d|%s" % [JSON.stringify(w), trials, Game.ONLY_ROWS]
 	if _hit_cache.has(key):
 		return _hit_cache[key]
-	var odds := roll_odds(tap_bonus)
+	var odds := roll_odds(w)
 	var syms: Array = odds.keys()
 	var cum: Array = []
 	var acc := 0.0

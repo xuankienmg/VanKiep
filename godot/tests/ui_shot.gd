@@ -8,6 +8,7 @@ var k
 
 
 func _initialize() -> void:
+	preload("res://scripts/game.gd").STARTER_UNIT = true # cảnh chụp dùng Thể tu khởi đầu
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 

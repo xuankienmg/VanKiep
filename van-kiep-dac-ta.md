@@ -31,7 +31,7 @@ Vòng tương khắc: **Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủ
 - Nếu hành của bên tấn công khắc hành của mục tiêu, sát thương nhân **×1,3**.
 - Nếu hành của mục tiêu khắc hành của bên tấn công, sát thương nhân **×0,8**.
 - Các cặp hành khác giữ nguyên sát thương. Luật áp dụng cho cả đệ tử đánh yêu và yêu đánh đệ tử.
-- Hồi máu không chịu ảnh hưởng của ngũ hành. **Không có lá chắn**: đệ tử chỉ có máu. **Thủ** (từ bị động) trừ thẳng vào mỗi lần chịu sát thương, **sau khi** đã nhân hệ số ngũ hành: sát thương nhận = max(1, sát thương − thủ).
+- Hồi máu không chịu ảnh hưởng của ngũ hành. Bị động có thể thêm giáp hấp thụ, né đòn và giảm sát thương nhận theo % (xem mục Kĩ năng bị động); các hiệu ứng này áp dụng **sau khi** đã nhân hệ số ngũ hành.
 - Sát thương và HP tính bằng số thực. Giao diện làm tròn HP lên.
 - **Linh căn cố định**: linh căn rút ngẫu nhiên khi chiêu mộ và không đổi được (đã bỏ Chuyển linh căn). Muốn khắc yêu thì chiêu mộ thêm, xếp quân hợp lý hoặc hợp thành.
 
@@ -59,28 +59,28 @@ Hệ khắc tương ứng: Mộc bị Kim khắc, Thủy bị Thổ khắc, Hỏ
 | **Thể tu (Kim Cang Môn)** | 48 | 4 sát thương/giây | 1 |
 | **Kiếm tu** | 24 | 8 sát thương/giây | 4 |
 | **Lôi phù sư** | 26 | 5 sát thương/giây, làm chậm mục tiêu 25% trong 1 giây, đánh lại thì làm mới thời gian | 3 |
-| **Đan sư** | 30 | Mỗi giây hồi 6 HP cho đồng môn khác thiếu nhiều HP nhất trong tầm 3, cùng sơn môn | 3 |
+| **Đan sư** | 30 | Mỗi giây hồi 6 HP cho đồng môn khác thiếu nhiều HP nhất trong tầm 3, cùng sơn môn; đồng thời có đòn đánh thường (công gốc 3) theo nhịp riêng | 3 |
 
 ## Cảnh giới & hợp thành
 
 Mỗi đệ tử có **tu vi** (bắt đầu là 1). Kéo một đệ tử thả lên **bất kỳ đệ tử nào khác** (cùng môn hay khác môn) để **hợp thành**.
 
 - **Thao tác**: kéo một đệ tử **thả lên thân người khác** là hợp thành. Khi đang kéo, người sẽ được hợp **sáng viền**: **vàng** = cùng môn (bị động lên cấp, thừa kế bị động), **lam** = khác môn (học 1 bị động bản chung). Muốn đổi chỗ thì kéo ra chỗ trống; không còn ô "Hợp" hay phím Shift.
-- **Xem trước**: khi con trỏ ở trên thân người sẽ được hợp, một bảng nhỏ hiện tu vi trước → sau, % chỉ số cộng thêm, cảnh giới sau khi hợp hoặc số lần còn thiếu, đột phá (kèm chủ động, thần thông mở ra) và bị động thay đổi (vd "Bất Hoại Thể → Lv2 (+24 máu)", "Học Định Thân Phù Lv1 (+1 công +1 thủ)"). Nút hợp thành trong bảng chi tiết cũng ghi kết quả sau khi hợp.
+- **Xem trước**: khi con trỏ ở trên thân người sẽ được hợp, một bảng nhỏ hiện tu vi trước → sau, % chỉ số cộng thêm, cảnh giới sau khi hợp hoặc số lần còn thiếu, đột phá (kèm chủ động, thần thông mở ra) và bị động thay đổi (vd "Bất Hoại Thể → Lv2 (+24 máu)", "Học Định Thân Phù Lv1 (+1 công +8 máu)"). Nút hợp thành trong bảng chi tiết cũng ghi kết quả sau khi hợp.
 
 Kết quả hợp thành:
 
 - Người bị hợp biến mất (không hoàn gì). Người nhận cộng toàn bộ tu vi của người bị hợp.
-- Mỗi tu vi thêm cho **+25% máu tối đa, công và hồi máu** (thủ không nhân).
-- **Cùng môn**: **mọi bị động người nhận đang có +1 cấp**; bị động người bị hợp có mà người nhận chưa có thì **học ở đúng cấp của người bị hợp**.
-- **Khác môn**: người nhận **giữ nguyên môn phái** và linh căn, cộng tu vi, và **học 1 bị động** của người bị hợp: bị động môn người bị hợp có cấp cao nhất (bằng cấp thì lấy bị động thứ nhất), cấp 1 nếu mới, đã có thì +1 cấp. Đây là **bản chung**: chỉ cộng công/thủ/máu, không có hiệu ứng riêng của môn kia.
+- Mỗi tu vi thêm cho **+25% máu tối đa, công và hồi máu**.
+- **Cùng môn**: **mọi bị động người nhận đang có +1 cấp (tối đa cấp 5)**; bị động người bị hợp có mà người nhận chưa có thì **học ở đúng cấp của người bị hợp**.
+- **Khác môn**: người nhận **giữ nguyên môn phái** và linh căn, cộng tu vi, và **học 1 bị động** của người bị hợp: bị động của người bị hợp có **cấp cao nhất ở mọi tầng** (bằng cấp thì lấy skill đứng trước trong kho), cấp 1 nếu mới, đã có thì +1 cấp (tối đa 5). Bị động theo môn học qua cách này là **bản chung**: chỉ cộng chỉ số, không có hiệu ứng riêng; bị động ngũ hành thì hoạt động đầy đủ.
 - Người nhận giữ linh căn và chỗ đứng của mình.
 
 Cảnh giới theo tu vi: **Luyện Khí tầng 1–5** (tu vi 1–5) → **Trúc Cơ** sau **5 lần hợp thành** (tu vi 6) → **Kết Đan** sau thêm 5 lần (tu vi 11). Hợp một đệ tử đã có nhiều tầng thì được cộng hết số tầng đó. Đột phá không tốn tài nguyên.
 
 Lên **Trúc Cơ** mở thêm hai loại kĩ năng:
 
-- **Kĩ năng chủ động** (mới, mỗi môn một chiêu, tự thi triển theo hồi chiêu, mạnh lên theo tu vi, chịu hệ số ngũ hành):
+- **Kĩ năng chủ động** (mỗi môn một chiêu, tự thi triển theo hồi chiêu, mạnh lên theo tu vi, chịu hệ số ngũ hành):
 
 | Môn | Chủ động | Hồi chiêu (lần đầu) | Hiệu ứng |
 |---|---|---|---|
@@ -89,28 +89,22 @@ Lên **Trúc Cơ** mở thêm hai loại kĩ năng:
 | Lôi phù sư | Lôi Võng | 7s (giây 3) | Tối đa 3 yêu trong tầm chịu 12 sát thương, chậm 50% trong 2s |
 | Đan sư | Linh Đan Phổ Tế | 8s (giây 4) | Hồi 18 HP cho cả đội |
 
-- **Kĩ năng bị động mới**: đệ tử nhận nốt bị động còn thiếu của môn ở **cấp 1**, nên đủ cả hai.
+- **Một bị động mới, chọn 1 trong 3**: khi đột phá, hiện bảng gồm 2 bị động **Trúc Cơ theo môn** (rút ngẫu nhiên từ 3 skill của môn, bỏ skill đã có) và 1 bị động **Trúc Cơ theo ngũ hành** đúng linh căn của đệ tử. Skill được chọn nhận ở cấp 1. Phải chọn xong mới bắt đầu đợt kế tiếp.
 
-**Luyện Khí chỉ có bị động**: mỗi đệ tử khi được chiêu mộ có sẵn **1 trong 2 bị động** của môn ở **cấp 1** (rút ngẫu nhiên trên luồng của bàn, ngay sau linh căn). Riêng **Đan sư luôn khởi đầu với *Hồi Xuân Đan***; *Hộ Tâm Đan* nhận ở Trúc Cơ hoặc thừa kế khi hợp thành. Hợp thành nâng cấp và thừa kế bị động, nên Luyện Khí cũng có thể có đủ hai bị động (và cả bị động môn khác) nếu hợp đúng người.
+**Luyện Khí chỉ có bị động**: mỗi đệ tử khi được chiêu mộ có sẵn **1 trong 3 bị động Luyện Khí** của môn ở **cấp 1** (rút ngẫu nhiên trên luồng của bàn, ngay sau linh căn; Đan sư cũng rút như các môn khác). Hợp thành nâng cấp và thừa kế bị động, nên Luyện Khí cũng có thể có nhiều bị động (và cả bị động môn khác) nếu hợp đúng người.
 
-### Kĩ năng bị động (có cấp)
+### Kĩ năng bị động (5 cấp)
 
-Mỗi bị động có **cấp** (từ 1). Mỗi cấp cộng **công** (sát thương mỗi đòn), **thủ** (trừ thẳng sát thương nhận vào) hoặc **máu** cho **bất kỳ ai sở hữu**, kể cả đệ tử môn khác. **Hiệu ứng riêng** chỉ có khi người sở hữu cùng môn với bị động, và không tăng theo cấp (trừ Hồi Xuân Đan).
+Có **29 bị động**: 12 Luyện Khí (3 mỗi môn), 12 Trúc Cơ theo môn (3 mỗi môn), 5 Trúc Cơ theo ngũ hành. **Danh mục đầy đủ, chỉ số và hiệu ứng từng cấp:** `docs/superpowers/specs/2026-12-02-passive-skills-design.md` mục 4.
 
-- Máu tối đa = (máu môn + Σ máu bị động) × hệ số tu vi (× 1,25 ở Kết Đan). Công = (công môn + Σ công bị động) × hệ số tu vi. Thủ = Σ thủ bị động. Đan sư không đánh dù có công.
+- Mỗi bị động có **cấp 1–5** (hợp thành vượt cấp 5 thì giữ 5). Mỗi cấp cộng chỉ số cho **bất kỳ ai sở hữu**, kể cả đệ tử khác môn. Có 4 loại chỉ số: **công**, **máu**, **hồi máu**, **tốc đánh %** (game không có chỉ số thủ).
+- **Hiệu ứng đặc biệt mở ở Lv3 và mạnh lên ở Lv5** (Lv1, 2, 4 chỉ cộng chỉ số). Bị động theo môn chỉ có hiệu ứng khi người sở hữu **cùng môn**; bị động **ngũ hành** có hiệu ứng với mọi người sở hữu.
+- **Hiệu ứng theo xác suất chạy theo bộ tích lũy tất định**, không random: mỗi cơ hội cộng tỉ lệ vào bộ tích lũy, đủ 1,0 thì kích hoạt (20% = đúng mỗi 5 lần). Cùng đội hình luôn cho cùng kết quả.
+- **Trần cộng dồn** để sức mạnh không phình: tổng tốc đánh +100%, bạo kích 75%, đánh thêm 60%, choáng 50%, né 50%, giảm sát thương nhận 50%, làm chậm 90%.
+- Máu tối đa = (máu môn + Σ máu bị động) × hệ số tu vi (× 1,25 ở Kết Đan). Công = (công môn + Σ công bị động) × hệ số tu vi. Tốc đánh = gốc × (1 + Σ % tốc đánh, tối đa +100%). Hồi máu của Đan sư = (6 + Σ hồi máu bị động) × hệ số tu vi.
+- **Hồi máu** luôn chọn người có **tỉ lệ máu thấp nhất** trước; hồi cho nhiều người thì lấy lần lượt từ thấp lên cao.
 
-| Bị động | Mỗi cấp | Hiệu ứng riêng (cùng môn) |
-|---|---|---|
-| Thể tu — *Bất Hoại Thể* | +24 máu | — |
-| Thể tu — *Kim Chung Tráo* | +2 thủ | — |
-| Kiếm tu — *Nhất Kiếm Phá* | +4 công | — |
-| Kiếm tu — *Phân Quang Kiếm* | +2 công | +4 sát thương lên một yêu khác trong tầm |
-| Lôi phù sư — *Định Thân Phù* | +1 công, +1 thủ | Làm chậm 45% thay vì 25% |
-| Lôi phù sư — *Ngũ Lôi Chính Pháp* | +4 công | — |
-| Đan sư — *Hồi Xuân Đan* | +12 máu | Hồi máu 6 + 4 × cấp |
-| Đan sư — *Hộ Tâm Đan* | +12 máu, +1 thủ | Mỗi lần hồi máu cho 2 người (hai người mất máu nhiều nhất) |
-
-Tab **Kĩ năng** của thanh đệ tử chỉ liệt kê kĩ năng đã có: chủ động (từ Trúc Cơ), thần thông (Kết Đan) và từng bị động kèm cấp và chỉ số cộng; bị động môn khác ghi "(bản chung)".
+Tab **Kĩ năng** của thanh đệ tử chỉ liệt kê kĩ năng đã có: chủ động (từ Trúc Cơ), thần thông (Kết Đan) và từng bị động kèm `Lv x/5`, chỉ số cộng, trạng thái hai mốc Lv3/Lv5; bị động môn khác ghi "(bản chung, chỉ cộng chỉ số)".
 
 ### Kết Đan
 

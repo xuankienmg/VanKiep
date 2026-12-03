@@ -1,0 +1,213 @@
+extends RefCounted
+## Phường Thị: hàng bán mỗi pha chuẩn bị, túi đan, các món đang có hiệu lực và tổng hiệu ứng eff().
+## Thuần logic (không Node, không UI). Luồng ngẫu nhiên riêng nên không làm lệch bàn quay.
+
+const VK = preload("res://scripts/data.gd")
+const ITEMS_PATH := "res://data/items.json"
+const SLOTS := 4
+const BAG_MAX := 3
+const REFRESH_BASE := 3
+const REFRESH_STEP := 2
+const RARITY_WEIGHT := {"thuong": 3, "hiem": 1}
+
+static var _items: Dictionary = {}
+
+var rng := RandomNumberGenerator.new()
+## Ô hàng: {"id", "sect", "el", "sold"}. sect gán khi rút với món sect_pick (Nhất Môn Phù, đệ tử).
+var slots: Array = []
+## Món đang hiệu lực: {"id", "sect", "dur": forever|waves|spins, "left"}; left = -1 với vĩnh viễn.
+var active: Array = []
+## Đan dược chưa dùng: {"id"}.
+var bag: Array = []
+var refreshes := 0
+
+
+static func items() -> Dictionary:
+	if _items.is_empty():
+		var j = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
+		for it in j.items:
+			_items[it.id] = it
+	return _items
+
+
+static func item(id: String) -> Dictionary:
+	return items()[id]
+
+
+func _init(seed_val: int) -> void:
+	rng.seed = seed_val * 7919 + 17
+
+
+func has_active(id: String) -> bool:
+	return active.any(func(a): return a.id == id)
+
+
+## Món có thể bày bán: bỏ cổ vật/bùa đang hiệu lực; bùa gán môn (Nhất Môn Phù) chỉ bỏ khi môn nào cũng đang có.
+func _eligible() -> Array:
+	var out := []
+	for id in items():
+		var it: Dictionary = items()[id]
+		if it.kind == "co_vat" or it.kind == "bua":
+			if it.get("sect_pick", false):
+				if _free_sects(id).is_empty():
+					continue
+			elif has_active(id):
+				continue
+		out.append(id)
+	return out
+
+
+## Các môn có thể gán cho món id khi bày bán: bùa gán môn không lặp lại môn đang hiệu lực.
+func _free_sects(id: String) -> Array:
+	if item(id).kind != "bua":
+		return VK.SECT_KEYS.duplicate()
+	return VK.SECT_KEYS.filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
+
+
+## Hàng mới cho đợt mới: rút lại 4 ô, giá làm mới về REFRESH_BASE.
+func restock() -> void:
+	refreshes = 0
+	_roll()
+
+
+func _roll() -> void:
+	slots = []
+	var pool := _eligible()
+	for i in SLOTS:
+		if pool.is_empty():
+			break
+		var total := 0
+		for id in pool:
+			total += int(RARITY_WEIGHT[item(id).rarity])
+		var r := rng.randi_range(0, total - 1)
+		var pick: String = pool[0]
+		for id in pool:
+			r -= int(RARITY_WEIGHT[item(id).rarity])
+			if r < 0:
+				pick = id
+				break
+		pool.erase(pick)
+		var it := item(pick)
+		var s := {"id": pick, "sect": "", "el": "", "sold": false}
+		if it.get("sect_pick", false):
+			var fs := _free_sects(pick)
+			s.sect = fs[rng.randi_range(0, fs.size() - 1)]
+		if it.kind == "de_tu":
+			s.el = VK.ELS[rng.randi_range(0, 4)]
+		slots.append(s)
+
+
+func refresh_cost() -> int:
+	return REFRESH_BASE + REFRESH_STEP * refreshes
+
+
+func refresh(g) -> bool:
+	var c := refresh_cost()
+	if g.phase != "prep" or g.stones < c:
+		return false
+	g.stones -= c
+	refreshes += 1
+	_roll()
+	return true
+
+
+func can_buy(g, idx: int) -> bool:
+	if idx < 0 or idx >= slots.size() or slots[idx].sold or g.phase != "prep":
+		return false
+	var it := item(slots[idx].id)
+	if g.stones < int(it.price):
+		return false
+	return it.kind != "dan" or bag.size() < BAG_MAX
+
+
+func buy(g, idx: int) -> bool:
+	if not can_buy(g, idx):
+		return false
+	var s: Dictionary = slots[idx]
+	var it := item(s.id)
+	g.stones -= int(it.price)
+	s.sold = true
+	match it.kind:
+		"dan":
+			bag.append({"id": s.id})
+		"de_tu":
+			g.recruit(s.sect, int(it.pts), s.el, rng) # rng của cửa hàng: không làm lệch bàn quay
+		_:
+			grant(s.id, s.sect)
+	g.add_log("Mua %s (−%d linh thạch)." % [it.name, int(it.price)])
+	return true
+
+
+## Thêm món vào danh sách hiệu lực (mua, hoặc Trấn Sơn Chi Bảo tặng lúc vào ván).
+func grant(id: String, sect := "") -> void:
+	var d: Dictionary = item(id).duration
+	var left := -1
+	if d.type == "waves" or d.type == "spins":
+		left = int(d.n)
+	active.append({"id": id, "sect": sect, "dur": d.type, "left": left})
+
+
+func pill_needs_target(bag_idx: int) -> bool:
+	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "pts_add")
+
+
+## Đan hồi máu tông môn (Hồi Linh Đan) vô dụng khi máu đã đầy.
+func pill_blocked(g, bag_idx: int) -> bool:
+	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "veins_add") and g.veins >= g.vein_max
+
+
+## Dùng đan trong pha chuẩn bị. Tẩy Tủy Đan cần target_id hợp lệ; Hồi Linh Đan cần máu chưa đầy;
+## không dùng được thì không mất đan.
+func use_pill(g, bag_idx: int, target_id := -1) -> bool:
+	if bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
+		return false
+	var it := item(bag[bag_idx].id)
+	var target = g.get_unit(target_id)
+	if pill_needs_target(bag_idx) and target == null:
+		return false
+	if pill_blocked(g, bag_idx):
+		return false
+	if it.has("use_waves"):
+		active.append({"id": it.id, "sect": "", "dur": "waves", "left": int(it.use_waves)})
+	else:
+		for e in it.effects:
+			match e.stat:
+				"veins_add":
+					g.veins = mini(g.vein_max, g.veins + int(e.value))
+				"pts_add":
+					g.set_pts(target, int(target.pts) + int(e.value))
+	bag.remove_at(bag_idx)
+	g.add_log("Dùng %s." % it.name)
+	return true
+
+
+## Tổng giá trị hiệu ứng stat từ các món đang hiệu lực. sect rỗng: chỉ tính hiệu ứng cả đội;
+## sect có giá trị: tính hiệu ứng cả đội + hiệu ứng riêng của môn đó.
+func eff(stat: String, sect := "") -> float:
+	var tot := 0.0
+	for a in active:
+		for e in item(a.id).effects:
+			if e.stat != stat:
+				continue
+			var es: String = e.get("sect", "")
+			if es == "*":
+				es = a.sect
+			if es == "" or es == sect:
+				tot += float(e.value)
+	return tot
+
+
+func on_wave_end() -> void:
+	_tick("waves")
+	restock()
+
+
+func on_spin() -> void:
+	_tick("spins")
+
+
+func _tick(kind: String) -> void:
+	for a in active:
+		if a.dur == kind:
+			a.left -= 1
+	active = active.filter(func(a): return a.left != 0)

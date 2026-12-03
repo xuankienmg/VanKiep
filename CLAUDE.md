@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Dự án
+
+**Vận Kiếp** — roguelite thủ thành chơi đơn, chủ đề tu tiên, viết bằng **Godot 4.7 / GDScript** (renderer `gl_compatibility`, viewport 1440×810). Toàn bộ tài liệu, comment, chuỗi UI và tên test đều bằng tiếng Việt — giữ nguyên quy ước này khi sửa code.
+
+- `godot/` — dự án Godot (mở bằng `--path godot`). Không có class_name/autoload: các script nạp nhau bằng `preload("res://scripts/...")` và thường đặt alias `VK` (data), `Game`, `Battle`, `Meta`.
+- `van-kiep-dac-ta.md` — đặc tả cơ chế chính; `cay-ky-nang-dac-ta.md` — đặc tả cây kĩ năng meta. **Con số trong đặc tả có thể lệch với code** (vd. đặc tả ghi 8 linh thạch khởi đầu, code/test là 20). Khi lệch, `tests/sim_test.gd` phản ánh luật hiện hành.
+- `docs/superpowers/specs|plans/` — thiết kế & kế hoạch triển khai đang làm (vd. mở rộng roguelite 30 đợt).
+- `design/` — mockup HTML các màn (Home/Play/Result/SkillTree), brief sinh asset/âm thanh, `sfx-demo.html` (nguồn DSP của bộ âm thanh).
+- `index.html` (gốc) — bản demo web cũ, độc lập với bản Godot.
+- `output/` — báo cáo/task giao cho Codex khi sinh asset.
+
+## Lệnh
+
+Godot không có trong PATH; dùng đường dẫn tới binary Godot 4.7 thay cho `godot`.
+
+```
+godot --headless --path godot -s res://tests/sim_test.gd     # luật game, kinh tế, hợp thành, meta (exit 1 nếu FAIL)
+godot --headless --path godot -s res://tests/passive_test.gd  # bộ bị động 5 cấp: dữ liệu, bộ tích lũy, hiệu ứng trong trận, bảng chọn Trúc Cơ, sprite sheet
+godot --headless --path godot -s res://tests/ui_test.gd      # hàm thuần của play_ui.gd
+godot --headless --path godot -s res://tests/audio_test.gd   # mọi âm gọi tới đều có file trong assets/sfx
+godot --headless --path godot -s res://tests/balance.gd      # bot cân bằng (300 ván/biến thể), in tỉ lệ thắng
+godot --path godot -s res://tests/shot.gd                    # chụp các màn -> user://shot_*.png (cần cửa sổ, không headless)
+godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd   # -> user://ui_*.png
+godot --path godot                                           # chạy game
+```
+
+Ảnh `user://` nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Không có framework test: mỗi test là một `SceneTree` script với `check(cond, name)` in `PASS/FAIL`; muốn chạy một phần thì tạm comment các khối `print("== ...")` khác trong `_init`.
+
+Công cụ asset (chạy từ thư mục gốc):
+- `node tools/sfx/build_sfx.mjs` — trích DSP từ `design/sfx-demo.html`, xuất `godot/assets/sfx/*.wav` và `godot/assets/music/*_loop.wav`.
+- `node tools/export_summon_fx.mjs <repo pixelfx>` — xuất sprite sheet triệu hồi `godot/assets/fx/summon_<hành>.png/.json`.
+- `node tools/export_skill_fx.mjs <repo pixelfx>` — xuất sprite sheet hiệu ứng bị động `godot/assets/fx/skill_<kind>_<hành>.png/.json` (danh sách effect ở `tools/skill_fx_config.json`).
+- `godot --headless --path godot -s res://tools/split_bg_lane.gd` — tách ảnh nền sân thành lớp trời/đất.
+
+## Kiến trúc
+
+Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headless) và **giao diện** (Control):
+
+- `scripts/data.gd` — dữ liệu tĩnh: ngũ hành & bảng khắc (`KHAC`, `mult`), môn phái, yêu, đợt, đường dẫn asset, `tex()`.
+- `scripts/passives.gd` (truy vấn bảng `VK.PASSIVES`: hiệu ứng đang hiệu lực, bảng chọn Trúc Cơ, chữ mô tả — hàm thuần) và `scripts/passive_fx.gd` (mọi điểm móc hiệu ứng bị động trong trận; xác suất dùng bộ tích lũy tất định, `battle.gd` chỉ gọi). `scripts/skill_vfx.gd` chỉ phát hình ảnh pixelfx cho sự kiện `vfx` bắt đầu `sk_`.
+- `scripts/game.gd` — trạng thái một ván + mọi hành động pha chuẩn bị: khai quẻ trên bàn 3×3 (8 `LINES`, rơi/combo, khí vận), chiêu mộ & tự đặt đệ tử (`free_spot`), đặt/đổi chỗ, hợp thành (`merge_preview`/`merge`), cổ vật, chỉ số đệ tử (`u_dmg`, `u_max_hp`…), `begin_battle`/`finish_wave`. Có `rng` riêng (seed) cho bàn quay.
+- `scripts/battle.gd` — mô phỏng một đợt, bước `DT = 0.1`s, **tất định** (không random). `step()` theo thứ tự: yêu xuất hiện → di chuyển → đầu đợt/tick bị động → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc. Sinh ra hàng đợi fx/vfx/sfx để view phát lại; `run_to_end()` dùng cho test/bot.
+- `scripts/meta.gd` — tiến trình giữa các ván: Đạo Vận, cây kĩ năng đọc từ `data/skill_tree.json`, lưu `user://profile.json`; `mods()` trả dict modifier truyền vào `Game.new(seed, mods)`.
+- `scripts/shop.gd` + `data/items.json` — Phường Thị: hàng bán mỗi pha chuẩn bị (4 ô, luồng ngẫu nhiên riêng), túi đan, món đang hiệu lực; `eff(stat, sect)` là nguồn duy nhất của hiệu ứng item, `game.gd` đọc khi tính chỉ số/bàn quay/giá quay/khí vận/thưởng đợt. Không còn hệ cổ vật riêng (`relics`) hay phase `relic`.
+- `tests/bot.gd` — bot dùng chung cho `sim_test.gd` và `balance.gd` (mua hàng → khai quẻ → hợp thành → đánh).
+- `scripts/play_ui.gd` — hàm static thuần cho màn chơi (phóng sân, nhóm yêu, xác suất) — kiểm thử ở `ui_test.gd`.
+- `scripts/main.gd` — Control gốc (`main.tscn`), dựng toàn bộ UI bằng code (không có scene con), 4 màn qua `show_screen()`: home / tree / play / result. Giữ `meta`, `sfx`, ván hiện tại `G`.
+- `scripts/battle_view.gd` — vẽ sân (900×380, 3 hàng chiều sâu, phối cảnh) bằng `_draw`; kéo-thả đệ tử lúc chuẩn bị (phát signal `unit_placed`/`unit_merged`), phát lại trận từ `battle.gd`.
+- `scripts/tree_view.gd`, `summon_fx.gd` (chỉ hình ảnh, không đụng sim), `sfx.gd` (ưu tiên file `assets/sfx/<tên>.ogg|.wav`, thiếu thì tổng hợp bằng code).
+
+Quy ước quan trọng:
+- Logic luật đặt trong `game.gd`/`battle.gd`, không trong UI; giữ battle tất định.
+- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Giá trị mặc định hiện tại đã được `balance.gd` chỉnh tới ~20% thắng (cây trống) / ~60% (cây đầy) — đổi núm thì chạy lại balance.
+- Đệ tử là `Dictionary` (id, sect, el, pos, row/depth, pts, skills…), không phải object.
+- Vị trí đệ tử: `pos` 0,5 → 5 (từ cổng ra giữa sân), độ sâu 0 (xa) → 2 (gần); đổi toạ độ màn hình qua `xp/gy/sc` trong `battle_view.gd`.
+- `godot/assets/MANIFEST.md` và `assets/sfx/MANIFEST.md` ghi prompt/nguồn của từng asset — cập nhật khi thêm asset. Thư mục `assets/*/min/` và `characters_chibi/` là biến thể đang dùng trên sân (`VK.chibi_path`).

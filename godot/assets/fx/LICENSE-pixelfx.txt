@@ -1,4 +1,6 @@
-Hiệu ứng triệu hồi trong thư mục này xuất từ pixelfx (https://github.com/patch-gg/pixelfx), effect arcane/magic-circle-cast, tô lại màu.
+Hiệu ứng trong thư mục này xuất từ pixelfx (https://github.com/patch-gg/pixelfx), tô lại màu theo linh căn.
+- summon_*: arcane/magic-circle-cast
+- skill_*: melee/double-slash, lightning/chain-lightning, impacts/crit-hit, melee/thrust, lightning/thunderclap, status/stunned, arcane/time-stop, nature/thorns, impacts/shield-block, impacts/parry, spawn/poof, pickups/heart-pickup, nature/healing-bloom, holy/heal-aoe, holy/sunburst, impacts/hit-spark
 
 MIT License
 

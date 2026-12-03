@@ -6,6 +6,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, existsSync, readFileSync, writeFi
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { PAL } from "./fx_palettes.mjs";
 
 const pfx = process.argv[2] ? resolve(process.argv[2]) : "";
 if (!pfx || !existsSync(join(pfx, "tools", "render.mjs"))) {
@@ -14,15 +15,6 @@ if (!pfx || !existsSync(join(pfx, "tools", "render.mjs"))) {
 }
 const out = fileURLToPath(new URL("../godot/assets/fx/", import.meta.url));
 mkdirSync(out, { recursive: true });
-
-// Dải màu tối → sáng (8 màu như PAL.arcane gốc), theo màu linh căn trong data.gd (EL_COLOR).
-const PAL = {
-  kim: ["#1a1206", "#3a2a0c", "#6a4c12", "#a8781e", "#d9a23c", "#ffd77a", "#fff4c8", "#ffffff"],
-  moc: ["#06140a", "#0c2e16", "#175a2a", "#2a8a48", "#3fa772", "#8fe0a8", "#d8ffe4", "#ffffff"],
-  thuy: ["#06101e", "#0c2240", "#164a80", "#2a72c0", "#4aa3e8", "#8fd0ff", "#d8f0ff", "#ffffff"],
-  hoa: ["#1e0606", "#40100c", "#7a1a10", "#c0381a", "#e8574a", "#ff9a6a", "#ffe0c8", "#ffffff"],
-  tho: ["#140c06", "#2e1c0c", "#5a3818", "#8a5a2a", "#c08a52", "#e8c08a", "#fff0d8", "#ffffff"],
-};
 
 for (const [key, palette] of Object.entries(PAL)) {
   const tmp = mkdtempSync(join(tmpdir(), "pfx-"));

@@ -1,0 +1,326 @@
+extends RefCounted
+## Hiệu ứng bị động trong trận (đặc tả 2026-12-02-passive-skills-design.md mục 2–5).
+## Tất định: xác suất dùng bộ tích lũy (proc), không random. battle.gd gọi các điểm móc ở đây;
+## chỉ phát sự kiện vfx cho lớp hiển thị (skill_vfx.gd), mô phỏng không đọc kết quả hình ảnh.
+
+const VK = preload("res://scripts/data.gd")
+const EPS := 1e-6
+const VFX_MAX := 300 # trần số sự kiện vfx tồn đọng (bot chạy nhanh không có lớp hiển thị tiêu thụ)
+const C_YEL := Color(1.0, 0.84, 0.42)
+const C_BLUE := Color(0.5, 0.83, 1.0)
+const C_GOOD := Color(0.37, 0.78, 0.48)
+
+
+## Gắn trạng thái hiệu ứng vào một đệ tử trong trận. effects = Passives.effects(u).
+static func setup(f, effects: Array) -> void:
+	var by := {}
+	for e in effects:
+		if not by.has(e.type):
+			by[e.type] = []
+		by[e.type].append(e)
+	f["fxt"] = by
+	f["acc"] = {}      # bộ tích lũy xác suất theo "<skill>:<kiểu>"
+	f["cnt"] = {}      # bộ đếm đòn cho hiệu ứng "mỗi N đòn"
+	f["atks"] = 0      # số đòn thường đã đánh trong đợt
+	f["shield"] = 0.0  # giáp (hấp thụ sát thương trước máu)
+	f["buff_pct"] = 0.0 # buff công và hồi máu đầu đợt
+	f["buff_t"] = 0.0
+	f["aura_aspd"] = 0.0
+	f["aura_pow"] = 0.0
+	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
+	f["dr_t"] = 0.0
+	f["hot"] = 0.0     # hồi dần mỗi giây (từ Bồ Đề Cam Lộ)
+	f["hot_t"] = 0.0
+	f["pulse_next"] = 5.0
+
+
+## Danh sách hiệu ứng kiểu type của f (rỗng nếu không có).
+static func fx(f, type: String) -> Array:
+	return f.get("fxt", {}).get(type, [])
+
+
+## Bộ tích lũy: mỗi cơ hội cộng rate; đủ 1.0 thì kích hoạt và trừ 1.0.
+static func proc(f, key: String, rate: float) -> bool:
+	if rate <= 0.0:
+		return false
+	var a: float = float(f.acc.get(key, 0.0)) + rate
+	if a >= 1.0 - 1e-9:
+		f.acc[key] = a - 1.0
+		return true
+	f.acc[key] = a
+	return false
+
+
+## Bộ đếm "mỗi N lần": true ở lần thứ N rồi đếm lại từ 0.
+static func count(f, key: String, every: int) -> bool:
+	var c: int = int(f.cnt.get(key, 0)) + 1
+	if c >= every:
+		f.cnt[key] = 0
+		return true
+	f.cnt[key] = c
+	return false
+
+
+## Tỉ lệ thực của hiệu ứng e sau khi áp trần cộng dồn của kiểu đó (FX_CAPS): các nguồn cùng kiểu bị co theo tỉ lệ.
+static func eff_rate(f, e) -> float:
+	var r: float = float(e.get("rate", 0.0))
+	var cap: float = float(VK.FX_CAPS.get(e.type, 0.0))
+	if cap > 0.0:
+		var tot := 0.0
+		for o in fx(f, e.type):
+			tot += float(o.get("rate", 0.0))
+		if tot > cap:
+			r *= cap / tot
+	return r
+
+
+## Hệ số công/hồi máu: buff đầu đợt (còn hạn) + aura Ly Hỏa.
+static func power(f) -> float:
+	var buff: float = float(f.get("buff_pct", 0.0)) if float(f.get("buff_t", 0.0)) > 0.0 else 0.0
+	return 1.0 + buff + float(f.get("aura_pow", 0.0))
+
+
+## Phát sự kiện vfx pixelfx cho lớp hiển thị. type = kiểu hiệu ứng (tra FX_VFX).
+## cd > 0: mỗi cặp nguồn-đích chỉ phát lại sau cd giây. Trong một bước, cùng kind lên cùng mục tiêu chỉ phát một lần.
+static func emit(b, type: String, src, tgt, cd := 0.0) -> void:
+	var kind: String = VK.FX_VFX.get(type, "")
+	if kind == "" or b.vfx.size() >= VFX_MAX:
+		return
+	var key := "%s:%d:%d" % [kind, int(src.ord), int(tgt.ord)]
+	if b.fxdup.has(key):
+		return
+	if cd > 0.0:
+		var last: float = float(b.fxlast.get(key, -999.0))
+		if b.t < last + cd:
+			return
+		b.fxlast[key] = b.t
+	b.fxdup[key] = true
+	b.add_vfx(kind, src.pos, tgt.pos, VK.EL_COLOR[src.el], 0.8, src.row, tgt.row)
+	var v: Dictionary = b.vfx[b.vfx.size() - 1]
+	v["el"] = src.el
+	v["on_enemy"] = not tgt.is_unit
+
+
+## Làm chậm khi đánh của Lôi phù sư: mặc định 25%, Định Thân Phù mở mốc thì lấy giá trị cao nhất.
+static func slow_amount(u) -> float:
+	var a := 0.25
+	for e in fx(u, "slow_override"):
+		a = maxf(a, float(e.amt))
+	return a
+
+
+## Sát thương một đòn của u lên tgt: base × (buff + aura) × (bonus trạng thái, kết liễu) × (bạo kích).
+## Trả [sát thương, có bạo kích không].
+static func strike(b, u, tgt, base: float) -> Array:
+	var d: float = base * power(u)
+	var mul := 1.0
+	for e in fx(u, "bonus_vs_status"):
+		if tgt.stun_t > 0.0 or tgt.slow_t > 0.0:
+			mul += float(e.pct)
+	var executed := false
+	for e in fx(u, "execute"):
+		if tgt.hp < tgt.max_hp * float(e.threshold):
+			mul += float(e.pct)
+			executed = true
+	d *= mul
+	if executed:
+		emit(b, "execute", u, tgt, 1.0)
+	var crit := false
+	for e in fx(u, "crit"):
+		if not crit and proc(u, e.src + ":crit", eff_rate(u, e)):
+			d *= float(e.mult)
+			crit = true
+	return [d, crit]
+
+
+## Gọi ngay sau đòn thường của u lên in_r[0] (đòn chính đã được thêm vào ev). in_r: yêu trong tầm, gần nhất trước.
+## Các đòn phụ được thêm vào ev để battle.gd áp dụng bằng hit() (chịu ngũ hành như đòn thường).
+static func after_attack(b, u, in_r: Array, ev: Array) -> void:
+	u.atks += 1
+	var tg = in_r[0]
+	var base: float = u.dmg
+	for e in fx(u, "extra_strike"):
+		if proc(u, e.src + ":extra", eff_rate(u, e)):
+			ev.append([u, tg, strike(b, u, tg, base * float(e.dmg_pct))[0]])
+			emit(b, "extra_strike", u, tg)
+	for e in fx(u, "bounce"):
+		for i in mini(int(e.n), in_r.size() - 1):
+			var o = in_r[i + 1]
+			ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+			emit(b, "bounce", u, o)
+	for e in fx(u, "chain"):
+		var near: Array = b.enemies.filter(func(o): return o.alive and o != tg and b.dist(o, tg) <= float(e.radius) + EPS)
+		near.sort_custom(func(x, y):
+			var dx: float = b.dist(x, tg)
+			var dy: float = b.dist(y, tg)
+			return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
+		for i in mini(int(e.n), near.size()):
+			ev.append([u, near[i], strike(b, u, near[i], base * float(e.dmg_pct))[0]])
+			emit(b, "chain", u, near[i])
+	for e in fx(u, "pierce"):
+		if count(u, e.src + ":pierce", int(e.every)):
+			for o in in_r:
+				if o != tg and absf(float(o.row) - float(tg.row)) <= 0.45:
+					ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+					emit(b, "pierce", u, o)
+	for e in fx(u, "blast"):
+		if count(u, e.src + ":blast", int(e.every)):
+			for o in b.enemies:
+				if o.alive and b.dist(o, tg) <= float(e.radius) + EPS:
+					ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+			emit(b, "blast", u, tg)
+	for e in fx(u, "stun_on_hit"):
+		if proc(u, e.src + ":stun", eff_rate(u, e)):
+			tg.stun_t = maxf(tg.stun_t, float(e.boss_dur) if tg.boss else float(e.dur))
+			emit(b, "stun_on_hit", u, tg)
+	for e in fx(u, "on_hit_heal"):
+		var amt := minf(float(e.flat), u.max_hp - u.hp)
+		if amt > 0.0:
+			u.hp += amt
+			emit(b, "on_hit_heal", u, u, 3.0)
+
+
+## Sát thương unit tgt nhận từ src: né → 0; giảm theo máu thấp / buff Thanh Tâm Chú (tổng giảm ≤ FX_CAPS.dr);
+## rồi giáp hấp thụ trước máu. Trả [sát thương còn trừ vào máu, sát thương sau giảm nhưng trước giáp];
+## mảng rỗng nghĩa là đòn bị né.
+static func incoming(b, src, tgt, d: float) -> Array:
+	for e in fx(tgt, "dodge"):
+		if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
+			b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+			emit(b, "dodge", tgt, tgt, 1.0)
+			return []
+	var dr := 0.0
+	for e in fx(tgt, "low_hp_dr"):
+		if tgt.hp < tgt.max_hp * float(e.threshold):
+			dr += float(e.pct)
+	if float(tgt.get("dr_t", 0.0)) > 0.0:
+		dr += float(tgt.get("dr_pct", 0.0))
+	if dr > 0.0:
+		d *= 1.0 - minf(dr, float(VK.FX_CAPS.dr))
+	var pre := d
+	var sh: float = float(tgt.get("shield", 0.0))
+	if sh > 0.0 and d > 0.0:
+		var ab := minf(sh, d)
+		tgt["shield"] = sh - ab
+		d -= ab
+		emit(b, "shield_start", tgt, tgt, 1.0)
+	return [d, pre]
+
+
+## Gây chậm amt trong dur giây lên yêu src: hết chậm thì đặt mới (không giữ mức cũ đã hết hạn), đang chậm thì lấy mức mạnh hơn; luôn ≤ FX_CAPS.slow.
+static func apply_slow(src, amt: float, dur: float) -> void:
+	var cur: float = float(src.slow_amt) if src.slow_t > 0.0 else 0.0
+	src.slow_amt = minf(maxf(cur, amt), float(VK.FX_CAPS.slow))
+	src.slow_t = maxf(src.slow_t, dur)
+
+
+## Sau khi unit tgt nhận d sát thương từ src (kẻ địch): phản sát thương, làm chậm kẻ đánh.
+static func on_hit_taken(b, src, tgt, d: float) -> void:
+	if src.get("is_unit", true) or not src.has("hp"):
+		return
+	for e in fx(tgt, "thorns"):
+		if proc(tgt, e.src + ":thorns", float(e.get("rate", 1.0))):
+			var dmg: float = float(e.pct) * d if e.has("pct") else float(e.flat)
+			src.hp -= dmg
+			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
+			if e.has("slow"):
+				apply_slow(src, float(e.slow), float(e.get("dur", 1.0)))
+			emit(b, "thorns", tgt, src, 0.5)
+	for e in fx(tgt, "hit_slow_attacker"):
+		apply_slow(src, float(e.amt), float(e.dur))
+		emit(b, "hit_slow_attacker", tgt, src, 1.0)
+
+
+## Đầu đợt (bước đầu tiên): giáp đầu đợt, buff công/hồi máu.
+static func wave_start(b) -> void:
+	for u in b.units:
+		for e in fx(u, "shield_start"):
+			u.shield += u.max_hp * float(e.pct)
+			emit(b, "shield_start", u, u)
+		for e in fx(u, "wave_buff"):
+			u.buff_pct = maxf(float(u.buff_pct), float(e.pct))
+			u.buff_t = maxf(float(u.buff_t), float(e.dur))
+			emit(b, "wave_buff", u, u)
+
+
+## Mỗi bước (dt giây): hạn buff/giảm sát thương, hồi dần, aura, giáp cả đội theo nhịp.
+static func tick(b, dt: float) -> void:
+	var alive: Array = b.units.filter(func(o): return o.alive)
+	for u in alive:
+		u.buff_t = maxf(0.0, u.buff_t - dt)
+		u.dr_t = maxf(0.0, u.dr_t - dt)
+		for e in fx(u, "regen"):
+			u.hp = minf(u.max_hp, u.hp + u.max_hp * float(e.pct) * dt)
+			emit(b, "regen", u, u, 4.0)
+		if u.hot_t > 0.0:
+			u.hot_t = maxf(0.0, u.hot_t - dt)
+			u.hp = minf(u.max_hp, u.hp + float(u.hot) * dt)
+	# aura: mỗi đồng đội nhận nguồn mạnh nhất cùng kiểu (kể cả từ chính mình)
+	for u in alive:
+		u.aura_aspd = 0.0
+		u.aura_pow = 0.0
+	for s in alive:
+		for e in fx(s, "aura_aspd"):
+			for o in alive:
+				if o.sect == s.sect and b.dist(s, o) <= float(e.radius) + EPS:
+					o.aura_aspd = maxf(float(o.aura_aspd), float(e.pct))
+			emit(b, "aura_aspd", s, s, 3.0)
+		for e in fx(s, "aura_power"):
+			for o in alive:
+				if b.dist(s, o) <= float(e.radius) + EPS:
+					o.aura_pow = maxf(float(o.aura_pow), float(e.pct))
+			emit(b, "aura_power", s, s, 3.0)
+		for e in fx(s, "team_shield_pulse"):
+			if b.t >= float(s.pulse_next) - EPS:
+				s.pulse_next = maxf(float(s.pulse_next) + float(e.every), b.t + float(e.every)) # sống lại không bắt nhịp bù
+				for o in alive:
+					if b.dist(s, o) <= float(s.range) + EPS:
+						o.shield += float(e.amt) * float(s.pm)
+						emit(b, "team_shield_pulse", s, o, 1.0)
+
+
+## Mỗi khi một yêu bị diệt: đệ tử còn sống có Ất Mộc hồi máu.
+static func on_kill(b) -> void:
+	for u in b.units:
+		if not u.alive:
+			continue
+		for e in fx(u, "on_kill_heal"):
+			u.hp = minf(u.max_hp, u.hp + u.max_hp * float(e.pct))
+			emit(b, "on_kill_heal", u, u, 1.0)
+
+
+## Tổng % nhịp hồi nhanh hơn của Đan sư u.
+static func heal_speed(u) -> float:
+	var s := 0.0
+	for e in fx(u, "heal_speed"):
+		s += float(e.pct)
+	return s
+
+
+## Một nhịp hồi của Đan sư u lên danh sách c (đã xếp: tỉ lệ máu thấp nhất trước). Số người = Hộ Tâm Đan (mặc định 1).
+static func heal_round(b, u, c: Array, low_mul: float) -> void:
+	var n := 1
+	for e in fx(u, "heal_targets"):
+		n = maxi(n, int(e.n))
+	for o in c.slice(0, n):
+		var base: float = b.g.u_heal(u.u) * power(u)
+		if o.hp < o.max_hp * 0.3:
+			base *= low_mul
+		for e in fx(u, "heal_crit"):
+			if proc(u, e.src + ":hcrit", eff_rate(u, e)):
+				base *= float(e.mult)
+				b.add_fx(o.pos, "Bạo!", C_YEL, -20.0, true, true, o.row)
+				emit(b, "heal_crit", u, o, 1.0)
+				break
+		var amt: float = minf(base, o.max_hp - o.hp)
+		o.hp += amt
+		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row)
+		b.add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
+		for e in fx(u, "heal_hot"):
+			o.hot = maxf(float(o.hot), float(e.per_sec))
+			o.hot_t = maxf(float(o.hot_t), float(e.dur))
+		for e in fx(u, "heal_dr"):
+			o.dr_pct = maxf(float(o.dr_pct), float(e.pct))
+			o.dr_t = maxf(float(o.dr_t), float(e.dur))
+	if n > 1 and not c.is_empty():
+		emit(b, "heal_targets", u, c[0], 1.0)
