@@ -23,6 +23,7 @@ godot --headless --path godot -s res://tests/passive_test.gd  # bộ bị độn
 godot --headless --path godot -s res://tests/ui_test.gd      # hàm thuần của play_ui.gd
 godot --headless --path godot -s res://tests/audio_test.gd   # mọi âm gọi tới đều có file trong assets/sfx
 godot --headless --path godot -s res://tests/balance.gd      # bot cân bằng (300 ván/biến thể), in tỉ lệ thắng
+godot --headless --path godot -s res://tests/tree_ablation.gd # cây đầy bỏ từng nút → nút nào kéo tỉ lệ thắng lên nhiều nhất
 godot --path godot -s res://tests/shot.gd                    # chụp các màn -> user://shot_*.png (cần cửa sổ, không headless)
 godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd   # -> user://ui_*.png
 godot --path godot                                           # chạy game
@@ -54,7 +55,8 @@ Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headle
 
 Quy ước quan trọng:
 - Logic luật đặt trong `game.gd`/`battle.gd`, không trong UI; giữ battle tất định.
-- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.LOSS_STREAK_BONUS`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Giá trị mặc định hiện tại đã được `balance.gd` chỉnh tới ~20% thắng (cây trống) / ~60% (cây đầy) — đổi núm thì chạy lại balance.
+- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.LOSS_STREAK_BONUS`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Đổi núm/luật kinh tế thì chạy lại `balance.gd`; muốn cân bằng thì dùng skill `balancing-van-kiep` (`.claude/skills/`).
+- **Cân bằng hiện tại (2026-12-03): CHƯA đạt mục tiêu.** Mục tiêu ~20% thắng (cây trống) / ~60% (cây đầy). Với kinh tế mới (khởi đầu 50, thưởng `6 + 4 × đợt`, thua còn máu vẫn được thưởng + phụ thu chuỗi thua `[0, 5, 10]`, giá khai quẻ reset về 10 mỗi đợt) và yêu ×3,5 / ×1, bot thắng ~85% / ~100%. Chỉ vặn sức yêu không đạt được cả hai mục tiêu (×10 / ×6 → 23% / 98%; cây đầy chỉ về ~60% ở ×40 / ×10 khi cây trống đã ~12%) — khoảng cách cây trống/cây đầy quá rộng, phải giảm sức cây kĩ năng trước.
 - Đệ tử là `Dictionary` (id, sect, el, pos, row/depth, pts, skills…), không phải object.
 - Vị trí đệ tử: `pos` 0,5 → 5 (từ cổng ra giữa sân), độ sâu 0 (xa) → 2 (gần); đổi toạ độ màn hình qua `xp/gy/sc` trong `battle_view.gd`.
 - `godot/assets/MANIFEST.md` và `assets/sfx/MANIFEST.md` ghi prompt/nguồn của từng asset — cập nhật khi thêm asset. Thư mục `assets/*/min/` và `characters_chibi/` là biến thể đang dùng trên sân (`VK.chibi_path`).
