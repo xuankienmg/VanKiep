@@ -54,7 +54,7 @@ Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headle
 
 Quy ước quan trọng:
 - Logic luật đặt trong `game.gd`/`battle.gd`, không trong UI; giữ battle tất định.
-- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.LOSS_STREAK_BONUS`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Giá trị mặc định hiện tại đã được `balance.gd` chỉnh tới ~20% thắng (cây trống) / ~60% (cây đầy) — đổi núm thì chạy lại balance.
+- Các núm chỉnh thử là `static var` để test/bot đổi được: `Game.STARTER_UNIT`, `Game.ONLY_ROWS`, `Game.PTS_BONUS`, `Game.WAVE_REWARD_BASE`, `Game.WAVE_REWARD_PER`, `Game.LOSS_STREAK_BONUS`, `Game.TAM_TAI_STONES`, `Game.DISCARD_PER_PTS`, `Battle.ENEMY_HP_MULT`, `Battle.ENEMY_DMG_MULT`. Giá trị mặc định hiện tại đã được `balance.gd` chỉnh tới ~23% thắng (cây trống) / ~98% (cây đầy) — cây đầy không thể xuống ~60% mà cây trống vẫn ≥15% chỉ bằng hai núm này (cây trống chạm sàn ~12%) — đổi núm thì chạy lại balance.
 - Đệ tử là `Dictionary` (id, sect, el, pos, row/depth, pts, skills…), không phải object.
 - Vị trí đệ tử: `pos` 0,5 → 5 (từ cổng ra giữa sân), độ sâu 0 (xa) → 2 (gần); đổi toạ độ màn hình qua `xp/gy/sc` trong `battle_view.gd`.
 - `godot/assets/MANIFEST.md` và `assets/sfx/MANIFEST.md` ghi prompt/nguồn của từng asset — cập nhật khi thêm asset. Thư mục `assets/*/min/` và `characters_chibi/` là biến thể đang dùng trên sân (`VK.chibi_path`).
