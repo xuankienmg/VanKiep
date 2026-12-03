@@ -5,6 +5,8 @@ extends SceneTree
 const VK = preload("res://scripts/data.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Game = preload("res://scripts/game.gd")
+const Battle = preload("res://scripts/battle.gd")
+const PassiveFx = preload("res://scripts/passive_fx.gd")
 
 var fails := 0
 
@@ -17,11 +19,50 @@ func check(cond: bool, name: String) -> void:
 		print("  FAIL ", name)
 
 
+## Dựng một trận thử: mỗi phần tử specs = [môn, {kĩ năng}, pos, row]. Một yêu đứng im (không đánh, rất nhiều máu) ở (3,5; 1,0).
+## Trả về [battle, yêu]. Đệ tử và yêu cùng hành Thổ nên hệ số ngũ hành = 1.
+func arena(specs: Array) -> Array:
+	var g = Game.new(1)
+	for s in specs:
+		var u = g.make_unit(s[0])
+		u.skills = s[1]
+		u.el = "Thổ"
+		u.pos = float(s[2])
+		u.row = float(s[3])
+		g.units.append(u)
+	var b = g.begin_battle()
+	b.q.clear()
+	return [b, add_dummy(b, 3.5, 1.0)]
+
+
+## Thêm một yêu đứng im, không đánh, máu khổng lồ.
+func add_dummy(b, pos: float, row: float):
+	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
+	e.hp = 1e9
+	e.max_hp = 1e9
+	e.dmg = 0.0
+	e.sp = 0.0
+	return e
+
+
+## Chạy từng bước tới khi đệ tử u đã đánh đủ n đòn (tối đa 600 bước).
+func run_attacks(b, u, n: int) -> void:
+	var guard := 0
+	while u.atks < n and guard < 600:
+		b.step()
+		guard += 1
+
+
+func vfx_count(b, kind: String) -> int:
+	return b.vfx.filter(func(v): return v.kind == kind).size()
+
+
 func _init() -> void:
 	test_data()
 	test_passives()
 	test_game_stats()
 	test_truc_co()
+	test_fx_attack()
 	test_set_pts()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
@@ -291,3 +332,118 @@ func test_set_pts() -> void:
 	var g4 = Game.new(42)
 	var r = g4.recruit("kiem", Game.TRUC_CO_PTS)
 	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (jackpot) lên Trúc Cơ: có bảng chọn")
+
+
+func test_fx_attack() -> void:
+	print("== Hiệu ứng: bộ tích lũy tất định")
+	var f := {"acc": {}}
+	var hits := 0
+	for i in 10:
+		if PassiveFx.proc(f, "k", 0.2):
+			hits += 1
+	check(hits == 2, "Tỉ lệ 20%: đúng 2 lần kích hoạt trong 10 cơ hội")
+	var f2 := {"acc": {}}
+	var seq := []
+	for i in 12:
+		seq.append(PassiveFx.proc(f2, "k", 0.35))
+	check(seq.count(true) == 4 and seq[2] and seq[5] and seq[8] and seq[11], "Tỉ lệ 35%: 4 lần trong 12 cơ hội, vào cơ hội 3, 6, 9, 12")
+	check(not PassiveFx.proc({"acc": {}}, "k", 0.0), "Tỉ lệ 0 không bao giờ kích hoạt")
+
+	print("== Hiệu ứng: đánh thêm 2 đòn (Độc Cô Lv3)")
+	var a1 := arena([["kiem", {"kiem.doc_co": 3}, 3.0, 1.0]])
+	var b1 = a1[0]
+	var e1 = a1[1]
+	run_attacks(b1, b1.units[0], 10)
+	check(vfx_count(b1, "sk_double_slash") == 2, "10 đòn → đúng 2 lần đánh thêm (đòn 5 và 10)")
+	var lost1: float = 1e9 - e1.hp
+	check(absf(lost1 - (10.0 * 11.0 + 2.0 * 11.0 * 0.6)) < 0.01, "Sát thương: 10 đòn × 11 + 2 đòn thêm × 60%% (= %.1f)" % lost1)
+	var a1b := arena([["kiem", {"kiem.doc_co": 3}, 3.0, 1.0]])
+	run_attacks(a1b[0], a1b[0].units[0], 10)
+	check(absf((1e9 - a1b[1].hp) - lost1) < 0.001, "Chạy lại cùng cấu hình: cùng kết quả (tất định)")
+	var a1c := arena([["kiem", {"kiem.doc_co": 5}, 3.0, 1.0]])
+	run_attacks(a1c[0], a1c[0].units[0], 12)
+	check(vfx_count(a1c[0], "sk_double_slash") == 4, "Lv5 (35%): 12 đòn → 4 lần đánh thêm")
+	var a1d := arena([["kiem", {"kiem.doc_co": 2}, 3.0, 1.0]])
+	run_attacks(a1d[0], a1d[0].units[0], 10)
+	check(vfx_count(a1d[0], "sk_double_slash") == 0, "Lv2: chưa có hiệu ứng")
+	var a1e := arena([["the", {"kiem.doc_co": 5}, 3.0, 1.0]])
+	run_attacks(a1e[0], a1e[0].units[0], 10)
+	check(vfx_count(a1e[0], "sk_double_slash") == 0, "Khác môn: Thể tu giữ Độc Cô Lv5 vẫn không có hiệu ứng")
+
+	print("== Hiệu ứng: nảy (Phân Quang Kiếm Lv3 / Lv5)")
+	var a2 := arena([["kiem", {"kiem.b": 3}, 3.0, 1.0]])
+	var e2b = add_dummy(a2[0], 4.0, 1.0)
+	a2[0].step()
+	check(absf((1e9 - a2[1].hp) - 14.0) < 0.01 and absf((1e9 - e2b.hp) - 8.4) < 0.01, "Lv3: đòn chính 14 lên yêu gần nhất, nảy ×1 sang yêu kế 60% = 8,4")
+	var a2b := arena([["kiem", {"kiem.b": 5}, 3.0, 1.0]])
+	var e2c = add_dummy(a2b[0], 4.0, 1.0)
+	var e2d = add_dummy(a2b[0], 4.5, 1.0)
+	a2b[0].step()
+	check(absf((1e9 - e2c.hp) - 0.8 * 18.0) < 0.01 and absf((1e9 - e2d.hp) - 0.8 * 18.0) < 0.01, "Lv5: nảy ×2, mỗi đòn nảy 80%")
+
+	print("== Hiệu ứng: bạo kích (Nhất Kiếm Phá Lv3)")
+	var a3 := arena([["kiem", {"kiem.a": 3}, 3.0, 1.0]])
+	run_attacks(a3[0], a3[0].units[0], 10)
+	check(vfx_count(a3[0], "sk_crit_hit") == 1 and absf((1e9 - a3[1].hp) - (9.0 * 20.0 + 40.0)) < 0.01, "10 đòn: đúng 1 lần bạo kích (đòn 10), ×2 → 9×20 + 40")
+
+	print("== Hiệu ứng: xuyên (Thanh Liên Kiếm Ca Lv3)")
+	var a4 := arena([["kiem", {"kiem.thanh_lien": 3}, 3.0, 1.0]])
+	var e4b = add_dummy(a4[0], 4.0, 1.0)
+	var e4c = add_dummy(a4[0], 4.5, 1.0)
+	var e4d = add_dummy(a4[0], 4.0, 0.0) # khác hàng
+	run_attacks(a4[0], a4[0].units[0], 4)
+	check(absf((1e9 - a4[1].hp) - 4.0 * 17.0) < 0.01, "Yêu gần nhất: 4 đòn chính")
+	check(absf((1e9 - e4b.hp) - 17.0) < 0.01 and absf((1e9 - e4c.hp) - 17.0) < 0.01, "Đòn thứ 4 xuyên mọi yêu cùng hàng (100%)")
+	check(e4d.hp == 1e9, "Yêu khác hàng không bị xuyên")
+
+	print("== Hiệu ứng: sét nổ (Ngũ Lôi Oanh Đỉnh Lv3)")
+	var a5 := arena([["loi", {"loi.oanh_dinh": 3}, 3.0, 1.0]])
+	var e5b = add_dummy(a5[0], 4.0, 1.0)
+	var e5c = add_dummy(a5[0], 5.2, 1.0)
+	run_attacks(a5[0], a5[0].units[0], 4)
+	check(absf((1e9 - a5[1].hp) - (4.0 * 17.0 + 13.6)) < 0.01, "Mục tiêu: 4 đòn + nổ 80%")
+	check(absf((1e9 - e5b.hp) - 13.6) < 0.01 and e5c.hp == 1e9, "Nổ bán kính 1: yêu cách 0,5 trúng, yêu cách 1,7 không")
+
+	print("== Hiệu ứng: lan sét (Ngũ Lôi Chính Pháp Lv3)")
+	var a6 := arena([["loi", {"loi.b": 3}, 3.0, 1.0]])
+	var e6b = add_dummy(a6[0], 4.0, 1.0)
+	a6[0].step()
+	check(absf((1e9 - e6b.hp) - 0.5 * 17.0) < 0.01, "Lan ×1 sang yêu gần mục tiêu, 50% sát thương")
+
+	print("== Hiệu ứng: choáng (Tử Tiêu Thần Lôi Lv3)")
+	var a7 := arena([["loi", {"loi.tu_tieu": 3}, 3.0, 1.0]])
+	run_attacks(a7[0], a7[0].units[0], 6)
+	check(a7[1].stun_t == 0.0, "6 đòn đầu chưa choáng")
+	run_attacks(a7[0], a7[0].units[0], 7)
+	check(is_equal_approx(a7[1].stun_t, 0.5) and vfx_count(a7[0], "sk_stun") == 1, "Đòn 7 (15% × 7 ≥ 1): choáng 0,5s")
+
+	print("== Hiệu ứng: làm chậm (Định Thân Phù)")
+	for pair in [[1, 0.25], [3, 0.45], [5, 0.60]]:
+		var a8 := arena([["loi", {"loi.a": pair[0]}, 3.0, 1.0]])
+		a8[0].step()
+		check(is_equal_approx(a8[1].slow_amt, pair[1]), "Định Thân Phù Lv%d: chậm %d%%" % [pair[0], int(pair[1] * 100)])
+
+	print("== Hiệu ứng: sát thương theo trạng thái mục tiêu")
+	var a9 := arena([["the", {"the.phuc_ma": 3}, 3.0, 1.0]])
+	var u9 = a9[0].units[0]
+	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 10.0), "Phục Ma: yêu bình thường → 10")
+	a9[1].stun_t = 1.0
+	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 13.0), "Phục Ma Lv3: yêu đang choáng +30% → 13")
+	var a9b := arena([["the", {"the.phuc_ma": 5}, 3.0, 1.0]])
+	a9b[1].slow_t = 1.0
+	check(is_equal_approx(PassiveFx.strike(a9b[0], a9b[0].units[0], a9b[1], 10.0)[0], 16.0), "Phục Ma Lv5: yêu đang chậm +60% → 16")
+	var a10 := arena([["kiem", {"kiem.tru_tien": 3}, 3.0, 1.0]])
+	a10[1].hp = a10[1].max_hp * 0.2
+	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 15.0), "Tru Tiên Lv3: yêu dưới 30% máu +50% → 15")
+	a10[1].hp = a10[1].max_hp * 0.35
+	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 10.0), "Tru Tiên Lv3: 35% máu chưa tới ngưỡng 30%")
+	var a10b := arena([["kiem", {"kiem.tru_tien": 5}, 3.0, 1.0]])
+	a10b[1].hp = a10b[1].max_hp * 0.35
+	check(is_equal_approx(PassiveFx.strike(a10b[0], a10b[0].units[0], a10b[1], 10.0)[0], 20.0), "Tru Tiên Lv5: ngưỡng 40%, +100% → 20")
+
+	print("== Hiệu ứng: hồi máu khi đánh (Dịch Cân Kinh Lv3)")
+	var a11 := arena([["the", {"the.dich_can": 3}, 3.0, 1.0]])
+	var u11 = a11[0].units[0]
+	u11.hp = u11.max_hp - 10.0
+	a11[0].step()
+	check(is_equal_approx(u11.hp, u11.max_hp - 7.0), "Mỗi đòn đánh hồi 3 máu")

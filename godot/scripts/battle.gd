@@ -6,6 +6,8 @@ extends RefCounted
 ## Thứ tự mỗi bước: yêu xuất hiện → di chuyển → đánh & thần thông → hồi máu → hồi sinh → kiểm tra kết thúc.
 
 const VK = preload("res://scripts/data.gd")
+const Passives = preload("res://scripts/passives.gd")
+const PassiveFx = preload("res://scripts/passive_fx.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 3.5 # chỉnh thử cân bằng
@@ -34,6 +36,8 @@ var revive_first_used := false
 var over := "" # "" | win | lose
 var fx: Array = [] # số bay, tách khỏi mô phỏng
 var vfx: Array = [] # hiệu ứng đòn đánh/âm thanh cho lớp hiển thị (không ảnh hưởng mô phỏng)
+var fxdup := {} # khoá vfx đã phát trong bước hiện tại (gộp hiệu ứng trùng)
+var fxlast := {} # lần phát vfx gần nhất theo khoá (cho hiệu ứng có thời gian chờ)
 var sfx_q: Array = [] # tên âm phụ (khắc hệ, ma quân xuất hiện) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
 const KHAC_SFX := {"Kim": "khac_kim", "Mộc": "khac_moc", "Thủy": "khac_thuy", "Hỏa": "khac_hoa", "Thổ": "khac_tho"}
 
@@ -49,14 +53,16 @@ func _init(game) -> void:
 	m = game.mods
 	for u in g.on_field():
 		var mh: float = g.u_max_hp(u)
-		units.append({
+		var f := {
 			"is_unit": true, "u": u, "sect": u.sect, "el": u.el, "pos": float(u.pos), "row": float(u.row),
 			"hp": mh, "max_hp": mh, "dmg": g.u_dmg(u), "range": g.u_range(u), "aspd": g.u_aspd(u),
 			"cd": 0.0, "acd": 0.0, "inv_t": 0.0, "alive": true, "prev_pos": float(u.pos), "prev_row": float(u.row),
 			"kt_used": false, "rev_used": false, "ult": u.realm == 2,
 			"next_ult": 5.0 if u.sect == "kiem" else 3.0, "ord": ord, "hit_t": 0.0, "atk_t": 0.0,
 			"act": u.realm >= 1, "act_next": float(VK.SECT[u.sect].active.first), "pm": g.pts_mult(u),
-		})
+		}
+		PassiveFx.setup(f, Passives.effects(u))
+		units.append(f)
 		ord += 1
 	var idx := 0
 	for grp in VK.WAVES[g.wave - 1]:
@@ -198,6 +204,7 @@ func step() -> void:
 	if over != "":
 		return
 	t = n / 10.0
+	fxdup.clear()
 	while not q.is_empty() and q[0].t <= t + EPS:
 		spawn(q.pop_front(), 10.0)
 	var alive_u := units.filter(func(u): return u.alive)
@@ -232,16 +239,17 @@ func step() -> void:
 		u[ck] = maxf(0.0, float(u[ck]) - DT)
 		var in_r := in_range(u, enemies, u.range)
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
-			ev.append([u, in_r[0], u.dmg])
-			u[ck] = 1.0 / u.aspd
+			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
+			ev.append([u, in_r[0], s0[0]])
+			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd)))
 			u.atk_t = 0.28
 			add_vfx("kiem" if u.sect == "dan" else u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row)
-			if u.sect == "kiem" and g.has_skill(u.u, "b") and in_r.size() > 1:
-				ev.append([u, in_r[1], 4.0])
-				add_vfx("kiem", u.pos, in_r[1].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[1].row)
+			if s0[1]:
+				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
 				in_r[0].slow_t = 1.0
-				in_r[0].slow_amt = minf(0.9, (0.45 if g.has_skill(u.u, "a") else 0.25) + float(m.get("loi_slow", 0.0)))
+				in_r[0].slow_amt = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + float(m.get("loi_slow", 0.0)))
+			PassiveFx.after_attack(self, u, in_r, ev)
 		if u.act and t >= u.act_next - EPS:
 			u.act_next += float(VK.SECT[u.sect].active.cd)
 			_cast_active(u, ev)
@@ -329,7 +337,7 @@ func step() -> void:
 			var mb: float = b.max_hp - b.hp
 			return ma > mb if ma != mb else a.ord < b.ord)
 		# Hộ Tâm Đan: mỗi lần hồi cho 2 người (hai người mất máu nhiều nhất)
-		for o in c.slice(0, 2 if g.has_skill(u.u, "b") else 1):
+		for o in c.slice(0, 1):
 			var base: float = g.u_heal(u.u)
 			if o.hp < o.max_hp * 0.3:
 				base *= low_mul
