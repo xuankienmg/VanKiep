@@ -1068,8 +1068,8 @@ func start_run() -> void:
 
 
 func start_battle() -> void:
-	if G == null or G.phase != "prep" or rolling:
-		return
+	if G == null or G.phase != "prep" or rolling or not G.pending_choice_ids().is_empty():
+		return # còn bảng chọn Trúc Cơ chưa chọn: chưa được vào trận
 	var b = G.begin_battle()
 	G.sel = -1
 	bview.speed = 1.0
@@ -1223,6 +1223,7 @@ func render_play() -> void:
 
 	_render_shop()
 	_render_bar()
+	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, jackpot, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
 
 
 # ================= TỔNG KẾT =================
@@ -1349,9 +1350,39 @@ func _build_overlay() -> void:
 	mp.add_child(modal_box)
 
 
+## Bảng chọn bị động Trúc Cơ: hiện lần lượt từng đệ tử còn `choice`; không hiện khi đang quay/trong trận.
 func _render_overlay() -> void:
 	clear(modal_box)
 	overlay.visible = false
+	if G == null or screen != "play" or G.phase != "prep" or bview.battle != null or rolling:
+		return
+	var ids: Array = G.pending_choice_ids()
+	if ids.is_empty():
+		return
+	var uid: int = ids[0]
+	var u = G.get_unit(uid)
+	overlay.visible = true
+	modal_box.add_child(heading("%s %s đột phá Trúc Cơ: chọn 1 bị động" % [VK.SECT[u.sect].name, u.el], 18))
+	for sid in u.choice:
+		var skill_id: String = sid
+		var p: Dictionary = VK.PASSIVES[skill_id]
+		var tag: String = "Ngũ hành " + String(p.element) if p.tier == "truc_co_hanh" else "Môn " + String(VK.SECT[u.sect].short)
+		var fx3 := []
+		for e in p.fx3:
+			fx3.append(Passives.fx_text(e))
+		var fx5 := []
+		for e in p.fx5:
+			fx5.append(Passives.fx_text(e))
+		var b := btn("%s  [%s]
+%s mỗi cấp
+Lv3: %s
+Lv5: %s" % [p.name, tag, Passives.stat_text(skill_id, 1), "; ".join(fx3), "; ".join(fx5)], func():
+			G.choose_passive(uid, skill_id)
+			sfx.play("unlock")
+			render_play()) # render_play tự gọi _render_overlay: đóng hộp thoại hoặc sang đệ tử kế
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size.y = 96
+		modal_box.add_child(b)
 
 
 # ================= HIỆU ỨNG KHAI QUẺ =================
