@@ -877,6 +877,12 @@ func _render_bar_battle(b) -> void:
 		var lose: bool = b.over == "lose"
 		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == 6 else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 		l.add_child(rich("[color=%s][b]%s[/b][/color]" % [BAD if lose else GOOD, msg], 15))
+		var gain: int = G.wave_end_reward(b.over)
+		if gain > 0:
+			var extra := ""
+			if lose and G.loss_streak_bonus(G.loss_streak + 1) > 0:
+				extra = " (gồm +%d gỡ thế)" % G.loss_streak_bonus(G.loss_streak + 1)
+			l.add_child(rich("[color=%s]+%d linh thạch%s[/color]" % [GOLD, gain, extra], 13))
 	bar_box.add_child(VSeparator.new())
 	bar_log = rich("\n".join(b.log_lines.slice(0, 3)), 12)
 	bar_log.size_flags_vertical = SIZE_SHRINK_CENTER
