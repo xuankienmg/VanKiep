@@ -50,6 +50,21 @@ Ngoài phạm vi: `leak`, `unit_die`, `enemy_die`, hiệu ứng bị động `sk
 - Khi xử lý vfx mới: nếu `kind` có trong `ATTACK_FX` **và** `SkillVfx.sheet(kind, el, "atk")` không rỗng → gọi `skill_vfx.play(...)` và đánh dấu vfx đó để `_draw_vfx` bỏ qua nét vẽ tay; ngược lại vẽ tay như cũ (dự phòng khi thiếu asset).
 - Âm thanh (`_vfx_sound`) giữ nguyên.
 
+## Bổ sung (2026-12-03): đạn bay từ nhân vật
+
+Đòn xa phải thấy xuất phát từ nhân vật: sprite đạn pixelfx di chuyển từ tay người ra đòn tới đích trong ~0,2 s, xoay theo hướng bay; tới đích mới phát hiệu ứng nổ ở bảng trên. Sim không đổi (sát thương vẫn tính ngay lúc ra đòn; nổ trễ ~0,2 s là chấp nhận được).
+
+| vfx kind | Đạn (pixelfx, xuất `proj_<tên>_<hành>`) | Nổ khi tới |
+|---|---|---|
+| `kiem`, `act_kiem`, `van_kiem` | phi kiếm: ảnh tĩnh `assets/fx/proj_sword.png` (mũi quay phải, vệt sáng màu hành phía sau, ~0,16 s); thiếu ảnh thì dùng `projectiles/arrow` (`proj_arrow_<hành>`). Ngự Kiếm / Vạn Kiếm ×1,4 | như bảng trên |
+| `dan`, `heal` | `projectiles/magic-missile` (`proj_missile_<hành>`, **one-shot** tụ → bay → nổ: kéo giãn dọc trục bay để điểm nổ rơi đúng đích, phát ×3,2 nên nổ sau ~0,26 s, hết sau ~0,6 s; heal bay tới đồng đội) | `dan`: không phát `mana-burst` (nổ có sẵn); `heal`: vẫn phát `holy/heal` lúc nổ |
+| `loi`, `act_loi` | `lightning/ball-lightning` (`proj_ball_<hành>`; cầu đi vòng trong khung nên lấy đoạn khung 98–112, đặt tâm cầu lên đường bay, cắt quanh cầu và xoay bù hướng cầu chạy; Lôi Võng ×1,25) | `zap-hit` / `lightning-strike` |
+
+Giữ nguyên (không đạn): `the`, `claw` (cận chiến), `act_the`, `act_dan` (quanh người tung), `thien_loi` (sét từ trời).
+Nếu sprite đạn không phải loại lặp hoặc hướng đầu đạn không quay sang phải, chọn loại lặp gần nhất cùng nhóm và ghi lại. Ngoại lệ có chủ ý: magic-missile là one-shot (xử lý như trên). Không dùng `energy-disc` / `flare` nữa.
+
+Xuất: `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/projectile_fx_config.json --prefix proj`. Kiểm thử (`tests/fx_test.gd`): đúng 7 kind có `proj`; mọi đạn đủ 5 hành, trừ missile đều phải lặp; ảnh kiếm là tuỳ chọn (dự phòng `proj_arrow` bắt buộc).
+
 ## Kiểm thử
 
 - `tests/ui_test.gd` (hoặc test mới `tests/fx_test.gd`): với mọi kind trong `ATTACK_FX` và mọi hành, `SkillVfx.sheet(kind, el, "atk")` không rỗng, `frames > 0`.

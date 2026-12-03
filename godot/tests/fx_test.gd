@@ -40,5 +40,23 @@ func _init() -> void:
 	check(worst_act <= 1.0 + 1e-6, "Thần thông / Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
 	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
+	print("== Đạn bay (proj_*)")
+	var with_proj := ["kiem", "act_kiem", "van_kiem", "dan", "heal", "loi", "act_loi"]
+	for kind in View.ATTACK_FX:
+		var has: bool = View.ATTACK_FX[kind].has("proj")
+		check(has == (kind in with_proj), "%s %s đạn bay" % [kind, "có" if kind in with_proj else "không có"])
+	var names := {}
+	for kind in View.ATTACK_FX:
+		if View.ATTACK_FX[kind].has("proj"):
+			names[String(View.ATTACK_FX[kind].proj)] = true
+	check(names.keys().size() == 3, "Dùng 3 loại đạn: sword, missile, ball")
+	for proj in names:
+		for el in SkillVfx.EL_KEY:
+			var sh: Dictionary = SkillVfx.proj_sheet(proj, el)
+			var ok := not sh.is_empty() and int(sh.frames) > 0
+			if proj != "missile": # magic-missile là one-shot (tụ → bay → nổ), các đạn khác phải lặp
+				ok = ok and bool(sh.loop)
+			check(ok, "Đạn %s_%s có sprite%s" % [proj, SkillVfx.EL_KEY[el], "" if proj == "missile" else " lặp"])
+	check(View.ATTACK_FX.dan.get("hit", true) == false and View.ATTACK_FX.heal.get("hit", true), "Đan: nổ có sẵn trong missile, heal vẫn hiện sprite hồi máu")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

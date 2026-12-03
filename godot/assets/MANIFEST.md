@@ -127,3 +127,19 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | act_dan | holy/blessing | Linh Đan Phổ Tế |
 | van_kiem | melee/dagger-flurry | Vạn Kiếm |
 | thien_loi | lightning/storm-cloud | Thiên Lôi |
+
+## fx/proj_* — đạn bay (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/projectile_fx_config.json --prefix proj`; 5 màu theo linh căn thành `proj_<tên>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| Tên | Effect pixelfx | Dùng cho |
+|---|---|---|
+| arrow | projectiles/arrow (lặp, mũi ở trụ, quay phải) | dự phòng phi kiếm khi thiếu `proj_sword.png` |
+| missile | projectiles/magic-missile (one-shot: tụ → bay 112 px → nổ khung ~25) | `dan`, `heal` |
+| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi`, `act_loi` |
+
+## Phi kiếm
+
+| File | Kích thước | Prompt đã dùng | Ghi chú |
+|---|---|---|---|
+| `godot/assets/fx/proj_sword.png` | 128×32 px | Create one isolated pixel-art game sprite for Vận Kiếp: a Chinese xianxia straight double-edged jian flying sword projectile, exact side profile, perfectly horizontal, pommel on the left, sharp tapered tip on the right. Use the character reference for the straight silver jian and dark grip with small muted-gold fittings; use the two VFX sheets only for crisp pixel edges. Long blade about 75% of overall length, narrow and straight, center line of silver-white highlight, two flat silver blade faces, simple compact flared gold guard, dark brown grip and gold pommel. Tight dark outline, hard pixel clusters, limited flat colors, readable at 48×12. Center the whole sword vertically with ample transparent margin. One sword, neutral silver/white and muted aged gold only, true transparent background, no tassel, glow, trail, magic, sparks, shadow, text, or watermark. | phi kiếm, đạn Kiếm tu |

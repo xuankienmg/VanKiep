@@ -34,18 +34,20 @@ const BG_GROUND := [0.617, 0.917]
 ## Ảnh dải ngang cũ (1920×360 = 5,3) vẫn đi theo cách ghép BG_SCENE / BG_GROUND.
 const BG_FULL_MAX_ASPECT := 3.0
 ## Đòn đánh phát bằng pixelfx (assets/fx/atk_<kind>_<hành>): neo "to" (đích) hay "from" (người tung), đích là yêu hay đệ tử, lật ngang.
+## proj: đạn bay từ tay người ra đòn tới đích trước (skill_vfx.play_proj: sword = ảnh kiếm/proj_arrow, missile, ball), proj_scale: cỡ đạn;
+## hit = false: không phát nổ atk_* khi tới (magic-missile đã có nổ sẵn).
 const ATTACK_FX := {
 	"the": {"from": false, "enemy": true, "flip": false},
-	"kiem": {"from": false, "enemy": true, "flip": false},
-	"dan": {"from": false, "enemy": true, "flip": false},
-	"loi": {"from": false, "enemy": true, "flip": false},
-	"heal": {"from": false, "enemy": false, "flip": false},
+	"kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword"},
+	"dan": {"from": false, "enemy": true, "flip": false, "proj": "missile", "hit": false},
+	"loi": {"from": false, "enemy": true, "flip": false, "proj": "ball"},
+	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
 	"claw": {"from": false, "enemy": false, "flip": true},
 	"act_the": {"from": true, "enemy": false, "flip": false},
-	"act_kiem": {"from": false, "enemy": true, "flip": false},
-	"act_loi": {"from": false, "enemy": true, "flip": false},
+	"act_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
+	"act_loi": {"from": false, "enemy": true, "flip": false, "proj": "ball", "proj_scale": 1.25},
 	"act_dan": {"from": true, "enemy": false, "flip": false},
-	"van_kiem": {"from": false, "enemy": true, "flip": false},
+	"van_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
 	"thien_loi": {"from": false, "enemy": true, "flip": false},
 }
 
@@ -185,7 +187,10 @@ func _process(delta: float) -> void:
 					skill_vfx.play(v)
 				elif ATTACK_FX.has(v.kind) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
 					var a: Dictionary = ATTACK_FX[v.kind]
-					skill_vfx.play(v, "atk", a.from, a.enemy, a.flip)
+					if a.has("proj"):
+						skill_vfx.play_proj(v, a) # đạn bay tới đích rồi mới nổ
+					else:
+						skill_vfx.play(v, "atk", a.from, a.enemy, a.flip)
 					v.px = true # đã phát bằng pixelfx: _draw_vfx bỏ nét vẽ tay
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
