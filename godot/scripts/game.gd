@@ -22,6 +22,7 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
+var respin_used := false # đã dùng lượt xoay lại 1 cột của đợt này chưa
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần khai quẻ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
@@ -292,6 +293,35 @@ func spin() -> void:
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
+	var any_hit := _resolve(gr)
+	if not any_hit:
+		miss += 1
+		add_log("Khai quẻ trượt.")
+	else:
+		miss = 0
+	shop.on_spin()
+
+
+## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
+## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần khai quẻ.
+func can_respin() -> bool:
+	return phase == "prep" and not respin_used and grid.size() == 9
+
+
+func respin_col(c: int) -> void:
+	if not can_respin() or c < 0 or c > 2:
+		return
+	respin_used = true
+	stats["respins"] = int(stats.get("respins", 0)) + 1
+	var gr: Array = grid.duplicate()
+	for r in 3:
+		gr[r * 3 + c] = roll_sym()
+	if not _resolve(gr):
+		add_log("Xoay lại cột %d: trượt." % (c + 1))
+
+
+## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
+func _resolve(gr: Array) -> bool:
 	# Đánh giá 8 đường (3 hàng, 3 cột, 2 chéo) + combo kiểu rơi: mọi ô thuộc đường trúng biến mất,
 	# trong từng cột ô còn lại dồn xuống, ô mới rơi vào từ trên. Tối đa MAX_COMBO lần rơi mỗi lần khai quẻ.
 	# Ô mới rút trên luồng ngẫu nhiên của bàn (cột trái → phải) → vẫn tất định.
@@ -337,15 +367,10 @@ func spin() -> void:
 			var nu := recruit(s)
 			st.recruits.append(s)
 			st.recruit_ids.append(nu.id)
-	if not any_hit:
-		miss += 1
-		add_log("Khai quẻ trượt. Khí vận %d/%d." % [mini(miss, qi_need()), qi_need()])
-	else:
-		miss = 0
 	grid = cur
 	hits = h
 	hit_cells = cells
-	shop.on_spin()
+	return any_hit
 
 
 ## Các đường trúng trên bàn g (chỉ số trong LINES): ba ô cùng một biểu tượng môn phái (Tạp khí không tính).
@@ -752,6 +777,7 @@ func finish_wave(res: String) -> void:
 		var bonus := loss_streak_bonus(loss_streak)
 		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
 	paid_spins = 0
+	respin_used = false
 	wave += 1
 	grid = []
 	hits = []

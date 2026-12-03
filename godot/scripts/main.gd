@@ -69,7 +69,7 @@ var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nh�
 var last_stones := -1
 var last_veins := -1
 var board_grid: GridContainer
-var board_info: RichTextLabel
+var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
 var odds_box: RichTextLabel # bảng tỉ lệ khai quẻ, ẩn mặc định
 var spin_btn: Button
@@ -601,6 +601,17 @@ func _build_play() -> void:
 	odds_box = rich("", 11)
 	odds_box.visible = false
 	bp.add_child(odds_box)
+	# 3 mũi tên ▼ trên đầu 3 cột: xoay lại cột đó (miễn phí, 1 lần mỗi đợt)
+	var arrows := HBoxContainer.new()
+	arrows.add_theme_constant_override("separation", 6)
+	bp.add_child(arrows)
+	for c in 3:
+		var ab := btn("▼", do_respin.bind(c))
+		ab.custom_minimum_size = Vector2(86, 22)
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.tooltip_text = "Xoay lại cột này (miễn phí, 1 lần mỗi đợt)"
+		arrows.add_child(ab)
+		respin_btns.append(ab)
 	board_grid = GridContainer.new()
 	board_grid.columns = 3
 	board_grid.add_theme_constant_override("h_separation", 6)
@@ -637,8 +648,6 @@ func _build_play() -> void:
 		holder.add_child(l)
 		board_grid.add_child(pc)
 		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow})
-	board_info = rich("", 12)
-	bp.add_child(board_info)
 	spin_btn = primary(btn("", do_spin), Color(0.56, 0.18, 0.13), Color(0.96, 0.9, 0.81))
 	spin_btn.custom_minimum_size.y = 44
 	bp.add_child(spin_btn)
@@ -1211,9 +1220,6 @@ func render_play() -> void:
 	# Tông Môn Chiêu Mộ
 	if not rolling:
 		_update_cells()
-	var info := "[center]Khí vận: %d/%d" % [mini(G.miss, G.qi_need()), G.qi_need()]
-	if G.miss >= G.qi_need():
-		info += " — [color=%s]hàng giữa chắc trúng[/color]" % GOOD
 	var odds: Dictionary = PlayUI.roll_odds(G.sym_weights())
 	var parts := []
 	for k in VK.SECT_KEYS + ["tap"]:
@@ -1221,7 +1227,8 @@ func render_play() -> void:
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần khai quẻ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
-	board_info.text = info + "[/center]"
+	for rb in respin_btns:
+		rb.disabled = rolling or in_battle or not G.can_respin()
 	var cost: int = G.spin_cost()
 	spin_btn.text = "Khai quẻ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
@@ -1440,6 +1447,37 @@ func do_spin() -> void:
 	_render_header()
 
 
+## Xoay lại cột c: chỉ 3 ô của cột đó quay, các ô khác đứng yên; sau đó chạy chuỗi rơi như khai quẻ.
+func do_respin(c: int) -> void:
+	if rolling or G == null or not G.can_respin() or bview.battle != null:
+		return
+	var units_before: int = G.units.size()
+	G.respin_col(c)
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
+	for nu in roll_info.new_units:
+		bview.summon_fx.hide_unit(nu.id)
+	rolling = true
+	_render_shop()
+	roll_t = 0.0
+	roll_tick = 0.0
+	roll_stop = []
+	roll_done = []
+	for i in 9:
+		var mine: bool = i % 3 == c
+		roll_stop.append(0.35 + float(i / 3) * 0.12)
+		roll_done.append(not mine)
+		cells[i].glow.modulate = Color(1, 1, 1, 0)
+		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 8, 4))
+		if not mine:
+			_set_cell(i, roll_info.steps[0].grid[i])
+			cells[i].tr.modulate = Color.WHITE
+	spin_btn.disabled = true
+	btn_go.disabled = true
+	for rb in respin_btns:
+		rb.disabled = true
+	_render_header()
+
+
 func _set_cell(i: int, s: String) -> void:
 	cells[i].tr.texture = VK.tex(VK.SYM_TEX[s])
 	cells[i].lbl.text = VK.SYM[s]
@@ -1491,7 +1529,7 @@ func _play_cascade() -> void:
 		if hits.is_empty():
 			if si == 0:
 				sfx.play("miss")
-				_banner("Trượt · Khí vận %d/%d" % [mini(G.miss, G.qi_need()), G.qi_need()], Color(0.75, 0.69, 0.6), 22)
+				_banner("Trượt", Color(0.75, 0.69, 0.6), 22)
 			break
 		# 1. sáng các ô của đường trúng
 		for i in hcells:

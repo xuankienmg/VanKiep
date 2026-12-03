@@ -61,10 +61,11 @@ const FX_CAPS := {
 	"dr": 0.5, "slow": 0.9, "aspd_pct": 100.0,
 }
 ## Kiểu hiệu ứng → kind vfx (lớp hiển thị chơi sprite sheet pixelfx `assets/fx/skill_<kind bỏ sk_>_<hành>.png`).
+## "thorns" (phản đòn) cố ý không có vfx: chỉ hiện số sát thương phản.
 const FX_VFX := {
 	"extra_strike": "sk_double_slash", "bounce": "sk_chain_bolt", "chain": "sk_chain_bolt", "crit": "sk_crit_hit",
 	"pierce": "sk_pierce", "blast": "sk_thunder_blast", "stun_on_hit": "sk_stun", "slow_override": "sk_slow",
-	"hit_slow_attacker": "sk_slow", "thorns": "sk_thorns", "shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
+	"hit_slow_attacker": "sk_slow", "shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
 	"heal_dr": "sk_guard", "low_hp_dr": "sk_guard", "dodge": "sk_dodge", "on_hit_heal": "sk_heal_pop",
 	"heal_hot": "sk_heal_pop", "regen": "sk_heal_pop", "on_kill_heal": "sk_bloom", "heal_crit": "sk_heal_ring",
 	"heal_targets": "sk_heal_ring", "aura_aspd": "sk_aura", "aura_power": "sk_aura", "wave_buff": "sk_aura",

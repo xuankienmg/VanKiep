@@ -988,5 +988,32 @@ func _init() -> void:
 			wins2 += 1
 	print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
 
+	print("== Xoay lại 1 cột (1 lần mỗi đợt)")
+	var gr0 = Game.new(7)
+	check(not gr0.can_respin(), "Chưa khai quẻ thì chưa xoay lại được")
+	gr0.stones = 99
+	gr0.spin()
+	var miss0: int = gr0.miss
+	var spins0: int = gr0.stats.spins
+	var rbefore: Array = gr0.grid.duplicate()
+	var rub: int = gr0.units.size()
+	check(gr0.can_respin(), "Có bàn rồi thì xoay lại được")
+	gr0.respin_col(1)
+	var rgrid: Array = gr0.steps[0].grid
+	check(rgrid[0] == rbefore[0] and rgrid[3] == rbefore[3] and rgrid[6] == rbefore[6] and rgrid[2] == rbefore[2] and rgrid[5] == rbefore[5] and rgrid[8] == rbefore[8], "Xoay cột 2: cột 1 và 3 giữ nguyên")
+	var rnh := 0
+	for s in gr0.steps:
+		rnh += s.hits.size()
+	check(gr0.units.size() - rub == rnh, "Xoay lại: mỗi đường trúng chiêu mộ 1 đệ tử")
+	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Xoay lại không đổi Khí vận, không tính lần khai quẻ")
+	check(not gr0.can_respin(), "Đã dùng thì hết lượt trong đợt")
+	var rbt = gr0.begin_battle()
+	rbt.run_to_end()
+	gr0.finish_wave(rbt.over)
+	if gr0.phase == "prep":
+		gr0.stones = 99
+		gr0.spin()
+		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
+
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
