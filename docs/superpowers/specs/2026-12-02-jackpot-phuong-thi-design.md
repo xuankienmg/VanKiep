@@ -44,6 +44,8 @@ Mọi con số là `static var` trong `game.gd` (`WAVE_REWARD_BASE`, `WAVE_REWAR
 
 ## 2. Jackpot khai quẻ
 
+> **Đã bỏ (2026-12-03):** theo yêu cầu người dùng, quay về luật **mỗi đường trúng (kể cả combo) ra 1 đệ tử tu vi 1** của môn đó. `jackpot_pts` và banner JACKPOT đã xoá; banner chiêu mộ gộp theo môn ("Chiêu mộ 2 Kiếm tu"). Phần dưới chỉ còn giá trị lịch sử.
+
 Trong **một lần khai quẻ**, đếm tổng số đường trúng của từng môn qua mọi bước rơi (combo). Mỗi môn có trúng cho **đúng 1 đệ tử**, tu vi theo bảng:
 
 | Số đường trúng của môn | Đệ tử nhận | Cảnh giới |

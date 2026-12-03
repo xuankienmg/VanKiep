@@ -1231,7 +1231,7 @@ func render_play() -> void:
 
 	_render_shop()
 	_render_bar()
-	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, jackpot, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
+	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
 
 
 # ================= TỔNG KẾT =================
@@ -1514,35 +1514,30 @@ func _play_cascade() -> void:
 			var nu = run_g.get_unit(int(st.recruit_ids[k]))
 			if nu == null or bview.battle != null:
 				continue
-			var line: Array = Game.LINES[hits[0]]
-			for li in hits: # đường trúng của đúng môn đệ tử này (mỗi môn một đệ tử)
-				if st.grid[Game.LINES[li][0]] == nu.sect:
-					line = Game.LINES[li]
-					break
+			# mỗi đường trúng ra 1 đệ tử, cùng thứ tự với hits → đệ tử thứ k bay ra từ đường thứ k
+			var line: Array = Game.LINES[hits[mini(k, hits.size() - 1)]]
 			var from: Vector2 = to_field * cells[line[1]].pc.get_global_rect().get_center()
 			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from)
+		# gộp theo môn: "Chiêu mộ 2 Kiếm tu, Lôi phù sư!"
+		var per_sect := {}
+		var order := []
+		for s in st.recruits:
+			if not per_sect.has(s):
+				order.append(s)
+			per_sect[s] = int(per_sect.get(s, 0)) + 1
 		var names := []
-		var jackpot := false
-		for k in st.recruit_ids.size():
-			var nu2 = run_g.get_unit(int(st.recruit_ids[k]))
-			if nu2 == null:
-				continue
-			names.append("%s (%s)" % [VK.SECT[nu2.sect].name, Game.realm_name(nu2)])
-			if int(nu2.pts) >= Game.KET_DAN_PTS:
-				jackpot = true
+		for s in order:
+			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
-		if jackpot:
-			txt = "JACKPOT! %s" % ", ".join(names)
-			sfx.play("ult")
-		elif tam_tai:
+		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường" % hits.size()
 			sfx.play("tam_tai")
 		else:
 			sfx.play("hit_row", 1.0 + 0.12 * si)
-		if si > 0 and not jackpot:
+		if si > 0:
 			txt = "COMBO ×%d!  %s" % [si + 1, txt]
-		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai or jackpot else Color(0.94, 0.79, 0.42), 34 if jackpot else (30 if si > 0 else 26))
+		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
 		await _wait(0.65)
 		if G != run_g:
 			return

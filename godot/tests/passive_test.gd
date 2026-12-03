@@ -331,7 +331,7 @@ func test_truc_co() -> void:
 
 
 func test_set_pts() -> void:
-	print("== Trúc Cơ qua set_pts (jackpot/đan dược)")
+	print("== Trúc Cơ qua set_pts (cửa hàng/đan dược)")
 	var g = Game.new(40)
 	var u = g.make_unit("dan")
 	g.units.append(u)
@@ -355,7 +355,7 @@ func test_set_pts() -> void:
 	check(u3.choice == snap, "Cùng seed → cùng bảng chọn qua set_pts")
 	var g4 = Game.new(42)
 	var r = g4.recruit("kiem", Game.TRUC_CO_PTS)
-	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (jackpot) lên Trúc Cơ: có bảng chọn")
+	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (cửa hàng) lên Trúc Cơ: có bảng chọn")
 
 
 func test_fx_attack() -> void:

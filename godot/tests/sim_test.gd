@@ -683,44 +683,37 @@ func _init() -> void:
 	check(gl.line_hits(["kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem"]).size() == 8, "Bàn toàn Kiếm → trúng cả 8 đường")
 	check(gl.line_hits(["tap", "tap", "tap", "the", "kiem", "loi", "dan", "the", "kiem"]).is_empty(), "Tạp khí không bao giờ trúng")
 	check(Game.line_cells([0, 3]) == [0, 1, 2, 3, 6], "Ô của hàng trên + cột trái (ô góc tính một lần)")
-	print("== Jackpot")
-	check(Game.jackpot_pts(1) == 1 and Game.jackpot_pts(2) == 3 and Game.jackpot_pts(3) == Game.TRUC_CO_PTS and Game.jackpot_pts(4) == Game.TRUC_CO_PTS and Game.jackpot_pts(5) == Game.KET_DAN_PTS and Game.jackpot_pts(8) == Game.KET_DAN_PTS, "Bảng jackpot: 1/2/3/4/5+ đường → tu vi 1/3/6/6/11")
-	check(Game.jackpot_pts(1, true) == Game.KET_DAN_PTS, "Cả bàn cùng môn → Kết Đan")
+	print("== Khai quẻ: mỗi đường trúng 1 đệ tử")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
-	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ từ jackpot: có bảng chọn 3 bị động, không tự cấp thêm skill")
+	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ (cửa hàng/đan dược): có bảng chọn 3 bị động, không tự cấp thêm skill")
 	var uk = gj.recruit("loi", Game.KET_DAN_PTS)
-	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan từ jackpot tính vào thống kê Kết Đan")
-	var jp_ok := true
+	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan tính vào thống kê Kết Đan")
+	var per_line_ok := true
 	var multi_seen := false
 	for k in 300:
 		var gm = Game.new(1000 + k)
 		gm.units.clear()
 		gm.stones = 999
-		var before: int = gm.units.size()
 		gm.spin()
-		var count := {}
-		var full := {}
-		var n_rec := 0
+		var n_hits := 0
+		var per_sect := {}
 		for st in gm.steps:
-			if st.recruits.size() != st.recruit_ids.size():
-				jp_ok = false
-			n_rec += st.recruits.size()
+			if st.recruits.size() != st.hits.size() or st.recruit_ids.size() != st.hits.size():
+				per_line_ok = false
 			for li in st.hits:
 				var s: String = st.grid[Game.LINES[li][0]]
-				count[s] = int(count.get(s, 0)) + 1
-			if st.hits.size() == 8:
-				full[st.grid[0]] = true
-		if gm.units.size() - before != count.size() or n_rec != count.size():
-			jp_ok = false
-		for s in count:
-			if int(count[s]) >= 2:
+				per_sect[s] = int(per_sect.get(s, 0)) + 1
+			n_hits += st.hits.size()
+		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != 1):
+			per_line_ok = false
+		for s in per_sect:
+			if int(per_sect[s]) >= 2:
 				multi_seen = true
-			var nu = gm.units.filter(func(x): return x.sect == s)
-			if nu.size() != 1 or int(nu[0].pts) != Game.jackpot_pts(int(count[s]), full.has(s)):
-				jp_ok = false
-	check(jp_ok, "Mỗi môn trúng ra đúng 1 đệ tử, tu vi theo tổng số đường (tính combo)")
-	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường")
+			if gm.units.filter(func(x): return x.sect == s).size() != int(per_sect[s]):
+				per_line_ok = false
+	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử tu vi 1 của môn đó")
+	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường (→ ≥2 đệ tử)")
 
 	print("== Một sơn môn")
 	var g3 = Game.new(3)

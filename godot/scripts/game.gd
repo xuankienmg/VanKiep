@@ -31,8 +31,6 @@ const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8]
 static var ONLY_ROWS := false
 ## Số đường trúng cùng lúc (trong một bước rơi) để được Tam Tài Hội Tụ.
 const TAM_TAI_LINES := 3
-## Số đường cùng môn trong một lần quay để ra thẳng Kết Đan (JACKPOT).
-const JACKPOT_LINES := 5
 ## Núm kinh tế (static var để bot cân bằng chỉnh thử).
 static var TAM_TAI_STONES := 5
 static var WAVE_REWARD_BASE := 6
@@ -297,19 +295,9 @@ func spin() -> void:
 	var combo := 0
 	var h: Array = []
 	var cells: Array = []
-	var count := {} # môn → tổng số đường trúng cả lần quay
-	var full := {} # môn → có bước cả 9 ô cùng môn
-	var first_step := {} # môn → chỉ số bước đầu tiên trúng (để hiệu ứng triệu hồi)
 	while true:
 		h = line_hits(cur)
 		cells = line_cells(h)
-		for li in h:
-			var a: String = cur[LINES[li][0]]
-			count[a] = int(count.get(a, 0)) + 1
-			if not first_step.has(a):
-				first_step[a] = steps.size()
-		if cur[0] != "tap" and cur.all(func(x): return x == cur[0]): # cả 9 ô cùng môn (đúng cả khi ONLY_ROWS)
-			full[cur[0]] = true
 		if h.size() >= TAM_TAI_LINES:
 			stones += TAM_TAI_STONES
 			add_log("Tam Tài Hội Tụ! +%d linh thạch." % TAM_TAI_STONES)
@@ -336,17 +324,13 @@ func spin() -> void:
 			for r in 3:
 				ng[r * 3 + c] = col[r]
 		cur = ng
-	# mỗi môn trúng ra đúng 1 đệ tử, tu vi theo tổng số đường (JACKPOT khi đủ JACKPOT_LINES hoặc cả bàn)
-	for s in VK.SECT_KEYS:
-		if not count.has(s):
-			continue
-		var pts := jackpot_pts(int(count[s]), full.has(s))
-		var nu := recruit(s, pts)
-		var st0: Dictionary = steps[int(first_step[s])]
-		st0.recruits.append(s)
-		st0.recruit_ids.append(nu.id)
-		if pts >= KET_DAN_PTS:
-			add_log("JACKPOT! %s Kết Đan." % VK.SECT[s].name)
+	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
+	for st in steps:
+		for li in st.hits:
+			var s: String = st.grid[LINES[li][0]]
+			var nu := recruit(s)
+			st.recruits.append(s)
+			st.recruit_ids.append(nu.id)
 	if not any_hit:
 		miss += 1
 		add_log("Khai quẻ trượt. Khí vận %d/%d." % [mini(miss, qi_need()), qi_need()])
@@ -380,7 +364,7 @@ static func line_cells(line_ids: Array) -> Array:
 	return out
 
 
-## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (jackpot, cửa hàng).
+## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (cửa hàng).
 ## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit. Trả về đệ tử đó.
 func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) -> Dictionary:
 	var u := make_unit(sect, r)
@@ -400,19 +384,7 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) 
 	return u
 
 
-## Tu vi đệ tử nhận từ khai quẻ khi một môn trúng n đường trong cả lần quay (tính combo).
-## full: có bước rơi cả 9 ô cùng môn đó.
-static func jackpot_pts(n: int, full := false) -> int:
-	if full or n >= JACKPOT_LINES:
-		return KET_DAN_PTS
-	if n >= 3:
-		return TRUC_CO_PTS
-	if n == 2:
-		return 3
-	return 1
-
-
-## Đặt tu vi cho u (jackpot, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
+## Đặt tu vi cho u (cửa hàng, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
 ## lần đầu tới Kết Đan thì ghi thống kê.
 func set_pts(u: Dictionary, pts: int) -> void:
 	var old_realm: int = int(u.realm)
