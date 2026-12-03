@@ -13,6 +13,8 @@ const EL_COLOR := {
 const KHAC := {"Kim": "Mộc", "Mộc": "Thổ", "Thổ": "Thủy", "Thủy": "Hỏa", "Hỏa": "Kim"}
 
 const A := "res://assets/"
+const DAN_HEAL_MULT := 0.7
+const DAN_ACTIVE_HEAL := 18.0 * DAN_HEAL_MULT
 const SECT_KEYS := ["the", "kiem", "loi", "dan"]
 const SECT := {
 	"the": {
@@ -36,11 +38,11 @@ const SECT := {
 	"dan": {
 		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 3.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
-		"active": {"name": "Linh Đan Phổ Tế", "desc": "Mỗi 8s: hồi 18 HP cho cả đội", "cd": 8.0, "first": 4.0},
+		"active": {"name": "Linh Đan Phổ Tế", "desc": "Mỗi 8s: hồi %.1f HP cho cả đội" % DAN_ACTIVE_HEAL, "cd": 8.0, "first": 4.0},
 		"ult": ["Cửu Chuyển Hoàn Hồn", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP"],
 	},
 }
-## Hồi máu của Đan sư = DAN_HEAL_BASE + Σ chỉ số heal của mọi bị động.
+## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 const DAN_HEAL_BASE := 6.0
 ## ---- Bộ bị động 5 cấp (đặc tả 2026-12-02-passive-skills-design.md) ----
 ## stats = chỉ số cộng MỖI CẤP cho mọi người sở hữu (kể cả khác môn): atk (công), hp (máu), heal (hồi máu), aspd_pct (% tốc đánh).
@@ -117,7 +119,7 @@ const PASSIVES := {
 	"dan.thanh_tam": {"name": "Thanh Tâm Chú", "tier": "luyen_khi", "sect": "dan", "stats": {"hp": 18},
 		"fx3": [{"type": "heal_dr", "pct": 0.15, "dur": 3.0}], "fx5": [{"type": "heal_dr", "pct": 0.25, "dur": 3.0}]},
 	"dan.bo_de": {"name": "Bồ Đề Cam Lộ", "tier": "luyen_khi", "sect": "dan", "stats": {"hp": 10, "heal": 2},
-		"fx3": [{"type": "heal_hot", "per_sec": 2.0, "dur": 3.0}], "fx5": [{"type": "heal_hot", "per_sec": 4.0, "dur": 3.0}]},
+		"fx3": [{"type": "heal_hot", "per_sec": 2.0 * DAN_HEAL_MULT, "dur": 3.0}], "fx5": [{"type": "heal_hot", "per_sec": 4.0 * DAN_HEAL_MULT, "dur": 3.0}]},
 	"dan.b": {"name": "Hộ Tâm Đan", "tier": "truc_co_mon", "sect": "dan", "stats": {"hp": 20, "heal": 1},
 		"fx3": [{"type": "heal_targets", "n": 2}], "fx5": [{"type": "heal_targets", "n": 3}]},
 	"dan.dieu_thu": {"name": "Diệu Thủ Hồi Xuân", "tier": "truc_co_mon", "sect": "dan", "stats": {"heal": 4, "hp": 10},
@@ -214,6 +216,14 @@ const VEIN_MAX := 10
 
 const BG_HOME := A + "backgrounds/bg_title.png"
 const BG_LANE := A + "backgrounds/bg_lane.png"
+const BG_DEFAULT_FOREST := "bamboo"
+const BG_FOREST_MAPS := {
+	"bamboo": A + "backgrounds/forest/bamboo.png",
+	"pine": A + "backgrounds/forest/pine.png",
+	"maple": A + "backgrounds/forest/maple.png",
+}
+const BG_FOREST_MIST := A + "backgrounds/forest/mist.png"
+const BG_FOREST_CRANES := A + "backgrounds/forest/crane_wings.png"
 ## Nền nhiều lớp (design/codex-asset-brief.md §11), xếp từ xa → gần. Mỗi lớp: [đường dẫn, hệ số parallax, tốc độ trôi px/giây].
 ## Hệ số 0 = đứng yên, 1 = lệch tối đa (PARALLAX_PX trong battle_view). Sân = 0 vì nhân vật đứng trên đó.
 ## Thiếu lớp nào thì bỏ qua; cần ít nhất lớp trời và lớp sân.

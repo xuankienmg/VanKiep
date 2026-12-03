@@ -211,9 +211,10 @@ func _build_play() -> void:
 	field_btns.add_theme_constant_override("separation", 6)
 	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
 	field_wrap.add_child(field_btns)
-	btn_go = primary(btn("⚔  VÀO TRẬN  →", start_battle))
-	btn_go.custom_minimum_size = Vector2(200, 52)
-	btn_go.add_theme_font_size_override("font_size", 18)
+	btn_go = primary(btn("⚔", start_battle))
+	btn_go.custom_minimum_size = Vector2(52, 52)
+	btn_go.add_theme_font_size_override("font_size", 22)
+	btn_go.tooltip_text = "Vào trận"
 	btn_go.focus_mode = FOCUS_NONE # không cho Enter/Space bấm nhầm khi đang kéo
 	field_btns.add_child(btn_go)
 	speed_box = HBoxContainer.new()
@@ -379,7 +380,7 @@ func _render_bar_battle(b) -> void:
 	l.add_child(bar_status)
 	if b.over != "":
 		var lose: bool = b.over == "lose"
-		var msg: String = ("Tông môn thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+		var msg: String = ("Thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 		l.add_child(rich("[color=%s][b]%s[/b][/color]" % [BAD if lose else GOOD, msg], 15))
 		var gain: int = G.wave_end_reward(b.over)
 		if gain > 0:
@@ -583,7 +584,6 @@ func start_battle() -> void:
 	var b = G.begin_battle()
 	G.sel = -1
 	bview.speed = 1.0
-	sfx.play_music("battle")
 	bview.start(b)
 	render_play()
 
@@ -610,7 +610,6 @@ func _continue_after_battle() -> void:
 		meta.add_dao_van(G.dao_van_earned)
 		show_screen("result")
 	else:
-		sfx.play_music("prep")
 		render_play()
 		_render_overlay()
 

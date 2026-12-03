@@ -1,8 +1,6 @@
-// Xuất bộ âm thanh "Hiện đại" từ design/sfx-demo.html ra file WAV cho Godot.
-// Chạy từ thư mục gốc dự án:  node tools/sfx/build_sfx.mjs
-// - SFX:  godot/assets/sfx/<tên>.wav   (stereo, đã trộn reverb như trang demo)
-// - Nhạc: godot/assets/music/<tên>_loop.wav (stereo, có điểm lặp trong chunk "smpl")
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Export the approved demo variants as WAV. Run: node tools/sfx/build_sfx.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+import { renderSamples } from "./render_samples.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,8 +20,35 @@ Math.random = () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const lib = new Function(html.slice(a, b) + "\nreturn { NEW, REV, BGM, normalize, SR };")();
-const { NEW, REV, BGM, normalize, SR } = lib;
+const dsp = html.slice(a, b);
+const { SR } = new Function(dsp + "\nreturn { SR };")();
+const sampleFiles = ["sfx-sample-data.js", "sfx-samples.js"]
+  .map(file => readFileSync(join(ROOT, "design", file), "utf8"));
+const requestedKeys = process.argv.slice(2);
+
+const samples = await renderSamples(`
+  (async () => {
+    ${dsp}
+    ${sampleFiles.join("\n")}
+    Math.random = ${Math.random.toString()};
+    let seed = 20261202;
+    const ctx = new OfflineAudioContext(1, 1, SR);
+    const cache = { sample: {} };
+    const requestedKeys = ${JSON.stringify(requestedKeys)};
+    for (const key of requestedKeys) {
+      if (!Object.hasOwn(SAMPLE_LAYERS, key)) throw new Error("Unknown SFX: " + key);
+    }
+    await prepareSamples(requestedKeys.length ? requestedKeys : Object.keys(SAMPLE_LAYERS));
+    return Object.fromEntries(Object.entries(cache.sample).map(([key, buffer]) => {
+      const bytes = new Uint8Array(buffer.getChannelData(0).buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      return [key, { audio: btoa(binary), send: SAMPLE_REVERB[key] ?? REV[key] ?? 0.18 }];
+    }));
+  })()
+`);
 
 // ---------- Reverb: cùng phòng vang với trang demo (nhiễu stereo, tắt dần 2,4 s, pre-delay 15 ms) ----------
 function makeIR(dur) {
@@ -99,9 +124,9 @@ function wav(L, R, loop) {
 const IR = makeIR(2.4);
 const SFX_GAIN = 0.55, REV_OUT = 0.8; // như trang demo: gain bộ hiện đại 0,55, đầu ra reverb 0,8
 
-function renderSfx(key) {
-  const dry = Float64Array.from(normalize(NEW[key](), key), v => v * SFX_GAIN);
-  const send = (REV[key] ?? 0.18) * REV_OUT;
+function renderSfx({ audio, send: reverb }) {
+  const dry = Float64Array.from(audio, v => v * SFX_GAIN);
+  const send = reverb * REV_OUT;
   let L = Float64Array.from(dry), R = Float64Array.from(dry);
   if (send > 0) {
     const wl = convolve(dry, IR[0]), wr = convolve(dry, IR[1]);
@@ -117,38 +142,25 @@ function renderSfx(key) {
   return [L, R];
 }
 
-function renderLoop(name) {
-  const dry = Float64Array.from(normalize(BGM[name](), "bgm"));
-  const n = dry.length, L = Float64Array.from(dry), R = Float64Array.from(dry);
-  const send = 0.15 * REV_OUT;
-  for (const [c, out] of [[0, L], [1, R]]) {
-    const w = convolve(dry, IR[c]);
-    for (let i = 0; i < w.length; i++) out[i % n] += w[i] * send; // đuôi vang quấn về đầu: lặp liền mạch
+const sfxDir = join(ROOT, "godot", "assets", "sfx");
+const manifestPath = join(sfxDir, "MANIFEST.md");
+const rendered = Object.entries(samples).map(([key, sample]) => {
+  const [left, right] = renderSfx(sample);
+  if (!left.some(value => Math.abs(value) > 0.01) || !left.every(Number.isFinite) || !right.every(Number.isFinite)) {
+    throw new Error(`Invalid rendered audio for ${key}`);
   }
-  let m = 0;
-  for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(R[i]));
-  if (m > 0.95) for (let i = 0; i < n; i++) { L[i] *= 0.95 / m; R[i] *= 0.95 / m; }
-  return [L, R];
+  return { key, data: wav(left, right, false), duration: (left.length / SR).toFixed(2) };
+});
+let manifest = readFileSync(manifestPath, "utf8").replaceAll("\r\n", "\n");
+manifest = manifest.replace(/^[\s\S]*?(?=\| File)/, "# Âm thanh Vận Kiếp\n\n"
+  + "Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** từ demo dưới dạng WAV stereo 16-bit, 44,1 kHz. "
+  + "Các hàng đánh dấu Mẫu mới dùng công thức và [nguồn CC0](../../../design/sfx-samples.md) của trang nghe thử. "
+  + "Các hàng còn lại ghi thời lượng của tài nguyên có sẵn.\n\n");
+for (const { key, data, duration } of rendered) {
+  writeFileSync(join(sfxDir, key + ".wav"), data);
+  const prefix = "| `" + key + ".wav` |";
+  manifest = manifest.split("\n").map(line => line.startsWith(prefix)
+    ? prefix + " " + duration + " s (Mẫu mới) |" : line).join("\n");
 }
-
-const sfxDir = join(ROOT, "godot", "assets", "sfx"), musicDir = join(ROOT, "godot", "assets", "music");
-mkdirSync(sfxDir, { recursive: true });
-mkdirSync(musicDir, { recursive: true });
-const rows = [];
-for (const key of Object.keys(NEW)) {
-  const [L, R] = renderSfx(key);
-  writeFileSync(join(sfxDir, key + ".wav"), wav(L, R, false));
-  rows.push(`| \`${key}.wav\` | ${(L.length / SR).toFixed(2)} s |`);
-}
-for (const name of Object.keys(BGM)) {
-  const [L, R] = renderLoop(name);
-  writeFileSync(join(musicDir, name + "_loop.wav"), wav(L, R, true));
-  rows.push(`| \`../music/${name}_loop.wav\` | ${(L.length / SR).toFixed(2)} s (lặp) |`);
-}
-writeFileSync(join(sfxDir, "MANIFEST.md"),
-  "# Âm thanh Vận Kiếp — bộ Hiện đại\n\n" +
-  "Sinh tự động bằng `node tools/sfx/build_sfx.mjs` từ mã tổng hợp trong `design/sfx-demo.html` (cột Hiện đại). " +
-  "Không sửa tay các file này; sửa công thức trong trang demo rồi chạy lại script.\n\n" +
-  "WAV 16-bit stereo 44,1 kHz, đã trộn reverb. Nhạc nền có điểm lặp trong chunk `smpl`.\n\n" +
-  "| File | Độ dài |\n|---|---|\n" + rows.join("\n") + "\n");
-console.log(`Đã xuất ${Object.keys(NEW).length} SFX và ${Object.keys(BGM).length} vòng nhạc.`);
+writeFileSync(manifestPath, manifest);
+console.log(`Exported ${rendered.length} approved WAV effects.`);

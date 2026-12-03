@@ -1,38 +1,36 @@
-# Âm thanh Vận Kiếp — bộ Hiện đại
+# Âm thanh Vận Kiếp
 
-Sinh tự động bằng `node tools/sfx/build_sfx.mjs` từ mã tổng hợp trong `design/sfx-demo.html` (cột Hiện đại). Không sửa tay các file này; sửa công thức trong trang demo rồi chạy lại script.
-
-WAV 16-bit stereo 44,1 kHz, đã trộn reverb. Nhạc nền có điểm lặp trong chunk `smpl`.
+Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** từ demo dưới dạng WAV stereo 16-bit, 44,1 kHz. Các hàng đánh dấu Mẫu mới dùng công thức và [nguồn CC0](../../../design/sfx-samples.md) của trang nghe thử. Các hàng còn lại ghi thời lượng của tài nguyên có sẵn.
 
 | File | Độ dài |
 |---|---|
-| `click.wav` | 0.58 s |
-| `tick.wav` | 0.03 s |
-| `stop.wav` | 1.18 s |
-| `hit_row.wav` | 2.57 s |
-| `tam_tai.wav` | 3.67 s |
-| `miss.wav` | 2.48 s |
-| `recruit.wav` | 2.41 s |
-| `drop.wav` | 1.24 s |
-| `pop.wav` | 1.66 s |
-| `unlock.wav` | 2.73 s |
-| `sword.wav` | 1.32 s |
-| `zap.wav` | 1.47 s |
-| `punch.wav` | 1.65 s |
-| `heal.wav` | 2.70 s |
-| `claw.wav` | 1.15 s |
+| `click.wav` | 0.49 s (Mẫu mới) |
+| `tick.wav` | 0.05 s (Mẫu mới) |
+| `stop.wav` | 0.97 s (Mẫu mới) |
+| `hit_row.wav` | 2.59 s (Mẫu mới) |
+| `tam_tai.wav` | 4.05 s (Mẫu mới) |
+| `miss.wav` | 2.26 s (Mẫu mới) |
+| `recruit.wav` | 2.39 s (Mẫu mới) |
+| `drop.wav` | 0.14 s (Mẫu mới) |
+| `pop.wav` | 1.08 s (Mẫu mới) |
+| `unlock.wav` | 2.51 s (Mẫu mới) |
+| `sword.wav` | 0.22 s (Mẫu mới) |
+| `zap.wav` | 0.83 s (Mẫu mới) |
+| `punch.wav` | 1.60 s (Mẫu mới) |
+| `heal.wav` | 2.55 s (Mẫu mới) |
+| `claw.wav` | 0.14 s (Mẫu mới) |
 | `enemy_die.wav` | 2.05 s |
-| `unit_die.wav` | 2.77 s |
-| `leak.wav` | 2.08 s |
-| `ult.wav` | 3.48 s |
-| `wave_start.wav` | 2.72 s |
-| `win.wav` | 3.37 s |
+| `unit_die.wav` | 1.97 s (Mẫu mới) |
+| `leak.wav` | 0.39 s (Mẫu mới) |
+| `ult.wav` | 2.68 s (Mẫu mới) |
+| `wave_start.wav` | 3.28 s (Mẫu mới) |
+| `win.wav` | 1.86 s (Mẫu mới) |
 | `lose.wav` | 4.42 s |
 | `khac_kim.wav` | 1.55 s |
 | `khac_moc.wav` | 1.60 s |
 | `khac_thuy.wav` | 1.88 s |
 | `khac_hoa.wav` | 1.95 s |
 | `khac_tho.wav` | 1.93 s |
-| `boss_appear.wav` | 4.97 s |
+| `boss_appear.wav` | 4.49 s (Mẫu mới) |
 | `../music/prep_loop.wav` | 12.00 s (lặp) |
 | `../music/battle_loop.wav` | 15.36 s (lặp) |

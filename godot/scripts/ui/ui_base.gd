@@ -255,12 +255,6 @@ func show_screen(s: String) -> void:
 	tree_scr.visible = s == "tree"
 	play.visible = s == "play"
 	result_scr.visible = s == "result"
-	if s == "result":
-		sfx.play_music("")
-	elif s == "play" and G != null and G.phase == "battle":
-		sfx.play_music("battle")
-	else:
-		sfx.play_music("prep")
 	match s:
 		"home": render_home()
 		"tree": render_tree()

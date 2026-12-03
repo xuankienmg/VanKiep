@@ -178,7 +178,7 @@ func test_game_stats() -> void:
 	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
 	var d = g.make_unit("dan")
 	d.skills = {"dan.a": 2, "dan.dieu_thu": 1}
-	check(is_equal_approx(g.u_heal(d), (VK.DAN_HEAL_BASE + 8.0 + 4.0) * g.pts_mult(d)), "Hồi máu = nền + Σ chỉ số heal của mọi bị động")
+	check(is_equal_approx(g.u_heal(d), 12.6 * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi")
 	check(is_equal_approx(g.u_max_hp(d), (VK.SECT.dan.hp + 24.0 + 10.0) * g.pts_mult(d)), "Máu cộng từ bị động của cả hai skill")
 	var cap := {"sect": "the", "skills": {"the.a": 9}}
 	check(Game.skill_bonus(cap, "hp") == 24 * 5, "Cấp quá 5 chỉ tính 5 cấp")
@@ -742,7 +742,7 @@ func test_fx_heal() -> void:
 		if tg.hp > prev + 0.001:
 			deltas.append(tg.hp - prev)
 			prev = tg.hp
-	check(deltas.size() == 3 and is_equal_approx(deltas[0], 26.0) and is_equal_approx(deltas[1], 26.0) and is_equal_approx(deltas[2], 52.0), "Nhịp hồi 1, 2 bình thường (26), nhịp 3 bạo kích ×2 (52): %s" % str(deltas))
+	check(deltas.size() == 3 and is_equal_approx(deltas[0], 18.2) and is_equal_approx(deltas[1], 18.2) and is_equal_approx(deltas[2], 36.4), "Nhịp hồi thường 18,2, bạo kích ×2 là 36,4: %s" % str(deltas))
 
 	print("== Hồi máu: nhịp nhanh hơn (Hồi Xuân Đan Lv5)")
 	var af := heal_arena({"dan.a": 5})
@@ -764,7 +764,13 @@ func test_fx_heal() -> void:
 	th.max_hp = 1000.0
 	th.hp = 100.0
 	ahot[0].step()
-	check(is_equal_approx(th.hot, 2.0) and is_equal_approx(th.hot_t, 3.0), "Người được hồi có hồi dần +2/giây trong 3s")
+	check(is_equal_approx(th.hot, 1.4) and is_equal_approx(th.hot_t, 3.0), "Người được hồi có hồi dần +1,4/giây trong 3s")
+	var active := heal_arena({})
+	var active_target = active[3]
+	active_target.max_hp = 100.0
+	active_target.hp = 50.0
+	active[0]._cast_active(active[2], [])
+	check(is_equal_approx(active_target.hp, 62.6), "Linh Đan Phổ Tế hồi 12,6 HP ở tu vi cơ sở")
 	var adr := heal_arena({"dan.thanh_tam": 3})
 	var td = adr[3]
 	td.max_hp = 1000.0
@@ -784,7 +790,7 @@ func test_vfx_assets() -> void:
 	var kinds := {}
 	for type in VK.FX_VFX:
 		kinds[VK.FX_VFX[type]] = true
-	check(kinds.size() == 16, "Có 16 kind vfx khác nhau")
+	check(kinds.size() == 15, "Có 15 kind vfx khác nhau (thorns cố ý không có vfx)")
 	for kind in kinds:
 		for el in ["kim", "moc", "thuy", "hoa", "tho"]:
 			var base := "res://assets/fx/skill_%s_%s" % [String(kind).trim_prefix("sk_"), el]

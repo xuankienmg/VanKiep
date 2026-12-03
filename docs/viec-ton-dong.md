@@ -12,7 +12,7 @@ Mức ưu tiên: **P1** lỗi người chơi gặp / số liệu sai mục tiêu
 |---|---|---|---|---|
 | 1.1 | ✅ đã sửa | ~~Nút Căn Cốt vô tác dụng khi vào ván không có đệ tử.~~ Nay: **đệ tử đầu tiên chiêu mộ được** trong ván (không tính đệ tử mua có sẵn linh căn) mang linh căn khắc yêu đợt 1; vẫn áp cho Thể tu khởi đầu nếu bật `STARTER_UNIT`. Không làm lệch luồng ngẫu nhiên. Có test. Cần cập nhật mô tả trong `cay-ky-nang-dac-ta.md`. | `game.gd` `_apply_can_cot`, `skill_tree.json` desc | `cay-ky-nang-dac-ta.md` nhánh Tu Luyện |
 | 1.2 | ✅ đã sửa | ~~Không hoàn Đạo Vận khi cây đổi phiên bản.~~ Nay hồ sơ lưu `paid` (giá đã trả từng nút). Khi nạp: nút bị xoá, nút đổi giá, nút mất điều kiện mở đều bị gỡ và hoàn đúng số đã trả; lưu lại hồ sơ; màn chính hiện hộp thoại báo một lần. Hồ sơ cũ chưa có `paid` coi như trả đúng giá hiện tại (nút bị xoá trong hồ sơ cũ không biết giá → hoàn 0). Có test. | `meta.gd` `load_profile`/`_refund`, `ui/ui_home.gd` `render_home` | `cay-ky-nang-dac-ta.md` mục "Đổi phiên bản cây" |
-| 1.7 | P2 | **`passive_test.gd` đang FAIL trên `main`:** "Có 16 kind vfx khác nhau" — commit `8ff3bb2` bỏ `thorns` khỏi `FX_VFX` (còn 15) mà không sửa test. Chốt cùng mục 5.2. | `tests/passive_test.gd` | — |
+| 1.7 | ✅ đã sửa trên `main` (PR #3) | ~~`passive_test.gd` FAIL~~ "Có 16 kind vfx khác nhau" — commit `8ff3bb2` bỏ `thorns` khỏi `FX_VFX` (còn 15) mà không sửa test. Chốt cùng mục 5.2. | `tests/passive_test.gd` | — |
 | 1.9 | P3 | `tests/shot.gd:59` lỗi: khung 312 gán `bview.battle.over` nhưng trận đã tự kết thúc (tự chuyển sau 2 s) nên `battle` là null. Ảnh màn tổng kết vẫn chụp được. | `tests/shot.gd` | — |
 | 1.8 | ✅ đã xử lý | Sprite boss và `fx/proj_*` chưa được import sau khi pull → đã chạy `--headless --import`. | `.godot/imported/` | — |
 | 1.3 | P2 | **Buff công/hồi từ item không áp đều vào thần thông.** Thể/Lôi/Đan dùng `u.pm` (`10*u.pm`, `12*u.pm`, `18*u.pm`) nên không ăn `atk_pct`/`heal_pct`; riêng Kiếm dùng `u.dmg*3` nên có ăn → không nhất quán giữa các môn. | `battle.gd:467,479,486,495` | spec Phường Thị §3 |
@@ -123,4 +123,4 @@ Tu vi/cảnh giới tông môn, điểm truyền thừa, loadout, zoom/minimap/t
 - `assets/enemies*/huyet_anh_ma_quan.png`, `huyet_anh_phan_than.png`: không còn code dùng. `MANIFEST.md:13-14,84-85` vẫn ghi.
 - `MANIFEST.md` thiếu mục `board/min/sym_{the,kiem,loi,dan,tap}.png/.svg` (bộ đang dùng, `data.gd:151-152`).
 - 5 file `fx/skill_thorns_*` không dùng (xem 5.2).
-- Nhạc nền đang tắt mặc định bằng cờ `music_enabled` trong `sfx.gd` — cố ý, bật lại bằng cách đổi thành `true`.
+- Nhạc nền đã bỏ hẳn trên `main` (PR #3, bộ âm "Mẫu mới").

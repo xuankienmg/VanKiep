@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vận Kiếp · Thử ba cảnh Sơn Môn</title>
+<style>
+  :root { color-scheme: dark; background: #171510; color: #eee5d5; font: 16px system-ui, sans-serif; }
+  body { margin: 0; }
+  main { max-width: 1140px; margin: auto; padding: clamp(16px, 4vw, 44px); }
+  h1 { font: 600 clamp(30px, 5vw, 48px) Georgia, serif; margin: 0 0 8px; }
+  p { color: #c9bba4; margin: 0 0 16px; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .controls button { background: #2a251b; border: 1px solid #6e6047; border-radius: 6px; padding: 7px 12px; }
+  button[aria-pressed="true"] { color: #ffe0a0; border-color: #e3b964; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #ffdf86; outline-offset: 3px; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: #e0d0b6; }
+  input { accent-color: #d4a64a; }
+  .arena { aspect-ratio: 900 / 380; position: relative; overflow: hidden; isolation: isolate; background: #655745; border: 1px solid #72624b; border-radius: 8px; }
+  .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .weather { position: absolute; inset: 0; pointer-events: none; clip-path: inset(0 0 52%); }
+  .mist { position: absolute; width: 32%; height: 13%; top: 11%; left: -58%; opacity: .34;
+    animation: glide 48s -23s linear infinite; transform: translateX(calc(var(--angle, 0) * -3%));
+    mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent); }
+  .mist.mid { top: 21%; width: 44%; height: 14%; opacity: .38;
+    animation: glide 37s -26s linear infinite; transform: translateX(calc(var(--angle, 0) * -7%)); }
+  .mist.low { top: 31%; width: 51%; height: 15%; opacity: .22;
+    animation: glide 30s -15s linear infinite; transform: translateX(calc(var(--angle, 0) * -11%)); }
+  .arena.mist-off .mist, .arena.birds-off .flock { visibility: hidden; animation-play-state: paused; }
+  .arena.birds-off .crane { animation-play-state: paused; }
+  .flock { position: absolute; inset: 0; animation: fly 38s -11s linear infinite;
+    will-change: transform; opacity: .92; }
+  .crane { position: absolute; width: 3.2%; aspect-ratio: 4 / 3;
+    background: url("parallax-art/crane-wing-cycle.png") 0 0 / 400% 100% no-repeat;
+    filter: saturate(.7) drop-shadow(0 1px 1px #3835298f);
+    animation: wingbeat .68s steps(1, end) infinite; }
+  .crane:nth-child(1) { left: 6.1%; top: 0; }
+  .crane:nth-child(2) { left: 3.2%; top: 3%; animation-delay: -.23s; }
+  .crane:nth-child(3) { left: .2%; top: 5.2%; animation-delay: -.41s; }
+  @keyframes glide { from { left: -58%; } to { left: 108%; } }
+  @keyframes fly {
+    0% { transform: translate3d(-12%, 13%, 0); }
+    25% { transform: translate3d(18%, 10%, 0); }
+    50% { transform: translate3d(48%, 9%, 0); }
+    75% { transform: translate3d(78%, 11%, 0); }
+    100% { transform: translate3d(108%, 14%, 0); }
+  }
+  @keyframes wingbeat {
+    0% { background-position-x: 0%; }
+    25% { background-position-x: 33.3333%; }
+    50% { background-position-x: 66.6667%; }
+    75% { background-position-x: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mist, .mist.mid, .mist.low, .flock, .crane { animation: none; }
+    .mist { left: 25%; } .mist.mid { left: 48%; } .mist.low { left: 9%; }
+    .flock { transform: translate3d(39%, 12%, 0); }
+  }
+  .formation { position: absolute; display: grid; grid-template: repeat(3, 1fr) / repeat(6, 1fr); left: 8%; right: 37%; top: 50%; bottom: 6%; }
+  .slot { min-width: 0; min-height: 0; position: relative; appearance: none; border: 1px dashed transparent; background: none; padding: 0; }
+  .show-grid .slot { border-color: #fff4cb65; background: #20170e14; }
+  .slot:hover { border-color: #fff3bf; }
+  .slot[aria-pressed="true"] { border-color: #ffe39b; background: #ffd16648; outline: 1px solid #ffe39b; z-index: 1; }
+  .slot img, .enemy { display: block; object-fit: contain; object-position: center bottom; pointer-events: none; filter: drop-shadow(1px 4px 2px #23181099); }
+  .slot img { position: absolute; bottom: 8%; left: 15%; width: 70%; height: 96%; }
+  .enemy { position: absolute; width: 7%; height: 13%; transform: translate(-50%, -100%); }
+  .enemy.one { left: 74%; top: 63%; }
+  .enemy.two { left: 86%; top: 77%; }
+  .enemy.three { left: 78%; top: 91%; }
+  #status { min-height: 1.5em; margin-top: 12px; }
+</style>
+<main>
+  <h1>Ba cảnh Sơn Môn</h1>
+  <p>Chọn một đệ tử rồi bấm vào ô muốn đặt. Đội hình giữ nguyên khi đổi cảnh để dễ so sánh.</p>
+  <div class="controls" id="scenes" role="group" aria-label="Chọn cảnh"></div>
+  <div class="arena show-grid" id="arena">
+    <img class="backdrop" id="backdrop" alt="">
+    <div class="weather" aria-hidden="true">
+      <img class="mist" src="parallax-art/forest-cloud.png" alt="">
+      <img class="mist mid" src="parallax-art/forest-cloud.png" alt="">
+      <img class="mist low" src="parallax-art/forest-cloud.png" alt="">
+      <div class="flock"><span class="crane"></span><span class="crane"></span><span class="crane"></span></div>
+    </div>
+    <img class="enemy one" src="../godot/assets/enemies_chibi/yeu_lang.png" alt="Yêu lang">
+    <img class="enemy two" src="../godot/assets/enemies_chibi/yeu_lang.png" alt="Yêu lang">
+    <img class="enemy three" src="../godot/assets/enemies_chibi/yeu_lang.png" alt="Yêu lang">
+    <div class="formation" id="formation" role="group" aria-label="Đội hình ba hàng"></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="grid" checked> Hiện ô xếp đội hình</label>
+    <label><input type="checkbox" id="mist" checked> Mây chuyển động</label>
+    <label><input type="checkbox" id="birds" checked> Hạc bay</label>
+    <label>Độ lệch mây <input type="range" id="angle" min="-100" max="100" value="0"></label>
+    <button type="button" id="reset">Đặt lại đội hình</button>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+const scenes = [
+  ["Rừng thông", "pine"],
+  ["Thung lũng trúc", "bamboo"],
+  ["Rừng phong thu", "maple"],
+];
+const disciples = {
+  sword: ["Kiếm tu", "kiem_tu"],
+  body: ["Thể tu", "the_tu"],
+  thunder: ["Lôi phù sư", "loi_phu_su"],
+  healer: ["Đan sư", "dan_su"],
+};
+const initial = [null, "sword", null, "healer", null, null,
+  "body", null, "thunder", null, null, null,
+  null, "healer", null, "sword", null, null];
+const get = id => document.getElementById(id);
+const arena = get("arena");
+const status = get("status");
+const sceneButtons = [];
+let formation = [...initial];
+let selected = null;
+let activeScene;
+for (const [title, file] of scenes) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = title;
+  button.addEventListener("click", () => selectScene(file));
+  get("scenes").append(button);
+  sceneButtons.push([file, button]);
+}
+
+function selectScene(file) {
+  activeScene = scenes.find(scene => scene[1] === file)[0];
+  const backdrop = get("backdrop");
+  backdrop.src = `parallax-art/reference-${file}.png`;
+  backdrop.alt = activeScene;
+  for (const [key, button] of sceneButtons) button.setAttribute("aria-pressed", String(key === file));
+  status.textContent = activeScene;
+}
+
+const slots = formation.map((_, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "slot";
+  button.addEventListener("click", () => chooseSlot(index));
+  get("formation").append(button);
+  return button;
+});
+
+function drawFormation() {
+  slots.forEach((button, index) => {
+    const disciple = disciples[formation[index]];
+    button.replaceChildren();
+    if (disciple) {
+      const sprite = document.createElement("img");
+      sprite.src = `../godot/assets/characters/${disciple[1]}.png`;
+      sprite.alt = "";
+      button.append(sprite);
+    }
+    const row = Math.floor(index / 6) + 1;
+    const col = index % 6 + 1;
+    button.setAttribute("aria-label", `Hàng ${row}, ô ${col} · ${disciple?.[0] ?? "Trống"}`);
+    button.setAttribute("aria-pressed", String(selected === index));
+  });
+}
+
+function chooseSlot(index) {
+  if (selected === index) {
+    selected = null;
+    status.textContent = activeScene;
+  } else if (selected !== null) {
+    const disciple = disciples[formation[selected]][0];
+    [formation[selected], formation[index]] = [formation[index], formation[selected]];
+    selected = null;
+    status.textContent = `Đã chuyển ${disciple} sang hàng ${Math.floor(index / 6) + 1}, ô ${index % 6 + 1}.`;
+  } else if (formation[index]) {
+    selected = index;
+    status.textContent = `Đang chọn ${disciples[formation[index]][0]}. Bấm ô đích để chuyển vị trí.`;
+  }
+  drawFormation();
+}
+
+get("grid").addEventListener("change", event => arena.classList.toggle("show-grid", event.target.checked));
+get("mist").addEventListener("change", event => arena.classList.toggle("mist-off", !event.target.checked));
+get("birds").addEventListener("change", event => arena.classList.toggle("birds-off", !event.target.checked));
+get("angle").addEventListener("input", event => arena.style.setProperty("--angle", Number(event.target.value) / 100));
+get("reset").addEventListener("click", () => {
+  formation = [...initial];
+  selected = null;
+  drawFormation();
+  status.textContent = "Đã đặt lại đội hình.";
+});
+const requestedScene = new URLSearchParams(location.search).get("scene");
+selectScene(scenes.some(([, file]) => file === requestedScene) ? requestedScene : "pine");
+drawFormation();
+</script>
+</html>

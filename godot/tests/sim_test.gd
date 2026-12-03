@@ -762,7 +762,7 @@ func _init() -> void:
 	check(is_equal_approx(gsk.u_aspd(st_k), VK.SECT.kiem.aspd) and is_equal_approx(gsk.u_range(st_k), VK.SECT.kiem.range), "Có tốc đánh và tầm đánh")
 	var st_d = gsk.make_unit("dan")
 	st_d.skills = {"dan.a": 2}
-	check(is_equal_approx(gsk.u_heal(st_d), 14.0) and is_equal_approx(gsk.u_max_hp(st_d), 54.0), "Hồi Xuân Đan Lv2: hồi 6+4×2, máu +24")
+	check(is_equal_approx(gsk.u_heal(st_d), 9.8) and is_equal_approx(gsk.u_max_hp(st_d), 54.0), "Hồi Xuân Đan Lv2: hồi 9,8 và máu +24")
 	# bị động khác môn: chỉ cộng chỉ số, không có hiệu ứng riêng
 	var ft = gsk.make_unit("the")
 	ft.skills = {"loi.a": 3}
