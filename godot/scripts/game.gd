@@ -88,7 +88,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	rng.seed = s
 	skill_rng.seed = s ^ 0x5EED
 	mods = m
-	shop = Shop.new(s)
+	shop = Shop.new(s, mods)
 	stones += int(mods.get("start_stones", 0))
 	stone_cap += int(mods.get("cap_stones", 0))
 	veins += int(mods.get("start_veins", 0))
@@ -118,7 +118,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		add_log("Song Tu: thêm %s linh căn %s." % [VK.SECT[extra.sect].name, extra.el])
 	for id in mods.get("start_items", []):
 		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
-		if shop.bag.size() < Shop.BAG_MAX:
+		if shop.bag.size() < shop.bag_max():
 			shop.bag.append({"id": id})
 			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
 	for i in int(mods.get("start_relic", 0)):
@@ -858,5 +858,7 @@ func finish_wave(res: String) -> void:
 	hits = []
 	hit_cells = []
 	qi = false
+	shop.wave = wave # wave đã +1: hàng mới phục vụ đợt tới
+	shop.boss_bonus = bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1)
 	shop.on_wave_end()
 	phase = "prep"

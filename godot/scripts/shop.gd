@@ -20,6 +20,11 @@ var active: Array = []
 ## Đan dược chưa dùng: {"id"}.
 var bag: Array = []
 var refreshes := 0
+var mods: Dictionary = {}
+var held := -1 # ô đang ghim (Ký Gửi), -1 = không
+var bought_this_wave := 0
+var wave := 1 # đợt mà hàng đang phục vụ (Game đặt trước restock) — dùng cho Tuyển Tú
+var boss_bonus := false # Vạn Bảo Lâu: lần restock kế có 1 món hiếm miễn phí
 
 
 static func items() -> Dictionary:
@@ -34,8 +39,33 @@ static func item(id: String) -> Dictionary:
 	return items()[id]
 
 
-func _init(seed_val: int) -> void:
+func _init(seed_val: int, m: Dictionary = {}) -> void:
 	rng.seed = seed_val * 7919 + 17
+	mods = m
+
+
+func bag_max() -> int:
+	return BAG_MAX + int(mods.get("bag_add", 0))
+
+
+func slot_count() -> int:
+	return SLOTS + int(mods.get("slots_add", 0))
+
+
+func rarity_weight(r: String) -> int:
+	return int(RARITY_WEIGHT[r]) + int(mods.get("rarity_add", {}).get(r, 0))
+
+
+## Giá thật của ô idx: món tặng (Vạn Bảo Lâu) 0; món mua đầu mỗi đợt giảm (Khách Quen), tối thiểu 1.
+func price(idx: int) -> int:
+	var s: Dictionary = slots[idx]
+	if s.get("free", false):
+		return 0
+	var p := int(item(s.id).price)
+	var disc := int(mods.get("first_buy_discount", 0))
+	if disc > 0 and bought_this_wave == 0:
+		p = maxi(1, p - disc)
+	return p
 
 
 func has_active(id: String) -> bool:
@@ -67,38 +97,72 @@ func _free_sects(id: String) -> Array:
 ## Hàng mới cho đợt mới: rút lại 4 ô, giá làm mới về REFRESH_BASE.
 func restock() -> void:
 	refreshes = 0
-	_roll()
+	bought_this_wave = 0
+	var keep := {}
+	if held >= 0 and held < slots.size() and not slots[held].sold:
+		keep = slots[held].duplicate()
+		keep["free"] = false
+	held = -1
+	_roll(keep)
 
 
-func _roll() -> void:
+func _roll(keep := {}) -> void:
 	slots = []
 	var pool := _eligible()
-	for i in SLOTS:
+	if not keep.is_empty():
+		slots.append(keep)
+		pool.erase(keep.id)
+	for i in slot_count() - slots.size():
 		if pool.is_empty():
 			break
 		var total := 0
 		for id in pool:
-			total += int(RARITY_WEIGHT[item(id).rarity])
+			total += rarity_weight(item(id).rarity)
 		var r := rng.randi_range(0, total - 1)
 		var pick: String = pool[0]
 		for id in pool:
-			r -= int(RARITY_WEIGHT[item(id).rarity])
+			r -= rarity_weight(item(id).rarity)
 			if r < 0:
 				pick = id
 				break
 		pool.erase(pick)
 		var it := item(pick)
-		var s := {"id": pick, "sect": "", "el": "", "sold": false}
+		var s := {"id": pick, "sect": "", "el": "", "sold": false, "free": false}
 		if it.get("sect_pick", false):
 			var fs := _free_sects(pick)
 			s.sect = fs[rng.randi_range(0, fs.size() - 1)]
 		if it.kind == "de_tu":
-			s.el = VK.ELS[rng.randi_range(0, 4)]
+			s.el = VK.ELS[rng.randi_range(0, 4)] # luôn rút để không lệch luồng
+			if mods.get("shop_unit_khac", false):
+				s.el = VK.counter_of(VK.wave_els(wave)[0])
 		slots.append(s)
+	if boss_bonus:
+		boss_bonus = false
+		var idx := -1
+		for i in slots.size():
+			if item(slots[i].id).rarity == "hiem":
+				idx = i
+				break
+		if idx < 0 and not slots.is_empty():
+			var rare: Array = pool.filter(func(id): return item(id).rarity == "hiem")
+			if not rare.is_empty():
+				idx = slots.size() - 1
+				var rid: String = rare[rng.randi_range(0, rare.size() - 1)]
+				var rs := {"id": rid, "sect": "", "el": "", "sold": false, "free": false}
+				if item(rid).get("sect_pick", false):
+					var fs := _free_sects(rid)
+					rs.sect = fs[rng.randi_range(0, fs.size() - 1)]
+				if item(rid).kind == "de_tu":
+					rs.el = VK.ELS[rng.randi_range(0, 4)]
+				slots[idx] = rs
+		if idx >= 0:
+			slots[idx].free = true
 
 
 func refresh_cost() -> int:
-	return REFRESH_BASE + REFRESH_STEP * refreshes
+	if refreshes == 0 and mods.get("first_refresh_free", false):
+		return 0
+	return maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
 
 
 func refresh(g) -> bool:
@@ -115,9 +179,9 @@ func can_buy(g, idx: int) -> bool:
 	if idx < 0 or idx >= slots.size() or slots[idx].sold or g.phase != "prep":
 		return false
 	var it := item(slots[idx].id)
-	if g.stones < int(it.price):
+	if g.stones < price(idx):
 		return false
-	return it.kind != "dan" or bag.size() < BAG_MAX
+	return it.kind != "dan" or bag.size() < bag_max()
 
 
 func buy(g, idx: int) -> bool:
@@ -125,8 +189,12 @@ func buy(g, idx: int) -> bool:
 		return false
 	var s: Dictionary = slots[idx]
 	var it := item(s.id)
-	g.stones -= int(it.price)
+	var p := price(idx)
+	g.stones -= p
 	s.sold = true
+	bought_this_wave += 1
+	if held == idx:
+		held = -1
 	match it.kind:
 		"dan":
 			bag.append({"id": s.id})
@@ -134,7 +202,26 @@ func buy(g, idx: int) -> bool:
 			g.recruit(s.sect, int(it.pts), s.el, rng) # rng của cửa hàng: không làm lệch bàn quay
 		_:
 			grant(s.id, s.sect)
-	g.add_log("Mua %s (−%d linh thạch)." % [it.name, int(it.price)])
+	g.add_log("Mua %s (−%d linh thạch)." % [it.name, p])
+	return true
+
+
+## Ký Gửi: ghim/bỏ ghim ô idx (chưa bán). Tối đa 1 ô.
+func toggle_hold(idx: int) -> bool:
+	if not mods.get("shop_hold", false) or idx < 0 or idx >= slots.size() or slots[idx].sold:
+		return false
+	held = -1 if held == idx else idx
+	return true
+
+
+## Đan Thương: bán đan trong túi lấy nửa giá (làm tròn xuống).
+func sell_pill(g, bag_idx: int) -> bool:
+	if not mods.get("sell_pill", false) or bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
+		return false
+	var it := item(bag[bag_idx].id)
+	g.stones += int(it.price) / 2
+	bag.remove_at(bag_idx)
+	g.add_log("Bán %s: +%d linh thạch." % [it.name, int(it.price) / 2])
 	return true
 
 

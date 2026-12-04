@@ -1065,6 +1065,7 @@ func _init() -> void:
 	test_tree_board()
 	test_tree_econ()
 	test_tree_starters()
+	test_tree_shop()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1310,3 +1311,60 @@ func test_tree_starters() -> void:
 	var gx = Game.new(31, {"start_unit": 1, "starter_sect": "dan"})
 	check(gx.units[0].sect == ga.units[0].sect, "Không có cờ choose_starter_sect thì bỏ qua starter_sect")
 	Game.STARTER_UNIT = su_bak
+
+
+func test_tree_shop() -> void:
+	print("== Cây v3: Phường Thị")
+	var Shop = preload("res://scripts/shop.gd")
+	var s0 = Shop.new(41)
+	s0.restock()
+	var s1 = Shop.new(41, {})
+	s1.restock()
+	check(JSON.stringify(s0.slots) == JSON.stringify(s1.slots), "Không mods: hàng như cũ")
+	var g = Game.new(42, {"refresh_base_add": -1, "first_refresh_free": true, "bag_add": 1, "slots_add": 1, "first_buy_discount": 2})
+	var sh = g.shop
+	check(sh.slots.size() == Shop.SLOTS + 1, "Đại Thị: 5 ô hàng")
+	check(sh.bag_max() == Shop.BAG_MAX + 1, "Càn Khôn Đại: túi 4")
+	check(sh.refresh_cost() == 0, "Tân Hoá: lần làm mới đầu miễn phí")
+	g.stones = 99
+	sh.refresh(g)
+	check(sh.refresh_cost() == Shop.REFRESH_BASE - 1 + Shop.REFRESH_STEP, "Thương Lộ: giá làm mới −1")
+	var i0: int = 0
+	var base_price: int = int(Shop.item(sh.slots[i0].id).price)
+	check(sh.price(i0) == maxi(1, base_price - 2), "Khách Quen: món đầu −2")
+	sh.buy(g, i0)
+	check(sh.price(1) == int(Shop.item(sh.slots[1].id).price), "Món thứ hai giá đủ")
+	# giữ hàng
+	var gh = Game.new(43, {"shop_hold": true})
+	var held_id: String = gh.shop.slots[2].id
+	check(gh.shop.toggle_hold(2), "Ký Gửi: ghim được ô 2")
+	gh.veins = 99
+	gh.finish_wave("lose")
+	check(gh.shop.slots[0].id == held_id and gh.shop.held == -1, "Món đã ghim nằm ở ô đầu đợt sau, bỏ ghim")
+	var gn = Game.new(43)
+	check(not gn.shop.toggle_hold(2), "Không có nút: không ghim được")
+	# bán đan
+	var gp = Game.new(44, {"sell_pill": true})
+	gp.shop.bag.append({"id": "tay_tuy_dan"})
+	var st0: int = gp.stones
+	check(gp.shop.sell_pill(gp, 0) and gp.stones == st0 + int(Shop.item("tay_tuy_dan").price) / 2 and gp.shop.bag.is_empty(), "Đan Thương: bán lấy nửa giá")
+	# Tuyển Tú
+	var gk = Game.new(45, {"shop_unit_khac": true})
+	var kh: String = VK.counter_of(VK.wave_els(1)[0])
+	var ok := true
+	for k in 20:
+		gk.stones = 99
+		gk.shop.refresh(gk)
+		for s in gk.shop.slots:
+			if Shop.item(s.id).kind == "de_tu" and s.el != kh:
+				ok = false
+	check(ok, "Tuyển Tú: đệ tử bán khắc yêu đợt tới")
+	# Vạn Bảo Lâu
+	var gv = Game.new(46, {"boss_free_rare": true})
+	gv.wave = 10
+	gv.finish_wave("win")
+	var gifts: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
+	check(gifts.size() == 1 and Shop.item(gifts[0].id).rarity == "hiem" and gv.shop.price(gv.shop.slots.find(gifts[0])) == 0, "Vạn Bảo Lâu: sau boss có đúng 1 món hiếm giá 0")
+	# độ hiếm
+	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
+	check(gr.shop.rarity_weight("hiem") == 2 and gr.shop.rarity_weight("thuong") == 3, "Bảo Các: trọng số hiếm 1 → 2")
