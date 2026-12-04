@@ -5,6 +5,7 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Meta = preload("res://scripts/meta.gd")
+const TreeEffects = preload("res://scripts/tree_effects.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Bot = preload("res://tests/bot.gd")
 
@@ -1060,5 +1061,68 @@ func _init() -> void:
 		gr0.spin()
 		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
 
+	test_tree_effects()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
+
+
+## Cây giả cho test tree_effects: mỗi nút một danh sách hiệu ứng.
+func fake_tree(effects_by_id: Dictionary, caps := {}) -> Dictionary:
+	var nodes := []
+	for id in effects_by_id:
+		nodes.append({"id": id, "effects": effects_by_id[id]})
+	return {"nodes": nodes, "caps": caps}
+
+
+func test_tree_effects() -> void:
+	print("== Cây truyền thừa v3: gộp hiệu ứng")
+	var m0: Dictionary = TreeEffects.mods(fake_tree({}), [])
+	check(m0 == TreeEffects.defaults(), "Không nút nào → mods mặc định")
+	var t := fake_tree({
+		"a": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}],
+		"b": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}, {"type": "sect.stat", "sect": "kiem", "stat": "dmg", "add": 1}],
+		"c": [{"type": "stat.all", "stat": "hp_pct", "add": 5}],
+		"d": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"e": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"f": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"g": [{"type": "board.respin", "add": 1}],
+		"h": [{"type": "board.respin", "add": 1}],
+		"i": [{"type": "rule.flag", "flag": "hold_col"}],
+		"j": [{"type": "passive.unlock", "passive": "the.thiet_son"}],
+		"k": [{"type": "econ.interest", "per": 20, "max": 3}],
+		"l": [{"type": "shop.rarity", "rarity": "hiem", "add": 1}],
+		"m": [{"type": "meta.dao_van", "per_run": 2}],
+		"n": [{"type": "rule.flag", "flag": "leak_block_every", "waves": 10}],
+		"soon": [{"type": "board.tam_tai", "add": 99}],
+	}, {"board.weight.tap_min": -6, "board.respin.max": 2})
+	t.nodes[-1]["coming_soon"] = true
+	var m: Dictionary = TreeEffects.mods(t, ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "soon"])
+	check(m.sect_stats == {"the": {"hp": 16.0}, "kiem": {"atk": 1.0}}, "sect.stat cộng dồn theo môn, 'dmg' → 'atk'")
+	check(m.all_stats == {"hp_pct": 5.0}, "stat.all")
+	check(m.tap_weight == -6, "Trần Tạp khí −6 (3 nút −3 → −6)")
+	check(m.respin_add == 1, "Trần xoay lại: tổng tối đa 2 lượt/đợt")
+	check(m.hold_col == true and m.preview_col == false, "Cờ mới thành khoá bool")
+	check(m.passives_unlocked == ["the.thiet_son"], "passive.unlock")
+	check(m.interest == {"per": 20, "max": 3}, "econ.interest")
+	check(m.rarity_add == {"hiem": 1}, "shop.rarity")
+	check(m.dao_van_per_run == 2, "meta.dao_van per_run")
+	check(m.leak_block_every == 10, "leak_block_every lấy số đợt")
+	check(m.tam_tai_add == 0, "Nút coming_soon không vào mods")
+	check(not m.has("the_hp") and not m.has("kiem_dmg") and not m.has("dan_heal") and not m.has("loi_slow"), "Bỏ 4 khoá phẳng cũ")
+	var sm: Array = TreeEffects.summary(m)
+	check(sm.any(func(l): return l[0] == "HP Thể tu" and l[1] == "+16"), "Tóm tắt có dòng HP Thể tu")
+	check(TreeEffects.summary(TreeEffects.defaults()).is_empty(), "mods mặc định → tóm tắt rỗng")
+
+	print("== Cây truyền thừa v3: chỉ số theo môn")
+	var gs = Game.new(3, TreeEffects.mods(fake_tree({
+		"a": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}],
+		"b": [{"type": "sect.stat", "sect": "kiem", "stat": "range", "add": 0.5}, {"type": "sect.stat", "sect": "kiem", "stat": "aspd_pct", "add": 8}],
+		"c": [{"type": "stat.all", "stat": "hp", "add": 3}, {"type": "stat.all", "stat": "atk_pct", "add": 5}],
+	}), ["a", "b", "c"]))
+	var g0 = Game.new(3)
+	var th: Dictionary = gs.make_unit("the")
+	var ki: Dictionary = gs.make_unit("kiem")
+	check(is_equal_approx(gs.u_max_hp(th), g0.u_max_hp(th) + 11.0), "Thể tu HP +8 (môn) +3 (cả đội)")
+	check(is_equal_approx(gs.u_range(ki), g0.u_range(ki) + 0.5), "Kiếm tu tầm +0,5")
+	check(is_equal_approx(gs.u_aspd(ki), g0.u_aspd(ki) * 1.08), "Kiếm tu tốc đánh +8%")
+	check(is_equal_approx(gs.u_dmg(ki), g0.u_dmg(ki) * 1.05), "Mọi đệ tử sát thương +5%")

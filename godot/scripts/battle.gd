@@ -66,6 +66,7 @@ func _init(game) -> void:
 			"kt_used": false, "rev_used": false, "ult": u.realm == 2,
 			"next_ult": 5.0 if u.sect == "kiem" else 3.0, "ord": ord, "hit_t": 0.0, "atk_t": 0.0,
 			"act": u.realm >= 1, "act_next": float(VK.SECT[u.sect].active.first), "pm": g.pts_mult(u),
+			"dr_base": g.sect_stat(u, "dr"),
 		}
 		PassiveFx.setup(f, Passives.effects(u))
 		units.append(f)
@@ -304,7 +305,7 @@ func step() -> void:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
 				in_r[0].slow_t = 1.0
-				in_r[0].slow_amt = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + float(m.get("loi_slow", 0.0)))
+				in_r[0].slow_amt = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow"))
 			PassiveFx.after_attack(self, u, in_r, ev)
 		if u.act and t >= u.act_next - EPS:
 			u.act_next += float(VK.SECT[u.sect].active.cd)

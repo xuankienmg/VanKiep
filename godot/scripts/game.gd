@@ -186,40 +186,46 @@ static func passive_stat_text(id: String, lv: int) -> String:
 	return Passives.stat_text(id, lv)
 
 
+## Chỉ số cộng thêm từ cây cho môn của u (stat: hp, atk, aspd_pct, range, heal, slow, dr).
+func sect_stat(u, stat: String) -> float:
+	return float(mods.get("sect_stats", {}).get(u.sect, {}).get(stat, 0.0))
+
+
+## Chỉ số cộng thêm từ cây cho mọi đệ tử (hp, hp_pct, atk_pct).
+func all_stat(stat: String) -> float:
+	return float(mods.get("all_stats", {}).get(stat, 0.0))
+
+
 func pts_mult(u) -> float:
 	return 1.0 + PTS_BONUS * float(int(u.pts) - 1)
 
 
 func u_max_hp(u) -> float:
-	var h: float = VK.SECT[u.sect].hp + float(skill_bonus(u, "hp"))
-	if u.sect == "the":
-		h += float(mods.get("the_hp", 0.0))
+	var h: float = VK.SECT[u.sect].hp + float(skill_bonus(u, "hp")) + sect_stat(u, "hp") + all_stat("hp")
 	h *= pts_mult(u)
 	if u.realm >= 2:
 		h *= 1.25
-	return h * (1.0 + shop.eff("hp_pct", u.sect) / 100.0)
+	return h * (1.0 + shop.eff("hp_pct", u.sect) / 100.0) * (1.0 + all_stat("hp_pct") / 100.0)
 
 
 func u_dmg(u) -> float:
-	var d: float = VK.SECT[u.sect].dmg + float(skill_bonus(u, "atk"))
-	if u.sect == "kiem":
-		d += float(mods.get("kiem_dmg", 0.0))
-	return d * pts_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0)
+	var d: float = VK.SECT[u.sect].dmg + float(skill_bonus(u, "atk")) + sect_stat(u, "atk")
+	return d * pts_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0) * (1.0 + all_stat("atk_pct") / 100.0)
 
 
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
 func u_aspd(u) -> float:
-	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")))
+	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct"))
 	return float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0)
 
 
 ## Tầm đánh (ô trên sân, đo theo khoảng cách thẳng cả ngang lẫn độ sâu).
 func u_range(u) -> float:
-	return float(VK.SECT[u.sect].range) + shop.eff("range_add", u.sect)
+	return float(VK.SECT[u.sect].range) + shop.eff("range_add", u.sect) + sect_stat(u, "range")
 
 
 func u_heal(u) -> float:
-	var raw_heal := VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + float(mods.get("dan_heal", 0.0))
+	var raw_heal := VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + sect_stat(u, "heal")
 	return raw_heal * pts_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0) * VK.DAN_HEAL_MULT
 
 

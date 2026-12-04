@@ -194,6 +194,7 @@ static func incoming(b, src, tgt, d: float) -> Array:
 			emit(b, "dodge", tgt, tgt, 1.0)
 			return []
 	var dr := 0.0
+	dr += float(tgt.get("dr_base", 0.0)) # giảm sát thương thường trực từ cây (Kim Cốt)
 	for e in fx(tgt, "low_hp_dr"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
 			dr += float(e.pct)
