@@ -53,7 +53,7 @@ func slot_count() -> int:
 
 
 func rarity_weight(r: String) -> int:
-	return int(RARITY_WEIGHT[r]) + int(mods.get("rarity_add", {}).get(r, 0))
+	return maxi(0, int(RARITY_WEIGHT[r]) + int(mods.get("rarity_add", {}).get(r, 0)))
 
 
 ## Giá thật của ô idx: món tặng (Vạn Bảo Lâu) 0; món mua đầu mỗi đợt giảm (Khách Quen), tối thiểu 1.
@@ -98,26 +98,40 @@ func _free_sects(id: String) -> Array:
 func restock() -> void:
 	refreshes = 0
 	bought_this_wave = 0
-	var keep := {}
+	var keep := []
 	if held >= 0 and held < slots.size() and not slots[held].sold:
-		keep = slots[held].duplicate()
-		keep["free"] = false
+		var k: Dictionary = slots[held].duplicate()
+		k["free"] = false
+		keep.append(k)
 	held = -1
 	_roll(keep)
 
 
-func _roll(keep := {}) -> void:
+## Các ô giữ lại khi làm mới: món đang ghim (nếu chưa bán) rồi tới quà Vạn Bảo Lâu chưa bán.
+func _carry_on_refresh() -> Array:
+	var keep := []
+	if held >= 0 and held < slots.size() and not slots[held].sold:
+		keep.append(slots[held].duplicate())
+	for i in slots.size():
+		if i != held and not slots[i].sold and slots[i].get("free", false):
+			keep.append(slots[i].duplicate())
+	return keep
+
+
+func _roll(keep := []) -> void:
 	slots = []
 	var pool := _eligible()
-	if not keep.is_empty():
-		slots.append(keep)
-		pool.erase(keep.id)
+	for k in keep:
+		slots.append(k)
+		pool.erase(k.id)
 	for i in slot_count() - slots.size():
 		if pool.is_empty():
 			break
 		var total := 0
 		for id in pool:
 			total += rarity_weight(item(id).rarity)
+		if total <= 0:
+			break
 		var r := rng.randi_range(0, total - 1)
 		var pick: String = pool[0]
 		for id in pool:
@@ -171,7 +185,9 @@ func refresh(g) -> bool:
 		return false
 	g.stones -= c
 	refreshes += 1
-	_roll()
+	var had_hold: bool = held >= 0 and held < slots.size() and not slots[held].sold
+	_roll(_carry_on_refresh())
+	held = 0 if had_hold else -1
 	return true
 
 
@@ -192,7 +208,8 @@ func buy(g, idx: int) -> bool:
 	var p := price(idx)
 	g.stones -= p
 	s.sold = true
-	bought_this_wave += 1
+	if p > 0:
+		bought_this_wave += 1
 	if held == idx:
 		held = -1
 	match it.kind:

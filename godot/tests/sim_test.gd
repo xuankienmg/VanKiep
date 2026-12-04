@@ -1341,6 +1341,16 @@ func test_tree_shop() -> void:
 	gh.veins = 99
 	gh.finish_wave("lose")
 	check(gh.shop.slots[0].id == held_id and gh.shop.held == -1, "Món đã ghim nằm ở ô đầu đợt sau, bỏ ghim")
+	# làm mới khi đang ghim: món ghim ở lại ô 0
+	var gq = Game.new(48, {"shop_hold": true})
+	var pin_id: String = gq.shop.slots[2].id
+	gq.shop.toggle_hold(2)
+	gq.stones = 99
+	gq.shop.refresh(gq)
+	check(gq.shop.slots[0].id == pin_id and gq.shop.held == 0, "Làm mới: món ghim ở ô 0, vẫn ghim")
+	gq.veins = 99
+	gq.finish_wave("lose")
+	check(gq.shop.slots[0].id == pin_id and gq.shop.held == -1, "Sang đợt: món ghim vẫn ở ô 0, bỏ ghim")
 	var gn = Game.new(43)
 	check(not gn.shop.toggle_hold(2), "Không có nút: không ghim được")
 	# bán đan
@@ -1365,6 +1375,14 @@ func test_tree_shop() -> void:
 	gv.finish_wave("win")
 	var gifts: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
 	check(gifts.size() == 1 and Shop.item(gifts[0].id).rarity == "hiem" and gv.shop.price(gv.shop.slots.find(gifts[0])) == 0, "Vạn Bảo Lâu: sau boss có đúng 1 món hiếm giá 0")
+	# quà Vạn Bảo Lâu giữ qua làm mới, không ăn giảm giá Khách Quen
+	gv.stones = 99
+	var gift_id: String = gifts[0].id
+	gv.shop.refresh(gv)
+	var gifts2: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
+	check(gifts2.size() == 1 and gifts2[0].id == gift_id, "Làm mới: quà Vạn Bảo Lâu còn nguyên")
+	gv.shop.buy(gv, gv.shop.slots.find(gifts2[0]))
+	check(gv.shop.bought_this_wave == 0, "Mua quà 0 đồng không tính lần mua đầu")
 	# độ hiếm
 	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
 	check(gr.shop.rarity_weight("hiem") == 2 and gr.shop.rarity_weight("thuong") == 3, "Bảo Các: trọng số hiếm 1 → 2")
