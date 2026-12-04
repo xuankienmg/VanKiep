@@ -1,5 +1,5 @@
 extends RefCounted
-## Bot dùng chung cho sim_test và balance: (mua hàng) → khai quẻ hết tiền → hợp thành → đánh.
+## Bot dùng chung cho sim_test và balance: (mua hàng) → chiêu mộ hết tiền → hợp thành → đánh.
 ## Tất định: chỉ dùng luồng ngẫu nhiên của Game.
 
 const Game = preload("res://scripts/game.gd")

@@ -86,6 +86,7 @@ Tổng **29 skill**. Skill Trúc Cơ có chỉ số mỗi cấp cao hơn khoản
 - **Cùng môn:** mọi bị động người nhận đang có +1 cấp (tối đa 5). Bị động người bị hợp có mà người nhận chưa có thì học ở đúng cấp của người bị hợp.
 - **Khác môn:** người nhận học 1 bị động của người bị hợp: lấy cái có **cấp cao nhất** trong mọi tầng (hoà thì theo thứ tự trong kho: `a`, `b`, rồi các skill còn lại theo thứ tự khai báo), cấp 1 nếu mới, đã có thì +1 cấp (tối đa 5). Skill theo môn chỉ được chỉ số; skill `hanh.*` hoạt động đầy đủ.
 - Bản xem trước hợp thành báo thêm: mốc Lv3/Lv5 sẽ mở, và trường hợp đã chạm cấp tối đa.
+- **Tối đa 5 bị động** mỗi đệ tử (`Game.MAX_PASSIVES`). Bị động đang có vẫn lên cấp bình thường. Đã đủ 5 mà hợp thành hoặc chọn Trúc Cơ đem tới bị động mới thì hiện bảng: **giữ bị động hiện có** (bỏ bị động mới) hoặc **thay 1 bị động đang có** bằng bị động mới (ở cấp nó mang tới). Còn chỗ thì học lần lượt cho tới đủ 5, phần dư vào bảng. Phải chọn xong mới vào trận. Bản xem trước hợp thành báo "Đủ 5 bị động: chọn giữ nguyên hoặc thay bằng …". Hàm: `Game.cap_skills`, `queue_swap`, `resolve_swap`; hàng chờ là `u.swap` ([id, cấp]). Bot: thay bị động cấp thấp nhất nếu bị động mới cấp cao hơn, không thì giữ (2026-12-04).
 
 ### 3.4 Id và tương thích
 
@@ -120,15 +121,15 @@ Cột "Mỗi cấp" là chỉ số cộng. Lv3/Lv5 là hiệu ứng (xem định
 | Skill | Id | Mỗi cấp | Lv3 | Lv5 |
 |---|---|---|---|---|
 | Nhất Kiếm Phá | `kiem.a` | +4 công | Bạo kích 10% (×2 sát thương) | 20% |
-| Phân Quang Kiếm | `kiem.b` | +2 công | Đòn nảy ×1 sang yêu khác, 60% sát thương | Nảy ×2, 80% |
-| Độc Cô Cửu Kiếm | `kiem.doc_co` | +1 công, +5% tốc đánh | Tỉ lệ 20% đánh 2 đòn, đòn thêm 60% | 35%, đòn thêm 100% |
+| Phân Quang Kiếm | `kiem.b` | +1 công, +6 máu | Đòn nảy ×1 sang yêu khác, 60% sát thương | Nảy ×2, 55% |
+| Độc Cô Cửu Kiếm | `kiem.doc_co` | +1 công, +5% tốc đánh | Tỉ lệ 20% đánh 2 đòn, đòn thêm 60% | 30%, đòn thêm 80% |
 
 **Trúc Cơ theo môn**
 
 | Skill | Id | Mỗi cấp | Lv3 | Lv5 |
 |---|---|---|---|---|
-| Thanh Liên Kiếm Ca | `kiem.thanh_lien` | +3 công, +10 máu | Mỗi 4 đòn, 1 đòn xuyên mọi yêu cùng hàng (100% sát thương) | Mỗi 3 đòn |
-| Lăng Ba Vi Bộ | `kiem.lang_ba` | +8% tốc đánh, +8 máu | Né 15% đòn của yêu | 30% |
+| Thanh Liên Kiếm Ca | `kiem.thanh_lien` | +2 công, +10 máu | Mỗi 6 đòn, 1 đòn xuyên mọi yêu cùng hàng (80% sát thương) | Mỗi 5 đòn, 100% |
+| Lăng Ba Vi Bộ | `kiem.lang_ba` | +10% tốc đánh, +12 máu | Né 20% đòn của yêu | 40% |
 | Tru Tiên Kiếm Ý | `kiem.tru_tien` | +5 công | +50% sát thương lên yêu dưới 30% máu | +100%, ngưỡng 40% |
 
 Ghi chú: hiệu ứng cũ "Phân Quang Kiếm: +4 sát thương lên một yêu khác" được thay bằng hiệu ứng nảy theo cấp.
@@ -140,15 +141,15 @@ Ghi chú: hiệu ứng cũ "Phân Quang Kiếm: +4 sát thương lên một yêu
 | Skill | Id | Mỗi cấp | Lv3 | Lv5 |
 |---|---|---|---|---|
 | Định Thân Phù | `loi.a` | +1 công, +8 máu | Làm chậm 45% (thay 25%) | 60% |
-| Ngũ Lôi Chính Pháp | `loi.b` | +4 công | Sét lan ×1 sang yêu cách mục tiêu ≤ 1 ô, 50% sát thương | Lan ×2, 70% |
-| Tử Tiêu Thần Lôi | `loi.tu_tieu` | +2 công, +5% tốc đánh | Tỉ lệ 15% choáng 0,5s | 25%, 0,8s (boss giảm một nửa) |
+| Ngũ Lôi Chính Pháp | `loi.b` | +2 công | Sét lan ×1 sang yêu cách mục tiêu ≤ 1 ô, 30% sát thương | Lan ×1, 50% |
+| Tử Tiêu Thần Lôi | `loi.tu_tieu` | +1 công, +5% tốc đánh, +4 máu | Tỉ lệ 15% choáng 0,5s | 20%, 0,6s (boss giảm một nửa) |
 
 **Trúc Cơ theo môn**
 
 | Skill | Id | Mỗi cấp | Lv3 | Lv5 |
 |---|---|---|---|---|
-| Ngũ Lôi Oanh Đỉnh | `loi.oanh_dinh` | +4 công | Mỗi 4 đòn, 1 đòn giáng sét nổ bán kính 1, 80% sát thương | Mỗi 3 đòn, 120% |
-| Dẫn Lôi Quyết | `loi.dan_loi` | +6% tốc đánh, +8 máu | Đồng môn trong 2 ô được +10% tốc đánh | +20% |
+| Ngũ Lôi Oanh Đỉnh | `loi.oanh_dinh` | +2 công | Mỗi 5 đòn, 1 đòn giáng sét nổ bán kính 1, 60% sát thương | Mỗi 5 đòn, 90% |
+| Dẫn Lôi Quyết | `loi.dan_loi` | +6% tốc đánh, +8 máu | Đồng môn trong 2,5 ô được +15% tốc đánh | +30% |
 | Lôi Điện Hộ Thể | `loi.ho_the` | +28 máu | Bị đánh: tỉ lệ 25% giật kẻ đánh 5 sát thương và làm chậm | 40%, 8 sát thương |
 
 ### 4.4 Đan sư (máu 30, không đánh, hồi 6 mỗi nhịp, tầm 3)
@@ -165,7 +166,7 @@ Ghi chú: hiệu ứng cũ "Phân Quang Kiếm: +4 sát thương lên một yêu
 
 | Skill | Id | Mỗi cấp | Lv3 | Lv5 |
 |---|---|---|---|---|
-| Hộ Tâm Đan | `dan.b` | +20 máu, +1 hồi máu | Mỗi nhịp hồi cho 2 người | 3 người |
+| Hộ Tâm Đan | `dan.b` | +24 máu, +2 hồi máu | Mỗi nhịp hồi cho 2 người | 3 người |
 | Diệu Thủ Hồi Xuân | `dan.dieu_thu` | +4 hồi máu, +10 máu | Tỉ lệ 20% nhịp hồi bạo kích (×2) | 35% |
 | Bách Thảo Quyết | `dan.bach_thao` | +3 hồi máu, +12 máu | Mỗi 5s, cả đội trong tầm được 10 giáp | 20 giáp |
 
@@ -177,7 +178,7 @@ Ghi chú: hiệu ứng cũ "Phân Quang Kiếm: +4 sát thương lên một yêu
 |---|---|---|---|---|---|
 | Kim | Canh Kim Thần Quang | `hanh.kim` | +2 công, +10 máu | Đầu đợt: +25% công và hồi máu trong 6s | +50% trong 8s |
 | Mộc | Ất Mộc Trường Sinh | `hanh.moc` | +24 máu, +2 hồi máu | Khi toàn đội diệt 1 yêu, bản thân hồi 5% máu tối đa | 10% |
-| Thủy | Quý Thủy Huyền Băng | `hanh.thuy` | +22 máu | Kẻ đánh mình bị chậm 20% trong 2s | 35% trong 3s |
+| Thủy | Quý Thủy Huyền Băng | `hanh.thuy` | +30 máu | Kẻ đánh mình bị chậm 25% trong 2s | 45% trong 3s |
 | Hỏa | Ly Hỏa Thần Công | `hanh.hoa` | +3 công, +2 hồi máu | Đồng đội trong 1,5 ô được +10% công và hồi máu | +20% |
 | Thổ | Hậu Thổ Bàn Thạch | `hanh.tho` | +32 máu | Khi máu dưới 50%, giảm 15% sát thương nhận | 25% |
 
@@ -350,3 +351,7 @@ Các quyết định và khác biệt phát sinh khi triển khai, để tài li
 13. **Xem trước hợp thành.** `capped` trong `merge_preview` chỉ báo khi cùng môn.
 14. **Ví dụ mục 6 là minh hoạ.** Code dùng khoá `fx3`/`fx5` và bỏ các chỉ số bằng 0 khỏi `stats`.
 15. **Chọn Trúc Cơ và làm chậm.** `choose_passive` cộng +1 cấp nếu đã có skill (do hợp thành giữa chừng), không đặt lại Lv1. `PassiveFx.apply_slow` đặt chậm mới khi chậm cũ đã hết hạn, lấy max khi đang chậm, và áp trần `FX_CAPS.slow`.
+
+## Cân bằng sau hợp thành (2026-12-04)
+
+Hợp cùng môn nâng mọi bị động +1 cấp, nên cuối ván mọi bị động trên đệ tử Kết Đan đều Lv5 (bot: 897/897). Đo bằng `tests/passive_power.gd` (đội 4 môn tu vi 6, đếm số lần thắng trên lưới sức yêu; hai cách đo: tăng máu yêu và tăng công yêu): trước khi chỉnh, Lv5 chênh từ +15% (Lăng Ba Vi Bộ) đến +161% (Phân Quang Kiếm). Nguyên nhân chính là công cộng mỗi cấp nhân 5 ở Lv5 trên môn công gốc thấp (Lôi phù sư công 5) và hiệu ứng diện rộng. Đã giảm công/hiệu ứng của Phân Quang, Độc Cô, Thanh Liên, Ngũ Lôi Chính Pháp, Tử Tiêu, Oanh Đỉnh; tăng Lăng Ba, Dẫn Lôi, Quý Thủy, Hộ Tâm Đan (bảng trên đã cập nhật). Sau chỉnh, Lv5 nằm trong khoảng +20% đến +115%. Bot toàn ván gần như không đổi (cây trống 88,3% → 87,3%, cây đầy 99,0%).

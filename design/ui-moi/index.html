@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vận Kiếp — Màn chơi cũ và mới</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14110d; --ink2:#1d1914; --paper:#efe4cc; --paper-dim:#cdbf9f;
+  --gold:#d9a94a; --gold-hi:#f3cf7a; --seal:#b8382a; --seal-hi:#d4503c;
+  --line:rgba(217,169,74,.35); --muted:#a99b80;
+  --kim:#e3be4f; --moc:#5fb46b; --thuy:#4f93d8; --hoa:#e2583c; --tho:#b98a4b;
+  --A:url("../../godot/assets");
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0d0b09;color:var(--paper);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+/* ---------- khung trang so sánh ---------- */
+.page{max-width:1880px;margin:0 auto;padding:20px 16px 48px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.head h1{font-family:"Noto Serif",serif;font-size:24px;margin:0;color:var(--gold-hi)}
+.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--paper-dim);border:0;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--gold);color:#1a1408;font-weight:600}
+.stage{display:grid;gap:16px}
+.stage.side{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.stage.side{grid-template-columns:1fr}}
+.cap{font-size:13px;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between}
+.cap b{color:var(--paper);font-weight:600}
+.frame{position:relative;width:100%;aspect-ratio:1920/1061;overflow:hidden;border-radius:10px;border:1px solid #2c261d;background:#000}
+.frame>img.old{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.fit{position:absolute;left:0;top:0;width:1920px;height:1061px;transform-origin:0 0}
+.slider .newlayer{clip-path:inset(0 0 0 var(--cut,50%))}
+.slider .knob{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;background:var(--gold-hi);box-shadow:0 0 12px var(--gold);z-index:5;pointer-events:none}
+.slider .knob::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--gold);color:#1a1408;font-size:12px;padding:6px 8px;border-radius:20px;white-space:nowrap}
+.slider .tag{position:absolute;top:10px;z-index:6;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:6px;font-size:13px}
+.notes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.note{background:#17130f;border:1px solid #2c261d;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
+.note h3{margin:0 0 4px;font-size:15px;color:var(--gold-hi);display:flex;gap:8px;align-items:center}
+.note .n,.mk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--seal);color:#fff;font-size:13px;font-weight:700;flex:none}
+.note .old{color:var(--muted);display:block;margin-top:6px;font-size:13px}
+.showmk .mk{display:inline-grid}
+.mk{display:none;position:absolute;z-index:40;width:34px;height:34px;font-size:17px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+
+/* ---------- UI MỚI (toạ độ 1920×1061) ---------- */
+.ui{position:absolute;inset:0;background:#120f0b;overflow:hidden;font-size:16px}
+.paperbg{background:
+  radial-gradient(120% 90% at 20% 0%,rgba(255,240,210,.06),transparent 60%),
+  linear-gradient(180deg,#221c15,#16120e)}
+.panel{position:absolute;border:1px solid rgba(217,169,74,.28);border-radius:14px;
+  background:linear-gradient(180deg,rgba(38,31,23,.96),rgba(22,18,14,.96));
+  box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,230,170,.08)}
+.panel::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,169,74,.12);border-radius:10px;pointer-events:none}
+.ttl{font-family:"Noto Serif",serif;color:var(--gold-hi);font-size:21px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:14px}
+.el{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:600;color:#14110d}
+.el.kim{background:var(--kim)}.el.moc{background:var(--moc)}.el.thuy{background:var(--thuy);color:#fff}.el.hoa{background:var(--hoa);color:#fff}.el.tho{background:var(--tho);color:#fff}
+
+/* thanh trên */
+.top{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;padding:0 28px;gap:22px;
+  background:linear-gradient(180deg,#0e0c09,rgba(14,12,9,.85));border-bottom:1px solid rgba(217,169,74,.18)}
+.seal{width:52px;height:52px;border-radius:8px;background:var(--seal);display:grid;place-items:center;font-size:30px;color:#fff;font-family:serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.wave{display:flex;flex-direction:column;gap:6px}
+.wave .w1{display:flex;align-items:baseline;gap:12px}
+.wave .w1 b{font-family:"Noto Serif",serif;font-size:26px;color:var(--paper)}
+.wave .w1 span{color:var(--muted);font-size:14px}
+.track{display:flex;gap:3px;align-items:center}
+.track i{width:13px;height:7px;border-radius:2px;background:#3a3127}
+.track i.done{background:var(--gold)}
+.track i.cur{background:var(--gold-hi);box-shadow:0 0 8px var(--gold)}
+.track i.boss{width:18px;height:18px;border-radius:50%;background:#3a1a14 center/14px no-repeat;border:1px solid var(--seal);display:grid;place-items:center;font-size:11px;color:var(--seal-hi)}
+.track .gap{width:8px}
+.phase{margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 22px;border-radius:999px;font-weight:700;letter-spacing:.14em;font-size:15px}
+.phase.prep{border:1px solid var(--gold);color:var(--gold-hi);background:rgba(217,169,74,.08)}
+.phase.fight{border:1px solid var(--seal-hi);color:#ffb3a3;background:rgba(184,56,42,.16)}
+.res{display:flex;gap:14px;align-items:center}
+.chip{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:12px;background:#1d1813;border:1px solid #362d22}
+.chip .ic{font-size:22px}
+.chip b{font-size:26px;font-weight:700}
+.chip small{color:var(--muted);font-size:13px;display:block;line-height:1}
+.hpbar{width:150px;height:10px;border-radius:6px;background:#3a1f1a;overflow:hidden;margin-top:5px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c23b2c,#ef6b55)}
+.gear{width:44px;height:44px;border-radius:10px;border:1px solid #362d22;display:grid;place-items:center;font-size:22px;color:var(--paper-dim)}
+
+/* cột trái: bàn quay */
+.board{left:24px;top:104px;width:408px;height:690px;padding:22px 22px}
+.board .hd{display:flex;justify-content:space-between;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}
+.cols div{height:30px;border-radius:8px;border:1px dashed rgba(217,169,74,.35);display:grid;place-items:center;color:var(--gold);font-size:13px}
+.grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2c241b,#17130f);border:1px solid #3a3025;display:grid;place-items:center;position:relative}
+.cell img{width:82%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.cell.hit{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,207,122,.5),0 0 22px rgba(243,207,122,.35)}
+.cell.dim img{opacity:.45;filter:grayscale(.6)}
+.hitline{position:absolute;left:-6px;right:-6px;top:calc(16.66% - 3px);height:6px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold-hi),transparent);opacity:.9}
+.gain{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(217,169,74,.08);border:1px solid rgba(217,169,74,.25);display:flex;align-items:center;gap:10px;font-size:15px}
+.gain img{width:40px;height:40px;object-fit:contain}
+.kv{margin:14px 0 0;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.kv i{width:16px;height:16px;border-radius:50%;border:1px solid var(--gold);display:inline-block}
+.kv i.on{background:var(--gold)}
+.spin{position:absolute;left:22px;right:22px;bottom:22px;height:66px;border-radius:12px;border:0;
+  background:linear-gradient(180deg,var(--seal-hi),var(--seal));color:#fff;font:600 20px "Be Vietnam Pro";display:flex;align-items:center;justify-content:center;gap:12px;
+  box-shadow:0 6px 18px rgba(184,56,42,.45), inset 0 1px 0 rgba(255,255,255,.25)}
+.spin .cost{background:rgba(0,0,0,.25);padding:3px 10px;border-radius:999px;font-size:16px}
+.locked{opacity:.38;filter:saturate(.3)}
+.lockmsg{position:absolute;left:22px;right:22px;bottom:22px;height:66px;border-radius:12px;border:1px dashed rgba(217,169,74,.4);display:grid;place-items:center;color:var(--gold-hi);font-size:16px;background:rgba(0,0,0,.35)}
+
+/* sân */
+.field{left:448px;top:104px;width:1448px;height:690px;border-radius:14px;overflow:hidden;border:1px solid rgba(217,169,74,.28);
+  background:url("../../godot/assets/backgrounds/forest/bamboo.png") center 70%/cover}
+.field::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.55),transparent 22%,transparent 80%,rgba(10,8,6,.5));pointer-events:none}
+.fore{position:absolute;left:18px;right:18px;top:16px;z-index:3;display:flex;gap:12px;align-items:stretch}
+.fcard{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:12px;background:rgba(16,13,10,.78);border:1px solid rgba(217,169,74,.3);backdrop-filter:blur(3px)}
+.fcard img{width:54px;height:54px;object-fit:contain;background:rgba(255,255,255,.05);border-radius:10px}
+.fcard .t{font-size:13px;color:var(--muted);letter-spacing:.08em}
+.fcard .v{font-size:18px;font-weight:600}
+.fcard.next{opacity:.8}
+.fcard.boss{margin-left:auto;border-color:rgba(212,80,60,.55)}
+.fcard.boss .v{color:#ffb3a3}
+.zone{position:absolute;left:0;top:300px;width:51%;bottom:0;background:linear-gradient(90deg,rgba(243,207,122,.22),rgba(243,207,122,.04));z-index:1}
+.zone::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,rgba(255,226,150,.9) 0 14px,transparent 14px 26px);filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
+.zone span{position:absolute;right:14px;top:12px;font-size:14px;color:rgba(255,240,210,.85);text-shadow:0 1px 3px #000}
+.gate{position:absolute;left:14px;top:330px;z-index:2;writing-mode:vertical-rl;font-family:"Noto Serif",serif;letter-spacing:.3em;color:rgba(255,240,210,.75);font-size:16px;text-shadow:0 2px 4px #000}
+.slot{position:absolute;width:120px;height:38px;border-radius:50%;border:2px dashed rgba(255,240,210,.85);background:rgba(255,240,210,.14);z-index:2;transform:translate(-50%,-50%)}
+.u{position:absolute;z-index:4;transform:translate(-50%,-100%);text-align:center}
+.u img{display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.u .sh{position:absolute;left:50%;bottom:-8px;width:70%;height:16px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.35);z-index:-1}
+.u .bar{width:84px;height:8px;margin:0 auto 4px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(0,0,0,.6)}
+.u .bar i{display:block;height:100%}
+.u .bar.al i{background:#58d37a}.u .bar.en i{background:#e2583c}
+.u .tagel{position:absolute;top:10px;right:-6px;width:22px;height:22px;border-radius:50%;border:2px solid #120f0b}
+.u.sel img{filter:drop-shadow(0 0 10px var(--gold-hi)) drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.pop{position:absolute;z-index:6;width:330px;padding:14px 16px;border-radius:12px;background:rgba(18,15,11,.95);border:1px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.pop .r1{display:flex;gap:10px;align-items:center}
+.pop .r1 b{font-size:18px}
+.pop .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;font-size:14px}
+.pop .st div{background:#211b15;border-radius:8px;padding:6px 8px}
+.pop .st small{display:block;color:var(--muted);font-size:12px}
+.pop .sk{font-size:14px;color:var(--paper-dim);line-height:1.45}
+.pop .sk b{color:var(--gold-hi)}
+.go{position:absolute;right:22px;bottom:22px;z-index:5;height:74px;padding:0 34px;border-radius:14px;border:1px solid var(--gold-hi);
+  background:linear-gradient(180deg,#f0c766,#c9923a);color:#1d1408;font:700 22px "Be Vietnam Pro";display:flex;align-items:center;gap:12px;
+  box-shadow:0 0 0 6px rgba(243,207,122,.15),0 10px 26px rgba(0,0,0,.5)}
+.go small{font-weight:500;font-size:14px;opacity:.75}
+.speed{position:absolute;right:22px;bottom:22px;z-index:5;display:flex;gap:8px}
+.speed span{padding:10px 16px;border-radius:10px;background:rgba(16,13,10,.85);border:1px solid #3a3025;font-weight:600}
+.speed span.on{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;padding:8px 18px;border-radius:999px;background:rgba(16,13,10,.7);font-size:15px;color:var(--paper-dim)}
+.dmg{position:absolute;z-index:6;font:800 28px "Be Vietnam Pro";color:#ffd36b;text-shadow:0 2px 0 #5a2a00,0 0 8px rgba(0,0,0,.6)}
+.dmg.k{color:#7cf08f}
+.shot{position:absolute;z-index:3;height:4px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffe9a8);box-shadow:0 0 10px #ffe9a8;transform-origin:0 50%}
+.wavebn{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:3;font-family:"Noto Serif",serif;font-size:20px;letter-spacing:.3em;color:rgba(255,240,210,.9);padding:6px 26px;border-top:1px solid rgba(243,207,122,.5);border-bottom:1px solid rgba(243,207,122,.5);background:rgba(0,0,0,.25)}
+
+/* dock dưới */
+.dock{left:24px;right:24px;top:810px;height:230px;padding:18px 22px;display:flex;gap:22px}
+.sec{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sec .hd{display:flex;align-items:baseline;gap:12px}
+.roster{display:flex;gap:12px}
+.card{width:150px;height:158px;border-radius:12px;background:#1f1913;border:1px solid #3a3025;position:relative;overflow:hidden;padding:8px}
+.card .pt{position:absolute;inset:0;background-size:150% auto;background-position:50% 12%;opacity:.95}
+.card .pt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(18,15,11,.96) 78%)}
+.card .el{position:absolute;top:8px;left:8px;z-index:2}
+.card .rk{position:absolute;top:8px;right:8px;z-index:2;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--gold-hi)}
+.card .nm{position:absolute;left:10px;right:10px;bottom:30px;z-index:2;font-weight:600;font-size:15px}
+.card .hp{position:absolute;left:10px;right:10px;bottom:14px;z-index:2;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.card .hp i{display:block;height:100%;background:#58d37a}
+.card .cd{position:absolute;right:8px;bottom:30px;z-index:2;width:34px;height:34px;border-radius:50%;
+  background:conic-gradient(var(--gold-hi) var(--p,60%),rgba(255,255,255,.12) 0);display:grid;place-items:center}
+.card .cd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#1f1913}
+.card .cd b{position:relative;z-index:1;font-size:11px}
+.card.sel{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,207,122,.4)}
+.card.empty{display:grid;place-items:center;border-style:dashed;color:#5d5243;font-size:13px;background:transparent}
+.card.down{filter:grayscale(1) brightness(.6)}
+.vr{width:1px;background:rgba(217,169,74,.2);margin:4px 0}
+.shop{flex:1}
+.wares{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ware{height:158px;border-radius:12px;padding:12px 14px;position:relative;
+  background:linear-gradient(180deg,#e9dcbc,#d6c49c);color:#2a1f12;border:1px solid #b89a5e;box-shadow:inset 0 0 0 4px rgba(184,56,42,.12)}
+.ware::before{content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:42px;height:10px;border-radius:0 0 6px 6px;background:var(--seal)}
+.ware b{display:block;font-family:"Noto Serif",serif;font-size:17px;margin-top:6px}
+.ware p{margin:6px 0 0;font-size:14px;line-height:1.35;color:#4a3b26}
+.ware .pr{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.ware .pr span{background:#2a1f12;color:var(--gold-hi);padding:4px 12px;border-radius:8px;font-weight:700}
+.ware .pr em{font-style:normal;font-size:12px;color:#6b5636}
+.reroll{padding:4px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--paper-dim)}
+.meter{flex:1;display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;font-size:15px}
+.mrow .b{height:14px;border-radius:7px;background:#2a231b;overflow:hidden}
+.mrow .b i{display:block;height:100%;border-radius:7px}
+.kpi{display:flex;gap:12px}
+.kpi div{flex:1;background:#1f1913;border:1px solid #3a3025;border-radius:12px;padding:10px 14px}
+.kpi small{display:block;color:var(--muted);font-size:13px}
+.kpi b{font-size:26px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1>Màn chơi Vận Kiếp: cũ và mới</h1>
+      <p>Bên cũ là ảnh chụp từ bản Godot hiện tại. Bên mới là mockup dùng đúng asset trong <code>godot/assets</code>.</p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" id="phase"><button data-v="prep" class="on">Chuẩn bị</button><button data-v="fight">Giao chiến</button></div>
+      <div class="seg" id="mode"><button data-v="side" class="on">Song song</button><button data-v="slider">Kéo so sánh</button><button data-v="new">Chỉ bản mới</button></div>
+      <div class="seg" id="mk"><button data-v="on" class="on">Hiện chú thích</button><button data-v="off">Ẩn</button></div>
+    </div>
+  </div>
+
+  <div id="stage" class="stage side"></div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<template id="tpl-new">
+<div class="ui paperbg">
+  <!-- thanh trên -->
+  <div class="top">
+    <div class="seal">劫</div>
+    <div class="wave">
+      <div class="w1"><b>Đợt 1<span style="font-size:18px;color:var(--muted)"> / 30</span></b><span>Chương I · Trúc Lâm</span></div>
+      <div class="track" id="track"></div>
+    </div>
+    <div class="phase prep" data-show="prep">◇ CHUẨN BỊ</div>
+    <div class="phase fight" data-show="fight">⚔ GIAO CHIẾN · 6,4s</div>
+    <div class="res">
+      <div class="chip"><span class="ic" style="color:#8fd3ff">◆</span><div><small>Linh thạch</small><b>51</b></div></div>
+      <div class="chip"><span class="ic" style="color:#ef6b55">♥</span><div><small>Linh mạch · 11</small><div class="hpbar"><i style="width:55%"></i></div></div></div>
+      <div class="gear">⚙</div>
+    </div>
+  </div>
+
+  <!-- bàn quay -->
+  <div class="panel board">
+    <div class="hd"><span class="ttl">Cửu Cung Bàn</span><span class="sub">xoay lại 1 cột · còn 1</span></div>
+    <div data-show="prep">
+      <div class="cols"><div>↻ cột 1</div><div>↻ cột 2</div><div>↻ cột 3</div></div>
+      <div class="grid">
+        <div class="hitline"></div>
+        <div class="cell hit"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div>
+        <div class="cell hit"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div>
+        <div class="cell hit"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_the.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_tap.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_dan.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_loi.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_dan.png" alt=""></div>
+        <div class="cell dim"><img src="../../godot/assets/board/min/sym_the.png" alt=""></div>
+      </div>
+      <div class="gain"><img src="../../godot/assets/characters_chibi/kiem_tu.png" alt=""><div><b>+1 Kiếm tu</b> <span class="el kim">Kim</span><br><span class="sub">đã tự xếp lên sân · kéo để đổi chỗ</span></div></div>
+      <div class="kv">Khí vận <i class="on"></i><i></i><i></i> <span>trượt thêm 2 lần là chắc trúng</span></div>
+      <button class="spin">Khai quẻ <span class="cost">8 ◆</span></button>
+    </div>
+    <div data-show="fight">
+      <div class="locked">
+        <div class="cols"><div>↻</div><div>↻</div><div>↻</div></div>
+        <div class="grid">
+          <div class="cell"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_kiem.png" alt=""></div>
+          <div class="cell"><img src="../../godot/assets/board/min/sym_the.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_tap.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_dan.png" alt=""></div>
+          <div class="cell"><img src="../../godot/assets/board/min/sym_loi.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_dan.png" alt=""></div><div class="cell"><img src="../../godot/assets/board/min/sym_the.png" alt=""></div>
+        </div>
+      </div>
+      <div class="lockmsg">Bàn quay mở lại khi hết đợt</div>
+    </div>
+  </div>
+
+  <!-- sân -->
+  <div class="field" style="position:absolute">
+    <div class="fore">
+      <div class="fcard"><img src="../../godot/assets/enemies_chibi/yeu_lang.png" alt=""><div><div class="t">YÊU TRIỀU ĐỢT NÀY</div><div class="v"><span data-show="prep">3 × Yêu lang</span><span data-show="fight">Yêu lang · còn 2/3</span> <span class="el moc">Mộc</span></div></div></div>
+      <div class="fcard"><div style="padding-left:8px"><div class="t">KHẮC CHẾ BẰNG</div><div class="v"><span class="el kim">Kim</span> <span class="sub">· đội đang khắc 1/1 nhóm</span></div></div></div>
+      <div class="fcard next" data-show="prep"><img src="../../godot/assets/enemies_chibi/phong_ho.png" alt=""><div><div class="t">ĐỢT SAU</div><div class="v">4 × Phong hồ <span class="el hoa">Hỏa</span></div></div></div>
+      <div class="fcard boss"><img src="../../godot/assets/enemies_chibi/lang_vuong.png" alt=""><div><div class="t">BOSS ĐỢT 10</div><div class="v">Lang Vương · còn 9 đợt</div></div></div>
+    </div>
+
+    <div class="gate">TÔNG MÔN</div>
+    <div data-show="prep">
+      <div class="zone"><span>giới tuyến · xếp quân bên trái</span></div>
+      <div class="slot" style="left:250px;top:610px"></div>
+      <div class="slot" style="left:470px;top:470px"></div>
+      <div class="slot" style="left:640px;top:560px"></div>
+      <div class="u" style="left:330px;top:520px"><img src="../../godot/assets/characters_chibi/dan_su.png" width="150" alt=""><span class="tagel" style="background:var(--moc)"></span><span class="sh"></span></div>
+      <div class="u sel" style="left:560px;top:420px"><img src="../../godot/assets/characters_chibi/kiem_tu.png" width="150" alt=""><span class="tagel" style="background:var(--kim)"></span><span class="sh"></span></div>
+      <div class="u" style="left:690px;top:640px"><img src="../../godot/assets/characters_chibi/the_tu.png" width="160" alt=""><span class="tagel" style="background:var(--tho)"></span><span class="sh"></span></div>
+      <div class="pop" style="left:640px;top:170px">
+        <div class="r1"><b>Kiếm tu</b><span class="el kim">Kim</span><span class="sub">Luyện Khí · tầm 4</span></div>
+        <div class="st"><div><small>Máu</small>24</div><div><small>Công</small>8</div><div><small>Tốc đánh</small>0,8/s</div></div>
+        <div class="sk"><b>Ngự Kiếm Phi Hành</b> · mỗi 6s phi kiếm đánh yêu gần tông môn nhất, 3× sát thương.<br><span style="color:var(--kim)">Khắc Yêu lang Mộc: +30% sát thương</span></div>
+      </div>
+      <div class="go">⚔ Vào trận <small>Space</small></div>
+    </div>
+
+    <div data-show="fight">
+      <div class="wavebn">ĐỢT 1</div>
+      <div class="u" style="left:330px;top:520px"><div class="bar al"><i style="width:100%"></i></div><img src="../../godot/assets/characters_chibi/dan_su.png" width="150" alt=""><span class="sh"></span></div>
+      <div class="u" style="left:560px;top:420px"><div class="bar al"><i style="width:100%"></i></div><img src="../../godot/assets/characters_chibi/kiem_tu.png" width="150" alt=""><span class="sh"></span></div>
+      <div class="u" style="left:700px;top:640px"><div class="bar al"><i style="width:62%"></i></div><img src="../../godot/assets/characters_chibi/the_tu.png" width="160" alt=""><span class="sh"></span></div>
+      <div class="u" style="left:850px;top:640px"><div class="bar en"><i style="width:35%"></i></div><img src="../../godot/assets/enemies_chibi/yeu_lang.png" width="150" alt=""><span class="sh"></span></div>
+      <div class="u" style="left:1180px;top:500px"><div class="bar en"><i style="width:100%"></i></div><img src="../../godot/assets/enemies_chibi/yeu_lang.png" width="140" alt=""><span class="sh"></span></div>
+      <div class="shot" style="left:600px;top:350px;width:250px;transform:rotate(26deg)"></div>
+      <div class="dmg" style="left:830px;top:420px">10</div>
+      <div class="dmg k" style="left:650px;top:470px">+5</div>
+      <div class="speed"><span class="on">1×</span><span>2×</span><span>4×</span><span>Bỏ qua ⏭</span></div>
+    </div>
+  </div>
+
+  <!-- dock dưới -->
+  <div class="panel dock">
+    <div class="sec">
+      <div class="hd"><span class="ttl">Đội hình</span><span class="sub" data-show="prep">3 / 6 trên sân · bấm để xem, kéo lên người cùng môn để hợp thành</span><span class="sub" data-show="fight">kĩ năng hồi theo vòng vàng</span></div>
+      <div class="roster">
+        <div class="card"><div class="pt" style="background-image:url(../../godot/assets/characters/portrait_dan_su.png)"></div><span class="el moc">Mộc</span><span class="rk">Luyện Khí</span><div class="nm">Đan sư</div><div class="cd" data-show="fight" style="--p:40%"><b>5s</b></div><div class="hp"><i style="width:100%"></i></div></div>
+        <div class="card sel"><div class="pt" style="background-image:url(../../godot/assets/characters/portrait_kiem_tu.png)"></div><span class="el kim">Kim</span><span class="rk">Luyện Khí</span><div class="nm">Kiếm tu</div><div class="cd" data-show="fight" style="--p:85%"><b>1s</b></div><div class="hp"><i style="width:100%"></i></div></div>
+        <div class="card"><div class="pt" style="background-image:url(../../godot/assets/characters/portrait_the_tu.png)"></div><span class="el tho">Thổ</span><span class="rk">Luyện Khí</span><div class="nm">Thể tu</div><div class="cd" data-show="fight" style="--p:20%"><b>6s</b></div><div class="hp"><i style="width:62%"></i></div></div>
+        <div class="card empty">+ chỗ trống</div>
+        <div class="card empty">+ chỗ trống</div>
+        <div class="card empty">+ chỗ trống</div>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="sec shop" data-show="prep">
+      <div class="hd"><span class="ttl">Phường Thị</span><span class="sub">túi đan: trống</span><span style="margin-left:auto" class="reroll">↻ Làm mới · 3 ◆</span></div>
+      <div class="wares">
+        <div class="ware"><b>Nhất Môn Phù</b><p>Lôi phù sư ×2 tỉ lệ trên bàn trong 3 lần khai quẻ</p><div class="pr"><em>bàn quay</em><span>5 ◆</span></div></div>
+        <div class="ware"><b>Kiếm Ý Phù</b><p>+20% tốc đánh Kiếm tu</p><div class="pr"><em>Kiếm tu</em><span>7 ◆</span></div></div>
+        <div class="ware"><b>Kim Cang Phù</b><p>+25% máu Thể tu</p><div class="pr"><em>Thể tu</em><span>7 ◆</span></div></div>
+        <div class="ware"><b>Huyết Chiến Phù</b><p>+30% công cả đội trong 2 trận</p><div class="pr"><em>cả đội</em><span>5 ◆</span></div></div>
+      </div>
+    </div>
+    <div class="sec meter" data-show="fight">
+      <div class="hd"><span class="ttl">Diễn biến</span><span class="sub">sát thương gây ra đợt này</span></div>
+      <div class="mrow"><span>Kiếm tu</span><div class="b"><i style="width:78%;background:var(--kim)"></i></div><b>46</b></div>
+      <div class="mrow"><span>Thể tu</span><div class="b"><i style="width:34%;background:var(--tho)"></i></div><b>20</b></div>
+      <div class="mrow"><span>Đan sư</span><div class="b"><i style="width:18%;background:var(--moc)"></i></div><b>+11</b></div>
+      <div class="kpi"><div><small>Yêu đã hạ</small><b>1 / 3</b></div><div><small>Yêu lọt cổng</small><b style="color:#7cf08f">0</b></div><div><small>Linh mạch mất</small><b>0</b></div></div>
+    </div>
+  </div>
+
+  <!-- chú thích -->
+  <span class="mk" style="left:600px;top:24px">1</span>
+  <span class="mk" style="left:10px;top:120px">2</span>
+  <span class="mk" style="left:462px;top:180px">3</span>
+  <span class="mk" style="left:1370px;top:720px">4</span>
+  <span class="mk" style="left:1000px;top:330px">5</span>
+  <span class="mk" style="left:10px;top:830px">6</span>
+  <span class="mk" style="left:1010px;top:830px">7</span>
+</div>
+</template>
+
+<script>
+const NOTES = [
+  ["Thanh trên dễ đọc", "Đợt 1/30 có thanh tiến độ 30 ô chia 3 chương, đánh dấu boss ở đợt 10/20/30. Linh thạch và linh mạch thành ô số lớn, linh mạch có thanh máu.", "Cũ: chữ nhỏ, 3 chấm tròn khó hiểu, khoảng giữa trống."],
+  ["Bàn quay to và rõ kết quả", "Ô lớn hơn ~40%, hàng trúng sáng vàng có vạch nối, các ô trượt mờ đi. Ngay dưới bàn báo đệ tử vừa nhận và khí vận.", "Cũ: 9 ô dấu \"?\", nút xoay cột là mũi tên không chữ."],
+  ["Dự báo thành dải thẻ trên sân", "Yêu đợt này, hành khắc chế, đợt sau và boss sắp tới. Nằm ở vùng trời nên không che chỗ yêu xuất hiện.", "Cũ: một chip nhỏ, không biết đợt sau hay boss."],
+  ["Nút Vào trận nổi bật", "Nút vàng lớn ở góc sân, có phím tắt. Lúc giao chiến, chỗ đó thành cụm tốc độ 1×/2×/4×/Bỏ qua.", "Cũ: ô vuông nhỏ chỉ có biểu tượng kiếm."],
+  ["Sân thể hiện vùng xếp quân", "Nửa trái sáng nhẹ kèm vạch giới tuyến và vòng chỗ trống. Bấm đệ tử hiện thẻ chi tiết ngay trên sân, có gợi ý khắc chế.", "Cũ: sân trống, chỉ có dòng \"Khai quẻ để chiêu mộ đệ tử\"."],
+  ["Đội hình thành thẻ chân dung", "Dùng portrait sẵn có, kèm hành, cảnh giới, máu. Khi giao chiến có vòng hồi kĩ năng.", "Cũ: dải dưới chiếm 1/4 màn hình nhưng gần như trống."],
+  ["Phường Thị thành lá phù", "4 món bày ngang dạng giấy phù, đọc được ngay giá và đối tượng. Lúc giao chiến, khu này đổi thành bảng sát thương và yêu lọt cổng.", "Cũ: danh sách chữ dày trong cột trái, bị mờ cả trận."]
+];
+const $ = s => document.querySelector(s);
+let phase = "prep", mode = "side", marks = true;
+
+function buildNew(){
+  const n = $("#tpl-new").content.firstElementChild.cloneNode(true);
+  const t = n.querySelector("#track"); t.removeAttribute("id");
+  for (let w = 1; w <= 30; w++){
+    const i = document.createElement("i");
+    if (w % 10 === 0){ i.className = "boss"; i.textContent = "☠"; }
+    else i.className = w < 1 ? "done" : (w === 1 ? "cur" : "");
+    t.appendChild(i);
+    if (w % 10 === 0 && w < 30){ const g = document.createElement("span"); g.className = "gap"; t.appendChild(g); }
+  }
+  n.querySelectorAll("[data-show]").forEach(e => { if (e.dataset.show !== phase) e.style.display = "none"; });
+  if (marks) n.classList.add("showmk");
+  const f = document.createElement("div"); f.className = "fit"; f.appendChild(n);
+  return f;
+}
+function oldImg(){
+  const i = document.createElement("img"); i.className = "old";
+  i.src = phase === "prep" ? "cu_chuan_bi.png" : "cu_giao_chien.png"; i.alt = "Màn chơi cũ";
+  return i;
+}
+function frame(child){ const f = document.createElement("div"); f.className = "frame"; f.appendChild(child); return f; }
+function cap(a, b){ const c = document.createElement("p"); c.className = "cap"; c.innerHTML = `<b>${a}</b><span>${b}</span>`; return c; }
+
+function render(){
+  const st = $("#stage"); st.innerHTML = ""; st.className = "stage " + (mode === "side" ? "side" : "");
+  const ph = phase === "prep" ? "pha chuẩn bị" : "pha giao chiến";
+  if (mode === "side"){
+    const a = document.createElement("div"); a.append(cap("Cũ", "ảnh chụp bản Godot · " + ph), frame(oldImg()));
+    const b = document.createElement("div"); b.append(cap("Mới", "mockup · " + ph), frame(buildNew()));
+    st.append(a, b);
+  } else if (mode === "new"){
+    const b = document.createElement("div"); b.append(cap("Mới", "mockup · " + ph), frame(buildNew())); st.append(b);
+  } else {
+    const fr = frame(oldImg()); fr.classList.add("slider");
+    const nl = document.createElement("div"); nl.className = "newlayer"; nl.style.cssText = "position:absolute;inset:0"; nl.appendChild(buildNew());
+    const k = document.createElement("div"); k.className = "knob";
+    const t1 = document.createElement("span"); t1.className = "tag"; t1.style.left = "10px"; t1.textContent = "Cũ";
+    const t2 = document.createElement("span"); t2.className = "tag"; t2.style.right = "10px"; t2.textContent = "Mới";
+    fr.append(nl, k, t1, t2);
+    const move = e => { const r = fr.getBoundingClientRect(); const x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); fr.style.setProperty("--cut", (x * 100) + "%"); };
+    fr.addEventListener("pointermove", move); fr.addEventListener("pointerdown", move);
+    const d = document.createElement("div"); d.append(cap("Rê chuột trên ảnh để kéo vạch", ph), fr); st.append(d);
+  }
+  fitAll();
+}
+function fitAll(){ document.querySelectorAll(".frame").forEach(fr => { const s = fr.clientWidth / 1920; fr.querySelectorAll(".fit").forEach(f => f.style.transform = `scale(${s})`); }); }
+window.addEventListener("resize", fitAll);
+
+function seg(id, cb){ document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); render(); }); }
+seg("phase", v => phase = v); seg("mode", v => mode = v); seg("mk", v => marks = v === "on");
+
+$("#notes").innerHTML = NOTES.map((n, i) => `<div class="note"><h3><span class="n">${i + 1}</span>${n[0]}</h3>${n[1]}<span class="old">${n[2]}</span></div>`).join("");
+render();
+</script>
+</body>
+</html>

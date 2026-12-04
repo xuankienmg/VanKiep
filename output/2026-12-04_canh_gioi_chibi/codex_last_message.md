@@ -1,0 +1,5 @@
+Đã tạo đủ **8 sprite PNG 256×256** bằng ImageGen, gồm bản Trúc Cơ và Kết Đan cho Thể tu, Kiếm tu, Lôi phù sư và Đan sư. Đã ghi prompt vào [MANIFEST.md](/D:/projects/VanKiep/godot/assets/MANIFEST.md), xác minh bốn sprite Luyện Khí giữ nguyên và xóa script tạm.
+
+Cả tám sprite quay sang phải, có alpha bằng 0 ở bốn góc, chân ở **92,2–92,6%** và thân chiếm **82,4–85,5%** chiều cao khung. [Ảnh ghép 4×3](/D:/projects/VanKiep/output/2026-12-04_canh_gioi_chibi/contact_sheet.png) cho thấy từng môn giữ được nhận diện qua ba cảnh giới ở cỡ 100 px, không thấy quầng trắng.
+
+Điểm còn hạn chế là lá bùa bên phải của Lôi phù sư Kết Đan lơ lửng sát đầu ngón tay, nên ở 100 px vẫn có thể trông như đang được cầm. Số đo từng file nằm trong [báo cáo kiểm tra](/D:/projects/VanKiep/output/2026-12-04_canh_gioi_chibi/codex_report.md).

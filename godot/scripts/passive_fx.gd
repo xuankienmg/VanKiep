@@ -9,6 +9,7 @@ const VFX_MAX := 300 # trần số sự kiện vfx tồn đọng (bot chạy nha
 const C_YEL := Color(1.0, 0.84, 0.42)
 const C_BLUE := Color(0.5, 0.83, 1.0)
 const C_GOOD := Color(0.37, 0.78, 0.48)
+const C_POISON := Color(0.55, 0.9, 0.35)
 
 
 ## Gắn trạng thái hiệu ứng vào một đệ tử trong trận. effects = Passives.effects(u).
@@ -29,7 +30,7 @@ static func setup(f, effects: Array) -> void:
 	f["aura_pow"] = 0.0
 	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
 	f["dr_t"] = 0.0
-	f["hot"] = 0.0     # hồi dần mỗi giây (từ Bồ Đề Cam Lộ)
+	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch, Thanh Mộc Đan Lô)
 	f["hot_t"] = 0.0
 	f["pulse_next"] = 5.0
 
@@ -177,6 +178,12 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		if proc(u, e.src + ":stun", eff_rate(u, e)):
 			tg.stun_t = maxf(tg.stun_t, float(e.boss_dur) if tg.boss else float(e.dur))
 			emit(b, "stun_on_hit", u, tg)
+	for e in fx(u, "poison_on_hit"):
+		# độc: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn
+		var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
+		tg["psn"] = maxf(cur, float(e.per_sec) * float(u.pm))
+		tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), float(e.dur))
+		emit(b, "poison_on_hit", u, tg, 1.0)
 	for e in fx(u, "on_hit_heal"):
 		var amt := minf(float(e.flat), u.max_hp - u.hp)
 		if amt > 0.0:
@@ -235,6 +242,37 @@ static func on_hit_taken(b, src, tgt, d: float) -> void:
 		emit(b, "hit_slow_attacker", tgt, src, 1.0)
 
 
+## Hệ số sát thương của yêu src khi đánh đệ tử: Bách Hoa Mê Hương của Đan sư còn sống gần src làm yếu đi
+## (lấy nguồn mạnh nhất, không cộng dồn, trần FX_CAPS.weaken).
+static func weaken_mult(b, src) -> float:
+	var w := 0.0
+	for s in b.units:
+		if not s.alive:
+			continue
+		for e in fx(s, "weaken_aura"):
+			if b.dist(s, src) <= float(e.radius) + EPS:
+				w = maxf(w, float(e.pct))
+	return 1.0 - minf(w, float(VK.FX_CAPS.weaken))
+
+
+## Độc trên yêu (Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ xanh lá).
+## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
+static func tick_poison(b, dt: float) -> void:
+	for en in b.enemies:
+		if not en.alive or float(en.get("psn_t", 0.0)) <= 0.0:
+			continue
+		var step: float = minf(dt, float(en.psn_t))
+		var dmg: float = b.enemy_dmg(en, float(en.psn) * step)
+		en.hp -= dmg
+		en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
+		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + dmg
+		en["psn_show"] = float(en.get("psn_show", 0.0)) + dt
+		if float(en.psn_show) >= 1.0 - EPS or float(en.psn_t) <= 0.0:
+			b.add_fx(en.pos, b.dmg_text(float(en.psn_acc)), C_POISON, 0.0, false, false, en.row)
+			en["psn_acc"] = 0.0
+			en["psn_show"] = 0.0
+
+
 ## Đầu đợt (bước đầu tiên): giáp đầu đợt, buff công/hồi máu.
 static func wave_start(b) -> void:
 	for u in b.units:
@@ -274,6 +312,8 @@ static func tick(b, dt: float) -> void:
 				if b.dist(s, o) <= float(e.radius) + EPS:
 					o.aura_pow = maxf(float(o.aura_pow), float(e.pct))
 			emit(b, "aura_power", s, s, 3.0)
+		for e in fx(s, "weaken_aura"):
+			emit(b, "weaken_aura", s, s, 3.0)
 		for e in fx(s, "team_shield_pulse"):
 			if b.t >= float(s.pulse_next) - EPS:
 				s.pulse_next = maxf(float(s.pulse_next) + float(e.every), b.t + float(e.every)) # sống lại không bắt nhịp bù

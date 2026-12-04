@@ -11,7 +11,9 @@ const Game = preload("res://scripts/game.gd")
 const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
-const DAMAGE_FONT = preload("res://assets/fonts/damage_numbers.fnt")
+const DAMAGE_FONT = preload("res://assets/fonts/LilitaOne-Regular.ttf")
+var _realm_tex_cache := {} # đường dẫn ảnh cảnh giới → có file không
+var _shake_off := Vector2.ZERO # độ rung màn của khung đang vẽ (số sát thương đặt transform riêng rồi trả về)
 const GOLD := Color(0.85, 0.70, 0.37)
 const W := 900.0
 const H := 380.0
@@ -21,9 +23,20 @@ const H := 380.0
 const HORIZON_Y := 190.0
 const BG_SHIFT_Y := 23.75 # = 50px trên ảnh nền 1920×800 (mép sân trong ảnh ở y≈350 → 400)
 const ROW_Y := [236.0, 290.0, 344.0] # chân nhân vật ở hàng 1, 2, 3 (hàng 1 xa nhất)
-const ROW_SCALE := [0.62, 0.81, 1.0] # phối cảnh mạnh hơn: người ở xa chỉ bằng 62% người ở gần
-const CHAR_K := 0.8 # thu nhỏ mọi nhân vật / yêu cho vừa sân hẹp (sprite chibi vẽ sẵn cho cỡ này)
-const DEPTH_HAZE := 0.16 # người/yêu ở xa nhạt đi theo sương (0 = tắt)
+const ROW_SCALE := [0.9, 0.95, 1.0] # phối cảnh nhẹ: người ở xa chỉ nhỏ hơn 10% (trước 62%: cùng một đệ tử trông to nhỏ khác nhau)
+const CHAR_K := 0.95 # cỡ mọi nhân vật / yêu trên sân (trước 0,8: chibi quá nhỏ, khó nhìn)
+const DEPTH_HAZE := 0.07 # người/yêu ở xa nhạt đi theo sương (0 = tắt); thấp để chibi vẫn rõ
+const SPRITE_RIM := 1.2 # viền tối quanh sprite (px sân), 0 = tắt
+## Ngoại hình theo cảnh giới (Luyện Khí / Trúc Cơ / Kết Đan): cỡ người, màu viền, hào quang.
+## Có ảnh riêng characters_chibi/<môn>_truc_co.png / _ket_dan.png thì dùng ảnh đó (xem unit_sprite).
+const REALM_SCALE := [1.0, 1.1, 1.2]
+## Viền = 4 bản sao sprite lệch 1 chút, nhuộm màu viền: chỉ màu TỐI mới thành bóng viền; màu sáng (ngà/vàng, trước 2026-12-04)
+## nhuộm gần như nguyên màu sprite → chồng hình, nhân vật Trúc Cơ/Kết Đan bị nhoè. Cảnh giới giờ thể hiện bằng ảnh riêng.
+const REALM_RIM_W := [1.2, 1.2, 1.2] # độ dày viền (px sân) theo cảnh giới
+const REALM_RIM := [Color(0.05, 0.035, 0.03, 0.55), Color(0.05, 0.035, 0.03, 0.55), Color(0.12, 0.08, 0.02, 0.6)]
+const REALM_SUFFIX := ["", "_truc_co", "_ket_dan"]
+const AURA_TRUC_CO := "res://assets/characters/aura_truc_co.png"
+const AURA_KET_DAN := "res://assets/characters/aura_ket_dan.png"
 const AXIS_Y := 360.0
 ## Hoành độ (toạ độ sân 900×380) của vị trí 0 — ngay chân bậc thềm cổng tông môn, để vùng xếp quân bắt đầu sát cổng.
 const FIELD_X0 := 56.0
@@ -43,7 +56,7 @@ const ATTACK_FX := {
 	"dan": {"from": false, "enemy": true, "flip": false, "proj": "missile", "hit": false},
 	"loi": {"from": false, "enemy": true, "flip": false, "proj": "ball"},
 	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
-	"claw": {"from": false, "enemy": false, "flip": true},
+	"claw": {"from": false, "enemy": false, "flip": true, "body": true},
 	"act_the": {"from": true, "enemy": false, "flip": false},
 	"act_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
 	"act_loi": {"from": false, "enemy": true, "flip": false, "proj": "ball", "proj_scale": 1.25},
@@ -84,6 +97,8 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(W, H)
 	mouse_filter = MOUSE_FILTER_STOP
 	clip_contents = true # các lớp nền parallax và mây trôi vẽ lố ra ngoài khung
+	# sprite chibi 256px thu còn ~100px: dùng mipmap để nét không bị răng cưa/nhoè (ảnh chibi import có mipmap)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	summon_fx = SummonFx.new()
 	summon_fx.view = self
 	add_child(summon_fx)
@@ -181,7 +196,7 @@ func _process(delta: float) -> void:
 		var vt := rdt * minf(speed, 2.0)
 		for f in battle.fx:
 			f.life -= rdt
-			f.dy -= rdt * 26.0
+			f.dy -= rdt * (52.0 if _uses_damage_font(f.text) else 26.0) # số bay nhanh hơn để đòn liên tiếp không đè nhau
 		battle.fx = battle.fx.filter(func(f): return f.life > 0.0)
 		for v in battle.vfx:
 			if v.new:
@@ -196,7 +211,7 @@ func _process(delta: float) -> void:
 					if a.has("proj"):
 						skill_vfx.play_proj(v, a) # đạn bay tới đích rồi mới nổ
 					else:
-						skill_vfx.play(v, "atk", a.from, a.enemy, a.flip)
+						skill_vfx.play(v, "atk", a.from, a.enemy, a.flip, a.get("body", false))
 					v.px = true # đã phát bằng pixelfx: _draw_vfx bỏ nét vẽ tay
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
@@ -289,6 +304,8 @@ func battle_unit_at(p: Vector2):
 	var f: Array = battle.units.duplicate()
 	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
 	for u in f:
+		if not u.alive:
+			continue # đã biến mất khỏi sân: không hiện tooltip
 		var s := sc(u.row)
 		if Rect2(xp(u.pos) - 28 * s, gy(u.row) - 88 * s, 56 * s, 92 * s).has_point(p):
 			return u
@@ -449,14 +466,18 @@ func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
 	draw_string(font(), Vector2(c.x - 140, c.y), s, HORIZONTAL_ALIGNMENT_CENTER, 280, fs, col)
 
 
-func _draw_damage_number(text: String, center: Vector2, color: Color) -> void:
-	var size := 18
+## Số sát thương (Lilita One): viền tối dày + bóng đổ để nổi trên nền cỏ/sprite; mới bật ra thì phóng to rồi thu về (life 0,9 → 0,75).
+func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0) -> void:
+	var size := 22
 	var width := DAMAGE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var origin := Vector2(roundf(center.x - width / 2.0), roundf(center.y))
-	var shade := Color(0.10, 0.065, 0.05, color.a * 0.9)
-	for offset in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 2)]:
-		draw_string(DAMAGE_FONT, origin + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, shade)
+	var pop := 1.0 + clampf((life - 0.75) / 0.15, 0.0, 1.0) * 0.25
+	draw_set_transform(Vector2(roundf(center.x), roundf(center.y)) + _shake_off, 0.0, Vector2(pop, pop))
+	var origin := Vector2(-width / 2.0, 0.0)
+	var shade := Color(0.06, 0.04, 0.03, color.a * 0.95)
+	draw_string_outline(DAMAGE_FONT, origin + Vector2(0, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, color.a * 0.5))
+	draw_string_outline(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, shade)
 	draw_string(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	draw_set_transform(_shake_off, 0.0, Vector2.ONE)
 
 
 func _uses_damage_font(text: String) -> bool:
@@ -475,11 +496,52 @@ func foot(c: Vector2, w: float, col: Color) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE) -> void:
+## Vẽ sprite (đáy giữa ở center_bottom). Có viền tối mảnh quanh bóng nhân vật để chibi áo sáng không chìm vào nền cỏ.
+func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE, rim_col := REALM_RIM[0], rim_w := SPRITE_RIM) -> void:
 	var t: Texture2D = VK.tex(path)
 	if t == null:
 		return
-	draw_texture_rect(t, Rect2(center_bottom.x - size / 2.0, center_bottom.y - size, size, size), false, mod)
+	var r := Rect2(center_bottom.x - size / 2.0, center_bottom.y - size, size, size)
+	if SPRITE_RIM > 0.0 and mod.a > 0.05:
+		var rim := Color(rim_col, rim_col.a * mod.a)
+		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			draw_texture_rect(t, Rect2(r.position + o * rim_w, r.size), false, rim)
+	draw_texture_rect(t, r, false, mod)
+
+
+## Ảnh đệ tử theo cảnh giới: có file riêng cho Trúc Cơ / Kết Đan thì dùng, không thì dùng ảnh gốc của môn.
+func unit_sprite(u) -> String:
+	var base: String = VK.SECT[u.sect].sprite
+	var rl: int = clampi(int(u.realm), 0, 2)
+	if rl == 0:
+		return base
+	var alt: String = VK.chibi_path(base).get_basename() + REALM_SUFFIX[rl] + ".png"
+	if not _realm_tex_cache.has(alt):
+		_realm_tex_cache[alt] = ResourceLoader.exists(alt)
+	return alt if _realm_tex_cache[alt] else base
+
+
+## Vẽ đệ tử theo cảnh giới: hào quang phía sau (Kết Đan: quả đan vàng xoay chậm), vòng khí dưới chân (Trúc Cơ trở lên),
+## rồi sprite riêng của cảnh giới, to hơn một chút, cùng viền tối mảnh như Luyện Khí.
+func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
+	var rl: int = clampi(int(u.realm), 0, 2)
+	var size: float = 88.0 * s * REALM_SCALE[rl]
+	var a: float = mod.a
+	if rl >= 1:
+		var ring: Texture2D = VK.tex(AURA_TRUC_CO if rl == 1 else AURA_KET_DAN)
+		if rl == 2 and ring != null:
+			var pulse := 0.85 + 0.15 * sin(clock * 2.0 + float(u.id))
+			var orb := size * 1.25 * pulse
+			draw_set_transform(Vector2(x, g - size * 0.5) + _shake_off, clock * 0.4, Vector2.ONE)
+			draw_texture_rect(ring, Rect2(-orb / 2.0, -orb / 2.0, orb, orb), false, Color(1, 1, 1, 0.45 * a)) # nhạt: đậm quá làm nhân vật trông mờ
+			draw_set_transform(_shake_off, 0.0, Vector2.ONE)
+		var foot_ring: Texture2D = VK.tex(AURA_TRUC_CO)
+		if foot_ring != null:
+			var fw := size * 0.95
+			draw_set_transform(Vector2(x, g) + _shake_off, 0.0, Vector2(1.0, 0.5))
+			draw_texture_rect(foot_ring, Rect2(-fw / 2.0, -fw / 2.0, fw, fw), false, Color(1, 0.86, 0.5, 0.85 * a) if rl == 2 else Color(1, 1, 1, 0.75 * a))
+			draw_set_transform(_shake_off, 0.0, Vector2.ONE)
+	sprite(unit_sprite(u), Vector2(x, g), size, mod, REALM_RIM[rl], REALM_RIM_W[rl])
 
 
 # ---------------- draw ----------------
@@ -569,6 +631,7 @@ func _draw() -> void:
 	var off := Vector2.ZERO
 	if shake > 0.0:
 		off = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * shake
+	_shake_off = off
 	draw_set_transform(off, 0.0, Vector2.ONE)
 	var rect := Rect2(Vector2.ZERO, Vector2(W, H))
 	draw_rect(rect, Color(0.08, 0.065, 0.055))
@@ -695,8 +758,8 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 		draw_arc(Vector2.ZERO, 34 * s, 0, TAU, 40, Color(GOLD, alpha), 4.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	foot(Vector2(x, g), 48 * s, Color(VK.EL_COLOR[u.el], alpha))
-	sprite(VK.SECT[u.sect].sprite, Vector2(x, g + bob), 88 * s, haze(row, Color(1, 1, 1, alpha)))
-	_realm_pips(Vector2(x, g - 94 * s), u)
+	draw_unit_body(u, x, g + bob, s, haze(row, Color(1, 1, 1, alpha)))
+	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u)
 	if int(u.realm) == 0 and int(u.pts) > 1:
 		ctext("tầng %d" % int(u.pts), Vector2(x, g - 90 * s), 10, Color(0.93, 0.88, 0.8, alpha))
 	if u.pending:
@@ -715,7 +778,7 @@ func _draw_prep() -> void:
 		ctext("giữa sân", Vector2(z.end.x, z.position.y - 4), 10, Color(GOLD, 0.9))
 	var f: Array = game.on_field()
 	if f.is_empty() and not dragging:
-		ctext("Khai quẻ để chiêu mộ đệ tử", z.get_center(), 13, Color(0.93, 0.88, 0.8))
+		ctext("Bấm Chiêu mộ để nhận đệ tử", z.get_center(), 13, Color(0.93, 0.88, 0.8))
 	var drag_id := _drag_unit_id() if dragging else -1
 	# vẽ theo độ sâu, kể cả bóng mờ nơi sẽ thả
 	var items: Array = []
@@ -801,12 +864,14 @@ func _draw_battle() -> void:
 		var p := Vector2(xp(f.pos) + f.jx, (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
 		var color := Color(f.col, clampf(f.life * 1.6, 0.0, 1.0))
 		if _uses_damage_font(f.text):
-			_draw_damage_number(f.text, p, color)
+			_draw_damage_number(f.text, p, color, float(f.life))
 		else:
 			ctext(f.text, p, 16 if f.big else 13, color)
 
 
 func _draw_battle_unit(u, alpha := 1.0) -> void:
+	if not u.alive:
+		return # bị hạ: biến mất hẳn (cả bóng, vòng hành, thanh máu); hiệu ứng unit_die đã phát lúc gục
 	# nội suy giữa hai bước mô phỏng: đệ tử giờ chạy trên sân
 	var d: float = lerpf(float(u.get("prev_row", u.row)), float(u.row), alpha)
 	var s := sc(d)
@@ -816,14 +881,15 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var melee: bool = u.sect == "the"
 	var cx := base_x + _lunge(u.atk_t, 1.0, 18.0 if melee else -5.0)
 	var by := g + (sin(clock * 2.4 + u.ord) * 1.5 if u.alive else 6.0)
-	bar(base_x - 26 * s, g - 98 * s, 52 * s, u.hp / u.max_hp, Color(0.44, 0.81, 0.54), 5.0)
+	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 2)]
+	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, u.hp / u.max_hp, Color(0.44, 0.81, 0.54), 5.0)
 	foot(Vector2(cx, g), 48 * s, VK.EL_COLOR[u.el])
 	var mod := Color(1, 1, 1, a)
 	if not u.alive:
 		mod = Color(0.5, 0.5, 0.5, 0.4)
 	elif u.hit_t > 0.0:
 		mod = Color(1.6, 1.2, 1.2, a)
-	sprite(VK.SECT[u.sect].sprite, Vector2(cx, by), 88 * s, haze(d, mod))
+	draw_unit_body(u.u, cx, by, s, haze(d, mod))
 	if u.inv_t > 0.0:
 		draw_arc(Vector2(cx, by - 44 * s), 44 * s + sin(clock * 12.0) * 2.0, 0, TAU, 40, Color(1, 0.84, 0.42), 3.0)
 
