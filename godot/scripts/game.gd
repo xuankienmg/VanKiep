@@ -610,14 +610,14 @@ func change_element(id: int, el: String) -> bool:
 func _truyen_target(u):
 	var best = null
 	for o in units:
-		if o.id != u.id and o.sect == u.sect and (best == null or int(o.pts) > int(best.pts) or (int(o.pts) == int(best.pts) and o.id < best.id)):
+		if o.id != u.id and o.pos >= 0.0 and o.sect == u.sect and (best == null or int(o.pts) > int(best.pts) or (int(o.pts) == int(best.pts) and o.id < best.id)):
 			best = o
 	return best
 
 
 func can_truyen_cong(id: int) -> bool:
 	var u = get_unit(id)
-	return bool(mods.get("truyen_cong", false)) and u != null and int(u.pts) >= 3 and _truyen_target(u) != null
+	return phase == "prep" and bool(mods.get("truyen_cong", false)) and u != null and int(u.pts) >= 3 and _truyen_target(u) != null
 
 
 ## Phế bỏ đệ tử: nhận linh thạch; truyen = Truyền Công (nếu được): đồng môn +tu vi/3 thay vì linh thạch.

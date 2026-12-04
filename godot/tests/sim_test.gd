@@ -1469,7 +1469,7 @@ func test_tree_unit_choice() -> void:
 	check(g.can_truyen_cong(a.id), "Tu vi 3 + có đồng môn → truyền được")
 	g.tan_cong(a.id, true)
 	check(g.get_unit(a.id) == null and g.stones == st0, "Truyền Công: người bị phế biến mất, không nhận linh thạch")
-	check(int(mate.pts) == 3, "Đồng môn tu vi cao nhất +1 tu vi")
+	check(int(mate.pts) == 3 and int(u.pts) == 1, "Đồng môn tu vi cao nhất +1 tu vi (không phải người tu vi thấp)")
 	var lone: Dictionary = g.recruit("the", 4, "Thổ")
 	check(not g.can_truyen_cong(lone.id), "Không có đồng môn → không truyền")
 	var g0 = Game.new(61)
