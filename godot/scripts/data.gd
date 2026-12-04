@@ -178,6 +178,11 @@ const SYM_TEX := {
 	"the": A + "board/min/sym_the.png", "kiem": A + "board/min/sym_kiem.png", "loi": A + "board/min/sym_loi.png",
 	"dan": A + "board/min/sym_dan.png", "tap": A + "board/min/sym_tap.png",
 }
+## Biểu tượng nét vàng trên vòng Bát Quái (bàn chiêu mộ). Tạp khí không có ảnh: vẽ ký hiệu khói "≋".
+const BQ_TEX := {
+	"the": A + "board/bat_quai/sym_the.png", "kiem": A + "board/bat_quai/sym_kiem.png",
+	"loi": A + "board/bat_quai/sym_loi.png", "dan": A + "board/bat_quai/sym_dan.png",
+}
 const REALMS := ["Luyện Khí", "Trúc Cơ", "Kết Đan"]
 
 const ENEMY := {
@@ -243,6 +248,7 @@ const BG_HOME := A + "backgrounds/bg_title.png"
 const BG_LANE := A + "backgrounds/bg_lane.png"
 const BG_DEFAULT_FOREST := "bamboo"
 const BG_FOREST_MAPS := {
+	"ink": A + "backgrounds/forest/ink.png", # tranh thuỷ mặc (UI 2026-12-04); có file thì battle_view dùng mặc định
 	"bamboo": A + "backgrounds/forest/bamboo.png",
 	"pine": A + "backgrounds/forest/pine.png",
 	"maple": A + "backgrounds/forest/maple.png",

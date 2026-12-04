@@ -598,6 +598,8 @@ func _bg_layers() -> Array:
 
 
 func _forest_background() -> Texture2D:
+	if forest_map == VK.BG_DEFAULT_FOREST and ResourceLoader.exists(VK.BG_FOREST_MAPS.ink):
+		forest_map = "ink" # nền thuỷ mặc đã có thì dùng thay rừng tre
 	var path := String(VK.BG_FOREST_MAPS.get(forest_map, ""))
 	return VK.tex(path) if not path.is_empty() else null
 
@@ -609,7 +611,7 @@ func _draw_forest_atmosphere() -> void:
 		_draw_forest_mist(mist, Vector2(396, 53), 80.0, 37.0, 26.0, 0.38, 10.0)
 		_draw_forest_mist(mist, Vector2(459, 57), 117.0, 30.0, 15.0, 0.22, 14.0)
 	var cranes := VK.tex(VK.BG_FOREST_CRANES)
-	if cranes == null:
+	if cranes == null or forest_map == "ink": # tranh thuỷ mặc đã vẽ sẵn đàn hạc
 		return
 	var progress := fposmod(clock + 11.0, 38.0) / 38.0
 	var flock := Vector2(lerpf(-108.0, W + 72.0, progress), 51.0 - sin(progress * PI) * 17.0)
@@ -778,7 +780,14 @@ func _draw_prep() -> void:
 		ctext("giữa sân", Vector2(z.end.x, z.position.y - 4), 10, Color(GOLD, 0.9))
 	var f: Array = game.on_field()
 	if f.is_empty() and not dragging:
-		ctext("Bấm Chiêu mộ để nhận đệ tử", z.get_center(), 13, Color(0.93, 0.88, 0.8))
+		var stroke := VK.tex("res://assets/ui/brush_stroke.png")
+		if stroke != null:
+			# kiểu thuỷ mặc: chữ mực trên nền đất, nét cọ gạch dưới
+			var hc := z.get_center()
+			draw_texture_rect(stroke, Rect2(hc.x - 105, hc.y + 2, 230, 14), false, Color(1, 1, 1, 0.7))
+			ctext("Bấm Chiêu mộ để nhận đệ tử", hc, 15, Color(0.2, 0.15, 0.11), false)
+		else:
+			ctext("Bấm Chiêu mộ để nhận đệ tử", z.get_center(), 13, Color(0.93, 0.88, 0.8))
 	var drag_id := _drag_unit_id() if dragging else -1
 	# vẽ theo độ sâu, kể cả bóng mờ nơi sẽ thả
 	var items: Array = []

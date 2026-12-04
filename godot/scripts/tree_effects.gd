@@ -133,7 +133,7 @@ static func summary(m: Dictionary) -> Array:
 	if m.wave_first_spin_discount_pct: out.append(["Lần chiêu mộ đầu mỗi đợt", "−%d%%" % m.wave_first_spin_discount_pct])
 	if m.tam_tai_add: out.append(["Tam Tài", "+%d linh thạch" % m.tam_tai_add])
 	if m.miss_refund: out.append(["Chiêu mộ trượt hoàn", "%d linh thạch" % m.miss_refund])
-	if m.respin_add: out.append(["Lượt xoay lại mỗi đợt", "%d" % (1 + m.respin_add)])
+	if m.respin_add: out.append(["Lượt xoay vòng mỗi đợt", "%d" % (1 + m.respin_add)])
 	if m.qi_need_add: out.append(["Khí vận cần trượt", "%d lần" % m.qi_need_add])
 	if m.max_combo_add: out.append(["Combo tối đa", "+%d lần rơi" % m.max_combo_add])
 	if m.refresh_base_add: out.append(["Giá làm mới Phường Thị", "%d" % m.refresh_base_add])
@@ -170,7 +170,7 @@ static func summary(m: Dictionary) -> Array:
 	if m.offer_add: out.append(["Lựa chọn khi Trúc Cơ", "+%d" % m.offer_add])
 	if m.dao_van_per_run: out.append(["Đạo Vận mỗi ván", "+%d" % m.dao_van_per_run])
 	if m.dao_van_per_ket_dan: out.append(["Đạo Vận mỗi Kết Đan", "+%d" % m.dao_van_per_ket_dan])
-	var choice_names := {"respin_row": "Xoay lại hàng", "favored_sect": "Chọn môn ưu tiên", "preview_col": "Xem trước cột", "hold_col": "Giữ cột",
+	var choice_names := {"respin_row": "Xoay vòng hai chiều", "favored_sect": "Chọn môn ưu tiên", "preview_col": "Xem trước trung cung", "hold_col": "Giữ trung cung",
 		"first_refresh_free": "Làm mới đầu đợt miễn phí", "shop_hold": "Ký gửi hàng", "sell_pill": "Bán đan", "shop_unit_khac": "Đệ tử bán khắc yêu",
 		"boss_free_rare": "Món hiếm miễn phí sau boss", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
 		"truyen_cong": "Truyền Công", "offer_reroll": "Rút lại bảng chọn", "cross_merge_two": "Hợp khác môn học 2 bị động"}

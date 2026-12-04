@@ -5,18 +5,56 @@ extends "res://scripts/ui/ui_result.gd"
 
 # ================= HIỆU ỨNG CHIÊU MỘ =================
 func _update_cells() -> void:
+	var empty: bool = G.grid.is_empty()
 	for i in 9:
 		var c: Dictionary = cells[i]
-		var s: String = G.grid[i] if not G.grid.is_empty() else ""
-		var hit: bool = not G.grid.is_empty() and G.hit_cells.has(i)
-		c.pc.add_theme_stylebox_override("panel", box(Color(0.2, 0.16, 0.1) if hit else C_PANEL2, C_GOLD if hit else C_LINE, 2 if hit else 1, 8, 4))
-		c.tr.texture = VK.tex(VK.SYM_TEX[s]) if s != "" else null
+		var hit: bool = not empty and G.hit_cells.has(i)
+		if empty:
+			c.tr.texture = null
+			c.tapl.text = "?"
+			c.tapl.visible = true
+			c.lbl.text = ""
+		else:
+			_set_cell(i, G.grid[i])
+		_set_el(i, _cell_el(i), hit, _hit_col(i) if hit else C_GOLD)
 		c.tr.modulate = Color.WHITE
 		c.tr.scale = Vector2.ONE
-		c.tr.position.y = REST_Y
-		c.lbl.text = VK.SYM[s] if s != "" else "?"
-		c.lbl.add_theme_color_override("font_color", Color(0.95, 0.9, 0.82))
+		c.tr.position.y = c.sz * 0.12
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
+	# đường trúng cuối cùng giữ sáng trên vòng
+	dial.hit_lines = []
+	if not empty:
+		for li in G.hits:
+			dial.hit_lines.append({"li": li, "col": SECT_COL.get(G.grid[Game.LINES[li][0]], C_GOLD)})
+
+
+## Hành viền của cung i (rỗng khi chưa chiêu mộ lần nào).
+func _cell_el(i: int) -> String:
+	return G.els[i] if G != null and G.els.size() == 9 else ""
+
+
+## Màu đường trúng đi qua cung i (theo môn của bàn hiện tại).
+func _hit_col(i: int) -> Color:
+	var s: String = G.grid[i] if not G.grid.is_empty() else ""
+	return SECT_COL.get(s, C_GOLD)
+
+
+## Cung tròn: viền và quầng theo hành el; trúng thì viền dày, sáng theo màu môn.
+func _set_el(i: int, el: String, hit := false, hit_col := C_GOLD) -> void:
+	var c: Dictionary = cells[i]
+	var ec: Color = VK.EL_COLOR[el] if el != "" else C_GOLD.darkened(0.3)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.16, 0.1, 0.05, 0.96) if not hit else Color(0.3, 0.19, 0.07, 0.98)
+	sb.border_color = hit_col.lightened(0.2) if hit else ec
+	sb.set_border_width_all(4 if hit else (3 if i == Game.CENTER else 2))
+	sb.set_corner_radius_all(int(c.sz / 2.0))
+	sb.set_content_margin_all(0)
+	sb.shadow_color = Color(hit_col if hit else ec, 0.75 if hit else 0.45)
+	sb.shadow_size = 12 if hit else 5
+	sb.anti_aliasing = true
+	c.pc.add_theme_stylebox_override("panel", sb)
+	c.ell.text = el
+	c.ell.add_theme_color_override("font_color", ec.lightened(0.25))
 
 
 func do_spin() -> void:
@@ -26,9 +64,9 @@ func do_spin() -> void:
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
-	var held: int = G.held_col # ◇ Định Quẻ: cột giữ nguyên đứng yên khi quay (G.spin xoá cờ)
+	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	G.spin()
-	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "held": held}
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
 	rolling = true
@@ -38,69 +76,108 @@ func do_spin() -> void:
 	roll_tick = 0.0
 	roll_stop = []
 	roll_done = []
+	# dừng lần lượt theo chiều kim đồng hồ từ cung Bắc, trung cung sau cùng
+	const STOP_ORDER := [1, 2, 5, 8, 7, 6, 3, 0, 4]
 	for i in 9:
-		var kept: bool = held >= 0 and i % 3 == held
-		roll_stop.append(0.45 + float(i % 3) * 0.2 + float(i / 3) * 0.06)
-		roll_done.append(kept) # cột giữ đứng yên
+		roll_stop.append(0.45 + float(STOP_ORDER.find(i)) * 0.09)
+		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_GOLD if kept else C_LINE, 2 if kept else 1, 8, 4))
-		if kept:
-			_set_cell(i, roll_info.steps[0].grid[i])
-			cells[i].tr.modulate = Color.WHITE
+		_set_el(i, "")
+	dial.hit_lines = []
+	dial.spinning = true
+	if locked_idx >= 0:
+		_set_cell(locked_idx, roll_info.steps[0].grid[locked_idx])
 	spin_btn.disabled = true
 	btn_go.disabled = true
 	_render_header()
 
 
-## Xoay lại cột c: chỉ 3 ô của cột đó quay, các ô khác đứng yên; sau đó chạy chuỗi rơi như chiêu mộ.
-func do_respin(c: int) -> void:
-	if rolling or G == null or not G.can_respin() or bview.battle != null:
+## Xoay vòng ngoài 45° (miễn phí, G.rotate_max() lần mỗi đợt): biểu tượng 8 cung ngoài trượt theo vòng sang cung kế
+## (dir = 1 chiều kim đồng hồ; -1 ngược chiều — ◇ Hoành Chuyển), viền hành và trung cung đứng yên;
+## xong thì xét đường + combo như chiêu mộ.
+func do_rotate(dir := 1) -> void:
+	if rolling or G == null or not G.can_rotate(dir) or bview.battle != null:
 		return
 	var units_before: int = G.units.size()
-	G.respin_col(c)
-	_start_respin(units_before, [c, c + 3, c + 6])
-
-
-## ◇ Hoành Chuyển: xoay lại hàng r (dùng chung lượt xoay lại với cột).
-func do_respin_row(r: int) -> void:
-	if rolling or G == null or not G.can_respin() or bview.battle != null or not G.mods.get("respin_row", false):
-		return
-	var units_before: int = G.units.size()
-	G.respin_row(r)
-	_start_respin(units_before, [r * 3, r * 3 + 1, r * 3 + 2])
-
-
-## Hoạt cảnh xoay lại: chỉ các ô `mine` quay (dừng lần lượt), ô khác đứng yên; rồi chuỗi rơi như khai quẻ.
-func _start_respin(units_before: int, mine_cells: Array) -> void:
+	var old_grid: Array = G.grid.duplicate()
+	G.rotate_ring(dir)
+	_rot_dir = dir
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
 	rolling = true
+	roll_t = -999.0 # không chạy nhánh quay nhảy hình
 	_render_shop()
-	_render_board_choices(false)
-	roll_t = 0.0
-	roll_tick = 0.0
-	roll_stop = []
-	roll_done = []
-	for i in 9:
-		var mine: bool = mine_cells.has(i)
-		roll_stop.append(0.35 + float(mine_cells.find(i) if mine else 0) * 0.12)
-		roll_done.append(not mine)
-		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 8, 4))
-		if not mine:
-			_set_cell(i, roll_info.steps[0].grid[i])
-			cells[i].tr.modulate = Color.WHITE
 	spin_btn.disabled = true
 	btn_go.disabled = true
-	for rb in respin_btns:
-		rb.disabled = true
+	rotate_btn.disabled = true
+	rotate_ccw_btn.disabled = true
+	_render_board_choices(false)
 	_render_header()
+	dial.hit_lines = []
+	for i in 9:
+		cells[i].glow.modulate = Color(1, 1, 1, 0)
+		_set_el(i, _cell_el(i))
+		_set_cell(i, old_grid[i])
+	sfx.play("tick", 0.8)
+	# bóng biểu tượng nổi trên cùng vòng (để không bị cung kế bên che), ruột cung thật ẩn trong lúc trượt
+	_rot_ghosts = []
+	for i in Game.RING:
+		var c: Dictionary = cells[i]
+		var gh: Control
+		if c.tr.texture != null:
+			var t := TextureRect.new()
+			t.texture = c.tr.texture
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			gh = t
+		else:
+			var lb := label("≋", int(c.sz * 0.4), Color(0.78, 0.8, 0.86))
+			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			gh = lb
+		var gs: float = c.sz * 0.6
+		gh.size = Vector2(gs, gs)
+		gh.mouse_filter = MOUSE_FILTER_IGNORE
+		dial.add_child(gh)
+		_rot_ghosts.append({"n": gh, "i": i})
+		c.holder.visible = false
+	_rotate_step(0.0)
+	var run_g = G
+	var tw := create_tween()
+	tw.tween_method(_rotate_step, 0.0, 1.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	for gd in _rot_ghosts:
+		gd.n.queue_free()
+	_rot_ghosts = []
+	for i in 9:
+		cells[i].holder.visible = true
+	if G != run_g:
+		return
+	for i in 9:
+		_set_cell(i, roll_info.steps[0].grid[i])
+	sfx.play("stop", 1.0)
+	_play_cascade()
+
+
+var _rot_dir := 1 # chiều của lần xoay vòng đang chạy hoạt cảnh
+var _rot_ghosts: Array = [] # bóng biểu tượng đang trượt khi xoay vòng: [{n: Control, i: ô gốc}]
+
+
+## Dời bóng biểu tượng của mỗi cung ngoài dọc vòng t × 45°.
+func _rotate_step(t: float) -> void:
+	for gd in _rot_ghosts:
+		var a: float = dial.CELL_ANGLE[int(gd.i)] + 45.0 * t * _rot_dir
+		var p: Vector2 = dial.center() + Vector2(sin(deg_to_rad(a)), -cos(deg_to_rad(a))) * dial.R
+		gd.n.position = p - gd.n.size / 2.0 - Vector2(0, cells[int(gd.i)].sz * 0.08)
 
 
 func _set_cell(i: int, s: String) -> void:
-	cells[i].tr.texture = VK.tex(VK.SYM_TEX[s])
-	cells[i].lbl.text = VK.SYM[s]
+	var c: Dictionary = cells[i]
+	c.tr.texture = VK.tex(VK.BQ_TEX[s]) if VK.BQ_TEX.has(s) else null
+	c.tapl.text = "≋"
+	c.tapl.visible = s == "tap"
+	c.lbl.text = VK.SECT[s].name if VK.SECT.has(s) else VK.SYM.get(s, "")
 
 
 func _roll_process(dt: float) -> void:
@@ -118,6 +195,7 @@ func _roll_process(dt: float) -> void:
 		if roll_t >= roll_stop[i]:
 			roll_done[i] = true
 			_set_cell(i, roll_info.steps[0].grid[i])
+			_set_el(i, _cell_el(i))
 			var tr: TextureRect = cells[i].tr
 			tr.modulate = Color.WHITE
 			tr.pivot_offset = tr.size / 2.0
@@ -127,9 +205,12 @@ func _roll_process(dt: float) -> void:
 		else:
 			all_done = false
 			if flip:
-				_set_cell(i, syms[randi() % syms.size()])
+				# trung cung không bao giờ ra Tạp khí, kể cả lúc nhảy hình
+				_set_cell(i, syms[randi() % (4 if i == Game.CENTER else syms.size())])
+				_set_el(i, VK.ELS[randi() % 5]) # viền đổi hành liên tục
 				cells[i].tr.modulate = Color(1, 1, 1, 0.7)
 	if all_done:
+		dial.spinning = false
 		roll_t = -999.0 # dừng nhánh quay, chuyển sang chuỗi rơi
 		_play_cascade()
 
@@ -151,11 +232,18 @@ func _play_cascade() -> void:
 				sfx.play("miss")
 				_banner("Trượt", Color(0.75, 0.69, 0.6), 22)
 			break
-		# 1. sáng các ô của đường trúng
+		# 1. sáng các ô và đường trúng trên vòng (màu theo môn)
+		dial.hit_lines = []
+		var cell_col := {}
+		for li in hits:
+			var lc: Color = SECT_COL.get(st.grid[Game.LINES[li][0]], C_GOLD)
+			dial.hit_lines.append({"li": li, "col": lc})
+			for ci in Game.LINES[li]:
+				cell_col[ci] = lc
 		for i in hcells:
 			var c: int = i % 3
 			var cell: Dictionary = cells[i]
-			cell.pc.add_theme_stylebox_override("panel", box(Color(0.2, 0.16, 0.1), C_GOLD, 2, 8, 4))
+			_set_el(i, _cell_el(i), true, cell_col.get(i, C_GOLD))
 			var g: TextureRect = cell.glow
 			var tw := create_tween()
 			tw.set_loops(2)
@@ -175,6 +263,7 @@ func _play_cascade() -> void:
 			# mỗi đường trúng ra 1 đệ tử, cùng thứ tự với hits → đệ tử thứ k bay ra từ đường thứ k
 			var line: Array = Game.LINES[hits[mini(k, hits.size() - 1)]]
 			var from: Vector2 = to_field * cells[line[1]].pc.get_global_rect().get_center()
+			dial.flash_el(nu.el) # nút ngũ hành của linh căn vừa ra sáng lên
 			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from)
 		# gộp theo môn: "Chiêu mộ 2 Kiếm tu, Lôi phù sư!"
 		var per_sect := {}
@@ -203,6 +292,7 @@ func _play_cascade() -> void:
 			break # đã tới giới hạn combo: hàng trúng cuối cùng giữ nguyên trên bàn
 		# 2. vỡ
 		sfx.play("pop")
+		dial.hit_lines = []
 		for i in hcells:
 			var cell: Dictionary = cells[i]
 			var tr: TextureRect = cell.tr
@@ -226,7 +316,7 @@ func _play_cascade() -> void:
 			for r in 3:
 				var i := r * 3 + c
 				var cell: Dictionary = cells[i]
-				cell.pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 8, 4))
+				_set_el(i, _cell_el(i))
 				_set_cell(i, next_grid[i])
 				var tr: TextureRect = cell.tr
 				tr.scale = Vector2.ONE
@@ -235,10 +325,11 @@ func _play_cascade() -> void:
 				tr.modulate = Color(1, 1, 1, 0.0 if is_new else 1.0)
 				if drop == 0:
 					continue
-				tr.position.y = REST_Y - drop * PITCH
+				var rest: float = cell.sz * 0.12
+				tr.position.y = rest - drop * 26.0 # rơi từ phía trên cung (khoảng cách cố định trên vòng)
 				var tw := create_tween()
 				tw.set_parallel(true)
-				tw.tween_property(tr, "position:y", REST_Y, 0.38 + c * 0.04).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+				tw.tween_property(tr, "position:y", rest, 0.38 + c * 0.04).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 				if is_new:
 					tw.tween_property(tr, "modulate:a", 1.0, 0.18)
 		get_tree().create_timer(0.3).timeout.connect(func(): sfx.play("stop", 0.8))

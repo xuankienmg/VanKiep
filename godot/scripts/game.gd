@@ -22,10 +22,15 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
-var respins_used := 0 # số lượt xoay lại đã dùng trong đợt (tối đa respin_max())
+var rotations_used := 0 # số lượt xoay vòng ngoài (rotate_ring) đã dùng trong đợt (tối đa rotate_max())
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
+## Hành (VK.ELS) của viền 9 cung — "phần ngoài" vòng Bát Quái, rút lại mỗi lần chiêu mộ (xoay vòng không đổi).
+## Đệ tử của một đường trúng mang linh căn theo viền: xem line_el.
+var els: Array = []
+## Trung cung (ô 4, "viên chính") không bao giờ ra Tạp khí.
+const CENTER := 4
 ## 8 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo.
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 ## Số đợt một ván (= VK.WAVES.size()); thắng đợt cuối là thắng ván.
@@ -257,7 +262,7 @@ func qi_need() -> int:
 
 ## Giá chiêu mộ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
 func spin_cost() -> int:
-	var hold := HOLD_COST if held_col >= 0 else 0 # Định Quẻ: giữ cột tốn thêm
+	var hold := HOLD_COST if held_center else 0 # Định Quẻ: giữ trung cung tốn thêm
 	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
 		return hold
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
@@ -297,43 +302,81 @@ func roll_sym() -> String:
 	return "tap"
 
 
+## Rút cho trung cung: chỉ trong 4 môn phái, theo trọng số môn (Tạp khí bị loại; Chủ Môn vẫn ×1,3 qua sym_weights).
+func roll_sect() -> String:
+	var w := sym_weights()
+	var total := 0
+	for k in VK.SECT_KEYS:
+		total += int(w[k])
+	if total <= 0:
+		return VK.SECT_KEYS[rng.randi_range(0, 3)]
+	var r := rng.randi_range(0, total - 1)
+	for k in VK.SECT_KEYS:
+		if r < int(w[k]):
+			return k
+		r -= int(w[k])
+	return VK.SECT_KEYS[3]
+
+
+## Rút cho ô i: trung cung dùng roll_sect, ô khác dùng roll_sym.
+func roll_cell(i: int) -> String:
+	return roll_sect() if i == CENTER else roll_sym()
+
+
+## Linh căn đệ tử của đường li theo viền els: hành có ở ≥2 trong 3 cung; ba hành khác nhau → hành cung giữa đường.
+static func line_el(li: int, e: Array) -> String:
+	var l: Array = LINES[li]
+	var a: String = e[l[0]]
+	var b: String = e[l[1]]
+	var c: String = e[l[2]]
+	if a == b or a == c:
+		return a
+	return b # b == c, hoặc ba hành khác nhau → cung giữa
+
+
 const HOLD_COST := 5
-var held_col := -1 # Định Quẻ: cột giữ nguyên ở lần chiêu mộ kế
+var held_center := false # Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
 var favored := "" # Chủ Môn: môn ưu tiên của đợt
 var wave_spins := 0 # số lần chiêu mộ trong đợt hiện tại
 
 
-## Rút 9 ô cho lần chiêu mộ kế trên rng (giữ cột held_col, Khí vận đè hàng giữa). Dùng chung cho spin và preview_col.
-func _draw_grid() -> Array:
+## Rút bàn cho lần chiêu mộ kế trên rng: 9 ô (roll_cell; Định Quẻ giữ trung cung cũ, không rút), 9 hành viền,
+## rồi Khí vận đè hàng giữa (đang giữ trung cung thì hàng giữa theo môn trung cung, không rút).
+## Trả {"grid", "els"}. Dùng chung cho spin và preview_center — cây trống thì thứ tự rút y hệt luật gốc.
+func _draw_grid() -> Dictionary:
+	var keep := held_center and grid.size() == 9
 	var gr: Array = []
 	for i in 9:
-		if held_col >= 0 and i % 3 == held_col and grid.size() == 9:
-			gr.append(grid[i])
+		if keep and i == CENTER:
+			gr.append(grid[CENTER])
 		else:
-			gr.append(roll_sym())
+			gr.append(roll_cell(i))
+	var e: Array = []
+	for i in 9:
+		e.append(VK.ELS[rng.randi_range(0, 4)])
 	if miss >= qi_need():
-		var s: String = VK.SECT_KEYS[rng.randi_range(0, 3)]
+		var s: String = gr[CENTER] if keep else VK.SECT_KEYS[rng.randi_range(0, 3)]
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
-	return gr
+	return {"grid": gr, "els": e}
 
 
-## Tiên Tri: 3 ký hiệu cột trái (ô 0, 3, 6) của lần chiêu mộ kế; không đổi trạng thái.
-func preview_col() -> Array:
+## Tiên Tri: ký hiệu trung cung (ô 4) của lần chiêu mộ kế (đã tính Khí vận, Định Quẻ); không đổi trạng thái. "" nếu không có nút.
+func preview_center() -> String:
 	if not bool(mods.get("preview_col", false)):
-		return []
+		return ""
 	var saved := rng.state
-	var gr := _draw_grid()
+	var d := _draw_grid()
 	rng.state = saved
-	return [gr[0], gr[3], gr[6]]
+	return d.grid[CENTER]
 
 
-## Định Quẻ: chọn/bỏ cột c (0–2) giữ nguyên ở lần chiêu mộ kế. Cần đã có bàn.
-func toggle_hold(c: int) -> bool:
-	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9 or c < 0 or c > 2:
+## Định Quẻ: bật/tắt giữ nguyên trung cung ở lần chiêu mộ kế (giá +HOLD_COST). Cần đã có bàn.
+func toggle_hold_center() -> bool:
+	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9:
 		return false
-	held_col = -1 if held_col == c else c
+	held_center = not held_center
 	return true
 
 
@@ -358,8 +401,10 @@ func spin() -> void:
 	stats.spins += 1
 	wave_spins += 1
 	qi = miss >= qi_need()
-	var gr: Array = _draw_grid()
-	held_col = -1
+	var d := _draw_grid()
+	var gr: Array = d.grid
+	els = d.els
+	held_center = false
 	var any_hit := _resolve(gr)
 	if not any_hit:
 		miss += 1
@@ -374,8 +419,8 @@ func spin() -> void:
 	shop.on_spin()
 
 
-## Số lượt xoay lại mỗi đợt: 1 + cây (Tái Chuyển).
-func respin_max() -> int:
+## Số lượt xoay vòng ngoài mỗi đợt: 1 + cây (Tái Chuyển, mods respin_add).
+func rotate_max() -> int:
 	return 1 + int(mods.get("respin_add", 0))
 
 
@@ -384,35 +429,40 @@ func max_combo() -> int:
 	return MAX_COMBO + int(mods.get("max_combo_add", 0))
 
 
-## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, số lượt mỗi đợt theo respin_max(), chỉ khi đã có bàn.
+## 8 cung ngoài của vòng Bát Quái theo chiều kim đồng hồ từ Bắc (chỉ số ô bàn 3×3): B, ĐB, Đ, ĐN, N, TN, T, TB.
+const RING := [1, 2, 5, 8, 7, 6, 3, 0]
+
+
+## Xoay vòng ngoài 45°: miễn phí, rotate_max() lần mỗi đợt, chỉ khi đã có bàn.
 ## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần chiêu mộ.
 func can_respin() -> bool:
-	return phase == "prep" and respins_used < respin_max() and grid.size() == 9
+	return phase == "prep" and rotations_used < rotate_max() and grid.size() == 9
 
 
-func respin_col(c: int) -> void:
-	if c < 0 or c > 2:
+## Bàn sau khi 8 cung ngoài dịch 1 nấc (dir = 1: theo chiều kim đồng hồ, -1: ngược chiều); trung cung và viền hành (els) đứng yên.
+## Không rút mới. Xoay 45° đưa các bộ ba "tâm ở góc" (vd B–ĐB–Đ) về vị trí hàng/cột ngoài;
+## 4 đường xuyên tâm chỉ đổi chỗ cho nhau nên không đổi trúng/trượt.
+static func ring_rotated(g: Array, dir := 1) -> Array:
+	var out: Array = g.duplicate()
+	for k in RING.size():
+		out[RING[posmod(k + dir, RING.size())]] = g[RING[k]]
+	return out
+
+
+## Có xoay được theo chiều dir không: chiều kim đồng hồ luôn được; ngược chiều cần Hoành Chuyển (mods respin_row).
+func can_rotate(dir := 1) -> bool:
+	if dir == -1 and not bool(mods.get("respin_row", false)):
+		return false
+	return (dir == 1 or dir == -1) and can_respin()
+
+
+func rotate_ring(dir := 1) -> void:
+	if not can_rotate(dir):
 		return
-	_respin_cells([c, c + 3, c + 6], "cột %d" % (c + 1))
-
-
-## Hoành Chuyển: xoay lại hàng r (0–2), dùng chung lượt xoay lại.
-func respin_row(r: int) -> void:
-	if not bool(mods.get("respin_row", false)) or r < 0 or r > 2:
-		return
-	_respin_cells([r * 3, r * 3 + 1, r * 3 + 2], "hàng %d" % (r + 1))
-
-
-func _respin_cells(cells_idx: Array, label: String) -> void:
-	if not can_respin():
-		return
-	respins_used += 1
+	rotations_used += 1
 	stats["respins"] = int(stats.get("respins", 0)) + 1
-	var gr: Array = grid.duplicate()
-	for i in cells_idx:
-		gr[i] = roll_sym()
-	if not _resolve(gr):
-		add_log("Xoay lại %s: trượt." % label)
+	if not _resolve(ring_rotated(grid, dir)):
+		add_log("Xoay vòng Bát Quái: trượt.")
 
 
 ## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
@@ -455,12 +505,14 @@ func _resolve(gr: Array) -> bool:
 			col.append_array(surv)
 			for r in 3:
 				ng[r * 3 + c] = col[r]
+		if ng[CENTER] == "tap": # Tạp khí rơi vào trung cung → rút lại một môn
+			ng[CENTER] = roll_sect()
 		cur = ng
 	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
 	for st in steps:
 		for li in st.hits:
 			var s: String = st.grid[LINES[li][0]]
-			var nu := recruit(s)
+			var nu := recruit(s, 1, "", null, line_el(li, els) if els.size() == 9 else "")
 			st.recruits.append(s)
 			st.recruit_ids.append(nu.id)
 	grid = cur
@@ -492,12 +544,15 @@ static func line_cells(line_ids: Array) -> Array:
 
 
 ## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (cửa hàng).
-## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit. Trả về đệ tử đó.
-func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) -> Dictionary:
+## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit.
+## board_el: linh căn theo viền vòng Bát Quái (chiêu mộ); Căn Cốt vẫn ghi đè nếu đang có hiệu lực. Trả về đệ tử đó.
+func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, board_el := "") -> Dictionary:
 	var u := make_unit(sect, r)
 	if el != "":
 		u.el = el
 	else:
+		if board_el != "":
+			u.el = board_el
 		_apply_can_cot(u)
 	if pts > 1:
 		set_pts(u, pts)
@@ -1057,8 +1112,8 @@ func finish_wave(res: String) -> void:
 	if boss_heal:
 		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
 	paid_spins = 0
-	respins_used = 0
-	held_col = -1
+	rotations_used = 0
+	held_center = false
 	favored = ""
 	wave_spins = 0
 	element_changed = false

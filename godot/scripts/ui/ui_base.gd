@@ -31,13 +31,13 @@ const Passives = preload("res://scripts/passives.gd")
 
 
 ## Chiều cao dành cho mọi thứ không phải sân trong cột giữa (đo thực tế): thanh trên 61, lề 28, dải yêu triều 32, khoảng cách 24, thanh dưới 124.
-const FIELD_RESERVED_H := 380.0 # thanh trên + dải dự báo + dock dưới + lề: phần chiều cao sân không được dùng
+const FIELD_RESERVED_H := 422.0 # thanh trên + dải dự báo + dock dưới + lề: phần chiều cao sân không được dùng
 
 
 const DOCK_H := 196.0
 
 
-const CELL_W := 96.0 # ô Cửu Cung Bàn
+const CELL_W := 96.0 # bề rộng nút xoay lại cột của bàn Bát Quái
 
 
 const CELL_H := 84.0
@@ -77,6 +77,13 @@ const F_BOLD = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
 
 
 const F_SERIF = preload("res://assets/fonts/NotoSerif-Variable.ttf")
+## Giao diện thuỷ mặc (2026-12-04): chữ viết tay Patrick Hand, tiêu đề / logo / nút chính Dancing Script.
+const F_HAND = preload("res://assets/fonts/PatrickHand-Regular.ttf")
+const F_SCRIPT = preload("res://assets/fonts/DancingScript-Variable.ttf")
+## Ảnh khung giao diện (godot/assets/ui/); thiếu file thì skin() trả về kiểu vẽ phẳng cũ.
+const UI := "res://assets/ui/"
+## Patrick Hand có chữ thường thấp hơn Be Vietnam Pro: phóng cỡ chữ trong label()/rich() để giữ độ dễ đọc.
+const FONT_K := 1.15
 
 
 const C_PAPER := Color(0.91, 0.86, 0.74) # lá phù Phường Thị
@@ -112,14 +119,17 @@ var meta
 var sfx
 
 
-var serif_font: FontVariation # tiêu đề (Noto Serif 600)
+var serif_font: FontVariation # tiêu đề, logo, nút chính (Dancing Script 700)
+var hand_bold: FontVariation # chữ đậm (Patrick Hand làm đậm, nghiêng)
+var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Noto Serif 700)
+var caps_italic: FontVariation # như caps_font, nghiêng (số đợt)
 
 
 var G = null
 
 
 # hiệu ứng chiêu mộ
-var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow}
+var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow, ell (chữ hành), tapl (ký hiệu Tạp khí / ?), sz}
 
 
 var rolling := false
@@ -219,7 +229,7 @@ var roster_t := 0.0
 var shop_box: VBoxContainer # Phường Thị (dock dưới, lúc chuẩn bị)
 
 
-var dock_sep: VSeparator # vạch giữa Đội hình và Phường Thị (ẩn lúc giao chiến)
+var dock_sep: Control # panel Phường Thị (ẩn lúc giao chiến)
 
 
 var speed_btns: Array = [] # [[tốc độ, Button]]
@@ -249,22 +259,26 @@ var last_stones := -1
 var last_veins := -1
 
 
-var board_grid: GridContainer
+var board_grid: Control # vòng Bát Quái (bat_quai_dial.gd) chứa 9 cung
+var dial # = board_grid, kiểu bat_quai_dial.gd
+## Màu đường trúng theo môn trên vòng Bát Quái
+const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23), "loi": Color(0.73, 0.63, 1.0), "dan": Color(0.5, 0.89, 0.67)}
 
 
-var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
 
 
-var respin_row_box: HBoxContainer # ◇ Hoành Chuyển: 3 nút xoay lại từng hàng
+var rotate_btn: Button # xoay vòng ngoài 45° (Game.rotate_ring), ghi số lượt còn khi có Tái Chuyển
+var rotate_ccw_btn: Button # ◇ Hoành Chuyển: xoay vòng ngược chiều kim đồng hồ
 
 
-var hold_btns: Array = [] # ◇ Định Quẻ: 3 nút "Giữ" cạnh nút xoay lại cột (giữ cột ở lần chiêu mộ kế)
+var tree_row: HBoxContainer # hàng nút ◇ dưới vòng Bát Quái (Định Quẻ + Chủ Môn)
+var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
 
 
 var favored_box: HBoxContainer # ◇ Chủ Môn: 4 nút chọn môn ưu tiên của đợt
 
 
-var preview_lbl: Label # ◇ Tiên Tri: cột trái của lần chiêu mộ kế
+var preview_lbl: Label # ◇ Tiên Tri: trung cung của lần chiêu mộ kế
 
 
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
@@ -324,15 +338,33 @@ var r_box: VBoxContainer
 
 # ================= THEME & HELPERS =================
 func _build_theme() -> void:
-	# Be Vietnam Pro cho chữ thường/đậm, Noto Serif (biến thể đậm 600) cho tiêu đề — xem heading()
-	var f: Font = F_BODY
-	var fb: Font = F_BOLD
+	# Patrick Hand (viết tay) cho chữ thường, bản làm đậm cho chữ đậm; Dancing Script 700 cho tiêu đề — xem heading()
+	# chữ cọ nghiêng như hình mẫu: Patrick Hand làm đậm nhẹ + nghiêng ~11°
+	var slant := Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO) # trục x lệch lên: nghiêng phải (thử: trục y lệch không có tác dụng)
+	var fv := FontVariation.new()
+	fv.base_font = F_HAND
+	fv.variation_embolden = 0.3
+	fv.variation_transform = slant
+	var f: Font = fv
+	hand_bold = FontVariation.new()
+	hand_bold.base_font = F_HAND
+	hand_bold.variation_embolden = 0.9
+	hand_bold.variation_transform = slant
+	var fb: Font = hand_bold
+	var wght := TextServerManager.get_primary_interface().name_to_tag("wght")
+	caps_font = FontVariation.new()
+	caps_font.base_font = F_SERIF
+	caps_font.variation_opentype = {wght: 700}
+	caps_italic = FontVariation.new()
+	caps_italic.base_font = F_SERIF
+	caps_italic.variation_opentype = {wght: 600}
+	caps_italic.variation_transform = slant
 	serif_font = FontVariation.new()
-	serif_font.base_font = F_SERIF
-	serif_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+	serif_font.base_font = F_SCRIPT
+	serif_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
 	var th := Theme.new()
 	th.default_font = f
-	th.default_font_size = 14
+	th.default_font_size = 15
 	th.set_font("bold_font", "RichTextLabel", fb)
 	th.set_color("default_color", "RichTextLabel", C_TEXT)
 	th.set_color("font_color", "Label", C_TEXT)
@@ -362,6 +394,53 @@ func box(bg: Color, border: Color, bw := 1, radius := 8, margin := 10) -> StyleB
 	return sb
 
 
+## Khung bằng ảnh NinePatch trong assets/ui/ (tm: lề ảnh không kéo giãn, cm: lề nội dung).
+## Thiếu ảnh thì trả về fallback (kiểu vẽ phẳng) — game vẫn chạy khi chưa có asset.
+func skin(name: String, tm: int, cm: int, fallback: StyleBox) -> StyleBox:
+	var t: Texture2D = VK.tex(UI + name + ".png")
+	if t == null:
+		return fallback
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	sb.texture_margin_left = tm
+	sb.texture_margin_right = tm
+	sb.texture_margin_top = tm
+	sb.texture_margin_bottom = tm
+	sb.set_content_margin_all(cm)
+	return sb
+
+
+## Nút dùng ảnh (btn_red / btn_gold): normal sáng vừa, hover/pressed sáng hơn, chữ Dancing Script.
+func skin_button(b: Button, name: String, fg: Color) -> Button:
+	var t: Texture2D = VK.tex(UI + name + ".png")
+	if t == null:
+		return b
+	var sn: StyleBox = skin(name, 32, 12, null)
+	var sh: StyleBoxTexture = sn.duplicate()
+	sh.modulate_color = Color(1.12, 1.12, 1.12)
+	var sd: StyleBoxTexture = sn.duplicate()
+	sd.modulate_color = Color(0.6, 0.6, 0.6)
+	b.add_theme_stylebox_override("normal", sn)
+	b.add_theme_stylebox_override("hover", sh)
+	b.add_theme_stylebox_override("pressed", sh)
+	b.add_theme_stylebox_override("disabled", sd)
+	b.add_theme_font_override("font", hand_bold) # chữ cọ nghiêng đậm như hình mẫu
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, fg)
+	b.add_theme_color_override("font_disabled_color", Color(fg, 0.55))
+	return b
+
+
+## Trang trí vẽ sau nền panel, dưới con: ảnh assets/ui/<name>.png đặt ở góc dưới trái (mờ).
+func deco(pc: Control, name: String, sz: float, alpha := 0.35, at := Vector2(0, 1)) -> void:
+	var t: Texture2D = VK.tex(UI + name + ".png")
+	if t == null:
+		return
+	pc.draw.connect(func():
+		var p := Vector2(at.x * (pc.size.x - sz), at.y * (pc.size.y - sz))
+		pc.draw_texture_rect(t, Rect2(p, Vector2(sz, sz)), false, Color(1, 1, 1, alpha)))
+
+
 func panel(parent: Control, title: String, expand := false) -> VBoxContainer:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", box(C_PANEL, C_LINE, 1, 10, 12))
@@ -388,7 +467,7 @@ func heading(s: String, fs := 15) -> Label:
 func label(s: String, fs := 13, col := C_TEXT) -> Label:
 	var l := Label.new()
 	l.text = s
-	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_font_size_override("font_size", roundi(fs * FONT_K))
 	l.add_theme_color_override("font_color", col)
 	return l
 
@@ -400,8 +479,8 @@ func rich(text: String, fs := 13) -> RichTextLabel:
 	r.scroll_active = false
 	r.mouse_filter = MOUSE_FILTER_IGNORE
 	r.size_flags_horizontal = SIZE_EXPAND_FILL
-	r.add_theme_font_size_override("normal_font_size", fs)
-	r.add_theme_font_size_override("bold_font_size", fs)
+	r.add_theme_font_size_override("normal_font_size", roundi(fs * FONT_K))
+	r.add_theme_font_size_override("bold_font_size", roundi(fs * FONT_K))
 	r.text = text
 	return r
 
