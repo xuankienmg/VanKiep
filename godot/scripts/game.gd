@@ -11,7 +11,7 @@ var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tôn
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var mods: Dictionary = {}
 var stones := 50
-## Số lần khai quẻ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
+## Số lần chiêu mộ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
 var paid_spins := 0
 const SPIN_BASE := 10
 const SPIN_STEP := 5
@@ -24,7 +24,7 @@ var wave := 1
 var miss := 0
 var respins_used := 0 # số lượt xoay lại đã dùng trong đợt (tối đa respin_max())
 var grid: Array = []
-var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần khai quẻ gần nhất
+var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
 ## 8 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo.
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
@@ -45,7 +45,7 @@ static var DISCARD_PER_PTS := 2
 ## Phụ thu gỡ thế cho lần thua thứ 1, 2, 3+ liên tiếp (còn máu). Chuỗi vượt bảng dùng phần tử cuối.
 static var LOSS_STREAK_BONUS := [0, 5, 10]
 var loss_streak := 0 # số đợt thua liên tiếp (còn máu); thắng thì về 0
-var steps: Array = [] # các bước rơi của lần khai quẻ gần nhất (cho hiệu ứng)
+var steps: Array = [] # các bước rơi của lần chiêu mộ gần nhất (cho hiệu ứng)
 const MAX_COMBO := 2
 var qi := false
 var shop # Phường Thị của ván (shop.gd)
@@ -65,7 +65,9 @@ const MIN_GAP := 0.5
 ## (static var để bộ cân bằng chỉnh thử được; giá trị mặc định là luật hiện hành)
 static var TRUC_CO_PTS := 6
 static var KET_DAN_PTS := 11
-static var PTS_BONUS := 1.0 # +% HP/sát thương/hồi máu mỗi tu vi thêm
+static var PTS_BONUS := 0.25 # hệ số HP/sát thương/hồi máu cộng mỗi tu vi thêm (trước 2026-12-04: 1,0)
+## Số bị động tối đa mỗi đệ tử. Đủ rồi mà có bị động mới (hợp thành, Trúc Cơ) → vào hàng chờ `swap`: giữ nguyên hoặc thay 1 bị động cũ.
+static var MAX_PASSIVES := 5
 var nid := 1
 var sel := -1
 var log_lines: Array = []
@@ -140,7 +142,8 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	var pool: Array = VK.pool(sect, "luyen_khi", mods.get("passives_unlocked", []))
 	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
 	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
-	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "skills": {passive: 1}, "choice": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false}
+	# swap: bị động mới chờ quyết (đã đủ MAX_PASSIVES) — mảng [id, cấp].
+	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false}
 	nid += 1
 	return u
 
@@ -202,8 +205,15 @@ func all_stat(stat: String) -> float:
 	return float(mods.get("all_stats", {}).get(stat, 0.0))
 
 
+## Tu vi vượt PTS_SOFT (Kết Đan) chỉ cộng PTS_SOFT_RATE × PTS_BONUS mỗi điểm (PTS_SOFT = 0: không hãm).
+static var PTS_SOFT := 11
+static var PTS_SOFT_RATE := 0.1
+
 func pts_mult(u) -> float:
-	return 1.0 + PTS_BONUS * float(int(u.pts) - 1)
+	var p := float(int(u.pts) - 1)
+	if PTS_SOFT > 0 and int(u.pts) > PTS_SOFT:
+		p = float(PTS_SOFT - 1) + PTS_SOFT_RATE * float(int(u.pts) - PTS_SOFT)
+	return 1.0 + PTS_BONUS * p
 
 
 func u_max_hp(u) -> float:
@@ -245,7 +255,7 @@ func qi_need() -> int:
 	return maxi(1, 2 - int(shop.eff("qi_need_minus")) + int(mods.get("qi_need_add", 0)))
 
 
-## Giá khai quẻ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
+## Giá chiêu mộ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
 func spin_cost() -> int:
 	var hold := HOLD_COST if held_col >= 0 else 0 # Định Quẻ: giữ cột tốn thêm
 	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
@@ -259,7 +269,7 @@ func spin_cost() -> int:
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).
 const SECT_WEIGHT := 22
-const TAP_WEIGHT := 24 # trước 12; tăng để khai quẻ khó trúng hơn
+const TAP_WEIGHT := 24 # trước 12; tăng để chiêu mộ khó trúng hơn
 
 
 ## Trọng số rút mỗi ô: môn phái SECT_WEIGHT (× bùa Nhất Môn), Tạp khí TAP_WEIGHT + cây kĩ năng (× bùa Tụ Khí).
@@ -288,12 +298,12 @@ func roll_sym() -> String:
 
 
 const HOLD_COST := 5
-var held_col := -1 # Định Quẻ: cột giữ nguyên ở lần khai quẻ kế
+var held_col := -1 # Định Quẻ: cột giữ nguyên ở lần chiêu mộ kế
 var favored := "" # Chủ Môn: môn ưu tiên của đợt
-var wave_spins := 0 # số lần khai quẻ trong đợt hiện tại
+var wave_spins := 0 # số lần chiêu mộ trong đợt hiện tại
 
 
-## Rút 9 ô cho lần khai quẻ kế trên rng (giữ cột held_col, Khí vận đè hàng giữa). Dùng chung cho spin và preview_col.
+## Rút 9 ô cho lần chiêu mộ kế trên rng (giữ cột held_col, Khí vận đè hàng giữa). Dùng chung cho spin và preview_col.
 func _draw_grid() -> Array:
 	var gr: Array = []
 	for i in 9:
@@ -309,7 +319,7 @@ func _draw_grid() -> Array:
 	return gr
 
 
-## Tiên Tri: 3 ký hiệu cột trái (ô 0, 3, 6) của lần khai quẻ kế; không đổi trạng thái.
+## Tiên Tri: 3 ký hiệu cột trái (ô 0, 3, 6) của lần chiêu mộ kế; không đổi trạng thái.
 func preview_col() -> Array:
 	if not bool(mods.get("preview_col", false)):
 		return []
@@ -319,7 +329,7 @@ func preview_col() -> Array:
 	return [gr[0], gr[3], gr[6]]
 
 
-## Định Quẻ: chọn/bỏ cột c (0–2) giữ nguyên ở lần khai quẻ kế. Cần đã có bàn.
+## Định Quẻ: chọn/bỏ cột c (0–2) giữ nguyên ở lần chiêu mộ kế. Cần đã có bàn.
 func toggle_hold(c: int) -> bool:
 	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9 or c < 0 or c > 2:
 		return false
@@ -327,7 +337,7 @@ func toggle_hold(c: int) -> bool:
 	return true
 
 
-## Chủ Môn: chọn môn ưu tiên (trọng số ×1,3) trước lần khai quẻ đầu của đợt.
+## Chủ Môn: chọn môn ưu tiên (trọng số ×1,3) trước lần chiêu mộ đầu của đợt.
 func set_favored(sect: String) -> bool:
 	if not bool(mods.get("favored_sect", false)) or phase != "prep" or wave_spins > 0 or not VK.SECT_KEYS.has(sect):
 		return false
@@ -340,7 +350,7 @@ func spin() -> void:
 		return
 	var cost := spin_cost()
 	if stones < cost:
-		add_log("Không đủ linh thạch để khai quẻ.")
+		add_log("Không đủ linh thạch để chiêu mộ.")
 		return
 	stones -= cost
 	if cost > 0:
@@ -356,26 +366,26 @@ func spin() -> void:
 		var rf := mini(int(mods.get("miss_refund", 0)), cost)
 		if rf > 0:
 			stones += rf
-			add_log("Khai quẻ trượt. Hoàn Khí: +%d linh thạch." % rf)
+			add_log("Chiêu mộ trượt. Hoàn Khí: +%d linh thạch." % rf)
 		else:
-			add_log("Khai quẻ trượt.")
+			add_log("Chiêu mộ trượt.")
 	else:
 		miss = 0
 	shop.on_spin()
 
 
-## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, số lượt mỗi đợt theo respin_max(), chỉ khi đã có bàn.
-## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần khai quẻ.
 ## Số lượt xoay lại mỗi đợt: 1 + cây (Tái Chuyển).
 func respin_max() -> int:
 	return 1 + int(mods.get("respin_add", 0))
 
 
-## Số lần rơi tối đa mỗi lần khai quẻ: MAX_COMBO + cây (Liên Hoàn).
+## Số lần rơi tối đa mỗi lần chiêu mộ: MAX_COMBO + cây (Liên Hoàn).
 func max_combo() -> int:
 	return MAX_COMBO + int(mods.get("max_combo_add", 0))
 
 
+## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, số lượt mỗi đợt theo respin_max(), chỉ khi đã có bàn.
+## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần chiêu mộ.
 func can_respin() -> bool:
 	return phase == "prep" and respins_used < respin_max() and grid.size() == 9
 
@@ -408,7 +418,7 @@ func _respin_cells(cells_idx: Array, label: String) -> void:
 ## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
 func _resolve(gr: Array) -> bool:
 	# Đánh giá 8 đường (3 hàng, 3 cột, 2 chéo) + combo kiểu rơi: mọi ô thuộc đường trúng biến mất,
-	# trong từng cột ô còn lại dồn xuống, ô mới rơi vào từ trên. Tối đa MAX_COMBO lần rơi mỗi lần khai quẻ.
+	# trong từng cột ô còn lại dồn xuống, ô mới rơi vào từ trên. Tối đa MAX_COMBO lần rơi mỗi lần chiêu mộ.
 	# Ô mới rút trên luồng ngẫu nhiên của bàn (cột trái → phải) → vẫn tất định.
 	steps = []
 	var cur: Array = gr
@@ -752,7 +762,9 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	var pts_to: int = int(t.pts) + merge_gain(d)
 	var realm_to := realm_for(pts_to)
 	var cross: bool = t.sect != d.sect
-	var after := merged_skills(t, d, bool(mods.get("cross_merge_two", false)))
+	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
+	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
+	var after: Dictionary = split.kept
 	var leveled := []
 	var learned := []
 	var inherit := []
@@ -782,11 +794,11 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		left = KET_DAN_PTS - pts_to
 	return {
 		"pts_from": int(t.pts), "pts_to": pts_to,
-		"pct_from": int(round(PTS_BONUS * float(int(t.pts) - 1) * 100.0)),
-		"pct_to": int(round(PTS_BONUS * float(pts_to - 1) * 100.0)),
+		"pct_from": int(round((pts_mult(t) - 1.0) * 100.0)),
+		"pct_to": int(round((pts_mult({"pts": pts_to}) - 1.0) * 100.0)),
 		"realm_from": int(t.realm), "realm_to": realm_to,
 		"name_to": realm_name({"realm": realm_to, "pts": pts_to}),
-		"leveled": leveled, "learned": learned, "inherit": inherit,
+		"leveled": leveled, "learned": learned, "inherit": inherit, "over": split.over,
 		"unlocks": unlocks, "capped": capped,
 		"truc_co": int(t.realm) < 1 and realm_to >= 1,
 		"d_atk": skill_bonus({"skills": after}, "atk") - skill_bonus(t, "atk"),
@@ -825,6 +837,8 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append("Học %s Lv%d (%s)" % [skill_name(e[0]), e[1], passive_stat_text(e[0], e[1])])
 	for e in p.get("unlocks", []):
 		lines.append("%s: mở hiệu ứng Lv%d" % [skill_name(e[0]), e[1]])
+	for e in p.get("over", []):
+		lines.append("Đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s Lv%d" % [MAX_PASSIVES, skill_name(e[0]), e[1]])
 	if not p.get("capped", []).is_empty():
 		lines.append("Đã đạt cấp tối đa: " + ", ".join(p.capped.map(func(id): return skill_name(id))))
 	return lines
@@ -842,7 +856,9 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var old_realm: int = t.realm
 	t.pts += gain
 	var cross: bool = t.sect != d.sect
-	var after := merged_skills(t, d, bool(mods.get("cross_merge_two", false)))
+	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
+	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
+	var after: Dictionary = split.kept
 	var changes := []
 	for id in after:
 		if not t.skills.has(id):
@@ -850,6 +866,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 		elif int(after[id]) > int(t.skills[id]):
 			changes.append("%s Lv%d" % [skill_name(id), int(after[id])])
 	t.skills = after
+	queue_swap(t, split.over)
 	if d.pos >= 0.0 and t.pos < 0.0:
 		t.pos = d.pos # người nhận đứng vào chỗ của người bị hợp
 		t.row = d.row
@@ -898,9 +915,61 @@ func reroll_offer(unit_id: int) -> bool:
 	return true
 
 
-## Id các đệ tử còn bảng chọn Trúc Cơ đang chờ.
+## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
 func pending_choice_ids() -> Array:
-	return units.filter(func(u): return not u.choice.is_empty()).map(func(u): return u.id)
+	return units.filter(func(u): return not u.choice.is_empty() or not u.get("swap", []).is_empty()).map(func(u): return u.id)
+
+
+## Tách bị động sau khi đổi (after) theo trần MAX_PASSIVES: bị động đã có (before) luôn giữ (kể cả lên cấp);
+## bị động mới được nhận theo thứ tự cho tới khi đủ, phần dư vào `over` ([id, cấp]) để người chơi quyết.
+static func cap_skills(before: Dictionary, after: Dictionary) -> Dictionary:
+	var kept := {}
+	var over := []
+	for id in after:
+		if before.has(id):
+			kept[id] = after[id]
+	for id in after:
+		if before.has(id):
+			continue
+		if kept.size() < MAX_PASSIVES:
+			kept[id] = after[id]
+		else:
+			over.append([id, int(after[id])])
+	return {"kept": kept, "over": over}
+
+
+## Đưa bị động dư vào hàng chờ của u (trùng id thì giữ cấp cao hơn).
+func queue_swap(u: Dictionary, over: Array) -> void:
+	if over.is_empty():
+		return
+	if not u.has("swap"):
+		u.swap = []
+	for e in over:
+		var found := false
+		for q in u.swap:
+			if q[0] == e[0]:
+				q[1] = maxi(int(q[1]), int(e[1]))
+				found = true
+		if not found:
+			u.swap.append([e[0], int(e[1])])
+		add_log("%s đã đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s Lv%d." % [VK.SECT[u.sect].name, MAX_PASSIVES, skill_name(e[0]), int(e[1])])
+
+
+## Quyết bị động đầu hàng chờ: replace_id "" = giữ bị động hiện có (bỏ bị động mới); khác "" = bỏ replace_id, học bị động mới.
+func resolve_swap(unit_id: int, replace_id: String) -> bool:
+	var u = get_unit(unit_id)
+	if u == null or u.get("swap", []).is_empty():
+		return false
+	if replace_id != "" and not u.skills.has(replace_id):
+		return false
+	var e: Array = u.swap.pop_front()
+	if replace_id == "":
+		add_log("%s giữ nguyên bị động, bỏ %s." % [VK.SECT[u.sect].name, skill_name(e[0])])
+		return true
+	u.skills.erase(replace_id)
+	u.skills[e[0]] = mini(VK.MAX_LV, int(e[1]))
+	add_log("%s bỏ %s, học %s Lv%d." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0]), int(e[1])])
+	return true
 
 
 ## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill mới nhận Lv1, đã có thì +1 cấp. False nếu không hợp lệ.
@@ -908,17 +977,28 @@ func choose_passive(unit_id: int, skill_id: String) -> bool:
 	var u = get_unit(unit_id)
 	if u == null or not u.choice.has(skill_id):
 		return false
-	u.skills[skill_id] = mini(VK.MAX_LV, int(u.skills.get(skill_id, 0)) + 1) # đã có (do hợp thành giữa chừng) thì +1 cấp
 	u.choice = []
+	if not u.skills.has(skill_id) and u.skills.size() >= MAX_PASSIVES:
+		queue_swap(u, [[skill_id, 1]]) # đủ bị động: hỏi giữ nguyên hay thay
+		return true
+	u.skills[skill_id] = mini(VK.MAX_LV, int(u.skills.get(skill_id, 0)) + 1) # đã có (do hợp thành giữa chừng) thì +1 cấp
 	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
 	return true
 
 
-## Bot/test: mọi bảng chọn đang chờ → chọn phần tử đầu (skill Trúc Cơ theo môn đầu tiên trong bảng).
+## Bot/test: mọi bảng chọn đang chờ → chọn phần tử đầu (skill Trúc Cơ theo môn đầu tiên trong bảng);
+## hàng chờ giữ/thay: thay bị động cấp thấp nhất nếu bị động mới cấp cao hơn, không thì giữ nguyên.
 func auto_choose_all() -> void:
 	for u in units:
 		if not u.choice.is_empty():
 			choose_passive(u.id, u.choice[0])
+		while not u.get("swap", []).is_empty():
+			var e: Array = u.swap[0]
+			var low := ""
+			for id in u.skills:
+				if low == "" or int(u.skills[id]) < int(u.skills[low]):
+					low = id
+			resolve_swap(u.id, low if low != "" and int(e[1]) > int(u.skills[low]) else "")
 
 
 # ---------- trận ----------
@@ -929,7 +1009,7 @@ func begin_battle():
 
 ## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
 ## Hết máu, hoặc kết thúc đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
-## Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
+## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
 ## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), +dao_van_per_run (Đạo Tâm).
 func finish_wave(res: String) -> void:
 	if res == "win" and VK.boss_waves().has(wave):

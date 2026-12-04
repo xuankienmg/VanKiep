@@ -3,6 +3,28 @@ extends RefCounted
 ## Hàm thuần (static), không giữ trạng thái — dùng chung cho game.gd, battle.gd và giao diện.
 
 const VK = preload("res://scripts/data.gd")
+const ICON_ATLAS = preload("res://assets/skills/passive_icons.png")
+const ICON_ROWS := [
+	["the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can", "the.phuc_ma"],
+	["kiem.a", "kiem.b", "kiem.doc_co", "kiem.thanh_lien", "kiem.lang_ba", "kiem.tru_tien"],
+	["loi.a", "loi.b", "loi.tu_tieu", "loi.oanh_dinh", "loi.dan_loi", "loi.ho_the"],
+	["dan.a", "dan.doc_dan", "dan.bo_de", "dan.b", "dan.hoa_huong", "dan.bach_thao"], # doc_dan, hoa_huong tạm dùng icon ô cũ tới khi có icon mới
+	["hanh.kim", "hanh.moc", "hanh.thuy", "hanh.hoa", "hanh.tho"],
+]
+const ICON_X := [15, 219, 424, 629, 834, 1043]
+const ICON_Y := [58, 289, 525, 753, 985]
+
+
+static func icon(id: String) -> AtlasTexture:
+	for row in ICON_ROWS.size():
+		var column: int = ICON_ROWS[row].find(id)
+		if column >= 0:
+			var texture := AtlasTexture.new()
+			texture.atlas = ICON_ATLAS
+			texture.region = Rect2(ICON_X[column], ICON_Y[row], 202, 202)
+			texture.filter_clip = true
+			return texture
+	return null
 
 
 ## Skill id có hiệu ứng hoạt động với đệ tử u không (ngũ hành: mọi người; còn lại: cùng môn).
@@ -123,6 +145,10 @@ static func fx_text(e: Dictionary) -> String:
 			return "đồng đội trong %s ô được +%d%% công và hồi máu" % [num(e.radius), roundi(e.pct * 100.0)]
 		"low_hp_dr":
 			return "khi máu dưới %d%%, giảm %d%% sát thương nhận" % [roundi(e.threshold * 100.0), roundi(e.pct * 100.0)]
+		"poison_on_hit":
+			return "đòn ném đan gây độc %s sát thương/giây trong %ss" % [num(e.per_sec), num(e.dur)]
+		"weaken_aura":
+			return "yêu trong %s ô quanh mình gây ít hơn %d%% sát thương" % [num(e.radius), roundi(e.pct * 100.0)]
 	return ""
 
 

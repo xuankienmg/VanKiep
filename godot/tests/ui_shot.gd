@@ -31,15 +31,9 @@ func _process(_d: float) -> bool:
 		16:
 			snap("prep_none")
 			main.G.sel = main.G.units[0].id
-			main.sel_tab = "skill"
 			main.render_play()
 		22:
 			snap("prep_unit_skill")
-			main.sel_tab = "merge"
-			main.render_play()
-		28:
-			snap("prep_unit_merge")
-			main.sel_tab = "skill"
 			main.G.sel = -1
 			main.render_play()
 			# giả lập đang kéo Kiếm tu lên thân Thể tu (viền sáng = sẽ hợp thành)

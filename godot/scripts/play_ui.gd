@@ -107,7 +107,7 @@ static func roll_odds(w: Dictionary) -> Dictionary:
 static var _hit_cache := {}
 
 
-## Xác suất một lần khai quẻ (bàn mới, chưa tính combo/Khí vận) trúng ít nhất một đường.
+## Xác suất một lần chiêu mộ (bàn mới, chưa tính combo/Khí vận) trúng ít nhất một đường.
 ## Ước lượng Monte Carlo với luồng ngẫu nhiên riêng (không đụng luồng của bàn), seed cố định, có cache.
 static func hit_chance(w: Dictionary, trials := 20000) -> float:
 	var key := "%s|%d|%s" % [JSON.stringify(w), trials, Game.ONLY_ROWS]
@@ -141,3 +141,32 @@ static func hit_chance(w: Dictionary, trials := 20000) -> float:
 	var p := float(hit) / float(trials)
 	_hit_cache[key] = p
 	return p
+
+
+## Đợt boss gần nhất tính từ `wave` (kể cả chính nó); 0 nếu không còn boss.
+static func next_boss_wave(wave: int) -> int:
+	for w in VK.boss_waves():
+		if int(w) >= wave:
+			return int(w)
+	return 0
+
+
+## Thanh tiến độ trên cùng: mỗi đợt một ô {w, state: done|cur|todo, boss, slain}.
+static func wave_track(wave: int, bosses_slain: Array) -> Array:
+	var bw: Array = VK.boss_waves()
+	var out := []
+	for w in range(1, Game.WAVE_COUNT + 1):
+		var st := "done" if w < wave else ("cur" if w == wave else "todo")
+		out.append({"w": w, "state": st, "boss": bw.has(w), "slain": bosses_slain.has(w)})
+	return out
+
+
+## Tóm tắt một đợt cho thẻ "Đợt sau": "4× Phong hồ" và hành nhóm đầu; nhiều nhóm thì thêm " +n nhóm".
+static func wave_brief(wave: int) -> Dictionary:
+	if wave < 1 or wave > Game.WAVE_COUNT:
+		return {}
+	var gs: Array = wave_groups(wave)
+	var t := "%d× %s" % [gs[0].count, gs[0].name]
+	if gs.size() > 1:
+		t += " +%d nhóm" % (gs.size() - 1)
+	return {"text": t, "el": gs[0].el, "type": gs[0].type, "boss": gs.any(func(x): return x.boss)}

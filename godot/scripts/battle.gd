@@ -198,7 +198,14 @@ func separate(pool: Array) -> void:
 
 
 func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_unit := false, row := 1.0) -> void:
-	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy, "jx": randf_range(-10.0, 10.0), "big": big, "on_unit": on_unit, "row": row})
+	# nhiều chữ bật ra cùng lúc trên một mục tiêu: xếp tầng lên trên và so le trái/phải để không dính vào nhau
+	var n := 0
+	for i in range(fx.size() - 1, maxi(-1, fx.size() - 11), -1):
+		var o: Dictionary = fx[i]
+		if o.life > 0.65 and absf(float(o.pos) - pos) < 0.5 and absf(float(o.row) - row) < 0.5:
+			n += 1
+	var jx: float = randf_range(-8.0, 8.0) + (0.0 if n == 0 else (1.0 if n % 2 == 1 else -1.0) * (14.0 + 4.0 * n))
+	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy - 22.0 * n, "jx": jx, "big": big, "on_unit": on_unit, "row": row})
 
 
 func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.3, fr := 1.0, tr := 1.0, el := "") -> void:
@@ -218,6 +225,8 @@ func hit(src, tgt, base: float) -> void:
 	if src.is_unit and mul > 1.0:
 		mul = minf(1.6, mul + float(m.get("khac_add", 0.0)))
 	var d: float = base * mul
+	if not src.is_unit and tgt.is_unit:
+		d *= PassiveFx.weaken_mult(self, src) # Bách Hoa Mê Hương
 	if src.is_unit:
 		if mul > 1.0:
 			g.stats.khac += 1
@@ -250,7 +259,14 @@ func hit(src, tgt, base: float) -> void:
 		d = enemy_dmg(tgt, d)
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
-	add_fx(tgt.pos, str(snappedf(d, 0.1)), col, 0.0, false, tgt.is_unit, tgt.row)
+	add_fx(tgt.pos, dmg_text(d), col, 0.0, false, tgt.is_unit, tgt.row)
+
+
+## Chữ số sát thương nổi: số nguyên (làm tròn), dưới 1 thì một chữ số thập phân.
+static func dmg_text(d: float) -> String:
+	if d < 0.95:
+		return "%.1f" % d
+	return str(roundi(d))
 
 
 func step() -> void:
@@ -272,6 +288,7 @@ func step() -> void:
 	if n == 0:
 		PassiveFx.wave_start(self)
 	PassiveFx.tick(self, DT)
+	PassiveFx.tick_poison(self, DT)
 
 	# di chuyển: hai bên lao vào nhau
 	for u in alive_u:
@@ -404,6 +421,7 @@ func step() -> void:
 		var c0 = cand[0]
 		c0.alive = true
 		c0.hp = c0.max_hp * 0.5
+		c0.inv_t = maxf(float(c0.inv_t), VK.DAN_REVIVE_INV)
 		d.rev_used = true
 		add_fx(c0.pos, "Hoàn Hồn!", C_BLUE, -24.0, true, true, c0.row)
 	var rf: float = float(m.get("revive_first", 0.0))
@@ -491,12 +509,14 @@ func _cast_active(u, ev: Array) -> void:
 			if not in_r.is_empty():
 				add_fx(u.pos, "Lôi Võng!", C_YEL, -30.0, true, true, u.row)
 		"dan":
+			# Thanh Mộc Đan Lô: đồng môn (kể cả mình) trong bán kính hồi dần (dùng chung ô hot với Cam Lộ: lấy mức lớn hơn)
 			for o in units:
-				if o.alive:
-					o.hp = minf(o.max_hp, o.hp + VK.DAN_ACTIVE_HEAL * u.pm)
+				if o.alive and dist(u, o) <= VK.DAN_LO_RADIUS + EPS:
+					o.hot = maxf(float(o.hot) if float(o.hot_t) > 0.0 else 0.0, VK.DAN_LO_HPS * u.pm)
+					o.hot_t = maxf(float(o.hot_t), VK.DAN_LO_DUR)
 					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.6, u.row, o.row, u.el)
 			add_vfx("act_dan", u.pos, u.pos, Color(0.5, 0.95, 0.75), 0.7, u.row, u.row, u.el)
-			add_fx(u.pos, "Linh Đan Phổ Tế!", C_BLUE, -30.0, true, true, u.row)
+			add_fx(u.pos, "Thanh Mộc Đan Lô!", C_BLUE, -30.0, true, true, u.row)
 
 
 func run_to_end() -> void:

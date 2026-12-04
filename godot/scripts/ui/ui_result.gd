@@ -2,6 +2,7 @@ extends "res://scripts/ui/ui_tree.gd"
 ## Màn tổng kết + lớp phủ hộp thoại.
 ## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
 
+
 # ================= TỔNG KẾT =================
 func _build_result() -> void:
 	result_scr = full(Control.new())
@@ -78,7 +79,7 @@ func render_result() -> void:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 30)
 	r_box.add_child(foot)
-	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]lần khai quẻ[/color]" % [st.spins, MUTED], 12))
+	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]lần chiêu mộ[/color]" % [st.spins, MUTED], 12))
 	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]đệ tử chiêu mộ[/color]" % [st.recruited, MUTED], 12))
 	var spc := Control.new()
 	spc.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -128,7 +129,8 @@ func _build_overlay() -> void:
 	mp.add_child(modal_box)
 
 
-## Bảng chọn bị động Trúc Cơ: hiện lần lượt từng đệ tử còn `choice`; không hiện khi đang quay/trong trận.
+## Bảng chọn bị động: Trúc Cơ (`choice`) trước, rồi giữ/thay khi đã đủ bị động (`swap`); hiện lần lượt từng đệ tử,
+## không hiện khi đang quay/trong trận.
 func _render_overlay() -> void:
 	clear(modal_box)
 	overlay.visible = false
@@ -140,6 +142,9 @@ func _render_overlay() -> void:
 	var uid: int = ids[0]
 	var u = G.get_unit(uid)
 	overlay.visible = true
+	if u.choice.is_empty():
+		_render_swap(u)
+		return
 	modal_box.add_child(heading("%s %s đột phá Trúc Cơ: chọn 1 bị động" % [VK.SECT[u.sect].name, u.el], 18))
 	for sid in u.choice:
 		var skill_id: String = sid
@@ -150,6 +155,9 @@ func _render_overlay() -> void:
 			G.choose_passive(uid, skill_id)
 			sfx.play("unlock")
 			render_play()) # render_play tự gọi _render_overlay: đóng hộp thoại hoặc sang đệ tử kế
+		b.icon = Passives.icon(skill_id)
+		b.add_theme_constant_override("icon_max_width", 38)
+		b.add_theme_constant_override("h_separation", 8)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = SIZE_FILL
 		b.custom_minimum_size.y = 56
@@ -160,3 +168,42 @@ func _render_overlay() -> void:
 			render_play())
 		rr.add_theme_color_override("font_color", C_GOLD)
 		modal_box.add_child(rr)
+
+
+## Nút một bị động trong bảng chọn (icon, tên, cấp, chỉ số).
+func _passive_btn(id: String, lv: int, title: String, cb: Callable) -> Button:
+	var b := btn("%s\n%s Lv%d · %s" % [title, Game.skill_name(id), lv, Passives.stat_text(id, lv)], cb)
+	b.icon = Passives.icon(id)
+	b.tooltip_text = Passives.tooltip(id, lv)
+	b.add_theme_constant_override("icon_max_width", 38)
+	b.add_theme_constant_override("h_separation", 8)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.size_flags_horizontal = SIZE_FILL
+	b.custom_minimum_size.y = 56
+	return b
+
+
+## Đã đủ Game.MAX_PASSIVES bị động mà có bị động mới: giữ nguyên, hoặc chọn 1 bị động cũ để thay.
+func _render_swap(u) -> void:
+	var uid: int = u.id
+	var e: Array = u.swap[0]
+	var new_id: String = e[0]
+	var new_lv: int = int(e[1])
+	modal_box.add_child(heading("%s %s đã đủ %d bị động" % [VK.SECT[u.sect].name, u.el, Game.MAX_PASSIVES], 18))
+	var nb := _passive_btn(new_id, new_lv, "Bị động mới", func(): pass)
+	nb.disabled = true
+	nb.focus_mode = Control.FOCUS_NONE
+	modal_box.add_child(nb)
+	var keep := btn("Giữ bị động hiện có (bỏ %s)" % Game.skill_name(new_id), func():
+		G.resolve_swap(uid, "")
+		render_play())
+	keep.custom_minimum_size.y = 40
+	modal_box.add_child(keep)
+	modal_box.add_child(label("Hoặc thay một bị động đang có bằng %s Lv%d:" % [Game.skill_name(new_id), new_lv], 13, Color(0.75, 0.7, 0.62)))
+	for sid in u.skills:
+		var old_id: String = sid
+		var note := "" if Passives.effect_active(u, old_id) else " (bản chung)"
+		modal_box.add_child(_passive_btn(old_id, mini(VK.MAX_LV, int(u.skills[old_id])), "Thay" + note, func():
+			G.resolve_swap(uid, old_id)
+			sfx.play("unlock")
+			render_play()))
