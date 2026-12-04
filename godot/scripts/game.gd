@@ -96,6 +96,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	if STARTER_UNIT:
 		var u := make_unit("the")
 		u.starter = true
+		_apply_starter_mods(u)
 		_apply_can_cot(u) # Căn Cốt: Thể tu khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1
 		u.pos = FIELD_MAX # Thể tu khởi đầu đứng ở đầu sân (FIELD_MAX, giáp giữa sân)
 		units.append(u)
@@ -103,7 +104,12 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	else:
 		add_log("Ván mới. Tông môn chưa có đệ tử nào.")
 	for i in int(mods.get("start_unit", 0)):
-		var extra := make_unit(VK.SECT_KEYS[rng.randi_range(0, 3)])
+		var sect: String = VK.SECT_KEYS[rng.randi_range(0, 3)] # luôn rút để không lệch luồng ngẫu nhiên
+		if i == 0 and bool(mods.get("choose_starter_sect", false)) and VK.SECT_KEYS.has(String(mods.get("starter_sect", ""))):
+			sect = String(mods.starter_sect)
+		var extra := make_unit(sect)
+		extra.starter = true
+		_apply_starter_mods(extra)
 		_apply_can_cot(extra)
 		var sp := free_spot()
 		extra.pos = sp.x
@@ -438,6 +444,14 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) 
 	sel = u.id
 	add_log("Chiêu mộ %s linh căn %s (%s) → ra sân." % [VK.SECT[sect].name, u.el, realm_name(u)])
 	return u
+
+
+## Tiên Thiên: cộng tu vi khởi đầu cho một đệ tử khởi đầu.
+func _apply_starter_mods(u: Dictionary) -> void:
+	var add := int(mods.get("start_unit_pts", 0))
+	if add > 0:
+		u.pts = int(u.pts) + add
+		u.realm = realm_for(u.pts)
 
 
 ## Căn Cốt: đệ tử đầu tiên vào tông môn trong ván (không tính món mua có sẵn linh căn) mang linh căn

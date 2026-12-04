@@ -1064,6 +1064,7 @@ func _init() -> void:
 	test_tree_v3_data()
 	test_tree_board()
 	test_tree_econ()
+	test_tree_starters()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1285,3 +1286,27 @@ func test_tree_econ() -> void:
 	gd0.wave = 3
 	gd0.finish_wave("lose")
 	check(gd.dao_van_earned == gd0.dao_van_earned + 2 + 2, "Đạo Tâm +2/ván, Kết Đan Đạo Quả +1 mỗi Kết Đan")
+
+
+func test_tree_starters() -> void:
+	print("== Cây v3: đệ tử khởi đầu")
+	var su_bak = Game.STARTER_UNIT
+	Game.STARTER_UNIT = false
+	var g = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_el": true, "choose_starter_sect": true, "starter_sect": "dan"})
+	check(g.units.size() == 2, "Thu Đồ + Song Môn: 2 đệ tử khởi đầu")
+	check(g.units[0].sect == "dan", "Chọn Truyền Nhân: đệ tử đầu tiên đúng môn đã chọn")
+	var kh: String = VK.counter_of(VK.wave_els(1)[0])
+	check(g.units[0].el == kh, "Căn Cốt: đệ tử khởi đầu đầu tiên khắc yêu đợt 1")
+	var gn = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_sect": true, "starter_sect": "dan"})
+	check(g.units[1].el == gn.units[1].el, "Căn Cốt chỉ áp cho đệ tử đầu: đệ tử thứ hai giữ linh căn rút được")
+	check(g.units.all(func(u): return int(u.pts) == 2 and bool(u.starter)), "Tiên Thiên: tu vi 2")
+	var ga = Game.new(31, {"start_unit": 1})
+	var gb = Game.new(31, {"start_unit": 1, "choose_starter_sect": true, "starter_sect": "dan"})
+	ga.stones = 99
+	gb.stones = 99
+	ga.spin()
+	gb.spin()
+	check(ga.steps[0].grid == gb.steps[0].grid, "Chọn môn không làm lệch luồng ngẫu nhiên của bàn")
+	var gx = Game.new(31, {"start_unit": 1, "starter_sect": "dan"})
+	check(gx.units[0].sect == ga.units[0].sect, "Không có cờ choose_starter_sect thì bỏ qua starter_sect")
+	Game.STARTER_UNIT = su_bak
