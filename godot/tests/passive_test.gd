@@ -121,8 +121,8 @@ func test_passives() -> void:
 	var lv4 := {"sect": "kiem", "skills": {"kiem.doc_co": 4}}
 	check(Passives.effects(lv4)[0].rate == 0.20, "Lv4 vẫn dùng tham số Lv3")
 	var lv5 := {"sect": "kiem", "skills": {"kiem.doc_co": 5}}
-	check(is_equal_approx(Passives.effects(lv5)[0].rate, 0.35) and is_equal_approx(Passives.effects(lv5)[0].dmg_pct, 1.0), "Lv5 THAY Lv3 (không cộng chồng)")
-	check(Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 9}})[0].rate == 0.35, "Cấp quá 5 vẫn tính như Lv5")
+	check(is_equal_approx(Passives.effects(lv5)[0].rate, 0.30) and is_equal_approx(Passives.effects(lv5)[0].dmg_pct, 0.8), "Lv5 THAY Lv3 (không cộng chồng)")
+	check(Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 9}})[0].rate == 0.30, "Cấp quá 5 vẫn tính như Lv5")
 	var cross := {"sect": "the", "skills": {"kiem.doc_co": 5}}
 	check(Passives.effects(cross).is_empty(), "Skill theo môn: khác môn không có hiệu ứng")
 	var hanh := {"sect": "dan", "skills": {"hanh.kim": 3}}
@@ -177,9 +177,9 @@ func test_game_stats() -> void:
 	u.skills = {"kiem.lang_ba": 5, "kiem.doc_co": 5, "loi.dan_loi": 5, "loi.tu_tieu": 5}
 	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
 	var d = g.make_unit("dan")
-	d.skills = {"dan.a": 2, "dan.dieu_thu": 1}
-	check(is_equal_approx(g.u_heal(d), 12.6 * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi")
-	check(is_equal_approx(g.u_max_hp(d), (VK.SECT.dan.hp + 24.0 + 10.0) * g.pts_mult(d)), "Máu cộng từ bị động của cả hai skill")
+	d.skills = {"dan.a": 2, "dan.hoa_huong": 1}
+	check(is_equal_approx(g.u_heal(d), 11.2 * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi")
+	check(is_equal_approx(g.u_max_hp(d), (VK.SECT.dan.hp + 24.0 + 14.0) * g.pts_mult(d)), "Máu cộng từ bị động của cả hai skill")
 	var cap := {"sect": "the", "skills": {"the.a": 9}}
 	check(Game.skill_bonus(cap, "hp") == 24 * 5, "Cấp quá 5 chỉ tính 5 cấp")
 	check(Game.skill_name("kiem.doc_co") == "Độc Cô Cửu Kiếm", "skill_name đọc từ PASSIVES")
@@ -388,7 +388,7 @@ func test_fx_attack() -> void:
 	check(absf((1e9 - a1b[1].hp) - lost1) < 0.001, "Chạy lại cùng cấu hình: cùng kết quả (tất định)")
 	var a1c := arena([["kiem", {"kiem.doc_co": 5}, 3.0, 1.0]])
 	run_attacks(a1c[0], a1c[0].units[0], 12)
-	check(vfx_count(a1c[0], "sk_double_slash") == 4, "Lv5 (35%): 12 đòn → 4 lần đánh thêm")
+	check(vfx_count(a1c[0], "sk_double_slash") == 3, "Lv5 (30%): 12 đòn → 3 lần đánh thêm")
 	var a1d := arena([["kiem", {"kiem.doc_co": 2}, 3.0, 1.0]])
 	run_attacks(a1d[0], a1d[0].units[0], 10)
 	check(vfx_count(a1d[0], "sk_double_slash") == 0, "Lv2: chưa có hiệu ứng")
@@ -400,12 +400,12 @@ func test_fx_attack() -> void:
 	var a2 := arena([["kiem", {"kiem.b": 3}, 3.0, 1.0]])
 	var e2b = add_dummy(a2[0], 4.0, 1.0)
 	a2[0].step()
-	check(absf((1e9 - a2[1].hp) - 14.0) < 0.01 and absf((1e9 - e2b.hp) - 8.4) < 0.01, "Lv3: đòn chính 14 lên yêu gần nhất, nảy ×1 sang yêu kế 60% = 8,4")
+	check(absf((1e9 - a2[1].hp) - 11.0) < 0.01 and absf((1e9 - e2b.hp) - 6.6) < 0.01, "Lv3: đòn chính 11 lên yêu gần nhất, nảy ×1 sang yêu kế 60% = 6,6")
 	var a2b := arena([["kiem", {"kiem.b": 5}, 3.0, 1.0]])
 	var e2c = add_dummy(a2b[0], 4.0, 1.0)
 	var e2d = add_dummy(a2b[0], 4.5, 1.0)
 	a2b[0].step()
-	check(absf((1e9 - e2c.hp) - 0.8 * 18.0) < 0.01 and absf((1e9 - e2d.hp) - 0.8 * 18.0) < 0.01, "Lv5: nảy ×2, mỗi đòn nảy 80%")
+	check(absf((1e9 - e2c.hp) - 0.55 * 13.0) < 0.01 and absf((1e9 - e2d.hp) - 0.55 * 13.0) < 0.01, "Lv5: nảy ×2, mỗi đòn nảy 55%")
 
 	print("== Hiệu ứng: bạo kích (Nhất Kiếm Phá Lv3)")
 	var a3 := arena([["kiem", {"kiem.a": 3}, 3.0, 1.0]])
@@ -417,24 +417,24 @@ func test_fx_attack() -> void:
 	var e4b = add_dummy(a4[0], 4.0, 1.0)
 	var e4c = add_dummy(a4[0], 4.5, 1.0)
 	var e4d = add_dummy(a4[0], 4.0, 0.0) # khác hàng
-	run_attacks(a4[0], a4[0].units[0], 4)
-	check(absf((1e9 - a4[1].hp) - 4.0 * 17.0) < 0.01, "Yêu gần nhất: 4 đòn chính")
-	check(absf((1e9 - e4b.hp) - 17.0) < 0.01 and absf((1e9 - e4c.hp) - 17.0) < 0.01, "Đòn thứ 4 xuyên mọi yêu cùng hàng (100%)")
+	run_attacks(a4[0], a4[0].units[0], 6)
+	check(absf((1e9 - a4[1].hp) - 6.0 * 14.0) < 0.01, "Yêu gần nhất: 6 đòn chính")
+	check(absf((1e9 - e4b.hp) - 11.2) < 0.01 and absf((1e9 - e4c.hp) - 11.2) < 0.01, "Đòn thứ 6 xuyên mọi yêu cùng hàng (80%)")
 	check(e4d.hp == 1e9, "Yêu khác hàng không bị xuyên")
 
 	print("== Hiệu ứng: sét nổ (Ngũ Lôi Oanh Đỉnh Lv3)")
 	var a5 := arena([["loi", {"loi.oanh_dinh": 3}, 3.0, 1.0]])
 	var e5b = add_dummy(a5[0], 4.0, 1.0)
 	var e5c = add_dummy(a5[0], 5.2, 1.0)
-	run_attacks(a5[0], a5[0].units[0], 4)
-	check(absf((1e9 - a5[1].hp) - (4.0 * 17.0 + 13.6)) < 0.01, "Mục tiêu: 4 đòn + nổ 80%")
-	check(absf((1e9 - e5b.hp) - 13.6) < 0.01 and e5c.hp == 1e9, "Nổ bán kính 1: yêu cách 0,5 trúng, yêu cách 1,7 không")
+	run_attacks(a5[0], a5[0].units[0], 5)
+	check(absf((1e9 - a5[1].hp) - (5.0 * 11.0 + 6.6)) < 0.01, "Mục tiêu: 5 đòn + nổ 60%")
+	check(absf((1e9 - e5b.hp) - 6.6) < 0.01 and e5c.hp == 1e9, "Nổ bán kính 1: yêu cách 0,5 trúng, yêu cách 1,7 không")
 
 	print("== Hiệu ứng: lan sét (Ngũ Lôi Chính Pháp Lv3)")
 	var a6 := arena([["loi", {"loi.b": 3}, 3.0, 1.0]])
 	var e6b = add_dummy(a6[0], 4.0, 1.0)
 	a6[0].step()
-	check(absf((1e9 - e6b.hp) - 0.5 * 17.0) < 0.01, "Lan ×1 sang yêu gần mục tiêu, 50% sát thương")
+	check(absf((1e9 - e6b.hp) - 0.3 * 11.0) < 0.01, "Lan ×1 sang yêu gần mục tiêu, 30% sát thương")
 
 	print("== Hiệu ứng: choáng (Tử Tiêu Thần Lôi Lv3)")
 	var a7 := arena([["loi", {"loi.tu_tieu": 3}, 3.0, 1.0]])
@@ -496,7 +496,7 @@ func test_fx_defense() -> void:
 	u2.max_hp = 1000.0
 	for i in 20:
 		a2[0].hit(a2[1], u2, 5.0)
-	check(is_equal_approx(1000.0 - u2.hp, 17.0 * 5.0), "20 đòn, né 15%: đúng 3 đòn bị né (7, 14, 20)")
+	check(is_equal_approx(1000.0 - u2.hp, 16.0 * 5.0), "20 đòn, né 20%: đúng 4 đòn bị né (5, 10, 15, 20)")
 	check(vfx_count(a2[0], "sk_dodge") >= 1, "Phát vfx né")
 
 	print("== Phòng thủ: giảm sát thương khi máu thấp (Hậu Thổ Lv3 / Lv5)")
@@ -537,14 +537,14 @@ func test_fx_defense() -> void:
 	print("== Phòng thủ: làm chậm kẻ đánh (Quý Thủy Lv3)")
 	var a5 := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
 	a5[0].hit(a5[1], a5[0].units[0], 1.0)
-	check(is_equal_approx(a5[1].slow_t, 2.0) and is_equal_approx(a5[1].slow_amt, 0.20), "Kẻ đánh mình bị chậm 20% trong 2s")
+	check(is_equal_approx(a5[1].slow_t, 2.0) and is_equal_approx(a5[1].slow_amt, 0.25), "Kẻ đánh mình bị chậm 25% trong 2s")
 
 	print("== Làm chậm: slow_amt cũ đã hết hạn không còn sót")
 	var a5b := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
 	a5b[1].slow_t = 0.0
 	a5b[1].slow_amt = 0.6
 	a5b[0].hit(a5b[1], a5b[0].units[0], 1.0)
-	check(is_equal_approx(a5b[1].slow_amt, 0.20) and is_equal_approx(a5b[1].slow_t, 2.0), "Chậm cũ hết hạn (60%): chậm mới đặt đúng 20% / 2s")
+	check(is_equal_approx(a5b[1].slow_amt, 0.25) and is_equal_approx(a5b[1].slow_t, 2.0), "Chậm cũ hết hạn (60%): chậm mới đặt đúng 25% / 2s")
 	var a5c := arena([["the", {"hanh.thuy": 3}, 3.0, 1.0]])
 	a5c[1].slow_t = 1.0
 	a5c[1].slow_amt = 0.6
@@ -571,16 +571,16 @@ func test_fx_defense() -> void:
 	check(absf((u7.hp - before) - u7.max_hp * 0.01) < 0.01, "Hồi 1% máu tối đa mỗi giây")
 
 	print("== Aura")
-	var a8 := arena([["loi", {"loi.dan_loi": 3}, 3.0, 0.0], ["loi", {}, 3.0, 1.0], ["loi", {}, 5.0, 1.0], ["kiem", {}, 3.0, 0.5]])
+	var a8 := arena([["loi", {"loi.dan_loi": 3}, 3.0, 0.0], ["loi", {}, 3.0, 1.0], ["loi", {}, 5.5, 1.0], ["kiem", {}, 3.0, 0.5]])
 	a8[0].step()
 	# begin_battle sắp lại thứ tự đệ tử → tìm theo môn và vị trí
 	var us = a8[0].units
 	var l_self = us.filter(func(o): return o.sect == "loi" and o.row == 0.0)[0]
 	var l_near = us.filter(func(o): return o.sect == "loi" and o.row == 1.0 and o.pos == 3.0)[0]
-	var l_far = us.filter(func(o): return o.sect == "loi" and o.pos == 5.0)[0]
+	var l_far = us.filter(func(o): return o.sect == "loi" and o.pos == 5.5)[0]
 	var k_near = us.filter(func(o): return o.sect == "kiem")[0]
-	check(is_equal_approx(l_self.aura_aspd, 0.10) and is_equal_approx(l_near.aura_aspd, 0.10), "Dẫn Lôi: đồng môn trong 2 ô (kể cả chính mình) +10% tốc đánh")
-	check(is_equal_approx(l_far.aura_aspd, 0.0), "Đồng môn ngoài 2 ô không nhận")
+	check(is_equal_approx(l_self.aura_aspd, 0.15) and is_equal_approx(l_near.aura_aspd, 0.15), "Dẫn Lôi: đồng môn trong 2,5 ô (kể cả chính mình) +15% tốc đánh")
+	check(is_equal_approx(l_far.aura_aspd, 0.0), "Đồng môn ngoài 2,5 ô không nhận")
 	check(is_equal_approx(k_near.aura_aspd, 0.0), "Khác môn không nhận aura của Dẫn Lôi")
 	var a9 := arena([["dan", {"hanh.hoa": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 5.0, 1.0]])
 	a9[0].step()
@@ -639,11 +639,11 @@ func test_fx_review() -> void:
 	var ur3 = r3[0].units[0]
 	ur3.max_hp = 1000.0
 	ur3.hp = 1000.0
-	for i in 6:
+	for i in 4:
 		r3[0].hit(r3[1], ur3, 1.0)
 	r3[1].slow_t = 0.0
 	var u_hp3: float = ur3.hp
-	r3[0].hit(r3[1], ur3, 1.0) # đòn thứ 7 bị né
+	r3[0].hit(r3[1], ur3, 1.0) # đòn thứ 5 bị né (20%)
 	check(is_equal_approx(ur3.hp, u_hp3) and r3[1].slow_t == 0.0, "Né thì không làm chậm kẻ đánh")
 
 	print("== Yêu chết do Phần Thiên nổ lan cũng kích Ất Mộc")
@@ -730,8 +730,9 @@ func test_fx_heal() -> void:
 	ah2[0].step()
 	check(ah2[4].hp > 20.0 and ah2[5].hp > 40.0 and ah2[3].hp == 60.0, "2 người: lấy lần lượt từ tỉ lệ thấp lên (20%, 40%), bỏ 60%")
 
-	print("== Hồi máu: bạo kích (Diệu Thủ Hồi Xuân Lv5)")
-	var ac := heal_arena({"dan.dieu_thu": 5})
+	print("== Hồi máu: bạo kích (kiểu heal_crit, hiện không ô nào dùng; gắn thẳng hiệu ứng)")
+	var ac := heal_arena({})
+	PassiveFx.setup(ac[2], [{"type": "heal_crit", "rate": 0.35, "mult": 2.0, "src": "t"}])
 	var tg = ac[3]
 	tg.max_hp = 1000.0
 	tg.hp = 1.0
@@ -742,7 +743,7 @@ func test_fx_heal() -> void:
 		if tg.hp > prev + 0.001:
 			deltas.append(tg.hp - prev)
 			prev = tg.hp
-	check(deltas.size() == 3 and is_equal_approx(deltas[0], 18.2) and is_equal_approx(deltas[1], 18.2) and is_equal_approx(deltas[2], 36.4), "Nhịp hồi thường 18,2, bạo kích ×2 là 36,4: %s" % str(deltas))
+	check(deltas.size() == 3 and is_equal_approx(deltas[0], 4.2) and is_equal_approx(deltas[1], 4.2) and is_equal_approx(deltas[2], 8.4), "Nhịp hồi thường 4,2, bạo kích ×2 là 8,4: %s" % str(deltas))
 
 	print("== Hồi máu: nhịp nhanh hơn (Hồi Xuân Đan Lv5)")
 	var af := heal_arena({"dan.a": 5})
@@ -758,7 +759,7 @@ func test_fx_heal() -> void:
 		pf = tf.hp
 	check(n_heals >= 12 and n_heals <= 14, "Nhịp +30%%: ~13 lần hồi trong 10s (thực tế %d)" % n_heals)
 
-	print("== Hồi máu: hồi dần và giảm sát thương (Bồ Đề / Thanh Tâm)")
+	print("== Hồi máu: hồi dần (Cam Lộ Ngọc Dịch) và giảm sát thương (kiểu heal_dr)")
 	var ahot := heal_arena({"dan.bo_de": 3})
 	var th = ahot[3]
 	th.max_hp = 1000.0
@@ -769,9 +770,23 @@ func test_fx_heal() -> void:
 	var active_target = active[3]
 	active_target.max_hp = 100.0
 	active_target.hp = 50.0
+	var far_target = active[5] # ở (2,5; 2,0): cách Đan sư (3,0; 1,0) ≈ 1,1 → trong bán kính 2,5
+	var lo_far = active[0].spawn({"type": "quy", "el": "Thổ", "row": 1.0}, 9.0) # chỉ để có thêm mục tiêu xa
+	lo_far.dmg = 0.0
 	active[0]._cast_active(active[2], [])
-	check(is_equal_approx(active_target.hp, 62.6), "Linh Đan Phổ Tế hồi 12,6 HP ở tu vi cơ sở")
-	var adr := heal_arena({"dan.thanh_tam": 3})
+	check(is_equal_approx(active_target.hot, VK.DAN_LO_HPS) and is_equal_approx(active_target.hot_t, VK.DAN_LO_DUR), "Thanh Mộc Đan Lô: đồng môn gần được hồi dần 3,5/giây trong 4s")
+	check(is_equal_approx(active[2].hot, VK.DAN_LO_HPS), "Đan Lô hồi cả chính Đan sư")
+	check(is_equal_approx(far_target.hot_t, VK.DAN_LO_DUR), "Trong bán kính 2,5 đều được hồi")
+	var lo_hp: float = active_target.hp
+	for i in 40:
+		PassiveFx.tick(active[0], 0.1)
+	check(is_equal_approx(active_target.hp - lo_hp, 14.0), "4s × 3,5 = 14 HP (thực tế %.2f)" % (active_target.hp - lo_hp))
+	var lo2 := arena([["dan", {}, 1.0, 1.0], ["kiem", {}, 4.0, 1.0]])
+	var lo2_k = at(lo2[0], "kiem", 4.0, 1.0)
+	lo2[0]._cast_active(at(lo2[0], "dan", 1.0, 1.0), [])
+	check(float(lo2_k.hot_t) == 0.0, "Ngoài bán kính 2,5 (cách 3): không được hồi")
+	var adr := heal_arena({})
+	PassiveFx.setup(adr[2], [{"type": "heal_dr", "pct": 0.15, "dur": 3.0, "src": "t"}])
 	var td = adr[3]
 	td.max_hp = 1000.0
 	td.hp = 100.0
@@ -784,6 +799,70 @@ func test_fx_heal() -> void:
 		adr[0].step()
 	adr[0].hit(adr[1], td, 10.0)
 	check(is_equal_approx(td.max_hp - td.hp, 10.0), "Hết 3s: buff giảm sát thương mất, nhận đủ 10")
+
+	print("== Đan sư: độc (Mộc Linh Độc Đan)")
+	var ap := arena([["dan", {"dan.doc_dan": 3}, 3.0, 1.0]])
+	var pd = at(ap[0], "dan", 3.0, 1.0)
+	var pe = ap[1]
+	var pe_hp0: float = pe.hp
+	var p_in: Array = [pe]
+	PassiveFx.after_attack(ap[0], pd, p_in, [])
+	check(is_equal_approx(pe.psn, 2.0 * pd.pm) and is_equal_approx(pe.psn_t, 3.0), "Lv3: đòn ném đan đặt độc 2/giây trong 3s")
+	for i in 30:
+		PassiveFx.tick_poison(ap[0], 0.1)
+	check(is_equal_approx(pe_hp0 - pe.hp, 6.0 * pd.pm), "3s độc trừ 6 máu (thực tế %.2f)" % (pe_hp0 - pe.hp))
+	check(pe.psn_t == 0.0, "Hết 3s thì hết độc")
+	var p_hp1: float = pe.hp
+	for i in 10:
+		PassiveFx.tick_poison(ap[0], 0.1)
+	check(pe.hp == p_hp1, "Hết độc không trừ thêm")
+	var ap5 := arena([["dan", {"dan.doc_dan": 5}, 3.0, 1.0]])
+	var pd5 = at(ap5[0], "dan", 3.0, 1.0)
+	var pe5 = ap5[1]
+	pe5.psn = 9.0
+	pe5.psn_t = 1.0
+	PassiveFx.after_attack(ap5[0], pd5, [pe5], [])
+	check(is_equal_approx(pe5.psn, 9.0) and is_equal_approx(pe5.psn_t, 3.0), "Trúng lại: giữ mức độc mạnh hơn, làm mới thời gian")
+	var apk := arena([["kiem", {"dan.doc_dan": 5}, 3.0, 1.0]])
+	var pk = at(apk[0], "kiem", 3.0, 1.0)
+	PassiveFx.after_attack(apk[0], pk, [apk[1]], [])
+	check(float(apk[1].get("psn_t", 0.0)) == 0.0, "Khác môn: chỉ cộng chỉ số, không gây độc")
+
+	print("== Đan sư: giảm sát thương yêu (Bách Hoa Mê Hương)")
+	var aw := arena([["dan", {"dan.hoa_huong": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])
+	var wk = at(aw[0], "kiem", 3.0, 0.0)
+	wk.max_hp = 1000.0
+	wk.hp = 1000.0
+	var we = aw[1] # yêu ở (3,5; 1,0): cách Đan sư 0,5
+	aw[0].hit(we, wk, 10.0)
+	check(is_equal_approx(1000.0 - wk.hp, 9.0), "Lv3: yêu trong bán kính 2 gây ít hơn 10%: 10 → 9")
+	var we_far = aw[0].spawn({"type": "quy", "el": "Thổ", "row": 1.0}, 6.0)
+	wk.hp = 1000.0
+	aw[0].hit(we_far, wk, 10.0)
+	check(is_equal_approx(1000.0 - wk.hp, 10.0), "Yêu ngoài bán kính 2 (cách 3): gây đủ 10")
+	var aw2 := arena([["dan", {"dan.hoa_huong": 5}, 3.0, 1.0], ["dan", {"dan.hoa_huong": 3}, 3.5, 2.0], ["kiem", {}, 3.0, 0.0]])
+	var wk2 = at(aw2[0], "kiem", 3.0, 0.0)
+	wk2.max_hp = 1000.0
+	wk2.hp = 1000.0
+	aw2[0].hit(aw2[1], wk2, 10.0)
+	check(is_equal_approx(1000.0 - wk2.hp, 8.0), "Hai Đan sư: lấy mức mạnh nhất 20%, không cộng dồn: 10 → 8")
+	var aw3 := arena([["dan", {"dan.hoa_huong": 5}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])
+	var wk3 = at(aw3[0], "kiem", 3.0, 0.0)
+	wk3.max_hp = 1000.0
+	wk3.hp = 1000.0
+	at(aw3[0], "dan", 3.0, 1.0).alive = false
+	aw3[0].hit(aw3[1], wk3, 10.0)
+	check(is_equal_approx(1000.0 - wk3.hp, 10.0), "Đan sư đã bị hạ: mê hương mất tác dụng")
+
+	print("== Đan sư: Cửu Chuyển Hoàn Hồn Đan")
+	var ar := arena([["dan", {}, 2.0, 1.0], ["kiem", {}, 3.0, 1.0]])
+	var rd = at(ar[0], "dan", 2.0, 1.0)
+	rd.ult = true
+	var rk = at(ar[0], "kiem", 3.0, 1.0)
+	rk.hp = -1.0
+	ar[0].step()
+	check(rk.alive and is_equal_approx(rk.hp, rk.max_hp * 0.5), "Hồi sinh với 50% máu")
+	check(rk.inv_t > 1.3 and rk.inv_t <= VK.DAN_REVIVE_INV, "Người được hồi sinh miễn sát thương ~1,5s (còn %.2f)" % rk.inv_t)
 
 func test_vfx_assets() -> void:
 	print("== Hình ảnh: mọi vfx của bị động có sprite sheet")

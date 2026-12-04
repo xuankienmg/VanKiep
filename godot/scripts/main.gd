@@ -33,11 +33,8 @@ func _process(_d: float) -> void:
 	if screen == "play" and G != null and bview.battle != null:
 		var b = bview.battle
 		_render_header()
-		if bar_log != null:
-			bar_log.text = "\n".join(b.log_lines.slice(0, 3))
-		if bar_status != null:
-			bar_status.text = _battle_status_text(b)
 		strip_t -= _d
 		if strip_t <= 0.0:
 			strip_t = 0.25
 			_render_wave_strip()
+			_render_roster() # máu trên thẻ đội hình

@@ -109,7 +109,8 @@ static func ball_at(t: float) -> Vector2:
 
 ## Phát một sự kiện vfx của battle.gd (v.kind, v.el, v.from/v.to, v.fr/v.tr, v.on_enemy).
 ## anchor_from: neo tại người tung đòn thay vì đích; on_enemy: đích là yêu (null = lấy v.on_enemy); flip: lật ngang.
-func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = null, flip := false) -> void:
+## body: đặt tâm khung hình vào tâm thân (uy/ey) thay vì pivot sheet vào chân — cho đòn phải trúng người (vệt cào).
+func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = null, flip := false, body := false) -> void:
 	var sh := sheet(String(v.kind), String(v.get("el", "Kim")), prefix)
 	if sh.is_empty():
 		return
@@ -120,7 +121,7 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		"k": SCALE if prefix == "skill" else ATK_SCALE,
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
-		"enemy": enemy, "flip": flip,
+		"enemy": enemy, "flip": flip, "body": body,
 		# hiệu ứng nối (nảy đòn): kéo sheet từ mục tiêu chính (from) tới mục tiêu phụ (to)
 		"link": bool(v.get("link", false)), "from": float(v.from), "fr": float(v.get("fr", 1.0)),
 	})
@@ -229,6 +230,9 @@ func _draw() -> void:
 		var foot := Vector2(x, view.gy(it.row))
 		var s: float = view.sc(it.row) * float(it.k)
 		var rect := Rect2(foot - sh.pivot * s, Vector2(sh.fw, sh.fh) * s)
+		if it.get("body", false):
+			var mid := Vector2(x, view.ey(it.row) if it.enemy else view.uy(it.row))
+			rect.position = mid - Vector2(sh.fw, sh.fh) * s * 0.5
 		if it.flip:
 			# lật ngang quanh trục x = foot.x: x' = 2·foot.x − x
 			draw_set_transform(Vector2(2.0 * foot.x, 0.0), 0.0, Vector2(-1, 1))

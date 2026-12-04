@@ -4,6 +4,7 @@ extends SceneTree
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Game = preload("res://scripts/game.gd")
 const VK = preload("res://scripts/data.gd")
+const Battle = preload("res://scripts/battle.gd")
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -78,11 +79,27 @@ func _init() -> void:
 	var tipb: Array = PlayUI.unit_tip(gt, fu.u, fu)
 	check("\n".join(tipb).contains("Máu %d/%d" % [ceili(fu.hp), ceili(fu.max_hp)]), "trong trận: máu hiện tại / tối đa")
 
+	print("== Thanh tiến độ & đợt sau")
+	check(PlayUI.next_boss_wave(1) == 10 and PlayUI.next_boss_wave(10) == 10 and PlayUI.next_boss_wave(11) == 20, "boss kế: 10, chính nó, 20")
+	check(PlayUI.next_boss_wave(Game.WAVE_COUNT + 1) == 0, "hết boss → 0")
+	var tr: Array = PlayUI.wave_track(11, [10])
+	check(tr.size() == Game.WAVE_COUNT, "mỗi đợt một ô")
+	check(tr[9].boss and tr[9].slain and tr[9].state == "done", "đợt 10: boss đã hạ")
+	check(tr[10].state == "cur" and tr[11].state == "todo" and not tr[10].boss, "đợt 11 đang đánh, 12 chưa tới")
+	check(not tr[19].slain and tr[19].boss, "đợt 20: boss chưa hạ")
+	var wb: Dictionary = PlayUI.wave_brief(1)
+	check(wb.text == "3× %s" % VK.ENEMY.lang.n and wb.el == "Mộc" and not wb.boss, "đợt 1: 3× Yêu lang Mộc")
+	check(PlayUI.wave_brief(10).boss, "đợt 10 có boss")
+	check(PlayUI.wave_brief(Game.WAVE_COUNT + 1).is_empty(), "sau đợt cuối: rỗng")
+
+	print("== Chữ số sát thương")
+	check(Battle.dmg_text(38.0) == "38" and Battle.dmg_text(12.6) == "13" and Battle.dmg_text(0.4) == "0.4", "chữ số sát thương: số nguyên, dưới 1 thì 1 chữ số thập phân")
+
 	print("== Linh mạch thấp")
 	check(PlayUI.low_veins(6, 22), "6/22 là thấp (< 30%)")
 	check(not PlayUI.low_veins(7, 22), "7/22 chưa thấp")
 
-	print("== Tỉ lệ khai quẻ")
+	print("== Tỉ lệ chiêu mộ")
 	var gw = Game.new(1)
 	var od: Dictionary = PlayUI.roll_odds(gw.sym_weights())
 	var sum := 0.0

@@ -2,7 +2,8 @@ extends "res://scripts/ui/ui_result.gd"
 ## Hiệu ứng khai quẻ (quay, rơi, combo), kéo-thả đệ tử, nút tắt tiếng.
 ## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
 
-# ================= HIỆU ỨNG KHAI QUẺ =================
+
+# ================= HIỆU ỨNG CHIÊU MỘ =================
 func _update_cells() -> void:
 	for i in 9:
 		var c: Dictionary = cells[i]
@@ -14,7 +15,7 @@ func _update_cells() -> void:
 		c.tr.scale = Vector2.ONE
 		c.tr.position.y = REST_Y
 		c.lbl.text = VK.SYM[s] if s != "" else "?"
-		c.lbl.add_theme_color_override("font_color", Color(0.66, 0.6, 0.54))
+		c.lbl.add_theme_color_override("font_color", Color(0.95, 0.9, 0.82))
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
 
 
@@ -48,7 +49,7 @@ func do_spin() -> void:
 	_render_header()
 
 
-## Xoay lại cột c: chỉ 3 ô của cột đó quay, các ô khác đứng yên; sau đó chạy chuỗi rơi như khai quẻ.
+## Xoay lại cột c: chỉ 3 ô của cột đó quay, các ô khác đứng yên; sau đó chạy chuỗi rơi như chiêu mộ.
 func do_respin(c: int) -> void:
 	if rolling or G == null or not G.can_respin() or bview.battle != null:
 		return

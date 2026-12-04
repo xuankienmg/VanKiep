@@ -2,6 +2,7 @@ extends "res://scripts/ui/ui_base.gd"
 ## Màn hình chính.
 ## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
 
+
 # ================= MÀN HÌNH CHÍNH =================
 func _build_home() -> void:
 	home = full(Control.new())
@@ -30,10 +31,11 @@ func _build_home() -> void:
 	seal.size_flags_vertical = SIZE_SHRINK_CENTER
 	title_row.add_child(seal)
 	var t := label("VẬN KIẾP", 76, C_GOLD)
+	t.add_theme_font_override("font", serif_font)
 	t.add_theme_constant_override("outline_size", 10)
 	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	title_row.add_child(t)
-	var sub := label("KHAI QUẺ · CHIÊU MỘ · HỘ TÔNG MÔN", 16, Color(0.85, 0.8, 0.72))
+	var sub := label("CHIÊU MỘ · HỢP THÀNH · HỘ TÔNG MÔN", 16, Color(0.85, 0.8, 0.72))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_constant_override("outline_size", 6)
 	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))

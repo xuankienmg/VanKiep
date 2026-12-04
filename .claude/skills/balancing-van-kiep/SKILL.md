@@ -1,6 +1,6 @@
 ---
 name: balancing-van-kiep
-description: Use when tuning Vận Kiếp game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá khai quẻ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~20% / ~60% target.
+description: Use when tuning Vận Kiếp game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá chiêu mộ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~20% / ~60% target.
 ---
 
 # Cân bằng Vận Kiếp
@@ -34,15 +34,15 @@ digraph balance {
 ```
 
 1. **Đo mốc** trước khi đổi gì (ghi lại bảng).
-2. **Sửa khoảng cách trước**: nếu cây đầy − cây trống lệch xa 40 điểm, đó là việc của cây kĩ năng. Chạy `tree_ablation.gd`, giảm các nút đóng góp lớn nhất (ưu tiên nút tài nguyên: linh thạch/máu tông môn khởi đầu, khai quẻ miễn phí, đệ tử/cổ vật khởi đầu). Nút tầng 2 (`requires.all`) bị bỏ theo khi bỏ tiền đề — đọc số với lưu ý đó.
-3. **Dịch mức chung**: kinh tế trước (thưởng đợt, giá khai quẻ), sức yêu sau, bước nhỏ.
+2. **Sửa khoảng cách trước**: nếu cây đầy − cây trống lệch xa 40 điểm, đó là việc của cây kĩ năng. Chạy `tree_ablation.gd`, giảm các nút đóng góp lớn nhất (ưu tiên nút tài nguyên: linh thạch/máu tông môn khởi đầu, chiêu mộ miễn phí, đệ tử/cổ vật khởi đầu). Nút tầng 2 (`requires.all`) bị bỏ theo khi bỏ tiền đề — đọc số với lưu ý đó.
+3. **Dịch mức chung**: kinh tế trước (thưởng đợt, giá chiêu mộ), sức yêu sau, bước nhỏ.
 4. **Dò thô rồi tinh**: được hạ `N` xuống 100 để dò thô; số chốt phải từ `N = 300`, và trả `N` về 300.
 5. **Chốt**: sửa giá trị mặc định trong code, dòng "Mặc định" của `VARIANTS` khớp code, 4 bộ test 0 FAIL, cập nhật dòng trạng thái cân bằng trong `CLAUDE.md`.
 
 ## Giới hạn cứng
 
 - `ENEMY_HP_MULT` ≤ ~6, `ENEMY_DMG_MULT` ≤ ~2. Vượt mức này trận thành đua chỉ số (vd ×10/×6: Yêu lang 140 máu, 24 công vs Thể tu 48 máu) — dừng lại, báo người dùng, đi sửa kinh tế/cây.
-- Thưởng đợt 1 ≥ 10 (đủ một lần khai quẻ); thưởng đợt 5 ≥ 2,5 × đợt 1.
+- Thưởng đợt 1 ≥ 10 (đủ một lần chiêu mộ); thưởng đợt 5 ≥ 2,5 × đợt 1.
 - Không đổi luật game (cơ chế mới) khi đang cân bằng — đề xuất cho người dùng duyệt trước.
 - Test phụ thuộc sức yêu (vd "Thắng trận không mất máu") thì ghim núm cục bộ trong test (đặt rồi trả lại), không nới điều kiện.
 

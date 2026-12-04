@@ -2,106 +2,316 @@ extends Control
 ## Nền giao diện: hằng, trạng thái dùng chung, theme, hàm dựng control, chuyển màn.
 ## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
 
+
 const VK = preload("res://scripts/data.gd")
+
+
 const Game = preload("res://scripts/game.gd")
+
+
 const Meta = preload("res://scripts/meta.gd")
+
+
 const FieldView = preload("res://scripts/battle_view.gd")
+
+
 const TreeView = preload("res://scripts/tree_view.gd")
+
+
 const Sfx = preload("res://scripts/sfx.gd")
+
+
 const PlayUI = preload("res://scripts/play_ui.gd")
+
+
 const Shop = preload("res://scripts/shop.gd")
+
+
 const Passives = preload("res://scripts/passives.gd")
+
+
 ## Chiều cao dành cho mọi thứ không phải sân trong cột giữa (đo thực tế): thanh trên 61, lề 28, dải yêu triều 32, khoảng cách 24, thanh dưới 124.
-const FIELD_RESERVED_H := 270.0
+const FIELD_RESERVED_H := 380.0 # thanh trên + dải dự báo + dock dưới + lề: phần chiều cao sân không được dùng
+
+
+const DOCK_H := 196.0
+
+
+const CELL_W := 96.0 # ô Cửu Cung Bàn
+
+
+const CELL_H := 84.0
+
+
+const CELL_GAP := 8
+
+
+const SYM_SZ := 76.0 # biểu tượng phủ kín chiều cao ô (ô 84 − lề 2×4); trước 58
+
 
 const C_BG := Color(0.067, 0.055, 0.047)
+
+
 const C_PANEL := Color(0.106, 0.086, 0.071)
+
+
 const C_PANEL2 := Color(0.141, 0.114, 0.09)
+
+
 const C_LINE := Color(0.23, 0.18, 0.15)
+
+
 const C_GOLD := Color(0.83, 0.65, 0.29)
+
+
 const C_TEXT := Color(0.945, 0.91, 0.847)
+
+
 const C_RED := Color(0.79, 0.27, 0.18)
+
+
+const F_BODY = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
+
+
+const F_BOLD = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
+
+
+const F_SERIF = preload("res://assets/fonts/NotoSerif-Variable.ttf")
+
+
+const C_PAPER := Color(0.91, 0.86, 0.74) # lá phù Phường Thị
+
+
+const C_INK := Color(0.16, 0.12, 0.07)
+
+
 const GOOD := "#7fdb98"
+
+
 const BAD := "#f49080"
+
+
 const MUTED := "#a99a87"
+
+
 const GOLD := "#d4a64a"
+
+
 const TIER := {"tieu": "Tiểu", "trung": "Trung", "dai": "Đại"}
-const REST_Y := 6.0 # vị trí nghỉ của icon trong cung
-const PITCH := 78.0 # khoảng cách giữa 2 hàng cung (72 + 6)
+
+
+const REST_Y := 0.0 # vị trí nghỉ của icon trong cung (sát mép trên: icon phủ kín ô)
+
+
+const PITCH := CELL_H + CELL_GAP # khoảng cách giữa 2 hàng cung
+
 
 var meta
+
+
 var sfx
+
+
+var serif_font: FontVariation # tiêu đề (Noto Serif 600)
+
+
 var G = null
-# hiệu ứng khai quẻ
+
+
+# hiệu ứng chiêu mộ
 var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow}
+
+
 var rolling := false
+
+
 var roll_t := 0.0
+
+
 var roll_tick := 0.0
+
+
 var roll_stop: Array = []
+
+
 var roll_done: Array = []
+
+
 var roll_info := {}
+
+
 var board_banner: Label
+
+
 var mute_btns: Array = []
+
+
 var screen := ""
+
 
 # màn hình
 var home: Control
+
+
 var tree_scr: Control
+
+
 var play: Control
+
+
 var result_scr: Control
+
+
 var overlay: Control
+
+
 var modal_box: VBoxContainer
+
 
 # home
 var home_tree_btn: Button
+
+
 # tree
 var tv
+
+
 var t_dao: Label
+
+
 var t_detail: VBoxContainer
+
+
 var t_summary: VBoxContainer
+
+
 # play
-var p_wave: Label # "Đợt 1/30  ○○○" (chấm = chương, đầy khi đã hạ boss)
+var p_wave: Label # "Đợt 1 / 30 · Chương I"
+
+
+var p_track: HBoxContainer # thanh tiến độ 30 đợt, ô boss ở đợt 10/20/30
+
+
+var track_key := ""
+
+
+var p_vein_bar: ProgressBar
+
+
+var detail_pop: PanelContainer # thẻ chi tiết đệ tử đang chọn, nổi trên sân
+
+
+var roster_row: HBoxContainer # thẻ chân dung đội hình (dock dưới)
+
+
+var roster_hint: Label
+
+
+var roster_t := 0.0
+
+
+var shop_box: VBoxContainer # Phường Thị (dock dưới, lúc chuẩn bị)
+
+
+var dock_sep: VSeparator # vạch giữa Đội hình và Phường Thị (ẩn lúc giao chiến)
+
+
+var speed_btns: Array = [] # [[tốc độ, Button]]
+
+
 var p_phase: Label # nhãn pha CHUẨN BỊ / GIAO CHIẾN · 12.4s
+
+
 var p_stones: Label
+
+
 var p_veins: Label
+
+
 var p_relics: Label
+
+
 var gear: MenuButton
+
+
 var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nhất (pha|linh mạch thấp)
+
+
 var last_stones := -1
+
+
 var last_veins := -1
+
+
 var board_grid: GridContainer
+
+
 var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
+
+
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
-var odds_box: RichTextLabel # bảng tỉ lệ khai quẻ, ẩn mặc định
+
+
+var odds_box: RichTextLabel # bảng tỉ lệ chiêu mộ, ẩn mặc định
+
+
 var spin_btn: Button
-var shop_list: VBoxContainer # các ô hàng Phường Thị
+
+
+var shop_list: HBoxContainer # các lá phù Phường Thị
+
+
 var shop_refresh: Button
+
+
 var bag_row: HBoxContainer # túi đan
+
+
 var left_lock: Control
+
+
 var bview
+
+
 var field_wrap: Control
+
+
 var field_btns: HBoxContainer
+
+
 var btn_go: Button
+
+
 var speed_box: HBoxContainer
+
+
 var wave_strip: HBoxContainer
+
+
 var strip_t := 0.0
+
+
 var strip_key := "" # dữ liệu dải yêu triều lần dựng gần nhất
-var bar_box: HBoxContainer # thanh dưới sân: đệ tử đang chọn / tóm tắt đội hình / giao chiến
-var bar_log: RichTextLabel # 3 dòng diễn biến mới nhất (chỉ có lúc giao chiến)
-var bar_status: RichTextLabel # "Linh mạch mất / Yêu lọt qua", cập nhật mỗi khung lúc giao chiến
-var sel_tab := "skill" # tab đang mở của thanh đệ tử: skill | merge
+
+
+var bar_box: HBoxContainer # nội dung thẻ chi tiết đệ tử (trong detail_pop)
+
+
 # result
 var r_bg: TextureRect
+
+
 var r_box: VBoxContainer
 
 
 # ================= THEME & HELPERS =================
 func _build_theme() -> void:
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Segoe UI", "Arial", "Noto Sans", "DejaVu Sans"])
-	var fb := SystemFont.new()
-	fb.font_names = f.font_names
-	fb.font_weight = 700
+	# Be Vietnam Pro cho chữ thường/đậm, Noto Serif (biến thể đậm 600) cho tiêu đề — xem heading()
+	var f: Font = F_BODY
+	var fb: Font = F_BOLD
+	serif_font = FontVariation.new()
+	serif_font.base_font = F_SERIF
+	serif_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
 	var th := Theme.new()
 	th.default_font = f
 	th.default_font_size = 14
@@ -151,6 +361,7 @@ func panel(parent: Control, title: String, expand := false) -> VBoxContainer:
 func heading(s: String, fs := 15) -> Label:
 	var l := Label.new()
 	l.text = s
+	l.add_theme_font_override("font", serif_font)
 	l.add_theme_color_override("font_color", C_GOLD)
 	l.add_theme_font_size_override("font_size", fs)
 	return l
@@ -268,26 +479,34 @@ func show_screen(s: String) -> void:
 func render_home() -> void:
 	pass
 
+
 func render_tree() -> void:
 	pass
+
 
 func render_result() -> void:
 	pass
 
+
 func _render_overlay() -> void:
 	pass
+
 
 func _mute_button() -> Button:
 	return null
 
+
 func start_run() -> void:
 	pass
+
 
 func _render_header() -> void:
 	pass
 
+
 func _render_shop() -> void:
 	pass
+
 
 func render_play() -> void:
 	pass
