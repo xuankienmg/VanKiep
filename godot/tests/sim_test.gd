@@ -1067,6 +1067,7 @@ func _init() -> void:
 	test_tree_starters()
 	test_tree_shop()
 	test_tree_board_choice()
+	test_tree_unit_choice()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1446,3 +1447,32 @@ func test_tree_board_choice() -> void:
 	r0.spin()
 	r0.respin_row(1)
 	check(r0.can_respin(), "Không có nút: xoay hàng không làm gì")
+
+
+func test_tree_unit_choice() -> void:
+	print("== Cây v3: lựa chọn với đệ tử")
+	var g = Game.new(61, {"change_element": true, "truyen_cong": true})
+	g.units.clear()
+	var u: Dictionary = g.recruit("kiem", 1, "Kim")
+	check(g.can_change_element(u.id) and g.change_element(u.id, "Hỏa") and u.el == "Hỏa", "Tẩy Linh Căn: đổi Kim → Hỏa")
+	var u2: Dictionary = g.recruit("dan", 1, "Thủy")
+	check(not g.change_element(u2.id, "Mộc"), "1 lần mỗi đợt")
+	var hi: Dictionary = g.recruit("loi", 6, "Kim")
+	g.veins = 99
+	g.finish_wave("lose")
+	check(not g.change_element(hi.id, "Mộc"), "Chỉ đệ tử Luyện Khí")
+	check(g.change_element(u2.id, "Mộc"), "Đợt mới đổi lại được")
+	# Truyền Công
+	var a: Dictionary = g.recruit("kiem", 3, "Kim")
+	var mate: Dictionary = g.recruit("kiem", 2, "Mộc")
+	var st0: int = g.stones
+	check(g.can_truyen_cong(a.id), "Tu vi 3 + có đồng môn → truyền được")
+	g.tan_cong(a.id, true)
+	check(g.get_unit(a.id) == null and g.stones == st0, "Truyền Công: người bị phế biến mất, không nhận linh thạch")
+	check(int(mate.pts) == 3, "Đồng môn tu vi cao nhất +1 tu vi")
+	var lone: Dictionary = g.recruit("the", 4, "Thổ")
+	check(not g.can_truyen_cong(lone.id), "Không có đồng môn → không truyền")
+	var g0 = Game.new(61)
+	var x: Dictionary = g0.recruit("kiem", 3)
+	g0.recruit("kiem", 1)
+	check(not g0.can_truyen_cong(x.id), "Không có nút: không truyền")

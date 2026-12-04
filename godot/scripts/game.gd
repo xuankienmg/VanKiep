@@ -587,9 +587,50 @@ func _occupant(p: float, row: float, except_id: int):
 	return null
 
 
-func tan_cong(id: int) -> void:
+var element_changed := false # Tẩy Linh Căn đã dùng trong đợt
+
+
+func can_change_element(id: int) -> bool:
+	var u = get_unit(id)
+	return bool(mods.get("change_element", false)) and not element_changed and phase == "prep" and u != null and int(u.realm) == 0
+
+
+## Tẩy Linh Căn: đổi linh căn 1 đệ tử Luyện Khí, 1 lần mỗi đợt.
+func change_element(id: int, el: String) -> bool:
+	var u = get_unit(id)
+	if not can_change_element(id) or not VK.ELS.has(el) or el == u.el:
+		return false
+	u.el = el
+	element_changed = true
+	add_log("Tẩy Linh Căn: %s đổi linh căn sang %s." % [VK.SECT[u.sect].name, el])
+	return true
+
+
+## Đồng môn nhận Truyền Công: tu vi cao nhất, hoà → id nhỏ nhất; null nếu không có.
+func _truyen_target(u):
+	var best = null
+	for o in units:
+		if o.id != u.id and o.sect == u.sect and (best == null or int(o.pts) > int(best.pts) or (int(o.pts) == int(best.pts) and o.id < best.id)):
+			best = o
+	return best
+
+
+func can_truyen_cong(id: int) -> bool:
+	var u = get_unit(id)
+	return bool(mods.get("truyen_cong", false)) and u != null and int(u.pts) >= 3 and _truyen_target(u) != null
+
+
+## Phế bỏ đệ tử: nhận linh thạch; truyen = Truyền Công (nếu được): đồng môn +tu vi/3 thay vì linh thạch.
+func tan_cong(id: int, truyen := false) -> void:
 	var u = get_unit(id)
 	if u == null:
+		return
+	if truyen and can_truyen_cong(id):
+		var t = _truyen_target(u)
+		var tc_gain: int = int(u.pts) / 3
+		remove_unit(id)
+		set_pts(t, int(t.pts) + tc_gain)
+		add_log("Truyền Công: %s nhận +%d tu vi." % [VK.SECT[t.sect].name, tc_gain])
 		return
 	remove_unit(id)
 	var gain: int = discard_gain(u)
@@ -934,6 +975,7 @@ func finish_wave(res: String) -> void:
 	held_col = -1
 	favored = ""
 	wave_spins = 0
+	element_changed = false
 	wave += 1
 	grid = []
 	hits = []
