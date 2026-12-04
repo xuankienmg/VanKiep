@@ -886,7 +886,10 @@ func _init() -> void:
 							surv.append(st.grid[r * 3 + cc])
 					var nnew: int = 3 - surv.size()
 					for j in surv.size():
-						if nx[(nnew + j) * 3 + cc] != surv[j]:
+						var at: int = (nnew + j) * 3 + cc
+						if at == Game.CENTER and surv[j] == "tap":
+							continue # Tạp khí rơi vào trung cung được rút lại thành một môn
+						if nx[at] != surv[j]:
 							cascade_ok = false
 	check(cascade_ok, "Rơi theo cột: ô còn lại dồn xuống đúng thứ tự, ô mới ở trên")
 	check(cap_ok, "Tối đa 2 lần combo mỗi lần chiêu mộ")
@@ -897,6 +900,52 @@ func _init() -> void:
 	check(gl.line_hits(["kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem"]).size() == 8, "Bàn toàn Kiếm → trúng cả 8 đường")
 	check(gl.line_hits(["tap", "tap", "tap", "the", "kiem", "loi", "dan", "the", "kiem"]).is_empty(), "Tạp khí không bao giờ trúng")
 	check(Game.line_cells([0, 3]) == [0, 1, 2, 3, 6], "Ô của hàng trên + cột trái (ô góc tính một lần)")
+	print("== Vòng Bát Quái: trung cung không Tạp khí, linh căn theo viền")
+	var center_ok := true
+	var el_ok := true
+	var els_ok := true
+	var el_count := {}
+	for sd in range(1, 401):
+		var gb = Game.new(7000 + sd)
+		gb.stones = 999
+		for k in 6:
+			var before: int = gb.units.size()
+			gb.spin()
+			if gb.els.size() != 9 or gb.els.any(func(x): return not VK.ELS.has(x)):
+				els_ok = false
+			for st in gb.steps:
+				if st.grid[Game.CENTER] == "tap":
+					center_ok = false
+			# mỗi đệ tử mới mang linh căn đúng theo viền của đường sinh ra nó (Căn Cốt không bật ở Game.new mặc định)
+			var nus: Array = gb.units.slice(before)
+			var q := 0
+			for st in gb.steps:
+				for li in st.hits:
+					if q < nus.size() and nus[q].el != Game.line_el(li, gb.els):
+						el_ok = false
+					if q < nus.size():
+						el_count[nus[q].el] = int(el_count.get(nus[q].el, 0)) + 1
+					q += 1
+			if gb.can_respin():
+				gb.rotate_ring()
+				for st in gb.steps:
+					if st.grid[Game.CENTER] == "tap":
+						center_ok = false
+	check(center_ok, "Trung cung không bao giờ ra Tạp khí (quay, rơi combo, xoay vòng)")
+	check(els_ok, "Mỗi lần chiêu mộ có đủ 9 hành viền hợp lệ")
+	check(el_ok, "Đệ tử chiêu mộ mang linh căn theo viền của đường trúng")
+	var el_tot := 0
+	for e in el_count:
+		el_tot += int(el_count[e])
+	var el_even := el_count.size() == 5
+	for e in el_count:
+		var share: float = float(el_count[e]) / float(maxi(el_tot, 1))
+		if share < 0.15 or share > 0.25:
+			el_even = false
+	check(el_even, "Linh căn chiêu mộ vẫn chia đều ~20%% mỗi hành (%s)" % str(el_count))
+	check(Game.line_el(0, ["Kim", "Kim", "Mộc", "", "", "", "", "", ""]) == "Kim", "Viền: hành có 2/3 cung thắng")
+	check(Game.line_el(0, ["Mộc", "Kim", "Mộc", "", "", "", "", "", ""]) == "Mộc", "Viền: hai đầu cùng hành thắng")
+	check(Game.line_el(1, ["", "", "", "Thủy", "Hỏa", "Thổ", "", "", ""]) == "Hỏa", "Viền: ba hành khác nhau → hành cung giữa đường")
 	print("== Chiêu mộ: mỗi đường trúng 1 đệ tử")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
@@ -1076,7 +1125,21 @@ func _init() -> void:
 			wins2 += 1
 	print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
 
-	print("== Xoay lại 1 cột (1 lần mỗi đợt)")
+	print("== Xoay vòng ngoài 45° (1 lần mỗi đợt)")
+	var rr: Array = Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"])
+	# B(1)→ĐB(2), ĐB(2)→Đ(5), Đ(5)→ĐN(8), ĐN(8)→N(7), N(7)→TN(6), TN(6)→T(3), T(3)→TB(0), TB(0)→B(1)
+	check(rr == ["d", "a", "b", "g", "X", "c", "h", "i", "f"], "Xoay vòng: 8 cung ngoài dịch 1 nấc theo chiều kim đồng hồ, trung cung đứng yên")
+	var cross_ok := true
+	for sd in range(1, 301):
+		var gx = Game.new(9000 + sd)
+		var gq: Array = []
+		for i in 9:
+			gq.append(gx.roll_cell(i))
+		var cross_before: int = gx.line_hits(gq).filter(func(li): return int(Game.LINES[li][1]) == Game.CENTER).size()
+		var cross_after: int = gx.line_hits(Game.ring_rotated(gq)).filter(func(li): return int(Game.LINES[li][1]) == Game.CENTER).size()
+		if cross_before != cross_after:
+			cross_ok = false
+	check(cross_ok, "Xoay 45° không đổi số đường xuyên tâm trúng (chỉ hàng/cột ngoài đổi)")
 	var gr0 = Game.new(7)
 	check(not gr0.can_respin(), "Chưa chiêu mộ thì chưa xoay lại được")
 	gr0.stones = 99
@@ -1086,14 +1149,16 @@ func _init() -> void:
 	var rbefore: Array = gr0.grid.duplicate()
 	var rub: int = gr0.units.size()
 	check(gr0.can_respin(), "Có bàn rồi thì xoay lại được")
-	gr0.respin_col(1)
+	var els0: Array = gr0.els.duplicate()
+	gr0.rotate_ring()
 	var rgrid: Array = gr0.steps[0].grid
-	check(rgrid[0] == rbefore[0] and rgrid[3] == rbefore[3] and rgrid[6] == rbefore[6] and rgrid[2] == rbefore[2] and rgrid[5] == rbefore[5] and rgrid[8] == rbefore[8], "Xoay cột 2: cột 1 và 3 giữ nguyên")
+	check(rgrid == Game.ring_rotated(rbefore), "Xoay vòng: bàn đầu = bàn cũ dịch 1 nấc, không rút mới")
+	check(gr0.els == els0, "Xoay vòng: viền hành đứng yên")
 	var rnh := 0
 	for s in gr0.steps:
 		rnh += s.hits.size()
-	check(gr0.units.size() - rub == rnh, "Xoay lại: mỗi đường trúng chiêu mộ 1 đệ tử")
-	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Xoay lại không đổi Khí vận, không tính lần chiêu mộ")
+	check(gr0.units.size() - rub == rnh, "Xoay vòng: mỗi đường trúng chiêu mộ 1 đệ tử")
+	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Xoay vòng không đổi Khí vận, không tính lần chiêu mộ")
 	check(not gr0.can_respin(), "Đã dùng thì hết lượt trong đợt")
 	var rbt = gr0.begin_battle()
 	rbt.run_to_end()

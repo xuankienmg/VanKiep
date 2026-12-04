@@ -37,7 +37,7 @@ const FIELD_RESERVED_H := 422.0 # thanh trên + dải dự báo + dock dưới +
 const DOCK_H := 196.0
 
 
-const CELL_W := 96.0 # ô Cửu Cung Bàn
+const CELL_W := 96.0 # bề rộng nút xoay lại cột của bàn Bát Quái
 
 
 const CELL_H := 84.0
@@ -129,7 +129,7 @@ var G = null
 
 
 # hiệu ứng chiêu mộ
-var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow}
+var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow, ell (chữ hành), tapl (ký hiệu Tạp khí / ?), sz}
 
 
 var rolling := false
@@ -253,12 +253,15 @@ var last_stones := -1
 var last_veins := -1
 
 
-var board_grid: GridContainer
+var board_grid: Control # vòng Bát Quái (bat_quai_dial.gd) chứa 9 cung
+var dial # = board_grid, kiểu bat_quai_dial.gd
+## Màu đường trúng theo môn trên vòng Bát Quái
+const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23), "loi": Color(0.73, 0.63, 1.0), "dan": Color(0.5, 0.89, 0.67)}
 
 
-var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
 
 
+var rotate_btn: Button # xoay vòng ngoài 45° (Game.rotate_ring)
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
 
 
