@@ -60,6 +60,164 @@
 | skills/tran_son_chi_bao_locked.png | 192×192 | Single circular jade seal relief UI icon, isolated and centered, jade mountain seal on silk cushion; cinnabar rim. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | Biến thể xám tối từ bản màu, giữ alpha |
 | skills/dao_van.png | 64×64 | Single circular jade seal relief UI icon, isolated and centered, small golden yin yang seed-shaped currency token. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
 | skills/dao_van_locked.png | 64×64 | Single circular jade seal relief UI icon, isolated and centered, small golden yin yang seed-shaped currency token. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_tam_tai.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tam Tài Linh Ứng. | PNG có alpha |
+| skills/tc_tam_tai_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tam Tài Linh Ứng. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_tap_hoan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoàn Khí. | PNG có alpha |
+| skills/tc_tap_hoan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoàn Khí. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_xoay_them.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tái Chuyển. | PNG có alpha |
+| skills/tc_xoay_them_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tái Chuyển. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_khi_van.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khí Vận Hanh Thông. | PNG có alpha |
+| skills/tc_khi_van_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khí Vận Hanh Thông. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_xoay_hang.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoành Chuyển. | PNG có alpha |
+| skills/tc_xoay_hang_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoành Chuyển. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_thien_co_2.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thiên Cơ II. | PNG có alpha |
+| skills/tc_thien_co_2_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thiên Cơ II. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_xem_truoc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiên Tri. | PNG có alpha |
+| skills/tc_xem_truoc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiên Tri. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_chu_mon.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Chủ Môn. | PNG có alpha |
+| skills/tc_chu_mon_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Chủ Môn. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_combo.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Liên Hoàn. | PNG có alpha |
+| skills/tc_combo_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Liên Hoàn. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_giu_cot.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Định Quẻ. | PNG có alpha |
+| skills/tc_giu_cot_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Định Quẻ. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_lam_moi_re.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Lộ. | PNG có alpha |
+| skills/pt_lam_moi_re_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Lộ. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_tui_dan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Càn Khôn Đại. | PNG có alpha |
+| skills/pt_tui_dan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Càn Khôn Đại. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_ban_dan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đan Thương. | PNG có alpha |
+| skills/pt_ban_dan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đan Thương. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_lam_moi_free.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tân Hoá. | PNG có alpha |
+| skills/pt_lam_moi_free_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tân Hoá. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_khach_quen.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khách Quen. | PNG có alpha |
+| skills/pt_khach_quen_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khách Quen. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_giu_hang.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ký Gửi. | PNG có alpha |
+| skills/pt_giu_hang_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ký Gửi. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_hang_hiem.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bảo Các. | PNG có alpha |
+| skills/pt_hang_hiem_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bảo Các. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_thuong_hoi.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Hội. | PNG có alpha |
+| skills/pt_thuong_hoi_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Hội. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_o_hang.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đại Thị. | PNG có alpha |
+| skills/pt_o_hang_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đại Thị. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_de_tu_khac.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tuyển Tú. | PNG có alpha |
+| skills/pt_de_tu_khac_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tuyển Tú. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_dai_thuong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Vạn Bảo Lâu. | PNG có alpha |
+| skills/pt_dai_thuong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Vạn Bảo Lâu. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_mo_phap_bao.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Pháp Bảo Các. | PNG có alpha |
+| skills/pt_mo_phap_bao_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Pháp Bảo Các. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_mo_bua_hiem.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phù Lục Đường. | PNG có alpha |
+| skills/pt_mo_bua_hiem_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phù Lục Đường. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/pt_mo_dan_hiem.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đan Đỉnh Phòng. | PNG có alpha |
+| skills/pt_mo_dan_hiem_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đan Đỉnh Phòng. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_luyen_the.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Luyện Thể. | PNG có alpha |
+| skills/cc_luyen_the_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Luyện Thể. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/ban_thach.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bàn Thạch. | PNG có alpha |
+| skills/ban_thach_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bàn Thạch. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_the_cong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thiết Quyền. | PNG có alpha |
+| skills/cc_the_cong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thiết Quyền. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_the_hp2.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đồng Bì. | PNG có alpha |
+| skills/cc_the_hp2_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đồng Bì. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_the_giap.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kim Cốt. | PNG có alpha |
+| skills/cc_the_giap_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kim Cốt. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/phong_nhan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phong Nhận. | PNG có alpha |
+| skills/phong_nhan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phong Nhận. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_kiem_hp.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kiếm Cốt. | PNG có alpha |
+| skills/cc_kiem_hp_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kiếm Cốt. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_kiem_toc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tật Phong. | PNG có alpha |
+| skills/cc_kiem_toc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tật Phong. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_kiem_tam.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kiếm Khí Tung Hoành. | PNG có alpha |
+| skills/cc_kiem_tam_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kiếm Khí Tung Hoành. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/loi_dong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Động. | PNG có alpha |
+| skills/loi_dong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Động. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_loi_cong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Ấn Tâm. | PNG có alpha |
+| skills/cc_loi_cong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Ấn Tâm. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_loi_hp.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Thân. | PNG có alpha |
+| skills/cc_loi_hp_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Thân. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_loi_tam.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Vực. | PNG có alpha |
+| skills/cc_loi_tam_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Lôi Vực. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/thanh_tam.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thanh Tâm. | PNG có alpha |
+| skills/thanh_tam_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thanh Tâm. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/ngoc_dich.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ngọc Dịch. | PNG có alpha |
+| skills/ngoc_dich_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ngọc Dịch. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_dan_hp.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Dược Thể. | PNG có alpha |
+| skills/cc_dan_hp_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Dược Thể. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_ton_mon_hp.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tông Môn Hộ Thể. | PNG có alpha |
+| skills/cc_ton_mon_hp_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tông Môn Hộ Thể. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cc_ton_mon_cong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tông Môn Sát Khí. | PNG có alpha |
+| skills/cc_ton_mon_cong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tông Môn Sát Khí. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_bang_chon.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bác Lãm. | PNG có alpha |
+| skills/cp_bang_chon_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bác Lãm. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_the_lk.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Thiết Sơn Kháo. | PNG có alpha |
+| skills/cp_the_lk_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Thiết Sơn Kháo. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_kiem_lk.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Phá Giáp Kiếm. | PNG có alpha |
+| skills/cp_kiem_lk_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Phá Giáp Kiếm. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_loi_lk.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Lôi Hỏa Phù. | PNG có alpha |
+| skills/cp_loi_lk_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Lôi Hỏa Phù. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_dan_lk.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Diệu Đan Bạo Phát. | PNG có alpha |
+| skills/cp_dan_lk_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Diệu Đan Bạo Phát. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_the_tc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Hộ Pháp Kim Thân. | PNG có alpha |
+| skills/cp_the_tc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Hộ Pháp Kim Thân. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_kiem_tc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Vạn Hoa Kiếm Trận. | PNG có alpha |
+| skills/cp_kiem_tc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Vạn Hoa Kiếm Trận. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_loi_tc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Cửu Thiên Lôi Ngục. | PNG có alpha |
+| skills/cp_loi_tc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Cửu Thiên Lôi Ngục. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_dan_tc.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Kim Đan Hộ Thể. | PNG có alpha |
+| skills/cp_dan_tc_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền: Kim Đan Hộ Thể. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_chon_lai.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tái Ngộ. | PNG có alpha |
+| skills/cp_chon_lai_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tái Ngộ. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/phan_thien.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phần Thiên. | PNG có alpha |
+| skills/phan_thien_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Phần Thiên. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/cp_hop_hai.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Song Truyền. | PNG có alpha |
+| skills/cp_hop_hai_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Song Truyền. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_them_de_tu.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thu Đồ. | PNG có alpha |
+| skills/tm_them_de_tu_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thu Đồ. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_chon_mon.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Chọn Truyền Nhân. | PNG có alpha |
+| skills/tm_chon_mon_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Chọn Truyền Nhân. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_tu_vi_khoi_dau.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiên Thiên. | PNG có alpha |
+| skills/tm_tu_vi_khoi_dau_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiên Thiên. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_phe_bo.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoàn Nguyên. | PNG có alpha |
+| skills/tm_phe_bo_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoàn Nguyên. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_ket_dan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kết Đan Đạo Quả. | PNG có alpha |
+| skills/tm_ket_dan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Kết Đan Đạo Quả. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_truyen_cong.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền Công. | PNG có alpha |
+| skills/tm_truyen_cong_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Truyền Công. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_doi_linh_can.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tẩy Linh Căn. | PNG có alpha |
+| skills/tm_doi_linh_can_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tẩy Linh Căn. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_song_khoi.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Song Môn Khai Sơn. | PNG có alpha |
+| skills/tm_song_khoi_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Song Môn Khai Sơn. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_mon_ngu_thu.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ngự Thú Tông. | PNG có alpha |
+| skills/tm_mon_ngu_thu_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Ngự Thú Tông. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_mon_tran.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trận Đạo Tông. | PNG có alpha |
+| skills/tm_mon_tran_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trận Đạo Tông. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tm_mon_khoi_loi.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khôi Lỗi Tông. | PNG có alpha |
+| skills/tm_mon_khoi_loi_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Khôi Lỗi Tông. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hs_tu_bao_2.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tụ Bảo II. | PNG có alpha |
+| skills/hs_tu_bao_2_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tụ Bảo II. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hs_chuoi_thua.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bại Trung Cầu Thắng. | PNG có alpha |
+| skills/hs_chuoi_thua_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bại Trung Cầu Thắng. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hoi_nguyen.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hồi Nguyên. | PNG có alpha |
+| skills/hoi_nguyen_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hồi Nguyên. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hs_ho_son_2.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hộ Sơn Đại Trận. | PNG có alpha |
+| skills/hs_ho_son_2_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hộ Sơn Đại Trận. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hs_lai.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Sinh Lợi. | PNG có alpha |
+| skills/hs_lai_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Sinh Lợi. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/hs_hoi_mach_boss.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trảm Yêu Hồi Mạch. | PNG có alpha |
+| skills/hs_hoi_mach_boss_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trảm Yêu Hồi Mạch. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/bat_diet_dan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bất Diệt Đan. | PNG có alpha |
+| skills/bat_diet_dan_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Bất Diệt Đan. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/kn_kiep_1.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiểu Kiếp. | PNG có alpha |
+| skills/kn_kiep_1_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Tiểu Kiếp. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/kn_kiep_2.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trung Kiếp. | PNG có alpha |
+| skills/kn_kiep_2_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Trung Kiếp. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/kn_kiep_3.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đại Kiếp. | PNG có alpha |
+| skills/kn_kiep_3_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Đại Kiếp. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/passives/the.thiet_son.png | 202×202 | Thiết Sơn Kháo | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/the.ho_phap.png | 202×202 | Hộ Pháp Kim Thân | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/kiem.pha_giap.png | 202×202 | Phá Giáp Kiếm | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/kiem.van_hoa.png | 202×202 | Vạn Hoa Kiếm Trận | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/loi.loi_hoa.png | 202×202 | Lôi Hỏa Phù | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/loi.loi_nguc.png | 202×202 | Cửu Thiên Lôi Ngục | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/dan.dieu_dan.png | 202×202 | Diệu Đan Bạo Phát | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/dan.kim_dan.png | 202×202 | Kim Đan Hộ Thể | PNG RGB, ô rời, cùng phong cách passive_icons.png |
 | board/board_frame.png | 720×720 | Single centered game UI asset, isolated, perfectly top-down ornate octagonal bagua board, dark lacquered wood gold inlay, exactly nine square empty recessed sockets in a regular 3x3 grid, consistent uniform spacing, fully visible edges. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
 | board/cell_hit_glow.png | 256×256 | Single centered game UI asset, isolated, soft golden radial glow ring with sparse faint rune particles, mostly transparent additive light effect, no substrate. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
 | board/cell_lock.png | 96×96 | Single centered game UI asset, isolated, small vivid red cinnabar seal stamp shaped like a padlock. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |

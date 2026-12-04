@@ -917,6 +917,7 @@ func test_tree_unlock() -> void:
 		check(VK.PASSIVES.has(id) and VK.PASSIVES[id].unlock == NEW[id] and unlock_of.get(id, "") == NEW[id], "%s mở bởi %s" % [id, NEW[id]])
 		check(Passives.fx_text(VK.PASSIVES[id].fx3[0]) != "" and VK.FX_VFX.has(VK.PASSIVES[id].fx3[0].type), "%s có mô tả và vfx" % id)
 		check(VK.PASSIVES.has(VK.PASSIVES[id].icon_of), "%s có icon_of hợp lệ (icon tạm dùng cùng môn)" % id)
+		check(Passives.icon(id) != null, "%s có icon (file rời trong assets/skills/passives/ hoặc icon cùng môn)" % id)
 	# bị khoá: không bao giờ xuất hiện
 	var leaked := false
 	for s in range(1, 200):

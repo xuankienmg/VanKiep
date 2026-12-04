@@ -15,7 +15,12 @@ const ICON_X := [15, 219, 424, 629, 834, 1043]
 const ICON_Y := [58, 289, 525, 753, 985]
 
 
-static func icon(id: String) -> AtlasTexture:
+## Thư mục icon rời (202×202) cho bị động không có ô trong atlas (bị động mở bằng cây Truyền Thừa).
+const ICON_DIR := "res://assets/skills/passives/"
+
+
+## Icon bị động: ô trong atlas; không có thì file rời ICON_DIR/<id>.png; không có nữa thì icon cùng môn ("icon_of").
+static func icon(id: String) -> Texture2D:
 	for row in ICON_ROWS.size():
 		var column: int = ICON_ROWS[row].find(id)
 		if column >= 0:
@@ -24,6 +29,12 @@ static func icon(id: String) -> AtlasTexture:
 			texture.region = Rect2(ICON_X[column], ICON_Y[row], 202, 202)
 			texture.filter_clip = true
 			return texture
+	var path := ICON_DIR + id + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	var alt: String = VK.PASSIVES.get(id, {}).get("icon_of", "")
+	if alt != "" and alt != id:
+		return icon(alt)
 	return null
 
 
