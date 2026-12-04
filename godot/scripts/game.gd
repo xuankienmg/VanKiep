@@ -521,26 +521,39 @@ func tan_cong(id: int) -> void:
 	if u == null:
 		return
 	remove_unit(id)
-	var gain: int = discard_value(u)
+	var gain: int = discard_gain(u)
 	stones += gain
 	add_log("Phế bỏ %s (%s): +%d linh thạch." % [VK.SECT[u.sect].name, u.el, gain])
 
 
-## Linh thạch nhận khi phế bỏ u.
+## Linh thạch nhận khi phế bỏ u (không tính cây).
 static func discard_value(u) -> int:
 	return DISCARD_PER_PTS * int(u.pts)
 
 
+## Linh thạch nhận khi phế bỏ u (2/tu vi + cây Hoàn Nguyên).
+func discard_gain(u) -> int:
+	return (DISCARD_PER_PTS + int(mods.get("discard_add", 0))) * int(u.pts)
+
+
+## Lãi cuối đợt (Sinh Lợi): +1 mỗi `per` linh thạch đang giữ, tối đa `max`.
+func interest_gain() -> int:
+	var it: Dictionary = mods.get("interest", {})
+	if it.is_empty():
+		return 0
+	return mini(int(it.max), stones / int(it.per))
+
+
 ## Thưởng vượt đợt hiện tại.
 func wave_reward() -> int:
-	return WAVE_REWARD_BASE + WAVE_REWARD_PER * wave + int(shop.eff("wave_reward_add"))
+	return WAVE_REWARD_BASE + WAVE_REWARD_PER * wave + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0))
 
 
 ## Phụ thu gỡ thế khi đang có chuỗi thua k (k ≥ 1).
 func loss_streak_bonus(k: int) -> int:
 	if k <= 0:
 		return 0
-	return int(LOSS_STREAK_BONUS[mini(k, LOSS_STREAK_BONUS.size()) - 1])
+	return int(LOSS_STREAK_BONUS[mini(k, LOSS_STREAK_BONUS.size()) - 1]) + int(mods.get("loss_streak_add", 0))
 
 
 ## Ván có kết thúc sau đợt hiện tại với kết quả res không.
@@ -796,13 +809,26 @@ func finish_wave(res: String) -> void:
 		if result == "win":
 			dao_van_breakdown.append(["Chiến thắng", DAO_VAN_WIN])
 		if not stats.ket_dan.is_empty():
-			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size()])
+			var per_kd := 1 + int(mods.get("dao_van_per_ket_dan", 0))
+			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size() * per_kd])
+		if int(mods.get("dao_van_per_run", 0)) > 0:
+			dao_van_breakdown.append(["Đạo Tâm", int(mods.dao_van_per_run)])
 		dao_van_earned = 0
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
 		return
+	var interest := interest_gain()
 	var reward := wave_end_reward(res)
 	stones += reward
+	if interest > 0:
+		stones += interest
+		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
+	if res == "win" and VK.boss_waves().has(wave) and int(mods.get("boss_veins", 0)) > 0:
+		veins = mini(vein_max, veins + int(mods.boss_veins))
+		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
+	var every := int(mods.get("leak_block_every", 0))
+	if every > 0 and wave % every == 0:
+		leak_block_used = false
 	if res == "win":
 		loss_streak = 0
 		add_log("Vượt đợt %d: +%d linh thạch." % [wave, reward])

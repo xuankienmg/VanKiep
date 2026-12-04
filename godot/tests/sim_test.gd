@@ -1063,6 +1063,7 @@ func _init() -> void:
 	test_tree_effects()
 	test_tree_v3_data()
 	test_tree_board()
+	test_tree_econ()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1229,3 +1230,58 @@ func test_tree_board() -> void:
 	g0.spin()
 	g0.respin_col(0)
 	check(not g0.can_respin(), "Không có nút: 1 lượt/đợt như cũ")
+
+
+func test_tree_econ() -> void:
+	print("== Cây v3: kinh tế & sống còn")
+	var g = Game.new(21, {"wave_reward_add": 2, "loss_streak_add": 3, "interest": {"per": 20, "max": 3}, "discard_add": 1})
+	var g0 = Game.new(21)
+	check(g.wave_reward() == g0.wave_reward() + 2, "Thương Hội: thưởng đợt +2")
+	check(g.loss_streak_bonus(1) == g0.loss_streak_bonus(1) + 3 and g.loss_streak_bonus(3) == g0.loss_streak_bonus(3) + 3, "Phụ thu chuỗi thua +3 mỗi mức")
+	check(g.loss_streak_bonus(0) == 0, "Không thua thì không phụ thu")
+	g.stones = 47
+	check(g.interest_gain() == 2, "Lãi: 47 linh thạch → +2")
+	g.stones = 500
+	check(g.interest_gain() == 3, "Lãi tối đa 3")
+	check(g0.interest_gain() == 0, "Không nút: không lãi")
+	g.stones = 47
+	var before: int = g.stones
+	var rw: int = g.wave_end_reward("win")
+	g.finish_wave("win")
+	check(g.stones == before + rw + 2, "finish_wave cộng lãi tính trên số đang giữ trước thưởng")
+	var u: Dictionary = g.recruit("kiem", 4)
+	check(g.discard_gain(u) == 12, "Hoàn Nguyên: phế bỏ 3 linh thạch/tu vi")
+	check(g0.discard_gain(u) == Game.DISCARD_PER_PTS * 4, "Không nút: như cũ")
+	# boss hồi mạch
+	var gb = Game.new(22, {"boss_veins": 2})
+	gb.wave = 10
+	gb.veins = 5
+	gb.finish_wave("win")
+	check(gb.veins == 7, "Thắng đợt boss hồi 2 linh mạch")
+	gb.veins = gb.vein_max
+	gb.wave = 20
+	gb.finish_wave("win")
+	check(gb.veins == gb.vein_max, "Không vượt tối đa")
+	# Hộ Sơn Đại Trận
+	var gl = Game.new(23, {"block_first_leak": true, "leak_block_every": 10})
+	gl.leak_block_used = true
+	gl.wave = 10
+	gl.veins = 99
+	gl.finish_wave("lose")
+	check(gl.wave == 11 and not gl.leak_block_used, "Sang đợt 11: Hộ Sơn Trận dùng lại được")
+	gl.leak_block_used = true
+	gl.wave = 12
+	gl.finish_wave("lose")
+	check(gl.leak_block_used, "Giữa chặng không hồi")
+	# Đạo Vận
+	var gd = Game.new(24, {"dao_van_per_run": 2, "dao_van_per_ket_dan": 1})
+	gd.stats.ket_dan = ["A", "B"]
+	gd.veins = 0
+	gd.wave = 3
+	gd.finish_wave("lose")
+	var gd0 = Game.new(24)
+	gd0.stats.ket_dan = ["A", "B"]
+	gd0.veins = 0
+	gd0.wave = 3
+	gd0.finish_wave("lose")
+	check(gd.dao_van_earned == gd0.dao_van_earned + 2 + 2, "Đạo Tâm +2/ván, Kết Đan Đạo Quả +1 mỗi Kết Đan")

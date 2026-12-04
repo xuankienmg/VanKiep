@@ -501,7 +501,7 @@ func _render_bar_unit(u) -> void:
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_theme_constant_override("separation", 6)
 	bar_box.add_child(right)
-	var tc := btn("Phế bỏ +%d ◆" % Game.discard_value(u), func():
+	var tc := btn("Phế bỏ +%d ◆" % G.discard_gain(u), func():
 		bview.summon_fx.show_unit(uid)
 		act(func(): G.tan_cong(uid)))
 	tc.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
