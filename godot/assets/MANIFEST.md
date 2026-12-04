@@ -170,6 +170,46 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 
 | File | Nguồn | Ghi chú |
 |---|---|---|
-| `godot/assets/fonts/BeVietnamPro-Regular.ttf`, `BeVietnamPro-Bold.ttf` | github.com/google/fonts `ofl/bevietnampro` | chữ giao diện mặc định / đậm; giấy phép `OFL-BeVietnamPro.txt` |
-| `godot/assets/fonts/NotoSerif-Variable.ttf` | github.com/google/fonts `ofl/notoserif` (`NotoSerif[wdth,wght].ttf`) | tiêu đề, dùng biến thể wght 600 (`heading()` trong main.gd); giấy phép `OFL-NotoSerif.txt` |
+| `godot/assets/fonts/BeVietnamPro-Regular.ttf`, `BeVietnamPro-Bold.ttf` | github.com/google/fonts `ofl/bevietnampro` | không còn dùng làm chữ mặc định từ 2026-12-04 (giữ cho bản cũ); giấy phép `OFL-BeVietnamPro.txt` |
+| `godot/assets/fonts/NotoSerif-Variable.ttf` | github.com/google/fonts `ofl/notoserif` (`NotoSerif[wdth,wght].ttf`) | không còn dùng từ 2026-12-04 (tiêu đề chuyển sang Dancing Script); giấy phép `OFL-NotoSerif.txt` |
+| `godot/assets/fonts/PatrickHand-Regular.ttf` | github.com/google/fonts `ofl/patrickhand` | chữ giao diện mặc định từ UI thuỷ mặc 2026-12-04 (`ui_base.gd` F_HAND, bản làm đậm cho chữ đậm); giấy phép `OFL-PatrickHand.txt` |
+| `godot/assets/fonts/DancingScript-Variable.ttf` | github.com/google/fonts `ofl/dancingscript` (`DancingScript[wght].ttf`) | tiêu đề, logo, nút chính (wght 700, `serif_font` trong `ui_base.gd`); thay Noto Serif từ 2026-12-04; giấy phép `OFL-DancingScript.txt` |
 | `godot/assets/fonts/LilitaOne-Regular.ttf` | github.com/google/fonts `ofl/lilitaone` | số sát thương trên sân (`battle_view.gd` DAMAGE_FONT); giấy phép `OFL-LilitaOne.txt`. Font bitmap cũ `damage_numbers.fnt` không còn dùng |
+
+
+## UI thuỷ mặc 2026-12-04
+
+| File | Kích thước | Prompt ImageGen | Ghi chú |
+|---|---|---|---|
+| `godot/assets/backgrounds/forest/ink.png` | 2244×926 px | A · Nền sân | Nền sân RGB, mép bãi đất ở khoảng 45,4% chiều cao · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/panel_frame.png` | 192×192 px | B · Giao diện | Giấy nâu có vân, viền kép vàng trầm và hồi văn góc, NinePatch 48 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/card_frame.png` | 128×128 px | B · Giao diện | Giấy nâu có vân, bóng trong và viền vàng mảnh, NinePatch 24 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/card_frame_red.png` | 128×128 px | B · Giao diện | Giấy đỏ nâu có vân, bóng trong và viền đỏ son, NinePatch 24 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/icon_gear.png` | 64×64 px | B · Giao diện | Bánh răng ngà, dùng ở cỡ 32×32 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/header_line.png` | 1024×24 px | B · Giao diện | Đường kép vàng và hồi văn hai đầu, NinePatch ngang 64 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/card_paper.png` | 192×240 px | B · Giao diện | Giấy ngà cũ có núi mực nhạt, NinePatch 28 px · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/bg_page.png` | 1920×1080 px | B · Giao diện | Nền giấy nâu RGB, núi mực trên đầu trang và tre ở góc trái dưới · UI thuỷ mặc đợt 2 |
+| `godot/assets/ui/btn_red.png` | 256×96 px | B · Atlas khung và nút | NinePatch 32 px mỗi cạnh, sơn mài đỏ · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/btn_gold.png` | 256×96 px | B · Atlas khung và nút | NinePatch 32 px mỗi cạnh, sơn mài vàng · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/ribbon_gold.png` | 360×80 px | B · Atlas khung và nút | NinePatch ngang, trái/phải 64 px, trên/dưới 0 px · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/seal_sword.png` | 128×128 px | C · Atlas biểu tượng và trang trí | Ấn đỏ có kiếm thẳng màu ngà · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/icon_swords.png` | 96×96 px | C · Atlas biểu tượng và trang trí | Hai kiếm thẳng bắt chéo · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/icon_taiji.png` | 48×48 px | C · Atlas biểu tượng và trang trí | Âm dương mực và ngà · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/deco_bamboo.png` | 512×512 px | C · Atlas biểu tượng và trang trí | Cành tre mọc từ góc dưới trái · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/deco_mountains.png` | 1024×128 px | C · Atlas biểu tượng và trang trí | Núi và mây vẽ mực · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/cloud_l.png` | 160×48 px | C · Atlas biểu tượng và trang trí | Mây cát tường cuộn trái · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/flourish.png` | 256×48 px | C · Atlas biểu tượng và trang trí | Hoa văn xoắn mảnh màu vàng · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/brush_stroke.png` | 512×48 px | C · Atlas biểu tượng và trang trí | Nét cọ mực ngang, đuôi tách sợi · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/cloud_r.png` | 160×48 px | C · Lật ngang cloud_l.png | Lật ngang cloud_l.png · UI thuỷ mặc 2026-12-04 |
+
+### A · Nền sân
+
+> Edit the first image, the existing Vận Kiếp battlefield. Use the second image only for the ink-wash art direction of its battlefield crop. Output standalone ultra-wide 2.423:1 game background, full bleed opaque, without any GUI. Match first image vertical composition exactly: flat playable pale warm sand starts at y=46 percent centrally and remains open down to the bottom, bamboo roots only on flanks. Refined antique Chinese xianxia shui mo on old paper #F1E8D8, muted pale jade-grey atmospheric mountain layers; small waterfall on left-center mountain, tiny pagoda on right-center hill, small flock of cranes high center-right, bamboo curtains at far left and right with no crucial detail within outer 2 percent. Sparse fine cracks and grasses only near sides, never rocks or obstacles on the central plain. Soft upper-left light, subdued detail on sand so colorful chibi and damage numbers read clearly. No words, symbols, frame, watermark or characters.
+
+### B · Atlas khung và nút
+
+> Create a clean square game asset atlas on true transparent background. EXACT 3 columns x 2 rows of evenly sized cells, each object centered well inside its cell with generous separation. No text or watermark. Vận Kiếp Chinese xianxia ink wash meets clean 2D game art, upper-left light, dark ink #110E0C, old paper #F1E8D8, aged gold #D4A64A, cinnabar #C9442F. Top-left a perfectly flat square blank near-black paper panel #15110E with THIN DOUBLE straight gold line border and compact delicate right-angle Chinese square fret in ONLY its four corners. Top-middle a blank flat square charcoal #1E1915 card with intentionally plain SINGLE thin muted gold border and gently rounded corner, NO ornaments. Top-right same blank card, warm charcoal burgundy fill, single thin cinnabar red rounded border. Bottom-left blank wide 2.667:1 cinnabar red lacquer button with thin gold rounded border, subtle bevel and soft paper lacquer texture. Bottom-middle blank wide 2.667:1 warm gold lacquer button with darker ochre-gold rounded border and restrained highlights. Bottom-right a long 4.5:1 flat golden silk scroll ribbon with decorative pointed curled ends and entirely empty center. Front-facing, perfectly axis aligned, no perspective, no cast shadows outside, keep edges straight and consistent and centers subtle and nearly flat for nine-slice game UI.
+
+### C · Atlas biểu tượng và trang trí
+
+> Square transparent game ornament atlas, exactly 3 columns by 3 rows, each sprite independently centered in its own cell, separated by generous clear margins; no cell lines, labels, letters or watermark. Original Vận Kiếp Chinese xianxia shui mo ink wash fused with crisp painted 2D game graphics, upper-left light, #110E0C ink, #F1E8D8 ivory, #D4A64A antique gold, #C9442F cinnabar. Row one left: cinnabar square carved seal stamp with one simple straight diagonal ivory jian sword inside, no calligraphy. Row one middle: two crossed black straight jian swords with slender ivory outlines, compact readable silhouette. Row one right: classic circular ivory and black taiji yin-yang filled symbol. Row two left: translucent pale muted buff-ink bamboo spray rooted at lower-left corner of its own cell, stems climbing upward to right, softly fading end, for overlay on dark panels. Row two middle: very wide and low 8:1 antique warm gray-gold ink wash mountains and drifting soft clouds, faint silhouette to overlay on dark UI. Row two right: low wide 3.33:1 small antique gold Chinese auspicious cloud linear flourish with scroll curling left, clear negative space. Row three left: extremely fine horizontal 5.33:1 gold symmetrical curling ornamental underline. Row three middle: one long thin 10.67:1 black ink horizontal dry brush stroke, thick at left tapering to fibrous trails at right. Row three right: empty. True transparent background, no off-white backing, no drop shadows.

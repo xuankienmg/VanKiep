@@ -225,6 +225,7 @@ const BG_HOME := A + "backgrounds/bg_title.png"
 const BG_LANE := A + "backgrounds/bg_lane.png"
 const BG_DEFAULT_FOREST := "bamboo"
 const BG_FOREST_MAPS := {
+	"ink": A + "backgrounds/forest/ink.png", # tranh thuỷ mặc (UI 2026-12-04); có file thì battle_view dùng mặc định
 	"bamboo": A + "backgrounds/forest/bamboo.png",
 	"pine": A + "backgrounds/forest/pine.png",
 	"maple": A + "backgrounds/forest/maple.png",

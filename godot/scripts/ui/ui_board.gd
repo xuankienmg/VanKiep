@@ -15,6 +15,8 @@ func _update_cells() -> void:
 		c.tr.scale = Vector2.ONE
 		c.tr.position.y = REST_Y
 		c.lbl.text = VK.SYM[s] if s != "" else "?"
+		c.lbl.add_theme_font_size_override("font_size", 12 if s != "" else 24) # ô trống: dấu "?" to như hình mẫu
+		c.lbl.offset_top = -14 if s != "" else -46
 		c.lbl.add_theme_color_override("font_color", Color(0.95, 0.9, 0.82))
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
 
@@ -83,6 +85,8 @@ func do_respin(c: int) -> void:
 func _set_cell(i: int, s: String) -> void:
 	cells[i].tr.texture = VK.tex(VK.SYM_TEX[s])
 	cells[i].lbl.text = VK.SYM[s]
+	cells[i].lbl.add_theme_font_size_override("font_size", 12)
+	cells[i].lbl.offset_top = -14
 
 
 func _roll_process(dt: float) -> void:
