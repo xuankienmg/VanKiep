@@ -23,8 +23,29 @@ func to_screen(p: Vector2) -> Vector2:
 	return size / 2.0 + offset + (p - CENTER) * zoom
 
 
+const RING0 := 115.0
+const RING_STEP := 90.0
+const LANE_PX := 72.0 # hai lane liền nhau cách ~72 px theo cung
+
+
+## Toạ độ dữ liệu của nút ở vòng `ring`, lệch `lane` khỏi trục nhánh (góc độ `angle_deg`).
+static func layout_pos(angle_deg: float, ring: float, lane: float) -> Vector2:
+	var r := RING0 + (ring - 1.0) * RING_STEP
+	var a := deg_to_rad(angle_deg) + lane * LANE_PX / r
+	return CENTER + Vector2(cos(a), sin(a)) * r
+
+
+## Vị trí nút n: `pos` ghi đè nếu có; gốc ở tâm; còn lại theo ring/lane của nhánh.
+static func pos_of(n: Dictionary, regions: Dictionary) -> Vector2:
+	if n.has("pos"):
+		return Vector2(float(n.pos[0]), float(n.pos[1]))
+	if not n.has("ring"):
+		return CENTER
+	return layout_pos(float(regions[n.region].angle), float(n.ring), float(n.get("lane", 0.0)))
+
+
 func node_pos(n) -> Vector2:
-	return Vector2(float(n.pos[0]), float(n.pos[1]))
+	return pos_of(n, meta.regions)
 
 
 func node_size(n) -> float:

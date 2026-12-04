@@ -119,7 +119,7 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 
 
 const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù", "dan": "Đan sư"}
-const STAT_LABEL := {"hp": "HP", "atk": "Công", "aspd_pct": "Tốc đánh", "range": "Tầm", "heal": "Hồi máu", "slow": "Làm chậm", "dr": "Giảm sát thương nhận"}
+const STAT_LABEL := {"hp": "HP", "atk": "Sát thương", "aspd_pct": "Tốc đánh", "range": "Tầm", "heal": "Hồi máu", "slow": "Làm chậm", "dr": "Giảm sát thương nhận"}
 
 
 ## Dòng tóm tắt "Áp dụng cho ván kế": [[nhãn, giá trị]].
@@ -153,12 +153,13 @@ static func summary(m: Dictionary) -> Array:
 	if m.discard_add: out.append(["Phế bỏ mỗi tu vi", "+%d linh thạch" % m.discard_add])
 	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
 	if m.block_first_leak: out.append(["Lần thua trận đầu chỉ mất nửa máu", "✓" if not m.leak_block_every else "mỗi %d đợt" % m.leak_block_every])
+	elif m.leak_block_every: out.append(["Hộ Sơn Đại Trận: chặn thua", "mỗi %d đợt" % m.leak_block_every])
 	if m.low_hp_heal_mult > 1.0: out.append(["Hồi máu khi dưới 30% HP", "×%d" % int(m.low_hp_heal_mult)])
 	if m.revive_first > 0.0: out.append(["Hồi sinh đệ tử đầu tiên / đợt", "%d%%" % int(m.revive_first * 100)])
 	for s in m.sect_stats:
 		for st in m.sect_stats[s]:
 			var v: float = m.sect_stats[s][st]
-			var txt := "+%d%%" % roundi(v * 100) if st in ["slow", "dr"] else ("+%d%%" % roundi(v) if st == "aspd_pct" else ("+%s" % str(v) if st == "range" else "+%d" % roundi(v)))
+			var txt := "+%d%%" % roundi(v * 100) if st in ["slow", "dr"] else ("+%d%%" % roundi(v) if st == "aspd_pct" else (("+%.1f" % v).replace(".", ",") if st == "range" else ("+%d/s" % roundi(v) if st == "heal" else "+%d" % roundi(v))))
 			out.append(["%s %s" % [STAT_LABEL.get(st, st), SECT_NAME.get(s, s)], txt])
 	for st in m.all_stats:
 		var lab: String = {"hp": "HP mọi đệ tử", "hp_pct": "HP mọi đệ tử", "atk_pct": "Sát thương mọi đệ tử"}.get(st, st)

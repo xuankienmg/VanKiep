@@ -899,9 +899,8 @@ func _init() -> void:
 	mt.dao_van = 100
 	check(not mt.can_unlock("kim.linh_kho"), "Chưa mở Tụ Bảo thì không mở Linh Khố")
 	check(mt.unlock("kim.tu_bao") and mt.unlock("kim.linh_kho"), "Mở theo thứ tự")
-	check(not mt.can_unlock("kim.dai_dien"), "Đại thành cần cả hai nút tầng 2")
+	check(not mt.can_unlock("kim.dai_dien"), "Đại Diễn cần Tam Tài hoặc Hoàn Khí")
 	mt.unlock("tho.dia_mach")
-	mt.unlock("moc.can_cot")
 	mt.unlock("moc.ngo_tinh")
 	var g4 = Game.new(5, mt.mods())
 	check(g4.stones == 51 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 51 linh thạch, giới hạn 14")
@@ -939,15 +938,15 @@ func _init() -> void:
 	var rp := "user://_test_profile_refund.json"
 	var c_tb := int(mt.nodes["kim.tu_bao"].cost)
 	var c_lk := int(mt.nodes["kim.linh_kho"].cost)
-	var c_dm := int(mt.nodes["tho.dia_mach"].cost)
+	var c_dm := int(mt.nodes["moc.ngo_tinh"].cost)
 	var fw := FileAccess.open(rp, FileAccess.WRITE)
 	fw.store_string(JSON.stringify({"dao_van": 5,
-		"owned": ["goc", "xoa.nut_cu", "kim.tu_bao", "kim.linh_kho", "tho.dia_mach"],
-		"paid": {"xoa.nut_cu": 3, "kim.tu_bao": c_tb + 1, "kim.linh_kho": c_lk, "tho.dia_mach": c_dm}}))
+		"owned": ["goc", "xoa.nut_cu", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh"],
+		"paid": {"xoa.nut_cu": 3, "kim.tu_bao": c_tb + 1, "kim.linh_kho": c_lk, "moc.ngo_tinh": c_dm}}))
 	fw.close()
 	var mr = Meta.new(rp)
 	check(mr.dao_van == 5 + 3 + (c_tb + 1) + c_lk, "Hoàn: nút bị xoá, nút đổi giá (theo giá đã trả), nút mất điều kiện")
-	check(mr.owned == ["goc", "tho.dia_mach"], "Hoàn: chỉ giữ nút còn hợp lệ")
+	check(mr.owned == ["goc", "moc.ngo_tinh"], "Hoàn: chỉ giữ nút còn hợp lệ")
 	check(mr.refund_notes.size() == 3, "Hoàn: báo người chơi từng nút được hoàn")
 	var mr2 = Meta.new(rp)
 	check(mr2.refund_notes.is_empty() and mr2.dao_van == mr.dao_van, "Hoàn: hồ sơ đã lưu lại, không hoàn hai lần")
@@ -958,19 +957,19 @@ func _init() -> void:
 	check(mr3.owned == ["goc", "kim.tu_bao"] and mr3.dao_van == 2 and mr3.refund_notes.is_empty(), "Hồ sơ cũ chưa có giá đã trả: giữ nguyên nút hợp lệ")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp))
 
-	print("== Cây kĩ năng: nút tài nguyên đã giảm")
+	print("== Cây kĩ năng: nút tài nguyên")
 	var mm = Meta.new("")
 	mm.dao_van = 100
-	for id in ["moc.can_cot", "moc.ngo_tinh", "moc.tang_kinh_mo_rong", "moc.song_tu"]:
-		mm.unlock(id)
+	for id in ["kim.tu_bao", "tho.dia_mach", "moc.tang_kinh_mo_rong", "pt.lam_moi_re", "pt.tui_dan", "moc.song_tu"]:
+		check(mm.unlock(id), "Mở được %s" % id)
 	var gm = Game.new(6, mm.mods())
-	check(gm.veins == 11 and gm.vein_max == 11, "Thanh Mộc Hộ Mạch: linh mạch 11")
+	check(gm.veins == 12 and gm.vein_max == 12, "Địa Mạch + Thanh Mộc Hộ Mạch: linh mạch 12")
 	check(gm.units.size() == (1 if Game.STARTER_UNIT else 0), "Song Tu: không còn đệ tử khởi đầu thêm")
 	check(gm.shop.bag.size() == 1 and gm.shop.bag[0].id == "tay_tuy_dan", "Song Tu: túi đan có sẵn 1 Tẩy Tủy Đan")
 	var mk = Meta.new("")
 	mk.dao_van = 100
-	for id in ["kim.tu_bao", "kim.linh_kho", "kim.thien_co", "kim.dai_dien"]:
-		mk.unlock(id)
+	for id in ["kim.thien_co", "tc.tam_tai", "kim.dai_dien"]:
+		check(mk.unlock(id), "Mở được %s" % id)
 	var gdd = Game.new(7, mk.mods())
 	check(gdd.spin_cost() == 8, "Đại Diễn: lần khai quẻ đầu mỗi đợt −20% (10 → 8)")
 	gdd.spin()
@@ -1062,6 +1061,7 @@ func _init() -> void:
 		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
 
 	test_tree_effects()
+	test_tree_v3_data()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1073,6 +1073,67 @@ func fake_tree(effects_by_id: Dictionary, caps := {}) -> Dictionary:
 		nodes.append({"id": id, "effects": effects_by_id[id]})
 	return {"nodes": nodes, "caps": caps}
 
+
+func test_tree_v3_data() -> void:
+	print("== Cây truyền thừa v3: dữ liệu")
+	var mt = Meta.new("")
+	check(int(mt.tree.version) == 3, "skill_tree.json version 3")
+	var buy := 0
+	var soon := 0
+	var cost := 0
+	for n in mt.tree.nodes:
+		if n.id == "goc":
+			continue
+		if n.get("coming_soon", false):
+			soon += 1
+		else:
+			buy += 1
+			cost += int(n.cost)
+	check(buy == 79 and soon == 9, "79 nút mua được + 9 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 386, "Tổng giá 386 Đạo Vận (%d)" % cost)
+	check(mt.regions.size() == 8, "Gốc + 7 nhánh")
+	var ids := {}
+	var dup := false
+	var req_ok := true
+	var reg_ok := true
+	for n in mt.tree.nodes:
+		dup = dup or ids.has(n.id)
+		ids[n.id] = true
+		reg_ok = reg_ok and mt.regions.has(n.region)
+		var r: Dictionary = n.requires
+		for x in r.get("all", r.get("any", [])):
+			req_ok = req_ok and mt.nodes.has(x)
+	check(not dup, "Id nút duy nhất")
+	check(req_ok, "requires trỏ tới nút có thật")
+	check(reg_ok, "region hợp lệ")
+	# mọi nút đi tới được từ gốc (đồ thị yêu cầu không có chu trình)
+	var full = Meta.new("")
+	full.dao_van = 9999
+	var changed := true
+	while changed:
+		changed = false
+		for n in full.tree.nodes:
+			if full.unlock(n.id):
+				changed = true
+	check(full.owned.size() == 80, "Mở hết được 79 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 386, "spent() = 386")
+	check(full.state("kn.kiep_1") == "soon" and not full.can_unlock("kn.kiep_1") and full.is_soon("kn.kiep_1"), "Nút Sắp có: trạng thái soon, không mua được")
+	# hồ sơ v2 (không có paid): nút đổi yêu cầu / Sắp có được hoàn Đạo Vận
+	var p := "user://test_profile_v2.json"
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"dao_van": 5, "owned": ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh", "hoa.phong_nhan", "kn.kiep_1"]}))
+	f.close()
+	var old = Meta.new(p)
+	check(old.owned == ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh"], "Hồ sơ v2: giữ nút còn hợp lệ, gỡ nút mất điều kiện / Sắp có")
+	check(old.dao_van == 5 + int(old.nodes["hoa.phong_nhan"].cost) + int(old.nodes["kn.kiep_1"].cost), "Hồ sơ v2: hoàn Đạo Vận cho nút bị gỡ (%d)" % old.dao_van)
+	check(old.refund_notes.size() == 2, "Hồ sơ v2: báo 2 nút được hoàn")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	# nút ◇ đánh dấu kind = choice
+	var choice := 0
+	for n in mt.tree.nodes:
+		if n.get("kind", "") == "choice":
+			choice += 1
+	check(choice == 18, "18 nút lựa chọn (◇) (%d)" % choice)
 
 func test_tree_effects() -> void:
 	print("== Cây truyền thừa v3: gộp hiệu ứng")

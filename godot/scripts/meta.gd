@@ -48,6 +48,9 @@ func load_profile() -> void:
 		if not nodes.has(id):
 			_refund(id, p, "đã bị xoá khỏi cây")
 			changed = true
+		elif is_soon(id):
+			_refund(id, p, "chưa mở bán")
+			changed = true
 		elif p != int(nodes[id].cost):
 			_refund(id, p, "đổi giá %d → %d" % [p, int(nodes[id].cost)])
 			changed = true
@@ -102,14 +105,20 @@ func reqs_met(id: String) -> bool:
 	return true
 
 
+func is_soon(id: String) -> bool:
+	return bool(nodes[id].get("coming_soon", false))
+
+
 func state(id: String) -> String:
 	if owned.has(id):
 		return "owned"
+	if is_soon(id):
+		return "soon"
 	return "avail" if reqs_met(id) else "locked"
 
 
 func can_unlock(id: String) -> bool:
-	return not owned.has(id) and reqs_met(id) and dao_van >= int(nodes[id].cost)
+	return not owned.has(id) and not is_soon(id) and reqs_met(id) and dao_van >= int(nodes[id].cost)
 
 
 func unlock(id: String) -> bool:
