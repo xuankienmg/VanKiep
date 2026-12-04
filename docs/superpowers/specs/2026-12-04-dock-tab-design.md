@@ -29,7 +29,7 @@ Nội dung lấy từ `_render_bar_unit(u)` hiện tại, sắp lại cho vừa 
 - Cột trái: cảnh giới · tu vi · vị trí, thanh hợp thành (`_realm_bar`), "còn N lần hợp → …", chỉ số Máu / Công / Tốc đánh / Tầm.
 - Cột phải: dòng **Chủ động** và danh sách bị động (`_skill_line`), trong `ScrollContainer` dọc.
 - Chưa chọn đệ tử: dòng nhắc mờ "Chọn một đệ tử để xem chi tiết".
-- Trong trận: vẫn xem được đệ tử đang chọn (chỉ đọc, ẩn Phế bỏ); máu lấy từ bản ghi trong trận như thẻ ở Đội hình.
+- Trong trận: vẫn xem được đệ tử đang chọn (`start_battle` không bỏ chọn nữa); chỉ đọc, ẩn Phế bỏ; chỉ số tĩnh — máu trực tiếp xem ở tab Đội hình.
 
 `detail_pop` và mã định vị nó trong `_fit_field()` bị xoá.
 
