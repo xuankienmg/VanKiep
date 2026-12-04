@@ -31,10 +31,10 @@ static func effects(u) -> Array:
 
 ## Bảng chọn khi Trúc Cơ: 2 skill Trúc Cơ theo môn chưa sở hữu (rút ngẫu nhiên bằng rng) + skill ngũ hành đúng linh căn
 ## (đứng cuối, nếu chưa sở hữu). Có thể ít hơn 3 phần tử nếu đã sở hữu bớt; rỗng nếu không còn gì để chọn.
-static func offer(u, rng: RandomNumberGenerator) -> Array:
-	var own: Array = VK.pool(u.sect, "truc_co_mon").filter(func(id): return not u.skills.has(id))
+static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 0) -> Array:
+	var own: Array = VK.pool(u.sect, "truc_co_mon", unlocked).filter(func(id): return not u.skills.has(id))
 	var picks: Array = []
-	while picks.size() < 2 and not own.is_empty():
+	while picks.size() < 2 + extra and not own.is_empty():
 		var i := rng.randi_range(0, own.size() - 1)
 		picks.append(own[i])
 		own.remove_at(i)

@@ -70,17 +70,18 @@ func _init() -> void:
 	test_fx_heal()
 	test_vfx_assets()
 	test_set_pts()
+	test_tree_unlock()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
 
 func test_data() -> void:
 	print("== Dữ liệu bị động")
-	check(VK.PASSIVES.size() == 29, "Có 29 skill")
+	check(VK.PASSIVES.size() == 37, "Có 37 skill (29 + 8 mở bằng cây)")
 	var tiers := {"luyen_khi": 0, "truc_co_mon": 0, "truc_co_hanh": 0}
 	for id in VK.PASSIVES:
 		tiers[VK.PASSIVES[id].tier] += 1
-	check(tiers.luyen_khi == 12 and tiers.truc_co_mon == 12 and tiers.truc_co_hanh == 5, "12 Luyện Khí + 12 Trúc Cơ theo môn + 5 ngũ hành")
+	check(tiers.luyen_khi == 16 and tiers.truc_co_mon == 16 and tiers.truc_co_hanh == 5, "16 Luyện Khí + 16 Trúc Cơ theo môn + 5 ngũ hành")
 	for sect in VK.SECT_KEYS:
 		check(VK.pool(sect, "luyen_khi").size() == 3, "%s: 3 skill Luyện Khí" % sect)
 		check(VK.pool(sect, "truc_co_mon").size() == 3, "%s: 3 skill Trúc Cơ theo môn" % sect)
@@ -821,3 +822,62 @@ func test_vfx_assets() -> void:
 	check(worst <= 1.2 + 1e-6, "Mọi sheet phát không quá 1,2 s (dài nhất %.2f s)" % worst)
 	check(is_equal_approx(min_speed, 1.6), "Sheet ngắn nhất phát đúng 1,6×")
 	check(is_equal_approx(float(SkillVfx.sheet("sk_exec_spark", "Hỏa").speed), 1.6), "sk_exec_spark ngắn: speed = 1,6")
+
+
+func test_tree_unlock() -> void:
+	print("== Cây v3: bị động mở bằng cây")
+	var NEW := {"the.thiet_son": "cp.the_lk", "the.ho_phap": "cp.the_tc", "kiem.pha_giap": "cp.kiem_lk", "kiem.van_hoa": "cp.kiem_tc",
+		"loi.loi_hoa": "cp.loi_lk", "loi.loi_nguc": "cp.loi_tc", "dan.dieu_dan": "cp.dan_lk", "dan.kim_dan": "cp.dan_tc"}
+	var meta_tree = JSON.parse_string(FileAccess.open("res://data/skill_tree.json", FileAccess.READ).get_as_text())
+	var unlock_of := {}
+	for n in meta_tree.nodes:
+		for e in n.effects:
+			if e.type == "passive.unlock":
+				unlock_of[e.passive] = n.id
+	for id in NEW:
+		check(VK.PASSIVES.has(id) and VK.PASSIVES[id].unlock == NEW[id] and unlock_of.get(id, "") == NEW[id], "%s mở bởi %s" % [id, NEW[id]])
+		check(Passives.fx_text(VK.PASSIVES[id].fx3[0]) != "" and VK.FX_VFX.has(VK.PASSIVES[id].fx3[0].type), "%s có mô tả và vfx" % id)
+		check(VK.PASSIVES.has(VK.PASSIVES[id].icon_of), "%s có icon_of hợp lệ (icon tạm dùng cùng môn)" % id)
+	# bị khoá: không bao giờ xuất hiện
+	var leaked := false
+	for s in range(1, 200):
+		var g = Game.new(s)
+		for sect in VK.SECT_KEYS:
+			var u: Dictionary = g.make_unit(sect)
+			if NEW.has(u.skills.keys()[0]):
+				leaked = true
+			u.realm = 1
+			for o in Passives.offer(u, g.skill_rng):
+				if NEW.has(o):
+					leaked = true
+	check(not leaked, "Chưa mở: không vào make_unit và bảng chọn (199 seed)")
+	var all_new: Array = NEW.keys()
+	var seen := {}
+	for s in range(1, 200):
+		var g = Game.new(s, {"passives_unlocked": all_new})
+		for sect in VK.SECT_KEYS:
+			var u: Dictionary = g.make_unit(sect)
+			seen[u.skills.keys()[0]] = true
+			for o in Passives.offer(u, g.skill_rng, all_new):
+				seen[o] = true
+	check(all_new.all(func(id): return seen.has(id)), "Đã mở: cả 8 bị động đều xuất hiện")
+	# Bác Lãm
+	var gu = Game.new(5)
+	var uu: Dictionary = gu.make_unit("kiem")
+	check(Passives.offer(uu, gu.skill_rng, [], 1).size() == 4, "Bác Lãm: 3 môn + 1 ngũ hành")
+	# Song Truyền
+	var t := {"sect": "the", "skills": {"the.a": 1}}
+	var d := {"sect": "kiem", "skills": {"kiem.a": 3, "kiem.b": 2}}
+	var one: Dictionary = Game.merged_skills(t, d)
+	var two: Dictionary = Game.merged_skills(t, d, true)
+	check(one.has("kiem.a") and not one.has("kiem.b"), "Khác môn mặc định học 1 bị động")
+	check(two.has("kiem.a") and two.has("kiem.b"), "Song Truyền: học 2 bị động")
+	# Tái Ngộ
+	var gr = Game.new(9, {"offer_reroll": true})
+	var ur: Dictionary = gr.recruit("loi", 6)
+	check(not ur.choice.is_empty() and gr.can_reroll_offer(ur.id), "Có bảng chọn → rút lại được")
+	check(gr.reroll_offer(ur.id) and not ur.choice.is_empty(), "Rút lại ra bảng mới")
+	check(not gr.can_reroll_offer(ur.id), "Mỗi ván 1 lần")
+	var gn = Game.new(9)
+	var un: Dictionary = gn.recruit("loi", 6)
+	check(not gn.can_reroll_offer(un.id), "Không có nút: không rút lại")

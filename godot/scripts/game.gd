@@ -137,7 +137,7 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	if r == null:
 		r = rng
 	var el: String = VK.ELS[r.randi_range(0, 4)]
-	var pool: Array = VK.pool(sect, "luyen_khi")
+	var pool: Array = VK.pool(sect, "luyen_khi", mods.get("passives_unlocked", []))
 	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
 	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "skills": {passive: 1}, "choice": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false}
@@ -617,7 +617,7 @@ func merge_gain(d) -> int:
 ## Bị động sau khi d hợp vào t (không đổi trạng thái). Cấp tối đa MAX_LV.
 ## Cùng môn: mọi bị động t đang có +1 cấp; bị động d có mà t chưa có → học ở cấp của d.
 ## Khác môn: t học 1 bị động của d (cấp cao nhất ở MỌI tầng; hoà → đứng trước trong kho): cấp 1 nếu mới, có rồi thì +1 cấp.
-static func merged_skills(t, d) -> Dictionary:
+static func merged_skills(t, d, two := false) -> Dictionary:
 	var out: Dictionary = t.skills.duplicate()
 	if t.sect == d.sect:
 		for id in out:
@@ -626,11 +626,15 @@ static func merged_skills(t, d) -> Dictionary:
 			if not out.has(id):
 				out[id] = mini(VK.MAX_LV, int(d.skills[id]))
 	else:
-		var best := ""
-		for id in VK.PASSIVES:
-			if d.skills.has(id) and (best == "" or int(d.skills[id]) > int(d.skills[best])):
-				best = id
-		if best != "":
+		var picks := []
+		for k in (2 if two else 1):
+			var best := ""
+			for id in VK.PASSIVES:
+				if d.skills.has(id) and not picks.has(id) and (best == "" or int(d.skills[id]) > int(d.skills[best])):
+					best = id
+			if best != "":
+				picks.append(best)
+		for best in picks:
 			out[best] = mini(VK.MAX_LV, int(out.get(best, 0)) + 1)
 	return out
 
@@ -649,7 +653,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	var pts_to: int = int(t.pts) + merge_gain(d)
 	var realm_to := realm_for(pts_to)
 	var cross: bool = t.sect != d.sect
-	var after := merged_skills(t, d)
+	var after := merged_skills(t, d, bool(mods.get("cross_merge_two", false)))
 	var leveled := []
 	var learned := []
 	var inherit := []
@@ -739,7 +743,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var old_realm: int = t.realm
 	t.pts += gain
 	var cross: bool = t.sect != d.sect
-	var after := merged_skills(t, d)
+	var after := merged_skills(t, d, bool(mods.get("cross_merge_two", false)))
 	var changes := []
 	for id in after:
 		if not t.skills.has(id):
@@ -771,9 +775,26 @@ func merge(target_id: int, donor_id: int) -> bool:
 
 ## Mở bảng chọn bị động Trúc Cơ cho u (dùng skill_rng riêng); dùng chung cho merge và set_pts.
 func offer_truc_co(u: Dictionary) -> void:
-	u.choice = Passives.offer(u, skill_rng)
+	u.choice = Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
 	if not u.choice.is_empty():
 		add_log("%s đột phá Trúc Cơ: chọn 1 trong %d bị động mới." % [VK.SECT[u.sect].name, u.choice.size()])
+
+
+var offer_reroll_used := false
+
+
+func can_reroll_offer(unit_id: int) -> bool:
+	var u = get_unit(unit_id)
+	return bool(mods.get("offer_reroll", false)) and not offer_reroll_used and u != null and not u.choice.is_empty()
+
+
+## Tái Ngộ: rút lại bảng chọn Trúc Cơ của đệ tử (1 lần mỗi ván, luồng skill_rng).
+func reroll_offer(unit_id: int) -> bool:
+	if not can_reroll_offer(unit_id):
+		return false
+	offer_reroll_used = true
+	offer_truc_co(get_unit(unit_id))
+	return true
 
 
 ## Id các đệ tử còn bảng chọn Trúc Cơ đang chờ.
