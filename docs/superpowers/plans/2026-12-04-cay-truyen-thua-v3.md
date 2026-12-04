@@ -24,6 +24,15 @@
 - Tham chiếu code theo **tên hàm**, không theo số dòng (file đang được sửa song song).
 - Quy ước: comment, chuỗi UI, tên test bằng tiếng Việt.
 
+## Điều chỉnh theo `main` (2026-12-04, sau PR #4) — ƯU TIÊN hơn nội dung các task bên dưới
+
+Kế hoạch viết trên nhánh cũ; `origin/main` đã đổi ba chỗ. Làm trong worktree `D:\projects\VanKiep-cay-v3`, nhánh `feat/cay-truyen-thua-v3`.
+
+1. **`main.gd` đã tách** thành chuỗi kế thừa `scripts/ui/`: `ui_base.gd` → `ui_home.gd` (`_build_home`, `render_home`) → `ui_tree.gd` (`_build_tree`, `render_tree`, hằng `TIER` nếu có) → `ui_result.gd` (`_render_overlay`) → `ui_board.gd` (`do_spin`, `do_respin`) → `ui_play.gd` (`_build_play`, `_render_bar_unit`, `start_run`, `_render_shop`, `render_play`) → `main.gd`. Mọi chỗ kế hoạch ghi "`main.gd` hàm X" = file `scripts/ui/*.gd` đang định nghĩa X (grep `^func X`).
+2. **`meta.gd` đã có hoàn Đạo Vận** (`paid`, `_refund`, `refund_notes`): nút bị xoá, đổi giá, hoặc **không còn đủ điều kiện mở** khi nạp hồ sơ thì bị gỡ và hoàn Đạo Vận. Giữ nguyên cơ chế này (không viết lại `load_profile` như Task 2 Step 6). Chỉ thêm: id `coming_soon` trong hồ sơ → `_refund(id, p, "chưa mở bán")`. Hệ quả của v3: nút cũ đổi yêu cầu (vd. `hoa.phong_nhan` giờ cần `cc.luyen_the`, `kim.dai_dien` cần `tc.tam_tai`/`tc.tap_hoan`) sẽ được **hoàn** khi nạp hồ sơ v2 — chấp nhận. Test hồ sơ v2 ở Task 2 sửa thành: hồ sơ `["goc","kim.tu_bao","kim.linh_kho","moc.ngo_tinh","hoa.phong_nhan","kn.kiep_1"]` (dao_van 5, không có `paid`) → `owned == ["goc","kim.tu_bao","kim.linh_kho","moc.ngo_tinh"]`, `dao_van == 5 + 2 (phong_nhan) + 5 (kiep_1)`, `refund_notes.size() == 2`. Các test hoàn Đạo Vận sẵn có của `main` phải vẫn qua (sửa id trong test nếu yêu cầu nút đã đổi).
+3. **Căn Cốt đã sửa trên `main`**: `_apply_can_cot(u)` áp cho **đệ tử đầu tiên vào tông môn** trong ván (`can_cot_used`), kể cả chiêu mộ thường, không làm lệch `rng`. Giữ nguyên hành vi này. Task 6: **không** đưa Căn Cốt vào `_apply_starter_mods` (chỉ Tiên Thiên); test Task 6 đổi thành "đệ tử khởi đầu đầu tiên khắc yêu đợt 1" thay vì "mọi đệ tử khởi đầu".
+4. Test chỉ in dòng FAIL (cờ `VERBOSE`); lọc kết quả bằng `grep -E "FAIL|FAILS|Kết quả|rror"`.
+
 ## Bản đồ file
 
 | File | Việc |
