@@ -25,24 +25,27 @@ func do_spin() -> void:
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
-	var locked_idx: int = -1 # Định quẻ (khoá cung) đã bỏ
+	var held: int = G.held_col # ◇ Định Quẻ: cột giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	G.spin()
-	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "held": held}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
 	rolling = true
 	_render_shop() # khoá nút Mua / Làm mới / Dùng đan khi bàn đang quay
+	_render_board_choices(false)
 	roll_t = 0.0
 	roll_tick = 0.0
 	roll_stop = []
 	roll_done = []
 	for i in 9:
+		var kept: bool = held >= 0 and i % 3 == held
 		roll_stop.append(0.45 + float(i % 3) * 0.2 + float(i / 3) * 0.06)
-		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
+		roll_done.append(kept) # cột giữ đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_GOLD if i == locked_idx else C_LINE, 2 if i == locked_idx else 1, 8, 4))
-	if locked_idx >= 0:
-		_set_cell(locked_idx, roll_info.steps[0].grid[locked_idx])
+		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_GOLD if kept else C_LINE, 2 if kept else 1, 8, 4))
+		if kept:
+			_set_cell(i, roll_info.steps[0].grid[i])
+			cells[i].tr.modulate = Color.WHITE
 	spin_btn.disabled = true
 	btn_go.disabled = true
 	_render_header()
@@ -54,18 +57,33 @@ func do_respin(c: int) -> void:
 		return
 	var units_before: int = G.units.size()
 	G.respin_col(c)
+	_start_respin(units_before, [c, c + 3, c + 6])
+
+
+## ◇ Hoành Chuyển: xoay lại hàng r (dùng chung lượt xoay lại với cột).
+func do_respin_row(r: int) -> void:
+	if rolling or G == null or not G.can_respin() or bview.battle != null or not G.mods.get("respin_row", false):
+		return
+	var units_before: int = G.units.size()
+	G.respin_row(r)
+	_start_respin(units_before, [r * 3, r * 3 + 1, r * 3 + 2])
+
+
+## Hoạt cảnh xoay lại: chỉ các ô `mine` quay (dừng lần lượt), ô khác đứng yên; rồi chuỗi rơi như khai quẻ.
+func _start_respin(units_before: int, mine_cells: Array) -> void:
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
 	rolling = true
 	_render_shop()
+	_render_board_choices(false)
 	roll_t = 0.0
 	roll_tick = 0.0
 	roll_stop = []
 	roll_done = []
 	for i in 9:
-		var mine: bool = i % 3 == c
-		roll_stop.append(0.35 + float(i / 3) * 0.12)
+		var mine: bool = mine_cells.has(i)
+		roll_stop.append(0.35 + float(mine_cells.find(i) if mine else 0) * 0.12)
 		roll_done.append(not mine)
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
 		cells[i].pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 8, 4))

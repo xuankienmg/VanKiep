@@ -41,6 +41,11 @@ func _build_home() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size.y = 40
 	v.add_child(sp)
+	# ◇ Truyền Nhân: chọn môn của đệ tử khởi đầu (nút dựng lại trong render_home)
+	home_sect_row = HBoxContainer.new()
+	home_sect_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	home_sect_row.add_theme_constant_override("separation", 6)
+	v.add_child(home_sect_row)
 	var go := primary(btn("KHAI TÔNG — VÁN MỚI", start_run))
 	go.custom_minimum_size = Vector2(430, 60)
 	go.add_theme_font_size_override("font_size", 19)
@@ -70,6 +75,7 @@ func _build_home() -> void:
 
 func render_home() -> void:
 	home_tree_btn.text = "  Tông Môn Truyền Thừa  ·  %d Đạo Vận" % meta.dao_van
+	_render_home_sects()
 	if not meta.refund_notes.is_empty():
 		# Cây kĩ năng đổi phiên bản: báo các nút đã được hoàn Đạo Vận (một lần).
 		var dlg := AcceptDialog.new()
@@ -81,3 +87,27 @@ func render_home() -> void:
 		add_child(dlg)
 		dlg.popup_centered()
 		meta.refund_notes = []
+
+
+## ◇ Truyền Nhân: hàng chọn môn khởi đầu (chỉ hiện khi đã mở nút). Môn đang chọn tô vàng.
+func _render_home_sects() -> void:
+	home_sect_row.visible = meta.mods().get("choose_starter_sect", false)
+	clear(home_sect_row)
+	if not home_sect_row.visible:
+		return
+	var cur: String = starter_sect if starter_sect != "" else "the"
+	var lb := label("Truyền nhân:", 15, Color(0.94, 0.88, 0.78))
+	lb.add_theme_constant_override("outline_size", 5)
+	lb.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	lb.size_flags_vertical = SIZE_SHRINK_CENTER
+	home_sect_row.add_child(lb)
+	for k in VK.SECT_KEYS:
+		var key: String = k
+		var b := btn(VK.SECT[key].short, func():
+			starter_sect = key
+			render_home())
+		b.custom_minimum_size = Vector2(64, 36)
+		b.tooltip_text = "Đệ tử khởi đầu là %s" % VK.SECT[key].name
+		if key == cur:
+			primary(b)
+		home_sect_row.add_child(b)

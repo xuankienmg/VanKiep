@@ -1,5 +1,5 @@
 extends Control
-## Cây kĩ năng Tông Môn Truyền Thừa: 1 nút gốc giữa, 5 hướng ngũ hành. Kéo để di chuyển, cuộn để phóng to.
+## Cây kĩ năng Tông Môn Truyền Thừa: 1 nút gốc giữa, 7 nhánh. Kéo để di chuyển, cuộn để phóng to.
 
 signal node_selected(id: String)
 

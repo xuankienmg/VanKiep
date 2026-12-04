@@ -54,6 +54,8 @@ var modal_box: VBoxContainer
 
 # home
 var home_tree_btn: Button
+var home_sect_row: HBoxContainer # ◇ Truyền Nhân: chọn môn khởi đầu, ẩn khi chưa mở nút
+var starter_sect := "" # môn khởi đầu đang chọn ("" = mặc định Thể tu)
 # tree
 var tv
 var t_dao: Label
@@ -71,12 +73,16 @@ var last_stones := -1
 var last_veins := -1
 var board_grid: GridContainer
 var respin_btns: Array = [] # 3 nút ▼ xoay lại từng cột
+var respin_row_box: HBoxContainer # ◇ Hoành Chuyển: 3 nút xoay lại từng hàng
+var hold_box: HBoxContainer # ◇ Định Quẻ: 3 nút giữ cột ở lần khai quẻ kế
+var favored_box: HBoxContainer # ◇ Chủ Môn: 4 nút chọn môn ưu tiên của đợt
+var preview_lbl: Label # ◇ Tiên Tri: cột trái của lần khai quẻ kế
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
 var odds_box: RichTextLabel # bảng tỉ lệ khai quẻ, ẩn mặc định
 var spin_btn: Button
 var shop_list: VBoxContainer # các ô hàng Phường Thị
 var shop_refresh: Button
-var bag_row: HBoxContainer # túi đan
+var bag_row: HFlowContainer # túi đan (xuống dòng khi túi rộng hoặc có nút Bán)
 var left_lock: Control
 var bview
 var field_wrap: Control
@@ -292,4 +298,7 @@ func _render_shop() -> void:
 	pass
 
 func render_play() -> void:
+	pass
+
+func _render_board_choices(_in_battle: bool) -> void:
 	pass

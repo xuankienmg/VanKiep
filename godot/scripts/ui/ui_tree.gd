@@ -51,7 +51,7 @@ func _build_tree() -> void:
 		bm.add_theme_constant_override("margin_" + s, 14)
 	bm.add_child(bar)
 	right.add_child(bm)
-	bar.add_child(label("Nút gốc ở giữa · 5 hướng ngũ hành · kéo để di chuyển, cuộn để phóng to", 12, Color(0.66, 0.6, 0.54)))
+	bar.add_child(label("Nút gốc ở giữa · 7 nhánh · kéo để di chuyển, cuộn để phóng to", 12, Color(0.66, 0.6, 0.54)))
 	var spc := Control.new()
 	spc.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.add_child(spc)
