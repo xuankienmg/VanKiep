@@ -22,10 +22,15 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
-var respin_used := false # đã dùng lượt xoay lại 1 cột của đợt này chưa
+var respin_used := false # đã dùng lượt xoay vòng ngoài (rotate_ring) của đợt này chưa
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
+## Hành (VK.ELS) của viền 9 cung — "phần ngoài" vòng Bát Quái, rút lại mỗi lần chiêu mộ (xoay lại cột không đổi).
+## Đệ tử của một đường trúng mang linh căn theo viền: xem line_el.
+var els: Array = []
+## Trung cung (ô 4, "viên chính") không bao giờ ra Tạp khí.
+const CENTER := 4
 ## 8 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo.
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 ## Số đợt một ván (= VK.WAVES.size()); thắng đợt cuối là thắng ván.
@@ -283,6 +288,38 @@ func roll_sym() -> String:
 	return "tap"
 
 
+## Rút cho trung cung: chỉ trong 4 môn phái, theo trọng số môn (Tạp khí bị loại).
+func roll_sect() -> String:
+	var w := sym_weights()
+	var total := 0
+	for k in VK.SECT_KEYS:
+		total += int(w[k])
+	if total <= 0:
+		return VK.SECT_KEYS[rng.randi_range(0, 3)]
+	var r := rng.randi_range(0, total - 1)
+	for k in VK.SECT_KEYS:
+		if r < int(w[k]):
+			return k
+		r -= int(w[k])
+	return VK.SECT_KEYS[3]
+
+
+## Rút cho ô i: trung cung dùng roll_sect, ô khác dùng roll_sym.
+func roll_cell(i: int) -> String:
+	return roll_sect() if i == CENTER else roll_sym()
+
+
+## Linh căn đệ tử của đường li theo viền els: hành có ở ≥2 trong 3 cung; ba hành khác nhau → hành cung giữa đường.
+static func line_el(li: int, e: Array) -> String:
+	var l: Array = LINES[li]
+	var a: String = e[l[0]]
+	var b: String = e[l[1]]
+	var c: String = e[l[2]]
+	if a == b or a == c:
+		return a
+	return b # b == c, hoặc ba hành khác nhau → cung giữa
+
+
 func spin() -> void:
 	if phase != "prep":
 		return
@@ -296,7 +333,10 @@ func spin() -> void:
 	stats.spins += 1
 	var gr: Array = []
 	for i in 9:
-		gr.append(roll_sym())
+		gr.append(roll_cell(i))
+	els = []
+	for i in 9:
+		els.append(VK.ELS[rng.randi_range(0, 4)])
 	qi = false
 	if miss >= qi_need():
 		qi = true
@@ -313,22 +353,33 @@ func spin() -> void:
 	shop.on_spin()
 
 
-## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
+## 8 cung ngoài của vòng Bát Quái theo chiều kim đồng hồ từ Bắc (chỉ số ô bàn 3×3): B, ĐB, Đ, ĐN, N, TN, T, TB.
+const RING := [1, 2, 5, 8, 7, 6, 3, 0]
+
+
+## Xoay vòng ngoài 45°: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
 ## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần chiêu mộ.
 func can_respin() -> bool:
 	return phase == "prep" and not respin_used and grid.size() == 9
 
 
-func respin_col(c: int) -> void:
-	if not can_respin() or c < 0 or c > 2:
+## Bàn sau khi 8 cung ngoài dịch 1 nấc theo chiều kim đồng hồ; trung cung và viền hành (els) đứng yên.
+## Không rút mới. Xoay 45° đưa các bộ ba "tâm ở góc" (vd B–ĐB–Đ) về vị trí hàng/cột ngoài;
+## 4 đường xuyên tâm chỉ đổi chỗ cho nhau nên không đổi trúng/trượt.
+static func ring_rotated(g: Array) -> Array:
+	var out: Array = g.duplicate()
+	for k in RING.size():
+		out[RING[(k + 1) % RING.size()]] = g[RING[k]]
+	return out
+
+
+func rotate_ring() -> void:
+	if not can_respin():
 		return
 	respin_used = true
 	stats["respins"] = int(stats.get("respins", 0)) + 1
-	var gr: Array = grid.duplicate()
-	for r in 3:
-		gr[r * 3 + c] = roll_sym()
-	if not _resolve(gr):
-		add_log("Xoay lại cột %d: trượt." % (c + 1))
+	if not _resolve(ring_rotated(grid)):
+		add_log("Xoay vòng Bát Quái: trượt.")
 
 
 ## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
@@ -370,12 +421,14 @@ func _resolve(gr: Array) -> bool:
 			col.append_array(surv)
 			for r in 3:
 				ng[r * 3 + c] = col[r]
+		if ng[CENTER] == "tap": # Tạp khí rơi vào trung cung → rút lại một môn
+			ng[CENTER] = roll_sect()
 		cur = ng
 	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
 	for st in steps:
 		for li in st.hits:
 			var s: String = st.grid[LINES[li][0]]
-			var nu := recruit(s)
+			var nu := recruit(s, 1, "", null, line_el(li, els) if els.size() == 9 else "")
 			st.recruits.append(s)
 			st.recruit_ids.append(nu.id)
 	grid = cur
@@ -407,12 +460,15 @@ static func line_cells(line_ids: Array) -> Array:
 
 
 ## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (cửa hàng).
-## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit. Trả về đệ tử đó.
-func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null) -> Dictionary:
+## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit.
+## board_el: linh căn theo viền vòng Bát Quái (chiêu mộ); Căn Cốt vẫn ghi đè nếu đang có hiệu lực. Trả về đệ tử đó.
+func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, board_el := "") -> Dictionary:
 	var u := make_unit(sect, r)
 	if el != "":
 		u.el = el
 	else:
+		if board_el != "":
+			u.el = board_el
 		_apply_can_cot(u)
 	if pts > 1:
 		set_pts(u, pts)

@@ -160,6 +160,11 @@ const SYM_TEX := {
 	"the": A + "board/min/sym_the.png", "kiem": A + "board/min/sym_kiem.png", "loi": A + "board/min/sym_loi.png",
 	"dan": A + "board/min/sym_dan.png", "tap": A + "board/min/sym_tap.png",
 }
+## Biểu tượng nét vàng trên vòng Bát Quái (bàn chiêu mộ). Tạp khí không có ảnh: vẽ ký hiệu khói "≋".
+const BQ_TEX := {
+	"the": A + "board/bat_quai/sym_the.png", "kiem": A + "board/bat_quai/sym_kiem.png",
+	"loi": A + "board/bat_quai/sym_loi.png", "dan": A + "board/bat_quai/sym_dan.png",
+}
 const REALMS := ["Luyện Khí", "Trúc Cơ", "Kết Đan"]
 
 const ENEMY := {

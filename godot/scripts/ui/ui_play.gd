@@ -174,65 +174,77 @@ func _build_play() -> void:
 	body.add_child(left_wrap)
 	var bpc := full(PanelContainer.new())
 	bpc.add_theme_stylebox_override("panel", skin("panel_frame", 48, 14, box(C_PANEL, C_LINE, 1, 12, 14)))
-	deco(bpc, "deco_bamboo", 150.0, 0.3)
 	left_wrap.add_child(bpc)
+	# nền vũ trụ như mockup design/demo-quay-bat-quai.html (lòng tối ở giữa cho vòng Bát Quái)
+	var bq_bg := TextureRect.new()
+	bq_bg.texture = VK.tex("res://assets/board/bat_quai/bg_vu_tru.png")
+	bq_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bq_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bq_bg.mouse_filter = MOUSE_FILTER_IGNORE
+	bpc.add_child(bq_bg)
+	# dải tối trên/dưới để tiêu đề, nút xoay lại và nút Chiêu mộ dễ đọc trên nền sáng
+	var shade := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	gr.colors = PackedColorArray([Color(0.04, 0.03, 0.05, 0.85), Color(0.04, 0.03, 0.05, 0.0), Color(0.04, 0.03, 0.05, 0.0), Color(0.04, 0.03, 0.05, 0.6)])
+	gt.gradient = gr
+	shade.texture = gt
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = MOUSE_FILTER_IGNORE
+	bpc.add_child(shade)
 	var bp := VBoxContainer.new()
 	bp.add_theme_constant_override("separation", 8)
 	bpc.add_child(bp)
-	# tiêu đề + nút "!" nhỏ ở góc phải: bấm (hoặc rê chuột) để xem tỉ lệ chiêu mộ
-	var bhead := HBoxContainer.new()
-	bp.add_child(bhead)
-	var bt := heading("Cửu Cung Bàn", 32)
-	bhead.add_child(bt)
-	if VK.tex(UI + "flourish.png") != null:
-		var fl := texrect(UI + "flourish.png", 0)
-		fl.custom_minimum_size = Vector2(80, 16)
-		fl.size_flags_vertical = SIZE_SHRINK_END
-		bhead.add_child(fl)
-	var bsp0 := Control.new()
-	bsp0.size_flags_horizontal = SIZE_EXPAND_FILL
-	bhead.add_child(bsp0)
+	# không có tiêu đề: nút "!" (tỉ lệ chiêu mộ) ở góc trên phải
 	odds_lbl = label("!", 12, C_GOLD)
 	odds_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	odds_lbl.custom_minimum_size = Vector2(22, 0)
 	odds_lbl.add_theme_stylebox_override("normal", box(C_PANEL2, C_GOLD, 1, 11, 2))
 	odds_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
 	clickable(odds_lbl, func(): odds_box.visible = not odds_box.visible)
-	bhead.add_child(odds_lbl)
 	odds_box = rich("", 11)
 	odds_box.visible = false
 	bp.add_child(odds_box)
-	# nút xoay lại từng cột (miễn phí, 1 lần mỗi đợt)
+	# hàng trên: nút xoay vòng ngoài 45° (miễn phí, 1 lần mỗi đợt) + nút "!" tỉ lệ
 	var arrows := HBoxContainer.new()
-	arrows.add_theme_constant_override("separation", CELL_GAP)
 	bp.add_child(arrows)
-	for c in 3:
-		var ab := btn("Cột %d" % (c + 1), do_respin.bind(c))
-		ab.custom_minimum_size = Vector2(CELL_W, 30)
-		ab.add_theme_font_size_override("font_size", 15)
-		ab.add_theme_color_override("font_color", C_GOLD)
-		if VK.tex(UI + "icon_taiji.png") != null:
-			ab.icon = VK.tex(UI + "icon_taiji.png")
-			ab.add_theme_constant_override("icon_max_width", 14)
-		else:
-			ab.text = "↻ " + ab.text
-		ab.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-		ab.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-		ab.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.8))
-		ab.add_theme_constant_override("icon_max_width", 18)
-		ab.focus_mode = Control.FOCUS_NONE
-		ab.tooltip_text = "Xoay lại cột này (miễn phí, 1 lần mỗi đợt)"
-		arrows.add_child(ab)
-		respin_btns.append(ab)
-	board_grid = GridContainer.new()
-	board_grid.columns = 3
-	board_grid.add_theme_constant_override("h_separation", CELL_GAP)
-	board_grid.add_theme_constant_override("v_separation", CELL_GAP)
-	bp.add_child(board_grid)
+	rotate_btn = btn("Xoay vòng", do_rotate)
+	rotate_btn.custom_minimum_size = Vector2(120, 28)
+	rotate_btn.add_theme_font_size_override("font_size", 14)
+	rotate_btn.add_theme_color_override("font_color", C_GOLD)
+	if VK.tex(UI + "icon_taiji.png") != null:
+		rotate_btn.icon = VK.tex(UI + "icon_taiji.png")
+		rotate_btn.add_theme_constant_override("icon_max_width", 16)
+	else:
+		rotate_btn.text = "↻ " + rotate_btn.text
+	rotate_btn.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	rotate_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	rotate_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
+	rotate_btn.focus_mode = Control.FOCUS_NONE
+	rotate_btn.tooltip_text = "Xoay vòng ngoài 45° theo chiều kim đồng hồ (miễn phí, 1 lần mỗi đợt).
+Không rút mới: 8 cung ngoài dịch 1 nấc, trung cung và viền hành đứng yên.
+Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyên."
+	arrows.add_child(rotate_btn)
+	var asp := Control.new()
+	asp.size_flags_horizontal = SIZE_EXPAND_FILL
+	arrows.add_child(asp)
+	arrows.add_child(odds_lbl)
+	# vòng Bát Quái: 9 cung (bàn 3×3 xếp theo Lạc Thư) — 8 cung trên vòng sét tím + trung cung
+	dial = preload("res://scripts/ui/bat_quai_dial.gd").new()
+	dial.size_flags_horizontal = SIZE_SHRINK_CENTER
+	board_grid = dial
+	bp.add_child(dial)
 	for i in 9:
+		var sz: float = dial.cell_size(i)
 		var pc := PanelContainer.new()
-		pc.custom_minimum_size = Vector2(CELL_W, CELL_H)
-		pc.add_theme_stylebox_override("panel", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 10, 4)))
+		pc.custom_minimum_size = Vector2(sz, sz)
+		pc.size = Vector2(sz, sz)
+		pc.position = dial.cell_center(i) - Vector2(sz, sz) / 2.0
+		pc.mouse_filter = MOUSE_FILTER_IGNORE
 		var glow := TextureRect.new()
 		glow.texture = VK.tex("res://assets/board/cell_hit_glow.png")
 		glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -243,26 +255,56 @@ func _build_play() -> void:
 		var holder := Control.new()
 		holder.mouse_filter = MOUSE_FILTER_IGNORE
 		pc.add_child(holder)
-		var tr := texrect(VK.SYM_TEX["tap"], SYM_SZ)
+		var ssz: float = round(sz * 0.6)
+		var tr := texrect(VK.BQ_TEX["kiem"], ssz)
+		tr.texture = null
 		tr.anchor_left = 0.5
 		tr.anchor_right = 0.5
-		tr.offset_left = -SYM_SZ / 2.0
-		tr.offset_right = SYM_SZ / 2.0
-		tr.offset_top = REST_Y
-		tr.offset_bottom = REST_Y + SYM_SZ
-		tr.pivot_offset = Vector2(SYM_SZ / 2.0, SYM_SZ / 2.0)
+		tr.offset_left = -ssz / 2.0
+		tr.offset_right = ssz / 2.0
+		tr.offset_top = sz * 0.12
+		tr.offset_bottom = sz * 0.12 + ssz
+		tr.pivot_offset = Vector2(ssz / 2.0, ssz / 2.0)
 		holder.add_child(tr)
-		var l := label("", 10, Color(0.95, 0.9, 0.82))
+		# Tạp khí (ký hiệu khói) hoặc "?" khi bàn còn trống
+		var tapl := label("?", int(sz * 0.4), Color(0.78, 0.8, 0.86))
+		tapl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tapl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tapl.anchor_right = 1.0
+		tapl.anchor_bottom = 1.0
+		tapl.offset_bottom = -sz * 0.14
+		holder.add_child(tapl)
+		# chữ hành (viền) nằm trong vòng, dưới biểu tượng
+		var ell := label("", 8 if i != Game.CENTER else 9, C_GOLD)
+		ell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ell.anchor_right = 1.0
+		ell.anchor_top = 1.0
+		ell.anchor_bottom = 1.0
+		ell.offset_top = -sz * 0.27
+		ell.add_theme_constant_override("outline_size", 3)
+		ell.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		holder.add_child(ell)
+		# tên môn dưới cung
+		var l := label("", 9, Color(0.95, 0.9, 0.82))
 		l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.95))
-		l.add_theme_constant_override("outline_size", 4) # tên môn đè lên đáy biểu tượng
+		l.add_theme_constant_override("outline_size", 4)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.anchor_right = 1.0
-		l.anchor_top = 1.0
-		l.anchor_bottom = 1.0
-		l.offset_top = -14
+		l.anchor_left = 0.5
+		l.anchor_right = 0.5
+		l.offset_left = -40
+		l.offset_right = 40
+		if i <= 2: # 3 cung phía trên: tên đặt ra phía ngoài (trên cung) để không đè vòng ngũ hành
+			l.anchor_top = 0.0
+			l.anchor_bottom = 0.0
+			l.offset_top = -14
+			l.offset_bottom = -1
+		else:
+			l.anchor_top = 1.0
+			l.anchor_bottom = 1.0
+			l.offset_top = 1
 		holder.add_child(l)
-		board_grid.add_child(pc)
-		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow})
+		dial.add_child(pc)
+		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow, "ell": ell, "tapl": tapl, "sz": sz, "holder": holder})
 	var bsp := Control.new()
 	bsp.size_flags_vertical = SIZE_EXPAND_FILL
 	bp.add_child(bsp)
@@ -1180,8 +1222,7 @@ func render_play() -> void:
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
-	for rb in respin_btns:
-		rb.disabled = rolling or in_battle or not G.can_respin()
+	rotate_btn.disabled = rolling or in_battle or not G.can_respin()
 	var cost: int = G.spin_cost()
 	spin_btn.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
 	spin_btn.disabled = G.stones < cost or in_battle or rolling

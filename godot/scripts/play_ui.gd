@@ -120,6 +120,15 @@ static func hit_chance(w: Dictionary, trials := 20000) -> float:
 	for k in syms:
 		acc += float(odds[k])
 		cum.append(acc)
+	# trung cung (Game.CENTER) không ra Tạp khí: rút theo tỉ lệ chỉ của 4 môn
+	var w_c := w.duplicate()
+	w_c["tap"] = 0
+	var odds_c := roll_odds(w_c)
+	var cum_c: Array = []
+	acc = 0.0
+	for k in syms:
+		acc += float(odds_c.get(k, 0.0))
+		cum_c.append(acc)
 	var r := RandomNumberGenerator.new()
 	r.seed = 12345
 	var hit := 0
@@ -128,9 +137,10 @@ static func hit_chance(w: Dictionary, trials := 20000) -> float:
 	var nlines: int = 3 if Game.ONLY_ROWS else Game.LINES.size()
 	for t in trials:
 		for i in 9:
+			var cu: Array = cum_c if i == Game.CENTER else cum
 			var x := r.randf()
 			var j := 0
-			while j < cum.size() - 1 and x >= float(cum[j]):
+			while j < cu.size() - 1 and x >= float(cu[j]):
 				j += 1
 			g[i] = syms[j]
 		for li in nlines:
