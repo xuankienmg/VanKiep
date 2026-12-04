@@ -22,7 +22,7 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
-var respins_used := 0 # số lượt xoay lại 1 cột đã dùng trong đợt
+var respins_used := 0 # số lượt xoay lại đã dùng trong đợt (tối đa respin_max())
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần khai quẻ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
@@ -115,7 +115,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		extra.pos = sp.x
 		extra.row = sp.y
 		units.append(extra)
-		add_log("Song Tu: thêm %s linh căn %s." % [VK.SECT[extra.sect].name, extra.el])
+		add_log("Thu Đồ: thêm %s linh căn %s, tu vi %d." % [VK.SECT[extra.sect].name, extra.el, int(extra.pts)])
 	for id in mods.get("start_items", []):
 		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
 		if shop.bag.size() < shop.bag_max():
@@ -364,7 +364,7 @@ func spin() -> void:
 	shop.on_spin()
 
 
-## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
+## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, số lượt mỗi đợt theo respin_max(), chỉ khi đã có bàn.
 ## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần khai quẻ.
 ## Số lượt xoay lại mỗi đợt: 1 + cây (Tái Chuyển).
 func respin_max() -> int:
@@ -651,9 +651,10 @@ func discard_gain(u) -> int:
 ## Lãi cuối đợt (Sinh Lợi): +1 mỗi `per` linh thạch đang giữ, tối đa `max`.
 func interest_gain() -> int:
 	var it: Dictionary = mods.get("interest", {})
-	if it.is_empty():
+	var per := int(it.get("per", 0))
+	if it.is_empty() or per <= 0:
 		return 0
-	return mini(int(it.max), stones / int(it.per))
+	return mini(int(it.get("max", 0)), stones / per)
 
 
 ## Thưởng vượt đợt hiện tại.
@@ -891,7 +892,9 @@ func reroll_offer(unit_id: int) -> bool:
 	if not can_reroll_offer(unit_id):
 		return false
 	offer_reroll_used = true
-	offer_truc_co(get_unit(unit_id))
+	var u = get_unit(unit_id)
+	u.choice = Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
+	add_log("Tái Ngộ: rút lại bảng chọn của %s." % VK.SECT[u.sect].name)
 	return true
 
 
@@ -927,7 +930,7 @@ func begin_battle():
 ## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
 ## Hết máu, hoặc kết thúc đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
 ## Mỗi đợt mới, giá khai quẻ quay về SPIN_BASE.
-## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1.
+## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), +dao_van_per_run (Đạo Tâm).
 func finish_wave(res: String) -> void:
 	if res == "win" and VK.boss_waves().has(wave):
 		stats.bosses.append(wave)
@@ -955,10 +958,9 @@ func finish_wave(res: String) -> void:
 	stones += reward
 	if interest > 0:
 		stones += interest
-		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
-	if res == "win" and VK.boss_waves().has(wave) and int(mods.get("boss_veins", 0)) > 0:
+	var boss_heal := res == "win" and VK.boss_waves().has(wave) and int(mods.get("boss_veins", 0)) > 0
+	if boss_heal:
 		veins = mini(vein_max, veins + int(mods.boss_veins))
-		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
 	var every := int(mods.get("leak_block_every", 0))
 	if every > 0 and wave % every == 0:
 		leak_block_used = false
@@ -970,6 +972,10 @@ func finish_wave(res: String) -> void:
 		stats.lost_waves += 1
 		var bonus := loss_streak_bonus(loss_streak)
 		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
+	if interest > 0:
+		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
+	if boss_heal:
+		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
 	paid_spins = 0
 	respins_used = 0
 	held_col = -1
