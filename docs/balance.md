@@ -153,6 +153,7 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-04 | Cân bằng bị động Lv5: giảm 6 bị động, tăng 4 (mục 5) | 87,3% | 99,0% |
 | 2026-12-04 | Tối đa 5 bị động mỗi đệ tử, bảng giữ/thay (cuối ván từ ~11 bị động xuống 5) | 87,3% | 99,0% |
 | 2026-12-04 | **Hãm hợp thành:** hệ số tu vi 1,0 → 0,25, hãm 10% sau Kết Đan (đệ tử mạnh nhất từ ×~120 xuống ×~4,5) | **56,7%** | **95,7%** |
+| 2026-12-04 | Vòng Bát Quái: trung cung không ra Tạp khí (trúng ≥1 đường ~21% → ~23,8%), linh căn theo viền (vẫn đều 20%/hành), xoay vòng 45° thay xoay cột (bot không dùng) | 60,7% (đợt TB 19,4) | 96,3% |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
