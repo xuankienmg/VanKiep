@@ -247,13 +247,14 @@ func qi_need() -> int:
 
 ## Giá khai quẻ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
 func spin_cost() -> int:
+	var hold := HOLD_COST if held_col >= 0 else 0 # Định Quẻ: giữ cột tốn thêm
 	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
-		return 0
+		return hold
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
 	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
 	if paid_spins == 0: # Đại Diễn: lần quay trả phí đầu tiên của mỗi đợt (paid_spins reset mỗi đợt)
 		k *= 1.0 - float(mods.get("wave_first_spin_discount_pct", 0)) / 100.0
-	return maxi(1, roundi(base * k))
+	return maxi(1, roundi(base * k)) + hold
 
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).
@@ -265,7 +266,8 @@ const TAP_WEIGHT := 24 # trước 12; tăng để khai quẻ khó trúng hơn
 func sym_weights() -> Dictionary:
 	var w := {}
 	for k in VK.SECT_KEYS:
-		w[k] = maxi(0, roundi(SECT_WEIGHT * (1.0 + shop.eff("sect_weight_pct", k) / 100.0)))
+		var mul := 1.3 if k == favored else 1.0 # Chủ Môn
+		w[k] = maxi(0, roundi(SECT_WEIGHT * (1.0 + shop.eff("sect_weight_pct", k) / 100.0) * mul))
 	var tap := maxi(0, TAP_WEIGHT + int(mods.get("tap_weight", 0)))
 	w["tap"] = maxi(0, roundi(tap * (1.0 + shop.eff("tap_weight_pct") / 100.0)))
 	return w
@@ -285,6 +287,54 @@ func roll_sym() -> String:
 	return "tap"
 
 
+const HOLD_COST := 5
+var held_col := -1 # Định Quẻ: cột giữ nguyên ở lần khai quẻ kế
+var favored := "" # Chủ Môn: môn ưu tiên của đợt
+var wave_spins := 0 # số lần khai quẻ trong đợt hiện tại
+
+
+## Rút 9 ô cho lần khai quẻ kế trên rng (giữ cột held_col, Khí vận đè hàng giữa). Dùng chung cho spin và preview_col.
+func _draw_grid() -> Array:
+	var gr: Array = []
+	for i in 9:
+		if held_col >= 0 and i % 3 == held_col and grid.size() == 9:
+			gr.append(grid[i])
+		else:
+			gr.append(roll_sym())
+	if miss >= qi_need():
+		var s: String = VK.SECT_KEYS[rng.randi_range(0, 3)]
+		gr[3] = s
+		gr[4] = s
+		gr[5] = s
+	return gr
+
+
+## Tiên Tri: 3 ký hiệu cột trái (ô 0, 3, 6) của lần khai quẻ kế; không đổi trạng thái.
+func preview_col() -> Array:
+	if not bool(mods.get("preview_col", false)):
+		return []
+	var saved := rng.state
+	var gr := _draw_grid()
+	rng.state = saved
+	return [gr[0], gr[3], gr[6]]
+
+
+## Định Quẻ: chọn/bỏ cột c (0–2) giữ nguyên ở lần khai quẻ kế. Cần đã có bàn.
+func toggle_hold(c: int) -> bool:
+	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9 or c < 0 or c > 2:
+		return false
+	held_col = -1 if held_col == c else c
+	return true
+
+
+## Chủ Môn: chọn môn ưu tiên (trọng số ×1,3) trước lần khai quẻ đầu của đợt.
+func set_favored(sect: String) -> bool:
+	if not bool(mods.get("favored_sect", false)) or phase != "prep" or wave_spins > 0 or not VK.SECT_KEYS.has(sect):
+		return false
+	favored = sect
+	return true
+
+
 func spin() -> void:
 	if phase != "prep":
 		return
@@ -296,16 +346,10 @@ func spin() -> void:
 	if cost > 0:
 		paid_spins += 1
 	stats.spins += 1
-	var gr: Array = []
-	for i in 9:
-		gr.append(roll_sym())
-	qi = false
-	if miss >= qi_need():
-		qi = true
-		var s: String = VK.SECT_KEYS[rng.randi_range(0, 3)]
-		gr[3] = s
-		gr[4] = s
-		gr[5] = s
+	wave_spins += 1
+	qi = miss >= qi_need()
+	var gr: Array = _draw_grid()
+	held_col = -1
 	var any_hit := _resolve(gr)
 	if not any_hit:
 		miss += 1
@@ -337,15 +381,28 @@ func can_respin() -> bool:
 
 
 func respin_col(c: int) -> void:
-	if not can_respin() or c < 0 or c > 2:
+	if c < 0 or c > 2:
+		return
+	_respin_cells([c, c + 3, c + 6], "cột %d" % (c + 1))
+
+
+## Hoành Chuyển: xoay lại hàng r (0–2), dùng chung lượt xoay lại.
+func respin_row(r: int) -> void:
+	if not bool(mods.get("respin_row", false)) or r < 0 or r > 2:
+		return
+	_respin_cells([r * 3, r * 3 + 1, r * 3 + 2], "hàng %d" % (r + 1))
+
+
+func _respin_cells(cells_idx: Array, label: String) -> void:
+	if not can_respin():
 		return
 	respins_used += 1
 	stats["respins"] = int(stats.get("respins", 0)) + 1
 	var gr: Array = grid.duplicate()
-	for r in 3:
-		gr[r * 3 + c] = roll_sym()
+	for i in cells_idx:
+		gr[i] = roll_sym()
 	if not _resolve(gr):
-		add_log("Xoay lại cột %d: trượt." % (c + 1))
+		add_log("Xoay lại %s: trượt." % label)
 
 
 ## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
@@ -874,6 +931,9 @@ func finish_wave(res: String) -> void:
 		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
 	paid_spins = 0
 	respins_used = 0
+	held_col = -1
+	favored = ""
+	wave_spins = 0
 	wave += 1
 	grid = []
 	hits = []

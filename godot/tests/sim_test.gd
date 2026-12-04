@@ -1066,6 +1066,7 @@ func _init() -> void:
 	test_tree_econ()
 	test_tree_starters()
 	test_tree_shop()
+	test_tree_board_choice()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1386,3 +1387,62 @@ func test_tree_shop() -> void:
 	# độ hiếm
 	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
 	check(gr.shop.rarity_weight("hiem") == 2 and gr.shop.rarity_weight("thuong") == 3, "Bảo Các: trọng số hiếm 1 → 2")
+
+
+func test_tree_board_choice() -> void:
+	print("== Cây v3: lựa chọn trên bàn khai quẻ")
+	# không cờ: bàn y hệt bản cũ (rng không đổi)
+	var a = Game.new(51)
+	var b = Game.new(51, {"preview_col": true, "hold_col": true, "favored_sect": true, "respin_row": true})
+	a.stones = 99
+	b.stones = 99
+	a.spin()
+	b.spin()
+	check(a.steps[0].grid == b.steps[0].grid, "Có cờ nhưng không dùng: bàn y hệt")
+	# Tiên Tri
+	var p = Game.new(52, {"preview_col": true})
+	p.stones = 999
+	var ok := true
+	for i in 15:
+		var pv: Array = p.preview_col()
+		p.spin()
+		var g0: Array = p.steps[0].grid
+		ok = ok and pv == [g0[0], g0[3], g0[6]]
+	check(ok, "Tiên Tri: cột xem trước trùng cột trái của lần khai quẻ thật (15 lần)")
+	check(Game.new(52).preview_col().is_empty(), "Không có nút: không xem trước")
+	# Định Quẻ
+	var h = Game.new(53, {"hold_col": true})
+	h.stones = 999
+	h.spin()
+	var before: Array = h.grid.duplicate()
+	check(h.toggle_hold(2), "Giữ cột 3")
+	check(h.spin_cost() == Game.SPIN_BASE + Game.SPIN_STEP * h.paid_spins + Game.HOLD_COST, "Giá +5 khi giữ cột")
+	h.spin()
+	var g1: Array = h.steps[0].grid
+	check(g1[2] == before[2] and g1[5] == before[5] and g1[8] == before[8] or h.qi, "Cột 3 giữ nguyên ở bàn mới (trừ khi Khí vận đè hàng giữa)")
+	check(h.held_col == -1, "Quay xong thì bỏ giữ")
+	check(not Game.new(53).toggle_hold(0), "Không có nút: không giữ được")
+	# Chủ Môn
+	var f = Game.new(54, {"favored_sect": true})
+	var w0: int = f.sym_weights().kiem
+	check(f.set_favored("kiem") and f.sym_weights().kiem == roundi(w0 * 1.3), "Chủ Môn: trọng số ×1,3")
+	f.stones = 99
+	f.spin()
+	check(not f.set_favored("dan"), "Đã khai quẻ trong đợt thì không đổi được")
+	f.veins = 99
+	f.finish_wave("lose")
+	check(f.favored == "" and f.set_favored("dan"), "Đợt mới: xoá lựa chọn, chọn lại được")
+	# Xoay hàng
+	var r = Game.new(55, {"respin_row": true})
+	r.stones = 99
+	r.spin()
+	var rb: Array = r.grid.duplicate()
+	r.respin_row(1)
+	var rg: Array = r.steps[0].grid
+	check(rg.slice(0, 3) == rb.slice(0, 3) and rg.slice(6, 9) == rb.slice(6, 9), "Xoay hàng 2: hàng 1 và 3 giữ nguyên")
+	check(not r.can_respin(), "Xoay hàng dùng chung lượt xoay lại")
+	var r0 = Game.new(55)
+	r0.stones = 99
+	r0.spin()
+	r0.respin_row(1)
+	check(r0.can_respin(), "Không có nút: xoay hàng không làm gì")
