@@ -162,6 +162,12 @@ func _render_overlay() -> void:
 		b.size_flags_horizontal = SIZE_FILL
 		b.custom_minimum_size.y = 56
 		modal_box.add_child(b)
+	if G.can_reroll_offer(uid): # ◇ Tái Ngộ: rút lại bảng chọn, 1 lần mỗi ván
+		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
+			G.reroll_offer(uid)
+			render_play())
+		rr.add_theme_color_override("font_color", C_GOLD)
+		modal_box.add_child(rr)
 
 
 ## Nút một bị động trong bảng chọn (icon, tên, cấp, chỉ số).

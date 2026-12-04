@@ -15,7 +15,12 @@ const ICON_X := [15, 219, 424, 629, 834, 1043]
 const ICON_Y := [58, 289, 525, 753, 985]
 
 
-static func icon(id: String) -> AtlasTexture:
+## Thư mục icon rời (202×202) cho bị động không có ô trong atlas (bị động mở bằng cây Truyền Thừa).
+const ICON_DIR := "res://assets/skills/passives/"
+
+
+## Icon bị động: ô trong atlas; không có thì file rời ICON_DIR/<id>.png; không có nữa thì icon cùng môn ("icon_of").
+static func icon(id: String) -> Texture2D:
 	for row in ICON_ROWS.size():
 		var column: int = ICON_ROWS[row].find(id)
 		if column >= 0:
@@ -24,6 +29,12 @@ static func icon(id: String) -> AtlasTexture:
 			texture.region = Rect2(ICON_X[column], ICON_Y[row], 202, 202)
 			texture.filter_clip = true
 			return texture
+	var path := ICON_DIR + id + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	var alt: String = VK.PASSIVES.get(id, {}).get("icon_of", "")
+	if alt != "" and alt != id:
+		return icon(alt)
 	return null
 
 
@@ -53,10 +64,10 @@ static func effects(u) -> Array:
 
 ## Bảng chọn khi Trúc Cơ: 2 skill Trúc Cơ theo môn chưa sở hữu (rút ngẫu nhiên bằng rng) + skill ngũ hành đúng linh căn
 ## (đứng cuối, nếu chưa sở hữu). Có thể ít hơn 3 phần tử nếu đã sở hữu bớt; rỗng nếu không còn gì để chọn.
-static func offer(u, rng: RandomNumberGenerator) -> Array:
-	var own: Array = VK.pool(u.sect, "truc_co_mon").filter(func(id): return not u.skills.has(id))
+static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 0) -> Array:
+	var own: Array = VK.pool(u.sect, "truc_co_mon", unlocked).filter(func(id): return not u.skills.has(id))
 	var picks: Array = []
-	while picks.size() < 2 and not own.is_empty():
+	while picks.size() < 2 + extra and not own.is_empty():
 		var i := rng.randi_range(0, own.size() - 1)
 		picks.append(own[i])
 		own.remove_at(i)

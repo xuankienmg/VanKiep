@@ -225,13 +225,29 @@ func _build_play() -> void:
 	rotate_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
 	rotate_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
 	rotate_btn.focus_mode = Control.FOCUS_NONE
-	rotate_btn.tooltip_text = "Xoay vòng ngoài 45° theo chiều kim đồng hồ (miễn phí, 1 lần mỗi đợt).
+	rotate_btn.tooltip_text = "Xoay vòng ngoài 45° theo chiều kim đồng hồ (miễn phí, 1 lần mỗi đợt; Tái Chuyển thêm lượt).
 Không rút mới: 8 cung ngoài dịch 1 nấc, trung cung và viền hành đứng yên.
 Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyên."
+	rotate_ccw_btn = btn("↺", do_rotate.bind(-1)) # ◇ Hoành Chuyển: xoay ngược chiều kim đồng hồ
+	rotate_ccw_btn.custom_minimum_size = Vector2(36, 28)
+	rotate_ccw_btn.add_theme_font_size_override("font_size", 16)
+	rotate_ccw_btn.add_theme_color_override("font_color", C_GOLD)
+	rotate_ccw_btn.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	rotate_ccw_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	rotate_ccw_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
+	rotate_ccw_btn.focus_mode = Control.FOCUS_NONE
+	rotate_ccw_btn.tooltip_text = "Hoành Chuyển: xoay vòng ngoài 45° ngược chiều kim đồng hồ (dùng chung lượt xoay vòng)."
+	arrows.add_child(rotate_ccw_btn)
 	arrows.add_child(rotate_btn)
 	var asp := Control.new()
 	asp.size_flags_horizontal = SIZE_EXPAND_FILL
 	arrows.add_child(asp)
+	# ◇ Tiên Tri: trung cung của lần chiêu mộ kế, cạnh nút "!" cho bàn không cao thêm
+	preview_lbl = label("", 12, C_GOLD)
+	preview_lbl.tooltip_text = "Tiên Tri: ký hiệu trung cung của lần chiêu mộ kế"
+	preview_lbl.mouse_filter = MOUSE_FILTER_STOP
+	preview_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
+	arrows.add_child(preview_lbl)
 	arrows.add_child(odds_lbl)
 	# vòng Bát Quái: 9 cung (bàn 3×3 xếp theo Lạc Thư) — 8 cung trên vòng sét tím + trung cung
 	dial = preload("res://scripts/ui/bat_quai_dial.gd").new()
@@ -305,6 +321,28 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 		holder.add_child(l)
 		dial.add_child(pc)
 		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow, "ell": ell, "tapl": tapl, "sz": sz, "holder": holder})
+	# nút ◇ của cây dưới vòng, gộp một hàng cho cột trái không cao thêm (ẩn khi chưa mở nút, xem _render_board_choices)
+	tree_row = HBoxContainer.new()
+	tree_row.add_theme_constant_override("separation", 4)
+	bp.add_child(tree_row)
+	hold_btn = _small_btn("Định Quẻ", func(): act(func(): G.toggle_hold_center())) # ◇ Định Quẻ
+	hold_btn.tooltip_text = "Định Quẻ: bấm để giữ nguyên trung cung ở lần chiêu mộ kế (+%d linh thạch)" % Game.HOLD_COST
+	tree_row.add_child(hold_btn)
+	favored_box = HBoxContainer.new() # Chủ Môn
+	favored_box.add_theme_constant_override("separation", 2)
+	favored_box.size_flags_horizontal = SIZE_EXPAND_FILL
+	tree_row.add_child(favored_box)
+	var fl := label("Chủ Môn:", 10, Color(0.66, 0.6, 0.54))
+	fl.size_flags_vertical = SIZE_SHRINK_CENTER
+	fl.tooltip_text = "Môn ưu tiên của đợt (chọn trước lần chiêu mộ đầu)"
+	fl.mouse_filter = MOUSE_FILTER_STOP
+	favored_box.add_child(fl)
+	for k in VK.SECT_KEYS:
+		var key: String = k
+		var fb := _small_btn(VK.SECT[key].short, func(): act(func(): G.set_favored(key)))
+		fb.size_flags_horizontal = SIZE_EXPAND_FILL
+		fb.tooltip_text = "Chủ Môn: ưu tiên ký hiệu %s trong đợt này (khoá sau lần chiêu mộ đầu)" % VK.SYM[key]
+		favored_box.add_child(fb)
 	var bsp := Control.new()
 	bsp.size_flags_vertical = SIZE_EXPAND_FILL
 	bp.add_child(bsp)
@@ -454,8 +492,9 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 	var bag_l := label("Túi đan:", 15, Color(0.75, 0.69, 0.6))
 	bag_l.size_flags_vertical = SIZE_SHRINK_CENTER
 	shead.add_child(bag_l)
-	bag_row = HBoxContainer.new()
-	bag_row.add_theme_constant_override("separation", 4)
+	bag_row = HFlowContainer.new() # xuống dòng khi túi rộng hoặc có nút Bán (◇ Đan Thương)
+	bag_row.add_theme_constant_override("h_separation", 4)
+	bag_row.add_theme_constant_override("v_separation", 4)
 	bag_row.size_flags_horizontal = SIZE_EXPAND_FILL
 	shead.add_child(bag_row)
 	shop_refresh = btn("", func(): act(func(): G.shop.refresh(G)))
@@ -514,6 +553,15 @@ func _sync_speed() -> void:
 				b.remove_theme_stylebox_override(k)
 			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.remove_theme_color_override(k)
+
+
+## Nút nhỏ (chữ 11, cao 22) cho các điều khiển ◇ quanh bàn chiêu mộ.
+func _small_btn(text: String, cb: Callable) -> Button:
+	var b := btn(text, cb)
+	b.custom_minimum_size.y = 22
+	b.add_theme_font_size_override("font_size", 11)
+	b.focus_mode = Control.FOCUS_NONE
+	return b
 
 
 ## Phóng sân cho vừa chiều rộng cột giữa (giới hạn chiều cao để thanh dưới luôn lọt màn), căn giữa ngang,
@@ -873,11 +921,30 @@ func _render_bar_unit(u) -> void:
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_theme_constant_override("separation", 6)
 	bar_box.add_child(right)
-	var tc := btn("Phế bỏ +%d ◆" % Game.discard_value(u), func():
+	var tc := btn("Phế bỏ +%d ◆" % G.discard_gain(u), func():
 		bview.summon_fx.show_unit(uid)
 		act(func(): G.tan_cong(uid)))
 	tc.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
 	right.add_child(tc)
+	if G.phase == "prep" and bview.battle == null:
+		if G.can_truyen_cong(uid): # ◇ Truyền Công: phế bỏ, đồng môn mạnh nhất nhận tu vi
+			var tcb := btn("Truyền Công → đồng môn", func():
+				bview.summon_fx.show_unit(uid)
+				act(func(): G.tan_cong(uid, true)))
+			tcb.tooltip_text = "Phế bỏ đệ tử này; đồng môn tu vi cao nhất nhận +%d tu vi (thay vì linh thạch)" % (int(u.pts) / 3)
+			right.add_child(tcb)
+		if G.can_change_element(uid): # ◇ Tẩy Linh Căn: 1 lần mỗi đợt, chỉ Luyện Khí
+			right.add_child(label("Tẩy Linh Căn (1 lần/đợt):", 11, Color(0.66, 0.6, 0.54)))
+			var er := HBoxContainer.new()
+			er.add_theme_constant_override("separation", 2)
+			for el in VK.ELS:
+				if el != u.el:
+					var e2: String = el
+					var eb := _small_btn(e2, func(): act(func(): G.change_element(uid, e2)))
+					eb.size_flags_horizontal = SIZE_EXPAND_FILL
+					eb.tooltip_text = "Đổi linh căn sang %s" % e2
+					er.add_child(eb)
+			right.add_child(er)
 	right.add_child(btn("✕ Đóng", func(): act(func(): G.sel = -1)))
 
 
@@ -929,7 +996,10 @@ func _tab_skill(body: Control, u) -> void:
 
 
 func start_run() -> void:
-	G = Game.new(randi() % 1000000, meta.mods())
+	var m: Dictionary = meta.mods()
+	if m.get("choose_starter_sect", false): # ◇ Truyền Nhân: môn chọn ở màn chính
+		m["starter_sect"] = starter_sect if starter_sect != "" else "the"
+	G = Game.new(randi() % 1000000, m)
 	bview.game = G
 	bview.battle = null
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
@@ -1177,7 +1247,16 @@ func _render_shop() -> void:
 		tl.size_flags_vertical = SIZE_SHRINK_CENTER
 		foot.add_child(tl)
 		var idx: int = i
-		var b := btn("Đã mua" if s.sold else "%d ◆" % int(it.price), func(): act(func(): G.shop.buy(G, idx)))
+		if G.mods.get("shop_hold", false) and not s.sold: # ◇ Ký Gửi: ghim món sang đợt sau
+			var pin := btn("✓ Ghim" if sh.held == idx else "Ghim", func(): act(func(): G.shop.toggle_hold(idx)))
+			pin.add_theme_font_size_override("font_size", 11)
+			pin.tooltip_text = "Ký Gửi: giữ món này sang đợt sau"
+			pin.focus_mode = FOCUS_NONE
+			pin.disabled = G.phase != "prep" or rolling
+			_gold_text(pin, sh.held == idx)
+			foot.add_child(pin)
+		var pr: int = sh.price(i)
+		var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), func(): act(func(): G.shop.buy(G, idx)))
 		primary(b, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
 		b.add_theme_font_override("font", hand_bold)
 		b.add_theme_font_size_override("font_size", 18)
@@ -1200,7 +1279,51 @@ Chọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
 		if sh.pill_blocked(G, i):
 			pb.tooltip_text += "\nMáu tông môn đã đầy."
 		pb.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
-		bag_row.add_child(pb)
+		if not G.mods.get("sell_pill", false):
+			bag_row.add_child(pb)
+			continue
+		# ◇ Đan Thương: nút Bán dính liền viên đan (không bị tách khi xuống dòng)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 2)
+		pair.add_child(pb)
+		var sb := btn("Bán +%d◆" % (int(pit.price) / 2), func(): act(func(): G.shop.sell_pill(G, bi)))
+		sb.add_theme_font_size_override("font_size", 11)
+		sb.tooltip_text = "Đan Thương: bán %s lấy nửa giá" % pit.name
+		sb.disabled = G.phase != "prep" or rolling
+		pair.add_child(sb)
+		bag_row.add_child(pair)
+
+
+## Điều khiển ◇ quanh bàn chiêu mộ: chỉ hiện khi nút cây tương ứng đã mở.
+func _render_board_choices(in_battle: bool) -> void:
+	var busy: bool = rolling or in_battle or G.phase != "prep"
+	rotate_ccw_btn.visible = G.mods.get("respin_row", false)
+	rotate_ccw_btn.disabled = busy or not G.can_rotate(-1)
+	hold_btn.visible = G.mods.get("hold_col", false)
+	hold_btn.disabled = busy or G.grid.size() != 9
+	hold_btn.text = "✓ Định Quẻ" if G.held_center else "Định Quẻ"
+	_gold_text(hold_btn, G.held_center)
+	favored_box.visible = G.mods.get("favored_sect", false)
+	tree_row.visible = hold_btn.visible or favored_box.visible
+	for i in VK.SECT_KEYS.size():
+		var key: String = VK.SECT_KEYS[i]
+		var fb: Button = favored_box.get_child(i + 1) # con 0 là nhãn "Chủ Môn:"
+		fb.disabled = busy or G.wave_spins > 0
+		fb.text = ("★ " if G.favored == key else "") + VK.SECT[key].short
+		_gold_text(fb, G.favored == key)
+	preview_lbl.visible = G.mods.get("preview_col", false)
+	if preview_lbl.visible and not rolling:
+		preview_lbl.text = "Kế: " + VK.SYM[G.preview_center()]
+
+
+## Chữ vàng cho nút đang bật (giữ trung cung / môn ưu tiên), kể cả khi nút bị tắt.
+func _gold_text(b: Button, on: bool) -> void:
+	if on:
+		b.add_theme_color_override("font_color", C_GOLD)
+		b.add_theme_color_override("font_disabled_color", C_GOLD.darkened(0.25))
+	else:
+		b.remove_theme_color_override("font_color")
+		b.remove_theme_color_override("font_disabled_color")
 
 
 func render_play() -> void:
@@ -1223,6 +1346,9 @@ func render_play() -> void:
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
 	rotate_btn.disabled = rolling or in_battle or not G.can_respin()
+	var rot_left: int = maxi(0, G.rotate_max() - G.rotations_used)
+	rotate_btn.text = ("" if rotate_btn.icon != null else "↻ ") + ("Xoay vòng" if G.rotate_max() <= 1 else "Xoay vòng (%d)" % rot_left)
+	_render_board_choices(in_battle)
 	var cost: int = G.spin_cost()
 	spin_btn.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
 	spin_btn.disabled = G.stones < cost or in_battle or rolling

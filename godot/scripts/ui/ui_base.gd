@@ -182,6 +182,12 @@ var modal_box: VBoxContainer
 var home_tree_btn: Button
 
 
+var home_sect_row: HBoxContainer # ◇ Truyền Nhân: chọn môn khởi đầu, ẩn khi chưa mở nút
+
+
+var starter_sect := "" # môn khởi đầu đang chọn ("" = mặc định Thể tu)
+
+
 # tree
 var tv
 
@@ -261,7 +267,20 @@ const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23)
 
 
 
-var rotate_btn: Button # xoay vòng ngoài 45° (Game.rotate_ring)
+var rotate_btn: Button # xoay vòng ngoài 45° (Game.rotate_ring), ghi số lượt còn khi có Tái Chuyển
+var rotate_ccw_btn: Button # ◇ Hoành Chuyển: xoay vòng ngược chiều kim đồng hồ
+
+
+var tree_row: HBoxContainer # hàng nút ◇ dưới vòng Bát Quái (Định Quẻ + Chủ Môn)
+var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
+
+
+var favored_box: HBoxContainer # ◇ Chủ Môn: 4 nút chọn môn ưu tiên của đợt
+
+
+var preview_lbl: Label # ◇ Tiên Tri: trung cung của lần chiêu mộ kế
+
+
 var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
 
 
@@ -277,7 +296,7 @@ var shop_list: HBoxContainer # các lá phù Phường Thị
 var shop_refresh: Button
 
 
-var bag_row: HBoxContainer # túi đan
+var bag_row: HFlowContainer # túi đan (xuống dòng khi túi rộng hoặc có nút Bán)
 
 
 var left_lock: Control
@@ -546,7 +565,9 @@ func show_screen(s: String) -> void:
 	result_scr.visible = s == "result"
 	match s:
 		"home": render_home()
-		"tree": render_tree()
+		"tree":
+			tv.reset_view()
+			render_tree()
 		"play": render_play()
 		"result": render_result()
 	_render_overlay()
@@ -587,4 +608,7 @@ func _render_shop() -> void:
 
 
 func render_play() -> void:
+	pass
+
+func _render_board_choices(_in_battle: bool) -> void:
 	pass

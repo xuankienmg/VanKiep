@@ -4,6 +4,8 @@ extends SceneTree
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Game = preload("res://scripts/game.gd")
 const VK = preload("res://scripts/data.gd")
+const TreeView = preload("res://scripts/tree_view.gd")
+const Meta = preload("res://scripts/meta.gd")
 const Battle = preload("res://scripts/battle.gd")
 
 var fails := 0
@@ -110,6 +112,24 @@ func _init() -> void:
 	var hc: float = PlayUI.hit_chance(gw.sym_weights())
 	check(hc > 0.0 and hc < 1.0 and hc > PlayUI.hit_chance({"the": 22, "kiem": 22, "loi": 22, "dan": 22, "tap": 36}), "xác suất trúng nằm trong (0,1), nhiều Tạp khí thì thấp hơn")
 	print("  (tham khảo) trúng ≥1 đường: ", snappedf(hc, 0.001))
+
+	print("== Cây truyền thừa: vị trí tự tính")
+	var mt = Meta.new("")
+	check(TreeView.layout_pos(-90.0, 1.0, 0.0).is_equal_approx(TreeView.CENTER + Vector2(0, -115)), "ring 1, lane 0 ở thẳng trên tâm, bán kính 115")
+	var r3: float = TreeView.CENTER.distance_to(TreeView.layout_pos(0.0, 3.0, 1.5))
+	check(is_equal_approx(r3, 115.0 + 2.0 * 90.0), "Bán kính ring 3 = 295, không đổi theo lane")
+	var pts := []
+	for n in mt.tree.nodes:
+		pts.append([n.id, TreeView.pos_of(n, mt.regions)])
+	var min_d := 1e9
+	var pair := ""
+	for i in pts.size():
+		for j in range(i + 1, pts.size()):
+			var d: float = pts[i][1].distance_to(pts[j][1])
+			if d < min_d:
+				min_d = d
+				pair = "%s ~ %s" % [pts[i][0], pts[j][0]]
+	check(min_d >= 64.0, "Không hai nút nào cách nhau < 64 px (gần nhất %.1f: %s)" % [min_d, pair])
 
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

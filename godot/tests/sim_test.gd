@@ -5,6 +5,7 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Meta = preload("res://scripts/meta.gd")
+const TreeEffects = preload("res://scripts/tree_effects.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Bot = preload("res://tests/bot.gd")
 
@@ -990,9 +991,8 @@ func _init() -> void:
 	mt.dao_van = 100
 	check(not mt.can_unlock("kim.linh_kho"), "Chưa mở Tụ Bảo thì không mở Linh Khố")
 	check(mt.unlock("kim.tu_bao") and mt.unlock("kim.linh_kho"), "Mở theo thứ tự")
-	check(not mt.can_unlock("kim.dai_dien"), "Đại thành cần cả hai nút tầng 2")
+	check(not mt.can_unlock("kim.dai_dien"), "Đại Diễn cần Tam Tài hoặc Hoàn Khí")
 	mt.unlock("tho.dia_mach")
-	mt.unlock("moc.can_cot")
 	mt.unlock("moc.ngo_tinh")
 	var g4 = Game.new(5, mt.mods())
 	check(g4.stones == 51 and g4.stone_cap == 14, "Tụ Bảo + Linh Khố: 51 linh thạch, giới hạn 14")
@@ -1030,15 +1030,15 @@ func _init() -> void:
 	var rp := "user://_test_profile_refund.json"
 	var c_tb := int(mt.nodes["kim.tu_bao"].cost)
 	var c_lk := int(mt.nodes["kim.linh_kho"].cost)
-	var c_dm := int(mt.nodes["tho.dia_mach"].cost)
+	var c_dm := int(mt.nodes["moc.ngo_tinh"].cost)
 	var fw := FileAccess.open(rp, FileAccess.WRITE)
 	fw.store_string(JSON.stringify({"dao_van": 5,
-		"owned": ["goc", "xoa.nut_cu", "kim.tu_bao", "kim.linh_kho", "tho.dia_mach"],
-		"paid": {"xoa.nut_cu": 3, "kim.tu_bao": c_tb + 1, "kim.linh_kho": c_lk, "tho.dia_mach": c_dm}}))
+		"owned": ["goc", "xoa.nut_cu", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh"],
+		"paid": {"xoa.nut_cu": 3, "kim.tu_bao": c_tb + 1, "kim.linh_kho": c_lk, "moc.ngo_tinh": c_dm}}))
 	fw.close()
 	var mr = Meta.new(rp)
 	check(mr.dao_van == 5 + 3 + (c_tb + 1) + c_lk, "Hoàn: nút bị xoá, nút đổi giá (theo giá đã trả), nút mất điều kiện")
-	check(mr.owned == ["goc", "tho.dia_mach"], "Hoàn: chỉ giữ nút còn hợp lệ")
+	check(mr.owned == ["goc", "moc.ngo_tinh"], "Hoàn: chỉ giữ nút còn hợp lệ")
 	check(mr.refund_notes.size() == 3, "Hoàn: báo người chơi từng nút được hoàn")
 	var mr2 = Meta.new(rp)
 	check(mr2.refund_notes.is_empty() and mr2.dao_van == mr.dao_van, "Hoàn: hồ sơ đã lưu lại, không hoàn hai lần")
@@ -1049,19 +1049,19 @@ func _init() -> void:
 	check(mr3.owned == ["goc", "kim.tu_bao"] and mr3.dao_van == 2 and mr3.refund_notes.is_empty(), "Hồ sơ cũ chưa có giá đã trả: giữ nguyên nút hợp lệ")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp))
 
-	print("== Cây kĩ năng: nút tài nguyên đã giảm")
+	print("== Cây kĩ năng: nút tài nguyên")
 	var mm = Meta.new("")
 	mm.dao_van = 100
-	for id in ["moc.can_cot", "moc.ngo_tinh", "moc.tang_kinh_mo_rong", "moc.song_tu"]:
-		mm.unlock(id)
+	for id in ["kim.tu_bao", "tho.dia_mach", "moc.tang_kinh_mo_rong", "pt.lam_moi_re", "pt.tui_dan", "moc.song_tu"]:
+		check(mm.unlock(id), "Mở được %s" % id)
 	var gm = Game.new(6, mm.mods())
-	check(gm.veins == 11 and gm.vein_max == 11, "Thanh Mộc Hộ Mạch: linh mạch 11")
+	check(gm.veins == 12 and gm.vein_max == 12, "Địa Mạch + Thanh Mộc Hộ Mạch: linh mạch 12")
 	check(gm.units.size() == (1 if Game.STARTER_UNIT else 0), "Song Tu: không còn đệ tử khởi đầu thêm")
 	check(gm.shop.bag.size() == 1 and gm.shop.bag[0].id == "tay_tuy_dan", "Song Tu: túi đan có sẵn 1 Tẩy Tủy Đan")
 	var mk = Meta.new("")
 	mk.dao_van = 100
-	for id in ["kim.tu_bao", "kim.linh_kho", "kim.thien_co", "kim.dai_dien"]:
-		mk.unlock(id)
+	for id in ["kim.thien_co", "tc.tam_tai", "kim.dai_dien"]:
+		check(mk.unlock(id), "Mở được %s" % id)
 	var gdd = Game.new(7, mk.mods())
 	check(gdd.spin_cost() == 8, "Đại Diễn: lần chiêu mộ đầu mỗi đợt −20% (10 → 8)")
 	gdd.spin()
@@ -1168,5 +1168,465 @@ func _init() -> void:
 		gr0.spin()
 		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
 
+	test_tree_effects()
+	test_tree_v3_data()
+	test_tree_board()
+	test_tree_econ()
+	test_tree_starters()
+	test_tree_shop()
+	test_tree_board_choice()
+	test_tree_unit_choice()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
+
+
+## Cây giả cho test tree_effects: mỗi nút một danh sách hiệu ứng.
+func fake_tree(effects_by_id: Dictionary, caps := {}) -> Dictionary:
+	var nodes := []
+	for id in effects_by_id:
+		nodes.append({"id": id, "effects": effects_by_id[id]})
+	return {"nodes": nodes, "caps": caps}
+
+
+func test_tree_v3_data() -> void:
+	print("== Cây truyền thừa v3: dữ liệu")
+	var mt = Meta.new("")
+	check(int(mt.tree.version) == 3, "skill_tree.json version 3")
+	var buy := 0
+	var soon := 0
+	var cost := 0
+	for n in mt.tree.nodes:
+		if n.id == "goc":
+			continue
+		if n.get("coming_soon", false):
+			soon += 1
+		else:
+			buy += 1
+			cost += int(n.cost)
+	check(buy == 79 and soon == 9, "79 nút mua được + 9 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 386, "Tổng giá 386 Đạo Vận (%d)" % cost)
+	check(mt.regions.size() == 8, "Gốc + 7 nhánh")
+	var ids := {}
+	var dup := false
+	var req_ok := true
+	var reg_ok := true
+	for n in mt.tree.nodes:
+		dup = dup or ids.has(n.id)
+		ids[n.id] = true
+		reg_ok = reg_ok and mt.regions.has(n.region)
+		var r: Dictionary = n.requires
+		for x in r.get("all", r.get("any", [])):
+			req_ok = req_ok and mt.nodes.has(x)
+	check(not dup, "Id nút duy nhất")
+	check(req_ok, "requires trỏ tới nút có thật")
+	check(reg_ok, "region hợp lệ")
+	# mọi nút đi tới được từ gốc (đồ thị yêu cầu không có chu trình)
+	var full = Meta.new("")
+	full.dao_van = 9999
+	var changed := true
+	while changed:
+		changed = false
+		for n in full.tree.nodes:
+			if full.unlock(n.id):
+				changed = true
+	check(full.owned.size() == 80, "Mở hết được 79 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 386, "spent() = 386")
+	check(full.state("kn.kiep_1") == "soon" and not full.can_unlock("kn.kiep_1") and full.is_soon("kn.kiep_1"), "Nút Sắp có: trạng thái soon, không mua được")
+	# hồ sơ v2 (không có paid): nút đổi yêu cầu / Sắp có được hoàn Đạo Vận
+	var p := "user://test_profile_v2.json"
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"dao_van": 5, "owned": ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh", "hoa.phong_nhan", "kn.kiep_1"]}))
+	f.close()
+	var old = Meta.new(p)
+	check(old.owned == ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh"], "Hồ sơ v2: giữ nút còn hợp lệ, gỡ nút mất điều kiện / Sắp có")
+	check(old.dao_van == 5 + int(old.nodes["hoa.phong_nhan"].cost) + int(old.nodes["kn.kiep_1"].cost), "Hồ sơ v2: hoàn Đạo Vận cho nút bị gỡ (%d)" % old.dao_van)
+	check(old.refund_notes.size() == 2, "Hồ sơ v2: báo 2 nút được hoàn")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	# nút ◇ đánh dấu kind = choice
+	var choice := 0
+	for n in mt.tree.nodes:
+		if n.get("kind", "") == "choice":
+			choice += 1
+	check(choice == 18, "18 nút lựa chọn (◇) (%d)" % choice)
+
+func test_tree_effects() -> void:
+	print("== Cây truyền thừa v3: gộp hiệu ứng")
+	var m0: Dictionary = TreeEffects.mods(fake_tree({}), [])
+	check(m0 == TreeEffects.defaults(), "Không nút nào → mods mặc định")
+	var t := fake_tree({
+		"a": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}],
+		"b": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}, {"type": "sect.stat", "sect": "kiem", "stat": "dmg", "add": 1}],
+		"c": [{"type": "stat.all", "stat": "hp_pct", "add": 5}],
+		"d": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"e": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"f": [{"type": "board.weight", "symbol": "tap", "add": -3}],
+		"g": [{"type": "board.respin", "add": 1}],
+		"h": [{"type": "board.respin", "add": 1}],
+		"i": [{"type": "rule.flag", "flag": "hold_col"}],
+		"j": [{"type": "passive.unlock", "passive": "the.thiet_son"}],
+		"k": [{"type": "econ.interest", "per": 20, "max": 3}],
+		"l": [{"type": "shop.rarity", "rarity": "hiem", "add": 1}],
+		"m": [{"type": "meta.dao_van", "per_run": 2}],
+		"n": [{"type": "rule.flag", "flag": "leak_block_every", "waves": 10}],
+		"soon": [{"type": "board.tam_tai", "add": 99}],
+	}, {"board.weight.tap_min": -6, "board.respin.max": 2})
+	t.nodes[-1]["coming_soon"] = true
+	var m: Dictionary = TreeEffects.mods(t, ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "soon"])
+	check(m.sect_stats == {"the": {"hp": 16.0}, "kiem": {"atk": 1.0}}, "sect.stat cộng dồn theo môn, 'dmg' → 'atk'")
+	check(m.all_stats == {"hp_pct": 5.0}, "stat.all")
+	check(m.tap_weight == -6, "Trần Tạp khí −6 (3 nút −3 → −6)")
+	check(m.respin_add == 1, "Trần xoay lại: tổng tối đa 2 lượt/đợt")
+	check(m.hold_col == true and m.preview_col == false, "Cờ mới thành khoá bool")
+	check(m.passives_unlocked == ["the.thiet_son"], "passive.unlock")
+	check(m.interest == {"per": 20, "max": 3}, "econ.interest")
+	check(m.rarity_add == {"hiem": 1}, "shop.rarity")
+	check(m.dao_van_per_run == 2, "meta.dao_van per_run")
+	check(m.leak_block_every == 10, "leak_block_every lấy số đợt")
+	check(m.tam_tai_add == 0, "Nút coming_soon không vào mods")
+	check(not m.has("the_hp") and not m.has("kiem_dmg") and not m.has("dan_heal") and not m.has("loi_slow"), "Bỏ 4 khoá phẳng cũ")
+	var sm: Array = TreeEffects.summary(m)
+	check(sm.any(func(l): return l[0] == "HP Thể tu" and l[1] == "+16"), "Tóm tắt có dòng HP Thể tu")
+	check(TreeEffects.summary(TreeEffects.defaults()).is_empty(), "mods mặc định → tóm tắt rỗng")
+
+	print("== Cây truyền thừa v3: chỉ số theo môn")
+	var gs = Game.new(3, TreeEffects.mods(fake_tree({
+		"a": [{"type": "sect.stat", "sect": "the", "stat": "hp", "add": 8}],
+		"b": [{"type": "sect.stat", "sect": "kiem", "stat": "range", "add": 0.5}, {"type": "sect.stat", "sect": "kiem", "stat": "aspd_pct", "add": 8}],
+		"c": [{"type": "stat.all", "stat": "hp", "add": 3}, {"type": "stat.all", "stat": "atk_pct", "add": 5}],
+	}), ["a", "b", "c"]))
+	var g0 = Game.new(3)
+	var th: Dictionary = gs.make_unit("the")
+	var ki: Dictionary = gs.make_unit("kiem")
+	check(is_equal_approx(gs.u_max_hp(th), g0.u_max_hp(th) + 11.0), "Thể tu HP +8 (môn) +3 (cả đội)")
+	check(is_equal_approx(gs.u_range(ki), g0.u_range(ki) + 0.5), "Kiếm tu tầm +0,5")
+	check(is_equal_approx(gs.u_aspd(ki), g0.u_aspd(ki) * 1.08), "Kiếm tu tốc đánh +8%")
+	check(is_equal_approx(gs.u_dmg(ki), g0.u_dmg(ki) * 1.05), "Mọi đệ tử sát thương +5%")
+
+
+func test_tree_board() -> void:
+	print("== Cây v3: gieo quẻ")
+	var g = Game.new(11, {"tam_tai_add": 3, "miss_refund": 2, "qi_need_add": -1, "max_combo_add": 1, "respin_add": 1})
+	check(g.qi_need() == 1, "Khí vận cần 1 lần trượt (2 − 1)")
+	var g2 = Game.new(11, {"qi_need_add": -5})
+	check(g2.qi_need() == 1, "Khí vận tối thiểu 1")
+	# hoàn linh thạch khi trượt: quay tới khi có một lần trượt
+	g.stones = 999
+	var refunded := false
+	for i in 40:
+		var before: int = g.stones
+		var cost: int = g.spin_cost()
+		var recruits_before: int = g.units.size()
+		g.spin()
+		if g.units.size() == recruits_before and not g.qi:
+			refunded = g.stones == before - cost + mini(2, cost) or refunded
+			break
+	check(refunded, "Chiêu mộ trượt hoàn 2 linh thạch")
+	# Tam Tài: dựng bàn 3 đường
+	var gt = Game.new(12, {"tam_tai_add": 3})
+	var s0: int = gt.stones
+	gt._resolve(["the", "the", "the", "kiem", "kiem", "kiem", "dan", "dan", "dan"])
+	check(gt.stones >= s0 + Game.TAM_TAI_STONES + 3, "Tam Tài +3 linh thạch")
+	# combo tối đa +1 lần rơi
+	var gc = Game.new(13, {"max_combo_add": 1})
+	check(gc.max_combo() == Game.MAX_COMBO + 1, "Combo tối đa +1")
+	# Tái Chuyển: hai lượt xoay vòng mỗi đợt
+	var gr = Game.new(14, {"respin_add": 1})
+	check(gr.rotate_max() == 2, "Tái Chuyển: 2 lượt xoay vòng mỗi đợt")
+	gr.stones = 99
+	gr.spin()
+	var gb0: Array = gr.grid.duplicate()
+	gr.rotate_ring()
+	check(gr.steps[0].grid == Game.ring_rotated(gb0), "Lượt xoay thứ nhất: vòng dịch 1 nấc")
+	check(gr.can_respin(), "Còn lượt xoay vòng thứ hai")
+	var gb1: Array = gr.grid.duplicate()
+	gr.rotate_ring()
+	check(gr.steps[0].grid == Game.ring_rotated(gb1), "Lượt xoay thứ hai: vòng dịch tiếp 1 nấc")
+	check(not gr.can_respin(), "Hết 2 lượt")
+	var st_r: int = int(gr.stats.respins)
+	gr.rotate_ring()
+	check(int(gr.stats.respins) == st_r, "Hết lượt thì xoay vòng không làm gì")
+	gr.veins = 99
+	gr.finish_wave("lose")
+	check(gr.rotations_used == 0, "Đợt mới: đặt lại số lượt xoay vòng")
+	var g0 = Game.new(14)
+	g0.stones = 99
+	g0.spin()
+	g0.rotate_ring()
+	check(not g0.can_respin(), "Không có nút: 1 lượt/đợt như cũ")
+
+
+func test_tree_econ() -> void:
+	print("== Cây v3: kinh tế & sống còn")
+	var g = Game.new(21, {"wave_reward_add": 2, "loss_streak_add": 3, "interest": {"per": 20, "max": 3}, "discard_add": 1})
+	var g0 = Game.new(21)
+	check(g.wave_reward() == g0.wave_reward() + 2, "Thương Hội: thưởng đợt +2")
+	check(g.loss_streak_bonus(1) == g0.loss_streak_bonus(1) + 3 and g.loss_streak_bonus(3) == g0.loss_streak_bonus(3) + 3, "Phụ thu chuỗi thua +3 mỗi mức")
+	check(g.loss_streak_bonus(0) == 0, "Không thua thì không phụ thu")
+	g.stones = 47
+	check(g.interest_gain() == 2, "Lãi: 47 linh thạch → +2")
+	g.stones = 500
+	check(g.interest_gain() == 3, "Lãi tối đa 3")
+	check(g0.interest_gain() == 0, "Không nút: không lãi")
+	g.stones = 47
+	var before: int = g.stones
+	var rw: int = g.wave_end_reward("win")
+	g.finish_wave("win")
+	check(g.stones == before + rw + 2, "finish_wave cộng lãi tính trên số đang giữ trước thưởng")
+	var u: Dictionary = g.recruit("kiem", 4)
+	check(g.discard_gain(u) == 12, "Hoàn Nguyên: phế bỏ 3 linh thạch/tu vi")
+	check(g0.discard_gain(u) == Game.DISCARD_PER_PTS * 4, "Không nút: như cũ")
+	# boss hồi mạch
+	var gb = Game.new(22, {"boss_veins": 2})
+	gb.wave = 10
+	gb.veins = 5
+	gb.finish_wave("win")
+	check(gb.veins == 7, "Thắng đợt boss hồi 2 linh mạch")
+	gb.veins = gb.vein_max
+	gb.wave = 20
+	gb.finish_wave("win")
+	check(gb.veins == gb.vein_max, "Không vượt tối đa")
+	# Hộ Sơn Đại Trận
+	var gl = Game.new(23, {"block_first_leak": true, "leak_block_every": 10})
+	gl.leak_block_used = true
+	gl.wave = 10
+	gl.veins = 99
+	gl.finish_wave("lose")
+	check(gl.wave == 11 and not gl.leak_block_used, "Sang đợt 11: Hộ Sơn Trận dùng lại được")
+	gl.leak_block_used = true
+	gl.wave = 12
+	gl.finish_wave("lose")
+	check(gl.leak_block_used, "Giữa chặng không hồi")
+	# Đạo Vận
+	var gd = Game.new(24, {"dao_van_per_run": 2, "dao_van_per_ket_dan": 1})
+	gd.stats.ket_dan = ["A", "B"]
+	gd.veins = 0
+	gd.wave = 3
+	gd.finish_wave("lose")
+	var gd0 = Game.new(24)
+	gd0.stats.ket_dan = ["A", "B"]
+	gd0.veins = 0
+	gd0.wave = 3
+	gd0.finish_wave("lose")
+	check(gd.dao_van_earned == gd0.dao_van_earned + 2 + 2, "Đạo Tâm +2/ván, Kết Đan Đạo Quả +1 mỗi Kết Đan")
+
+
+func test_tree_starters() -> void:
+	print("== Cây v3: đệ tử khởi đầu")
+	var su_bak = Game.STARTER_UNIT
+	Game.STARTER_UNIT = false
+	var g = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_el": true, "choose_starter_sect": true, "starter_sect": "dan"})
+	check(g.units.size() == 2, "Thu Đồ + Song Môn: 2 đệ tử khởi đầu")
+	check(g.units[0].sect == "dan", "Chọn Truyền Nhân: đệ tử đầu tiên đúng môn đã chọn")
+	var kh: String = VK.counter_of(VK.wave_els(1)[0])
+	check(g.units[0].el == kh, "Căn Cốt: đệ tử khởi đầu đầu tiên khắc yêu đợt 1")
+	var gn = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_sect": true, "starter_sect": "dan"})
+	check(g.units[1].el == gn.units[1].el, "Căn Cốt chỉ áp cho đệ tử đầu: đệ tử thứ hai giữ linh căn rút được")
+	check(g.units.all(func(u): return int(u.pts) == 2 and bool(u.starter)), "Tiên Thiên: tu vi 2")
+	var ga = Game.new(31, {"start_unit": 1})
+	var gb = Game.new(31, {"start_unit": 1, "choose_starter_sect": true, "starter_sect": "dan"})
+	ga.stones = 99
+	gb.stones = 99
+	ga.spin()
+	gb.spin()
+	check(ga.steps[0].grid == gb.steps[0].grid, "Chọn môn không làm lệch luồng ngẫu nhiên của bàn")
+	var gx = Game.new(31, {"start_unit": 1, "starter_sect": "dan"})
+	check(gx.units[0].sect == ga.units[0].sect, "Không có cờ choose_starter_sect thì bỏ qua starter_sect")
+	Game.STARTER_UNIT = su_bak
+
+
+func test_tree_shop() -> void:
+	print("== Cây v3: Phường Thị")
+	var Shop = preload("res://scripts/shop.gd")
+	var s0 = Shop.new(41)
+	s0.restock()
+	var s1 = Shop.new(41, {})
+	s1.restock()
+	check(JSON.stringify(s0.slots) == JSON.stringify(s1.slots), "Không mods: hàng như cũ")
+	var g = Game.new(42, {"refresh_base_add": -1, "first_refresh_free": true, "bag_add": 1, "slots_add": 1, "first_buy_discount": 2})
+	var sh = g.shop
+	check(sh.slots.size() == Shop.SLOTS + 1, "Đại Thị: 5 ô hàng")
+	check(sh.bag_max() == Shop.BAG_MAX + 1, "Càn Khôn Đại: túi 4")
+	check(sh.refresh_cost() == 0, "Tân Hoá: lần làm mới đầu miễn phí")
+	g.stones = 99
+	sh.refresh(g)
+	check(sh.refresh_cost() == Shop.REFRESH_BASE - 1 + Shop.REFRESH_STEP, "Thương Lộ: giá làm mới −1")
+	var i0: int = 0
+	var base_price: int = int(Shop.item(sh.slots[i0].id).price)
+	check(sh.price(i0) == maxi(1, base_price - 2), "Khách Quen: món đầu −2")
+	sh.buy(g, i0)
+	check(sh.price(1) == int(Shop.item(sh.slots[1].id).price), "Món thứ hai giá đủ")
+	# giữ hàng
+	var gh = Game.new(43, {"shop_hold": true})
+	var held_id: String = gh.shop.slots[2].id
+	check(gh.shop.toggle_hold(2), "Ký Gửi: ghim được ô 2")
+	gh.veins = 99
+	gh.finish_wave("lose")
+	check(gh.shop.slots[0].id == held_id and gh.shop.held == -1, "Món đã ghim nằm ở ô đầu đợt sau, bỏ ghim")
+	# làm mới khi đang ghim: món ghim ở lại ô 0
+	var gq = Game.new(48, {"shop_hold": true})
+	var pin_id: String = gq.shop.slots[2].id
+	gq.shop.toggle_hold(2)
+	gq.stones = 99
+	gq.shop.refresh(gq)
+	check(gq.shop.slots[0].id == pin_id and gq.shop.held == 0, "Làm mới: món ghim ở ô 0, vẫn ghim")
+	gq.veins = 99
+	gq.finish_wave("lose")
+	check(gq.shop.slots[0].id == pin_id and gq.shop.held == -1, "Sang đợt: món ghim vẫn ở ô 0, bỏ ghim")
+	var gn = Game.new(43)
+	check(not gn.shop.toggle_hold(2), "Không có nút: không ghim được")
+	# bán đan
+	var gp = Game.new(44, {"sell_pill": true})
+	gp.shop.bag.append({"id": "tay_tuy_dan"})
+	var st0: int = gp.stones
+	check(gp.shop.sell_pill(gp, 0) and gp.stones == st0 + int(Shop.item("tay_tuy_dan").price) / 2 and gp.shop.bag.is_empty(), "Đan Thương: bán lấy nửa giá")
+	# Tuyển Tú
+	var gk = Game.new(45, {"shop_unit_khac": true})
+	var kh: String = VK.counter_of(VK.wave_els(1)[0])
+	var ok := true
+	for k in 20:
+		gk.stones = 99
+		gk.shop.refresh(gk)
+		for s in gk.shop.slots:
+			if Shop.item(s.id).kind == "de_tu" and s.el != kh:
+				ok = false
+	check(ok, "Tuyển Tú: đệ tử bán khắc yêu đợt tới")
+	# Vạn Bảo Lâu
+	var gv = Game.new(46, {"boss_free_rare": true})
+	gv.wave = 10
+	gv.finish_wave("win")
+	var gifts: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
+	check(gifts.size() == 1 and Shop.item(gifts[0].id).rarity == "hiem" and gv.shop.price(gv.shop.slots.find(gifts[0])) == 0, "Vạn Bảo Lâu: sau boss có đúng 1 món hiếm giá 0")
+	# quà Vạn Bảo Lâu giữ qua làm mới, không ăn giảm giá Khách Quen
+	gv.stones = 99
+	var gift_id: String = gifts[0].id
+	gv.shop.refresh(gv)
+	var gifts2: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
+	check(gifts2.size() == 1 and gifts2[0].id == gift_id, "Làm mới: quà Vạn Bảo Lâu còn nguyên")
+	gv.shop.buy(gv, gv.shop.slots.find(gifts2[0]))
+	check(gv.shop.bought_this_wave == 0, "Mua quà 0 đồng không tính lần mua đầu")
+	# độ hiếm
+	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
+	check(gr.shop.rarity_weight("hiem") == 2 and gr.shop.rarity_weight("thuong") == 3, "Bảo Các: trọng số hiếm 1 → 2")
+
+
+func test_tree_board_choice() -> void:
+	print("== Cây v3: lựa chọn trên bàn chiêu mộ")
+	# không cờ: bàn y hệt bản cũ (rng không đổi)
+	var a = Game.new(51)
+	var b = Game.new(51, {"preview_col": true, "hold_col": true, "favored_sect": true, "respin_row": true})
+	a.stones = 99
+	b.stones = 99
+	a.spin()
+	b.spin()
+	check(a.steps[0].grid == b.steps[0].grid and a.els == b.els, "Có cờ nhưng không dùng: bàn và viền hành y hệt")
+	var same := true
+	for i in 12:
+		a.spin()
+		b.spin()
+		same = same and a.steps[0].grid == b.steps[0].grid and a.els == b.els and a.units.size() == b.units.size()
+		if a.can_respin():
+			a.rotate_ring()
+			b.rotate_ring()
+			same = same and a.steps[0].grid == b.steps[0].grid
+	check(same, "Có cờ nhưng không dùng: 12 lần chiêu mộ + xoay vòng vẫn trùng luồng rng")
+	# Tiên Tri: thấy trước trung cung (kể cả khi đang giữ trung cung, Khí vận)
+	var p = Game.new(52, {"preview_col": true, "hold_col": true})
+	p.stones = 9999
+	var ok := true
+	var saw_qi := false
+	var saw_hold := false
+	for i in 15:
+		if i % 3 == 2 and p.toggle_hold_center():
+			saw_hold = true
+		var pv: String = p.preview_center()
+		var will_qi: bool = p.miss >= p.qi_need()
+		p.spin()
+		saw_qi = saw_qi or will_qi
+		ok = ok and pv == p.steps[0].grid[Game.CENTER] and pv != "tap"
+	check(ok, "Tiên Tri: trung cung xem trước trùng trung cung của lần chiêu mộ thật (15 lần)")
+	check(saw_hold, "Tiên Tri: có lần xem trước khi đang giữ trung cung")
+	print("  (Khí vận trong 15 lần: %s)" % str(saw_qi))
+	check(Game.new(52).preview_center() == "", "Không có nút: không xem trước")
+	# Định Quẻ: giữ trung cung
+	var h = Game.new(53, {"hold_col": true})
+	check(not h.toggle_hold_center(), "Chưa có bàn thì chưa giữ được")
+	h.stones = 999
+	h.spin()
+	var hold_ok := true
+	var cost_ok := true
+	for i in 10:
+		var before: String = h.grid[Game.CENTER]
+		var c0: int = h.spin_cost()
+		cost_ok = h.toggle_hold_center() and h.held_center and cost_ok
+		cost_ok = cost_ok and h.spin_cost() == c0 + Game.HOLD_COST
+		h.spin()
+		hold_ok = hold_ok and h.steps[0].grid[Game.CENTER] == before and not h.held_center
+	check(cost_ok, "Giá +5 khi giữ trung cung")
+	check(hold_ok, "Trung cung giữ nguyên ở bàn mới (10 lần, cả khi Khí vận) và quay xong thì bỏ giữ")
+	var h2 = Game.new(53, {"hold_col": true})
+	h2.stones = 99
+	h2.spin()
+	h2.toggle_hold_center()
+	h2.toggle_hold_center()
+	check(not h2.held_center, "Bấm lần nữa thì bỏ giữ")
+	var h3 = Game.new(53)
+	h3.stones = 99
+	h3.spin()
+	check(not h3.toggle_hold_center(), "Không có nút: không giữ được")
+	# Chủ Môn
+	var f = Game.new(54, {"favored_sect": true})
+	var w0: int = f.sym_weights().kiem
+	check(f.set_favored("kiem") and f.sym_weights().kiem == roundi(w0 * 1.3), "Chủ Môn: trọng số ×1,3")
+	f.stones = 99
+	f.spin()
+	check(not f.set_favored("dan"), "Đã chiêu mộ trong đợt thì không đổi được")
+	f.veins = 99
+	f.finish_wave("lose")
+	check(f.favored == "" and f.set_favored("dan"), "Đợt mới: xoá lựa chọn, chọn lại được")
+	# Hoành Chuyển: xoay vòng ngược chiều kim đồng hồ
+	var rr: Array = Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"], -1)
+	check(rr == ["b", "c", "f", "a", "X", "i", "d", "g", "h"], "Ngược chiều: 8 cung ngoài lùi 1 nấc, trung cung đứng yên")
+	check(Game.ring_rotated(Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"]), -1) == ["a", "b", "c", "d", "X", "f", "g", "h", "i"], "Xuôi rồi ngược về chỗ cũ")
+	var r = Game.new(55, {"respin_row": true})
+	r.stones = 99
+	r.spin()
+	var rb: Array = r.grid.duplicate()
+	check(r.can_rotate(-1), "Có nút: xoay ngược được")
+	r.rotate_ring(-1)
+	check(r.steps[0].grid == Game.ring_rotated(rb, -1), "Xoay ngược: bàn đầu = bàn cũ lùi 1 nấc")
+	check(not r.can_respin() and not r.can_rotate(-1), "Xoay ngược dùng chung lượt xoay vòng")
+	var r0 = Game.new(55)
+	r0.stones = 99
+	r0.spin()
+	check(not r0.can_rotate(-1), "Không có nút: không xoay ngược được")
+	r0.rotate_ring(-1)
+	check(r0.can_respin() and r0.rotations_used == 0, "Không có nút: xoay ngược không làm gì")
+
+
+func test_tree_unit_choice() -> void:
+	print("== Cây v3: lựa chọn với đệ tử")
+	var g = Game.new(61, {"change_element": true, "truyen_cong": true})
+	g.units.clear()
+	var u: Dictionary = g.recruit("kiem", 1, "Kim")
+	check(g.can_change_element(u.id) and g.change_element(u.id, "Hỏa") and u.el == "Hỏa", "Tẩy Linh Căn: đổi Kim → Hỏa")
+	var u2: Dictionary = g.recruit("dan", 1, "Thủy")
+	check(not g.change_element(u2.id, "Mộc"), "1 lần mỗi đợt")
+	var hi: Dictionary = g.recruit("loi", 6, "Kim")
+	g.veins = 99
+	g.finish_wave("lose")
+	check(not g.change_element(hi.id, "Mộc"), "Chỉ đệ tử Luyện Khí")
+	check(g.change_element(u2.id, "Mộc"), "Đợt mới đổi lại được")
+	# Truyền Công
+	var a: Dictionary = g.recruit("kiem", 3, "Kim")
+	var mate: Dictionary = g.recruit("kiem", 2, "Mộc")
+	var st0: int = g.stones
+	check(g.can_truyen_cong(a.id), "Tu vi 3 + có đồng môn → truyền được")
+	g.tan_cong(a.id, true)
+	check(g.get_unit(a.id) == null and g.stones == st0, "Truyền Công: người bị phế biến mất, không nhận linh thạch")
+	check(int(mate.pts) == 3 and int(u.pts) == 1, "Đồng môn tu vi cao nhất +1 tu vi (không phải người tu vi thấp)")
+	var lone: Dictionary = g.recruit("the", 4, "Thổ")
+	check(not g.can_truyen_cong(lone.id), "Không có đồng môn → không truyền")
+	var g0 = Game.new(61)
+	var x: Dictionary = g0.recruit("kiem", 3)
+	g0.recruit("kiem", 1)
+	check(not g0.can_truyen_cong(x.id), "Không có nút: không truyền")

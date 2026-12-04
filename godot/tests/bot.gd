@@ -38,7 +38,7 @@ static func shop_turn(G) -> void:
 	while bought:
 		bought = false
 		var order := range(sh.slots.size())
-		order.sort_custom(func(a, b): return int(Shop.item(sh.slots[a].id).price) > int(Shop.item(sh.slots[b].id).price))
+		order.sort_custom(func(a, b): return sh.price(a) > sh.price(b))
 		for i in order:
 			var s: Dictionary = sh.slots[i]
 			if s.sold:
@@ -54,7 +54,7 @@ static func shop_turn(G) -> void:
 					sect_need = e.sect
 			if sect_need != "" and not G.units.any(func(u): return u.sect == sect_need):
 				continue
-			if G.stones - int(it.price) < G.spin_cost() and it.kind != "de_tu":
+			if G.stones - sh.price(i) < G.spin_cost() and it.kind != "de_tu":
 				continue
 			if sh.buy(G, i):
 				bought = true
