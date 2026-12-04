@@ -1062,6 +1062,7 @@ func _init() -> void:
 
 	test_tree_effects()
 	test_tree_v3_data()
+	test_tree_board()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1187,3 +1188,44 @@ func test_tree_effects() -> void:
 	check(is_equal_approx(gs.u_range(ki), g0.u_range(ki) + 0.5), "Kiếm tu tầm +0,5")
 	check(is_equal_approx(gs.u_aspd(ki), g0.u_aspd(ki) * 1.08), "Kiếm tu tốc đánh +8%")
 	check(is_equal_approx(gs.u_dmg(ki), g0.u_dmg(ki) * 1.05), "Mọi đệ tử sát thương +5%")
+
+
+func test_tree_board() -> void:
+	print("== Cây v3: gieo quẻ")
+	var g = Game.new(11, {"tam_tai_add": 3, "miss_refund": 2, "qi_need_add": -1, "max_combo_add": 1, "respin_add": 1})
+	check(g.qi_need() == 1, "Khí vận cần 1 lần trượt (2 − 1)")
+	var g2 = Game.new(11, {"qi_need_add": -5})
+	check(g2.qi_need() == 1, "Khí vận tối thiểu 1")
+	# hoàn linh thạch khi trượt: quay tới khi có một lần trượt
+	g.stones = 999
+	var refunded := false
+	for i in 40:
+		var before: int = g.stones
+		var cost: int = g.spin_cost()
+		var recruits_before: int = g.units.size()
+		g.spin()
+		if g.units.size() == recruits_before and not g.qi:
+			refunded = g.stones == before - cost + mini(2, cost) or refunded
+			break
+	check(refunded, "Khai quẻ trượt hoàn 2 linh thạch")
+	# Tam Tài: dựng bàn 3 đường
+	var gt = Game.new(12, {"tam_tai_add": 3})
+	var s0: int = gt.stones
+	gt._resolve(["the", "the", "the", "kiem", "kiem", "kiem", "dan", "dan", "dan"])
+	check(gt.stones >= s0 + Game.TAM_TAI_STONES + 3, "Tam Tài +3 linh thạch")
+	# combo tối đa +1 lần rơi
+	var gc = Game.new(13, {"max_combo_add": 1})
+	check(gc.max_combo() == Game.MAX_COMBO + 1, "Combo tối đa +1")
+	# hai lượt xoay lại
+	var gr = Game.new(14, {"respin_add": 1})
+	gr.stones = 99
+	gr.spin()
+	gr.respin_col(0)
+	check(gr.can_respin(), "Còn lượt xoay lại thứ hai")
+	gr.respin_col(1)
+	check(not gr.can_respin(), "Hết 2 lượt")
+	var g0 = Game.new(14)
+	g0.stones = 99
+	g0.spin()
+	g0.respin_col(0)
+	check(not g0.can_respin(), "Không có nút: 1 lượt/đợt như cũ")

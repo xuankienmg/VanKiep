@@ -22,7 +22,7 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
-var respin_used := false # đã dùng lượt xoay lại 1 cột của đợt này chưa
+var respins_used := 0 # số lượt xoay lại 1 cột đã dùng trong đợt
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần khai quẻ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
@@ -236,7 +236,7 @@ func lane_els() -> Array:
 # ---------- Tông Môn Chiêu Mộ ----------
 ## Số lần trượt liên tiếp để Khí vận tích tụ (Luyện Hư Đỉnh: 1).
 func qi_need() -> int:
-	return maxi(1, 2 - int(shop.eff("qi_need_minus")))
+	return maxi(1, 2 - int(shop.eff("qi_need_minus")) + int(mods.get("qi_need_add", 0)))
 
 
 ## Giá khai quẻ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
@@ -303,7 +303,12 @@ func spin() -> void:
 	var any_hit := _resolve(gr)
 	if not any_hit:
 		miss += 1
-		add_log("Khai quẻ trượt.")
+		var rf := mini(int(mods.get("miss_refund", 0)), cost)
+		if rf > 0:
+			stones += rf
+			add_log("Khai quẻ trượt. Hoàn Khí: +%d linh thạch." % rf)
+		else:
+			add_log("Khai quẻ trượt.")
 	else:
 		miss = 0
 	shop.on_spin()
@@ -311,14 +316,24 @@ func spin() -> void:
 
 ## Xoay lại một cột (0–2) của bàn hiện tại: miễn phí, 1 lần mỗi đợt, chỉ khi đã có bàn.
 ## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần khai quẻ.
+## Số lượt xoay lại mỗi đợt: 1 + cây (Tái Chuyển).
+func respin_max() -> int:
+	return 1 + int(mods.get("respin_add", 0))
+
+
+## Số lần rơi tối đa mỗi lần khai quẻ: MAX_COMBO + cây (Liên Hoàn).
+func max_combo() -> int:
+	return MAX_COMBO + int(mods.get("max_combo_add", 0))
+
+
 func can_respin() -> bool:
-	return phase == "prep" and not respin_used and grid.size() == 9
+	return phase == "prep" and respins_used < respin_max() and grid.size() == 9
 
 
 func respin_col(c: int) -> void:
 	if not can_respin() or c < 0 or c > 2:
 		return
-	respin_used = true
+	respins_used += 1
 	stats["respins"] = int(stats.get("respins", 0)) + 1
 	var gr: Array = grid.duplicate()
 	for r in 3:
@@ -342,8 +357,9 @@ func _resolve(gr: Array) -> bool:
 		h = line_hits(cur)
 		cells = line_cells(h)
 		if h.size() >= TAM_TAI_LINES:
-			stones += TAM_TAI_STONES
-			add_log("Tam Tài Hội Tụ! +%d linh thạch." % TAM_TAI_STONES)
+			var tt := TAM_TAI_STONES + int(mods.get("tam_tai_add", 0))
+			stones += tt
+			add_log("Tam Tài Hội Tụ! +%d linh thạch." % tt)
 		if combo > 0 and not h.is_empty():
 			stats.combos += 1
 			add_log("Combo ×%d!" % (combo + 1))
@@ -351,7 +367,7 @@ func _resolve(gr: Array) -> bool:
 		if h.is_empty():
 			break
 		any_hit = true
-		if combo >= MAX_COMBO:
+		if combo >= max_combo():
 			break
 		combo += 1
 		var ng: Array = cur.duplicate()
@@ -796,7 +812,7 @@ func finish_wave(res: String) -> void:
 		var bonus := loss_streak_bonus(loss_streak)
 		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
 	paid_spins = 0
-	respin_used = false
+	respins_used = 0
 	wave += 1
 	grid = []
 	hits = []
