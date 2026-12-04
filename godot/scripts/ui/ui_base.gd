@@ -257,7 +257,9 @@ func show_screen(s: String) -> void:
 	result_scr.visible = s == "result"
 	match s:
 		"home": render_home()
-		"tree": render_tree()
+		"tree":
+			tv.reset_view()
+			render_tree()
 		"play": render_play()
 		"result": render_result()
 	_render_overlay()
