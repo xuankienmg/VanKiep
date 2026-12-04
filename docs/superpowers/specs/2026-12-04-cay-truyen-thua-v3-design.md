@@ -87,7 +87,7 @@ Trong toạ độ dữ liệu (tâm `layout.center` = [440, 340]):
 
 - Bán kính: `R(ring) = 115 + (ring − 1) × 90`.
 - Góc: `region.angle + lane × 72 / R(ring)` (radian), tức hai lane liền nhau cách ~72 px theo cung.
-- Ring 1 chứa 1 nút/nhánh; ring 2 tối đa 3 lane (−1..1); ring ≥ 3 tối đa 4 lane (±1,5); ring ≥ 4 tối đa 5 lane (±2). Nhánh kề nhau dùng lane ±1,5 thì so le nửa vòng (Căn Cốt vòng nguyên, Công Pháp vòng x,5) để không đè nhau.
+- Ring 1 chứa 1 nút/nhánh; ring 2 tối đa 2 lane (±0,6, để không chạm nhánh kề); ring ≥ 3 tối đa 4 lane (±1,5); ring ≥ 4 tối đa 5 lane (±2). Nhánh kề nhau dùng lane ±1,5 thì so le nửa vòng (Căn Cốt vòng nguyên, Công Pháp vòng x,5) để không đè nhau.
 - Hàm thuần `layout_pos(region_angle, ring, lane) -> Vector2` đặt trong `tree_view.gd` (static) để `ui_test.gd` gọi.
 - Phóng nhỏ tối thiểu 0,5 → 0,35; `reset_view()` chọn zoom vừa khung để thấy cả cây.
 - Nút `soon`: vẽ mờ 40%, nhãn "Sắp có", cạnh nối nét đứt; bấm vào vẫn mở bảng mô tả (nút mua bị vô hiệu).
@@ -101,8 +101,8 @@ Cột: id · tên · tầng · giá · ring/lane · yêu cầu · hiệu ứng. 
 | id | Tên | Tầng | Giá | Ring/lane | Yêu cầu | Hiệu ứng |
 |---|---|---|---|---|---|---|
 | `kim.thien_co` *(cũ)* | Thiên Cơ | tiểu | 4 | 1 / 0 | goc | Tạp khí −3 |
-| `tc.tam_tai` | Tam Tài Linh Ứng | tiểu | 3 | 2 / −1 | kim.thien_co | Tam Tài +3 linh thạch |
-| `tc.tap_hoan` | Hoàn Khí | tiểu | 3 | 2 / 1 | kim.thien_co | Khai quẻ trượt hoàn 2 linh thạch |
+| `tc.tam_tai` | Tam Tài Linh Ứng | tiểu | 3 | 2 / −0,6 | kim.thien_co | Tam Tài +3 linh thạch |
+| `tc.tap_hoan` | Hoàn Khí | tiểu | 3 | 2 / 0,6 | kim.thien_co | Khai quẻ trượt hoàn 2 linh thạch |
 | `tc.xoay_them` | Tái Chuyển | trung | 5 | 3 / −1 | tc.tam_tai | +1 lượt xoay lại mỗi đợt |
 | `kim.dai_dien` *(cũ)* | Đại Diễn | trung | 6 | 3 / 0 | any: tc.tam_tai, tc.tap_hoan | Khai quẻ trả phí đầu mỗi đợt −20% |
 | `tc.khi_van` | Khí Vận Hanh Thông | trung | 5 | 3 / 1 | tc.tap_hoan | Khí vận cần ít hơn 1 lần trượt (tối thiểu 1) |
@@ -118,8 +118,8 @@ Cột: id · tên · tầng · giá · ring/lane · yêu cầu · hiệu ứng. 
 | id | Tên | Tầng | Giá | Ring/lane | Yêu cầu | Hiệu ứng |
 |---|---|---|---|---|---|---|
 | `pt.lam_moi_re` | Thương Lộ | tiểu | 3 | 1 / 0 | goc | Giá làm mới 3 → 2 |
-| `pt.tui_dan` | Càn Khôn Đại | tiểu | 3 | 2 / −1 | pt.lam_moi_re | Túi đan 3 → 4 |
-| `pt.ban_dan` ◇ | Đan Thương | tiểu | 3 | 2 / 1 | pt.lam_moi_re | Bán đan trong túi lấy 50% giá (làm tròn xuống) |
+| `pt.tui_dan` | Càn Khôn Đại | tiểu | 3 | 2 / −0,6 | pt.lam_moi_re | Túi đan 3 → 4 |
+| `pt.ban_dan` ◇ | Đan Thương | tiểu | 3 | 2 / 0,6 | pt.lam_moi_re | Bán đan trong túi lấy 50% giá (làm tròn xuống) |
 | `moc.song_tu` *(cũ)* | Song Tu | trung | 6 | 3 / −1 | pt.tui_dan | Túi đan có sẵn 1 Tẩy Tủy Đan |
 | `pt.lam_moi_free` | Tân Hoá | trung | 5 | 3 / 0 | any: pt.tui_dan, pt.ban_dan | Lần làm mới đầu mỗi đợt miễn phí |
 | `pt.khach_quen` | Khách Quen | trung | 5 | 3 / 1 | pt.ban_dan | Món mua đầu tiên mỗi đợt −2 linh thạch (tối thiểu 1) |
@@ -165,8 +165,8 @@ Bốn cột theo môn, mỗi cột đi thẳng ra ngoài trên một lane cố �
 | id | Tên | Tầng | Giá | Ring/lane | Yêu cầu | Hiệu ứng |
 |---|---|---|---|---|---|---|
 | `moc.ngo_tinh` *(cũ)* | Ngộ Tính | tiểu | 3 | 1 / 0 | goc | Hợp thành đầu +1 tu vi |
-| `cp.bang_chon` | Bác Lãm | trung | 5 | 2 / −1 | moc.ngo_tinh | Bảng chọn Trúc Cơ thêm 1 lựa chọn (2 môn → 3 môn + ngũ hành) |
-| `hoa.ngu_hanh_tinh_thong` *(cũ)* | Ngũ Hành Tinh Thông | trung | 4 | 2 / 1 | moc.ngo_tinh | Khắc ×1,35 |
+| `cp.bang_chon` | Bác Lãm | trung | 5 | 2 / −0,6 | moc.ngo_tinh | Bảng chọn Trúc Cơ thêm 1 lựa chọn (2 môn → 3 môn + ngũ hành) |
+| `hoa.ngu_hanh_tinh_thong` *(cũ)* | Ngũ Hành Tinh Thông | trung | 4 | 2 / 0,6 | moc.ngo_tinh | Khắc ×1,35 |
 | `cp.the_lk` ◇ | Truyền: Thiết Sơn Kháo | trung | 4 | 3,5 / −1,5 | cp.bang_chon | Mở bị động `the.thiet_son` |
 | `cp.kiem_lk` ◇ | Truyền: Phá Giáp Kiếm | trung | 4 | 3,5 / −0,5 | cp.bang_chon | Mở bị động `kiem.pha_giap` |
 | `cp.loi_lk` ◇ | Truyền: Lôi Hỏa Phù | trung | 4 | 3,5 / 0,5 | hoa.ngu_hanh_tinh_thong | Mở bị động `loi.loi_hoa` |
@@ -188,8 +188,8 @@ Bốn cột theo môn, mỗi cột đi thẳng ra ngoài trên một lane cố �
 | id | Tên | Tầng | Giá | Ring/lane | Yêu cầu | Hiệu ứng |
 |---|---|---|---|---|---|---|
 | `tm.them_de_tu` | Thu Đồ | trung | 5 | 1 / 0 | goc | +1 đệ tử Luyện Khí khởi đầu (môn/linh căn rút trên luồng Chiêu Mộ) |
-| `moc.can_cot` *(cũ, đổi phạm vi)* | Căn Cốt | tiểu | 2 | 2 / −1 | tm.them_de_tu | Đệ tử khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1 |
-| `tm.chon_mon` ◇ | Chọn Truyền Nhân | trung | 5 | 2 / 1 | tm.them_de_tu | Chọn môn của đệ tử khởi đầu đầu tiên trước khi vào ván |
+| `moc.can_cot` *(cũ, đổi phạm vi)* | Căn Cốt | tiểu | 2 | 2 / −0,6 | tm.them_de_tu | Đệ tử khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1 |
+| `tm.chon_mon` ◇ | Chọn Truyền Nhân | trung | 5 | 2 / 0,6 | tm.them_de_tu | Chọn môn của đệ tử khởi đầu đầu tiên trước khi vào ván |
 | `tm.tu_vi_khoi_dau` | Tiên Thiên | trung | 5 | 3 / −1 | moc.can_cot | Đệ tử khởi đầu tu vi +1 |
 | `tm.phe_bo` | Hoàn Nguyên | tiểu | 3 | 3 / 1 | tm.chon_mon | Phế bỏ được 3 linh thạch/tu vi (trước 2) |
 | `tm.ket_dan` | Kết Đan Đạo Quả | trung | 5 | 4 / −1 | tm.tu_vi_khoi_dau | Mỗi Kết Đan thêm +1 Đạo Vận |
@@ -207,8 +207,8 @@ Bốn cột theo môn, mỗi cột đi thẳng ra ngoài trên một lane cố �
 | id | Tên | Tầng | Giá | Ring/lane | Yêu cầu | Hiệu ứng |
 |---|---|---|---|---|---|---|
 | `kim.tu_bao` *(cũ)* | Tụ Bảo | tiểu | 2 | 1 / 0 | goc | +1 linh thạch khởi đầu |
-| `tho.dia_mach` *(cũ)* | Địa Mạch | tiểu | 2 | 2 / −1 | kim.tu_bao | Linh mạch đầu ván & tối đa +1 |
-| `kim.linh_kho` *(cũ)* | Linh Khố | trung | 3 | 2 / 1 | kim.tu_bao | Giới hạn linh thạch +2 |
+| `tho.dia_mach` *(cũ)* | Địa Mạch | tiểu | 2 | 2 / −0,6 | kim.tu_bao | Linh mạch đầu ván & tối đa +1 |
+| `kim.linh_kho` *(cũ)* | Linh Khố | trung | 3 | 2 / 0,6 | kim.tu_bao | Giới hạn linh thạch +2 |
 | `moc.tang_kinh_mo_rong` *(cũ)* | Thanh Mộc Hộ Mạch | trung | 3 | 3 / −1,5 | tho.dia_mach | Linh mạch đầu ván & tối đa +1 |
 | `tho.ho_son_tran` *(cũ)* | Hộ Sơn Trận | trung | 3 | 3 / −0,5 | tho.dia_mach | Lần thua đầu chỉ mất nửa máu |
 | `hs.tu_bao_2` | Tụ Bảo II | tiểu | 3 | 3 / 0,5 | kim.linh_kho | +5 linh thạch khởi đầu |
