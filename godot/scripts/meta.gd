@@ -10,6 +10,10 @@ var nodes: Dictionary = {} # id -> node
 var regions: Dictionary = {} # id -> region
 var dao_van := 7 # vốn khởi đầu để thử cây
 var owned: Array = [ROOT]
+## id -> số Đạo Vận đã trả lúc mở nút; dùng để hoàn đúng khi cây đổi phiên bản.
+var paid: Dictionary = {}
+## Thông báo hoàn điểm khi nạp hồ sơ (cây đổi phiên bản); màn chính hiện một lần rồi xoá.
+var refund_notes: Array = []
 var save_path := SAVE_PATH
 
 
@@ -31,22 +35,51 @@ func load_profile() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	dao_van = int(d.get("dao_van", dao_van))
+	# Giá đã trả cho từng nút. Hồ sơ cũ chưa có "paid": coi như đã trả đúng giá hiện tại.
+	var old_paid: Dictionary = d.get("paid", {}) if typeof(d.get("paid")) == TYPE_DICTIONARY else {}
 	owned = [ROOT]
-	var refund := 0
+	paid = {}
+	var changed := false
 	for id in d.get("owned", []):
-		if nodes.has(id):
-			if not owned.has(id):
-				owned.append(id)
+		if id == ROOT or owned.has(id):
+			continue
+		var p := int(old_paid.get(id, nodes[id].cost if nodes.has(id) else 0))
+		if not nodes.has(id):
+			_refund(id, p, "đã bị xoá khỏi cây")
+			changed = true
+		elif p != int(nodes[id].cost):
+			_refund(id, p, "đổi giá %d → %d" % [p, int(nodes[id].cost)])
+			changed = true
 		else:
-			refund += 0 # nút đã bị xoá khỏi cây: không còn giá để hoàn, bỏ qua
-	dao_van += refund
+			owned.append(id)
+			paid[id] = p
+	# Nút mất điều kiện mở (nút yêu cầu bị xoá/hoàn): hoàn lặp tới khi ổn định.
+	var again := true
+	while again:
+		again = false
+		for id in owned.duplicate():
+			if id != ROOT and not reqs_met(id):
+				owned.erase(id)
+				_refund(id, int(paid[id]), "không còn đủ điều kiện mở")
+				paid.erase(id)
+				changed = true
+				again = true
+	if changed:
+		save_profile()
+
+
+## Hoàn Đạo Vận cho một nút không còn hợp lệ và ghi thông báo cho người chơi.
+func _refund(id: String, amount: int, why: String) -> void:
+	dao_van += amount
+	var name: String = nodes[id].name if nodes.has(id) else id
+	refund_notes.append("%s (%s): hoàn %d Đạo Vận" % [name, why, amount])
 
 
 func save_profile() -> void:
 	if save_path == "":
 		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned}))
+	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid}))
 
 
 func is_owned(id: String) -> bool:
@@ -83,6 +116,7 @@ func unlock(id: String) -> bool:
 		return false
 	dao_van -= int(nodes[id].cost)
 	owned.append(id)
+	paid[id] = int(nodes[id].cost)
 	save_profile()
 	return true
 
@@ -97,6 +131,7 @@ func spent() -> int:
 func reset_tree() -> void:
 	dao_van += spent()
 	owned = [ROOT]
+	paid = {}
 	save_profile()
 
 
@@ -164,7 +199,7 @@ func summary() -> Array:
 	if m.tap_weight: out.append(["Trọng số Tạp khí", "%d" % m.tap_weight])
 	if m.first_spin_free: out.append(["Khai quẻ đầu miễn phí", "✓"])
 	if m.wave_first_spin_discount_pct: out.append(["Lần khai quẻ đầu mỗi đợt", "−%d%%" % m.wave_first_spin_discount_pct])
-	if m.choose_starter_el: out.append(["Thể tu khởi đầu mang linh căn khắc yêu đợt 1", "✓"])
+	if m.choose_starter_el: out.append(["Đệ tử đầu tiên mang linh căn khắc yêu đợt 1", "✓"])
 	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
 	if m.start_unit: out.append(["Đệ tử khởi đầu", "+%d" % m.start_unit])
 	if not m.start_items.is_empty(): out.append(["Túi đan khởi đầu", "+%d" % m.start_items.size()])

@@ -1,0 +1,1035 @@
+extends "res://scripts/ui/ui_board.gd"
+## Màn hình game: thanh trên, sân, thanh đệ tử, Phường Thị, vào trận / hết đợt.
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
+
+
+# ================= MÀN HÌNH GAME =================
+func _build_play() -> void:
+	play = full(Control.new())
+	add_child(play)
+	var root := full(VBoxContainer.new())
+	root.add_theme_constant_override("separation", 0)
+	play.add_child(root)
+
+	# ---- thanh trên: đợt + thanh tiến độ 30 đợt | pha | linh thạch, linh mạch | ⚙
+	var hp := PanelContainer.new()
+	var hsb := box(Color(0.055, 0.047, 0.035), C_LINE, 0, 0, 10)
+	hsb.border_width_bottom = 1
+	hsb.content_margin_left = 18
+	hsb.content_margin_right = 18
+	hp.add_theme_stylebox_override("panel", hsb)
+	root.add_child(hp)
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 16)
+	hp.add_child(hdr)
+	var seal := PanelContainer.new()
+	seal.add_theme_stylebox_override("panel", box(C_RED, C_RED, 0, 8, 6))
+	seal.add_child(label("劫", 26, Color(0.96, 0.9, 0.81)))
+	seal.size_flags_vertical = SIZE_SHRINK_CENTER
+	hdr.add_child(seal)
+	var wcol := VBoxContainer.new()
+	wcol.add_theme_constant_override("separation", 5)
+	wcol.size_flags_vertical = SIZE_SHRINK_CENTER
+	hdr.add_child(wcol)
+	p_wave = label("", 20, C_TEXT)
+	wcol.add_child(p_wave)
+	p_track = HBoxContainer.new()
+	p_track.add_theme_constant_override("separation", 2)
+	wcol.add_child(p_track)
+	var sp1 := Control.new()
+	sp1.size_flags_horizontal = SIZE_EXPAND_FILL
+	hdr.add_child(sp1)
+	p_phase = label("", 13, C_GOLD)
+	p_phase.size_flags_vertical = SIZE_SHRINK_CENTER
+	p_phase.custom_minimum_size.x = 210 # rộng cố định: đồng hồ trận đổi số không làm cụm tài nguyên rung ngang
+	p_phase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_child(p_phase)
+	var sp2 := Control.new()
+	sp2.size_flags_horizontal = SIZE_EXPAND_FILL
+	hdr.add_child(sp2)
+	var res := HBoxContainer.new()
+	res.add_theme_constant_override("separation", 10)
+	res.size_flags_vertical = SIZE_SHRINK_CENTER
+	hdr.add_child(res)
+	p_relics = label("", 12, C_GOLD)
+	p_relics.custom_minimum_size.x = 0
+	p_relics.size_flags_vertical = SIZE_SHRINK_CENTER
+	p_relics.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	p_relics.mouse_filter = MOUSE_FILTER_STOP
+	res.add_child(p_relics)
+	var cs := _res_chip(res, "res://assets/icons/resources/linh_thach.png", "Linh thạch")
+	p_stones = label("", 22)
+	p_stones.tooltip_text = "Linh thạch: tiền duy nhất trong ván"
+	p_stones.mouse_filter = MOUSE_FILTER_STOP
+	cs.add_child(p_stones)
+	var cv := _res_chip(res, "res://assets/icons/resources/linh_mach.png", "Linh mạch")
+	var vrow := HBoxContainer.new()
+	vrow.add_theme_constant_override("separation", 8)
+	cv.add_child(vrow)
+	p_veins = label("", 22)
+	p_veins.pivot_offset = Vector2(12, 12)
+	vrow.add_child(p_veins)
+	p_vein_bar = ProgressBar.new()
+	p_vein_bar.show_percentage = false
+	p_vein_bar.custom_minimum_size = Vector2(120, 9)
+	p_vein_bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	p_vein_bar.add_theme_stylebox_override("background", box(Color(0.23, 0.12, 0.1), Color(0, 0, 0, 0), 0, 5, 0))
+	p_vein_bar.add_theme_stylebox_override("fill", box(Color(0.86, 0.32, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
+	vrow.add_child(p_vein_bar)
+	gear = MenuButton.new()
+	gear.text = "⚙"
+	gear.add_theme_font_size_override("font_size", 20)
+	gear.size_flags_vertical = SIZE_SHRINK_CENTER
+	var pm := gear.get_popup()
+	pm.add_item(_mute_text(), 0)
+	pm.add_item("Về màn chính (bỏ ván)", 1)
+	pm.id_pressed.connect(func(id):
+		if id == 0:
+			_toggle_mute()
+		elif id == 1:
+			_abandon_run())
+	hdr.add_child(gear)
+
+	# ---- thân: bàn quay (trái) | dải dự báo + sân (giữa)
+	var bm := MarginContainer.new()
+	bm.size_flags_vertical = SIZE_EXPAND_FILL
+	for s in ["left", "right", "top", "bottom"]:
+		bm.add_theme_constant_override("margin_" + s, 12)
+	root.add_child(bm)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
+	bm.add_child(body)
+
+	var left_wrap := Control.new()
+	left_wrap.custom_minimum_size.x = 336
+	body.add_child(left_wrap)
+	var bpc := full(PanelContainer.new())
+	bpc.add_theme_stylebox_override("panel", box(C_PANEL, C_LINE, 1, 12, 14))
+	left_wrap.add_child(bpc)
+	var bp := VBoxContainer.new()
+	bp.add_theme_constant_override("separation", 8)
+	bpc.add_child(bp)
+	# tiêu đề + nút "!" nhỏ ở góc phải: bấm (hoặc rê chuột) để xem tỉ lệ chiêu mộ
+	var bhead := HBoxContainer.new()
+	bp.add_child(bhead)
+	var bt := heading("Cửu Cung Bàn", 19)
+	bt.size_flags_horizontal = SIZE_EXPAND_FILL
+	bhead.add_child(bt)
+	odds_lbl = label("!", 12, C_GOLD)
+	odds_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	odds_lbl.custom_minimum_size = Vector2(22, 0)
+	odds_lbl.add_theme_stylebox_override("normal", box(C_PANEL2, C_GOLD, 1, 11, 2))
+	odds_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
+	clickable(odds_lbl, func(): odds_box.visible = not odds_box.visible)
+	bhead.add_child(odds_lbl)
+	odds_box = rich("", 11)
+	odds_box.visible = false
+	bp.add_child(odds_box)
+	# nút xoay lại từng cột (miễn phí, 1 lần mỗi đợt)
+	var arrows := HBoxContainer.new()
+	arrows.add_theme_constant_override("separation", CELL_GAP)
+	bp.add_child(arrows)
+	for c in 3:
+		var ab := btn("↻ Cột %d" % (c + 1), do_respin.bind(c))
+		ab.custom_minimum_size = Vector2(CELL_W, 28)
+		ab.add_theme_font_size_override("font_size", 12)
+		ab.add_theme_color_override("font_color", C_GOLD)
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.tooltip_text = "Xoay lại cột này (miễn phí, 1 lần mỗi đợt)"
+		arrows.add_child(ab)
+		respin_btns.append(ab)
+	board_grid = GridContainer.new()
+	board_grid.columns = 3
+	board_grid.add_theme_constant_override("h_separation", CELL_GAP)
+	board_grid.add_theme_constant_override("v_separation", CELL_GAP)
+	bp.add_child(board_grid)
+	for i in 9:
+		var pc := PanelContainer.new()
+		pc.custom_minimum_size = Vector2(CELL_W, CELL_H)
+		pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_LINE, 1, 10, 4))
+		var glow := TextureRect.new()
+		glow.texture = VK.tex("res://assets/board/cell_hit_glow.png")
+		glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glow.modulate = Color(1, 1, 1, 0)
+		glow.mouse_filter = MOUSE_FILTER_IGNORE
+		pc.add_child(glow)
+		var holder := Control.new()
+		holder.mouse_filter = MOUSE_FILTER_IGNORE
+		pc.add_child(holder)
+		var tr := texrect(VK.SYM_TEX["tap"], SYM_SZ)
+		tr.anchor_left = 0.5
+		tr.anchor_right = 0.5
+		tr.offset_left = -SYM_SZ / 2.0
+		tr.offset_right = SYM_SZ / 2.0
+		tr.offset_top = REST_Y
+		tr.offset_bottom = REST_Y + SYM_SZ
+		tr.pivot_offset = Vector2(SYM_SZ / 2.0, SYM_SZ / 2.0)
+		holder.add_child(tr)
+		var l := label("", 10, Color(0.95, 0.9, 0.82))
+		l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.95))
+		l.add_theme_constant_override("outline_size", 4) # tên môn đè lên đáy biểu tượng
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.anchor_right = 1.0
+		l.anchor_top = 1.0
+		l.anchor_bottom = 1.0
+		l.offset_top = -14
+		holder.add_child(l)
+		board_grid.add_child(pc)
+		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow})
+	var bsp := Control.new()
+	bsp.size_flags_vertical = SIZE_EXPAND_FILL
+	bp.add_child(bsp)
+	spin_btn = primary(btn("", do_spin), Color(0.6, 0.19, 0.14), Color(0.98, 0.93, 0.85))
+	spin_btn.custom_minimum_size.y = 56
+	spin_btn.add_theme_font_size_override("font_size", 18)
+	bp.add_child(spin_btn)
+	left_lock = full(PanelContainer.new())
+	left_lock.add_theme_stylebox_override("panel", box(Color(0.067, 0.055, 0.047, 0.72), Color(0, 0, 0, 0), 0, 12, 20))
+	left_lock.mouse_filter = MOUSE_FILTER_STOP
+	var ll := label("Đang giao chiến\nBàn quay mở lại khi hết đợt.", 14, Color(0.94, 0.79, 0.42))
+	ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	left_lock.add_child(ll)
+	left_wrap.add_child(left_lock)
+
+	board_banner = label("", 26, Color(0.94, 0.79, 0.42))
+	board_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	board_banner.add_theme_constant_override("outline_size", 10)
+	board_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	board_banner.size = Vector2(320, 40)
+	board_banner.modulate = Color(1, 1, 1, 0)
+	board_banner.mouse_filter = MOUSE_FILTER_IGNORE
+	board_banner.z_index = 10
+	play.add_child(board_banner)
+
+	var center := VBoxContainer.new()
+	center.size_flags_horizontal = SIZE_EXPAND_FILL
+	center.add_theme_constant_override("separation", 10)
+	body.add_child(center)
+	# dải dự báo: yêu đợt này · đợt sau · boss sắp tới
+	wave_strip = HBoxContainer.new()
+	wave_strip.add_theme_constant_override("separation", 8)
+	wave_strip.custom_minimum_size.y = 54
+	center.add_child(wave_strip)
+	# sân: bview giữ toạ độ 900×380, phóng bằng Control.scale cho vừa field_wrap (xem _fit_field)
+	field_wrap = Control.new()
+	field_wrap.size_flags_horizontal = SIZE_EXPAND_FILL
+	field_wrap.mouse_filter = MOUSE_FILTER_IGNORE
+	field_wrap.resized.connect(_fit_field)
+	get_viewport().size_changed.connect(_fit_field) # chiều cao màn đổi mà cột giữa không đổi rộng
+	center.add_child(field_wrap)
+	bview = FieldView.new()
+	bview.finished.connect(_on_battle_finished)
+	bview.unit_clicked.connect(func(id): act(func(): G.toggle_select(id)))
+	bview.unit_placed.connect(_on_place)
+	bview.unit_merged.connect(_on_merge)
+	field_wrap.add_child(bview)
+	# thẻ chi tiết đệ tử đang chọn: nổi ở góc trên trái sân (vùng trời), chỉ lúc chuẩn bị
+	detail_pop = PanelContainer.new()
+	var dsb := box(Color(0.075, 0.062, 0.047, 0.95), C_GOLD, 1, 12, 12)
+	dsb.shadow_color = Color(0, 0, 0, 0.45)
+	dsb.shadow_size = 10
+	detail_pop.add_theme_stylebox_override("panel", dsb)
+	detail_pop.mouse_filter = MOUSE_FILTER_STOP
+	detail_pop.visible = false
+	field_wrap.add_child(detail_pop)
+	bar_box = HBoxContainer.new()
+	bar_box.add_theme_constant_override("separation", 14)
+	detail_pop.add_child(bar_box)
+	# nút nổi ở góc dưới phải sân: Vào trận (chuẩn bị) / tốc độ (giao chiến); hết đợt tự chuyển
+	field_btns = HBoxContainer.new()
+	field_btns.add_theme_constant_override("separation", 6)
+	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
+	field_wrap.add_child(field_btns)
+	btn_go = primary(btn("⚔  Vào trận", start_battle), Color(0.9, 0.7, 0.32))
+	btn_go.custom_minimum_size = Vector2(176, 56)
+	btn_go.add_theme_font_size_override("font_size", 20)
+	btn_go.tooltip_text = "Vào trận"
+	btn_go.focus_mode = FOCUS_NONE # không cho Enter/Space bấm nhầm khi đang kéo
+	field_btns.add_child(btn_go)
+	speed_box = HBoxContainer.new()
+	speed_box.add_theme_constant_override("separation", 6)
+	field_btns.add_child(speed_box)
+	for sp in [1.0, 2.0, 4.0]:
+		var spd: float = sp
+		var sb := btn("%d×" % int(sp), func():
+			bview.speed = spd
+			_sync_speed())
+		sb.custom_minimum_size = Vector2(52, 42)
+		sb.focus_mode = FOCUS_NONE
+		speed_box.add_child(sb)
+		speed_btns.append([spd, sb])
+	var skb := btn("Bỏ qua ⏭", func(): bview.skip())
+	skb.custom_minimum_size = Vector2(0, 42)
+	skb.focus_mode = FOCUS_NONE
+	speed_box.add_child(skb)
+
+	# ---- dock dưới: Đội hình | Phường Thị (chuẩn bị) / Diễn biến (giao chiến)
+	var dm := MarginContainer.new()
+	for s in ["left", "right", "bottom"]:
+		dm.add_theme_constant_override("margin_" + s, 12)
+	root.add_child(dm)
+	var dock := PanelContainer.new()
+	dock.custom_minimum_size.y = DOCK_H
+	dock.add_theme_stylebox_override("panel", box(C_PANEL, C_LINE, 1, 12, 12))
+	dm.add_child(dock)
+	var dh := HBoxContainer.new()
+	dh.add_theme_constant_override("separation", 14)
+	dock.add_child(dh)
+	var rsec := VBoxContainer.new()
+	rsec.add_theme_constant_override("separation", 6)
+	rsec.size_flags_horizontal = SIZE_EXPAND_FILL
+	rsec.size_flags_stretch_ratio = 0.9
+	dh.add_child(rsec)
+	var rhead := HBoxContainer.new()
+	rhead.add_theme_constant_override("separation", 10)
+	rsec.add_child(rhead)
+	rhead.add_child(heading("Đội hình", 18))
+	roster_hint = label("", 12, Color(0.66, 0.6, 0.54))
+	roster_hint.size_flags_vertical = SIZE_SHRINK_CENTER
+	roster_hint.size_flags_horizontal = SIZE_EXPAND_FILL
+	roster_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	rhead.add_child(roster_hint)
+	var rsc := ScrollContainer.new()
+	rsc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rsc.size_flags_vertical = SIZE_EXPAND_FILL
+	rsec.add_child(rsc)
+	roster_row = HBoxContainer.new()
+	roster_row.add_theme_constant_override("separation", 8)
+	rsc.add_child(roster_row)
+	dock_sep = VSeparator.new()
+	dh.add_child(dock_sep)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = SIZE_EXPAND_FILL
+	dh.add_child(right)
+	# Phường Thị: 4 lá phù bày ngang
+	shop_box = VBoxContainer.new()
+	shop_box.add_theme_constant_override("separation", 6)
+	shop_box.size_flags_vertical = SIZE_EXPAND_FILL
+	right.add_child(shop_box)
+	var shead := HBoxContainer.new()
+	shead.add_theme_constant_override("separation", 8)
+	shop_box.add_child(shead)
+	shead.add_child(heading("Phường Thị", 18))
+	var bag_l := label("Túi đan:", 12, Color(0.66, 0.6, 0.54))
+	bag_l.size_flags_vertical = SIZE_SHRINK_CENTER
+	shead.add_child(bag_l)
+	bag_row = HBoxContainer.new()
+	bag_row.add_theme_constant_override("separation", 4)
+	bag_row.size_flags_horizontal = SIZE_EXPAND_FILL
+	shead.add_child(bag_row)
+	shop_refresh = btn("", func(): act(func(): G.shop.refresh(G)))
+	shop_refresh.focus_mode = FOCUS_NONE
+	shead.add_child(shop_refresh)
+	shop_list = HBoxContainer.new()
+	shop_list.add_theme_constant_override("separation", 8)
+	shop_list.size_flags_vertical = SIZE_EXPAND_FILL
+	shop_box.add_child(shop_list)
+
+
+## Ô tài nguyên trên thanh trên: biểu tượng lớn + chú thích nhỏ; trả về cột chữ để gắn giá trị.
+func _res_chip(parent: Control, icon_path: String, caption: String) -> VBoxContainer:
+	var pc := PanelContainer.new()
+	var sb := box(Color(0.1, 0.083, 0.063), Color(0.22, 0.18, 0.13), 1, 10, 6)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 14
+	pc.add_theme_stylebox_override("panel", sb)
+	parent.add_child(pc)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	pc.add_child(h)
+	var ic := texrect(icon_path, 22)
+	ic.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -4)
+	h.add_child(v)
+	v.add_child(label(caption, 11, Color(0.66, 0.6, 0.54)))
+	return v
+
+
+## Tô sáng nút tốc độ đang chọn.
+func _sync_speed() -> void:
+	for p in speed_btns:
+		var b: Button = p[1]
+		if is_equal_approx(float(p[0]), bview.speed):
+			primary(b)
+		else:
+			for k in ["normal", "hover", "pressed"]:
+				b.remove_theme_stylebox_override(k)
+			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+				b.remove_theme_color_override(k)
+
+
+## Phóng sân cho vừa chiều rộng cột giữa (giới hạn chiều cao để thanh dưới luôn lọt màn), căn giữa ngang,
+## rồi đặt cụm nút vào góc dưới phải của sân.
+func _fit_field() -> void:
+	if field_wrap == null or bview == null:
+		return
+	var max_h := get_viewport_rect().size.y - FIELD_RESERVED_H
+	var k := PlayUI.field_scale(Vector2(field_wrap.size.x, max_h))
+	bview.scale = Vector2(k, k)
+	bview.position = Vector2(floorf((field_wrap.size.x - PlayUI.FIELD_W * k) / 2.0), 0.0)
+	var want := ceilf(PlayUI.FIELD_H * k)
+	if absf(field_wrap.custom_minimum_size.y - want) > 0.5:
+		field_wrap.custom_minimum_size.y = want
+	field_btns.reset_size()
+	var fs := field_btns.get_combined_minimum_size()
+	field_btns.position = bview.position + Vector2(PlayUI.FIELD_W, PlayUI.FIELD_H) * k - fs - Vector2(14, 14)
+	# thẻ chi tiết: góc trên trái sân, rộng tối đa ~70% sân
+	detail_pop.position = bview.position + Vector2(12, 12)
+	detail_pop.custom_minimum_size.x = minf(PlayUI.FIELD_W * k * 0.7, 820.0)
+	detail_pop.reset_size()
+
+
+## Hiện đúng nút theo pha: chuẩn bị → Vào trận; giao chiến → tốc độ; hết đợt → không nút (tự chuyển).
+func _sync_field_buttons() -> void:
+	var b = bview.battle
+	btn_go.visible = b == null
+	speed_box.visible = b != null and b.over == ""
+	_sync_speed()
+	_fit_field()
+
+
+## Viên màu hành (chữ tối trên nền màu ngũ hành).
+func el_pill(el: String, fs := 11) -> Label:
+	var l := label(el, fs, Color(0.07, 0.06, 0.05))
+	var sb := box(VK.EL_COLOR[el], VK.EL_COLOR[el], 0, 5, 0)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	l.add_theme_stylebox_override("normal", sb)
+	l.size_flags_vertical = SIZE_SHRINK_CENTER # không kéo giãn theo hàng
+	return l
+
+
+## Dải yêu triều trên sân: mỗi nhóm yêu một thẻ; khi chọn đệ tử, nhóm bị khắc viền xanh, nhóm khắc lại viền đỏ;
+## lúc giao chiến hiện còn/tổng và làm mờ nhóm đã diệt hết.
+## Chỉ dựng lại khi dữ liệu hiển thị đổi (đợt, người đang chọn, số yêu còn) — dựng lại liên tục sẽ làm mất tooltip.
+func _render_wave_strip() -> void:
+	if G == null:
+		return
+	var b = bview.battle
+	var su = G.get_unit(G.sel) if G.sel >= 0 and b == null else null
+	var groups: Array = PlayUI.wave_groups(G.wave, b)
+	var key := "%d|%s|%s|%s" % [G.wave, b != null, su.el if su != null else "", str(groups.map(func(x): return x.alive))]
+	if key == strip_key:
+		return
+	strip_key = key
+	clear(wave_strip)
+	for grp in groups:
+		var d = VK.ENEMY[grp.type]
+		var mark: int = 0 if su == null else PlayUI.khac_mark(su.el, grp.el)
+		var border := C_LINE
+		if grp.boss:
+			border = C_RED
+		if mark == 1:
+			border = Color(0.5, 0.86, 0.6)
+		elif mark == -1:
+			border = Color(0.96, 0.56, 0.5)
+		var ws: Vector2 = VK.wave_scale(G.wave)
+		var cnt: String = "%d×" % grp.count if b == null else "còn %d/%d" % [grp.alive, grp.count]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.add_child(label("%s %s" % [cnt, d.n], 15))
+		row.add_child(el_pill(grp.el, 12))
+		row.add_child(label("khắc chế", 12, Color(0.75, 0.69, 0.6)))
+		row.add_child(el_pill(VK.counter_of(grp.el), 12))
+		var pc := _strip_card(VK.enemy_tex(grp.type), "☠ BOSS ĐỢT NÀY" if grp.boss else "YÊU TRIỀU ĐỢT NÀY", row, border, 2 if (mark != 0 or grp.boss) else 1)
+		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(d.hp * ws.x), float(d.sp), int(d.dmg * ws.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")]
+		if b != null and grp.alive == 0:
+			pc.modulate.a = 0.4
+	# đợt sau (chỉ lúc chuẩn bị) và boss sắp tới (căn phải)
+	var nx: Dictionary = PlayUI.wave_brief(G.wave + 1)
+	if b == null and not nx.is_empty():
+		var r2 := HBoxContainer.new()
+		r2.add_theme_constant_override("separation", 6)
+		r2.add_child(label(nx.text, 15))
+		r2.add_child(el_pill(nx.el, 12))
+		_strip_card(VK.enemy_tex(nx.type), "ĐỢT SAU", r2, C_LINE, 1).modulate.a = 0.85
+	var bw: int = PlayUI.next_boss_wave(G.wave + 1)
+	if bw > 0 and not groups.any(func(x): return x.boss):
+		var sp := Control.new()
+		sp.size_flags_horizontal = SIZE_EXPAND_FILL
+		wave_strip.add_child(sp)
+		var bg: Dictionary = PlayUI.wave_groups(bw).filter(func(x): return x.boss)[0]
+		var r3 := label("%s · còn %d đợt" % [bg.name, bw - G.wave], 15, Color(1.0, 0.72, 0.64))
+		_strip_card(VK.enemy_tex(bg.type), "BOSS ĐỢT %d" % bw, r3, Color(C_RED, 0.7), 1)
+
+
+## Một thẻ trong dải dự báo: ảnh yêu + dòng chú thích nhỏ + nội dung.
+func _strip_card(tex_path: String, caption: String, content: Control, border: Color, bw: int) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var sb := box(Color(0.09, 0.075, 0.058), border, bw, 10, 4)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 14
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.mouse_filter = MOUSE_FILTER_STOP
+	wave_strip.add_child(pc)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	pc.add_child(h)
+	h.add_child(texrect(tex_path, 42))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(v)
+	v.add_child(label(caption, 10, Color(0.75, 0.69, 0.6)))
+	v.add_child(content)
+	return pc
+
+
+## Dock dưới + thẻ chi tiết: chuẩn bị → Phường Thị, thẻ đệ tử đang chọn nổi trên sân; giao chiến → chỉ còn Đội hình.
+func _render_bar() -> void:
+	var b = bview.battle
+	shop_box.get_parent().visible = b == null
+	dock_sep.visible = b == null
+	var u = G.get_unit(G.sel) if G.sel >= 0 and b == null else null
+	detail_pop.visible = u != null
+	if u != null:
+		_render_bar_unit(u)
+		# chữ tự xuống dòng đo chiều cao theo bề rộng tạm lúc mới dựng → thu lại sau khi bố cục xong
+		detail_pop.reset_size()
+		detail_pop.call_deferred("reset_size")
+	_render_roster()
+
+
+## Dòng chú thích cạnh "Đội hình" lúc giao chiến: hết đợt thì báo kết quả và linh thạch nhận được.
+func _battle_hint(b) -> String:
+	if b.over == "":
+		return "máu cập nhật theo trận"
+	var lose: bool = b.over == "lose"
+	var msg: String = ("Thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d máu." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+	var gain: int = G.wave_end_reward(b.over)
+	if gain > 0:
+		msg += "  +%d linh thạch" % gain
+		if lose and G.loss_streak_bonus(G.loss_streak + 1) > 0:
+			msg += " (gồm +%d gỡ thế)" % G.loss_streak_bonus(G.loss_streak + 1)
+	return msg
+
+
+## Thẻ chân dung đội hình ở dock dưới. Lúc giao chiến lấy máu từ bản ghi trong trận; bấm thẻ để chọn (chuẩn bị).
+func _render_roster() -> void:
+	clear(roster_row)
+	var b = bview.battle
+	roster_hint.text = PlayUI.team_summary(G).trim_prefix("Đội hình: ") if b == null else _battle_hint(b)
+	for u in G.units:
+		var f = null
+		if b != null:
+			for x in b.units:
+				if x.u.id == u.id:
+					f = x
+		roster_row.add_child(_roster_card(u, f, b == null and G.sel == u.id))
+	if G.units.is_empty():
+		roster_row.add_child(label("Chưa có đệ tử. Bấm Chiêu mộ để nhận đệ tử.", 13, Color(0.66, 0.6, 0.54)))
+
+
+func _roster_card(u, f, selected: bool) -> PanelContainer:
+	var uid: int = u.id
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(118, 168)
+	pc.clip_contents = true
+	pc.add_theme_stylebox_override("panel", box(C_PANEL2, C_GOLD if selected else C_LINE, 2 if selected else 1, 10, 0))
+	var t := TextureRect.new()
+	t.texture = VK.tex(VK.SECT[u.sect].portrait)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	pc.add_child(t)
+	var shade := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.07, 0.055, 0.04, 0.0))
+	gr.set_color(1, Color(0.07, 0.055, 0.04, 0.96))
+	gt.gradient = gr
+	gt.fill_from = Vector2(0, 0.3)
+	gt.fill_to = Vector2(0, 0.78)
+	shade.texture = gt
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = MOUSE_FILTER_IGNORE
+	pc.add_child(shade)
+	var m := MarginContainer.new()
+	for s in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + s, 6)
+	m.mouse_filter = MOUSE_FILTER_IGNORE
+	pc.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	m.add_child(v)
+	var top := HBoxContainer.new()
+	top.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(top)
+	top.add_child(el_pill(u.el, 11))
+	var sp := Control.new()
+	sp.size_flags_horizontal = SIZE_EXPAND_FILL
+	top.add_child(sp)
+	var rk := label(VK.REALMS[int(u.realm)], 10, Color(0.94, 0.79, 0.42))
+	rk.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0.6), Color(0, 0, 0, 0), 0, 6, 2))
+	top.add_child(rk)
+	var fill := Control.new()
+	fill.size_flags_vertical = SIZE_EXPAND_FILL
+	fill.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(fill)
+	# icon bị động: bản có hiệu ứng (cùng môn / ngũ hành) trước, tối đa Game.MAX_PASSIVES
+	var ids: Array = u.skills.keys()
+	ids.sort_custom(func(x, y): return int(Passives.effect_active(u, x)) > int(Passives.effect_active(u, y)))
+	if not ids.is_empty():
+		var ir := HBoxContainer.new()
+		ir.add_theme_constant_override("separation", 2)
+		ir.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(ir)
+		for id in ids.slice(0, Game.MAX_PASSIVES):
+			var ic: Texture2D = Passives.icon(id)
+			if ic == null:
+				continue
+			var tr := TextureRect.new()
+			tr.texture = ic
+			tr.custom_minimum_size = Vector2(18, 18)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = MOUSE_FILTER_IGNORE
+			if not Passives.effect_active(u, id):
+				tr.modulate = Color(1, 1, 1, 0.45)
+			ir.add_child(tr)
+	var nm := label(VK.SECT[u.sect].name, 13)
+	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+	v.add_child(nm)
+	var hp := ProgressBar.new()
+	hp.show_percentage = false
+	hp.custom_minimum_size.y = 6
+	hp.max_value = 1.0
+	hp.step = 0.0
+	hp.value = 1.0 if f == null else clampf(f.hp / f.max_hp, 0.0, 1.0)
+	hp.mouse_filter = MOUSE_FILTER_IGNORE
+	hp.add_theme_stylebox_override("background", box(Color(1, 1, 1, 0.12), Color(0, 0, 0, 0), 0, 3, 0))
+	hp.add_theme_stylebox_override("fill", box(Color(0.35, 0.83, 0.48), Color(0, 0, 0, 0), 0, 3, 0))
+	v.add_child(hp)
+	if f != null and not f.alive:
+		pc.modulate = Color(0.45, 0.45, 0.45)
+	if f == null:
+		pc.tooltip_text = "\n".join(PlayUI.unit_tip(G, u))
+		clickable(pc, func(): act(func(): G.toggle_select(uid)))
+	return pc
+
+
+## "Kiếm Ý Phù", "Cuồng Phong Phù (2 trận)", "Nhất Môn Phù · Kiếm (3 lần quay)".
+func _active_label(a: Dictionary) -> String:
+	var it: Dictionary = Shop.item(a.id)
+	var t: String = it.name
+	if a.sect != "":
+		t += " · " + VK.SECT[a.sect].short
+	if a.dur == "waves":
+		t += " (%d trận)" % a.left
+	elif a.dur == "spins":
+		t += " (%d lần quay)" % a.left
+	return t
+
+
+## Thanh tiến độ tu vi tới cảnh giới kế.
+func _realm_bar(u) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.min_value = 0 if u.realm == 0 else Game.TRUC_CO_PTS # tu vi 1 hiện 1/6, không trống
+	pb.max_value = Game.TRUC_CO_PTS if u.realm == 0 else Game.KET_DAN_PTS
+	pb.value = u.pts
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(160, 6)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = C_GOLD
+	fill.set_corner_radius_all(3)
+	var bgsb := StyleBoxFlat.new()
+	bgsb.bg_color = Color(0.2, 0.16, 0.13)
+	bgsb.set_corner_radius_all(3)
+	pb.add_theme_stylebox_override("fill", fill)
+	pb.add_theme_stylebox_override("background", bgsb)
+	return pb
+
+
+func _render_bar_unit(u) -> void:
+	clear(bar_box)
+	var uid: int = u.id
+	var s = VK.SECT[u.sect]
+	# khối trái: luôn hiện
+	var left := HBoxContainer.new()
+	left.custom_minimum_size.x = 330
+	left.add_theme_constant_override("separation", 10)
+	bar_box.add_child(left)
+	var por := portrait(u, 72)
+	por.size_flags_vertical = SIZE_SHRINK_BEGIN
+	left.add_child(por)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 2)
+	lv.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.add_child(lv)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 8)
+	lv.add_child(name_row)
+	var nm := label(s.name, 15)
+	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel")) # tên in đậm
+	name_row.add_child(nm)
+	name_row.add_child(el_pill(u.el, 11))
+	var where := "" if u.pos < 0.0 else " · vị trí %.2f" % u.pos
+	lv.add_child(rich("[color=%s]%s · tu vi %d%s[/color]" % [MUTED, Game.realm_name(u), u.pts, where], 12))
+	if u.realm < 2:
+		lv.add_child(_realm_bar(u))
+	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
+	var stat := "♥ Máu %d · ⚔ Công %.1f · ⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [ceili(G.u_max_hp(u)), G.u_dmg(u), G.u_aspd(u), G.u_range(u)]
+	if u.sect == "dan":
+		stat += " · ✚ Hồi %.1f" % G.u_heal(u)
+	lv.add_child(rich(stat, 12))
+	bar_box.add_child(VSeparator.new())
+	# khối giữa: kĩ năng (hợp thành chỉ bằng kéo-thả trên sân)
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 6)
+	bar_box.add_child(mid)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size.y = 58
+	sc.size_flags_vertical = SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	mid.add_child(sc)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 2)
+	sc.add_child(body)
+	_tab_skill(body, u)
+	bar_box.add_child(VSeparator.new())
+	# khối phải: hành động
+	var right := VBoxContainer.new()
+	right.custom_minimum_size.x = 170
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 6)
+	bar_box.add_child(right)
+	var tc := btn("Phế bỏ +%d ◆" % Game.discard_value(u), func():
+		bview.summon_fx.show_unit(uid)
+		act(func(): G.tan_cong(uid)))
+	tc.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
+	right.add_child(tc)
+	right.add_child(btn("✕ Đóng", func(): act(func(): G.sel = -1)))
+
+
+## Một dòng kĩ năng: tên + mô tả ngắn (cắt), rê chuột xem đủ.
+func _skill_line(parent: Control, text: String, tip: String, icon: Texture2D = null) -> void:
+	var r := rich(text, 12)
+	r.autowrap_mode = TextServer.AUTOWRAP_OFF # một dòng, dài thì cắt; mô tả đủ nằm trong tooltip
+	r.clip_contents = true
+	r.mouse_filter = MOUSE_FILTER_PASS
+	r.tooltip_text = tip
+	if icon != null:
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		row.add_theme_constant_override("separation", 6)
+		row.tooltip_text = tip
+		parent.add_child(row)
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.custom_minimum_size = Vector2(28, 28)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.mouse_filter = MOUSE_FILTER_IGNORE
+		row.add_child(picture)
+		r.size_flags_horizontal = SIZE_EXPAND_FILL
+		r.size_flags_vertical = SIZE_SHRINK_CENTER
+		parent = row
+	parent.add_child(r)
+
+
+func _tab_skill(body: Control, u) -> void:
+	var s = VK.SECT[u.sect]
+	var a: Dictionary = s.active
+	if u.realm == 2: # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
+		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1])
+	if u.realm >= 1:
+		_skill_line(body, "[color=#f0c96a]◆ Chủ động:[/color] [b]%s[/b]" % a.name, a.desc)
+	# chỉ bị động đã có: bị động có hiệu ứng (cùng môn / ngũ hành) trước, rồi bị động khác môn (bản chung: chỉ cộng chỉ số)
+	var order: Array = VK.PASSIVES.keys()
+	var ids: Array = u.skills.keys()
+	ids.sort_custom(func(x, y):
+		var ox: bool = Passives.effect_active(u, x)
+		var oy: bool = Passives.effect_active(u, y)
+		return ox if ox != oy else order.find(x) < order.find(y))
+	for id in ids:
+		var lvl: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var active: bool = Passives.effect_active(u, id)
+		var extra := "" if active else " (bản chung, chỉ cộng chỉ số)"
+		_skill_line(body, "[b]%s Lv%d/%d[/b] [color=%s]— %s%s[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV, MUTED, Game.passive_stat_text(id, lvl), extra], Passives.tooltip(id, lvl), Passives.icon(id))
+
+
+func start_run() -> void:
+	G = Game.new(randi() % 1000000, meta.mods())
+	bview.game = G
+	bview.battle = null
+	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
+	strip_key = ""
+	track_key = ""
+	last_stones = -1
+	last_veins = -1
+	hdr_style_key = ""
+	show_screen("play")
+
+
+func start_battle() -> void:
+	if G == null or G.phase != "prep" or rolling or not G.pending_choice_ids().is_empty():
+		return # còn bảng chọn Trúc Cơ chưa chọn: chưa được vào trận
+	var b = G.begin_battle()
+	G.sel = -1
+	bview.speed = 1.0
+	bview.start(b)
+	render_play()
+
+
+## Hết đợt: chờ banner thắng/thua (~2 giây) rồi tự về pha chuẩn bị / màn tổng kết, không cần bấm Tiếp tục.
+const AUTO_CONTINUE_S := 2.0
+
+
+func _on_battle_finished() -> void:
+	render_play()
+	var b = bview.battle
+	await get_tree().create_timer(AUTO_CONTINUE_S).timeout
+	if G != null and b != null and bview.battle == b:
+		_continue_after_battle()
+
+
+func _continue_after_battle() -> void:
+	var b = bview.battle
+	if G == null or b == null:
+		return # đã tự chuyển rồi
+	G.finish_wave(b.over)
+	bview.battle = null
+	if G.phase == "end":
+		meta.add_dao_van(G.dao_van_earned)
+		show_screen("result")
+	else:
+		render_play()
+		_render_overlay()
+
+
+## Thanh tiến độ 30 đợt: đợt đã qua vàng, đợt hiện tại sáng, ô boss tròn (đỏ, vàng khi đã hạ); chỉ dựng lại khi đổi đợt.
+func _render_track() -> void:
+	var key := "%d|%s" % [G.wave, str(G.stats.bosses)]
+	if key == track_key:
+		return
+	track_key = key
+	clear(p_track)
+	for t in PlayUI.wave_track(G.wave, G.stats.bosses):
+		var cr := Panel.new()
+		var col := Color(0.24, 0.2, 0.15)
+		if t.state == "done":
+			col = C_GOLD
+		elif t.state == "cur":
+			col = Color(1.0, 0.85, 0.5)
+		if t.boss:
+			cr.custom_minimum_size = Vector2(14, 14)
+			var sb := box(C_GOLD if t.slain else Color(0.23, 0.1, 0.08), Color(1.0, 0.85, 0.5) if t.state == "cur" else C_RED, 2 if t.state == "cur" else 1, 7, 0)
+			cr.add_theme_stylebox_override("panel", sb)
+			cr.tooltip_text = "Boss đợt %d" % t.w + (" · đã hạ" if t.slain else "")
+		else:
+			cr.custom_minimum_size = Vector2(9, 6)
+			cr.add_theme_stylebox_override("panel", box(col, col, 0, 2, 0))
+		cr.size_flags_vertical = SIZE_SHRINK_CENTER
+		p_track.add_child(cr)
+		if t.boss and t.w < Game.WAVE_COUNT:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 5
+			p_track.add_child(gap)
+
+
+func _render_header() -> void:
+	p_wave.text = "Đợt %d / %d   ·   Chương %s" % [G.wave, Game.WAVE_COUNT, ["I", "II", "III"][mini(2, (G.wave - 1) / 10)]]
+	_render_track()
+	var b = bview.battle
+	if b == null:
+		p_phase.text = "◇  CHUẨN BỊ"
+	elif b.over != "":
+		p_phase.text = "HẾT ĐỢT · %.1fs" % b.t
+	else:
+		p_phase.text = "⚔  GIAO CHIẾN · %.1fs" % b.t
+	p_stones.text = "%d" % G.stones
+	var v: int = maxi(0, G.veins)
+	p_veins.text = "%d" % v
+	p_vein_bar.max_value = G.vein_max
+	p_vein_bar.value = v
+	p_vein_bar.tooltip_text = "Linh mạch %d/%d" % [v, G.vein_max]
+	var low := PlayUI.low_veins(v, G.vein_max)
+	# màu/khung chỉ đặt lại khi đổi trạng thái (hàm này chạy mỗi khung lúc giao chiến)
+	var style_key := "%s|%s" % [b != null, low]
+	if style_key != hdr_style_key:
+		hdr_style_key = style_key
+		var pcol: Color = Color(0.91, 0.34, 0.29) if b != null else C_GOLD
+		p_phase.add_theme_color_override("font_color", pcol)
+		var psb := box(Color(C_RED, 0.16) if b != null else Color(C_GOLD, 0.08), C_RED if b != null else C_GOLD, 1, 16, 7)
+		p_phase.add_theme_stylebox_override("normal", psb)
+		p_veins.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5) if low else C_TEXT)
+	p_relics.text = " · ".join(G.shop.active.map(func(a): return _active_label(a)))
+	p_relics.tooltip_text = "Phù đang hiệu lực:\n" + "\n".join(G.shop.active.map(func(a): return _active_label(a)))
+	p_relics.custom_minimum_size.x = 0.0 if p_relics.text == "" else 240.0
+	# nháy khi tài nguyên đổi; rung thanh linh mạch khi mất linh mạch
+	if last_stones >= 0 and G.stones != last_stones:
+		p_stones.modulate = Color(0.5, 1.0, 0.6) if G.stones > last_stones else Color(1.0, 0.5, 0.45)
+		create_tween().tween_property(p_stones, "modulate", Color.WHITE, 0.5)
+	if last_veins >= 0 and v < last_veins:
+		var tw := create_tween()
+		for a in [-3.0, 3.0, -2.0, 0.0]:
+			tw.tween_property(p_veins, "rotation_degrees", a, 0.05)
+	last_stones = G.stones
+	last_veins = v
+
+
+## "Về màn chính (bỏ ván)": dừng hẳn trận đang chạy (bview._process vẫn chạy khi màn bị ẩn) và bỏ ván.
+func _abandon_run() -> void:
+	bview.battle = null
+	bview.speed = 1.0
+	bview.game = null
+	G = null
+	rolling = false
+	bview.summon_fx.clear_all()
+	show_screen("home")
+
+
+const SHOP_ART = preload("res://assets/shop/items.png")
+
+
+# Ô ảnh theo mã vật phẩm, đọc từ trái sang phải trên atlas.
+const SHOP_ART_IDS := [
+	"tu_linh_tran", "luyen_hu_dinh", "bat_quai_la_ban", "huyen_thiet_lenh", "thanh_moc_tam",
+	"kiem_y_phu", "kim_cang_phu", "loi_an", "dan_huong_phu", "cuong_phong_phu",
+	"huyet_chien_phu", "tu_khi_phu", "nhat_mon_phu", "hoi_linh_dan", "tay_tuy_dan",
+	"cuong_bao_dan", "ho_the_dan", "de_tu_luyen_khi", "de_tu_tu_vi_3",
+]
+
+
+const SHOP_ART_X := [0, 300, 565, 835, 1120, 1402]
+
+
+const SHOP_ART_Y := [0, 285, 565, 829, 1122]
+
+
+func _shop_item_icon(id: String) -> Texture2D:
+	var index := SHOP_ART_IDS.find(id)
+	if index < 0:
+		return null
+	var col := index % 5
+	var row := floori(index / 5.0)
+	var art := AtlasTexture.new()
+	art.atlas = SHOP_ART
+	art.region = Rect2(
+		SHOP_ART_X[col], SHOP_ART_Y[row],
+		SHOP_ART_X[col + 1] - SHOP_ART_X[col], SHOP_ART_Y[row + 1] - SHOP_ART_Y[row]
+	)
+	art.filter_clip = true
+	return art
+
+
+func _render_shop() -> void:
+	if shop_list == null:
+		return
+	clear(shop_list)
+	clear(bag_row)
+	var sh = G.shop
+	shop_refresh.text = "Làm mới · %d◆" % sh.refresh_cost()
+	shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
+	for i in sh.slots.size():
+		var s: Dictionary = sh.slots[i]
+		var it: Dictionary = Shop.item(s.id)
+		# lá phù: nền giấy, chữ mực, giá ở góc dưới
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
+		card.size_flags_stretch_ratio = 1.0
+		card.custom_minimum_size.x = 120
+		card.add_theme_stylebox_override("panel", box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 10))
+		card.tooltip_text = it.desc
+		shop_list.add_child(card)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		card.add_child(v)
+		var nm := label(it.name, 15, C_INK)
+		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		v.add_child(nm)
+		var details := HBoxContainer.new()
+		details.add_theme_constant_override("separation", 6)
+		details.size_flags_vertical = SIZE_EXPAND_FILL
+		details.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(details)
+		var art := TextureRect.new()
+		art.texture = _shop_item_icon(it.id)
+		art.custom_minimum_size = Vector2(38, 38)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.size_flags_vertical = SIZE_SHRINK_CENTER
+		art.mouse_filter = MOUSE_FILTER_IGNORE
+		details.add_child(art)
+		var desc := rich("[color=#4a3b26]%s[/color]" % it.desc, 12)
+		desc.mouse_filter = MOUSE_FILTER_PASS
+		desc.size_flags_horizontal = SIZE_EXPAND_FILL
+		desc.clip_contents = true
+		details.add_child(desc)
+		var foot := HBoxContainer.new()
+		v.add_child(foot)
+		var tag := ""
+		if s.sect != "":
+			tag = VK.SECT[s.sect].name
+		if s.el != "":
+			tag += ("" if tag == "" else " · ") + s.el
+		var tl := label(tag, 11, Color(0.42, 0.34, 0.21))
+		tl.size_flags_horizontal = SIZE_EXPAND_FILL
+		tl.size_flags_vertical = SIZE_SHRINK_CENTER
+		foot.add_child(tl)
+		var idx: int = i
+		var b := btn("Đã mua" if s.sold else "%d ◆" % int(it.price), func(): act(func(): G.shop.buy(G, idx)))
+		primary(b, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
+		b.custom_minimum_size = Vector2(64, 30)
+		b.focus_mode = FOCUS_NONE
+		b.disabled = s.sold or not sh.can_buy(G, i) or rolling
+		foot.add_child(b)
+		if s.sold:
+			card.modulate = Color(1, 1, 1, 0.45)
+	if sh.bag.is_empty():
+		bag_row.add_child(label("(trống)", 11, Color(0.5, 0.45, 0.4)))
+	for i in sh.bag.size():
+		var pit: Dictionary = Shop.item(sh.bag[i].id)
+		var bi: int = i
+		var pb := btn(pit.name, func(): act(func(): G.shop.use_pill(G, bi, G.sel)))
+		pb.icon = _shop_item_icon(pit.id)
+		pb.add_theme_constant_override("icon_max_width", 20)
+		pb.tooltip_text = pit.desc + ("
+Chọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
+		if sh.pill_blocked(G, i):
+			pb.tooltip_text += "\nMáu tông môn đã đầy."
+		pb.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
+		bag_row.add_child(pb)
+
+
+func render_play() -> void:
+	if G == null:
+		return
+	var in_battle: bool = bview.battle != null
+	_render_header()
+	_sync_field_buttons()
+	_render_wave_strip()
+	left_lock.visible = in_battle
+
+	# Tông Môn Chiêu Mộ
+	if not rolling:
+		_update_cells()
+	var odds: Dictionary = PlayUI.roll_odds(G.sym_weights())
+	var parts := []
+	for k in VK.SECT_KEYS + ["tap"]:
+		parts.append("%s %d%%" % [VK.SYM[k], roundi(float(odds[k]) * 100.0)])
+	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
+	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
+	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
+	for rb in respin_btns:
+		rb.disabled = rolling or in_battle or not G.can_respin()
+	var cost: int = G.spin_cost()
+	spin_btn.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
+	spin_btn.disabled = G.stones < cost or in_battle or rolling
+	btn_go.disabled = rolling # đang quay/rơi: chờ triệu hồi xong mới vào trận
+
+	_render_shop()
+	_render_bar()
+	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn

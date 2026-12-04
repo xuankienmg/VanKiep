@@ -1,6 +1,6 @@
 # Việc làm sau
 
-Danh sách ý tưởng và việc đã bàn nhưng chưa làm. Khi bắt tay vào một mục: viết đặc tả trong `docs/superpowers/specs/`, rồi xoá mục đó ở đây (hoặc ghi link sang đặc tả).
+Danh sách ý tưởng và việc đã bàn nhưng chưa làm. Lỗi và chỗ lệch giữa đặc tả với code nằm ở `docs/viec-ton-dong.md`. Khi bắt tay vào một mục: viết đặc tả trong `docs/superpowers/specs/`, rồi xoá mục đó ở đây (hoặc ghi link sang đặc tả).
 
 ## Đổi "Khai quẻ" → "Chiêu mộ" ở phần cây kĩ năng (cho ticket cây)
 

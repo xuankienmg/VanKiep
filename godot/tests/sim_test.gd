@@ -9,11 +9,13 @@ const Passives = preload("res://scripts/passives.gd")
 const Bot = preload("res://tests/bot.gd")
 
 var fails := 0
+## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
+var VERBOSE := OS.get_environment("VK_VERBOSE") != ""
 
 
 func check(cond: bool, name: String) -> void:
 	if cond:
-		print("  PASS ", name)
+		if VERBOSE: print("  PASS ", name)
 	else:
 		fails += 1
 		print("  FAIL ", name)
@@ -858,7 +860,7 @@ func _init() -> void:
 	check(healed == 2, "Hộ Tâm Đan Lv3: một lần hồi cho 2 người")
 	check(not FileAccess.get_file_as_string("res://data/skill_tree.json").contains("shield"), "Cây kĩ năng không còn lá chắn")
 	var gcc = Game.new(14, {"choose_starter_el": true})
-	check(VK.KHAC[gcc.units[0].el] == VK.wave_els(1)[0], "Căn Cốt: Thể tu khởi đầu khắc yêu đợt 1")
+	check(VK.KHAC[gcc.units[0].el] == VK.wave_els(1)[0], "Căn Cốt: Thể tu khởi đầu khắc yêu đợt 1 (khi bật STARTER_UNIT)")
 	check(not g5.has_method("boi_linh_mach") and g5.stones == st5, "Không còn Bồi linh mạch")
 	check(Game.new(18).veins == 10, "Máu khởi đầu 10")
 	check(g5.qi_need() == 2, "Khí vận cần 2 lần trượt")
@@ -954,6 +956,49 @@ func _init() -> void:
 	check(m1.pts == 3 and mpre.pts_to == 3, "Ngộ Tính: lần hợp thành đầu +1 tu vi (xem trước tính cả thưởng)")
 	mt.reset_tree()
 	check(mt.owned.size() == 1 and mt.dao_van == 100, "Tẩy Tủy hoàn đủ Đạo Vận")
+
+	print("== Căn Cốt khi vào ván không có đệ tử")
+	var su_bak = Game.STARTER_UNIT
+	Game.STARTER_UNIT = false
+	var cc_el: String = VK.counter_of(VK.wave_els(1)[0])
+	var gcc0 = Game.new(31, {"choose_starter_el": true})
+	var gcc1 = Game.new(31)
+	var cu0 = gcc0.recruit("kiem")
+	var cu1 = gcc1.recruit("kiem")
+	check(cu0.el == cc_el, "Căn Cốt: đệ tử đầu tiên chiêu mộ mang linh căn khắc yêu đợt 1")
+	check(gcc0.rng.state == gcc1.rng.state, "Căn Cốt không làm lệch luồng ngẫu nhiên")
+	var cu0b = gcc0.recruit("loi")
+	var cu1b = gcc1.recruit("loi")
+	check(cu0b.el == cu1b.el, "Căn Cốt chỉ áp cho đệ tử đầu tiên")
+	var gcc2 = Game.new(31, {"choose_starter_el": true})
+	var bought_el: String = VK.ELS[0] if VK.ELS[0] != cc_el else VK.ELS[1]
+	gcc2.recruit("the", 1, bought_el)
+	check(not gcc2.can_cot_used, "Căn Cốt: đệ tử mua có sẵn linh căn không tiêu Căn Cốt")
+	check(gcc2.recruit("dan").el == cc_el, "Căn Cốt: áp cho người chiêu mộ kế tiếp")
+	Game.STARTER_UNIT = su_bak
+
+	print("== Cây kĩ năng: hoàn Đạo Vận khi cây đổi phiên bản")
+	var rp := "user://_test_profile_refund.json"
+	var c_tb := int(mt.nodes["kim.tu_bao"].cost)
+	var c_lk := int(mt.nodes["kim.linh_kho"].cost)
+	var c_dm := int(mt.nodes["tho.dia_mach"].cost)
+	var fw := FileAccess.open(rp, FileAccess.WRITE)
+	fw.store_string(JSON.stringify({"dao_van": 5,
+		"owned": ["goc", "xoa.nut_cu", "kim.tu_bao", "kim.linh_kho", "tho.dia_mach"],
+		"paid": {"xoa.nut_cu": 3, "kim.tu_bao": c_tb + 1, "kim.linh_kho": c_lk, "tho.dia_mach": c_dm}}))
+	fw.close()
+	var mr = Meta.new(rp)
+	check(mr.dao_van == 5 + 3 + (c_tb + 1) + c_lk, "Hoàn: nút bị xoá, nút đổi giá (theo giá đã trả), nút mất điều kiện")
+	check(mr.owned == ["goc", "tho.dia_mach"], "Hoàn: chỉ giữ nút còn hợp lệ")
+	check(mr.refund_notes.size() == 3, "Hoàn: báo người chơi từng nút được hoàn")
+	var mr2 = Meta.new(rp)
+	check(mr2.refund_notes.is_empty() and mr2.dao_van == mr.dao_van, "Hoàn: hồ sơ đã lưu lại, không hoàn hai lần")
+	fw = FileAccess.open(rp, FileAccess.WRITE)
+	fw.store_string(JSON.stringify({"dao_van": 2, "owned": ["goc", "kim.tu_bao"]}))
+	fw.close()
+	var mr3 = Meta.new(rp)
+	check(mr3.owned == ["goc", "kim.tu_bao"] and mr3.dao_van == 2 and mr3.refund_notes.is_empty(), "Hồ sơ cũ chưa có giá đã trả: giữ nguyên nút hợp lệ")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp))
 
 	print("== Cây kĩ năng: nút tài nguyên đã giảm")
 	var mm = Meta.new("")

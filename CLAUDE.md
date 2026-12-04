@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `godot/` — dự án Godot (mở bằng `--path godot`). Không có class_name/autoload: các script nạp nhau bằng `preload("res://scripts/...")` và thường đặt alias `VK` (data), `Game`, `Battle`, `Meta`.
 - `van-kiep-dac-ta.md` — đặc tả cơ chế chính; `cay-ky-nang-dac-ta.md` — đặc tả cây kĩ năng meta. **Con số trong đặc tả có thể lệch với code** (vd. đặc tả ghi 8 linh thạch khởi đầu, code/test là 50). Khi lệch, `tests/sim_test.gd` phản ánh luật hiện hành.
-- `docs/TODO.md` — việc làm sau / ý tưởng đã bàn chưa làm (vd đề xuất môn phái mới).
+- `docs/TODO.md` — việc làm sau / ý tưởng đã bàn chưa làm (vd đề xuất môn phái mới); `docs/viec-ton-dong.md` — rà soát lỗi và chỗ lệch đặc tả/code.
 - `docs/balance.md` — trạng thái cân bằng, núm, cách đo, lịch sử (cập nhật khi chỉnh cân bằng). Cây kĩ năng do ticket khác phụ trách: không sửa khi cân bằng.
 - `docs/superpowers/specs|plans/` — thiết kế & kế hoạch triển khai đang làm (vd. mở rộng roguelite 30 đợt).
 - `design/` — mockup HTML các màn (Home/Play/Result/SkillTree), brief sinh asset/âm thanh, `sfx-demo.html` (nguồn DSP của bộ âm thanh).
@@ -33,7 +33,7 @@ godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd   # -> user:
 godot --path godot                                           # chạy game
 ```
 
-Ảnh `user://` nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Không có framework test: mỗi test là một `SceneTree` script với `check(cond, name)` in `PASS/FAIL`; muốn chạy một phần thì tạm comment các khối `print("== ...")` khác trong `_init`.
+Ảnh `user://` nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Không có framework test: mỗi test là một `SceneTree` script với `check(cond, name)`; mặc định chỉ in `FAIL` + dòng tổng kết (đặt biến môi trường `VK_VERBOSE=1` để in cả `PASS`); muốn chạy một phần thì tạm comment các khối `print("== ...")` khác trong `_init`.
 
 Công cụ asset (chạy từ thư mục gốc):
 - `node tools/sfx/build_sfx.mjs` — trích DSP từ `design/sfx-demo.html`, xuất `godot/assets/sfx/*.wav` và `godot/assets/music/*_loop.wav`.
@@ -55,7 +55,7 @@ Tách rõ **mô phỏng thuần** (RefCounted, không Node, test được headle
 - `scripts/shop.gd` + `data/items.json` — Phường Thị: hàng bán mỗi pha chuẩn bị (4 ô, luồng ngẫu nhiên riêng), túi đan, món đang hiệu lực; `eff(stat, sect)` là nguồn duy nhất của hiệu ứng item, `game.gd` đọc khi tính chỉ số/bàn quay/giá quay/khí vận/thưởng đợt. Không còn hệ cổ vật riêng (`relics`) hay phase `relic`.
 - `tests/bot.gd` — bot dùng chung cho `sim_test.gd` và `balance.gd` (mua hàng → chiêu mộ → hợp thành → đánh).
 - `scripts/play_ui.gd` — hàm static thuần cho màn chơi (phóng sân, nhóm yêu, xác suất) — kiểm thử ở `ui_test.gd`.
-- `scripts/main.gd` — Control gốc (`main.tscn`), dựng toàn bộ UI bằng code (không có scene con), 4 màn qua `show_screen()`: home / tree / play / result. Giữ `meta`, `sfx`, ván hiện tại `G`.
+- `scripts/main.gd` — Control gốc (`main.tscn`), dựng toàn bộ UI bằng code (không có scene con), 4 màn qua `show_screen()`: home / tree / play / result. Giữ `meta`, `sfx`, ván hiện tại `G`. Bản thân file chỉ có `_ready`/`_process`; mã từng màn nằm ở `scripts/ui/` theo **chuỗi kế thừa** `ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main` (cùng một đối tượng, chung mọi biến): `ui_base` (hằng, biến trạng thái, theme, hàm dựng control, `show_screen`), `ui_home`, `ui_tree`, `ui_result` (+ lớp phủ: bảng chọn Trúc Cơ, bảng giữ/thay bị động `_render_swap`), `ui_board` (hiệu ứng chiêu mộ, kéo-thả, tắt tiếng), `ui_play` (màn game: thanh tiến độ, dải yêu, bảng chi tiết, dock Đội hình + Phường Thị). Thêm biến trạng thái UI vào `ui_base`; hàm định nghĩa ở tầng sau mà tầng trước cần gọi thì khai báo hàm rỗng cùng chữ ký ở cuối `ui_base` (mục "HÀM KHAI BÁO TRƯỚC").
 - `scripts/battle_view.gd` — vẽ sân (900×380, 3 hàng chiều sâu, phối cảnh) bằng `_draw`; kéo-thả đệ tử lúc chuẩn bị (phát signal `unit_placed`/`unit_merged`), phát lại trận từ `battle.gd`.
 - `scripts/tree_view.gd`, `summon_fx.gd` (chỉ hình ảnh, không đụng sim), `sfx.gd` (ưu tiên file `assets/sfx/<tên>.ogg|.wav`, thiếu thì tổng hợp bằng code).
 

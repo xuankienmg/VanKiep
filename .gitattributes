@@ -1,0 +1,4 @@
+# Godot luôn ghi các file này bằng LF. Giữ LF khi checkout để core.autocrlf không làm
+# git status báo "đã sửa" hàng loạt file .import sau mỗi lần Godot import lại.
+*.import text eol=lf
+*.uid text eol=lf
