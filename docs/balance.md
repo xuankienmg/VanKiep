@@ -1,6 +1,6 @@
 # Cân bằng Vận Kiếp
 
-Cập nhật: 2026-12-04. Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
+Cập nhật: 2026-12-05. Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
 
 ## 1. Mục tiêu
 
@@ -17,20 +17,21 @@ Bản demo hiện cố ý để dễ hơn mục tiêu; người dùng đã chấ
 
 ## 2. Trạng thái hiện tại
 
-| Phương án | Thắng | Hợp/ván | Tu vi max | Kết Đan | Đợt TB | Thua/ván |
-|---|---|---|---|---|---|---|
-| Mặc định, cây trống | **56,7%** | 68,3 | 80,4 | 57,0% | 18,4 | 1,75 |
-| Mặc định, cây đầy | **95,7%** | 121,0 | 142,3 | 96,7% | 29,1 | 1,03 |
-| Yêu ×4 / ×1, cây trống | 52,0% | 63,1 | 74,4 | 52,3% | 17,2 | 1,78 |
-| Yêu ×4 / ×1, cây đầy | 95,0% | 120,9 | 142,2 | 96,3% | 29,0 | 1,17 |
-| Yêu ×4,5 / ×1,2, cây trống | 43,7% | 53,0 | 62,9 | 44,0% | 14,8 | 1,85 |
-| Yêu ×4,5 / ×1,2, cây đầy | 89,3% | 115,0 | 135,4 | 91,7% | 27,7 | 1,31 |
+Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa, yêu đông dần theo đợt). Số từ `balance.gd`, N = 300.
+
+| Phương án | Thắng | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|
+| **Mặc định (yêu ×3,25 / ×1, số yêu +12%/đợt), cây trống** | **19,0%** | 37,3 | 11,1 | 1,86 |
+| **Mặc định, cây đầy** | **61,3%** | 135,8 | 26,7 | 0,47 |
+| Yêu ×3 / ×1, cây trống | 21,3% | 40,1 | 11,8 | 1,89 |
+| Yêu ×3 / ×1, cây đầy | 62,7% | 137,0 | 26,9 | 0,42 |
+| Yêu ×3,5 / ×1, cây trống | 16,0% | 34,0 | 10,4 | 1,91 |
+| Yêu ×3,5 / ×1, cây đầy | 58,7% | 134,3 | 26,5 | 0,53 |
 
 Đánh giá:
-- **Cây trống** đã giảm đáng kể (87% → 57%) sau khi hãm hợp thành, nhưng vẫn cao hơn mục tiêu ~20%.
-- **Cây đầy** gần như luôn thắng (96%). Khoảng cách trống/đầy là 39 điểm, đúng cỡ mục tiêu, nhưng cả hai mức đều quá cao.
-- **Việc tiếp theo** (chờ người dùng chơi thử): hạ mức chung bằng kinh tế hoặc sức yêu, theo skill `balancing-van-kiep`.
-- **Cây kĩ năng** (`data/skill_tree.json`, khoảng cách trống/đầy) **do ticket khác phụ trách**. Đợt cân bằng này không sửa cây. Số "cây đầy" ở đây chỉ dùng để tham khảo.
+- **Đạt cả hai mục tiêu** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
+- Cây trống thua sớm: đợt TB ~11, phần lớn ván không qua boss đầu (đợt 10). Nếu chơi thử thấy đầu ván quá gắt, núm đầu tiên nên xét là kinh tế đầu ván hoặc `ENEMY_HP_MULT`, không phải số yêu (số yêu không đổi ở đợt 1).
+- Cây kĩ năng (`data/skill_tree.json`) không sửa trong đợt này.
 
 ## 3. Núm chỉnh
 
@@ -47,8 +48,10 @@ Tất cả là `static var`, nên test và bot đổi được. Giá trị dư�
 | `Game.LOSS_STREAK_BONUS` | [0, 5, 10] | Phụ thu khi thua liên tiếp |
 | `Game.TAM_TAI_STONES` | 5 | |
 | `Game.DISCARD_PER_PTS` | 2 | Linh thạch nhận lại khi phế bỏ, mỗi tu vi |
-| `Battle.ENEMY_HP_MULT` / `DMG_MULT` | 3,5 / 1,0 | Hệ số máu / công yêu chung |
+| `Battle.ENEMY_HP_MULT` / `DMG_MULT` | 3,25 / 1,0 | Hệ số máu / công yêu chung (trước 2026-12-05: 3,5) |
 | `VK.HP_PER_WAVE` / `DMG_PER_WAVE` | 0,08 / 0,05 | Máu / công yêu tăng mỗi đợt (`VK.wave_scale`) |
+| `VK.COUNT_PER_WAVE` | 0,12 | Số yêu mỗi nhóm thường × (`COUNT_MULT` + 0,12 × (đợt − 1)), làm tròn; boss giữ 1 (`VK.group_count`). Đợt 10 ×2,08, đợt 30 ×4,48 |
+| `VK.COUNT_MULT` | 1,0 | Hệ số số yêu phẳng (mọi đợt). **Đừng tăng**: thua mất 1 máu mỗi yêu còn sống, ×1,25 đã làm một lần thua ở đợt 3–4 là hết ván (cây trống 5%) |
 
 Hằng (không phải núm):
 - Khởi đầu 50 linh thạch, 10 linh mạch.
@@ -154,6 +157,9 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-04 | Tối đa 5 bị động mỗi đệ tử, bảng giữ/thay (cuối ván từ ~11 bị động xuống 5) | 87,3% | 99,0% |
 | 2026-12-04 | **Hãm hợp thành:** hệ số tu vi 1,0 → 0,25, hãm 10% sau Kết Đan (đệ tử mạnh nhất từ ×~120 xuống ×~4,5) | **56,7%** | **95,7%** |
 | 2026-12-04 | Vòng Bát Quái: trung cung không ra Tạp khí (trúng ≥1 đường ~21% → ~23,8%), linh căn theo viền (vẫn đều 20%/hành), xoay vòng 45° thay xoay cột (bot không dùng) | 60,7% (đợt TB 19,4) | 96,3% |
+| 2026-12-05 | Đo lại sau khi gộp cây truyền thừa v3 (79 nút) | 60,7% | 99,7% |
+| 2026-12-05 | **Bị động kế thừa từ môn khác: có hiệu ứng, không cộng chỉ số** (trước: chỉ cộng chỉ số, không hiệu ứng) | 36,3% | 88,3% |
+| 2026-12-05 | **Chốt:** yêu ×3,25 / ×1, số yêu +12%/đợt (`COUNT_PER_WAVE`) | **19,0%** | **61,3%** |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
@@ -172,3 +178,14 @@ Hãm riêng sau Kết Đan không làm đổi tỉ lệ thắng, vì bot thua �
 
 - Chỉ tăng sức yêu thì không đạt được cả hai mục tiêu: ×10 / ×6 cho ra 23% / 98%.
 - Đã giảm 4 nút tài nguyên của cây kĩ năng (Song Tu, Đại Diễn, Thanh Mộc Hộ Mạch, Địa Mạch, Hộ Sơn Trận) theo `tree_ablation.gd`. Ở mức dễ khi đó cả hai phương án đều bão hoà nên chưa thấy khác biệt.
+
+### Dò cân bằng sau cây v3 (2026-12-05)
+
+Trước khi đổi luật bị động (N = 300 trừ khi ghi khác):
+- Cây đầy 100% ngay cả ở trần cứng yêu ×6 / ×2; phải ×15–20 / ×4–5 mới xuống ~30–65% → khoảng cách không sửa được bằng sức yêu/kinh tế.
+- Chỉ kinh tế + sức yêu: ×6 / ×1,5, thưởng 10 + 3 → 21,7% / 98,7%; ×6 / ×2, 12 + 3 → 19,3% / 98,7%.
+- Tăng `HP_PER_WAVE`/`DMG_PER_WAVE` (0,12/0,08; 0,16/0,10) hầu như không đổi cây trống (bot thua ở đợt đầu).
+- Số yêu phẳng ×1,25–×2 (N = 100): cây trống 2–8% bất kể máu yêu (một lần thua là hết 10 máu).
+- Số yêu tăng theo đợt là núm đánh vào cuối ván, nơi chỉ cây đầy tới được: ×4 / ×1, 15 + 4, +15%/đợt → 22,3% / 70,3%.
+
+Sau luật bị động kế thừa (mốc 36,3% / 88,3%): N = 100 với ×3,5 / ×1, 15 + 4 và số yêu +3% / +5% / +7% / +10% mỗi đợt → cây trống 33 / 28 / 25 / 18%, cây đầy 84 / 82 / 79 / 73%; chỉ giảm kinh tế (12 + 3, không thêm yêu) → 25% / 87%. Bảng N = 300 ở mục 2 là kết quả chốt.

@@ -202,7 +202,7 @@ func _render_swap(u) -> void:
 	modal_box.add_child(label("Hoặc thay một bị động đang có bằng %s Lv%d:" % [Game.skill_name(new_id), new_lv], 13, Color(0.75, 0.7, 0.62)))
 	for sid in u.skills:
 		var old_id: String = sid
-		var note := "" if Passives.effect_active(u, old_id) else " (bản chung)"
+		var note := "" if Passives.stat_active(u, old_id) else " (kế thừa)"
 		modal_box.add_child(_passive_btn(old_id, mini(VK.MAX_LV, int(u.skills[old_id])), "Thay" + note, func():
 			G.resolve_swap(uid, old_id)
 			sfx.play("unlock")

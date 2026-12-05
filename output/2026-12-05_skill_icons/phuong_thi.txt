@@ -1,0 +1,20 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 4 rows, equal cells, perfectly regular grid. Exactly 15 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #D98C3F accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: one perfectly flat saturated magenta #FF00FF chroma-key background across the whole sheet, including enclosed holes. Never use magenta or pink in the foreground. No checkerboard. All icons entirely separated by ample magenta empty space.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: a compact two-wheeled wooden merchant handcart with one covered bundle.
+Cell row 1, column 2: one plump drawstring pouch tied with a simple cord.
+Cell row 1, column 3: one round medicinal pill on a small weighing scale pan.
+Cell row 1, column 4: two interlocking jade rings forming a clean double loop.
+Cell row 2, column 1: a small parcel with a bold curved refresh arrow above it.
+Cell row 2, column 2: one square-hole coin threaded with a red loyalty knot.
+Cell row 2, column 3: a compact closed wooden box secured by a simple hanging lock.
+Cell row 2, column 4: one radiant faceted diamond on a low pedestal.
+Cell row 3, column 1: a compact balance scale with two square-hole coins.
+Cell row 3, column 2: a five-compartment market tray, five clearly visible inset squares.
+Cell row 3, column 3: one robed recruit bust holding a small spear diagonally.
+Cell row 3, column 4: one open treasure chest with a single star jewel inside.
+Cell row 4, column 1: one ornate but simple bronze ritual bell with a long handle.
+Cell row 4, column 2: one upright paper talisman with a single bold flame emblem, no calligraphy.
+Cell row 4, column 3: one tripod alchemy cauldron with a round lid.

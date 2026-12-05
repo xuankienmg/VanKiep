@@ -40,10 +40,16 @@ static func icon(id: String) -> Texture2D:
 
 ## Skill id có hiệu ứng hoạt động với đệ tử u không (ngũ hành: mọi người; còn lại: cùng môn).
 static func effect_active(u, id: String) -> bool:
+	return VK.PASSIVES.has(id)
+
+
+## Bị động có cộng chỉ số cơ bản (stats) cho u không: chỉ bị động cùng môn và bị động ngũ hành Trúc Cơ.
+## Bị động kế thừa từ môn khác (hợp thành khác môn) chỉ có hiệu ứng, không cộng chỉ số (luật 2026-12-05).
+static func stat_active(u, id: String) -> bool:
 	var p: Dictionary = VK.PASSIVES.get(id, {})
 	if p.is_empty():
 		return false
-	return p.tier == "truc_co_hanh" or p.get("sect", "") == u.sect
+	return p.tier == "truc_co_hanh" or p.get("sect", "") == String(u.get("sect", ""))
 
 
 ## Hiệu ứng đang hiệu lực của đệ tử u (Lv5 thay Lv3). Mỗi phần tử là bản sao của dict hiệu ứng, thêm `src` = id skill.
@@ -174,5 +180,5 @@ static func tooltip(id: String, lv: int) -> String:
 			texts.append(fx_text(e))
 		lines.append("Lv%d (%s): %s" % [mark, "đã mở" if lv >= mark else "chưa mở", "; ".join(texts)])
 	if p.tier != "truc_co_hanh":
-		lines.append("Hiệu ứng chỉ hoạt động khi cùng môn; khác môn chỉ cộng chỉ số.")
+		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
 	return "\n".join(lines)

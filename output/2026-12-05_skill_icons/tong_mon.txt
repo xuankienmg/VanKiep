@@ -1,0 +1,17 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 4 rows, equal cells, perfectly regular grid. Exactly 12 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #4AA3E8 accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: one perfectly flat saturated magenta #FF00FF chroma-key background across the whole sheet, including enclosed holes. Never use magenta or pink in the foreground. No checkerboard. All icons entirely separated by ample magenta empty space.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: one robed disciple bust with one small plus sign beside the shoulder.
+Cell row 1, column 2: one branching spirit root with three broad tips.
+Cell row 1, column 3: one robed disciple bust beneath a small five-point star.
+Cell row 1, column 4: one young bamboo shoot rising above a single ascending chevron.
+Cell row 2, column 1: one dissolving disciple silhouette turning into a single spirit stone.
+Cell row 2, column 2: one round golden cultivation core nestled inside a single crescent.
+Cell row 2, column 3: two open hands passing a single qi orb between them.
+Cell row 2, column 4: one branching spirit root encircled by a broad turning arrow.
+Cell row 3, column 1: two robed disciple busts side by side.
+Cell row 3, column 2: one strong stylized tiger paw print with four broad toe pads.
+Cell row 3, column 3: one simple diamond formation with four round corner anchors.
+Cell row 3, column 4: one wooden puppet head and shoulders with two simple ball joints.

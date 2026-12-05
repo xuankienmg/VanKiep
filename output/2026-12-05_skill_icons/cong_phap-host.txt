@@ -1,0 +1,19 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 4 rows, equal cells, perfectly regular grid. Exactly 14 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #5CB85C accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: TRUE transparent alpha, not magenta, no checkerboard. Leave all empty areas transparent.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: one open lotus blossom with five broad petals and a bright center.
+Cell row 1, column 2: one open book with three thick page tabs, no writing.
+Cell row 1, column 3: five broad interlocking elemental teardrops arranged as a small wheel.
+Cell row 1, column 4: one strong shoulder and forearm silhouette striking a triangular rock.
+Cell row 2, column 1: one sword tip piercing a small cracked shield.
+Cell row 2, column 2: one paper talisman bearing a bold lightning bolt above one flame.
+Cell row 2, column 3: one round medicinal pill with four bold burst rays.
+Cell row 2, column 4: one seated guardian bust with a broad protective halo arc.
+Cell row 3, column 1: three upright swords fanned out like a lotus.
+Cell row 3, column 2: three bold lightning bolts descending from one small cloud.
+Cell row 3, column 3: one large luminous medicinal pill cradled by two protective crescents.
+Cell row 3, column 4: one small open book surrounded by a bold turning arrow.
+Cell row 4, column 1: one large three-tongued flame with a bright core.
+Cell row 4, column 2: two rolled scrolls tied together by a single cord.

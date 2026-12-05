@@ -77,5 +77,17 @@ func _process(_d: float) -> bool:
 			main._render_stats()
 		126:
 			snap("stats_run")
+			# ván mới: chiêu mộ 1 lần rồi chọn cung Đông Bắc để rút lại (vòng vàng quanh cung + nút "Cải vận")
+			main.start_run()
+			main.G.stones = 99
+			main.G.spin()
+			main.G.steps = [] # bỏ hoạt cảnh quay: hiện ngay bàn cuối
+			main.render_play()
+			main._select_cell(2)
+		134:
+			snap("reroll_select")
+			main.do_reroll()
+		140:
+			snap("reroll_rolling") # chỉ cung được chọn đang nhảy hình
 			return true
 	return false

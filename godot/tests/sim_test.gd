@@ -58,6 +58,10 @@ func test_30_dot_boss() -> void:
 		sk_ok = sk_ok and VK.ENEMY.has(id) and VK.ENEMY[id].get("boss", false) and VK.ENEMY[id].get("skill", "") == skills[id]
 	check(sk_ok, "Ba boss có cờ boss và chiêu riêng")
 	check(VK.boss_waves() == [10, 20, 30], "boss_waves() = [10, 20, 30]")
+	var cpw: float = VK.COUNT_PER_WAVE
+	VK.COUNT_PER_WAVE = 0.12
+	check(VK.group_count(["lang", "Mộc", 3], 1) == 3 and VK.group_count(["lang", "Mộc", 3], 11) == 7 and VK.group_count(["lang_vuong", "Mộc", 1], 10) == 1, "Số yêu tăng theo đợt (+12%/đợt), boss vẫn 1")
+	VK.COUNT_PER_WAVE = cpw
 	check(VK.enemy_tex("lang") == VK.ENEMY.lang.tex, "Yêu thường dùng sprite của mình")
 	check(VK.tex(VK.enemy_tex("lang_vuong")) != null and VK.tex(VK.enemy_tex("huyen_quy")) != null, "Boss luôn có sprite (thiếu thì dùng sprite cùng loài)")
 
@@ -360,7 +364,8 @@ func _init() -> void:
 	gl1.units.clear() # trận không có đệ tử
 	var bl1 = gl1.begin_battle()
 	bl1.run_to_end()
-	check(bl1.veins_lost == VK.BOSS_LOSS + 6, "Boss (Lang Vương) tính 5 máu, 6 yêu lang mỗi con 1")
+	var n_lang10: int = VK.group_count(["lang", "Mộc", 6], 10) # 6 yêu lang × hệ số số yêu đợt 10
+	check(bl1.veins_lost == VK.BOSS_LOSS + n_lang10, "Boss (Lang Vương) tính 5 máu, %d yêu lang mỗi con 1" % n_lang10)
 	gl1.finish_wave("lose")
 	check(gl1.phase == "end" and gl1.result == "lose", "Thua đợt boss mà hết máu là thua ván")
 	var gl2 = Game.new(36, {"block_first_leak": true})
@@ -697,8 +702,8 @@ func _init() -> void:
 	p2.pos = 3.0
 	pv.units.append_array([p1, p2, p3])
 	var pre_x: Dictionary = pv.merge_preview(p1.id, p3.id)
-	check(not pre_x.is_empty() and pre_x.learned == [["the.a", 1]] and pre_x.leveled.is_empty() and pre_x.d_hp == 24, "Xem trước: khác môn → học Bất Hoại Thể Lv1 (+24 máu)")
-	check(Game.merge_preview_lines(pre_x).has("Học Bất Hoại Thể Lv1 (+24 máu)"), "Xem trước khác môn: dòng 'Học … Lv1'")
+	check(not pre_x.is_empty() and pre_x.learned == [["the.a", 1]] and pre_x.leveled.is_empty() and pre_x.d_hp == 0, "Xem trước: khác môn → học Bất Hoại Thể Lv1 (kế thừa: không cộng máu)")
+	check(Game.merge_preview_lines(pre_x).has("Học Bất Hoại Thể Lv1 (kế thừa, chỉ hiệu ứng)"), "Xem trước khác môn: dòng 'Học … Lv1 (kế thừa…)'")
 	var pre: Dictionary = pv.merge_preview(p1.id, p2.id)
 	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 1, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, còn 1 lần")
 	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 5 and pre.move_to_field and pre.learn_active == "", "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
@@ -766,18 +771,18 @@ func _init() -> void:
 	st_k.pts = 2
 	check(is_equal_approx(gsk.u_dmg(st_k), (VK.SECT.kiem.dmg + 4.0) * gsk.pts_mult(st_k)), "Công = (công môn + 4) × hệ số tu vi")
 	st_k.skills = {"kiem.a": 1, "the.b": 2, "loi.a": 1, "dan.b": 1}
-	check(is_equal_approx(gsk.u_max_hp(st_k), (VK.SECT.kiem.hp + 32.0 + 8.0 + 24.0) * gsk.pts_mult(st_k)) and is_equal_approx(gsk.u_dmg(st_k), (VK.SECT.kiem.dmg + 5.0) * gsk.pts_mult(st_k)), "Không còn thủ: bị động cũ cộng máu; bị động khác môn vẫn cộng công")
+	check(is_equal_approx(gsk.u_max_hp(st_k), VK.SECT.kiem.hp * gsk.pts_mult(st_k)) and is_equal_approx(gsk.u_dmg(st_k), (VK.SECT.kiem.dmg + 4.0) * gsk.pts_mult(st_k)), "Bị động kế thừa từ môn khác không cộng máu/công; bị động môn mình vẫn cộng")
 	check(is_equal_approx(gsk.u_aspd(st_k), VK.SECT.kiem.aspd) and is_equal_approx(gsk.u_range(st_k), VK.SECT.kiem.range), "Có tốc đánh và tầm đánh")
 	var st_d = gsk.make_unit("dan")
 	st_d.skills = {"dan.a": 2}
 	check(is_equal_approx(gsk.u_heal(st_d), 9.8) and is_equal_approx(gsk.u_max_hp(st_d), 54.0), "Hồi Xuân Đan Lv2: hồi 9,8 và máu +24")
-	# bị động khác môn: chỉ cộng chỉ số, không có hiệu ứng riêng
+	# bị động kế thừa từ môn khác: có hiệu ứng, không cộng chỉ số (luật 2026-12-05)
 	var ft = gsk.make_unit("the")
 	ft.skills = {"loi.a": 3}
-	check(Passives.effects(ft).is_empty() and Game.skill_level(ft, "loi.a") == 3, "Thể tu có Định Thân Phù Lv3 (bản chung): không có hiệu ứng riêng")
+	check(Passives.effects(ft).size() == 1 and Passives.effects(ft)[0].type == "slow_override" and is_equal_approx(gsk.u_max_hp(ft), VK.SECT.the.hp * gsk.pts_mult(ft)), "Thể tu có Định Thân Phù Lv3 (kế thừa): có hiệu ứng, không cộng máu")
 	var fl = gsk.make_unit("loi")
 	fl.skills = {"loi.a": 3, "the.a": 3}
-	check(Passives.effects(fl).size() == 1 and Passives.effects(fl)[0].type == "slow_override", "Lôi phù sư có hiệu ứng bị động môn mình (bản chung Thể tu thì không)")
+	check(Passives.effects(fl).size() == 2, "Lôi phù sư có hiệu ứng cả bị động môn mình lẫn bị động kế thừa")
 	# Trúc Cơ: thêm bị động môn mình còn thiếu ở cấp 1
 	var gt = Game.new(33)
 	var tcu = gt.make_unit("kiem")
@@ -928,12 +933,12 @@ func _init() -> void:
 					if q < nus.size():
 						el_count[nus[q].el] = int(el_count.get(nus[q].el, 0)) + 1
 					q += 1
-			if gb.can_respin():
-				gb.rotate_ring()
+			if gb.can_reroll(Game.CENTER):
+				gb.reroll_cell(Game.CENTER)
 				for st in gb.steps:
 					if st.grid[Game.CENTER] == "tap":
 						center_ok = false
-	check(center_ok, "Trung cung không bao giờ ra Tạp khí (quay, rơi combo, xoay vòng)")
+	check(center_ok, "Trung cung không bao giờ ra Tạp khí (quay, rơi combo, rút lại cung)")
 	check(els_ok, "Mỗi lần chiêu mộ có đủ 9 hành viền hợp lệ")
 	check(el_ok, "Đệ tử chiêu mộ mang linh căn theo viền của đường trúng")
 	var el_tot := 0
@@ -984,7 +989,8 @@ func _init() -> void:
 	var g3 = Game.new(3)
 	g3.wave = 3
 	var b3 = g3.begin_battle()
-	check(b3.q.size() == 6, "Đợt 3 gộp 4 Phong hồ + 2 Yêu lang")
+	var n3: int = VK.group_count(["ho", "Hỏa", 4], 3) + VK.group_count(["lang", "Kim", 2], 3)
+	check(b3.q.size() == n3 and n3 == 7, "Đợt 3 gộp 4 Phong hồ + 2 Yêu lang (× số yêu đợt 3 = 5 + 2)")
 	check(b3.units.size() == 1 and is_equal_approx(b3.units[0].pos, 5.0) and b3.units[0].row == 1, "Trận dùng vị trí & hàng của đệ tử")
 
 	print("== Cây kĩ năng")
@@ -1126,48 +1132,75 @@ func _init() -> void:
 			wins2 += 1
 	print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
 
-	print("== Xoay vòng ngoài 45° (1 lần mỗi đợt)")
-	var rr: Array = Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"])
-	# B(1)→ĐB(2), ĐB(2)→Đ(5), Đ(5)→ĐN(8), ĐN(8)→N(7), N(7)→TN(6), TN(6)→T(3), T(3)→TB(0), TB(0)→B(1)
-	check(rr == ["d", "a", "b", "g", "X", "c", "h", "i", "f"], "Xoay vòng: 8 cung ngoài dịch 1 nấc theo chiều kim đồng hồ, trung cung đứng yên")
-	var cross_ok := true
-	for sd in range(1, 301):
-		var gx = Game.new(9000 + sd)
-		var gq: Array = []
-		for i in 9:
-			gq.append(gx.roll_cell(i))
-		var cross_before: int = gx.line_hits(gq).filter(func(li): return int(Game.LINES[li][1]) == Game.CENTER).size()
-		var cross_after: int = gx.line_hits(Game.ring_rotated(gq)).filter(func(li): return int(Game.LINES[li][1]) == Game.CENTER).size()
-		if cross_before != cross_after:
-			cross_ok = false
-	check(cross_ok, "Xoay 45° không đổi số đường xuyên tâm trúng (chỉ hàng/cột ngoài đổi)")
+	print("== Rút lại 1 cung (1 lần mỗi đợt)")
 	var gr0 = Game.new(7)
-	check(not gr0.can_respin(), "Chưa chiêu mộ thì chưa xoay lại được")
+	check(not gr0.can_reroll(), "Chưa chiêu mộ thì chưa rút lại cung được")
+	check(not gr0.reroll_cell(0), "Chưa có bàn: reroll_cell không làm gì")
 	gr0.stones = 99
 	gr0.spin()
 	var miss0: int = gr0.miss
 	var spins0: int = gr0.stats.spins
 	var rbefore: Array = gr0.grid.duplicate()
 	var rub: int = gr0.units.size()
-	check(gr0.can_respin(), "Có bàn rồi thì xoay lại được")
+	check(gr0.can_reroll() and gr0.can_reroll(0) and gr0.can_reroll(Game.CENTER), "Có bàn rồi thì rút lại được, cả trung cung")
+	check(not gr0.can_reroll(9) and not gr0.reroll_cell(-1), "Chỉ số cung ngoài 0–8 bị từ chối")
 	var els0: Array = gr0.els.duplicate()
-	gr0.rotate_ring()
+	check(gr0.reroll_cell(2), "Rút lại cung 2")
 	var rgrid: Array = gr0.steps[0].grid
-	check(rgrid == Game.ring_rotated(rbefore), "Xoay vòng: bàn đầu = bàn cũ dịch 1 nấc, không rút mới")
-	check(gr0.els == els0, "Xoay vòng: viền hành đứng yên")
+	var others_same := true
+	for i in 9:
+		if i != 2 and rgrid[i] != rbefore[i]:
+			others_same = false
+	check(others_same, "Rút lại cung: 8 cung kia giữ nguyên")
+	check(rgrid[2] != rbefore[2], "Rút lại cung: ký hiệu mới khác ký hiệu cũ")
+	check(gr0.els == els0, "Không có Hoành Chuyển: viền hành đứng yên")
 	var rnh := 0
 	for s in gr0.steps:
 		rnh += s.hits.size()
-	check(gr0.units.size() - rub == rnh, "Xoay vòng: mỗi đường trúng chiêu mộ 1 đệ tử")
-	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Xoay vòng không đổi Khí vận, không tính lần chiêu mộ")
-	check(not gr0.can_respin(), "Đã dùng thì hết lượt trong đợt")
+	check(gr0.units.size() - rub == rnh, "Rút lại cung: mỗi đường trúng chiêu mộ 1 đệ tử")
+	check(gr0.miss == miss0 and gr0.stats.spins == spins0, "Rút lại cung không đổi Khí vận, không tính lần chiêu mộ")
+	check(int(gr0.stats.rerolls) == 1 and gr0.rerolls_used == 1, "Đếm 1 lượt rút lại")
+	check(not gr0.can_reroll() and not gr0.reroll_cell(0), "Đã dùng thì hết lượt trong đợt")
+	# tất định: cùng seed + cùng thao tác → cùng kết quả
+	var rr1 = Game.new(21)
+	var rr2 = Game.new(21)
+	for rrg in [rr1, rr2]:
+		rrg.stones = 99
+		rrg.spin()
+		rrg.reroll_cell(5)
+	check(rr1.steps[0].grid == rr2.steps[0].grid and rr1.grid == rr2.grid and rr1.units.size() == rr2.units.size(), "Rút lại cung tất định theo seed")
+	# trung cung: nhiều seed, ký hiệu mới không bao giờ là Tạp khí và luôn đổi
+	var c_ok := true
+	for sd in range(1, 201):
+		var gc = Game.new(7000 + sd)
+		gc.stones = 99
+		gc.spin()
+		var oc: String = gc.grid[Game.CENTER]
+		gc.reroll_cell(Game.CENTER)
+		var nc: String = gc.steps[0].grid[Game.CENTER]
+		if nc == "tap" or nc == oc:
+			c_ok = false
+	check(c_ok, "Rút lại trung cung: luôn ra môn khác, không ra Tạp khí")
+	# đường trúng sau khi rút lại: dựng bàn thiếu 1 ô, rút tới khi trúng → đệ tử mang linh căn theo viền
+	var line_ok := false
+	for sd in range(1, 400):
+		var rgl = Game.new(8000 + sd)
+		rgl.grid = ["kiem", "kiem", "the", "dan", "loi", "the", "tap", "dan", "loi"]
+		rgl.els = ["Kim", "Kim", "Mộc", "Thủy", "Hỏa", "Thổ", "Kim", "Mộc", "Thủy"]
+		var rub2: int = rgl.units.size()
+		rgl.reroll_cell(2)
+		if rgl.steps[0].grid[2] == "kiem":
+			line_ok = rgl.steps[0].hits.has(0) and rgl.units.size() > rub2 and rgl.units[rub2].sect == "kiem" and rgl.units[rub2].el == "Kim"
+			break
+	check(line_ok, "Rút lại cung ra đường trúng: chiêu mộ đệ tử, linh căn theo viền")
 	var rbt = gr0.begin_battle()
 	rbt.run_to_end()
 	gr0.finish_wave(rbt.over)
 	if gr0.phase == "prep":
+		check(gr0.rerolls_used == 0, "Đợt mới: đặt lại số lượt rút lại")
 		gr0.stones = 99
 		gr0.spin()
-		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
+		check(gr0.can_reroll(), "Sang đợt mới được rút lại tiếp")
 
 	print("== Thống kê sát thương trong trận")
 	var tkg1 = Game.new(77)
@@ -1403,31 +1436,26 @@ func test_tree_board() -> void:
 	# combo tối đa +1 lần rơi
 	var gc = Game.new(13, {"max_combo_add": 1})
 	check(gc.max_combo() == Game.MAX_COMBO + 1, "Combo tối đa +1")
-	# Tái Chuyển: hai lượt xoay vòng mỗi đợt
+	# Tái Chuyển: hai lượt rút lại cung mỗi đợt
 	var gr = Game.new(14, {"respin_add": 1})
-	check(gr.rotate_max() == 2, "Tái Chuyển: 2 lượt xoay vòng mỗi đợt")
+	check(gr.reroll_max() == 2, "Tái Chuyển: 2 lượt rút lại cung mỗi đợt")
 	gr.stones = 99
 	gr.spin()
-	var gb0: Array = gr.grid.duplicate()
-	gr.rotate_ring()
-	check(gr.steps[0].grid == Game.ring_rotated(gb0), "Lượt xoay thứ nhất: vòng dịch 1 nấc")
-	check(gr.can_respin(), "Còn lượt xoay vòng thứ hai")
-	var gb1: Array = gr.grid.duplicate()
-	gr.rotate_ring()
-	check(gr.steps[0].grid == Game.ring_rotated(gb1), "Lượt xoay thứ hai: vòng dịch tiếp 1 nấc")
-	check(not gr.can_respin(), "Hết 2 lượt")
-	var st_r: int = int(gr.stats.respins)
-	gr.rotate_ring()
-	check(int(gr.stats.respins) == st_r, "Hết lượt thì xoay vòng không làm gì")
+	check(gr.reroll_cell(0), "Lượt rút lại thứ nhất")
+	check(gr.can_reroll(), "Còn lượt rút lại thứ hai")
+	check(gr.reroll_cell(Game.CENTER), "Lượt rút lại thứ hai")
+	check(not gr.can_reroll(), "Hết 2 lượt")
+	var st_r: int = int(gr.stats.rerolls)
+	gr.reroll_cell(1)
+	check(int(gr.stats.rerolls) == st_r, "Hết lượt thì rút lại không làm gì")
 	gr.veins = 99
 	gr.finish_wave("lose")
-	check(gr.rotations_used == 0, "Đợt mới: đặt lại số lượt xoay vòng")
+	check(gr.rerolls_used == 0, "Đợt mới: đặt lại số lượt rút lại")
 	var g0 = Game.new(14)
 	g0.stones = 99
 	g0.spin()
-	g0.rotate_ring()
-	check(not g0.can_respin(), "Không có nút: 1 lượt/đợt như cũ")
-
+	g0.reroll_cell(0)
+	check(not g0.can_reroll(), "Không có nút: 1 lượt/đợt như cũ")
 
 func test_tree_econ() -> void:
 	print("== Cây v3: kinh tế & sống còn")
@@ -1598,11 +1626,7 @@ func test_tree_board_choice() -> void:
 		a.spin()
 		b.spin()
 		same = same and a.steps[0].grid == b.steps[0].grid and a.els == b.els and a.units.size() == b.units.size()
-		if a.can_respin():
-			a.rotate_ring()
-			b.rotate_ring()
-			same = same and a.steps[0].grid == b.steps[0].grid
-	check(same, "Có cờ nhưng không dùng: 12 lần chiêu mộ + xoay vòng vẫn trùng luồng rng")
+	check(same, "Có cờ nhưng không dùng: 12 lần chiêu mộ vẫn trùng luồng rng")
 	# Tiên Tri: thấy trước trung cung (kể cả khi đang giữ trung cung, Khí vận)
 	var p = Game.new(52, {"preview_col": true, "hold_col": true})
 	p.stones = 9999
@@ -1657,25 +1681,24 @@ func test_tree_board_choice() -> void:
 	f.veins = 99
 	f.finish_wave("lose")
 	check(f.favored == "" and f.set_favored("dan"), "Đợt mới: xoá lựa chọn, chọn lại được")
-	# Hoành Chuyển: xoay vòng ngược chiều kim đồng hồ
-	var rr: Array = Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"], -1)
-	check(rr == ["b", "c", "f", "a", "X", "i", "d", "g", "h"], "Ngược chiều: 8 cung ngoài lùi 1 nấc, trung cung đứng yên")
-	check(Game.ring_rotated(Game.ring_rotated(["a", "b", "c", "d", "X", "f", "g", "h", "i"]), -1) == ["a", "b", "c", "d", "X", "f", "g", "h", "i"], "Xuôi rồi ngược về chỗ cũ")
+	# Hoành Chuyển: rút lại cung đổi cả hành viền của cung đó (các cung khác giữ hành)
 	var r = Game.new(55, {"respin_row": true})
 	r.stones = 99
 	r.spin()
-	var rb: Array = r.grid.duplicate()
-	check(r.can_rotate(-1), "Có nút: xoay ngược được")
-	r.rotate_ring(-1)
-	check(r.steps[0].grid == Game.ring_rotated(rb, -1), "Xoay ngược: bàn đầu = bàn cũ lùi 1 nấc")
-	check(not r.can_respin() and not r.can_rotate(-1), "Xoay ngược dùng chung lượt xoay vòng")
+	var re0: Array = r.els.duplicate()
+	r.reroll_cell(3)
+	var re_ok: bool = r.els[3] != re0[3] and VK.ELS.has(r.els[3])
+	for i in 9:
+		if i != 3 and r.els[i] != re0[i]:
+			re_ok = false
+	check(re_ok, "Hoành Chuyển: hành viền cung được rút đổi sang hành khác, cung khác giữ nguyên")
+	check(not r.can_reroll(), "Hoành Chuyển dùng chung lượt rút lại")
 	var r0 = Game.new(55)
 	r0.stones = 99
 	r0.spin()
-	check(not r0.can_rotate(-1), "Không có nút: không xoay ngược được")
-	r0.rotate_ring(-1)
-	check(r0.can_respin() and r0.rotations_used == 0, "Không có nút: xoay ngược không làm gì")
-
+	var re1: Array = r0.els.duplicate()
+	r0.reroll_cell(3)
+	check(r0.els == re1, "Không có nút: hành viền đứng yên")
 
 func test_tree_unit_choice() -> void:
 	print("== Cây v3: lựa chọn với đệ tử")

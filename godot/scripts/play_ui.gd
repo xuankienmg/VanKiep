@@ -19,7 +19,7 @@ static func field_scale(avail: Vector2) -> float:
 static func wave_groups(wave: int, battle = null) -> Array:
 	var out := []
 	for g in VK.WAVES[wave - 1]:
-		var n: int = int(g[2])
+		var n: int = VK.group_count(g, wave)
 		var alive := n
 		if battle != null:
 			alive = 0

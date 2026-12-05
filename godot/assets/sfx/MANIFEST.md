@@ -5,12 +5,12 @@ Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** t�
 | File | Độ dài |
 |---|---|
 | `click.wav` | 0.49 s (Mẫu mới) |
-| `tick.wav` | 0.05 s (Mẫu mới) |
-| `stop.wav` | 0.97 s (Mẫu mới) |
-| `hit_row.wav` | 2.59 s (Mẫu mới) |
-| `tam_tai.wav` | 4.05 s (Mẫu mới) |
-| `miss.wav` | 2.26 s (Mẫu mới) |
-| `recruit.wav` | 2.39 s (Mẫu mới) |
+| `tick.wav` | 0.05 s (Bát Quái: tổng hợp nguyên bản) |
+| `stop.wav` | 0.29 s (Bát Quái: tổng hợp nguyên bản) |
+| `hit_row.wav` | 1.18 s (Bát Quái: tổng hợp nguyên bản) |
+| `tam_tai.wav` | 2.30 s (Bát Quái: tổng hợp nguyên bản) |
+| `miss.wav` | 0.95 s (Bát Quái: tổng hợp nguyên bản) |
+| `recruit.wav` | 1.46 s (Bát Quái: tổng hợp nguyên bản) |
 | `drop.wav` | 0.14 s (Mẫu mới) |
 | `pop.wav` | 1.08 s (Mẫu mới) |
 | `unlock.wav` | 2.51 s (Mẫu mới) |
@@ -34,3 +34,5 @@ Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** t�
 | `boss_appear.wav` | 4.49 s (Mẫu mới) |
 | `../music/prep_loop.wav` | 12.00 s (lặp) |
 | `../music/battle_loop.wav` | 15.36 s (lặp) |
+
+Bộ Bát Quái (`tick`, `stop`, `hit_row`, `tam_tai`, `miss`, `recruit`): tái tạo bằng `node tools/sfx/build_bat_quai.mjs` sau lệnh build chung. Ngọc, khánh đồng và đàn tranh ngũ cung; WAV mono 16-bit 44,1 kHz. Không dùng mẫu âm bên ngoài.

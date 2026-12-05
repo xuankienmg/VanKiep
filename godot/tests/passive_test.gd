@@ -125,10 +125,11 @@ func test_passives() -> void:
 	check(is_equal_approx(Passives.effects(lv5)[0].rate, 0.30) and is_equal_approx(Passives.effects(lv5)[0].dmg_pct, 0.8), "Lv5 THAY Lv3 (không cộng chồng)")
 	check(Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 9}})[0].rate == 0.30, "Cấp quá 5 vẫn tính như Lv5")
 	var cross := {"sect": "the", "skills": {"kiem.doc_co": 5}}
-	check(Passives.effects(cross).is_empty(), "Skill theo môn: khác môn không có hiệu ứng")
+	check(Passives.effects(cross).size() == 1, "Bị động kế thừa từ môn khác vẫn có hiệu ứng")
 	var hanh := {"sect": "dan", "skills": {"hanh.kim": 3}}
 	check(Passives.effects(hanh).size() == 1 and Passives.effects(hanh)[0].type == "wave_buff", "Skill ngũ hành: mọi môn đều có hiệu ứng")
-	check(Passives.effect_active(cross, "kiem.doc_co") == false and Passives.effect_active(hanh, "hanh.kim"), "effect_active theo môn / ngũ hành")
+	check(Passives.effect_active(cross, "kiem.doc_co") and Passives.effect_active(hanh, "hanh.kim"), "effect_active: mọi bị động")
+	check(not Passives.stat_active(cross, "kiem.doc_co") and Passives.stat_active(hanh, "hanh.kim") and Passives.stat_active(lv5, "kiem.doc_co"), "stat_active: cùng môn / ngũ hành có, kế thừa khác môn không")
 
 	print("== Passives: bảng chọn Trúc Cơ")
 	var rng := RandomNumberGenerator.new()
@@ -176,7 +177,9 @@ func test_game_stats() -> void:
 	check(is_equal_approx(g.u_dmg(u), (VK.SECT.kiem.dmg + 2.0) * g.pts_mult(u)), "Công: +1 mỗi cấp Độc Cô")
 	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.10), "Tốc đánh: +5% mỗi cấp, 2 cấp = ×1,10")
 	u.skills = {"kiem.lang_ba": 5, "kiem.doc_co": 5, "loi.dan_loi": 5, "loi.tu_tieu": 5}
-	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
+	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.75), "Tốc đánh: bị động kế thừa (Lôi) không cộng, môn mình +75%")
+	var gc = Game.new(5, {"sect_stats": {"kiem": {"aspd_pct": 50.0}}})
+	check(is_equal_approx(gc.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
 	var d = g.make_unit("dan")
 	d.skills = {"dan.a": 2, "dan.hoa_huong": 1}
 	check(is_equal_approx(g.u_heal(d), 11.2 * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi")
@@ -395,7 +398,7 @@ func test_fx_attack() -> void:
 	check(vfx_count(a1d[0], "sk_double_slash") == 0, "Lv2: chưa có hiệu ứng")
 	var a1e := arena([["the", {"kiem.doc_co": 5}, 3.0, 1.0]])
 	run_attacks(a1e[0], a1e[0].units[0], 10)
-	check(vfx_count(a1e[0], "sk_double_slash") == 0, "Khác môn: Thể tu giữ Độc Cô Lv5 vẫn không có hiệu ứng")
+	check(vfx_count(a1e[0], "sk_double_slash") == 3, "Kế thừa: Thể tu giữ Độc Cô Lv5 có hiệu ứng đánh thêm")
 
 	print("== Hiệu ứng: nảy (Phân Quang Kiếm Lv3 / Lv5)")
 	var a2 := arena([["kiem", {"kiem.b": 3}, 3.0, 1.0]])
@@ -827,7 +830,7 @@ func test_fx_heal() -> void:
 	var apk := arena([["kiem", {"dan.doc_dan": 5}, 3.0, 1.0]])
 	var pk = at(apk[0], "kiem", 3.0, 1.0)
 	PassiveFx.after_attack(apk[0], pk, [apk[1]], [])
-	check(float(apk[1].get("psn_t", 0.0)) == 0.0, "Khác môn: chỉ cộng chỉ số, không gây độc")
+	check(float(apk[1].get("psn_t", 0.0)) > 0.0, "Kế thừa: Kiếm tu giữ Mộc Linh Độc Đan vẫn gây độc")
 
 	print("== Đan sư: giảm sát thương yêu (Bách Hoa Mê Hương)")
 	var aw := arena([["dan", {"dan.hoa_huong": 3}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])

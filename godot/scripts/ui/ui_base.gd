@@ -277,8 +277,8 @@ const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23)
 
 
 
-var rotate_btn: Button # xoay vòng ngoài 45° (Game.rotate_ring), ghi số lượt còn khi có Tái Chuyển
-var rotate_ccw_btn: Button # ◇ Hoành Chuyển: xoay vòng ngược chiều kim đồng hồ
+var reroll_btn: Button # Cải vận: rút lại cung đang chọn (Game.reroll_cell), ghi số lượt còn khi có Tái Chuyển
+var reroll_sel := -1 # cung (0–8) người chơi đang chọn để rút lại; -1 = chưa chọn
 
 
 var tree_row: HBoxContainer # hàng nút ◇ dưới vòng Bát Quái (Định Quẻ + Chủ Môn)
