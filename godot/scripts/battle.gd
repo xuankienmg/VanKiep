@@ -11,7 +11,7 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 3.5 # chỉnh thử cân bằng
+static var ENEMY_HP_MULT := 3.25 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25)
 static var ENEMY_DMG_MULT := 1.0
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
@@ -76,7 +76,7 @@ func _init(game) -> void:
 	var idx := 0
 	for grp in VK.WAVES[g.wave - 1]:
 		var i := 0
-		for c in grp[2]:
+		for c in VK.group_count(grp, g.wave):
 			q.append({"t": 2.0 if VK.is_boss(grp[0]) else float(i), "type": grp[0], "el": grp[1], "i": idx})
 			i += 1
 			idx += 1

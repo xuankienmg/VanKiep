@@ -80,7 +80,11 @@ func render_tree() -> void:
 	row.add_theme_constant_override("separation", 12)
 	var icon := "res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" or st == "soon" else ""]
 	if String(n.icon) != "" and ResourceLoader.exists(icon):
-		row.add_child(texrect(icon, 60))
+		var icon_frame := PanelContainer.new()
+		var edge := Color(reg.color) if st != "locked" and st != "soon" else C_LINE
+		icon_frame.add_theme_stylebox_override("panel", box(Color(0.075, 0.065, 0.055), edge, 1, 30, 0))
+		icon_frame.add_child(texrect(icon, 60))
+		row.add_child(icon_frame)
 	else:
 		var gl := label(n.glyph, 34, Color(reg.color))
 		gl.custom_minimum_size = Vector2(60, 60)
@@ -97,6 +101,7 @@ func render_tree() -> void:
 	t_detail.add_child(row)
 	t_detail.add_child(rich(n.desc if n.id != "goc" else "Nút gốc, mở sẵn. Mọi hướng đều bắt đầu từ đây.", 14))
 	if n.id != "goc":
+		t_detail.add_child(label("Giá lĩnh ngộ: %d Đạo Vận" % int(n.cost), 12, Color(0.66, 0.6, 0.54)))
 		var req: Dictionary = n.requires
 		var lst: Array = req.get("all", req.get("any", []))
 		var parts := []

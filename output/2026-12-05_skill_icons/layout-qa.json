@@ -1,0 +1,26 @@
+[
+  {
+    "capture": "tree-1280-layout.json",
+    "captions": 59,
+    "node_collisions": 0,
+    "label_collisions": 0
+  },
+  {
+    "capture": "tree-center-layout.json",
+    "captions": 46,
+    "node_collisions": 0,
+    "label_collisions": 0
+  },
+  {
+    "capture": "tree-locked-detail-layout.json",
+    "captions": 22,
+    "node_collisions": 0,
+    "label_collisions": 0
+  },
+  {
+    "capture": "tree-overview-layout.json",
+    "captions": 0,
+    "node_collisions": 0,
+    "label_collisions": 0
+  }
+]

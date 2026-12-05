@@ -1,0 +1,857 @@
+[
+  {
+    "region": "thien_co",
+    "color": "#E0C25A",
+    "rows": 4,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\thien_co.txt",
+    "entries": [
+      {
+        "id": "kim.thien_co",
+        "name": "Thiên Cơ",
+        "icon": "thien_co",
+        "desc": "Tạp khí −3",
+        "subject": "a simple octagonal bagua talisman, yin yang center, only eight bold trigram marks",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "tc.tam_tai",
+        "name": "Tam Tài Linh Ứng",
+        "icon": "tc_tam_tai",
+        "desc": "Tam Tài +3 linh thạch",
+        "subject": "three faceted spirit stones arranged in a triangle",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "tc.tap_hoan",
+        "name": "Hoàn Khí",
+        "icon": "tc_tap_hoan",
+        "desc": "Chiêu mộ trượt hoàn 2 linh thạch",
+        "subject": "a single square-hole coin with a returning curved arrow",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "tc.xoay_them",
+        "name": "Tái Chuyển",
+        "icon": "tc_xoay_them",
+        "desc": "+1 lượt xoay vòng Bát Quái mỗi đợt",
+        "subject": "one bold circular arrow around a small yin yang dot",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "kim.dai_dien",
+        "name": "Đại Diễn",
+        "icon": "dai_dien",
+        "desc": "Lần chiêu mộ đầu mỗi đợt −20% giá",
+        "subject": "a pair of short divination sticks crossed over one square-hole coin",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "tc.khi_van",
+        "name": "Khí Vận Hanh Thông",
+        "icon": "tc_khi_van",
+        "desc": "Khí vận cần ít hơn 1 lần trượt",
+        "subject": "a single rising wisp of qi with a bright star at its tip",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "tc.xoay_hang",
+        "name": "Hoành Chuyển",
+        "icon": "tc_xoay_hang",
+        "desc": "Xoay vòng được cả hai chiều",
+        "subject": "two bold opposing horizontal arrows with a small center diamond",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "tc.thien_co_2",
+        "name": "Thiên Cơ II",
+        "icon": "tc_thien_co_2",
+        "desc": "Tạp khí thêm −3 (trần −6)",
+        "subject": "a pointed octagonal bagua talisman with one bright central diamond",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "tc.xem_truoc",
+        "name": "Tiên Tri",
+        "icon": "tc_xem_truoc",
+        "desc": "Thấy trước trung cung của lần chiêu mộ kế",
+        "subject": "one open mystical eye with a diamond pupil",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "tc.chu_mon",
+        "name": "Chủ Môn",
+        "icon": "tc_chu_mon",
+        "desc": "Mỗi đợt chọn 1 môn ưu tiên: trọng số +30%",
+        "subject": "one hanging sect pennant with a large star emblem",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "tc.combo",
+        "name": "Liên Hoàn",
+        "icon": "tc_combo",
+        "desc": "Combo tối đa 2 → 3 lần rơi",
+        "subject": "three interlocking chain links ascending diagonally",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "tc.giu_cot",
+        "name": "Định Quẻ",
+        "icon": "tc_giu_cot",
+        "desc": "Giữ nguyên trung cung khi chiêu mộ (giá +5)",
+        "subject": "one upright divination stick held in a small horseshoe clasp",
+        "row": 2,
+        "col": 3
+      }
+    ]
+  },
+  {
+    "region": "phuong_thi",
+    "color": "#D98C3F",
+    "rows": 4,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\phuong_thi.txt",
+    "entries": [
+      {
+        "id": "pt.lam_moi_re",
+        "name": "Thương Lộ",
+        "icon": "pt_lam_moi_re",
+        "desc": "Giá làm mới 3 → 2",
+        "subject": "a compact two-wheeled wooden merchant handcart with one covered bundle",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "pt.tui_dan",
+        "name": "Càn Khôn Đại",
+        "icon": "pt_tui_dan",
+        "desc": "Túi đan 3 → 4",
+        "subject": "one plump drawstring pouch tied with a simple cord",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "pt.ban_dan",
+        "name": "Đan Thương",
+        "icon": "pt_ban_dan",
+        "desc": "Bán đan trong túi lấy 50% giá",
+        "subject": "one round medicinal pill on a small weighing scale pan",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "moc.song_tu",
+        "name": "Song Tu",
+        "icon": "song_tu",
+        "desc": "Túi đan có sẵn 1 Tẩy Tủy Đan (+1 tu vi)",
+        "subject": "two interlocking jade rings forming a clean double loop",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "pt.lam_moi_free",
+        "name": "Tân Hoá",
+        "icon": "pt_lam_moi_free",
+        "desc": "Lần làm mới đầu mỗi đợt miễn phí",
+        "subject": "a small parcel with a bold curved refresh arrow above it",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "pt.khach_quen",
+        "name": "Khách Quen",
+        "icon": "pt_khach_quen",
+        "desc": "Món mua đầu tiên mỗi đợt −2",
+        "subject": "one square-hole coin threaded with a red loyalty knot",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "pt.giu_hang",
+        "name": "Ký Gửi",
+        "icon": "pt_giu_hang",
+        "desc": "Giữ 1 món chưa mua sang đợt sau",
+        "subject": "a compact closed wooden box secured by a simple hanging lock",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "pt.hang_hiem",
+        "name": "Bảo Các",
+        "icon": "pt_hang_hiem",
+        "desc": "Trọng số hàng hiếm 1 → 2",
+        "subject": "one radiant faceted diamond on a low pedestal",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "pt.thuong_hoi",
+        "name": "Thương Hội",
+        "icon": "pt_thuong_hoi",
+        "desc": "Thưởng đợt +2",
+        "subject": "a compact balance scale with two square-hole coins",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "pt.o_hang",
+        "name": "Đại Thị",
+        "icon": "pt_o_hang",
+        "desc": "4 → 5 ô hàng",
+        "subject": "a five-compartment market tray, five clearly visible inset squares",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "pt.de_tu_khac",
+        "name": "Tuyển Tú",
+        "icon": "pt_de_tu_khac",
+        "desc": "Đệ tử bán ở Phường Thị khắc yêu đợt tới",
+        "subject": "one robed recruit bust holding a small spear diagonally",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "pt.dai_thuong",
+        "name": "Vạn Bảo Lâu",
+        "icon": "pt_dai_thuong",
+        "desc": "Sau mỗi đợt boss: 1 món hiếm miễn phí",
+        "subject": "one open treasure chest with a single star jewel inside",
+        "row": 2,
+        "col": 3
+      },
+      {
+        "id": "pt.mo_phap_bao",
+        "name": "Pháp Bảo Các",
+        "icon": "pt_mo_phap_bao",
+        "desc": "Mở nhóm Pháp Bảo mới trong Phường Thị",
+        "subject": "one ornate but simple bronze ritual bell with a long handle",
+        "row": 3,
+        "col": 0
+      },
+      {
+        "id": "pt.mo_bua_hiem",
+        "name": "Phù Lục Đường",
+        "icon": "pt_mo_bua_hiem",
+        "desc": "Mở bùa hiếm mới",
+        "subject": "one upright paper talisman with a single bold flame emblem, no calligraphy",
+        "row": 3,
+        "col": 1
+      },
+      {
+        "id": "pt.mo_dan_hiem",
+        "name": "Đan Đỉnh Phòng",
+        "icon": "pt_mo_dan_hiem",
+        "desc": "Mở đan hiếm mới",
+        "subject": "one tripod alchemy cauldron with a round lid",
+        "row": 3,
+        "col": 2
+      }
+    ]
+  },
+  {
+    "region": "can_cot",
+    "color": "#E8574A",
+    "rows": 5,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\can_cot.txt",
+    "entries": [
+      {
+        "id": "cc.luyen_the",
+        "name": "Luyện Thể",
+        "icon": "cc_luyen_the",
+        "desc": "Mọi đệ tử HP +3",
+        "subject": "one upright clenched martial fist with a plain wrist wrap",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "tho.ban_thach",
+        "name": "Bàn Thạch",
+        "icon": "ban_thach",
+        "desc": "Thể tu HP +8",
+        "subject": "one broad angular boulder with a single bold diagonal crack",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "cc.the_cong",
+        "name": "Thiết Quyền",
+        "icon": "cc_the_cong",
+        "desc": "Thể tu công +1",
+        "subject": "one clenched fist punching sideways with two short impact rays",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "cc.the_hp2",
+        "name": "Đồng Bì",
+        "icon": "cc_the_hp2",
+        "desc": "Thể tu HP +8",
+        "subject": "one broad simple bronze breastplate",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "cc.the_giap",
+        "name": "Kim Cốt",
+        "icon": "cc_the_giap",
+        "desc": "Thể tu nhận sát thương −5%",
+        "subject": "one large sturdy bone with metal capped ends",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "hoa.phong_nhan",
+        "name": "Phong Nhận",
+        "icon": "phong_nhan",
+        "desc": "Kiếm tu công +1",
+        "subject": "one diagonal straight jian sword with a broad silver blade",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "cc.kiem_hp",
+        "name": "Kiếm Cốt",
+        "icon": "cc_kiem_hp",
+        "desc": "Kiếm tu HP +6",
+        "subject": "one small vertical sword embedded into a heart-shaped stone",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "cc.kiem_toc",
+        "name": "Tật Phong",
+        "icon": "cc_kiem_toc",
+        "desc": "Kiếm tu tốc đánh +8%",
+        "subject": "one winged sword pointing diagonally upward",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "cc.kiem_tam",
+        "name": "Kiếm Khí Tung Hoành",
+        "icon": "cc_kiem_tam",
+        "desc": "Kiếm tu tầm +0,5",
+        "subject": "one horizontal sword emitting two bold expanding arcs from its tip",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "hoa.loi_dong",
+        "name": "Lôi Động",
+        "icon": "loi_dong",
+        "desc": "Lôi phù làm chậm +10%",
+        "subject": "one bold zigzag lightning bolt over a tiny hourglass",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "cc.loi_cong",
+        "name": "Lôi Ấn Tâm",
+        "icon": "cc_loi_cong",
+        "desc": "Lôi phù công +1",
+        "subject": "one square seal stamp with a large lightning bolt emblem",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "cc.loi_hp",
+        "name": "Lôi Thân",
+        "icon": "cc_loi_hp",
+        "desc": "Lôi phù HP +6",
+        "subject": "one lightning bolt inside a broad shield silhouette",
+        "row": 2,
+        "col": 3
+      },
+      {
+        "id": "cc.loi_tam",
+        "name": "Lôi Vực",
+        "icon": "cc_loi_tam",
+        "desc": "Lôi phù tầm +0,5",
+        "subject": "one lightning bolt inside a thin broken circular field",
+        "row": 3,
+        "col": 0
+      },
+      {
+        "id": "thuy.thanh_tam",
+        "name": "Thanh Tâm",
+        "icon": "thanh_tam",
+        "desc": "Đan sư hồi +1",
+        "subject": "one heart with a small medicinal leaf at its top",
+        "row": 3,
+        "col": 1
+      },
+      {
+        "id": "thuy.ngoc_dich",
+        "name": "Ngọc Dịch",
+        "icon": "ngoc_dich",
+        "desc": "Đan sư hồi +2",
+        "subject": "one elegant jade teardrop with a small bright center",
+        "row": 3,
+        "col": 2
+      },
+      {
+        "id": "cc.dan_hp",
+        "name": "Dược Thể",
+        "icon": "cc_dan_hp",
+        "desc": "Đan sư HP +6",
+        "subject": "one small medicine bottle bearing a simple heart emblem",
+        "row": 3,
+        "col": 3
+      },
+      {
+        "id": "cc.ton_mon_hp",
+        "name": "Tông Môn Hộ Thể",
+        "icon": "cc_ton_mon_hp",
+        "desc": "Mọi đệ tử HP +5%",
+        "subject": "three tiny disciple heads sheltered beneath one broad shield",
+        "row": 4,
+        "col": 0
+      },
+      {
+        "id": "cc.ton_mon_cong",
+        "name": "Tông Môn Sát Khí",
+        "icon": "cc_ton_mon_cong",
+        "desc": "Mọi đệ tử sát thương +5%",
+        "subject": "two crossed short swords beneath a small sect pennant",
+        "row": 4,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "region": "cong_phap",
+    "color": "#5CB85C",
+    "rows": 4,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\cong_phap.txt",
+    "entries": [
+      {
+        "id": "moc.ngo_tinh",
+        "name": "Ngộ Tính",
+        "icon": "ngo_tinh",
+        "desc": "Hợp thành đầu +1 tu vi",
+        "subject": "one open lotus blossom with five broad petals and a bright center",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "cp.bang_chon",
+        "name": "Bác Lãm",
+        "icon": "cp_bang_chon",
+        "desc": "Bảng chọn Trúc Cơ thêm 1 lựa chọn",
+        "subject": "one open book with three thick page tabs, no writing",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "hoa.ngu_hanh_tinh_thong",
+        "name": "Ngũ Hành Tinh Thông",
+        "icon": "ngu_hanh_tinh_thong",
+        "desc": "Khắc ×1,35",
+        "subject": "five broad interlocking elemental teardrops arranged as a small wheel",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "cp.the_lk",
+        "name": "Truyền: Thiết Sơn Kháo",
+        "icon": "cp_the_lk",
+        "desc": "Mở bị động Luyện Khí Thể tu: Thiết Sơn Kháo",
+        "subject": "one strong shoulder and forearm silhouette striking a triangular rock",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "cp.kiem_lk",
+        "name": "Truyền: Phá Giáp Kiếm",
+        "icon": "cp_kiem_lk",
+        "desc": "Mở bị động Luyện Khí Kiếm tu: Phá Giáp Kiếm",
+        "subject": "one sword tip piercing a small cracked shield",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "cp.loi_lk",
+        "name": "Truyền: Lôi Hỏa Phù",
+        "icon": "cp_loi_lk",
+        "desc": "Mở bị động Luyện Khí Lôi phù: Lôi Hỏa Phù",
+        "subject": "one paper talisman bearing a bold lightning bolt above one flame",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "cp.dan_lk",
+        "name": "Truyền: Diệu Đan Bạo Phát",
+        "icon": "cp_dan_lk",
+        "desc": "Mở bị động Luyện Khí Đan sư: Diệu Đan Bạo Phát",
+        "subject": "one round medicinal pill with four bold burst rays",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "cp.the_tc",
+        "name": "Truyền: Hộ Pháp Kim Thân",
+        "icon": "cp_the_tc",
+        "desc": "Mở bị động Trúc Cơ Thể tu: Hộ Pháp Kim Thân",
+        "subject": "one seated guardian bust with a broad protective halo arc",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "cp.kiem_tc",
+        "name": "Truyền: Vạn Hoa Kiếm Trận",
+        "icon": "cp_kiem_tc",
+        "desc": "Mở bị động Trúc Cơ Kiếm tu: Vạn Hoa Kiếm Trận",
+        "subject": "three upright swords fanned out like a lotus",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "cp.loi_tc",
+        "name": "Truyền: Cửu Thiên Lôi Ngục",
+        "icon": "cp_loi_tc",
+        "desc": "Mở bị động Trúc Cơ Lôi phù: Cửu Thiên Lôi Ngục",
+        "subject": "three bold lightning bolts descending from one small cloud",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "cp.dan_tc",
+        "name": "Truyền: Kim Đan Hộ Thể",
+        "icon": "cp_dan_tc",
+        "desc": "Mở bị động Trúc Cơ Đan sư: Kim Đan Hộ Thể",
+        "subject": "one large luminous medicinal pill cradled by two protective crescents",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "cp.chon_lai",
+        "name": "Tái Ngộ",
+        "icon": "cp_chon_lai",
+        "desc": "Mỗi ván 1 lần: rút lại bảng chọn Trúc Cơ",
+        "subject": "one small open book surrounded by a bold turning arrow",
+        "row": 2,
+        "col": 3
+      },
+      {
+        "id": "hoa.phan_thien",
+        "name": "Phần Thiên",
+        "icon": "phan_thien",
+        "desc": "Hạ bằng đòn khắc → nổ 6",
+        "subject": "one large three-tongued flame with a bright core",
+        "row": 3,
+        "col": 0
+      },
+      {
+        "id": "cp.hop_hai",
+        "name": "Song Truyền",
+        "icon": "cp_hop_hai",
+        "desc": "Hợp thành khác môn: học 2 bị động",
+        "subject": "two rolled scrolls tied together by a single cord",
+        "row": 3,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "region": "tong_mon",
+    "color": "#4AA3E8",
+    "rows": 4,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\tong_mon.txt",
+    "entries": [
+      {
+        "id": "tm.them_de_tu",
+        "name": "Thu Đồ",
+        "icon": "tm_them_de_tu",
+        "desc": "+1 đệ tử Luyện Khí khởi đầu",
+        "subject": "one robed disciple bust with one small plus sign beside the shoulder",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "moc.can_cot",
+        "name": "Căn Cốt",
+        "icon": "can_cot",
+        "desc": "Đệ tử khởi đầu khắc yêu đợt 1",
+        "subject": "one branching spirit root with three broad tips",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "tm.chon_mon",
+        "name": "Chọn Truyền Nhân",
+        "icon": "tm_chon_mon",
+        "desc": "Chọn môn của đệ tử khởi đầu",
+        "subject": "one robed disciple bust beneath a small five-point star",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "tm.tu_vi_khoi_dau",
+        "name": "Tiên Thiên",
+        "icon": "tm_tu_vi_khoi_dau",
+        "desc": "Đệ tử khởi đầu tu vi +1",
+        "subject": "one young bamboo shoot rising above a single ascending chevron",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "tm.phe_bo",
+        "name": "Hoàn Nguyên",
+        "icon": "tm_phe_bo",
+        "desc": "Phế bỏ 3 linh thạch/tu vi",
+        "subject": "one dissolving disciple silhouette turning into a single spirit stone",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "tm.ket_dan",
+        "name": "Kết Đan Đạo Quả",
+        "icon": "tm_ket_dan",
+        "desc": "Mỗi Kết Đan +1 Đạo Vận",
+        "subject": "one round golden cultivation core nestled inside a single crescent",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "tm.truyen_cong",
+        "name": "Truyền Công",
+        "icon": "tm_truyen_cong",
+        "desc": "Phế bỏ: truyền tu vi cho đồng môn",
+        "subject": "two open hands passing a single qi orb between them",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "tm.doi_linh_can",
+        "name": "Tẩy Linh Căn",
+        "icon": "tm_doi_linh_can",
+        "desc": "Mỗi đợt đổi linh căn 1 đệ tử Luyện Khí",
+        "subject": "one branching spirit root encircled by a broad turning arrow",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "tm.song_khoi",
+        "name": "Song Môn Khai Sơn",
+        "icon": "tm_song_khoi",
+        "desc": "+1 đệ tử Luyện Khí khởi đầu nữa",
+        "subject": "two robed disciple busts side by side",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "tm.mon_ngu_thu",
+        "name": "Ngự Thú Tông",
+        "icon": "tm_mon_ngu_thu",
+        "desc": "Mở môn Ngự Thú sư",
+        "subject": "one strong stylized tiger paw print with four broad toe pads",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "tm.mon_tran",
+        "name": "Trận Đạo Tông",
+        "icon": "tm_mon_tran",
+        "desc": "Mở môn Trận sư",
+        "subject": "one simple diamond formation with four round corner anchors",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "tm.mon_khoi_loi",
+        "name": "Khôi Lỗi Tông",
+        "icon": "tm_mon_khoi_loi",
+        "desc": "Mở môn Khôi Lỗi sư",
+        "subject": "one wooden puppet head and shoulders with two simple ball joints",
+        "row": 2,
+        "col": 3
+      }
+    ]
+  },
+  {
+    "region": "ho_son",
+    "color": "#C08A52",
+    "rows": 4,
+    "cols": 4,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\ho_son.txt",
+    "entries": [
+      {
+        "id": "kim.tu_bao",
+        "name": "Tụ Bảo",
+        "icon": "tu_bao",
+        "desc": "+1 linh thạch khởi đầu",
+        "subject": "one large upright faceted spirit crystal",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "tho.dia_mach",
+        "name": "Địa Mạch",
+        "icon": "dia_mach",
+        "desc": "Linh mạch đầu ván & tối đa +1",
+        "subject": "one angular mountain cross-section containing a single bright branching vein",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "kim.linh_kho",
+        "name": "Linh Khố",
+        "icon": "linh_kho",
+        "desc": "Giới hạn linh thạch +2",
+        "subject": "one closed wooden coffer with a square crystal clasp",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "moc.tang_kinh_mo_rong",
+        "name": "Thanh Mộc Hộ Mạch",
+        "icon": "tang_kinh_mo_rong",
+        "desc": "Linh mạch đầu ván & tối đa +1",
+        "subject": "one broad protective leaf cradling a tiny crystal",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "id": "tho.ho_son_tran",
+        "name": "Hộ Sơn Trận",
+        "icon": "ho_son_tran",
+        "desc": "Lần thua đầu chỉ mất nửa máu",
+        "subject": "one triangular mountain beneath a single protective dome arc",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "hs.tu_bao_2",
+        "name": "Tụ Bảo II",
+        "icon": "hs_tu_bao_2",
+        "desc": "+5 linh thạch khởi đầu",
+        "subject": "a compact cluster of three faceted spirit crystals",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "hs.chuoi_thua",
+        "name": "Bại Trung Cầu Thắng",
+        "icon": "hs_chuoi_thua",
+        "desc": "Phụ thu chuỗi thua +3 mỗi mức",
+        "subject": "one broken chain link with a small ascending arrow",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "thuy.hoi_nguyen",
+        "name": "Hồi Nguyên",
+        "icon": "hoi_nguyen",
+        "desc": "Dưới 30% HP hồi ×2",
+        "subject": "one bold heart encircled by a healing return arrow",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "hs.ho_son_2",
+        "name": "Hộ Sơn Đại Trận",
+        "icon": "hs_ho_son_2",
+        "desc": "Hộ Sơn Trận dùng lại mỗi 10 đợt",
+        "subject": "one triangular mountain beneath two nested protective dome arcs",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "id": "hs.lai",
+        "name": "Sinh Lợi",
+        "icon": "hs_lai",
+        "desc": "Cuối đợt +1 linh thạch mỗi 20 đang giữ (tối đa 3)",
+        "subject": "a short stack of square-hole coins with a tiny rising sprout",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "id": "hs.hoi_mach_boss",
+        "name": "Trảm Yêu Hồi Mạch",
+        "icon": "hs_hoi_mach_boss",
+        "desc": "Thắng đợt boss hồi 2 linh mạch",
+        "subject": "one broken demon horn above a single bright vein-shaped spark",
+        "row": 2,
+        "col": 2
+      },
+      {
+        "id": "thuy.bat_diet_dan",
+        "name": "Bất Diệt Đan",
+        "icon": "bat_diet_dan",
+        "desc": "Hồi sinh 1 lần/đợt",
+        "subject": "one radiant medicinal pill with a small phoenix wing on either side",
+        "row": 2,
+        "col": 3
+      },
+      {
+        "id": "tho.tran_son_chi_bao",
+        "name": "Trấn Sơn Chi Bảo",
+        "icon": "tran_son_chi_bao",
+        "desc": "Pháp bảo khởi đầu",
+        "subject": "one small ancient bronze ritual tripod with a broad square body",
+        "row": 3,
+        "col": 0
+      },
+      {
+        "id": "hs.dao_van",
+        "name": "Đạo Tâm",
+        "icon": "dao_van",
+        "desc": "+2 Đạo Vận mỗi ván",
+        "subject": "one bright heart-shaped jade stone with a simple inner spiral",
+        "row": 3,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "region": "kiep_nan",
+    "color": "#8E7AB5",
+    "rows": 1,
+    "cols": 3,
+    "prompt": "D:\\VanKiep\\output\\2026-12-05_skill_icons\\kiep_nan.txt",
+    "entries": [
+      {
+        "id": "kn.kiep_1",
+        "name": "Tiểu Kiếp",
+        "icon": "kn_kiep_1",
+        "desc": "Bật độ khó cao hơn, nhận thêm Đạo Vận",
+        "subject": "one sharp descending lightning bolt beneath a compact storm cloud",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "kn.kiep_2",
+        "name": "Trung Kiếp",
+        "icon": "kn_kiep_2",
+        "desc": "Bật độ khó cao hơn, nhận thêm Đạo Vận",
+        "subject": "two sharp descending lightning bolts beneath a compact storm cloud",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "kn.kiep_3",
+        "name": "Đại Kiếp",
+        "icon": "kn_kiep_3",
+        "desc": "Bật độ khó cao hơn, nhận thêm Đạo Vận",
+        "subject": "three sharp descending lightning bolts beneath a compact storm cloud",
+        "row": 0,
+        "col": 2
+      }
+    ]
+  }
+]

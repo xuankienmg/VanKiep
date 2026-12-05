@@ -22,11 +22,12 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
-var rotations_used := 0 # số lượt xoay vòng ngoài (rotate_ring) đã dùng trong đợt (tối đa rotate_max())
+var rerolls_used := 0 # số lượt Cải vận — rút lại 1 cung (reroll_cell) đã dùng trong đợt (tối đa reroll_max())
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
-## Hành (VK.ELS) của viền 9 cung — "phần ngoài" vòng Bát Quái, rút lại mỗi lần chiêu mộ (xoay vòng không đổi).
+## Hành (VK.ELS) của viền 9 cung — "phần ngoài" vòng Bát Quái, rút lại mỗi lần chiêu mộ
+## (rút lại 1 cung không đổi, trừ khi có Hoành Chuyển: đổi hành viền của cung đó).
 ## Đệ tử của một đường trúng mang linh căn theo viền: xem line_el.
 var els: Array = []
 ## Trung cung (ô 4, "viên chính") không bao giờ ra Tạp khí.
@@ -209,10 +210,13 @@ static func skill_name(id: String) -> String:
 	return VK.PASSIVES[id].name
 
 
-## Tổng chỉ số cộng từ mọi bị động: stat = "atk" | "hp" | "heal" | "aspd_pct". Mỗi skill tính tối đa MAX_LV cấp.
+## Tổng chỉ số cộng từ bị động: stat = "atk" | "hp" | "heal" | "aspd_pct". Mỗi skill tính tối đa MAX_LV cấp.
+## Bị động kế thừa từ môn khác không cộng chỉ số (Passives.stat_active).
 static func skill_bonus(u, stat: String) -> int:
 	var tot := 0
 	for id in u.skills:
+		if not Passives.stat_active(u, id):
+			continue
 		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * mini(VK.MAX_LV, int(u.skills[id]))
 	return tot
 
@@ -441,8 +445,8 @@ func spin() -> void:
 	shop.on_spin()
 
 
-## Số lượt xoay vòng ngoài mỗi đợt: 1 + cây (Tái Chuyển, mods respin_add).
-func rotate_max() -> int:
+## Số lượt rút lại 1 cung mỗi đợt: 1 + cây (Tái Chuyển, mods respin_add).
+func reroll_max() -> int:
 	return 1 + int(mods.get("respin_add", 0))
 
 
@@ -451,40 +455,40 @@ func max_combo() -> int:
 	return MAX_COMBO + int(mods.get("max_combo_add", 0))
 
 
-## 8 cung ngoài của vòng Bát Quái theo chiều kim đồng hồ từ Bắc (chỉ số ô bàn 3×3): B, ĐB, Đ, ĐN, N, TN, T, TB.
-const RING := [1, 2, 5, 8, 7, 6, 3, 0]
-
-
-## Xoay vòng ngoài 45°: miễn phí, rotate_max() lần mỗi đợt, chỉ khi đã có bàn.
+## Rút lại 1 cung: miễn phí, reroll_max() lần mỗi đợt, chỉ khi đã có bàn. i = -1: hỏi còn lượt không (chưa chọn cung).
 ## Không tính vào Khí vận (miss giữ nguyên) và không tính là một lần chiêu mộ.
-func can_respin() -> bool:
-	return phase == "prep" and rotations_used < rotate_max() and grid.size() == 9
-
-
-## Bàn sau khi 8 cung ngoài dịch 1 nấc (dir = 1: theo chiều kim đồng hồ, -1: ngược chiều); trung cung và viền hành (els) đứng yên.
-## Không rút mới. Xoay 45° đưa các bộ ba "tâm ở góc" (vd B–ĐB–Đ) về vị trí hàng/cột ngoài;
-## 4 đường xuyên tâm chỉ đổi chỗ cho nhau nên không đổi trúng/trượt.
-static func ring_rotated(g: Array, dir := 1) -> Array:
-	var out: Array = g.duplicate()
-	for k in RING.size():
-		out[RING[posmod(k + dir, RING.size())]] = g[RING[k]]
-	return out
-
-
-## Có xoay được theo chiều dir không: chiều kim đồng hồ luôn được; ngược chiều cần Hoành Chuyển (mods respin_row).
-func can_rotate(dir := 1) -> bool:
-	if dir == -1 and not bool(mods.get("respin_row", false)):
+func can_reroll(i := -1) -> bool:
+	if i < -1 or i > 8:
 		return false
-	return (dir == 1 or dir == -1) and can_respin()
+	return phase == "prep" and rerolls_used < reroll_max() and grid.size() == 9
 
 
-func rotate_ring(dir := 1) -> void:
-	if not can_rotate(dir):
-		return
-	rotations_used += 1
-	stats["respins"] = int(stats.get("respins", 0)) + 1
-	if not _resolve(ring_rotated(grid, dir)):
-		add_log("Xoay vòng Bát Quái: trượt.")
+## Số lần thử tối đa để ký hiệu mới khác ký hiệu cũ (vẫn tất định: rút tiếp trên rng).
+const REROLL_TRIES := 16
+
+
+## Rút lại ký hiệu của cung i (0–8) trên rng của bàn, các cung khác giữ nguyên; ký hiệu mới luôn khác cũ
+## (trung cung dùng roll_sect nên vẫn không ra Tạp khí). ◇ Hoành Chuyển (mods respin_row): rút cả hành viền
+## của cung đó (khác hành cũ) → đổi linh căn đệ tử của đường qua cung. Xong xét đường + combo như chiêu mộ.
+func reroll_cell(i: int) -> bool:
+	if i < 0 or not can_reroll(i):
+		return false
+	rerolls_used += 1
+	stats["rerolls"] = int(stats.get("rerolls", 0)) + 1
+	var gr: Array = grid.duplicate()
+	var old: String = gr[i]
+	var s := roll_cell(i)
+	for t in REROLL_TRIES:
+		if s != old:
+			break
+		s = roll_cell(i)
+	gr[i] = s
+	if bool(mods.get("respin_row", false)) and els.size() == 9:
+		var others: Array = VK.ELS.filter(func(x): return x != els[i])
+		els[i] = others[rng.randi_range(0, others.size() - 1)]
+	if not _resolve(gr):
+		add_log("Cải vận: trượt.")
+	return true
 
 
 ## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
@@ -870,7 +874,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	elif realm_to == 1:
 		left = KET_DAN_PTS - pts_to
 	return {
-		"pts_from": int(t.pts), "pts_to": pts_to,
+		"sect": t.sect, "pts_from": int(t.pts), "pts_to": pts_to,
 		"pct_from": int(round((pts_mult(t) - 1.0) * 100.0)),
 		"pct_to": int(round((pts_mult({"pts": pts_to}) - 1.0) * 100.0)),
 		"realm_from": int(t.realm), "realm_to": realm_to,
@@ -878,8 +882,8 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"leveled": leveled, "learned": learned, "inherit": inherit, "over": split.over,
 		"unlocks": unlocks, "capped": capped,
 		"truc_co": int(t.realm) < 1 and realm_to >= 1,
-		"d_atk": skill_bonus({"skills": after}, "atk") - skill_bonus(t, "atk"),
-		"d_hp": skill_bonus({"skills": after}, "hp") - skill_bonus(t, "hp"),
+		"d_atk": skill_bonus({"sect": t.sect, "skills": after}, "atk") - skill_bonus(t, "atk"),
+		"d_hp": skill_bonus({"sect": t.sect, "skills": after}, "hp") - skill_bonus(t, "hp"),
 		"hp_from": ceili(u_max_hp(t)), "hp_to": ceili(u_max_hp(sim)),
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
 		"learn_active": s.active.name if int(t.realm) < 1 and realm_to >= 1 else "",
@@ -908,10 +912,13 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append("%s · còn %d lần → %s" % [p.name_to, p.left, VK.REALMS[p.realm_to + 1]])
 	else:
 		lines.append(p.name_to)
+	var owner := {"sect": String(p.get("sect", ""))}
 	for e in p.get("leveled", []):
-		lines.append("%s → Lv%d (%s)" % [skill_name(e[0]), e[1], passive_stat_text(e[0], 1)])
+		var st: String = passive_stat_text(e[0], 1) if Passives.stat_active(owner, e[0]) else "kế thừa, chỉ hiệu ứng"
+		lines.append("%s → Lv%d (%s)" % [skill_name(e[0]), e[1], st])
 	for e in p.get("learned", []):
-		lines.append("Học %s Lv%d (%s)" % [skill_name(e[0]), e[1], passive_stat_text(e[0], e[1])])
+		var st: String = passive_stat_text(e[0], e[1]) if Passives.stat_active(owner, e[0]) else "kế thừa, chỉ hiệu ứng"
+		lines.append("Học %s Lv%d (%s)" % [skill_name(e[0]), e[1], st])
 	for e in p.get("unlocks", []):
 		lines.append("%s: mở hiệu ứng Lv%d" % [skill_name(e[0]), e[1]])
 	for e in p.get("over", []):
@@ -1142,7 +1149,7 @@ func finish_wave(res: String) -> void:
 	if boss_heal:
 		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
 	paid_spins = 0
-	rotations_used = 0
+	rerolls_used = 0
 	held_center = false
 	favored = ""
 	wave_spins = 0

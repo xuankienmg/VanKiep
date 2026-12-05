@@ -496,6 +496,45 @@ func foot(c: Vector2, w: float, col: Color) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Đệ tử đang chọn: vòng ngoài dưới chân sáng lên theo nhịp + linh khí (hạt sáng màu linh căn) bốc lên từ vòng, mờ dần.
+## Gọi hai lần quanh sprite: front = false vẽ vòng sáng + hạt nửa sau vòng (sau lưng), front = true vẽ hạt nửa trước.
+## Chỉ hình ảnh, chạy theo clock của view (không đụng mô phỏng).
+const SEL_MOTES := 18
+
+
+func _draw_sel_aura(u, c: Vector2, s: float, alpha: float, front: bool) -> void:
+	var el_col: Color = VK.EL_COLOR[u.el]
+	var glow := el_col.lerp(Color(1.0, 0.95, 0.75), 0.45) # sáng hơn màu hành, ngả vàng
+	var pulse := 0.5 + 0.5 * sin(clock * 4.0)
+	var rx := 30.0 * s
+	var ry_k := 0.3 # elip dẹt như bóng chân
+	if not front:
+		draw_set_transform(c + _shake_off, 0.0, Vector2(1.0, ry_k))
+		# quầng sáng: nhiều vòng dày → mảnh, mờ → đậm
+		for k in 3:
+			var w: float = [14.0, 8.0, 3.0][k] * s
+			var al: float = [0.18, 0.32, 0.95][k] * (0.7 + 0.3 * pulse) * alpha
+			draw_arc(Vector2.ZERO, rx + 2.0 * s * pulse, 0, TAU, 48, Color(glow, al), w, true)
+		# vòng sóng toả ra, lặp mỗi 1,2 s
+		var wv := fposmod(clock / 1.2, 1.0)
+		draw_arc(Vector2.ZERO, rx * (1.0 + 0.45 * wv), 0, TAU, 48, Color(glow, 0.6 * (1.0 - wv) * alpha), 2.0 * s, true)
+	draw_set_transform(_shake_off, 0.0, Vector2.ONE)
+	# linh khí: mỗi hạt có góc cố định trên vòng (góc vàng), bay lên theo chu kì riêng
+	for i in SEL_MOTES:
+		var ang := float(i) * 2.39996 + float(u.id)
+		var is_front := sin(ang) > 0.0 # nửa dưới elip = gần người xem
+		if is_front != front:
+			continue
+		var period := 1.6 + 0.5 * fposmod(float(i) * 0.37, 1.0)
+		var ph := fposmod(clock / period + float(i) / SEL_MOTES, 1.0)
+		var base := c + Vector2(cos(ang) * rx * 0.9, sin(ang) * rx * 0.9 * ry_k)
+		var p := base + Vector2(sin(clock * 2.0 + float(i)) * 4.0 * s * ph, -ph * 78.0 * s)
+		var fade := sin(ph * PI) * alpha
+		var r := (3.4 - 1.6 * ph) * s
+		draw_circle(p, r * 2.4, Color(glow, 0.45 * fade)) # quầng màu linh căn
+		draw_circle(p, r, Color(glow.lightened(0.7), fade)) # lõi gần trắng
+
+
 ## Vẽ sprite (đáy giữa ở center_bottom). Có viền tối mảnh quanh bóng nhân vật để chibi áo sáng không chìm vào nền cỏ.
 func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE, rim_col := REALM_RIM[0], rim_w := SPRITE_RIM) -> void:
 	var t: Texture2D = VK.tex(path)
@@ -708,6 +747,9 @@ func _draw_hover_tip() -> void:
 			return
 		lines = PlayUI.unit_tip(game, u)
 		anchor = Vector2(xp(u.pos) + 30 * sc(u.row), gy(u.row) - 90 * sc(u.row))
+	for i in lines.size():
+		for k in TIP_GLYPH:
+			lines[i] = String(lines[i]).replace(k, TIP_GLYPH[k])
 	var fnt := font()
 	var sizes := [14, 12, 12, 12]
 	var w := 0.0
@@ -729,7 +771,37 @@ func _draw_hover_tip() -> void:
 	draw_style_box(sb, box)
 	for i in lines.size():
 		var col: Color = GOLD if i == 0 else (Color(0.93, 0.88, 0.8) if i == 1 else Color(0.85, 0.82, 0.76))
-		draw_string(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i], col)
+		_draw_tip_line(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], sizes[i], col)
+
+
+## Ký tự icon trong tooltip: ⚔ ⚡ không có glyph trong font → thay bằng † » (cùng bộ với panel Nhân vật).
+const TIP_GLYPH := {"⚔": "†", "⚡": "»"}
+## Màu icon chỉ số (khớp STAT_ICON của ui_play.gd).
+const TIP_ICON_COL := {
+	"♥": Color("#ff6b6b"), # máu
+	"†": Color("#ffb347"), # công
+	"»": Color("#6cc4ff"), # tốc đánh
+	"➶": Color("#4fd6c0"), # tầm
+	"✚": Color("#7ee07e"), # hồi máu
+}
+
+
+## Vẽ một dòng tooltip, icon chỉ số tô màu riêng, phần chữ còn lại màu col.
+func _draw_tip_line(fnt: Font, at: Vector2, text: String, fs: int, col: Color) -> void:
+	var run := ""
+	var x := at.x
+	for ch in text:
+		if TIP_ICON_COL.has(ch):
+			if run != "":
+				draw_string(fnt, Vector2(x, at.y), run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+				x += fnt.get_string_size(run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				run = ""
+			draw_string(fnt, Vector2(x, at.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TIP_ICON_COL[ch])
+			x += fnt.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		else:
+			run += ch
+	if run != "":
+		draw_string(fnt, Vector2(x, at.y), run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _draw_banner() -> void:
@@ -755,12 +827,12 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 	var s := sc(row)
 	var g := gy(row)
 	var bob := sin(clock * 2.2 + float(u.id)) * 1.5
-	if selected:
-		draw_set_transform(Vector2(x, g), 0.0, Vector2(1.0, 0.3))
-		draw_arc(Vector2.ZERO, 34 * s, 0, TAU, 40, Color(GOLD, alpha), 4.0, true)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	foot(Vector2(x, g), 48 * s, Color(VK.EL_COLOR[u.el], alpha))
+	if selected:
+		_draw_sel_aura(u, Vector2(x, g), s, alpha, false)
 	draw_unit_body(u, x, g + bob, s, haze(row, Color(1, 1, 1, alpha)))
+	if selected:
+		_draw_sel_aura(u, Vector2(x, g), s, alpha, true)
 	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u)
 	if int(u.realm) == 0 and int(u.pts) > 1:
 		ctext("tầng %d" % int(u.pts), Vector2(x, g - 90 * s), 10, Color(0.93, 0.88, 0.8, alpha))
@@ -821,7 +893,7 @@ func _draw_prep() -> void:
 				_draw_merge_preview(t, Game.merge_preview_lines(game.merge_preview(t.id, drag_id)))
 
 
-## Viền sáng quanh đệ tử sắp được hợp khi đang kéo: vàng = cùng môn (thừa kế bị động), lam = khác môn (chỉ cộng tu vi).
+## Viền sáng quanh đệ tử sắp được hợp khi đang kéo: vàng = cùng môn (thừa kế bị động), lam = khác môn (cộng tu vi, học bị động kế thừa: chỉ hiệu ứng).
 const MERGE_SAME_COL := Color(1.0, 0.82, 0.3)
 const MERGE_CROSS_COL := Color(0.45, 0.78, 1.0)
 
@@ -893,12 +965,17 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 2)]
 	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, u.hp / u.max_hp, Color(0.44, 0.81, 0.54), 5.0)
 	foot(Vector2(cx, g), 48 * s, VK.EL_COLOR[u.el])
+	var picked: bool = game != null and game.sel == u.u.id
+	if picked:
+		_draw_sel_aura(u.u, Vector2(cx, g), s, a, false)
 	var mod := Color(1, 1, 1, a)
 	if not u.alive:
 		mod = Color(0.5, 0.5, 0.5, 0.4)
 	elif u.hit_t > 0.0:
 		mod = Color(1.6, 1.2, 1.2, a)
 	draw_unit_body(u.u, cx, by, s, haze(d, mod))
+	if picked:
+		_draw_sel_aura(u.u, Vector2(cx, g), s, a, true)
 	if u.inv_t > 0.0:
 		draw_arc(Vector2(cx, by - 44 * s), 44 * s + sin(clock * 12.0) * 2.0, 0, TAU, 40, Color(1, 0.84, 0.42), 3.0)
 

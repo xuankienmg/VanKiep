@@ -19,6 +19,8 @@ const GOLD := Color(0.95, 0.8, 0.45)
 const VIOLET := Color(0.72, 0.45, 1.0)
 
 var spinning := false
+## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
+var sel_cell := -1
 ## Đường trúng đang sáng: [{"li": chỉ số trong Game.LINES, "col": Color}]
 var hit_lines: Array = []
 var _t := 0.0
@@ -136,6 +138,16 @@ func _draw() -> void:
 		var col: Color = h.col
 		_draw_line_path(int(h.li), Color(col, 0.35), 9.0)
 		_draw_line_path(int(h.li), Color(col.lightened(0.35), 0.95), 3.0)
+	# cung đang chọn để rút lại: quầng + vòng vàng đập nhẹ + 4 vạch xoay quanh (nằm ngoài viền cung nên không bị che)
+	if sel_cell >= 0 and sel_cell <= 8:
+		var sc := cell_center(sel_cell)
+		var rr := cell_size(sel_cell) / 2.0 + 5.0
+		var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+		draw_circle(sc, rr + 6.0, Color(GOLD, 0.12 + 0.1 * pulse))
+		draw_arc(sc, rr, 0.0, TAU, 48, Color(1.0, 0.92, 0.6, 0.75 + 0.25 * pulse), 2.5, true)
+		for k in 4:
+			var a0 := _t * 1.6 + k * TAU / 4.0
+			draw_arc(sc, rr + 4.0, a0, a0 + 0.7, 10, Color(GOLD, 0.9), 2.0, true)
 	# vệt sáng quét khi đang quay
 	if spinning:
 		var a := fmod(_t * 1.4, TAU)

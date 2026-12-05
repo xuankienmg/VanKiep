@@ -1,0 +1,17 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 4 rows, equal cells, perfectly regular grid. Exactly 12 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #E0C25A accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: one perfectly flat saturated magenta #FF00FF chroma-key background across the whole sheet, including enclosed holes. Never use magenta or pink in the foreground. No checkerboard. All icons entirely separated by ample magenta empty space.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: a simple octagonal bagua talisman, yin yang center, only eight bold trigram marks.
+Cell row 1, column 2: three faceted spirit stones arranged in a triangle.
+Cell row 1, column 3: a single square-hole coin with a returning curved arrow.
+Cell row 1, column 4: one bold circular arrow around a small yin yang dot.
+Cell row 2, column 1: a pair of short divination sticks crossed over one square-hole coin.
+Cell row 2, column 2: a single rising wisp of qi with a bright star at its tip.
+Cell row 2, column 3: two bold opposing horizontal arrows with a small center diamond.
+Cell row 2, column 4: a pointed octagonal bagua talisman with one bright central diamond.
+Cell row 3, column 1: one open mystical eye with a diamond pupil.
+Cell row 3, column 2: one hanging sect pennant with a large star emblem.
+Cell row 3, column 3: three interlocking chain links ascending diagonally.
+Cell row 3, column 4: one upright divination stick held in a small horseshoe clasp.

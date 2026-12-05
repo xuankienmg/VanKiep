@@ -1,5 +1,17 @@
 # Asset đồ họa Vận Kiếp
 
+## Cập nhật 2026-12-05 — biểu tượng cây kỹ năng cô đọng
+
+Mục này thay thế mô tả/prompt cũ cho **88 cặp** `skills/<icon>.png` và `skills/<icon>_locked.png` liệt kê trong `output/2026-12-05_skill_icons/mapping.json`. Tranh `skills/nhap_mon.png` và bản khóa của nó giữ nguyên.
+
+- Nguồn: 7 tấm sinh bằng công cụ OpenAI `image_gen` tích hợp (`art_source: host_image`, model do công cụ quản lý; không có số chi phí API). Gemini chưa gửi được yêu cầu; không dùng ảnh Gemini.
+- Phong cách: mỗi nút một hình chính, nét lớn, màu ngà cùng màu nhánh, nền alpha; không phong cảnh hoặc khung trang trí. Nền tròn và viền trạng thái do giao diện vẽ.
+- Nguồn gốc/prompt thực thi: `output/2026-12-05_skill_icons/sources.json`, `*-host.txt`; tranh gốc: `raw/<nhánh>/generated.png`. Các prompt `.txt` không có hậu tố `-host` là brief chuẩn bị ban đầu, không phải lời gọi Gemini thành công.
+- Xử lý: `python tools/finish_skill_icons.py`; tách theo lưới, điều chỉnh khoảng trống thực tế của tấm Tông Môn/Hộ Sơn; `generate2dsprite.py process`, native alpha, hygiene both, giữ các thành phần từ 8 px, căn giữa, Lanczos premultiplied, chủ thể khoảng 72% khung. Xuất **256×256 RGBA**; bản khóa chuyển xám ấm và giữ nguyên alpha.
+- Bản kiểm tra: `output/2026-12-05_skill_icons/qa.json` — 88/88 strict QA pass. Bảng xem kích thước 60 px: `preview.png`; ảnh trong Godot: `tree-center.png`, `tree-overview.png`, `tree-locked-detail.png`, `tree-1280.png`.
+
+Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn trước đó.
+
 | File | Kích thước | Prompt đã dùng | Ghi chú |
 |---|---|---|---|
 | board/sym_kim_cang.png | 256×256 | Single square round medallion UI icon for original Vận Kiếp game, jade and bronze talisman, embossed vajra and shield, golden rim. Chinese xianxia cultivation fantasy, ink wash painting blended with clean 2D game art, bold brush outlines, dark ink, aged paper accents, soft top-left lighting, centered with even margin, readable at 48 pixels. True transparent background. No typography, watermark or extra objects outside the medallion. | PNG có alpha |

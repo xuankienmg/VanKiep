@@ -50,9 +50,9 @@ const SECT := {
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 const DAN_HEAL_BASE := 6.0
 ## ---- Bộ bị động 5 cấp (đặc tả 2026-12-02-passive-skills-design.md) ----
-## stats = chỉ số cộng MỖI CẤP cho mọi người sở hữu (kể cả khác môn): atk (công), hp (máu), heal (hồi máu), aspd_pct (% tốc đánh).
+## stats = chỉ số cộng MỖI CẤP cho người sở hữu cùng môn (bị động kế thừa từ môn khác không cộng; ngũ hành Trúc Cơ cộng cho mọi môn): atk (công), hp (máu), heal (hồi máu), aspd_pct (% tốc đánh).
 ## fx3 / fx5 = hiệu ứng mở ở Lv3 / Lv5 (Lv5 THAY Lv3, không cộng chồng). Tham số xác suất `rate` chạy theo bộ tích lũy tất định.
-## luyen_khi + truc_co_mon: hiệu ứng chỉ hoạt động khi người sở hữu cùng môn. truc_co_hanh: hoạt động với mọi người sở hữu.
+## Hiệu ứng hoạt động với mọi người sở hữu; luyen_khi + truc_co_mon kế thừa từ môn khác thì không cộng stats (Passives.stat_active).
 ## Thứ tự khai báo quan trọng: a, b đứng đầu kho mỗi môn (dùng để phá hoà khi hợp thành khác môn).
 const MAX_LV := 5
 const HANH_ID := {"Kim": "hanh.kim", "Mộc": "hanh.moc", "Thủy": "hanh.thuy", "Hỏa": "hanh.hoa", "Thổ": "hanh.tho"}
@@ -234,6 +234,10 @@ const WAVES := [
 ## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1), công 1 + DMG_PER_WAVE × (đợt − 1).
 static var HP_PER_WAVE := 0.08
 static var DMG_PER_WAVE := 0.05
+## Số lượng yêu mỗi nhóm thường (núm cân bằng): × (COUNT_MULT + COUNT_PER_WAVE × (đợt − 1)); boss không nhân.
+## Mọi nơi đếm yêu của đợt đi qua group_count().
+static var COUNT_MULT := 1.0
+static var COUNT_PER_WAVE := 0.12 # 2026-12-05: đợt 10 ×2,08, đợt 30 ×4,48
 ## 4 ô nối tiếp trên sơn môn; S4 gần yêu nhất.
 const SLOT_KEYS := ["S1", "S2", "S3", "S4"]
 const SLOT_POS := {"S1": 2.0, "S2": 3.0, "S3": 4.0, "S4": 5.0}
@@ -301,6 +305,13 @@ static func wave_scale(w: int) -> Vector2:
 
 static func is_boss(type: String) -> bool:
 	return bool(ENEMY[type].get("boss", false))
+
+
+## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, hành, số lượng]) sau hệ số số lượng; boss giữ nguyên.
+static func group_count(g: Array, wave: int) -> int:
+	if is_boss(g[0]):
+		return int(g[2])
+	return maxi(1, roundi(float(g[2]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1))))
 
 
 ## Các đợt có boss (tăng dần).

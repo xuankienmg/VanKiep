@@ -1,0 +1,19 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 4 rows, equal cells, perfectly regular grid. Exactly 14 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #C08A52 accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: one perfectly flat saturated magenta #FF00FF chroma-key background across the whole sheet, including enclosed holes. Never use magenta or pink in the foreground. No checkerboard. All icons entirely separated by ample magenta empty space.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: one large upright faceted spirit crystal.
+Cell row 1, column 2: one angular mountain cross-section containing a single bright branching vein.
+Cell row 1, column 3: one closed wooden coffer with a square crystal clasp.
+Cell row 1, column 4: one broad protective leaf cradling a tiny crystal.
+Cell row 2, column 1: one triangular mountain beneath a single protective dome arc.
+Cell row 2, column 2: a compact cluster of three faceted spirit crystals.
+Cell row 2, column 3: one broken chain link with a small ascending arrow.
+Cell row 2, column 4: one bold heart encircled by a healing return arrow.
+Cell row 3, column 1: one triangular mountain beneath two nested protective dome arcs.
+Cell row 3, column 2: a short stack of square-hole coins with a tiny rising sprout.
+Cell row 3, column 3: one broken demon horn above a single bright vein-shaped spark.
+Cell row 3, column 4: one radiant medicinal pill with a small phoenix wing on either side.
+Cell row 4, column 1: one small ancient bronze ritual tripod with a broad square body.
+Cell row 4, column 2: one bright heart-shaped jade stone with a simple inner spiral.
