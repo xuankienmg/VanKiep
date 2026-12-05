@@ -1,0 +1,14 @@
+﻿PASS A/tab_roster.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS A/tab_shop.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS A/tab_bag.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS A/tab_stats.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS B/tab_roster.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS B/tab_shop.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS B/tab_bag.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS B/tab_stats.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS C/tab_roster.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS C/tab_shop.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS C/tab_bag.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS C/tab_stats.png : 128x128 RGBA; 4 corner alpha=0; A exact RGB EDE3CF where applicable.
+PASS mau_so_sanh.png : 1000x570
+PASS mau_trong_game.png : 1095x987
