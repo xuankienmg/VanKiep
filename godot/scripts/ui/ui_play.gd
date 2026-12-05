@@ -313,6 +313,27 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 	spin_btn.custom_minimum_size.y = 60
 	spin_btn.add_theme_font_size_override("font_size", 24 if VK.tex(UI + "btn_red.png") != null else 18)
 	bp.add_child(spin_btn)
+	# "Chiêu mộ · 10" + biểu tượng linh thạch liền sau số, canh giữa nút
+	var sh := HBoxContainer.new()
+	sh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sh.alignment = BoxContainer.ALIGNMENT_CENTER
+	sh.add_theme_constant_override("separation", 6)
+	sh.mouse_filter = MOUSE_FILTER_IGNORE
+	spin_btn.add_child(sh)
+	spin_lbl = Label.new()
+	spin_lbl.add_theme_font_override("font", spin_btn.get_theme_font("font"))
+	spin_lbl.add_theme_font_size_override("font_size", spin_btn.get_theme_font_size("font_size"))
+	spin_lbl.add_theme_color_override("font_color", spin_btn.get_theme_color("font_color"))
+	spin_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
+	sh.add_child(spin_lbl)
+	spin_ico = TextureRect.new()
+	spin_ico.texture = VK.tex("res://assets/icons/resources/linh_thach.png")
+	spin_ico.custom_minimum_size = Vector2(28, 28)
+	spin_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spin_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	spin_ico.size_flags_vertical = SIZE_SHRINK_CENTER
+	spin_ico.mouse_filter = MOUSE_FILTER_IGNORE
+	sh.add_child(spin_ico)
 	left_lock = full(PanelContainer.new())
 	left_lock.add_theme_stylebox_override("panel", box(Color(0.067, 0.055, 0.047, 0.72), Color(0, 0, 0, 0), 0, 12, 20))
 	left_lock.mouse_filter = MOUSE_FILTER_STOP
@@ -337,10 +358,16 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 	center.add_theme_constant_override("separation", 10)
 	body.add_child(center)
 	# dải dự báo: yêu đợt này · đợt sau · boss sắp tới
+	# dải yêu triều nằm trong khung cắt: nhiều nhóm yêu thì thẻ cuối bị cắt, không đẩy cả màn trượt ra ngoài
+	var wsc := ScrollContainer.new()
+	wsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	wsc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.add_child(wsc)
 	wave_strip = HBoxContainer.new()
 	wave_strip.add_theme_constant_override("separation", 8)
 	wave_strip.custom_minimum_size.y = 54
-	center.add_child(wave_strip)
+	wave_strip.size_flags_horizontal = SIZE_EXPAND_FILL
+	wsc.add_child(wave_strip)
 	# sân: bview giữ toạ độ 900×380, phóng bằng Control.scale cho vừa field_wrap (xem _fit_field)
 	field_wrap = Control.new()
 	field_wrap.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -437,10 +464,15 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 	for k in DOCK_TABS:
 		var kk: String = k
 		var tb := Button.new()
-		tb.flat = true
+		tb.flat = false # nút flat không vẽ stylebox → mất gạch chân vàng
 		tb.focus_mode = FOCUS_NONE
 		tb.add_theme_font_override("font", serif_font)
-		tb.add_theme_font_size_override("font_size", 24)
+		tb.add_theme_font_size_override("font_size", 18)
+		tb.icon = VK.tex(UI + "tab_%s.png" % kk) # icon ngà một màu, tô theo trạng thái ở _sync_dock_tabs
+		tb.expand_icon = true
+		tb.custom_minimum_size = Vector2(44, 40)
+		tb.add_theme_constant_override("icon_max_width", 36)
+		tb.tooltip_text = DOCK_TAB_NAMES[kk]
 		tb.pressed.connect(func():
 			sfx.play("click")
 			_set_dock_tab(kk))
@@ -511,7 +543,7 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 		tab_extra["stats"].add_child(sbtn)
 		stats_scope_btns[sk] = sbtn
 	var ssc := ScrollContainer.new()
-	ssc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ssc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER # cắt dòng dài; DISABLED lấy bề rộng con làm tối thiểu → dock tràn màn
 	ssc.size_flags_vertical = SIZE_EXPAND_FILL
 	tbody.add_child(ssc)
 	tab_panes["stats"] = ssc
@@ -566,20 +598,22 @@ func _set_dock_tab(k: String) -> void:
 		_render_stats()
 
 
-## Hiện đúng nội dung + vùng phụ của tab đang mở; tô chữ/gạch chân hàng tab; nhãn Túi đan kèm số đan.
+## Hiện đúng nội dung + vùng phụ của tab đang mở; tô icon/gạch chân hàng tab (tên ở tooltip); Túi đan kèm số đan cạnh icon.
 func _sync_dock_tabs() -> void:
 	for k in DOCK_TABS:
 		var on: bool = k == dock_tab
 		tab_panes[k].visible = on
 		tab_extra[k].visible = on
 		var tb: Button = tab_btns[k]
-		var name: String = DOCK_TAB_NAMES[k]
-		if k == "bag" and G != null and not G.shop.bag.is_empty():
-			name += " (%d)" % G.shop.bag.size()
-		tb.text = name
-		var col: Color = C_GOLD.lightened(0.15) if on else Color(0.6, 0.53, 0.44)
-		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		var n: int = G.shop.bag.size() if k == "bag" and G != null else 0
+		tb.text = str(n) if n > 0 else ""
+		tb.tooltip_text = DOCK_TAB_NAMES[k] + (" (%d)" % n if n > 0 else "")
+		var col: Color = Color("e9c46a") if on else Color("8e7f6c")
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
+				"icon_normal_color", "icon_pressed_color", "icon_focus_color"]:
 			tb.add_theme_color_override(c, col)
+		tb.add_theme_color_override("icon_hover_color", col.lightened(0.2))
+		tb.add_theme_color_override("font_hover_color", col.lightened(0.2))
 		for st in ["normal", "hover", "pressed", "focus"]:
 			tb.add_theme_stylebox_override(st, _tab_style(on))
 
@@ -683,15 +717,17 @@ func _render_wave_strip() -> void:
 		row.add_theme_constant_override("separation", 6)
 		row.add_child(label("%s %s" % [cnt, d.n], 15))
 		row.add_child(el_pill(grp.el, 12))
-		row.add_child(label("khắc chế", 12, Color(0.75, 0.69, 0.6)))
-		row.add_child(el_pill(VK.counter_of(grp.el), 12))
+		var cp := el_pill(VK.counter_of(grp.el), 12) # hành khắc chế nhóm yêu: chỉ pill, rê chuột xem chú thích
+		cp.tooltip_text = "Hành khắc chế: %s" % VK.counter_of(grp.el)
+		cp.mouse_filter = MOUSE_FILTER_PASS
+		row.add_child(cp)
 		var pc := _strip_card(VK.enemy_tex(grp.type), "☠ Boss đợt này" if grp.boss else "Yêu triều đợt này", row, border, 2 if (mark != 0 or grp.boss) else 1)
 		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(d.hp * ws.x), float(d.sp), int(d.dmg * ws.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")]
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
 	# đợt sau (chỉ lúc chuẩn bị) và boss sắp tới (căn phải)
 	var nx: Dictionary = PlayUI.wave_brief(G.wave + 1)
-	if b == null and not nx.is_empty():
+	if b == null and not nx.is_empty() and groups.size() < 3: # đợt nhiều nhóm yêu: bỏ thẻ đợt sau cho đỡ chật
 		var r2 := HBoxContainer.new()
 		r2.add_theme_constant_override("separation", 6)
 		r2.add_child(label(nx.text, 15))
@@ -1060,7 +1096,7 @@ func _render_char() -> void:
 	var sc := ScrollContainer.new()
 	sc.size_flags_horizontal = SIZE_EXPAND_FILL
 	sc.size_flags_vertical = SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER # cắt dòng dài; DISABLED lấy bề rộng con làm tối thiểu → dock tràn màn
 	row.add_child(sc)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1402,8 +1438,11 @@ func render_play() -> void:
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
 	rotate_btn.disabled = rolling or in_battle or not G.can_respin()
 	var cost: int = G.spin_cost()
-	spin_btn.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
+	spin_lbl.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else str(cost))
+	spin_ico.visible = cost > 0
+	spin_btn.tooltip_text = "Chiêu mộ: %s" % ("miễn phí" if cost == 0 else "%d linh thạch" % cost)
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
+	spin_lbl.get_parent().modulate.a = 0.45 if spin_btn.disabled else 1.0
 	btn_go.disabled = rolling # đang quay/rơi: chờ triệu hồi xong mới vào trận
 
 	_render_shop()

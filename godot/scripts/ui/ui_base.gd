@@ -279,6 +279,8 @@ var odds_box: RichTextLabel # bảng tỉ lệ chiêu mộ, ẩn mặc định
 
 
 var spin_btn: Button
+var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; chữ + icon linh thạch canh giữa)
+var spin_ico: TextureRect
 
 
 var shop_list: HBoxContainer # các lá phù Phường Thị
