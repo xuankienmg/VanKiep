@@ -457,6 +457,7 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 		tab_extra[k] = ex
 	var tbody := VBoxContainer.new()
 	tbody.size_flags_vertical = SIZE_EXPAND_FILL
+	tbody.custom_minimum_size.y = 168 # = chiều cao thẻ Đội hình: dock giữ nguyên cao khi đổi tab / vào trận
 	tsec.add_child(tbody)
 	# tab Đội hình
 	roster_hint = label("", 12, Color(0.66, 0.6, 0.54))
@@ -814,7 +815,7 @@ func _render_stats() -> void:
 	var total := 0.0
 	for r in rows:
 		total += float(r.dmg)
-	stats_total.text = "Tổng %s" % Battle.dmg_text(total)
+	stats_total.text = "Tổng %s" % Battle.dmg_text(total) if total > 0.0 else ""
 	if total <= 0.0:
 		stats_list.add_child(label("Chưa có số liệu — vào trận để ghi.", 13, Color(0.66, 0.6, 0.54)))
 		return
@@ -1050,7 +1051,8 @@ func _render_char() -> void:
 	if u.realm < 2:
 		lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
-	var stat := "♥ Máu %d · ⚔ Công %.1f · ⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [ceili(G.u_max_hp(u)), G.u_dmg(u), G.u_aspd(u), G.u_range(u)]
+	var stat := "♥ Máu %d · ⚔ Công %.1f
+⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [ceili(G.u_max_hp(u)), G.u_dmg(u), G.u_aspd(u), G.u_range(u)]
 	if u.sect == "dan":
 		stat += " · ✚ Hồi %.1f" % G.u_heal(u)
 	lv.add_child(rich(stat, 12))
