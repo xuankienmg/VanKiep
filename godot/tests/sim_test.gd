@@ -6,6 +6,7 @@ const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Passives = preload("res://scripts/passives.gd")
+const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Bot = preload("res://tests/bot.gd")
 
 var fails := 0
@@ -1168,5 +1169,48 @@ func _init() -> void:
 		gr0.spin()
 		check(gr0.can_respin(), "Sang đợt mới được xoay lại tiếp")
 
+	print("== Thống kê sát thương trong trận")
+	var tkg1 = Game.new(77)
+	tkg1.units[0].pts = 4
+	tkg1.units[0].pos = 1.0
+	var tkk1 = tkg1.make_unit("kiem")
+	tkg1.units.append(tkk1)
+	tkg1.place(tkk1.id, 2.0, 0.5)
+	tkg1.wave = 1
+	var tkb1 = tkg1.begin_battle()
+	tkb1.run_to_end()
+	var tk_lost := 0.0
+	for e in tkb1.enemies:
+		tk_lost += float(e.max_hp) - maxf(float(e.hp), 0.0)
+	var tk_cred := 0.0
+	for id in tkb1.dmg_by:
+		tk_cred += float(tkb1.dmg_by[id])
+	check(tk_lost > 0.0 and absf(tk_cred - tk_lost) < 0.01, "Tổng dmg_by = tổng máu yêu bị trừ (cắt ở 0): %.2f / %.2f" % [tk_cred, tk_lost])
+	var tk_ids: Array = tkg1.on_field().map(func(u): return u.id)
+	check(tkb1.dmg_by.keys().all(func(id): return tk_ids.has(id)), "Khoá dmg_by là id đệ tử trên sân")
+	var tkg2 = Game.new(77)
+	tkg2.units[0].pts = 4
+	tkg2.units[0].pos = 1.0
+	var tkk2 = tkg2.make_unit("kiem")
+	tkg2.units.append(tkk2)
+	tkg2.place(tkk2.id, 2.0, 0.5)
+	tkg2.wave = 1
+	var tkb2 = tkg2.begin_battle()
+	tkb2.run_to_end()
+	check(tkb2.dmg_by == tkb1.dmg_by, "Cùng seed → dmg_by giống hệt (tất định)")
+	print("== Thống kê: độc và phản sát thương được ghi")
+	var tkgp = Game.new(5)
+	tkgp.units[0].pos = 1.0
+	var tkbp = tkgp.begin_battle()
+	var tkfu = tkbp.units[0]
+	var tken := {"is_unit": false, "hp": 10.0, "max_hp": 10.0, "alive": true, "psn": 4.0, "psn_t": 5.0, "psn_src": tkfu, "pos": 3.0, "row": 1.0, "boss": false, "skill": "", "shell_t": 0.0}
+	tkbp.enemies.append(tken)
+	PassiveFx.tick_poison(tkbp, 1.0)
+	check(is_equal_approx(float(tkbp.dmg_by.get(tkfu.u.id, 0.0)), 4.0), "Tick độc ghi cho đệ tử gây độc")
+	tkbp.credit(tkfu, {"hp": 2.0}, 5.0)
+	check(is_equal_approx(float(tkbp.dmg_by[tkfu.u.id]), 6.0), "credit cắt ở máu còn lại (5 → 2)")
+	tkbp.credit({"is_unit": false}, tken, 3.0)
+	tkbp.credit(null, tken, 3.0)
+	check(tkbp.dmg_by.size() == 1, "credit bỏ qua nguồn không phải đệ tử")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

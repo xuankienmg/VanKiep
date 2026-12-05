@@ -30,6 +30,8 @@ var q: Array = []
 var ord := 0
 var veins_lost := 0
 var survivors := 0 # số yêu còn sống/chưa ra khi thua trận
+## Thống kê: id đệ tử → sát thương thực gây cho yêu trong trận này (chỉ ghi, không ảnh hưởng diễn biến).
+var dmg_by := {}
 const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
 const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
 ## Chiêu boss: Cuồng hoá (×tốc), Hồ Vương triệu hồ (lần đầu / chu kỳ, giây), Huyền Giáp (giảm sát thương, giây).
@@ -219,6 +221,18 @@ func note(s: String) -> void:
 		log_lines.pop_back()
 
 
+## Ghi sát thương đệ tử f gây cho yêu e vào dmg_by — gọi TRƯỚC khi trừ e.hp; chỉ tính phần không vượt máu còn lại.
+## Mọi chỗ đệ tử gây sát thương cho yêu (kể cả nguồn mới thêm sau này) phải gọi hàm này.
+func credit(f, e, d: float) -> void:
+	if f == null or not f.get("is_unit", false) or not f.has("u"):
+		return
+	var real := minf(d, maxf(float(e.hp), 0.0))
+	if real <= 0.0:
+		return
+	var id: int = f.u.id
+	dmg_by[id] = float(dmg_by.get(id, 0.0)) + real
+
+
 func hit(src, tgt, base: float) -> void:
 	var mul: float = VK.mult(src.el, tgt.el)
 	if src.is_unit and mul > 1.0:
@@ -256,6 +270,9 @@ func hit(src, tgt, base: float) -> void:
 		PassiveFx.on_hit_taken(self, src, tgt, inc[1])
 	else:
 		d = enemy_dmg(tgt, d)
+		credit(src, tgt, d)
+		if src.is_unit:
+			tgt["last_src"] = src # Phần Thiên nổ lan ghi cho người hạ yêu
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
 	add_fx(tgt.pos, dmg_text(d), col, 0.0, false, tgt.is_unit, tgt.row)
@@ -382,6 +399,7 @@ func step() -> void:
 			for o in enemies:
 				if o.alive and dist(o, k) <= 1.0 + EPS:
 					var bd: float = enemy_dmg(o, burst)
+					credit(k.get("last_src"), o, bd)
 					o.hp -= bd
 					add_fx(o.pos, str(int(bd)), C_BAD, 0.0, false, false, o.row)
 					if o.hp <= 0.0:
