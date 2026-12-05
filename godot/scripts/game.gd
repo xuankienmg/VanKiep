@@ -88,6 +88,10 @@ var stats := {
 	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
 	"bosses": [], # các đợt boss đã thắng (10/20/30)
 }
+## Thống kê sát thương (id đệ tử → số): đợt vừa đánh xong / cộng dồn cả ván. Chỉ để hiển thị.
+var dmg_wave := {}
+var dmg_run := {}
+var cur_battle: WeakRef = null # trận do begin_battle tạo (WeakRef: Battle giữ g → tránh vòng tham chiếu), finish_wave đọc dmg_by rồi bỏ
 
 
 func _init(s: int, m: Dictionary = {}) -> void:
@@ -170,6 +174,24 @@ func remove_unit(id: int) -> void:
 	units = units.filter(func(u): return u.id != id)
 	if sel == id:
 		sel = -1
+	dmg_run.erase(id)
+	dmg_wave.erase(id)
+
+
+## Cộng bảng sát thương b vào bản sao của a (cùng hành vi PlayUI.dmg_merge; game.gd không preload play_ui.gd).
+static func dmg_add(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate()
+	for k in b:
+		out[k] = float(out.get(k, 0.0)) + float(b[k])
+	return out
+
+
+## Chuyển số sát thương của from_id sang to_id (hợp thành).
+func _move_dmg(from_id: int, to_id: int) -> void:
+	for d in [dmg_run, dmg_wave]:
+		if d.has(from_id):
+			d[to_id] = float(d.get(to_id, 0.0)) + float(d[from_id])
+			d.erase(from_id)
 
 
 ## Cấp của bị động id ("the.a"…), 0 nếu chưa có.
@@ -772,6 +794,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 	if d.pos >= 0.0 and t.pos < 0.0:
 		t.pos = d.pos # người nhận đứng vào chỗ của người bị hợp
 		t.row = d.row
+	_move_dmg(donor_id, t.id)
 	remove_unit(donor_id)
 	t.realm = realm_for(t.pts)
 	sel = t.id
@@ -887,7 +910,9 @@ func auto_choose_all() -> void:
 # ---------- trận ----------
 func begin_battle():
 	phase = "battle"
-	return Battle.new(self)
+	var b = Battle.new(self)
+	cur_battle = weakref(b)
+	return b
 
 
 ## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
@@ -895,6 +920,11 @@ func begin_battle():
 ## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
 ## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1.
 func finish_wave(res: String) -> void:
+	var bt = cur_battle.get_ref() if cur_battle != null else null
+	cur_battle = null
+	if bt != null:
+		dmg_wave = bt.dmg_by.duplicate()
+		dmg_run = dmg_add(dmg_run, dmg_wave)
 	if res == "win" and VK.boss_waves().has(wave):
 		stats.bosses.append(wave)
 	if run_ends(res):

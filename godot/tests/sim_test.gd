@@ -1212,5 +1212,35 @@ func _init() -> void:
 	tkbp.credit({"is_unit": false}, tken, 3.0)
 	tkbp.credit(null, tken, 3.0)
 	check(tkbp.dmg_by.size() == 1, "credit bỏ qua nguồn không phải đệ tử")
+	print("== Thống kê: cộng dồn theo ván")
+	var tkgr = Game.new(77)
+	tkgr.units[0].pts = 4
+	tkgr.units[0].pos = 1.0
+	tkgr.wave = 1
+	var tkbr1 = tkgr.begin_battle()
+	tkbr1.run_to_end()
+	var tkw1: Dictionary = tkbr1.dmg_by.duplicate()
+	tkgr.finish_wave(tkbr1.over)
+	check(tkgr.dmg_wave == tkw1 and tkgr.dmg_run == tkw1, "Hết đợt 1: dmg_wave = dmg_run = dmg_by của trận")
+	check(tkgr.cur_battle == null, "finish_wave bỏ tham chiếu trận")
+	if tkgr.phase == "prep":
+		var tkbr2 = tkgr.begin_battle()
+		tkbr2.run_to_end()
+		tkgr.finish_wave(tkbr2.over)
+		var tkuid0: int = tkgr.units[0].id
+		check(tkgr.dmg_wave == tkbr2.dmg_by and is_equal_approx(float(tkgr.dmg_run[tkuid0]), float(tkw1[tkuid0]) + float(tkbr2.dmg_by.get(tkuid0, 0.0))), "Đợt 2: dmg_wave là đợt mới, dmg_run cộng dồn")
+	tkgr.finish_wave("win") # không qua begin_battle: không lỗi, không đổi số
+	print("== Thống kê: hợp thành gộp, phế bỏ xoá")
+	var tkgm = Game.new(3)
+	var tkta = tkgm.make_unit("the")
+	var tktb = tkgm.make_unit("the")
+	tkgm.units.append(tkta)
+	tkgm.units.append(tktb)
+	tkgm.dmg_run = {tkta.id: 10.0, tktb.id: 5.0}
+	tkgm.dmg_wave = {tktb.id: 2.0}
+	check(tkgm.merge(tkta.id, tktb.id), "Hợp thành được")
+	check(tkgm.dmg_run == {tkta.id: 15.0} and tkgm.dmg_wave == {tkta.id: 2.0}, "Hợp thành: số của người bị hợp cộng vào người nhận")
+	tkgm.tan_cong(tkta.id)
+	check(not tkgm.dmg_run.has(tkta.id) and not tkgm.dmg_wave.has(tkta.id), "Phế bỏ: xoá số của đệ tử")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
