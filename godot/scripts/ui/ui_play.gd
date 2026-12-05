@@ -746,12 +746,109 @@ func _render_bar() -> void:
 	_render_stats()
 
 
+## Tab Túi đan: mỗi đan một lá phù (biểu tượng, tên, mô tả, nút Dùng) + dòng món đang hiệu lực.
 func _render_bag() -> void:
-	pass
+	if bag_list == null or G == null:
+		return
+	clear(bag_list)
+	var sh = G.shop
+	if sh.bag.is_empty():
+		bag_list.add_child(label("(trống) — mua đan ở Phường Thị.", 13, Color(0.5, 0.45, 0.4)))
+	for i in sh.bag.size():
+		var pit: Dictionary = Shop.item(sh.bag[i].id)
+		var bi: int = i
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(170, 0)
+		card.add_theme_stylebox_override("panel", skin("card_paper", 28, 12, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 10)))
+		card.tooltip_text = pit.desc
+		bag_list.add_child(card)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		card.add_child(v)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 6)
+		v.add_child(top)
+		var art := TextureRect.new()
+		art.texture = _shop_item_icon(pit.id)
+		art.custom_minimum_size = Vector2(32, 32)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.mouse_filter = MOUSE_FILTER_IGNORE
+		top.add_child(art)
+		var nm := label(pit.name, 15, C_INK)
+		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+		nm.size_flags_vertical = SIZE_SHRINK_CENTER
+		top.add_child(nm)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 12)
+		desc.size_flags_vertical = SIZE_EXPAND_FILL
+		desc.clip_contents = true
+		v.add_child(desc)
+		var ub := btn("Dùng", func(): act(func(): G.shop.use_pill(G, bi, G.sel)))
+		primary(ub, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
+		ub.focus_mode = FOCUS_NONE
+		ub.tooltip_text = pit.desc + ("\nChọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
+		if sh.pill_blocked(G, i):
+			ub.tooltip_text += "\nMáu tông môn đã đầy."
+		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
+		v.add_child(ub)
+	var names: Array = sh.active.map(func(a): return _active_label(a))
+	bag_active.text = "[color=%s]Đang hiệu lực:[/color] %s" % [MUTED, "—" if names.is_empty() else " · ".join(names)]
 
 
+## Tab Thống kê: sát thương mỗi đệ tử (thanh màu hành, dài theo người cao nhất), Đợt này / Cả ván.
+## Trong trận: Đợt này = trận đang đánh; Cả ván = dmg_run + trận đang đánh (chưa finish_wave).
 func _render_stats() -> void:
-	pass
+	if stats_list == null or G == null:
+		return
+	for k in stats_scope_btns:
+		stats_scope_btns[k].set_pressed_no_signal(k == stats_scope)
+	clear(stats_list)
+	var b = bview.battle
+	var live: Dictionary = b.dmg_by if b != null else {}
+	var src: Dictionary
+	if stats_scope == "wave":
+		src = live if b != null else G.dmg_wave
+	else:
+		src = PlayUI.dmg_merge(G.dmg_run, live)
+	var rows: Array = PlayUI.dmg_rows(G.units, src)
+	var total := 0.0
+	for r in rows:
+		total += float(r.dmg)
+	stats_total.text = "Tổng %s" % Battle.dmg_text(total)
+	if total <= 0.0:
+		stats_list.add_child(label("Chưa có số liệu — vào trận để ghi.", 13, Color(0.66, 0.6, 0.54)))
+		return
+	var top: float = rows[0].dmg
+	for r in rows:
+		var u = G.get_unit(r.id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		stats_list.add_child(row)
+		row.add_child(portrait(u, 26))
+		var nm := label(VK.SECT[u.sect].name, 13)
+		nm.custom_minimum_size.x = 80
+		nm.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(nm)
+		var pill := el_pill(u.el, 10)
+		pill.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(pill)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size.y = 10
+		bar.max_value = 1.0
+		bar.step = 0.0
+		bar.value = float(r.dmg) / top if top > 0.0 else 0.0
+		bar.size_flags_horizontal = SIZE_EXPAND_FILL
+		bar.size_flags_vertical = SIZE_SHRINK_CENTER
+		bar.mouse_filter = MOUSE_FILTER_IGNORE
+		bar.add_theme_stylebox_override("background", box(Color(1, 1, 1, 0.08), Color(0, 0, 0, 0), 0, 4, 0))
+		bar.add_theme_stylebox_override("fill", box(VK.EL_COLOR[u.el], Color(0, 0, 0, 0), 0, 4, 0))
+		row.add_child(bar)
+		var num := label("%s · %d%%" % [Battle.dmg_text(float(r.dmg)), roundi(float(r.pct) * 100.0)], 13)
+		num.custom_minimum_size.x = 100
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		num.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(num)
 
 
 ## Dòng chú thích cạnh "Đội hình" lúc giao chiến: hết đợt thì báo kết quả và linh thạch nhận được.
