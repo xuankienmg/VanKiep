@@ -144,15 +144,33 @@ const PASSIVES := {
 		"fx3": [{"type": "aura_power", "pct": 0.10, "radius": 1.5}], "fx5": [{"type": "aura_power", "pct": 0.20, "radius": 1.5}]},
 	"hanh.tho": {"name": "Hậu Thổ Bàn Thạch", "tier": "truc_co_hanh", "element": "Thổ", "stats": {"hp": 32},
 		"fx3": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.15}], "fx5": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.25}]},
+	# ---------- Mở bằng cây Truyền Thừa (Công Pháp) — khai báo sau bộ cũ: thứ tự phá hoà của bộ cũ không đổi ----------
+	"the.thiet_son": {"name": "Thiết Sơn Kháo", "tier": "luyen_khi", "sect": "the", "stats": {"hp": 14, "atk": 1}, "unlock": "cp.the_lk", "icon_of": "the.thiet_bo",
+		"fx3": [{"type": "stun_on_hit", "rate": 0.10, "dur": 0.4, "boss_dur": 0.2}], "fx5": [{"type": "stun_on_hit", "rate": 0.20, "dur": 0.6, "boss_dur": 0.3}]},
+	"the.ho_phap": {"name": "Hộ Pháp Kim Thân", "tier": "truc_co_mon", "sect": "the", "stats": {"hp": 30}, "unlock": "cp.the_tc", "icon_of": "the.dich_can",
+		"fx3": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.20}], "fx5": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.35}]},
+	"kiem.pha_giap": {"name": "Phá Giáp Kiếm", "tier": "luyen_khi", "sect": "kiem", "stats": {"atk": 3}, "unlock": "cp.kiem_lk", "icon_of": "kiem.a",
+		"fx3": [{"type": "bonus_vs_status", "pct": 0.25}], "fx5": [{"type": "bonus_vs_status", "pct": 0.50}]},
+	"kiem.van_hoa": {"name": "Vạn Hoa Kiếm Trận", "tier": "truc_co_mon", "sect": "kiem", "stats": {"atk": 3, "hp": 8}, "unlock": "cp.kiem_tc", "icon_of": "kiem.thanh_lien",
+		"fx3": [{"type": "aura_aspd", "pct": 0.10, "radius": 2.0}], "fx5": [{"type": "aura_aspd", "pct": 0.20, "radius": 2.0}]},
+	"loi.loi_hoa": {"name": "Lôi Hỏa Phù", "tier": "luyen_khi", "sect": "loi", "stats": {"atk": 3}, "unlock": "cp.loi_lk", "icon_of": "loi.b",
+		"fx3": [{"type": "crit", "rate": 0.10, "mult": 2.0}], "fx5": [{"type": "crit", "rate": 0.20, "mult": 2.0}]},
+	"loi.loi_nguc": {"name": "Cửu Thiên Lôi Ngục", "tier": "truc_co_mon", "sect": "loi", "stats": {"atk": 4}, "unlock": "cp.loi_tc", "icon_of": "loi.oanh_dinh",
+		"fx3": [{"type": "execute", "pct": 0.50, "threshold": 0.25}], "fx5": [{"type": "execute", "pct": 1.00, "threshold": 0.35}]},
+	"dan.dieu_dan": {"name": "Diệu Đan Bạo Phát", "tier": "luyen_khi", "sect": "dan", "stats": {"hp": 10, "heal": 2}, "unlock": "cp.dan_lk", "icon_of": "dan.a",
+		"fx3": [{"type": "heal_crit", "rate": 0.15, "mult": 2.0}], "fx5": [{"type": "heal_crit", "rate": 0.30, "mult": 2.0}]},
+	"dan.kim_dan": {"name": "Kim Đan Hộ Thể", "tier": "truc_co_mon", "sect": "dan", "stats": {"hp": 16, "heal": 1}, "unlock": "cp.dan_tc", "icon_of": "dan.b",
+		"fx3": [{"type": "heal_dr", "pct": 0.15, "dur": 2.0}], "fx5": [{"type": "heal_dr", "pct": 0.25, "dur": 3.0}]},
 }
 
 
 ## Id các skill của một môn theo tầng ("luyen_khi" | "truc_co_mon"), đúng thứ tự khai báo.
-static func pool(sect: String, tier: String) -> Array:
+## Skill có "unlock" chỉ vào kho khi id nằm trong `unlocked`.
+static func pool(sect: String, tier: String, unlocked: Array = []) -> Array:
 	var out: Array = []
 	for id in PASSIVES:
 		var p: Dictionary = PASSIVES[id]
-		if p.tier == tier and p.get("sect", "") == sect:
+		if p.tier == tier and p.get("sect", "") == sect and (not p.has("unlock") or unlocked.has(id)):
 			out.append(id)
 	return out
 const SYM := {"the": "Kim Cang", "kiem": "Kiếm", "loi": "Lôi Phù", "dan": "Đan", "tap": "Tạp khí"}

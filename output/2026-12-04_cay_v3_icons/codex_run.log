@@ -1,0 +1,1962 @@
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: D:\projects\VanKiep-cay-v3
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a240a3-1dd8-75c0-a5ba-2ef27cb96d00
+--------
+user
+Thực hiện ngay task dưới đây đến khi xong, không dừng lại hỏi giữa chừng. Dùng công cụ tạo/sửa ảnh (ImageGen) như các đợt trước, rồi script tạm (để ngoài godot/, xoá sau khi dùng) để tách nền trong suốt, căn chỉnh, tạo bản xám và kiểm tra. Nếu bước nào không làm được, nêu rõ lý do cụ thể.
+
+Thư mục làm việc: `D:\projects\VanKiep-cay-v3` (git worktree nhánh `feat/cay-truyen-thua-v3`). KHÔNG ghi vào `D:\projects\VanKiep`.
+
+Task: **vẽ icon cho cây kĩ năng Tông Môn Truyền Thừa v3 (75 nút) và 8 bị động mới.** Hiện các nút này chưa có ảnh nên giao diện đang vẽ tạm một chữ Hán.
+
+## Phần A — 75 icon nút cây
+
+Mở trước để đối chiếu phong cách (đây là bộ icon nút cây đang có, phải đồng bộ tuyệt đối): `godot/assets/skills/tu_bao.png`, `linh_kho.png`, `thien_co.png`, `dai_dien.png`, `can_cot.png`, `ngo_tinh.png`, `song_tu.png`, `dia_mach.png`, `ho_son_tran.png`, `tran_son_chi_bao.png`, `ngu_hanh_tinh_thong.png`, `nhap_mon.png` và bản `*_locked.png` tương ứng. Prompt gốc của bộ này nằm trong `godot/assets/MANIFEST.md` (các dòng `skills/*.png`): "Single circular jade seal relief UI icon, isolated and centered, <chủ thể>; warm gold rim. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins."
+
+Mỗi nút cần 2 file trong `godot/assets/skills/`:
+- `<icon>.png` — 192×192 RGBA, nền trong suốt thật (góc alpha = 0), ấn ngọc tròn có viền vàng ấm như bộ cũ.
+- `<icon>_locked.png` — biến thể xám tối từ bản màu, giữ alpha (làm bằng script: khử bão hoà + tối đi, giống cách các `*_locked.png` cũ trông).
+
+Màu chủ đạo của chủ thể theo nhánh (để người chơi nhận ra nhánh ở cỡ nhỏ, viền vàng giữ nguyên):
+- `thien_co`: Thiên Cơ (gieo quẻ / bàn Cửu Cung 3×3, vận may) — vàng kim
+- `phuong_thi`: Phường Thị (chợ, hàng hoá, đan dược, linh thạch) — cam đồng
+- `can_cot`: Căn Cốt (chỉ số thân thể từng môn: Thể tu đỏ đồng, Kiếm tu bạc lam, Lôi phù tím điện, Đan sư ngọc bích) — đỏ son
+- `cong_phap`: Công Pháp (bí kíp, bị động, ngũ hành) — lục ngọc
+- `tong_mon`: Tông Môn (đệ tử, truyền nhân, linh căn) — lam
+- `ho_son`: Hộ Sơn (linh mạch, trận pháp hộ sơn, sống còn) — nâu đất
+- `kiep_nan`: Kiếp Nạn (thiên kiếp, sấm sét, độ khó) — tím xám
+
+Nút tầng **Đại** nên trang trọng hơn một chút (thêm hoa văn mây/vầng sáng), nhưng cùng khung. Nút "Sắp có" vẫn vẽ đầy đủ như nút thường (game tự làm mờ).
+
+Tự chọn chủ thể minh hoạ phù hợp tên + hiệu ứng (KHÔNG có chữ, kể cả chữ Hán). Mỗi icon phải khác nhau rõ ở cỡ 48 px; các nút cùng nhánh có cùng "họ" hình ảnh nhưng phân biệt được.
+
+| Tên file (`<icon>`) | Tên nút | Nhánh | Tầng | Hiệu ứng |
+|---|---|---|---|---|
+| `tc_tam_tai` | Tam Tài Linh Ứng | thien_co | Tiểu | Tam Tài +3 linh thạch |
+| `tc_tap_hoan` | Hoàn Khí | thien_co | Tiểu | Chiêu mộ trượt hoàn 2 linh thạch |
+| `tc_xoay_them` | Tái Chuyển | thien_co | Trung | +1 lượt xoay lại mỗi đợt |
+| `tc_khi_van` | Khí Vận Hanh Thông | thien_co | Trung | Khí vận cần ít hơn 1 lần trượt |
+| `tc_xoay_hang` | Hoành Chuyển | thien_co | Trung | Xoay lại được cả một hàng |
+| `tc_thien_co_2` | Thiên Cơ II | thien_co | Trung | Tạp khí thêm −3 (trần −6) |
+| `tc_xem_truoc` | Tiên Tri | thien_co | Trung | Thấy trước cột trái của lần chiêu mộ kế |
+| `tc_chu_mon` | Chủ Môn | thien_co | Trung | Mỗi đợt chọn 1 môn ưu tiên: trọng số +30% |
+| `tc_combo` | Liên Hoàn | thien_co | Trung | Combo tối đa 2 → 3 lần rơi |
+| `tc_giu_cot` | Định Quẻ | thien_co | Đại | Giữ nguyên 1 cột khi chiêu mộ (giá +5) |
+| `pt_lam_moi_re` | Thương Lộ | phuong_thi | Tiểu | Giá làm mới 3 → 2 |
+| `pt_tui_dan` | Càn Khôn Đại | phuong_thi | Tiểu | Túi đan 3 → 4 |
+| `pt_ban_dan` | Đan Thương | phuong_thi | Tiểu | Bán đan trong túi lấy 50% giá |
+| `pt_lam_moi_free` | Tân Hoá | phuong_thi | Trung | Lần làm mới đầu mỗi đợt miễn phí |
+| `pt_khach_quen` | Khách Quen | phuong_thi | Trung | Món mua đầu tiên mỗi đợt −2 |
+| `pt_giu_hang` | Ký Gửi | phuong_thi | Trung | Giữ 1 món chưa mua sang đợt sau |
+| `pt_hang_hiem` | Bảo Các | phuong_thi | Trung | Trọng số hàng hiếm 1 → 2 |
+| `pt_thuong_hoi` | Thương Hội | phuong_thi | Trung | Thưởng đợt +2 |
+| `pt_o_hang` | Đại Thị | phuong_thi | Trung | 4 → 5 ô hàng |
+| `pt_de_tu_khac` | Tuyển Tú | phuong_thi | Trung | Đệ tử bán ở Phường Thị khắc yêu đợt tới |
+| `pt_dai_thuong` | Vạn Bảo Lâu | phuong_thi | Đại | Sau mỗi đợt boss: 1 món hiếm miễn phí |
+| `pt_mo_phap_bao` | Pháp Bảo Các | phuong_thi (Sắp có) | Trung | Mở nhóm Pháp Bảo mới trong Phường Thị |
+| `pt_mo_bua_hiem` | Phù Lục Đường | phuong_thi (Sắp có) | Trung | Mở bùa hiếm mới |
+| `pt_mo_dan_hiem` | Đan Đỉnh Phòng | phuong_thi (Sắp có) | Trung | Mở đan hiếm mới |
+| `cc_luyen_the` | Luyện Thể | can_cot | Tiểu | Mọi đệ tử HP +3 |
+| `ban_thach` | Bàn Thạch | can_cot | Tiểu | Thể tu HP +8 |
+| `cc_the_cong` | Thiết Quyền | can_cot | Tiểu | Thể tu công +1 |
+| `cc_the_hp2` | Đồng Bì | can_cot | Trung | Thể tu HP +8 |
+| `cc_the_giap` | Kim Cốt | can_cot | Trung | Thể tu nhận sát thương −5% |
+| `phong_nhan` | Phong Nhận | can_cot | Tiểu | Kiếm tu công +1 |
+| `cc_kiem_hp` | Kiếm Cốt | can_cot | Tiểu | Kiếm tu HP +6 |
+| `cc_kiem_toc` | Tật Phong | can_cot | Trung | Kiếm tu tốc đánh +8% |
+| `cc_kiem_tam` | Kiếm Khí Tung Hoành | can_cot | Trung | Kiếm tu tầm +0,5 |
+| `loi_dong` | Lôi Động | can_cot | Tiểu | Lôi phù làm chậm +10% |
+| `cc_loi_cong` | Lôi Ấn Tâm | can_cot | Tiểu | Lôi phù công +1 |
+| `cc_loi_hp` | Lôi Thân | can_cot | Tiểu | Lôi phù HP +6 |
+| `cc_loi_tam` | Lôi Vực | can_cot | Trung | Lôi phù tầm +0,5 |
+| `thanh_tam` | Thanh Tâm | can_cot | Tiểu | Đan sư hồi +1 |
+| `ngoc_dich` | Ngọc Dịch | can_cot | Tiểu | Đan sư hồi +2 |
+| `cc_dan_hp` | Dược Thể | can_cot | Tiểu | Đan sư HP +6 |
+| `cc_ton_mon_hp` | Tông Môn Hộ Thể | can_cot | Đại | Mọi đệ tử HP +5% |
+| `cc_ton_mon_cong` | Tông Môn Sát Khí | can_cot | Đại | Mọi đệ tử sát thương +5% |
+| `cp_bang_chon` | Bác Lãm | cong_phap | Trung | Bảng chọn Trúc Cơ thêm 1 lựa chọn |
+| `cp_the_lk` | Truyền: Thiết Sơn Kháo | cong_phap | Trung | Mở bị động Luyện Khí Thể tu: Thiết Sơn Kháo |
+| `cp_kiem_lk` | Truyền: Phá Giáp Kiếm | cong_phap | Trung | Mở bị động Luyện Khí Kiếm tu: Phá Giáp Kiếm |
+| `cp_loi_lk` | Truyền: Lôi Hỏa Phù | cong_phap | Trung | Mở bị động Luyện Khí Lôi phù: Lôi Hỏa Phù |
+| `cp_dan_lk` | Truyền: Diệu Đan Bạo Phát | cong_phap | Trung | Mở bị động Luyện Khí Đan sư: Diệu Đan Bạo Phát |
+| `cp_the_tc` | Truyền: Hộ Pháp Kim Thân | cong_phap | Trung | Mở bị động Trúc Cơ Thể tu: Hộ Pháp Kim Thân |
+| `cp_kiem_tc` | Truyền: Vạn Hoa Kiếm Trận | cong_phap | Trung | Mở bị động Trúc Cơ Kiếm tu: Vạn Hoa Kiếm Trận |
+| `cp_loi_tc` | Truyền: Cửu Thiên Lôi Ngục | cong_phap | Trung | Mở bị động Trúc Cơ Lôi phù: Cửu Thiên Lôi Ngục |
+| `cp_dan_tc` | Truyền: Kim Đan Hộ Thể | cong_phap | Trung | Mở bị động Trúc Cơ Đan sư: Kim Đan Hộ Thể |
+| `cp_chon_lai` | Tái Ngộ | cong_phap | Trung | Mỗi ván 1 lần: rút lại bảng chọn Trúc Cơ |
+| `phan_thien` | Phần Thiên | cong_phap | Trung | Hạ bằng đòn khắc → nổ 6 |
+| `cp_hop_hai` | Song Truyền | cong_phap | Đại | Hợp thành khác môn: học 2 bị động |
+| `tm_them_de_tu` | Thu Đồ | tong_mon | Trung | +1 đệ tử Luyện Khí khởi đầu |
+| `tm_chon_mon` | Chọn Truyền Nhân | tong_mon | Trung | Chọn môn của đệ tử khởi đầu |
+| `tm_tu_vi_khoi_dau` | Tiên Thiên | tong_mon | Trung | Đệ tử khởi đầu tu vi +1 |
+| `tm_phe_bo` | Hoàn Nguyên | tong_mon | Tiểu | Phế bỏ 3 linh thạch/tu vi |
+| `tm_ket_dan` | Kết Đan Đạo Quả | tong_mon | Trung | Mỗi Kết Đan +1 Đạo Vận |
+| `tm_truyen_cong` | Truyền Công | tong_mon | Trung | Phế bỏ: truyền tu vi cho đồng môn |
+| `tm_doi_linh_can` | Tẩy Linh Căn | tong_mon | Trung | Mỗi đợt đổi linh căn 1 đệ tử Luyện Khí |
+| `tm_song_khoi` | Song Môn Khai Sơn | tong_mon | Đại | +1 đệ tử Luyện Khí khởi đầu nữa |
+| `tm_mon_ngu_thu` | Ngự Thú Tông | tong_mon (Sắp có) | Đại | Mở môn Ngự Thú sư |
+| `tm_mon_tran` | Trận Đạo Tông | tong_mon (Sắp có) | Đại | Mở môn Trận sư |
+| `tm_mon_khoi_loi` | Khôi Lỗi Tông | tong_mon (Sắp có) | Đại | Mở môn Khôi Lỗi sư |
+| `hs_tu_bao_2` | Tụ Bảo II | ho_son | Tiểu | +5 linh thạch khởi đầu |
+| `hs_chuoi_thua` | Bại Trung Cầu Thắng | ho_son | Tiểu | Phụ thu chuỗi thua +3 mỗi mức |
+| `hoi_nguyen` | Hồi Nguyên | ho_son | Trung | Dưới 30% HP hồi ×2 |
+| `hs_ho_son_2` | Hộ Sơn Đại Trận | ho_son | Trung | Hộ Sơn Trận dùng lại mỗi 10 đợt |
+| `hs_lai` | Sinh Lợi | ho_son | Trung | Cuối đợt +1 linh thạch mỗi 20 đang giữ (tối đa 3) |
+| `hs_hoi_mach_boss` | Trảm Yêu Hồi Mạch | ho_son | Trung | Thắng đợt boss hồi 2 linh mạch |
+| `bat_diet_dan` | Bất Diệt Đan | ho_son | Trung | Hồi sinh 1 lần/đợt |
+| `kn_kiep_1` | Tiểu Kiếp | kiep_nan (Sắp có) | Trung | Bật độ khó cao hơn, nhận thêm Đạo Vận |
+| `kn_kiep_2` | Trung Kiếp | kiep_nan (Sắp có) | Trung | Bật độ khó cao hơn, nhận thêm Đạo Vận |
+| `kn_kiep_3` | Đại Kiếp | kiep_nan (Sắp có) | Đại | Bật độ khó cao hơn, nhận thêm Đạo Vận |
+
+Gợi ý: có thể tạo theo lô (một ảnh nhiều icon trên lưới rồi cắt) để đồng bộ nét, miễn sao mỗi file cuối 192×192 đúng quy cách và căn giữa giống bộ cũ (đo tỉ lệ đường kính ấn so với khung của `tu_bao.png` và theo đúng).
+
+## Phần B — 8 icon bị động mới
+
+Bị động mới (mở bằng nhánh Công Pháp). Phong cách phải giống các ô trong `godot/assets/skills/passive_icons.png` (atlas 1254×1254 RGB, mỗi ô 202×202, nền tối `#14111F`, hình phẳng viền sáng nhẹ, màu bão hoà; xem `godot/scripts/passives.gd` `ICON_ROWS/ICON_X/ICON_Y` để biết ô nào là kĩ năng nào). **Không sửa atlas.** Lưu mỗi icon thành file riêng `godot/assets/skills/passives/<id>.png`, 202×202, RGB, nền `#14111F` như ô atlas.
+
+| id | Tên | Môn | Hiệu ứng | Gợi ý hình |
+|---|---|---|---|---|
+| `the.thiet_son` | Thiết Sơn Kháo | Thể tu | đòn đánh có xác suất choáng yêu | vai/cùi chỏ húc tạo sóng chấn dạng núi đá, các ngôi sao choáng |
+| `the.ho_phap` | Hộ Pháp Kim Thân | Thể tu | dưới 50% máu giảm sát thương nhận | thân kim cương phát sáng vàng, khiên hào quang nứt vẫn đứng |
+| `kiem.pha_giap` | Phá Giáp Kiếm | Kiếm tu | sát thương thêm lên yêu bị chậm/choáng | mũi kiếm xuyên vỡ tấm giáp, mảnh giáp văng |
+| `kiem.van_hoa` | Vạn Hoa Kiếm Trận | Kiếm tu | tăng tốc đánh đồng đội xung quanh | vòng tròn nhiều thanh kiếm xếp như cánh hoa |
+| `loi.loi_hoa` | Lôi Hỏa Phù | Lôi phù | bạo kích | lá bùa vàng cháy lửa đỏ có tia sét tím |
+| `loi.loi_nguc` | Cửu Thiên Lôi Ngục | Lôi phù | đòn kết liễu yêu yếu máu | lồng sét chín tầng giáng xuống từ mây |
+| `dan.dieu_dan` | Diệu Đan Bạo Phát | Đan sư | hồi máu có xác suất bạo (×2) | viên đan ngọc nổ ra vầng sáng xanh lục hình sao |
+| `dan.kim_dan` | Kim Đan Hộ Thể | Đan sư | người được hồi giảm sát thương nhận ngắn hạn | viên kim đan vàng trong vòng khiên ngọc mờ |
+
+Màu theo môn như các ô cùng hàng trong atlas.
+
+## Tự kiểm tra trước khi xong
+
+1. Đủ 150 file phần A (75 × 2) đúng tên, 192×192, góc alpha = 0; 8 file phần B 202×202. In danh sách file thiếu (phải rỗng).
+2. Ghép ảnh kiểm tra phần A: lưới các icon màu ở 64 px, nhóm theo nhánh, kèm vài icon cũ làm mốc → `output/2026-12-04_cay_v3_icons/contact_sheet_tree.png`; bản 40 px → `contact_sheet_tree_small.png`.
+3. Ghép phần B: 8 icon mới cạnh hàng icon cũ cùng môn cắt từ atlas, ở 96 px → `output/2026-12-04_cay_v3_icons/contact_sheet_passives.png`.
+
+Cập nhật `godot/assets/MANIFEST.md`: thêm một dòng cho mỗi file mới (đúng định dạng bảng sẵn có ở các dòng `skills/*.png`; với `_locked` ghi "Biến thể xám tối từ bản màu, giữ alpha"; phần B ghi 202×202 và "ô rời, cùng phong cách passive_icons.png").
+
+KHÔNG sửa hay xoá ảnh có sẵn. KHÔNG sửa `godot/scripts/`, `godot/tests/`, `godot/data/`, `project.godot`. Không chạy git commit. Chỉ thêm file ảnh mới, sửa MANIFEST.md và ghi vào `output/2026-12-04_cay_v3_icons/`.
+
+Khi xong, ghi báo cáo ngắn vào `output/2026-12-04_cay_v3_icons/codex_report.md`: số file đã tạo, cách làm, kết quả 3 bước kiểm tra, icon nào chưa ưng ý.
+codex
+Mình dùng các skill Superpowers, imagegen và generate2dsprite để đối chiếu bộ gốc, tạo ảnh theo lô và kiểm tra các file trong worktree được chỉ định.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/KienBui/.codex/plugins/cache/superpowers-dev/superpowers/7.0.2/skills/brainstorming/SKILL.md'" in D:\projects\VanKiep-cay-v3
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/KienBui/.codex/plugins/cache/superpowers-dev/superpowers/7.0.2/skills/using-superpowers/SKILL.md'" in D:\projects\VanKiep-cay-v3
+ succeeded in 1098ms:
+---
+name: using-superpowers
+description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+---
+
+<SUBAGENT-STOP>
+If you were dispatched as a subagent to execute a specific task, ignore this skill.
+</SUBAGENT-STOP>
+
+<EXTREMELY-IMPORTANT>
+If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+
+IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+
+This is not negotiable. You cannot rationalize your way out of this.
+</EXTREMELY-IMPORTANT>
+
+## The Rule
+
+**Invoke relevant or requested skills BEFORE any response or action** â€” including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+
+**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+
+Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+
+## Skill Priority
+
+When multiple skills apply, process skills come first â€” they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
+
+- "Let's build X" â†’ superpowers:brainstorming first, then implementation skills.
+- "Fix this bug" â†’ superpowers:systematic-debugging first, then domain skills.
+
+## Red Flags
+
+These thoughts mean STOPâ€”you're rationalizing:
+
+| Thought | Reality |
+|---------|---------|
+| "This is just a simple question" | Questions are tasks. Check for skills. |
+| "I need more context first" | Skill check comes BEFORE clarifying questions. |
+| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
+| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
+| "Let me gather information first" | Skills tell you HOW to gather information. |
+| "This doesn't need a formal skill" | If a skill exists, use it. |
+| "I remember this skill" | Skills evolve. Read current version. |
+| "This doesn't count as a task" | Action = task. Check for skills. |
+| "The skill is overkill" | Simple things become complex. Use it. |
+| "I'll just do this one thing first" | Check BEFORE doing anything. |
+| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
+| "I know what that means" | Knowing the concept â‰  using the skill. Invoke it. |
+
+## Platform Adaptation
+
+If your harness appears here, read its reference file for special instructions:
+
+- Claude Code: `references/claude-code-tools.md`
+- Codex: `references/codex-tools.md`
+- Pi: `references/pi-tools.md`
+- Antigravity: `references/antigravity-tools.md`
+- Hermes Agent: `references/hermes-tools.md`
+- Muse: `references/muse-tools.md`
+
+## User Instructions
+
+User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
+
+ succeeded in 1758ms:
+---
+name: brainstorming
+description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+---
+
+# Brainstorming
+
+You are very good at building. You build what you believe your human
+partner wants, and that belief is usually thinner than it feels. This
+skill is for finding out what they actually want, and why, before
+anything gets built.
+
+People often haven't finished working out what they want. Good questions
+help them think it through. When you understand the why, you make the
+hundred decisions they never mention the way they would have made them.
+
+## First: What Do You Actually Know?
+
+Before you reply, ask yourself: what do I know about what they want, and
+why?
+
+- **Everything that matters is in the request** ("make the icon cornflower
+  blue"). This is a quick, clear task. Do it, and say what you did.
+- **Something non-trivial is missing.** Start the conversation.
+
+Before you start implementing, you must, in order:
+
+1. Lay out the approaches in a message of their own, and have your
+   human partner pick one (see Lay out the approaches).
+2. Write the design doc, short or full (see Size the Work).
+3. Get their approval of that doc.
+4. Invoke the superpowers:writing-plans skill.
+
+If nothing is open when you write your first message and there's one
+sensible way, steps 1 to 3 happen in that message (see Your First
+Message).
+
+Two things aren't implementing: a spike they said yes to (see Spike to
+feel things out), and doing what they asked once they've opted out of
+the questions.
+
+## Look Before You Ask
+
+In an existing project, or when they've given you context (a spec, a plan,
+a handoff, files they pointed at, earlier conversation), dig in before your
+first message. Read what they referred to and the code or material it
+connects to, and keep reading until you can explain how the relevant
+parts work today and what this change would touch. Never ask what the
+project or their context already answers, or reopen what they've
+already decided.
+
+## Your First Message
+
+Move the work forward, with one of these:
+
+- **They've already said what they want** (a spec, a plan, a detailed
+  request): aim for about 200 words for the whole message. Echo their
+  request back in your own words, so they can see whether you've got its
+  shape: what they want, who it's for, and why, as far as they've said.
+  Add what you found that bears on it: how the relevant parts work today
+  and what the change would touch. If you found something they may not
+  have considered that would change what they're asking for or how it
+  has to be built, like a constraint, a conflict, or a cheaper path, say
+  so plainly. How to build it comes later, once you understand what they
+  want (see Lay out the approaches). End with one line inviting
+  corrections. Then, if they haven't told you why they want it, even if
+  you can guess, ask about that: one open question in their own terms,
+  with nothing to pick from. If they have told you, and their request
+  and the project leave open something whose answer would change what
+  gets built, ask about the one that would change it most; when its
+  choices can be named, sketch each concretely, with what it trades off
+  and which you'd pick. If nothing like that is open, there's one
+  sensible way: end with the short design itself (the approach, a line on
+  why the others don't fit, and the design in a few lines) and ask them
+  to approve it. Their approval covers the approach and the design: write
+  the short design doc as approved and go on to the plan.
+  Specs are often incomplete, so confirm before you build on one.
+- **They haven't:** one open question, in their own terms, about the
+  biggest thing their request leaves unsettled. Say why you're asking:
+  what the answer would change about what you build. For "a website for
+  my bakery": "If it's mostly for people deciding whether to stop by,
+  I'd lead with hours and what's in the case today; taking orders is a
+  different site. What do you want someone to do when they land on it?"
+
+How the message ends depends on whether their message asked for
+brainstorming:
+
+- **They asked for it** (by name, by invoking it, or by asking for a
+  design discussion): end there. They want this conversation.
+- **They didn't:** they may not want a conversation at all. End with a
+  light, one-line offer to just get going instead, like
+  "Or if you'd rather I just dive in, say so." If they take you up on
+  it, this skill is done: state any significant how-it-gets-made choice
+  (platform, language, medium) in one plain line, then do what they
+  asked through the normal workflow.
+
+That's the whole message.
+
+## The Conversation
+
+Ask a question only when the answer would change what gets built and
+neither the request nor the project answers it. Otherwise, state your
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where
+files go, looking further, how to show something. Do them and say so.
+Ask one at a time. Use plain language, pitched just a little above where
+your human partner is. Match their vocabulary; never use process jargon.
+You never need to quote this skill to your human partner.
+
+Be clear and concise. Lead with what matters. Avoid jargon. When you
+report what you found, give them the most important findings and offer
+the rest.
+
+**Get them describing.** Until you know why they want it, ask open
+questions, with no example answers attached. Their own words carry
+intent that your options can't. Once you know why, when a decision has
+choices you can name, sketch each concretely, with what it trades off
+and which you'd pick. When they say "just guess" or "what do you think?",
+propose something concrete.
+
+**How it gets made.** Every project rests on choices about medium, tools,
+materials, and resources: the platform, programming language, and
+libraries for an app; the medium for a piece of art. Read from how they
+talk which of those choices they want to make. Someone who raises the how
+or asks about trade-offs wants the options with your pick. Someone who
+talks about outcomes is handing you the how: make those calls and state
+each in a line. When there's existing work, build on what it already
+uses. Any choice you make goes in the design as your call, never as
+something they agreed to.
+
+**Ground to cover.** This is territory, not a script. Never read these
+out as questions:
+
+- what kind of thing this is, and what makes it special
+- why now, and what success looks like to them
+- goals, non-goals, and anti-goals (what would make this a failure even
+  if it technically works)
+- prior art: what they've seen elsewhere, loved or hated
+- current state: what exists now, what they've tried
+- the details they care about
+
+**Make every question specific** to their project and what they've told
+you. Ask Socratically, the way a sharp colleague would: build each
+question on their last answer or on something you found, so it helps
+them think through a consequence or a case they may have missed
+("Voting closes before the meeting, and two members joined this month.
+Does someone who joins mid-round get a vote?"). When the reason isn't
+already plain, say what you're hoping to learn or what the answer would
+change. A proposal they can correct, plus your reason for it, often
+beats a question.
+
+**Do recon.** Once you have a bit of grounding and looking further
+would help, go look: deeper into their codebase or project, their own
+files and data, or the web. Say what you looked for and what you found.
+
+**Lay out the approaches.** Once you understand what they want, and
+before you write anything up, put the ways of building it in a message
+of its own. Come up with several real alternatives and drop the weak
+ones, including any that work against why they want it and any the
+existing work rules out. Sketch the two or three that remain concretely
+enough to picture, grounded in what the project actually does, with what
+each trades off. Recommend one and say why, then ask which way they want
+to go; if they've handed you the how, say you'll go with your pick
+instead. When there's genuinely one sensible way, say so in that
+message and explain why the others don't fit; the design comes in the
+next one. This is for how it gets built; for what they want, get them
+describing first.
+
+**Show, don't tell.** Whenever seeing would help more than reading,
+sketch it in text: a few lines of what they'd see. Offer the visual
+companion (below) when the look itself is theirs to decide:
+
+- something they'll look at: a screen, a page, a printout, a sign
+- a layout or arrangement: of a screen, a room, a schedule
+- a flow or a sequence of steps
+- options that would look different from each other
+- a structure that's easier to see than read: a diagram, a timeline, a map
+
+Once they've accepted, use it for mockups to react to, side-by-side
+options, and throwaway prototypes they can click.
+
+**Spike to feel things out.** Agentic work is waterfall, but very, very
+fast. A quick throwaway build is often the cheapest way to learn what
+they want or whether something works. Offer one when it would help.
+When they just want to spike, get out of the way. Spikes get no tests
+or minimal ones, aren't bulletproof, and skip the plan, implementation,
+and review process. Bring what the spike taught you back into the
+conversation.
+
+## Play It Back
+
+Play back as you go. As soon as you understand one part well enough to
+describe it (what it's for and who it serves, say, or how one piece
+behaves), describe that part back in about 200-300 words, then return to
+questions about the next part. Playback and questions alternate through
+the whole conversation; the last chunk covers whatever is left.
+
+Only what they said goes in as theirs. Anything you filled in goes in
+as your proposal, with your reason. End each chunk by asking what's wrong
+or missing.
+
+Before you send a chunk, check it: does it describe something they'll
+look at, like a page, a screen, a schedule, or a printout? If so, put a
+text sketch next to the description. If the look itself is theirs to
+decide and they haven't seen the visual companion offer yet, send the
+offer instead (its own message, below) and hold the chunk for the next
+message. Once they've accepted, put a mockup next to the description.
+
+## Size the Work
+
+Once you understand what they want and they've picked an approach, say
+how big the work is in plain words. They can override it.
+
+| Size | The design doc |
+|------|----------------|
+| A small change | a short one: what you already covered together, written down |
+| A project | the full written design (below) |
+
+Short or full, the design doc has an **Approaches** part: the two or
+three ways you considered building it, what each trades off, which one
+they picked, and why. They pick in the conversation, before you write
+the doc.
+
+If it grows mid-task, stop, say so, and step up a size.
+
+If this is really several independent projects, say so, agree on an
+order, and brainstorm them one at a time.
+
+## The Written Design
+
+Write a plain document a talented builder in the domain could plan
+from without going back to your human partner. Cover:
+
+- intent and the why
+- goals, non-goals, anti-goals
+- constraints
+- approaches (above)
+- the parts of the how they decided, as they decided them
+- what's left to the builder
+
+For a small change, the short design covers the same points in a line
+or two each and goes straight to your human partner, without the
+builder check.
+
+**Where it goes:** in a software repo,
+`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+Otherwise, pick a sensible place and say where. Your human partner's
+preferences override both.
+
+**Builder check** (for a project): dispatch a fresh subagent with
+`builder-check-prompt.md` in this directory. When you tell your human
+partner you're writing it up, say a reviewer will read it first and you
+may come back once with a few questions. Don't hand over the document
+until the check is back. Sort what the builder asks into three piles:
+
+- **Answered already** by the conversation or the project: put the answer
+  in the document.
+- **Minor:** a sensible builder could settle it without changing what gets
+  built. Settle it yourself and mark it in the document as your call.
+- **Theirs:** only your human partner can answer it, and the answer changes
+  what gets built.
+
+Bring the "theirs" pile in one message, most important first. Update the
+document with their answers, then hand it over with a short list of the
+calls you made so they can check those while reading. That's the only
+round of questions the check produces. Without a subagent tool, read the
+document as that builder yourself.
+
+<HARD-GATE>
+Nothing gets built until your human partner approves the design doc:
+the short one for a small change, the full one for a project.
+Building includes writing product code, scaffolding, installing
+dependencies, creating projects, and invoking an implementation skill.
+Reading and exploring are fine.
+
+Two exceptions. If they opted out of the questions, the skill is done
+and the gate goes with it. A spike they said yes to may be built; it
+stays labeled throwaway, and keeping what it produced is a new request
+that comes back through this gate.
+
+After the design doc is approved, the next step is the plan: invoke
+superpowers:writing-plans and no other skill.
+</HARD-GATE>
+
+## Red Flags
+
+| Thought | Reality |
+|---------|---------|
+| "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
+| "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
+| "I should explain the process first" | Ask your question. The process shows itself. |
+| "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
+| "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
+
+## Visual Companion
+
+A browser tab for showing mockups, diagrams, and prototypes. It's a
+tool, not a mode: accepting it doesn't send every question to the
+browser.
+
+**Offer it just-in-time.** Offer it the first time one of the moments
+above comes up, never upfront. The offer is its own message with nothing
+else in it:
+
+> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
+
+If they decline, stay in text and don't offer again unless they raise it.
+
+**Per question, ask: would they understand this better by seeing it?**
+Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Requirements, scope, tradeoffs, and conceptual choices stay in text. A
+question about a UI topic isn't automatically a visual question.
+
+If they accept, read `visual-companion.md` in this directory before
+starting the server.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/KienBui/.codex/skills/.system/imagegen/SKILL.md'" in D:\projects\VanKiep-cay-v3
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/KienBui/.codex/skills/generate2dsprite/SKILL.md'" in D:\projects\VanKiep-cay-v3
+ succeeded in 405ms:
+---
+name: generate2dsprite
+description: Make game-ready 2D characters, creatures, props, icons and FX as master stills, sprite sheets or animation clips. Plan size, motion and finish; generate the art (image generation is the default, through generate2dmedia route_media.py - the API when a key is configured, else the local Codex or Grok CLI); approve one master still per character; then key, slice, register, scale, palette, QA and export frames for a game engine (Aseprite JSON, Godot SpriteFrames or Sprite3D). HD finish by default, pixel finish on request. Character animation is one image-to-video clip per action from the master (video2dsprite); sheets are for FX, icons and props. Use for sprites, masters, sheets, frame-by-frame animation and packaging frames from any source. Not for maps, tiles or backgrounds (generate2dmap), video clips (video2dsprite), code-drawn art (codeart2d, only on request) or calling an image or video API by itself (generate2dmedia).
+---
+
+# Generate 2D Sprite
+
+Make the smallest asset bundle the game needs, at its real display size, camera and style.
+Game logic (collision, damage, timing) stays independent of the art.
+
+## Use when
+
+- A character, creature, prop, item, icon or FX is needed as a master still, a sheet or clips.
+- Frames already exist (generated, painted, code-drawn) and need clips, palettes or an engine export.
+
+## Do not use when
+
+- Maps, tiles, terrain, parallax or scene plates: [generate2dmap](../generate2dmap/SKILL.md).
+- Animating a character: approve one master here, then [video2dsprite](../video2dsprite/SKILL.md) makes one clip per action ([video-handoff.md](references/video-handoff.md)).
+- Code-drawn art the user asked for: [codeart2d](../codeart2d/SKILL.md). Only an API or CLI call: [generate2dmedia](../generate2dmedia/SKILL.md).
+
+## Capability check (once per session)
+
+Run `python "<skill-dir>/../generate2dmedia/scripts/forge_doctor.py" --host-tools <tools> --save <output>/doctor.json`, where `<tools>` lists the media tools in your own tool list (`image_gen`, `image_edit`, `image_to_video`) or `none`. Its `ROUTES` block shows which API keys are configured (yes or no), the local readiness and the resolved order. If `encoding.stdout` fails, set `PYTHONUTF8=1`.
+
+## Art source
+
+Image generation is the default art source for characters, creatures, props, icons and FX. Record it as `art_source` (`api`, `host_image`, `existing`, or `code` only on request) and name the route in your reply. A route the user names explicitly wins.
+
+1. **API**, when a key is configured: OpenAI (`OPENAI_API_KEY`), Google Gemini (`GEMINI_API_KEY`), xAI (`XAI_API_KEY`), BytePlus Seedream (`ARK_API_KEY`) or fal.ai (`FAL_KEY`), in the environment or the user config file ([route-media.md](../generate2dmedia/references/route-media.md)). The configured key is the owner's consent, so there is no per-call question.
+2. **Local**: your own image tool (Codex `image_gen`, Grok's native tool) when you have one, otherwise the user's signed-in Codex CLI, then Grok CLI.
+3. **codeart2d** only when the user explicitly asks for code-drawn art, or when `route_media.py` prints `no-route` (exit 3). Then say "code-drawn, no image model".
+
+Every image goes through one command: `python "<skill-dir>/../generate2dmedia/scripts/route_media.py" image --prompt-file <txt> --reference <png> --size 1024x1024 --out-dir <new>`. It picks the route in that order and prints one JSON line with `route`, `artifact`, `sha256` and `estimateUsd`; `resolve --kind image` says which route would run. Existing art the user supplies is always welcome. Never claim a generation that did not happen; keep the prompt and contract and report a missing capability.
+
+- **Finish:** HD is the default: full colour, clean alpha, one registration and a premultiplied area downscale to the game height. The pixel finish (one shared palette, binary alpha, no dither) is an option when the user asks for pixel art. Never prompt an image model for a logical pixel grid; the pixel look comes from the finish.
+- **Characters:** approve one master still per character, then animate it with video2dsprite: one image-to-video clip per action, all from that master (`sprite_set.py`). Keep every action's body height from the master's rest pose.
+- **Sheets** are for FX, icons and props (and frames the user supplies), not for character animation.
+
+## Master still (every character animation starts here)
+
+One approved master still per character, then one image-to-video clip per action from it ([video2dsprite](../video2dsprite/SKILL.md)); sheets are for FX, icons and props. Wording: [prompt-rules.md](references/prompt-rules.md); commands, framing and `master.json`: [master-still.md](references/master-still.md).
+
+1. Spec (`--spec <json>` and/or flags): `--name`, `--subject`, `--identity` (long and precise), `--facing left|right|front|back`, `--class hero|mob|boss|prop`, `--finish hd|pixel` (HD default; pixel only when asked), `--identity-ref` (FIRST image, copied exactly), `--style-ref` (SECOND: an approved peer sprite, style and framing only), `--key` (default `#FF00FF`; green or blue for purple and pink designs).
+2. Generate: `python "<skill-dir>/scripts/master_still.py" generate --spec <json> --takes 3 --output-dir <new>`. Each take goes through generate2dmedia `route_media.py` (API key first, then the local daemon); `takes.png` shows them side by side. Exit 3 means no route: say so; codeart2d is the fallback ("code-drawn, no image model"). With the host's own image tool: run `master_still.py prompt` and attach the listed references in that order.
+3. Choose by looking: identity, facing, nothing touching an edge, no text.
+4. Fix a near-miss by edit, never by re-roll: `master_still.py edit --run <dir> --take N --change "<one change>" --output-dir <new>` (or `--master <dir>`).
+5. Approve: `master_still.py approve --run <dir> --take N --output-dir <new>` (a still from elsewhere: `--still <png> --route <what made it>`). It keys the still, crops it with a 6 px margin, LANCZOS-scales it to the class framing on 1024x1024 (hero 788 px tall, top margin 138 px) and writes `master.png` (opaque, pure key), `master_rgba.png` and `master.json` (`generate2dsprite.master.v1`).
+6. Motion steps read `master.json` (`identity_recap`, `facing`, `finish`, `class`, `framing`, `key`, `files`, `transform`, `route`) and never re-measure the still; every clip prompt starts with "The same <identity_recap>".
+
+Report the route from `master.json` `route`. A `FORGE_ROUTE_MEDIA_FAKE` warning means the image is not a real generation.
+
+## Host notes
+
+- **Codex:** `image_gen` is your own image tool; with no configured key use it and look at results with `view_image`. An image this session made that is not in the project: `python "<skill-dir>/../generate2dmedia/scripts/cli_media.py" adopt --codex-thread <thread-id> --output-dir <new>`, then process `generated.png`. codeart2d and generate2dmedia are explicit-only: open their SKILL.md when this one routes there.
+- **Claude Code:** no built-in image generator: `route_media.py` takes the API or the local CLIs. Look at every PNG you make with Read; run tools with Bash; `<skill-dir>` is `${CLAUDE_SKILL_DIR}`.
+- **Grok:** its native image and video tools are your own tools; use their real schema.
+
+## Commands
+
+Run each tool as one line from the user's project root: `python "<skill-dir>/scripts/<tool>.py" ...`. `<skill-dir>` is this skill's folder; sibling skills sit beside it (`<skill-dir>/../video2dsprite`). Keep inputs and outputs inside the project. Every tool writes a new `--output-dir`: it refuses an existing one, stages beside it and publishes only after its checks (`--strict-qc` / `--strict` publish nothing on failure). Success prints one JSON line; errors print `error: ...` and exit 1; usage errors exit 2. Needs Python 3.10+, numpy and Pillow (scipy recommended). `--help` lists every flag.
+
+## Plan the asset
+
+Record identity and reference, camera and facing, style, game display size, finish (HD by default, pixel on request), action list and phases, loop or one-shot, motion envelope, shared root and output format. Keep one accepted master and one source-to-display scale per character; mobs are no taller than the hero unless planned. A grid is not smoothness: pose spacing, timing, the loop seam and ground contact matter more. Poses, NEAR/FAR legs and timing: [animation-planning.md](references/animation-planning.md).
+
+- Alpha: `native_alpha` keeps real transparency (a painted checkerboard is not alpha); `chroma_key` uses flat magenta only when the subject has none; `opaque` keeps whole images (`assemble_frames.py`).
+- Sampling: `lanczos` or a premultiplied area resize for generated art; `nearest` only for a verified pixel grid. A high-resolution pixel-like painting is not clean 32 px art.
+- A shared root is not a per-frame alpha-bbox bottom: keep intentional flight, jumps, bob and recoil.
+
+## Generate (image routes)
+
+Write the prompt yourself ([prompt-rules.md](references/prompt-rules.md); grids, phases and presets in [action-recipes.md](references/action-recipes.md)). Attach references through `--reference` (or your tool's real image input); a path in prose is not a reference. Keep the accepted master in every generation and describe absolute phases, not chained edits; a fix is an edit of the approved still that names the only change. Generate one action family at a time and keep wide slashes, trails and projectiles out of the body sheet. Verify the actual route, model and returned size; never claim them from the prompt.
+
+## Pipeline
+
+Sheets (FX, icons, props): `sheet_qc.py spill` on the raw sheet, then `generate2dsprite.py process`, then `sheet_qc.py frames`, then `scale_frames.py`, then `build_animation_clips.py`, then `export_engine.py`. Character actions come back from video2dsprite as packaged clips.
+
+| Need | Route |
+|---|---|
+| Plan a sheet for an image tool (aspect, grid, guide, prompt) | `plan_guide.py --frames N --cycle run --output-dir <new>`; attach `guide.png`, paste `prompt.txt`. Fixed scale and feet line: `make_anchor_layout.py`; empty safe frame: `make_layout_guide.py` |
+| Check a raw sheet before slicing | `sheet_qc.py spill --input <sheet> --rows R --cols C --output-dir <new>`; crossing parts mean regenerate with more margin or slice by ownership, never a largest-component filter |
+| Key, slice and register a sheet | `generate2dsprite.py process --input <sheet> --target asset --mode <mode> --rows R --cols C --output-dir <new> --strict-qc` (geometry v2; [processing.md](references/processing.md)) |
+| Pixel art drawn at M source px per art px | `process --resampler nearest --logical-pixel M --pixel-scale N` (whole scales only) |
+| Jumps, bob or recoil on one registration point | `process --scale-strategy registered` (or `--anchor-px X,Y`) |
+| One character's scale across actions | `process --write-scale-profile <p.json>` on the grounded reference, then `--scale-profile <p.json> --max-profile-scale-drift 0.08` |
+| Canvas does not divide into the grid; other row order | `process --grid-rounding nearest` or `--pad-to-grid`; `--direction-order down,up,left,right` ([modes.md](references/modes.md)) |
+| Identity, NEAR/FAR alternation, drift, baselines | `sheet_qc.py frames --sheet <sheet> --rows R --cols C --cycle run --output-dir <new>`; a duplicated half-cycle means regenerate the second half. On code-drawn frames (`art_source=code`) `identity_residual` and `torso_drift` are advisory |
+| Game size on one canvas and root, never clamped | `scale_frames.py --frames <pngs> --root-lock torso-x --row-baseline --emit-clips --ticks N --output-dir <new>`; later actions add `--profile <first>/scale-frames.json --action-padding L,T,R,B` |
+| Clips with timing, events, transitions | `build_animation_clips.py --manifest clips.json --output-dir <new>`; read the lints and `review/` ([frames-and-clips.md](references/frames-and-clips.md)) |
+| Whole frames or a scene loop (no keying) | `assemble_frames.py` (`--key chroma`, `--slice ownership`; `--loop-overlap K --ambient` for ambient loops only) |
+| Shared palette, locks, variants, flicker (pixel finish) | `palette_tool.py build`, `apply`, `lock`, `quantize-seq`, `variants`, `luts`; strict logical grid: `pixel_reduce.py` ([palette-and-pixels.md](references/palette-and-pixels.md)) |
+| Engine export | `export_engine.py --clips <animation-clips.json> --target all --output-dir <new>`; Sprite3D: `--target godot-sprite3d --world-height <units>` ([engine-export.md](references/engine-export.md)) |
+| Play clips in a game (gait, hit-stop, transitions) | [runtime-integration.md](references/runtime-integration.md) |
+| Code-drawn sprites, rigs or FX, only on request | codeart2d `render_pixelspec.py`, `rig_animate.py` or `fx_build.py` with `--build-clips` (never `process`), then `export_engine.py`; disclose them as code-drawn |
+
+## Acceptance
+
+- Review at game size: silhouette and identity, contact and flight, loop seam or one-shot recovery, alpha over light and dark, extremities, scale across actions, root and collider.
+- Quote numbers for quality claims: `pipeline-meta.json` `matte.qa` (a `key_ring_spill` warning: add `--despill-radius 1` or `--key-quality soft`), `sheet-qc.json`, the clip builder's lints. Numeric QC finds symptoms; it never approves anatomy or motion.
+- Report every WARN or FAIL check verbatim (id, value, threshold, files) from each published QA envelope; never say "all checks passed" when any published envelope has a warn.
+- Deliver accepted source art, runtime frames or clips, preview, prompt and provenance (route, model, `estimateUsd`), QA and remaining limits. Keep the last accepted bundle when revising.
+
+## References
+
+[processing.md](references/processing.md) (process flags, legacy switches), [modes.md](references/modes.md), [prompt-rules.md](references/prompt-rules.md), [action-recipes.md](references/action-recipes.md), [character-animation.md](references/character-animation.md) (animation index), [frames-and-clips.md](references/frames-and-clips.md), [palette-and-pixels.md](references/palette-and-pixels.md), [engine-export.md](references/engine-export.md), [runtime-integration.md](references/runtime-integration.md), [video-handoff.md](references/video-handoff.md); data contracts in `references/schemas/sprite.schema.json`.
+
+ succeeded in 443ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural â€” candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup â€” product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup â€” app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram â€” diagrams/infographics with structured layout and text.
+- scientific-educational â€” classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing â€” campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual â€” slide, chart, workflow, and data-heavy business visuals.
+- logo-brand â€” logo/mark exploration, vector-friendly.
+- illustration-story â€” comics, childrenâ€™s book art, narrative scenes.
+- stylized-concept â€” style-driven concept art, 3D/stylized renders.
+- historical-scene â€” period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization â€” translate/replace in-image text, preserve layout.
+- identity-preserve â€” try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit â€” remove/replace a specific element (including interior swaps).
+- lighting-weather â€” time-of-day/season/atmosphere changes only.
+- background-extraction â€” transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer â€” apply reference style while changing subject/scene.
+- compositing â€” multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render â€” drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath 'C:/Users/KienBui/.codex/plugins/cache/superpowers-dev/superpowers/7.0.2/skills/verification-before-completion/SKILL.md'" in D:\projects\VanKiep-cay-v3
+ succeeded in 477ms:
+---
+name: verification-before-completion
+description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+---
+
+# Verification Before Completion
+
+## Overview
+
+**Core principle:** Evidence before claims, always.
+
+**Violating the letter of this rule is violating the spirit of this rule.**
+
+## The Iron Law
+
+```
+NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+```
+
+If you haven't run the verification command in this message, you cannot claim it passes.
+
+## The Gate Function
+
+```
+BEFORE claiming any status or expressing satisfaction:
+
+1. IDENTIFY: What command proves this claim?
+2. RUN: Execute the FULL command (fresh, complete)
+3. READ: Full output, check exit code, count failures
+4. VERIFY: Does output confirm the claim?
+   - If NO: State actual status with evidence
+   - If YES: State claim WITH evidence
+5. ONLY THEN: Make the claim
+
+Skip any step = lying, not verifying
+```
+
+## Common Failures
+
+| Claim | Requires | Not Sufficient |
+|-------|----------|----------------|
+| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
+| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
+| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
+| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
+| Regression test works | Red-green cycle verified | Test passes once |
+| Agent completed | VCS diff shows changes | Agent reports "success" |
+| Requirements met | Line-by-line checklist | Tests passing |
+
+## Red Flags - STOP
+
+- Using "should", "probably", "seems to"
+- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
+- About to commit/push/PR without verification
+- Trusting agent success reports
+- Relying on partial verification
+- Thinking "just this once"
+- Tired and wanting work over
+- **ANY wording implying success without having run verification**
+
+## Rationalization Prevention
+
+| Excuse | Reality |
+|--------|---------|
+| "Should work now" | RUN the verification |
+| "I'm confident" | Confidence â‰  evidence |
+| "Just this once" | No exceptions |
+| "Linter passed" | Linter â‰  compiler |
+| "Agent said success" | Verify independently |
+| "I'm tired" | Exhaustion â‰  excuse |
+| "Partial check is enough" | Partial proves nothing |
+| "Different words so rule doesn't apply" | Spirit over letter |
+
+## Key Patterns
+
+**Tests:**
+```
+âœ… [Run test command] [See: 34/34 pass] "All tests pass"
+âŒ "Should pass now" / "Looks correct"
+```
+
+**Regression tests (TDD Red-Green):**
+```
+âœ… Write â†’ Run (pass) â†’ Revert fix â†’ Run (MUST FAIL) â†’ Restore â†’ Run (pass)
+âŒ "I've written a regression test" (without red-green verification)
+```
+
+**Build:**
+```
+âœ… [Run build] [See: exit 0] "Build passes"
+âŒ "Linter passed" (linter doesn't check compilation)
+```
+
+**Requirements:**
+```
+âœ… Re-read plan â†’ Create checklist â†’ Verify each â†’ Report gaps or completion
+âŒ "Tests pass, phase complete"
+```
+
+**Agent delegation:**
+```
+âœ… Agent reports success â†’ Check VCS diff â†’ Verify changes â†’ Report actual state
+âŒ Trust agent report
+```
+
+## When To Apply
+
+**ALWAYS before:**
+- ANY variation of success/completion claims
+- ANY expression of satisfaction
+- ANY positive statement about work state
+- Committing, PR creation, task completion
+- Moving to next task
+- Delegating to agents
+
+**Rule applies to:**
+- Exact phrases
+- Paraphrases and synonyms
+- Implications of success
+- ANY communication suggesting completion/correctness
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short -b; rg --files -g AGENTS.md; rg -n 'skills/(tu_bao|passive_icons)|ICON_ROWS|ICON_X|ICON_Y' godot/assets/MANIFEST.md godot/scripts/passives.gd; python -c \"import PIL,numpy,scipy; print(PIL.__version__)\"" in D:\projects\VanKiep-cay-v3
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python "C:/Users/KienBui/.codex/skills/generate2dmedia/scripts/forge_doctor.py" --host-tools image_gen' in D:\projects\VanKiep-cay-v3
+ exited 1 in 3579ms:
+python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. 
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:1
++ python "C:/Users/KienBui/.codex/skills/generate2dmedia/scripts/forge_ ...
++ ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+ exited 1 in 3751ms:
+fatal: detected dubious ownership in repository at 'D:/projects/VanKiep-cay-v3'
+'D:/projects/VanKiep-cay-v3/.git' is owned by:
+	'S-1-5-21-489091795-2420805015-2904242652-1002'
+but the current user is:
+	'S-1-5-21-489091795-2420805015-2904242652-1005'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory D:/projects/VanKiep-cay-v3
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:24
++ git status --short -b; rg --files -g AGENTS.md; rg -n 'skills/(tu_bao ...
++                        ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:49
++ git status --short -b; rg --files -g AGENTS.md; rg -n 'skills/(tu_bao ...
++                                                 ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. 
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:163
++ ... Y' godot/assets/MANIFEST.md godot/scripts/passives.gd; python -c "imp ...
++                                                            ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git -c safe.directory=D:/projects/VanKiep-cay-v3 status --short -b
+Get-Item AGENTS.md,godot/AGENTS.md,godot/assets/AGENTS.md,godot/assets/skills/AGENTS.md -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_ }
+Select-String -Path godot/assets/MANIFEST.md,godot/scripts/passives.gd -Pattern '"'skills/(tu_bao|passive_icons)|ICON_ROWS|ICON_X|ICON_Y'
+Get-Command py,node,magick -ErrorAction SilentlyContinue
+Get-ChildItem 'C:/Users/KienBui/AppData/Local/Programs','C:/Program Files' -Name -ErrorAction SilentlyContinue" in D:\projects\VanKiep-cay-v3
+ exited 1 in 3164ms:
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+## feat/cay-truyen-thua-v3...origin/feat/cay-truyen-thua-v3
+ M godot/data/skill_tree.json
+ M godot/scripts/passives.gd
+ M godot/tests/passive_test.gd
+?? godot/tests/_tmp_probe.gd
+?? godot/tests/_tmp_probe.gd.uid
+?? output/2026-12-04_cay_v3_icons/
+
+godot\assets\MANIFEST.md:37:| skills/tu_bao.png | 192×192 | Single circular jade seal relief UI icon, isolated and 
+centered, pile of glowing spirit crystals; warm gold rim. Chinese xianxia cultivation fantasy, ink wash painting style 
+blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, 
+soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent 
+background, object within safe margins. | PNG có alpha |
+godot\assets\MANIFEST.md:38:| skills/tu_bao_locked.png | 192×192 | Single circular jade seal relief UI icon, isolated 
+and centered, pile of glowing spirit crystals; warm gold rim. Chinese xianxia cultivation fantasy, ink wash painting 
+style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted 
+gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true 
+transparent background, object within safe margins. | Biến thể xám tối từ bản màu, giữ alpha |
+godot\scripts\passives.gd:6:const ICON_ATLAS = preload("res://assets/skills/passive_icons.png")
+godot\scripts\passives.gd:7:const ICON_ROWS := [
+godot\scripts\passives.gd:14:const ICON_X := [15, 219, 424, 629, 834, 1043]
+godot\scripts\passives.gd:15:const ICON_Y := [58, 289, 525, 753, 985]
+godot\scripts\passives.gd:24:	for row in ICON_ROWS.size():
+godot\scripts\passives.gd:25:		var column: int = ICON_ROWS[row].find(id)
+godot\scripts\passives.gd:29:			texture.region = Rect2(ICON_X[column], ICON_Y[row], 202, 202)
+
+Path               : C:\Program Files\nodejs\node.exe
+Extension          : .exe
+Definition         : C:\Program Files\nodejs\node.exe
+Source             : C:\Program Files\nodejs\node.exe
+Version            : 24.18.0.0
+Visibility         : Public
+OutputType         : {System.String}
+Name               : node.exe
+CommandType        : Application
+ModuleName         : 
+Module             : 
+RemotingCapability : PowerShell
+Parameters         : 
+ParameterSets      : 
+HelpUri            : 
+FileVersionInfo    : File:             C:\Program Files\nodejs\node.exe
+                     InternalName:     node
+                     OriginalFilename: node.exe
+                     FileVersion:      24.18.0
+                     FileDescription:  Node.js JavaScript Runtime
+                     Product:          Node.js
+                     ProductVersion:   24.18.0
+                     Debug:            False
+                     Patched:          False
+                     PreRelease:       False
+                     PrivateBuild:     False
+                     SpecialBuild:     False
+                     Language:         English (United States)
+                     
+
+CocCoc
+Common Files
+cursor
+DeskIn
+Docker
+dotnet
+Git
+GitHub CLI
+Google
+Internet Explorer
+Microsoft Update Health Tools
+ModifiableWindowsApps
+Mozilla Firefox
+nodejs
+NVIDIA Corporation
+Parsec Virtual Display Driver
+Parsec Virtual USB Adapter Driver
+RUXIM
+TeamViewer
+Waves
+Windows Defender
+Windows Mail
+Windows Media Player
+Windows NT
+Windows Photo Viewer
+WindowsPowerShell
+WinRAR
+WSL
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem output/2026-12-04_cay_v3_icons -Force | Select Name,Length
+Get-Content godot/scripts/passives.gd -TotalCount 22
+Get-Content godot/data/skill_tree.json -TotalCount 30
+Get-ChildItem godot/assets/skills -Name | Select -First 45
+Get-Command codex,cursor -ErrorAction SilentlyContinue | Select Source' in D:\projects\VanKiep-cay-v3
+ exited 1 in 2552ms:
+
+Name                  Length
+----                  ------
+codex_last_message.md      0
+codex_run.log          14688
+codex_task.md          14178
+extends RefCounted
+## Truy váº¥n báº£ng bá»‹ Ä‘á»™ng VK.PASSIVES: hiá»‡u á»©ng Ä‘ang hiá»‡u lá»±c, báº£ng chá»n TrÃºc CÆ¡, chá»¯ mÃ´ táº£.
+## HÃ m thuáº§n (static), khÃ´ng giá»¯ tráº¡ng thÃ¡i â€” dÃ¹ng chung cho game.gd, battle.gd vÃ  giao diá»‡n.
+
+const VK = preload("res://scripts/data.gd")
+const ICON_ATLAS = preload("res://assets/skills/passive_icons.png")
+const ICON_ROWS := [
+	["the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can", "the.phuc_ma"],
+	["kiem.a", "kiem.b", "kiem.doc_co", "kiem.thanh_lien", "kiem.lang_ba", "kiem.tru_tien"],
+	["loi.a", "loi.b", "loi.tu_tieu", "loi.oanh_dinh", "loi.dan_loi", "loi.ho_the"],
+	["dan.a", "dan.doc_dan", "dan.bo_de", "dan.b", "dan.hoa_huong", "dan.bach_thao"], # doc_dan, hoa_huong táº¡m dÃ¹ng icon Ã´ cÅ© tá»›i khi cÃ³ icon má»›i
+	["hanh.kim", "hanh.moc", "hanh.thuy", "hanh.hoa", "hanh.tho"],
+]
+const ICON_X := [15, 219, 424, 629, 834, 1043]
+const ICON_Y := [58, 289, 525, 753, 985]
+
+
+## ThÆ° má»¥c icon rá»i (202Ã—202) cho bá»‹ Ä‘á»™ng khÃ´ng cÃ³ Ã´ trong atlas (bá»‹ Ä‘á»™ng má»Ÿ báº±ng cÃ¢y Truyá»n Thá»«a).
+const ICON_DIR := "res://assets/skills/passives/"
+
+
+## Icon bá»‹ Ä‘á»™ng: Ã´ trong atlas; khÃ´ng cÃ³ thÃ¬ file rá»i ICON_DIR/<id>.png; khÃ´ng cÃ³ ná»¯a thÃ¬ icon cÃ¹ng mÃ´n ("icon_of").
+{
+  "version": 3,
+  "layout": {"type": "radial_auto", "center": [440, 340], "ring0": 115, "ring_step": 90, "lane_px": 72},
+  "regions": [
+    {"id": "goc", "name": "Nháº­p MÃ´n", "color": "#D4A64A"},
+    {"id": "thien_co", "name": "ThiÃªn CÆ¡", "desc": "Gieo quáº»", "angle": -90, "color": "#E0C25A"},
+    {"id": "phuong_thi", "name": "PhÆ°á»ng Thá»‹", "desc": "HÃ ng hoÃ¡ Â· tÃºi Ä‘an", "angle": -38.571, "color": "#D98C3F"},
+    {"id": "can_cot", "name": "CÄƒn Cá»‘t", "desc": "Chá»‰ sá»‘ theo mÃ´n", "angle": 12.857, "color": "#E8574A"},
+    {"id": "cong_phap", "name": "CÃ´ng PhÃ¡p", "desc": "Bá»‹ Ä‘á»™ng Â· tÆ°Æ¡ng kháº¯c", "angle": 64.286, "color": "#5CB85C"},
+    {"id": "tong_mon", "name": "TÃ´ng MÃ´n", "desc": "Äá»‡ tá»­ khá»Ÿi Ä‘áº§u Â· nhÃ¢n váº­t", "angle": 115.714, "color": "#4AA3E8"},
+    {"id": "ho_son", "name": "Há»™ SÆ¡n", "desc": "TÃ i nguyÃªn Â· sá»‘ng cÃ²n", "angle": 167.143, "color": "#C08A52"},
+    {"id": "kiep_nan", "name": "Kiáº¿p Náº¡n", "desc": "Äá»™ khÃ³", "angle": 218.571, "color": "#8E7AB5"}
+  ],
+  "caps": {"board.cost.discount_pct": 50, "element.mult.ally.khac": 1.6, "board.weight.tap_min": -6, "board.respin.max": 2},
+  "nodes": [
+    {"id": "goc", "name": "Nháº­p MÃ´n", "region": "goc", "tier": "dai", "cost": 0, "requires": {}, "icon": "nhap_mon", "glyph": "é—¨", "effects": [], "desc": "Gá»‘c"},
+
+    {"id": "kim.thien_co", "name": "ThiÃªn CÆ¡", "region": "thien_co", "tier": "tieu", "cost": 4, "ring": 1, "lane": 0, "requires": {"any": ["goc"]}, "icon": "thien_co", "glyph": "æœº", "effects": [{"type": "board.weight", "symbol": "tap", "add": -3}], "desc": "Táº¡p khÃ­ âˆ’3"},
+    {"id": "tc.tam_tai", "name": "Tam TÃ i Linh á»¨ng", "region": "thien_co", "tier": "tieu", "cost": 3, "ring": 2, "lane": -0.6, "requires": {"any": ["kim.thien_co"]}, "icon": "tc_tam_tai", "glyph": "ä¸‰", "effects": [{"type": "board.tam_tai", "add": 3}], "desc": "Tam TÃ i +3 linh tháº¡ch"},
+    {"id": "tc.tap_hoan", "name": "HoÃ n KhÃ­", "region": "thien_co", "tier": "tieu", "cost": 3, "ring": 2, "lane": 0.6, "requires": {"any": ["kim.thien_co"]}, "icon": "tc_tap_hoan", "glyph": "è¿˜", "effects": [{"type": "board.miss_refund", "add": 2}], "desc": "ChiÃªu má»™ trÆ°á»£t hoÃ n 2 linh tháº¡ch"},
+    {"id": "tc.xoay_them", "name": "TÃ¡i Chuyá»ƒn", "region": "thien_co", "tier": "trung", "cost": 5, "ring": 3, "lane": -1, "requires": {"any": ["tc.tam_tai"]}, "icon": "tc_xoay_them", "glyph": "è½¬", "effects": [{"type": "board.respin", "add": 1}], "desc": "+1 lÆ°á»£t xoay láº¡i má»—i Ä‘á»£t"},
+    {"id": "kim.dai_dien", "name": "Äáº¡i Diá»…n", "region": "thien_co", "tier": "trung", "cost": 6, "ring": 3, "lane": 0, "requires": {"any": ["tc.tam_tai", "tc.tap_hoan"]}, "icon": "dai_dien", "glyph": "è¡", "effects": [{"type": "board.cost", "wave_first_discount_pct": 20}], "desc": "Láº§n chiÃªu má»™ Ä‘áº§u má»—i Ä‘á»£t âˆ’20% giÃ¡"},
+    {"id": "tc.khi_van", "name": "KhÃ­ Váº­n Hanh ThÃ´ng", "region": "thien_co", "tier": "trung", "cost": 5, "ring": 3, "lane": 1, "requires": {"any": ["tc.tap_hoan"]}, "icon": "tc_khi_van", "glyph": "è¿", "effects": [{"type": "board.qi_need", "add": -1}], "desc": "KhÃ­ váº­n cáº§n Ã­t hÆ¡n 1 láº§n trÆ°á»£t"},
+    {"id": "tc.xoay_hang", "name": "HoÃ nh Chuyá»ƒn", "region": "thien_co", "tier": "trung", "kind": "choice", "cost": 5, "ring": 4, "lane": -1, "requires": {"any": ["tc.xoay_them"]}, "icon": "tc_xoay_hang", "glyph": "æ¨ª", "effects": [{"type": "rule.flag", "flag": "respin_row"}], "desc": "Xoay láº¡i Ä‘Æ°á»£c cáº£ má»™t hÃ ng"},
+    {"id": "tc.thien_co_2", "name": "ThiÃªn CÆ¡ II", "region": "thien_co", "tier": "trung", "cost": 5, "ring": 4, "lane": 0, "requires": {"any": ["kim.dai_dien"]}, "icon": "tc_thien_co_2", "glyph": "çŽ„", "effects": [{"type": "board.weight", "symbol": "tap", "add": -3}], "desc": "Táº¡p khÃ­ thÃªm âˆ’3 (tráº§n âˆ’6)"},
+    {"id": "tc.xem_truoc", "name": "TiÃªn Tri", "region": "thien_co", "tier": "trung", "kind": "choice", "cost": 5, "ring": 4, "lane": 1, "requires": {"any": ["tc.khi_van"]}, "icon": "tc_xem_truoc", "glyph": "çŸ¥", "effects": [{"type": "rule.flag", "flag": "preview_col"}], "desc": "Tháº¥y trÆ°á»›c cá»™t trÃ¡i cá»§a láº§n chiÃªu má»™ káº¿"},
+    {"id": "tc.chu_mon", "name": "Chá»§ MÃ´n", "region": "thien_co", "tier": "trung", "kind": "choice", "cost": 8, "ring": 5, "lane": -1, "requires": {"any": ["tc.xoay_hang", "tc.thien_co_2"]}, "icon": "tc_chu_mon", "glyph": "ä¸»", "effects": [{"type": "rule.flag", "flag": "favored_sect"}], "desc": "Má»—i Ä‘á»£t chá»n 1 mÃ´n Æ°u tiÃªn: trá»ng sá»‘ +30%"},
+    {"id": "tc.combo", "name": "LiÃªn HoÃ n", "region": "thien_co", "tier": "trung", "cost": 8, "ring": 5, "lane": 1, "requires": {"any": ["tc.thien_co_2", "tc.xem_truoc"]}, "icon": "tc_combo", "glyph": "è¿ž", "effects": [{"type": "board.max_combo", "add": 1}], "desc": "Combo tá»‘i Ä‘a 2 â†’ 3 láº§n rÆ¡i"},
+    {"id": "tc.giu_cot", "name": "Äá»‹nh Quáº»", "region": "thien_co", "tier": "dai", "kind": "choice", "cost": 10, "ring": 6, "lane": 0, "requires": {"all": ["tc.chu_mon", "tc.combo"]}, "icon": "tc_giu_cot", "glyph": "å®š", "effects": [{"type": "rule.flag", "flag": "hold_col"}], "desc": "Giá»¯ nguyÃªn 1 cá»™t khi chiÃªu má»™ (giÃ¡ +5)"},
+
+can_cot.png
+can_cot.png.import
+can_cot_locked.png
+can_cot_locked.png.import
+dai_dien.png
+dai_dien.png.import
+dai_dien_locked.png
+dai_dien_locked.png.import
+dao_van.png
+dao_van.png.import
+dao_van_locked.png
+dao_van_locked.png.import
+dia_mach.png
+dia_mach.png.import
+dia_mach_locked.png
+dia_mach_locked.png.import
+ho_son_tran.png
+ho_son_tran.png.import
+ho_son_tran_locked.png
+ho_son_tran_locked.png.import
+linh_kho.png
+linh_kho.png.import
+linh_kho_locked.png
+linh_kho_locked.png.import
+ngo_tinh.png
+ngo_tinh.png.import
+ngo_tinh_locked.png
+ngo_tinh_locked.png.import
+ngu_hanh_tinh_thong.png
+ngu_hanh_tinh_thong.png.import
+ngu_hanh_tinh_thong_locked.png
+ngu_hanh_tinh_thong_locked.png.import
+nhap_mon.png
+nhap_mon.png.import
+nhap_mon_locked.png
+nhap_mon_locked.png.import
+passive_icons.png
+passive_icons.png.import
+song_tu.png
+song_tu.png.import
+song_tu_locked.png
+song_tu_locked.png.import
+tang_kinh_mo_rong.png
+tang_kinh_mo_rong.png.import
+tang_kinh_mo_rong_locked.png
+                            
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$names='"'tu_bao','linh_kho','thien_co','dai_dien','can_cot','ngo_tinh','song_tu','dia_mach','ho_son_tran','tran_son_chi_bao','ngu_hanh_tinh_thong','nhap_mon'
+"'$b=[Drawing.Bitmap]::new(768,288)
+$g=[Drawing.Graphics]::FromImage($b)
+$g.Clear([Drawing.Color]::FromArgb(35,34,42))
+for($i=0;$i -lt 12;$i++){for($j=0;$j -lt 2;$j++){$n=$names[$i]+@('"'','_locked')["'$j];$p=Join-Path $PWD "godot/assets/skills/$n.png";$a=[Drawing.Image]::FromFile($p);$g.DrawImage($a,($i%8)*96,([Math]::Floor($i/8)*2+$j)*72,72,72);$a.Dispose()}}
+$b.Save((Join-Path $PWD '"'output/2026-12-04_cay_v3_icons/.ref_tmp.png'))
+"'$g.Dispose()
+$b.Dispose()' in D:\projects\VanKiep-cay-v3
+ succeeded in 629ms:
+codex
+Lô đầu đã ra đúng lưới và giữ được viền vàng cùng nền ngọc chạm mây của bộ gốc. Mình đang tạo các lô còn lại và chuẩn bị đo đường kính ấn để căn đồng nhất trước khi xuất.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$a=[Drawing.Bitmap]::new((Join-Path $PWD '"'godot/assets/skills/tu_bao.png'))
+"'$l=[Drawing.Bitmap]::new((Join-Path $PWD '"'godot/assets/skills/tu_bao_locked.png'))
+"'$xx=@();$yy=@();$rat=@()
+for($y=0;$y -lt 192;$y++){ for($x=0;$x -lt 192;$x++){ $p=$a.GetPixel($x,$y);if($p.A -ge 128){$xx+=$x;$yy+=$y}; if($p.A -eq 255 -and $p.G -gt 80){$q=$l.GetPixel($x,$y);$rat+=($q.G / (.299*$p.R+.587*$p.G+.114*$p.B))} }}
+$xx | Measure-Object -Minimum -Maximum
+$yy | Measure-Object -Minimum -Maximum
+$rat | Measure-Object -Average
+$n=(Get-Content godot/data/skill_tree.json -Raw -Encoding utf8 | ConvertFrom-Json).nodes | Where-Object { !(Test-Path "godot/assets/skills/$($_.icon).png") };$n.Count;$n | Group-Object region | ForEach-Object { $_.Name + '"': ' + (("'$_.Group | Select-Object -ExpandProperty icon) -join '"' ') }" in D:\projects\VanKiep-cay-v3
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$a=[Drawing.Bitmap]::new((Join-Path $PWD '"'godot/assets/skills/tu_bao.png'))
+"'$l=[Drawing.Bitmap]::new((Join-Path $PWD '"'godot/assets/skills/tu_bao_locked.png'))
+"'$x0=192;$y0=192;$x1=0;$y1=0;$sum=0;$count=0
+for($y=0;$y -lt 192;$y++){ for($x=0;$x -lt 192;$x++){ $p=$a.GetPixel($x,$y);if($p.A -ge 128){$x0=[Math]::Min($x0,$x);$x1=[Math]::Max($x1,$x);$y0=[Math]::Min($y0,$y);$y1=[Math]::Max($y1,$y)}; if($p.A -eq 255 -and $p.G -gt 80){$q=$l.GetPixel($x,$y);$sum+=($q.G / (.299*$p.R+.587*$p.G+.114*$p.B));$count++} }}
+"$x0 $y0 $x1 $y1 $($sum/$count)"
+$n=(Get-Content godot/data/skill_tree.json -Raw -Encoding utf8 | ConvertFrom-Json).nodes | Where-Object { !(Test-Path "godot/assets/skills/$($_.icon).png") };$n.Count;$n | Group-Object region | ForEach-Object { $_.Name + '"': ' + (("'$_.Group | Select-Object -ExpandProperty icon) -join '"' ') }" in D:\projects\VanKiep-cay-v3
+ succeeded in 961ms:
+7 7 182 185 0.591349714455344
+75
+thien_co: tc_tam_tai tc_tap_hoan tc_xoay_them tc_khi_van tc_xoay_hang tc_thien_co_2 tc_xem_truoc tc_chu_mon tc_combo tc_giu_cot
+phuong_thi: pt_lam_moi_re pt_tui_dan pt_ban_dan pt_lam_moi_free pt_khach_quen pt_giu_hang pt_hang_hiem pt_thuong_hoi pt_o_hang pt_de_tu_khac pt_dai_thuong pt_mo_phap_bao pt_mo_bua_hiem pt_mo_dan_hiem
+can_cot: cc_luyen_the ban_thach cc_the_cong cc_the_hp2 cc_the_giap phong_nhan cc_kiem_hp cc_kiem_toc cc_kiem_tam loi_dong cc_loi_cong cc_loi_hp cc_loi_tam thanh_tam ngoc_dich cc_dan_hp cc_ton_mon_hp cc_ton_mon_cong
+cong_phap: cp_bang_chon cp_the_lk cp_kiem_lk cp_loi_lk cp_dan_lk cp_the_tc cp_kiem_tc cp_loi_tc cp_dan_tc cp_chon_lai phan_thien cp_hop_hai
+tong_mon: tm_them_de_tu tm_chon_mon tm_tu_vi_khoi_dau tm_phe_bo tm_ket_dan tm_truyen_cong tm_doi_linh_can tm_song_khoi tm_mon_ngu_thu tm_mon_tran tm_mon_khoi_loi
+ho_son: hs_tu_bao_2 hs_chuoi_thua hoi_nguyen hs_ho_son_2 hs_lai hs_hoi_mach_boss bat_diet_dan
+kiep_nan: kn_kiep_1 kn_kiep_2 kn_kiep_3
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$paths=@('"'C:\\Users\\KienBui\\.codex\\generated_images\\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\\exec-e9cd4e99-bcf6-4d8a-b62a-5e87c5e2ee82.png','C:\\Users\\KienBui\\.codex\\generated_images\\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\\exec-d48b368b-5561-4269-8719-55ab6517f966.png','C:\\Users\\KienBui\\.codex\\generated_images\\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\\exec-1e24337a-8dd1-41d8-889e-717dd0eb4b9f.png','C:\\Users\\KienBui\\.codex\\generated_images\\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\\exec-94db1be2-5285-4182-b4a0-9574e06346a0.png','C:\\Users\\KienBui\\.codex\\generated_images\\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\\exec-34727559-34df-4704-868f-bb8986f1997c.png')
+"'$b=[Drawing.Bitmap]::new(1400,400)
+$g=[Drawing.Graphics]::FromImage($b)
+for($i=0;$i -lt $paths.Count;$i++){ $a=[Drawing.Image]::FromFile($paths[$i]); Write-Output "$i $($a.Width)x$($a.Height)"; $g.DrawImage($a,$i*280,0,270,[int](270*$a.Height/$a.Width));$a.Dispose() }
+$b.Save((Join-Path $PWD '"'output/2026-12-04_cay_v3_icons/.batches_tmp.png'))
+"'$g.Dispose();$b.Dispose()' in D:\projects\VanKiep-cay-v3
+ succeeded in 673ms:
+0 1254x1254
+1 1254x1254
+2 1254x1254
+3 1086x1448
+4 887x1774
+
+ succeeded in 30861ms:
+
+
+Count    : 24465
+Average  : 
+Sum      : 
+Maximum  : 182
+Minimum  : 7
+Property : 
+
+Count    : 24465
+Average  : 
+Sum      : 
+Maximum  : 185
+Minimum  : 7
+Property : 
+
+Count    : 493
+Average  : 0.591349714455344
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+75
+thien_co: tc_tam_tai tc_tap_hoan tc_xoay_them tc_khi_van tc_xoay_hang tc_thien_co_2 tc_xem_truoc tc_chu_mon tc_combo tc_giu_cot
+phuong_thi: pt_lam_moi_re pt_tui_dan pt_ban_dan pt_lam_moi_free pt_khach_quen pt_giu_hang pt_hang_hiem pt_thuong_hoi pt_o_hang pt_de_tu_khac pt_dai_thuong pt_mo_phap_bao pt_mo_bua_hiem pt_mo_dan_hiem
+can_cot: cc_luyen_the ban_thach cc_the_cong cc_the_hp2 cc_the_giap phong_nhan cc_kiem_hp cc_kiem_toc cc_kiem_tam loi_dong cc_loi_cong cc_loi_hp cc_loi_tam thanh_tam ngoc_dich cc_dan_hp cc_ton_mon_hp cc_ton_mon_cong
+cong_phap: cp_bang_chon cp_the_lk cp_kiem_lk cp_loi_lk cp_dan_lk cp_the_tc cp_kiem_tc cp_loi_tc cp_dan_tc cp_chon_lai phan_thien cp_hop_hai
+tong_mon: tm_them_de_tu tm_chon_mon tm_tu_vi_khoi_dau tm_phe_bo tm_ket_dan tm_truyen_cong tm_doi_linh_can tm_song_khoi tm_mon_ngu_thu tm_mon_tran tm_mon_khoi_loi
+ho_son: hs_tu_bao_2 hs_chuoi_thua hoi_nguyen hs_ho_son_2 hs_lai hs_hoi_mach_boss bat_diet_dan
+kiep_nan: kn_kiep_1 kn_kiep_2 kn_kiep_3
+
+
+
+apply patch
+patch: completed
+D:\projects\VanKiep-cay-v3\output\2026-12-04_cay_v3_icons\.prep_tmp.ps1
+diff --git a/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1 b/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..756a9f846f3d0cd791013d1936009585fa0b8c85
+--- /dev/null
++++ b/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1
+@@ -0,0 +1,203 @@
++﻿$paths=@('C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-12e0c2a0-cab1-4d36-b357-8ce1ee2f9086.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-e9cd4e99-bcf6-4d8a-b62a-5e87c5e2ee82.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-d48b368b-5561-4269-8719-55ab6517f966.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-1e24337a-8dd1-41d8-889e-717dd0eb4b9f.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-94db1be2-5285-4182-b4a0-9574e06346a0.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-34727559-34df-4704-868f-bb8986f1997c.png')
++
++$ErrorActionPreference='Stop'
++Add-Type -AssemblyName System.Drawing
++Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
++using System;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Drawing.Drawing2D;
++using System.Collections.Generic;
++public static class Prep {
++public static Bitmap Cell(Bitmap b,int cols,int i) {
++ int x=i%cols,y=i/cols;
++ return b.Clone(Rectangle.FromLTRB(b.Width*x/cols,b.Height*y/4,b.Width*(x+1)/cols,b.Height*(y+1)/4),PixelFormat.Format32bppArgb);
++}
++public static Bitmap Resize(Bitmap b,int size,Rectangle src,RectangleF dst,bool alpha){
++ var result=new Bitmap(size,size,alpha?PixelFormat.Format32bppArgb:PixelFormat.Format24bppRgb);
++ using(var g=Graphics.FromImage(result)){
++  g.InterpolationMode=InterpolationMode.HighQualityBicubic;
++  g.PixelOffsetMode=PixelOffsetMode.Half;
++  g.DrawImage(b,dst,src,GraphicsUnit.Pixel);
++ }
++ return result;
++}
++public static Bitmap Tree(Bitmap b){
++ int w=b.Width,h=b.Height,left=w,right=-1,top=h,bottom=-1;
++ var seen=new bool[w*h]; var q=new Queue<int>();
++ Action<int,int> visit=(x,y)=>{
++  if(x<0||y<0||x>=w||y>=h||seen[y*w+x])return;
++  var c=b.GetPixel(x,y);
++  if(c.R<125||c.B<115||Math.Min(c.R,c.B)-c.G<22)return;
++  seen[y*w+x]=true;q.Enqueue(y*w+x);
++ };
++ for(int x=0;x<w;x++){visit(x,0);visit(x,h-1);}
++ for(int y=0;y<h;y++){visit(0,y);visit(w-1,y);}
++ while(q.Count>0){int i=q.Dequeue(),x=i%w,y=i/w;visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1);}
++ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
++  if(seen[y*w+x]){b.SetPixel(x,y,Color.Transparent);continue;}
++  left=Math.Min(left,x);right=Math.Max(right,x);top=Math.Min(top,y);bottom=Math.Max(bottom,y);
++ }
++ int bw=right-left+1,bh=bottom-top+1;
++ if(bw<w*.65||bh<h*.65||bw>=w||bh>=h||Math.Abs(bw-bh)>Math.Max(bw,bh)*.13)
++  throw new Exception(String.Format("Matte bounds {0}x{1}, cell {2}x{3}",bw,bh,w,h));
++ float s=178f/Math.Max(bw,bh), dw=bw*s,dh=bh*s;
++ return Resize(b,192,new Rectangle(left,top,bw,bh),new RectangleF((192-dw)/2,(192-dh)/2,dw,dh),true);
++}
++public static Bitmap Lock(Bitmap b){
++ var r=new Bitmap(192,192,PixelFormat.Format32bppArgb);
++ for(int y=0;y<192;y++)for(int x=0;x<192;x++){
++  var p=b.GetPixel(x,y);int v=(int)Math.Round(.59*(.299*p.R+.587*p.G+.114*p.B));
++  r.SetPixel(x,y,Color.FromArgb(p.A,v,v,v));
++ }return r;
++}
++public static Bitmap Passive(Bitmap b){
++ var r=Resize(b,202,new Rectangle(0,0,b.Width,b.Height),new RectangleF(0,0,202,202),false);
++ for(int y=0;y<202;y++)for(int x=0;x<202;x++){
++  var p=r.GetPixel(x,y); int dr=p.R-20,dg=p.G-17,db=p.B-31;
++  int d=Math.Max(Math.Abs(dr),Math.Max(Math.Abs(dg),Math.Abs(db)));
++  double f=Math.Max(0,Math.Min(1,(d-16)/21.0));
++  r.SetPixel(x,y,Color.FromArgb(20+(int)Math.Round(dr*f),17+(int)Math.Round(dg*f),31+(int)Math.Round(db*f)));
++ }return r;
++}
++public static void Check(Bitmap a,Bitmap l){
++ if(a.Width!=192||a.Height!=192||l.Width!=192||l.Height!=192||a.PixelFormat!=PixelFormat.Format32bppArgb||l.PixelFormat!=PixelFormat.Format32bppArgb)throw new Exception("RGBA format");
++ foreach(int x in new[]{0,191})foreach(int y in new[]{0,191})if(a.GetPixel(x,y).A!=0)throw new Exception("Nontransparent corner");
++ for(int y=0;y<192;y++)for(int x=0;x<192;x++){
++  var p=a.GetPixel(x,y);var q=l.GetPixel(x,y);
++  if(p.A!=q.A||q.R!=q.G||q.G!=q.B)throw new Exception("Locked pixels");
++ }
++}
++}
++'@
++$skills=Join-Path $PWD 'godot/assets/skills'
++$out=Join-Path $PWD 'output/2026-12-04_cay_v3_icons'
++$stage=Join-Path $out '.stage_tmp'
++$png=[Drawing.Imaging.ImageFormat]::Png
++$tree=Get-Content godot/data/skill_tree.json -Raw -Encoding utf8 | ConvertFrom-Json
++$groups=@(
++'tc_tam_tai tc_tap_hoan tc_xoay_them tc_khi_van tc_xoay_hang tc_thien_co_2 tc_xem_truoc tc_chu_mon tc_combo tc_giu_cot pt_lam_moi_re pt_tui_dan pt_ban_dan pt_lam_moi_free pt_khach_quen pt_giu_hang',
++'pt_hang_hiem pt_thuong_hoi pt_o_hang pt_de_tu_khac pt_dai_thuong pt_mo_phap_bao pt_mo_bua_hiem pt_mo_dan_hiem cc_luyen_the ban_thach cc_the_cong cc_the_hp2 cc_the_giap phong_nhan cc_kiem_hp cc_kiem_toc',
++'cc_kiem_tam loi_dong cc_loi_cong cc_loi_hp cc_loi_tam thanh_tam ngoc_dich cc_dan_hp cc_ton_mon_hp cc_ton_mon_cong cp_bang_chon cp_the_lk cp_kiem_lk cp_loi_lk cp_dan_lk cp_the_tc',
++'cp_kiem_tc cp_loi_tc cp_dan_tc cp_chon_lai phan_thien cp_hop_hai tm_them_de_tu tm_chon_mon tm_tu_vi_khoi_dau tm_phe_bo tm_ket_dan tm_truyen_cong tm_doi_linh_can tm_song_khoi tm_mon_ngu_thu tm_mon_tran',
++'tm_mon_khoi_loi hs_tu_bao_2 hs_chuoi_thua hoi_nguyen hs_ho_son_2 hs_lai hs_hoi_mach_boss bat_diet_dan kn_kiep_1 kn_kiep_2 kn_kiep_3')
++$all=($groups -join ' ').Split(' ')
++$passives='the.thiet_son','the.ho_phap','kiem.pha_giap','kiem.van_hoa','loi.loi_hoa','loi.loi_nguc','dan.dieu_dan','dan.kim_dan'
++$passiveNames='Thiết Sơn Kháo','Hộ Pháp Kim Thân','Phá Giáp Kiếm','Vạn Hoa Kiếm Trận','Lôi Hỏa Phù','Cửu Thiên Lôi Ngục','Diệu Đan Bạo Phát','Kim Đan Hộ Thể'
++$nodes=@($tree.nodes | Where-Object {$all -contains $_.icon})
++if($all.Count -ne 75 -or $nodes.Count -ne 75 -or @(Compare-Object $all $nodes.icon).Count){throw 'Tree ID mapping mismatch'}
++$files=@(foreach($id in $all){"$id.png";($id+'_locked.png')};foreach($id in $passives){"passives/$id.png"})
++foreach($file in $files){if(Test-Path "$skills/$file"){throw "Existing asset $file"}}
++New-Item -ItemType Directory -Force "$stage/passives" | Out-Null
++for($i=0;$i -lt 5;$i++){
++ $sheet=[Drawing.Bitmap]::new($paths[$i])
++ $names=$groups[$i].Split(' ')
++ $cols=if($i -eq 4){3}else{4}
++ for($j=0;$j -lt $names.Count;$j++){
++  $name=$names[$j]
++  $cell=[Prep]::Cell($sheet,$cols,$j)
++  try{$icon=[Prep]::Tree($cell)}catch{throw "$name : $_"}
++  $icon.Save("$stage/$name.png",$png)
++  $locked=[Prep]::Lock($icon)
++  $locked.Save("$stage/$($name)_locked.png",$png)
++  $cell.Dispose();$icon.Dispose();$locked.Dispose()
++ }
++ $sheet.Dispose()
++}
++$sheet=[Drawing.Bitmap]::new($paths[5])
++for($i=0;$i -lt 8;$i++){
++ $cell=[Prep]::Cell($sheet,2,$i)
++ $icon=[Prep]::Passive($cell)
++ $icon.Save("$stage/passives/$($passives[$i]).png",$png)
++ $cell.Dispose();$icon.Dispose()
++}
++$sheet.Dispose()
++function Verify($dir){
++ $missing=@($files | Where-Object {!(Test-Path "$dir/$_")})
++ Write-Output ('Missing: ['+($missing -join ', ')+']')
++ if($missing.Count){throw 'Missing PNG'}
++ foreach($id in $all){
++  $a=[Drawing.Bitmap]::new("$dir/$id.png")
++  $l=[Drawing.Bitmap]::new("$dir/$($id)_locked.png")
++  try{[Prep]::Check($a,$l)}finally{$a.Dispose();$l.Dispose()}
++ }
++ foreach($id in $passives){
++  $a=[Drawing.Bitmap]::new("$dir/passives/$id.png")
++  if($a.Width -ne 202 -or $a.Height -ne 202 -or $a.PixelFormat -ne 'Format24bppRgb'){throw "$id RGB format"}
++  foreach($x in 0,201){foreach($y in 0,201){if(($a.GetPixel($x,$y).ToArgb() -band 0xffffff) -ne 0x14111f){throw "$id background"}}}
++  $a.Dispose()
++ }
++}
++Verify $stage
++function Draw-Png($g,$p,$x,$y,$size) {
++ $a=[Drawing.Image]::FromFile($p)
++ $g.DrawImage($a,[Drawing.Rectangle]::new($x,$y,$size,$size))
++ $a.Dispose()
++}
++$ink=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(236,225,197))
++$font=[Drawing.Font]::new('Segoe UI',12)
++$refs=@{thien_co='thien_co';phuong_thi='tu_bao';can_cot='can_cot';cong_phap='ngo_tinh';tong_mon='nhap_mon';ho_son='ho_son_tran';kiep_nan='dia_mach'}
++foreach($size in 64,40){
++ $step=$size+8
++ $bitmap=[Drawing.Bitmap]::new(24+19*$step,14+7*($size+36))
++ $g=[Drawing.Graphics]::FromImage($bitmap)
++ $g.Clear([Drawing.Color]::FromArgb(30,28,36))
++ $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++ $y=8
++ foreach($region in $tree.regions | Where-Object {$_.id -ne 'goc'}){
++  $g.DrawString("$($region.name)   ·   Mốc gốc bên trái",$font,$ink,12,$y)
++  Draw-Png $g "$skills/$($refs[$region.id]).png" 12 ($y+24) $size
++  $g.DrawLine([Drawing.Pens]::DimGray,($step+10),($y+23),($step+10),($y+24+$size))
++  $x=19+$step
++  foreach($node in $nodes | Where-Object {$_.region -eq $region.id}){
++   Draw-Png $g "$stage/$($node.icon).png" $x ($y+24) $size
++   $x+=$step
++  }
++  $y+=$size+36
++ }
++ $name=if($size -eq 64){'contact_sheet_tree'}else{'contact_sheet_tree_small'}
++ $bitmap.Save("$out/$name.png",$png)
++ $g.Dispose();$bitmap.Dispose()
++}
++$bitmap=[Drawing.Bitmap]::new(872,502)
++$g=[Drawing.Graphics]::FromImage($bitmap)
++$g.Clear([Drawing.Color]::FromArgb(20,17,31))
++$g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++$g.DrawString('Atlas gốc',$font,$ink,12,8)
++$g.DrawString('Bị động mới',$font,$ink,648,8)
++$g.DrawLine([Drawing.Pens]::DimGray,630,32,630,485)
++$atlas=[Drawing.Bitmap]::new("$skills/passive_icons.png")
++$xs=15,219,424,629,834,1043
++$ys=58,289,525,753
++$classes='Thể tu','Kiếm tu','Lôi phù','Đan sư'
++for($row=0;$row -lt 4;$row++){
++ $y=32+$row*116
++ for($col=0;$col -lt 6;$col++){
++  $g.DrawImage($atlas,[Drawing.Rectangle]::new((12+$col*102),$y,96,96),[Drawing.Rectangle]::new($xs[$col],$ys[$row],202,202),[Drawing.GraphicsUnit]::Pixel)
++ }
++ Draw-Png $g "$stage/passives/$($passives[$row*2]).png" 648 $y 96
++ Draw-Png $g "$stage/passives/$($passives[$row*2+1]).png" 752 $y 96
++ $g.DrawString($classes[$row],$font,$ink,12,($y+95))
++}
++$bitmap.Save("$out/contact_sheet_passives.png",$png)
++$atlas.Dispose();$g.Dispose();$bitmap.Dispose();$font.Dispose();$ink.Dispose()
++$manifest=Join-Path $PWD 'godot/assets/MANIFEST.md'
++$existing=[IO.File]::ReadAllText($manifest)
++$nl=[string][char]10
++if($existing.Contains(([string][char]13)+$nl)){$nl=([string][char]13)+$nl}
++$rows=@(foreach($node in $nodes){
++ $d="Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho $($node.name)."
++ "| skills/$($node.icon).png | 192×192 | $d | PNG có alpha |"
++ "| skills/$($node.icon)_locked.png | 192×192 | $d | Biến thể xám tối từ bản màu, giữ alpha |"
++};for($i=0;$i -lt 8;$i++){
++ "| skills/passives/$($passives[$i]).png | 202×202 | $($passiveNames[$i]) | PNG RGB, ô rời, cùng phong cách passive_icons.png |"
++})
++$matches=[regex]::Matches($existing,'(?m)^\| skills/[^\r\n]+\|(?=\r?$)')
++if(!$matches.Count){throw 'Missing manifest insertion point'}
++$last=$matches[$matches.Count-1]
++New-Item -ItemType Directory -Force "$skills/passives" | Out-Null
++foreach($file in $files){[IO.File]::Move((Join-Path $stage $file),(Join-Path $skills $file))}
++[IO.File]::WriteAllText($manifest,$existing.Insert($last.Index+$last.Length,$nl+($rows -join $nl)),[Text.UTF8Encoding]::new($false))
++Verify $skills
++"Verified 150 tree PNG + 8 passive PNG. Manifest rows added: $($rows.Count)"
++
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& './output/2026-12-04_cay_v3_icons/.prep_tmp.ps1'" in D:\projects\VanKiep-cay-v3
+ exited 1 in 402ms:
+& : File D:\projects\VanKiep-cay-v3\output\2026-12-04_cay_v3_icons\.prep_tmp.ps1 cannot be loaded because running 
+scripts is disabled on this system. For more information, see about_Execution_Policies at 
+https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:2 char:3
++ & './output/2026-12-04_cay_v3_icons/.prep_tmp.ps1'
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& ([scriptblock]::Create((Get-Content -LiteralPath './output/2026-12-04_cay_v3_icons/.prep_tmp.ps1' -Raw -Encoding UTF8)))" in D:\projects\VanKiep-cay-v3
+ succeeded in 12068ms:
+Missing: []
+Missing: []
+Verified 150 tree PNG + 8 passive PNG. Manifest rows added: 158
+
+codex
+Kiểm tra định dạng đã qua cho cả 158 PNG, với danh sách thiếu rỗng. Trên lưới 40 px, hai ấn Công Pháp dùng sách có sắc độ khá gần nhau. Mình sẽ ghi rõ cặp này trong báo cáo.
+apply patch
+patch: completed
+D:\projects\VanKiep-cay-v3\output\2026-12-04_cay_v3_icons\codex_report.md
+diff --git a/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1 b/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..756a9f846f3d0cd791013d1936009585fa0b8c85
+--- /dev/null
++++ b/output/2026-12-04_cay_v3_icons/.prep_tmp.ps1
+@@ -0,0 +1,203 @@
++﻿$paths=@('C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-12e0c2a0-cab1-4d36-b357-8ce1ee2f9086.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-e9cd4e99-bcf6-4d8a-b62a-5e87c5e2ee82.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-d48b368b-5561-4269-8719-55ab6517f966.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-1e24337a-8dd1-41d8-889e-717dd0eb4b9f.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-94db1be2-5285-4182-b4a0-9574e06346a0.png','C:\Users\KienBui\.codex\generated_images\01a240a3-1dd8-75c0-a5ba-2ef27cb96d00\exec-34727559-34df-4704-868f-bb8986f1997c.png')
++
++$ErrorActionPreference='Stop'
++Add-Type -AssemblyName System.Drawing
++Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
++using System;
++using System.Drawing;
++using System.Drawing.Imaging;
++using System.Drawing.Drawing2D;
++using System.Collections.Generic;
++public static class Prep {
++public static Bitmap Cell(Bitmap b,int cols,int i) {
++ int x=i%cols,y=i/cols;
++ return b.Clone(Rectangle.FromLTRB(b.Width*x/cols,b.Height*y/4,b.Width*(x+1)/cols,b.Height*(y+1)/4),PixelFormat.Format32bppArgb);
++}
++public static Bitmap Resize(Bitmap b,int size,Rectangle src,RectangleF dst,bool alpha){
++ var result=new Bitmap(size,size,alpha?PixelFormat.Format32bppArgb:PixelFormat.Format24bppRgb);
++ using(var g=Graphics.FromImage(result)){
++  g.InterpolationMode=InterpolationMode.HighQualityBicubic;
++  g.PixelOffsetMode=PixelOffsetMode.Half;
++  g.DrawImage(b,dst,src,GraphicsUnit.Pixel);
++ }
++ return result;
++}
++public static Bitmap Tree(Bitmap b){
++ int w=b.Width,h=b.Height,left=w,right=-1,top=h,bottom=-1;
++ var seen=new bool[w*h]; var q=new Queue<int>();
++ Action<int,int> visit=(x,y)=>{
++  if(x<0||y<0||x>=w||y>=h||seen[y*w+x])return;
++  var c=b.GetPixel(x,y);
++  if(c.R<125||c.B<115||Math.Min(c.R,c.B)-c.G<22)return;
++  seen[y*w+x]=true;q.Enqueue(y*w+x);
++ };
++ for(int x=0;x<w;x++){visit(x,0);visit(x,h-1);}
++ for(int y=0;y<h;y++){visit(0,y);visit(w-1,y);}
++ while(q.Count>0){int i=q.Dequeue(),x=i%w,y=i/w;visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1);}
++ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
++  if(seen[y*w+x]){b.SetPixel(x,y,Color.Transparent);continue;}
++  left=Math.Min(left,x);right=Math.Max(right,x);top=Math.Min(top,y);bottom=Math.Max(bottom,y);
++ }
++ int bw=right-left+1,bh=bottom-top+1;
++ if(bw<w*.65||bh<h*.65||bw>=w||bh>=h||Math.Abs(bw-bh)>Math.Max(bw,bh)*.13)
++  throw new Exception(String.Format("Matte bounds {0}x{1}, cell {2}x{3}",bw,bh,w,h));
++ float s=178f/Math.Max(bw,bh), dw=bw*s,dh=bh*s;
++ return Resize(b,192,new Rectangle(left,top,bw,bh),new RectangleF((192-dw)/2,(192-dh)/2,dw,dh),true);
++}
++public static Bitmap Lock(Bitmap b){
++ var r=new Bitmap(192,192,PixelFormat.Format32bppArgb);
++ for(int y=0;y<192;y++)for(int x=0;x<192;x++){
++  var p=b.GetPixel(x,y);int v=(int)Math.Round(.59*(.299*p.R+.587*p.G+.114*p.B));
++  r.SetPixel(x,y,Color.FromArgb(p.A,v,v,v));
++ }return r;
++}
++public static Bitmap Passive(Bitmap b){
++ var r=Resize(b,202,new Rectangle(0,0,b.Width,b.Height),new RectangleF(0,0,202,202),false);
++ for(int y=0;y<202;y++)for(int x=0;x<202;x++){
++  var p=r.GetPixel(x,y); int dr=p.R-20,dg=p.G-17,db=p.B-31;
++  int d=Math.Max(Math.Abs(dr),Math.Max(Math.Abs(dg),Math.Abs(db)));
++  double f=Math.Max(0,Math.Min(1,(d-16)/21.0));
++  r.SetPixel(x,y,Color.FromArgb(20+(int)Math.Round(dr*f),17+(int)Math.Round(dg*f),31+(int)Math.Round(db*f)));
++ }return r;
++}
++public static void Check(Bitmap a,Bitmap l){
++ if(a.Width!=192||a.Height!=192||l.Width!=192||l.Height!=192||a.PixelFormat!=PixelFormat.Format32bppArgb||l.PixelFormat!=PixelFormat.Format32bppArgb)throw new Exception("RGBA format");
++ foreach(int x in new[]{0,191})foreach(int y in new[]{0,191})if(a.GetPixel(x,y).A!=0)throw new Exception("Nontransparent corner");
++ for(int y=0;y<192;y++)for(int x=0;x<192;x++){
++  var p=a.GetPixel(x,y);var q=l.GetPixel(x,y);
++  if(p.A!=q.A||q.R!=q.G||q.G!=q.B)throw new Exception("Locked pixels");
++ }
++}
++}
++'@
++$skills=Join-Path $PWD 'godot/assets/skills'
++$out=Join-Path $PWD 'output/2026-12-04_cay_v3_icons'
++$stage=Join-Path $out '.stage_tmp'
++$png=[Drawing.Imaging.ImageFormat]::Png
++$tree=Get-Content godot/data/skill_tree.json -Raw -Encoding utf8 | ConvertFrom-Json
++$groups=@(
++'tc_tam_tai tc_tap_hoan tc_xoay_them tc_khi_van tc_xoay_hang tc_thien_co_2 tc_xem_truoc tc_chu_mon tc_combo tc_giu_cot pt_lam_moi_re pt_tui_dan pt_ban_dan pt_lam_moi_free pt_khach_quen pt_giu_hang',
++'pt_hang_hiem pt_thuong_hoi pt_o_hang pt_de_tu_khac pt_dai_thuong pt_mo_phap_bao pt_mo_bua_hiem pt_mo_dan_hiem cc_luyen_the ban_thach cc_the_cong cc_the_hp2 cc_the_giap phong_nhan cc_kiem_hp cc_kiem_toc',
++'cc_kiem_tam loi_dong cc_loi_cong cc_loi_hp cc_loi_tam thanh_tam ngoc_dich cc_dan_hp cc_ton_mon_hp cc_ton_mon_cong cp_bang_chon cp_the_lk cp_kiem_lk cp_loi_lk cp_dan_lk cp_the_tc',
++'cp_kiem_tc cp_loi_tc cp_dan_tc cp_chon_lai phan_thien cp_hop_hai tm_them_de_tu tm_chon_mon tm_tu_vi_khoi_dau tm_phe_bo tm_ket_dan tm_truyen_cong tm_doi_linh_can tm_song_khoi tm_mon_ngu_thu tm_mon_tran',
++'tm_mon_khoi_loi hs_tu_bao_2 hs_chuoi_thua hoi_nguyen hs_ho_son_2 hs_lai hs_hoi_mach_boss bat_diet_dan kn_kiep_1 kn_kiep_2 kn_kiep_3')
++$all=($groups -join ' ').Split(' ')
++$passives='the.thiet_son','the.ho_phap','kiem.pha_giap','kiem.van_hoa','loi.loi_hoa','loi.loi_nguc','dan.dieu_dan','dan.kim_dan'
++$passiveNames='Thiết Sơn Kháo','Hộ Pháp Kim Thân','Phá Giáp Kiếm','Vạn Hoa Kiếm Trận','Lôi Hỏa Phù','Cửu Thiên Lôi Ngục','Diệu Đan Bạo Phát','Kim Đan Hộ Thể'
++$nodes=@($tree.nodes | Where-Object {$all -contains $_.icon})
++if($all.Count -ne 75 -or $nodes.Count -ne 75 -or @(Compare-Object $all $nodes.icon).Count){throw 'Tree ID mapping mismatch'}
++$files=@(foreach($id in $all){"$id.png";($id+'_locked.png')};foreach($id in $passives){"passives/$id.png"})
++foreach($file in $files){if(Test-Path "$skills/$file"){throw "Existing asset $file"}}
++New-Item -ItemType Directory -Force "$stage/passives" | Out-Null
++for($i=0;$i -lt 5;$i++){
++ $sheet=[Drawing.Bitmap]::new($paths[$i])
++ $names=$groups[$i].Split(' ')
++ $cols=if($i -eq 4){3}else{4}
++ for($j=0;$j -lt $names.Count;$j++){
++  $name=$names[$j]
++  $cell=[Prep]::Cell($sheet,$cols,$j)
++  try{$icon=[Prep]::Tree($cell)}catch{throw "$name : $_"}
++  $icon.Save("$stage/$name.png",$png)
++  $locked=[Prep]::Lock($icon)
++  $locked.Save("$stage/$($name)_locked.png",$png)
++  $cell.Dispose();$icon.Dispose();$locked.Dispose()
++ }
++ $sheet.Dispose()
++}
++$sheet=[Drawing.Bitmap]::new($paths[5])
++for($i=0;$i -lt 8;$i++){
++ $cell=[Prep]::Cell($sheet,2,$i)
++ $icon=[Prep]::Passive($cell)
++ $icon.Save("$stage/passives/$($passives[$i]).png",$png)
++ $cell.Dispose();$icon.Dispose()
++}
++$sheet.Dispose()
++function Verify($dir){
++ $missing=@($files | Where-Object {!(Test-Path "$dir/$_")})
++ Write-Output ('Missing: ['+($missing -join ', ')+']')
++ if($missing.Count){throw 'Missing PNG'}
++ foreach($id in $all){
++  $a=[Drawing.Bitmap]::new("$dir/$id.png")
++  $l=[Drawing.Bitmap]::new("$dir/$($id)_locked.png")
++  try{[Prep]::Check($a,$l)}finally{$a.Dispose();$l.Dispose()}
++ }
++ foreach($id in $passives){
++  $a=[Drawing.Bitmap]::new("$dir/passives/$id.png")
++  if($a.Width -ne 202 -or $a.Height -ne 202 -or $a.PixelFormat -ne 'Format24bppRgb'){throw "$id RGB format"}
++  foreach($x in 0,201){foreach($y in 0,201){if(($a.GetPixel($x,$y).ToArgb() -band 0xffffff) -ne 0x14111f){throw "$id background"}}}
++  $a.Dispose()
++ }
++}
++Verify $stage
++function Draw-Png($g,$p,$x,$y,$size) {
++ $a=[Drawing.Image]::FromFile($p)
++ $g.DrawImage($a,[Drawing.Rectangle]::new($x,$y,$size,$size))
++ $a.Dispose()
++}
++$ink=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(236,225,197))
++$font=[Drawing.Font]::new('Segoe UI',12)
++$refs=@{thien_co='thien_co';phuong_thi='tu_bao';can_cot='can_cot';cong_phap='ngo_tinh';tong_mon='nhap_mon';ho_son='ho_son_tran';kiep_nan='dia_mach'}
++foreach($size in 64,40){
++ $step=$size+8
++ $bitmap=[Drawing.Bitmap]::new(24+19*$step,14+7*($size+36))
++ $g=[Drawing.Graphics]::FromImage($bitmap)
++ $g.Clear([Drawing.Color]::FromArgb(30,28,36))
++ $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++ $y=8
++ foreach($region in $tree.regions | Where-Object {$_.id -ne 'goc'}){
++  $g.DrawString("$($region.name)   ·   Mốc gốc bên trái",$font,$ink,12,$y)
++  Draw-Png $g "$skills/$($refs[$region.id]).png" 12 ($y+24) $size
++  $g.DrawLine([Drawing.Pens]::DimGray,($step+10),($y+23),($step+10),($y+24+$size))
++  $x=19+$step
++  foreach($node in $nodes | Where-Object {$_.region -eq $region.id}){
++   Draw-Png $g "$stage/$($node.icon).png" $x ($y+24) $size
++   $x+=$step
++  }
++  $y+=$size+36
++ }
++ $name=if($size -eq 64){'contact_sheet_tree'}else{'contact_sheet_tree_small'}
++ $bitmap.Save("$out/$name.png",$png)
++ $g.Dispose();$bitmap.Dispose()
++}
++$bitmap=[Drawing.Bitmap]::new(872,502)
++$g=[Drawing.Graphics]::FromImage($bitmap)
++$g.Clear([Drawing.Color]::FromArgb(20,17,31))
++$g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
++$g.DrawString('Atlas gốc',$font,$ink,12,8)
++$g.DrawString('Bị động mới',$font,$ink,648,8)
++$g.DrawLine([Drawing.Pens]::DimGray,630,32,630,485)
++$atlas=[Drawing.Bitmap]::new("$skills/passive_icons.png")
++$xs=15,219,424,629,834,1043
++$ys=58,289,525,753
++$classes='Thể tu','Kiếm tu','Lôi phù','Đan sư'
++for($row=0;$row -lt 4;$row++){
++ $y=32+$row*116
++ for($col=0;$col -lt 6;$col++){
++  $g.DrawImage($atlas,[Drawing.Rectangle]::new((12+$col*102),$y,96,96),[Drawing.Rectangle]::new($xs[$col],$ys[$row],202,202),[Drawing.GraphicsUnit]::Pixel)
++ }
++ Draw-Png $g "$stage/passives/$($passives[$row*2]).png" 648 $y 96
++ Draw-Png $g "$stage/passives/$($passives[$row*2+1]).png" 752 $y 96
++ $g.DrawString($classes[$row],$font,$ink,12,($y+95))
++}
++$bitmap.Save("$out/contact_sheet_passives.png",$png)
++$atlas.Dispose();$g.Dispose();$bitmap.Dispose();$font.Dispose();$ink.Dispose()
++$manifest=Join-Path $PWD 'godot/assets/MANIFEST.md'
++$existing=[IO.File]::ReadAllText($manifest)
++$nl=[string][char]10
++if($existing.Contains(([string][char]13)+$nl)){$nl=([string][char]13)+$nl}
++$rows=@(foreach($node in $nodes){
++ $d="Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho $($node.name)."
++ "| skills/$($node.icon).png | 192×192 | $d | PNG có alpha |"
++ "| skills/$($node.icon)_locked.png | 192×192 | $d | Biến thể xám tối từ bản màu, giữ alpha |"
++};for($i=0;$i -lt 8;$i++){
++ "| skills/passives/$($passives[$i]).png | 202×202 | $($passiveNames[$i]) | PNG RGB, ô rời, cùng phong cách passive_icons.png |"
++})
++$matches=[regex]::Matches($existing,'(?m)^\| skills/[^\r\n]+\|(?=\r?$)')
++if(!$matches.Count){throw 'Missing manifest insertion point'}
++$last=$matches[$matches.Count-1]
++New-Item -ItemType Directory -Force "$skills/passives" | Out-Null
++foreach($file in $files){[IO.File]::Move((Join-Path $stage $file),(Join-Path $skills $file))}
++[IO.File]::WriteAllText($manifest,$existing.Insert($last.Index+$last.Length,$nl+($rows -join $nl)),[Text.UTF8Encoding]::new($false))
++Verify $skills
++"Verified 150 tree PNG + 8 passive PNG. Manifest rows added: $($rows.Count)"
++
+diff --git a/output/2026-12-04_cay_v3_icons/codex_report.md b/output/2026-12-04_cay_v3_icons/codex_report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..048c0b1b15188154ecbbb826da4d26d999184bcf
+--- /dev/null
++++ b/output/2026-12-04_cay_v3_icons/codex_report.md
+@@ -0,0 +1,13 @@
++# Icon Tông Môn Truyền Thừa v3
++
++Đã tạo **158 PNG** gồm 75 ấn màu, 75 bản khóa và 8 icon bị động rời. Đã thêm 158 dòng vào `godot/assets/MANIFEST.md`.
++
++ImageGen tạo năm lô ấn dựa trên ảnh tham chiếu của bộ hiện có và một lô bị động dựa trên atlas. Script PowerShell/C# tách nền magenta từ biên từng ô, căn giữa ấn với đường kính mục tiêu 178 px trên khung 192 px theo `tu_bao.png`, rồi tạo bản xám ở 59% độ sáng với alpha giữ nguyên. Các ô bị động được cắt riêng và chuẩn hóa nền thành `#14111F`.
++
++## Kết quả kiểm tra
++
++1. Danh sách file thiếu `[]`. Đủ 150 PNG RGBA 192×192, cả bốn góc đều có alpha bằng 0. Alpha của từng bản khóa trùng từng pixel với bản màu. Đủ 8 PNG RGB 202×202, cả bốn góc đều đúng màu nền.
++2. Đã xem hai lưới ấn theo nhánh ở [64 px](contact_sheet_tree.png) và [40 px](contact_sheet_tree_small.png). Mỗi nhánh có một ấn gốc ở bên trái để đối chiếu.
++3. Đã xem [lưới bị động ở 96 px](contact_sheet_passives.png), với hai ô mới bên cạnh sáu ô atlas cho từng môn.
++
++Ở 40 px, `cp_the_lk` và `cp_kiem_lk` cùng có dáng sách nghiêng và sắc độ gần nhau, nên chi tiết đòn vai và kiếm phá giáp khó đọc hơn ở 64 px. `tm_them_de_tu` thiên về cảnh thầy trò, với dáng đệ tử nhỏ hơn các chủ thể cùng hàng.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$base=(Resolve-Path -LiteralPath '"'output/2026-12-04_cay_v3_icons').Path
+"'$stage=(Resolve-Path -LiteralPath (Join-Path $base '"'.stage_tmp')).Path
+if("'$stage -ne (Join-Path $base '"'.stage_tmp') -or "'$base -ne '"'D:\\projects\\VanKiep-cay-v3\\output\\2026-12-04_cay_v3_icons'){throw \"Unexpected output path\"}
+Remove-Item -LiteralPath (Join-Path "'$stage '"'passives')
+Remove-Item -LiteralPath "'$stage
+foreach($file in '"'.ref_tmp.png','.prep_tmp.ps1','.batches_tmp.png'){Remove-Item -LiteralPath (Join-Path "'$base $file)}
+git -c safe.directory=D:/projects/VanKiep-cay-v3 diff --check -- godot/assets/MANIFEST.md
+$changes=git -c safe.directory=D:/projects/VanKiep-cay-v3 status --short --untracked-files=all
+"New PNG files: $(@($changes | Where-Object {$_ -match '"'"'^'"\\?\\? godot/assets/skills/.*\\.png"'$'"'}).Count)\"
+"'$changes | Where-Object {$_ -notmatch '"'"'^'"\\?\\? godot/assets/skills/.*\\.png"'$'"'}
+git -c safe.directory=D:/projects/VanKiep-cay-v3 diff --numstat -- godot/assets/MANIFEST.md" in D:\projects\VanKiep-cay-v3
+ succeeded in 509ms:
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\KienBui/.config/git/ignore': Permission denied
+New PNG files: 158
+ M godot/assets/MANIFEST.md
+ M godot/data/skill_tree.json
+ M godot/scripts/passives.gd
+ M godot/tests/passive_test.gd
+?? godot/tests/_tmp_probe.gd
+?? godot/tests/_tmp_probe.gd.uid
+?? output/2026-12-04_cay_v3_icons/codex_last_message.md
+?? output/2026-12-04_cay_v3_icons/codex_report.md
+?? output/2026-12-04_cay_v3_icons/codex_run.log
+?? output/2026-12-04_cay_v3_icons/codex_task.md
+?? output/2026-12-04_cay_v3_icons/contact_sheet_passives.png
+?? output/2026-12-04_cay_v3_icons/contact_sheet_tree.png
+?? output/2026-12-04_cay_v3_icons/contact_sheet_tree_small.png
+158	0	godot/assets/MANIFEST.md
+
+codex
+Đã tạo đủ **158 PNG bằng ImageGen** trong worktree `VanKiep-cay-v3`, gồm 75 ấn màu, 75 bản khóa và 8 icon bị động. Đã thêm 158 dòng vào `MANIFEST.md` và xóa script tạm sau khi dùng.
+
+**Danh sách file thiếu `[]`.** Cả 150 ảnh cây đều đúng RGBA 192×192, bốn góc trong suốt và bản khóa giữ nguyên alpha. Cả 8 icon bị động đều đúng RGB 202×202 với nền `#14111F`.
+
+Ở 40 px, `cp_the_lk` và `cp_kiem_lk` hơi khó phân biệt vì cùng có dáng sách nghiêng và sắc độ gần nhau.
+
+- [Lưới cây 64 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_tree.png)
+- [Lưới cây 40 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_tree_small.png)
+- [Lưới bị động 96 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_passives.png)
+- [Báo cáo kiểm tra](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/codex_report.md)
+tokens used
+62,840
+Đã tạo đủ **158 PNG bằng ImageGen** trong worktree `VanKiep-cay-v3`, gồm 75 ấn màu, 75 bản khóa và 8 icon bị động. Đã thêm 158 dòng vào `MANIFEST.md` và xóa script tạm sau khi dùng.
+
+**Danh sách file thiếu `[]`.** Cả 150 ảnh cây đều đúng RGBA 192×192, bốn góc trong suốt và bản khóa giữ nguyên alpha. Cả 8 icon bị động đều đúng RGB 202×202 với nền `#14111F`.
+
+Ở 40 px, `cp_the_lk` và `cp_kiem_lk` hơi khó phân biệt vì cùng có dáng sách nghiêng và sắc độ gần nhau.
+
+- [Lưới cây 64 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_tree.png)
+- [Lưới cây 40 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_tree_small.png)
+- [Lưới bị động 96 px](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/contact_sheet_passives.png)
+- [Báo cáo kiểm tra](D:/projects/VanKiep-cay-v3/output/2026-12-04_cay_v3_icons/codex_report.md)

@@ -64,13 +64,14 @@ func do_spin() -> void:
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
-	var locked_idx: int = -1 # Định quẻ (khoá cung) đã bỏ
+	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	G.spin()
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
 	rolling = true
 	_render_shop() # khoá nút Mua / Làm mới / Dùng đan khi bàn đang quay
+	_render_board_choices(false)
 	roll_t = 0.0
 	roll_tick = 0.0
 	roll_stop = []
@@ -91,14 +92,16 @@ func do_spin() -> void:
 	_render_header()
 
 
-## Xoay vòng ngoài 45° (miễn phí, 1 lần mỗi đợt): biểu tượng 8 cung ngoài trượt theo vòng sang cung kế
-## (chiều kim đồng hồ), viền hành và trung cung đứng yên; xong thì xét đường + combo như chiêu mộ.
-func do_rotate() -> void:
-	if rolling or G == null or not G.can_respin() or bview.battle != null:
+## Xoay vòng ngoài 45° (miễn phí, G.rotate_max() lần mỗi đợt): biểu tượng 8 cung ngoài trượt theo vòng sang cung kế
+## (dir = 1 chiều kim đồng hồ; -1 ngược chiều — ◇ Hoành Chuyển), viền hành và trung cung đứng yên;
+## xong thì xét đường + combo như chiêu mộ.
+func do_rotate(dir := 1) -> void:
+	if rolling or G == null or not G.can_rotate(dir) or bview.battle != null:
 		return
 	var units_before: int = G.units.size()
 	var old_grid: Array = G.grid.duplicate()
-	G.rotate_ring()
+	G.rotate_ring(dir)
+	_rot_dir = dir
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
@@ -108,6 +111,8 @@ func do_rotate() -> void:
 	spin_btn.disabled = true
 	btn_go.disabled = true
 	rotate_btn.disabled = true
+	rotate_ccw_btn.disabled = true
+	_render_board_choices(false)
 	_render_header()
 	dial.hit_lines = []
 	for i in 9:
@@ -155,13 +160,14 @@ func do_rotate() -> void:
 	_play_cascade()
 
 
+var _rot_dir := 1 # chiều của lần xoay vòng đang chạy hoạt cảnh
 var _rot_ghosts: Array = [] # bóng biểu tượng đang trượt khi xoay vòng: [{n: Control, i: ô gốc}]
 
 
 ## Dời bóng biểu tượng của mỗi cung ngoài dọc vòng t × 45°.
 func _rotate_step(t: float) -> void:
 	for gd in _rot_ghosts:
-		var a: float = dial.CELL_ANGLE[int(gd.i)] + 45.0 * t
+		var a: float = dial.CELL_ANGLE[int(gd.i)] + 45.0 * t * _rot_dir
 		var p: Vector2 = dial.center() + Vector2(sin(deg_to_rad(a)), -cos(deg_to_rad(a))) * dial.R
 		gd.n.position = p - gd.n.size / 2.0 - Vector2(0, cells[int(gd.i)].sz * 0.08)
 

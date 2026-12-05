@@ -1,6 +1,7 @@
 extends RefCounted
 ## Tiến trình giữa các ván: Đạo Vận + cây kĩ năng Tông Môn Truyền Thừa (đọc từ data/skill_tree.json).
 
+const TreeEffects = preload("res://scripts/tree_effects.gd")
 const TREE_PATH := "res://data/skill_tree.json"
 const SAVE_PATH := "user://profile.json"
 const ROOT := "goc"
@@ -46,6 +47,9 @@ func load_profile() -> void:
 		var p := int(old_paid.get(id, nodes[id].cost if nodes.has(id) else 0))
 		if not nodes.has(id):
 			_refund(id, p, "đã bị xoá khỏi cây")
+			changed = true
+		elif is_soon(id):
+			_refund(id, p, "chưa mở bán")
 			changed = true
 		elif p != int(nodes[id].cost):
 			_refund(id, p, "đổi giá %d → %d" % [p, int(nodes[id].cost)])
@@ -101,14 +105,20 @@ func reqs_met(id: String) -> bool:
 	return true
 
 
+func is_soon(id: String) -> bool:
+	return bool(nodes[id].get("coming_soon", false))
+
+
 func state(id: String) -> String:
 	if owned.has(id):
 		return "owned"
+	if is_soon(id):
+		return "soon"
 	return "avail" if reqs_met(id) else "locked"
 
 
 func can_unlock(id: String) -> bool:
-	return not owned.has(id) and reqs_met(id) and dao_van >= int(nodes[id].cost)
+	return not owned.has(id) and not is_soon(id) and reqs_met(id) and dao_van >= int(nodes[id].cost)
 
 
 func unlock(id: String) -> bool:
@@ -140,78 +150,11 @@ func add_dao_van(n: int) -> void:
 	save_profile()
 
 
-## Gộp hiệu ứng của mọi nút đã mở thành bộ modifier cho một ván.
+## Gộp hiệu ứng của mọi nút đã mở thành bộ modifier cho một ván (xem tree_effects.gd).
 func mods() -> Dictionary:
-	var m := {
-		"start_stones": 0, "cap_stones": 0, "start_veins": 0, "cap_veins": 0,
-		"tap_weight": 0, "first_spin_free": false, "wave_first_spin_discount_pct": 0, "choose_starter_el": false,
-		"merge_bonus_first": 0, "start_unit": 0, "start_items": [], "start_relic": 0,
-		"block_first_leak": false, "the_hp": 0.0, "dan_heal": 0.0, "kiem_dmg": 0.0, "loi_slow": 0.0,
-		"low_hp_heal_mult": 1.0, "revive_first": 0.0, "khac_add": 0.0, "khac_burst": 0.0,
-	}
-	for id in owned:
-		for e in nodes[id].effects:
-			match e.type:
-				"start.resource":
-					m["start_stones" if e.resource == "linh_thach" else "start_veins"] += int(e.add)
-				"cap.resource":
-					m["cap_stones" if e.resource == "linh_thach" else "cap_veins"] += int(e.add)
-				"board.weight":
-					m.tap_weight += int(e.add)
-				"board.cost":
-					if e.has("wave_first_discount_pct"):
-						m.wave_first_spin_discount_pct += int(e.wave_first_discount_pct)
-					else:
-						m.first_spin_free = true
-				"start.item":
-					m.start_items.append(String(e.item))
-				"merge.bonus":
-					m.merge_bonus_first += int(e.add)
-				"start.unit":
-					m.start_unit += 1
-				"start.relic":
-					m.start_relic += 1
-				"element.mult":
-					m.khac_add += float(e.add)
-				"sect.stat":
-					match e.sect + "." + e.stat:
-						"the.hp": m.the_hp += float(e.add)
-						"dan.heal": m.dan_heal += float(e.add)
-						"kiem.dmg": m.kiem_dmg += float(e.add)
-						"loi.slow": m.loi_slow += float(e.add)
-				"rule.flag":
-					match e.flag:
-						"choose_starter_element": m.choose_starter_el = true
-						"block_first_leak": m.block_first_leak = true
-						"low_hp_heal_mult": m.low_hp_heal_mult = maxf(m.low_hp_heal_mult, float(e.mul))
-						"revive_first_fallen": m.revive_first = maxf(m.revive_first, float(e.hp_pct))
-						"khac_kill_burst": m.khac_burst += float(e.dmg)
-	m.khac_add = minf(m.khac_add, 0.3) # trần: hệ số khắc tối đa 1,6
-	return m
+	return TreeEffects.mods(tree, owned)
 
 
-## Dòng tóm tắt "Áp dụng cho ván kế", gộp theo hiệu ứng.
+## Dòng tóm tắt "Áp dụng cho ván kế".
 func summary() -> Array:
-	var m := mods()
-	var out := []
-	if m.start_stones: out.append(["Linh thạch khởi đầu", "+%d" % m.start_stones])
-	if m.cap_stones: out.append(["Giới hạn linh thạch", "+%d" % m.cap_stones])
-	if m.tap_weight: out.append(["Trọng số Tạp khí", "%d" % m.tap_weight])
-	if m.first_spin_free: out.append(["Khai quẻ đầu miễn phí", "✓"])
-	if m.wave_first_spin_discount_pct: out.append(["Lần khai quẻ đầu mỗi đợt", "−%d%%" % m.wave_first_spin_discount_pct])
-	if m.choose_starter_el: out.append(["Đệ tử đầu tiên mang linh căn khắc yêu đợt 1", "✓"])
-	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
-	if m.start_unit: out.append(["Đệ tử khởi đầu", "+%d" % m.start_unit])
-	if not m.start_items.is_empty(): out.append(["Túi đan khởi đầu", "+%d" % m.start_items.size()])
-	if m.start_veins: out.append(["Linh mạch khởi đầu & tối đa", "+%d" % m.start_veins])
-	if m.block_first_leak: out.append(["Lần thua trận đầu chỉ mất nửa máu", "✓"])
-	if m.the_hp: out.append(["HP Thể tu", "+%d" % int(m.the_hp)])
-	if m.start_relic: out.append(["Pháp bảo khởi đầu", "+%d" % m.start_relic])
-	if m.dan_heal: out.append(["Hồi máu Đan sư", "+%d/s" % int(m.dan_heal)])
-	if m.low_hp_heal_mult > 1.0: out.append(["Hồi máu khi dưới 30% HP", "×%d" % int(m.low_hp_heal_mult)])
-	if m.revive_first > 0.0: out.append(["Hồi sinh đệ tử đầu tiên / đợt", "%d%%" % int(m.revive_first * 100)])
-	if m.kiem_dmg: out.append(["Sát thương Kiếm tu", "+%d" % int(m.kiem_dmg)])
-	if m.khac_add: out.append(["Hệ số khắc", "+%.2f" % m.khac_add])
-	if m.loi_slow: out.append(["Làm chậm Lôi phù", "+%d%%" % int(m.loi_slow * 100)])
-	if m.khac_burst: out.append(["Nổ khi hạ bằng đòn khắc", "%d" % int(m.khac_burst)])
-	return out
+	return TreeEffects.summary(mods())

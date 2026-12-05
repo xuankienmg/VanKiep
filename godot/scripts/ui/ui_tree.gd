@@ -52,7 +52,7 @@ func _build_tree() -> void:
 		bm.add_theme_constant_override("margin_" + s, 14)
 	bm.add_child(bar)
 	right.add_child(bm)
-	bar.add_child(label("Nút gốc ở giữa · 5 hướng ngũ hành · kéo để di chuyển, cuộn để phóng to", 12, Color(0.66, 0.6, 0.54)))
+	bar.add_child(label("Nút gốc ở giữa · 7 nhánh · kéo để di chuyển, cuộn để phóng to", 12, Color(0.66, 0.6, 0.54)))
 	var spc := Control.new()
 	spc.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.add_child(spc)
@@ -78,8 +78,8 @@ func render_tree() -> void:
 	var st: String = meta.state(n.id)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	var icon := "res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" else ""]
-	if ResourceLoader.exists(icon):
+	var icon := "res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" or st == "soon" else ""]
+	if String(n.icon) != "" and ResourceLoader.exists(icon):
 		row.add_child(texrect(icon, 60))
 	else:
 		var gl := label(n.glyph, 34, Color(reg.color))
@@ -90,7 +90,8 @@ func render_tree() -> void:
 	var nv := VBoxContainer.new()
 	nv.add_theme_constant_override("separation", 0)
 	nv.add_child(heading(n.name, 18))
-	var sub: String = ("%s · %s · %s" % [reg.get("element", ""), reg.name, TIER.get(n.tier, "")]) if n.id != "goc" else "Gốc của cây"
+	var kind_txt: String = " · Sắp có" if st == "soon" else (" · ◇ Lựa chọn" if n.get("kind", "") == "choice" else "")
+	var sub: String = ("%s · %s%s" % [reg.name, TIER.get(n.tier, ""), kind_txt]) if n.id != "goc" else "Gốc của cây"
 	nv.add_child(label(sub, 11, Color(reg.color)))
 	row.add_child(nv)
 	t_detail.add_child(row)
@@ -106,6 +107,8 @@ func render_tree() -> void:
 		var b: Button
 		if st == "owned":
 			b = btn("Đã lĩnh ngộ", func(): pass, false)
+		elif st == "soon":
+			b = btn("Sắp có", func(): pass, false)
 		else:
 			var nid: String = n.id
 			var do_unlock := func():

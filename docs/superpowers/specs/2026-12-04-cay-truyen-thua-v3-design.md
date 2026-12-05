@@ -103,15 +103,15 @@ Cột: id · tên · tầng · giá · ring/lane · yêu cầu · hiệu ứng. 
 | `kim.thien_co` *(cũ)* | Thiên Cơ | tiểu | 4 | 1 / 0 | goc | Tạp khí −3 |
 | `tc.tam_tai` | Tam Tài Linh Ứng | tiểu | 3 | 2 / −0,6 | kim.thien_co | Tam Tài +3 linh thạch |
 | `tc.tap_hoan` | Hoàn Khí | tiểu | 3 | 2 / 0,6 | kim.thien_co | Khai quẻ trượt hoàn 2 linh thạch |
-| `tc.xoay_them` | Tái Chuyển | trung | 5 | 3 / −1 | tc.tam_tai | +1 lượt xoay lại mỗi đợt |
+| `tc.xoay_them` | Tái Chuyển | trung | 5 | 3 / −1 | tc.tam_tai | +1 lượt xoay vòng Bát Quái mỗi đợt |
 | `kim.dai_dien` *(cũ)* | Đại Diễn | trung | 6 | 3 / 0 | any: tc.tam_tai, tc.tap_hoan | Khai quẻ trả phí đầu mỗi đợt −20% |
 | `tc.khi_van` | Khí Vận Hanh Thông | trung | 5 | 3 / 1 | tc.tap_hoan | Khí vận cần ít hơn 1 lần trượt (tối thiểu 1) |
-| `tc.xoay_hang` ◇ | Hoành Chuyển | trung | 5 | 4 / −1 | tc.xoay_them | Lượt xoay lại dùng được cho một **hàng** thay cho cột |
+| `tc.xoay_hang` ◇ | Hoành Chuyển | trung | 5 | 4 / −1 | tc.xoay_them | Xoay vòng được cả hai chiều (thêm chiều ngược kim đồng hồ) |
 | `tc.thien_co_2` | Thiên Cơ II | trung | 5 | 4 / 0 | kim.dai_dien | Tạp khí thêm −3 (trần −6) |
-| `tc.xem_truoc` ◇ | Tiên Tri | trung | 5 | 4 / 1 | tc.khi_van | Thấy trước cột trái của lần khai quẻ kế |
+| `tc.xem_truoc` ◇ | Tiên Tri | trung | 5 | 4 / 1 | tc.khi_van | Thấy trước trung cung của lần chiêu mộ kế |
 | `tc.chu_mon` ◇ | Chủ Môn | trung | 8 | 5 / −1 | any: tc.xoay_hang, tc.thien_co_2 | Mỗi đợt chọn 1 môn ưu tiên: trọng số môn đó +30% |
 | `tc.combo` | Liên Hoàn | trung | 8 | 5 / 1 | any: tc.thien_co_2, tc.xem_truoc | Combo tối đa 2 → 3 lần rơi |
-| `tc.giu_cot` ◇ | Định Quẻ | đại | 10 | 6 / 0 | all: tc.chu_mon, tc.combo | Giữ nguyên 1 cột khi khai quẻ (giá lần đó +5) |
+| `tc.giu_cot` ◇ | Định Quẻ | đại | 10 | 6 / 0 | all: tc.chu_mon, tc.combo | Giữ nguyên trung cung khi chiêu mộ (giá lần đó +5) |
 
 ### Phường Thị (12 nút + 3 Sắp có, 63 Đạo Vận)
 
@@ -237,10 +237,13 @@ Mô tả tạm: "Bật độ khó cao hơn, nhận thêm Đạo Vận". Giá hi�
 
 Luật trong `game.gd` / `shop.gd`; UI chỉ gọi hàm và chỉ hiện điều khiển khi `mods` có cờ tương ứng.
 
-- **Xoay hàng** (`respin_row`): `respin_row(r)` giống `respin_col` nhưng cho hàng `r` (0–2); dùng chung lượt xoay lại của đợt.
+> **Theo vòng Bát Quái (2026-12-04, sau khi gộp main PR #8):** bàn 3×3 thành vòng 8 cung quanh trung cung (ô 4) và "xoay lại 1 cột" được thay bằng `rotate_ring` (xoay vòng ngoài 45°, không rút mới). Bốn nút Thiên Cơ giữ id/giá/vị trí, đổi luật như dưới. Khoá `mods` giữ tên cũ (`respin_add`, `respin_row`, `preview_col`, `hold_col`) để không đổi JSON/hồ sơ.
+
+- **Tái Chuyển** (`respin_add`): số lượt `rotate_ring` mỗi đợt = `rotate_max()` = 1 + `respin_add` (trần tổng 2); đếm ở `rotations_used`, reset mỗi đợt.
+- **Hoành Chuyển** (`respin_row`): `rotate_ring(dir)` nhận `dir = -1` (ngược chiều kim đồng hồ) khi có cờ — `can_rotate(dir)`, `ring_rotated(g, dir)`; dùng chung lượt xoay vòng của đợt.
 - **Chủ Môn** (`favored_sect`): `set_favored(sect)` trong pha chuẩn bị, đổi được tới lần khai quẻ đầu tiên của đợt; `sym_weights` nhân trọng số môn đó ×1,3 (trước bùa Nhất Môn). Mỗi đợt mới xoá lựa chọn.
-- **Tiên Tri** (`preview_col`): `preview_col() -> Array` trả 3 ký hiệu cột trái (ô 0, 3, 6) của lần khai quẻ kế, mô phỏng `spin` trên bản sao trạng thái `rng` (kể cả Khí vận đè hàng giữa và cột đang giữ). Không đổi trạng thái thật → kết quả quay thật trùng với bản xem trước.
-- **Định Quẻ** (`hold_col`): `toggle_hold(c)` chọn tối đa 1 cột khi đã có bàn; lần `spin` kế giữ nguyên 3 ô cột đó từ `grid` hiện tại (không rút ô đó trên `rng`), giá +5. Sau lần quay, bỏ giữ.
+- **Tiên Tri** (`preview_col`): `preview_center() -> String` trả ký hiệu trung cung (ô 4) của lần chiêu mộ kế, chạy `_draw_grid()` (9 ô → 9 hành viền → Khí vận) rồi khôi phục `rng.state` (kể cả Khí vận đè hàng giữa và trung cung đang giữ). Không đổi trạng thái thật → kết quả quay thật trùng với bản xem trước.
+- **Định Quẻ** (`hold_col`): `toggle_hold_center()` bật/tắt `held_center` khi đã có bàn; lần `spin` kế giữ nguyên trung cung từ `grid` hiện tại (không rút ô đó trên `rng`; nếu Khí vận tụ thì hàng giữa theo môn trung cung, cũng không rút), giá +5 (`HOLD_COST`). Sau lần quay, bỏ giữ.
 - **Ký Gửi** (`shop_hold`): `shop.toggle_hold(idx)` tối đa 1 ô chưa bán; `restock` giữ món đó ở ô đầu, rút các ô còn lại.
 - **Đan Thương** (`sell_pill`): `shop.sell_pill(g, bag_idx)` → `+floor(price / 2)` linh thạch, bỏ đan khỏi túi.
 - **Tuyển Tú** (`shop_unit_khac`): ô `de_tu` lấy `el = VK.counter_of(VK.wave_els(wave_kế)[0])` thay vì rút ngẫu nhiên (vẫn tiêu đúng số lần rút `rng` như cũ để không lệch luồng).
@@ -278,7 +281,7 @@ Chỉ dùng `FX_TYPES` đã có (`heal_crit`, `heal_dr` đã viết trong `passi
 - Màn cây: bảng mô tả hiện nhánh, loại (◇ "Lựa chọn" / "Sắp có"); danh sách "Áp dụng cho ván kế" lấy từ `tree_effects.summary`.
 - Home: chọn môn khởi đầu (nếu có `choose_starter_sect`).
 - Màn chơi, chỉ hiện khi có cờ:
-  - bàn khai quẻ: nút xoay hàng; 4 nút chọn môn ưu tiên; ô xem trước cột trái; bấm cột để giữ;
+  - vòng Bát Quái: nút ↺ xoay ngược chiều cạnh nút "Xoay vòng" (nút này ghi số lượt còn khi có Tái Chuyển); chữ "Trung cung kế" cạnh nút "!"; dưới vòng: nút "Giữ trung cung (+5)" và hàng 4 nút Chủ Môn;
   - Phường Thị: nút ghim món; nút bán đan trong túi;
   - đệ tử: nút đổi linh căn; khi phế bỏ, lựa chọn "Truyền Công";
   - bảng chọn Trúc Cơ: nút "Rút lại".
@@ -287,9 +290,9 @@ Chỉ dùng `FX_TYPES` đã có (`heal_crit`, `heal_dr` đã viết trong `passi
 
 - `sim_test.gd`, khối `== Cây truyền thừa v3`:
   - JSON: id duy nhất; `requires` trỏ tới nút có thật; không có chu trình; mọi nút (trừ gốc) đi tới được từ gốc; nút `coming_soon` không mua được và không vào `mods`/`spent`; đếm 79 nút mua được + 9 Sắp có.
-  - Mỗi kiểu hiệu ứng ở mục 3 → đúng khoá `mods`; trần áp đúng (Tạp khí ≥ −6, xoay lại ≤ 2, khắc ≤ 1,6).
+  - Mỗi kiểu hiệu ứng ở mục 3 → đúng khoá `mods`; trần áp đúng (Tạp khí ≥ −6, xoay vòng ≤ 2, khắc ≤ 1,6).
   - Hồ sơ v2 (21 id) đọc đúng, `spent()` khớp.
-  - Mỗi nút ◇ có ít nhất 1 test luật (vd. Tiên Tri: `preview_col()` trùng cột trái của `spin()` ngay sau; Định Quẻ giữ đúng 3 ô; Ký Gửi giữ món qua `restock`; Truyền Công cộng đúng tu vi).
+  - Mỗi nút ◇ có ít nhất 1 test luật (vd. Tiên Tri: `preview_center()` trùng trung cung của `spin()` ngay sau; Định Quẻ giữ đúng trung cung; Ký Gửi giữ món qua `restock`; Truyền Công cộng đúng tu vi).
   - `mods` rỗng → các test cũ giữ nguyên kết quả.
 - `passive_test.gd`: bị động bị khoá không bao giờ xuất hiện ở `make_unit`, bảng chọn, hợp thành (chạy nhiều seed); mở nút thì xuất hiện; 8 bị động mới có `fx_text` và `FX_VFX`.
 - `ui_test.gd`: `layout_pos` trên toàn bộ `skill_tree.json` — không hai nút bất kỳ (kể cả khác nhánh) cách nhau < 64 px.
