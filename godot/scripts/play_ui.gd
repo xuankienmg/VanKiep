@@ -180,3 +180,28 @@ static func wave_brief(wave: int) -> Dictionary:
 	if gs.size() > 1:
 		t += " +%d nhóm" % (gs.size() - 1)
 	return {"text": t, "el": gs[0].el, "type": gs[0].type, "boss": gs.any(func(x): return x.boss)}
+
+
+## Hàng tab Thống kê: mỗi đệ tử trong units một hàng {id, dmg, pct}, kể cả chưa gây sát thương (0).
+## Sắp giảm dần theo dmg, hoà thì giữ thứ tự trong units; pct = phần của tổng (tổng 0 → 0).
+static func dmg_rows(units: Array, dmg: Dictionary) -> Array:
+	var total := 0.0
+	var rows := []
+	for i in units.size():
+		var d := float(dmg.get(units[i].id, 0.0))
+		total += d
+		rows.append({"id": units[i].id, "dmg": d, "pct": 0.0, "i": i})
+	# sort_custom không ổn định → so thêm chỉ số gốc
+	rows.sort_custom(func(a, b): return a.dmg > b.dmg if a.dmg != b.dmg else a.i < b.i)
+	for r in rows:
+		r.pct = r.dmg / total if total > 0.0 else 0.0
+		r.erase("i")
+	return rows
+
+
+## Cộng hai bảng sát thương theo khoá (id đệ tử), trả dict mới.
+static func dmg_merge(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate()
+	for k in b:
+		out[k] = float(out.get(k, 0.0)) + float(b[k])
+	return out

@@ -355,6 +355,10 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 | `godot/assets/ui/seal_sword.png` | 128×128 px | C · Atlas biểu tượng và trang trí | Ấn đỏ có kiếm thẳng màu ngà · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_swords.png` | 96×96 px | C · Atlas biểu tượng và trang trí | Hai kiếm thẳng bắt chéo · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_taiji.png` | 48×48 px | C · Atlas biểu tượng và trang trí | Âm dương mực và ngà · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/ui/tab_roster.png` | 128×128 px | Tab dock | Đội hình: ba tu sĩ búi tóc — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
+| `godot/assets/ui/tab_shop.png` | 128×128 px | Tab dock | Phường Thị: quầy mái cong — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
+| `godot/assets/ui/tab_bag.png` | 128×128 px | Tab dock | Túi đan: hồ lô buộc dây — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
+| `godot/assets/ui/tab_stats.png` | 128×128 px | Tab dock | Thống kê: cuộn sổ ba cột tăng dần — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
 | `godot/assets/ui/deco_bamboo.png` | 512×512 px | C · Atlas biểu tượng và trang trí | Cành tre mọc từ góc dưới trái · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/deco_mountains.png` | 1024×128 px | C · Atlas biểu tượng và trang trí | Núi và mây vẽ mực · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/cloud_l.png` | 160×48 px | C · Atlas biểu tượng và trang trí | Mây cát tường cuộn trái · UI thuỷ mặc 2026-12-04 |

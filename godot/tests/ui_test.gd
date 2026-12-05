@@ -113,6 +113,21 @@ func _init() -> void:
 	check(hc > 0.0 and hc < 1.0 and hc > PlayUI.hit_chance({"the": 22, "kiem": 22, "loi": 22, "dan": 22, "tap": 36}), "xác suất trúng nằm trong (0,1), nhiều Tạp khí thì thấp hơn")
 	print("  (tham khảo) trúng ≥1 đường: ", snappedf(hc, 0.001))
 
+	print("== Thống kê sát thương")
+	var us := [{"id": 1}, {"id": 2}, {"id": 3}]
+	var rows: Array = PlayUI.dmg_rows(us, {1: 30.0, 2: 70.0})
+	check(rows.map(func(r): return r.id) == [2, 1, 3], "dmg_rows: sắp giảm dần, đệ tử không có số đứng cuối")
+	check(is_equal_approx(rows[0].pct, 0.7) and is_equal_approx(rows[1].pct, 0.3) and rows[2].dmg == 0.0 and rows[2].pct == 0.0, "dmg_rows: pct là phần của tổng")
+	var tie: Array = PlayUI.dmg_rows(us, {1: 5.0, 3: 5.0})
+	check(tie.map(func(r): return r.id) == [1, 3, 2], "dmg_rows: hoà thì giữ thứ tự trong units")
+	var none: Array = PlayUI.dmg_rows(us, {})
+	check(none.map(func(r): return r.id) == [1, 2, 3] and none.all(func(r): return r.pct == 0.0), "dmg_rows: tổng 0 → pct 0, giữ thứ tự")
+	check(not rows[0].has("i"), "dmg_rows: không lộ khoá phụ")
+	var mg: Dictionary = PlayUI.dmg_merge({1: 10.0, 2: 4.0}, {2: 1.5, 3: 2.0})
+	check(mg == {1: 10.0, 2: 5.5, 3: 2.0}, "dmg_merge: cộng theo khoá")
+	var a0 := {1: 1.0}
+	PlayUI.dmg_merge(a0, {1: 2.0})
+	check(a0 == {1: 1.0}, "dmg_merge: không sửa dict đầu vào")
 	print("== Cây truyền thừa: vị trí tự tính")
 	var mt = Meta.new("")
 	check(TreeView.layout_pos(-90.0, 1.0, 0.0).is_equal_approx(TreeView.CENTER + Vector2(0, -115)), "ring 1, lane 0 ở thẳng trên tâm, bán kính 115")

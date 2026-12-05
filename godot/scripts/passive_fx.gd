@@ -181,7 +181,10 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 	for e in fx(u, "poison_on_hit"):
 		# độc: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn
 		var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
-		tg["psn"] = maxf(cur, float(e.per_sec) * float(u.pm))
+		var new_psn: float = float(e.per_sec) * float(u.pm)
+		if new_psn >= cur:
+			tg["psn_src"] = u # thống kê: độc mạnh hơn thì ghi cho người gây
+		tg["psn"] = maxf(cur, new_psn)
 		tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), float(e.dur))
 		emit(b, "poison_on_hit", u, tg, 1.0)
 	for e in fx(u, "on_hit_heal"):
@@ -233,6 +236,7 @@ static func on_hit_taken(b, src, tgt, d: float) -> void:
 	for e in fx(tgt, "thorns"):
 		if proc(tgt, e.src + ":thorns", float(e.get("rate", 1.0))):
 			var dmg: float = b.enemy_dmg(src, float(e.pct) * d if e.has("pct") else float(e.flat)) # Huyền Giáp
+			b.credit(tgt, src, dmg)
 			src.hp -= dmg
 			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
 			if e.has("slow"):
@@ -264,6 +268,7 @@ static func tick_poison(b, dt: float) -> void:
 			continue
 		var step: float = minf(dt, float(en.psn_t))
 		var dmg: float = b.enemy_dmg(en, float(en.psn) * step)
+		b.credit(en.get("psn_src"), en, dmg)
 		en.hp -= dmg
 		en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
 		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + dmg

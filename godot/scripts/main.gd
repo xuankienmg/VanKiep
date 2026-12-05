@@ -38,3 +38,5 @@ func _process(_d: float) -> void:
 			strip_t = 0.25
 			_render_wave_strip()
 			_render_roster() # máu trên thẻ đội hình
+			if dock_tab == "stats":
+				_render_stats() # sát thương cập nhật theo trận

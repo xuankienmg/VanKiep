@@ -34,6 +34,13 @@ func _process(_d: float) -> bool:
 			main.render_play()
 		22:
 			snap("prep_unit_skill")
+			main._set_dock_tab("shop")
+		24:
+			snap("tab_shop")
+			main._set_dock_tab("bag")
+		26:
+			snap("tab_bag")
+			main._set_dock_tab("roster")
 			main.G.sel = -1
 			main.render_play()
 			# giả lập đang kéo Kiếm tu lên thân Thể tu (viền sáng = sẽ hợp thành)
@@ -64,5 +71,11 @@ func _process(_d: float) -> bool:
 			main.bview.skip()
 		116:
 			snap("battle_end")
+		124:
+			snap("after_battle_stats") # đã về chuẩn bị? nếu chưa thì vẫn là màn hết trận
+			main.stats_scope = "run"
+			main._render_stats()
+		126:
+			snap("stats_run")
 			return true
 	return false

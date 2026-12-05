@@ -25,6 +25,10 @@ const PlayUI = preload("res://scripts/play_ui.gd")
 
 
 const Shop = preload("res://scripts/shop.gd")
+const Battle = preload("res://scripts/battle.gd")
+## Tab của panel phải dock dưới (thứ tự hiển thị) và tên hiện
+const DOCK_TABS := ["roster", "shop", "bag", "stats"]
+const DOCK_TAB_NAMES := {"roster": "Đội hình", "shop": "Phường Thị", "bag": "Túi đan", "stats": "Thống kê"}
 
 
 const Passives = preload("res://scripts/passives.gd")
@@ -214,7 +218,19 @@ var track_key := ""
 var p_vein_bar: ProgressBar
 
 
-var detail_pop: PanelContainer # thẻ chi tiết đệ tử đang chọn, nổi trên sân
+var char_box: VBoxContainer # panel Nhân vật (trái dock): nội dung đệ tử đang chọn
+var char_discard: Button # nút Phế bỏ ở tiêu đề panel Nhân vật (chỉ lúc chuẩn bị)
+var dock_tab := "roster" # tab đang mở ở panel phải dock: roster | shop | bag | stats
+var dock_tab_prev := "roster" # tab trước khi vào trận (hết trận quay lại)
+var stats_scope := "wave" # tab Thống kê: wave (đợt này) | run (cả ván)
+var tab_btns := {} # khoá tab → Button trên hàng tab
+var tab_panes := {} # khoá tab → Control nội dung
+var tab_extra := {} # khoá tab → Control vùng phụ bên phải hàng tab
+var bag_list: HBoxContainer # thẻ đan trong tab Túi đan
+var bag_active: RichTextLabel # dòng "Đang hiệu lực" trong tab Túi đan
+var stats_list: VBoxContainer # các hàng tab Thống kê
+var stats_total: Label
+var stats_scope_btns := {} # "wave"/"run" → Button
 
 
 var roster_row: HBoxContainer # thẻ chân dung đội hình (dock dưới)
@@ -224,12 +240,6 @@ var roster_hint: Label
 
 
 var roster_t := 0.0
-
-
-var shop_box: VBoxContainer # Phường Thị (dock dưới, lúc chuẩn bị)
-
-
-var dock_sep: Control # panel Phường Thị (ẩn lúc giao chiến)
 
 
 var speed_btns: Array = [] # [[tốc độ, Button]]
@@ -288,15 +298,14 @@ var odds_box: RichTextLabel # bảng tỉ lệ chiêu mộ, ẩn mặc định
 
 
 var spin_btn: Button
+var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; chữ + icon linh thạch canh giữa)
+var spin_ico: TextureRect
 
 
 var shop_list: HBoxContainer # các lá phù Phường Thị
 
 
 var shop_refresh: Button
-
-
-var bag_row: HFlowContainer # túi đan (xuống dòng khi túi rộng hoặc có nút Bán)
 
 
 var left_lock: Control
@@ -326,7 +335,6 @@ var strip_t := 0.0
 var strip_key := "" # dữ liệu dải yêu triều lần dựng gần nhất
 
 
-var bar_box: HBoxContainer # nội dung thẻ chi tiết đệ tử (trong detail_pop)
 
 
 # result
