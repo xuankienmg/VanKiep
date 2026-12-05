@@ -877,7 +877,7 @@ func _render_roster() -> void:
 			for x in b.units:
 				if x.u.id == u.id:
 					f = x
-		roster_row.add_child(_roster_card(u, f, b == null and G.sel == u.id))
+		roster_row.add_child(_roster_card(u, f, G.sel == u.id))
 	if G.units.is_empty():
 		roster_row.add_child(label("Chưa có đệ tử. Bấm Chiêu mộ để nhận đệ tử.", 13, Color(0.66, 0.6, 0.54)))
 
