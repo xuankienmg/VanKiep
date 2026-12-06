@@ -328,25 +328,9 @@ func roll_sym() -> String:
 	return "tap"
 
 
-## Rút cho trung cung: chỉ trong 4 môn phái, theo trọng số môn (Tạp khí bị loại; Chủ Môn vẫn ×1,3 qua sym_weights).
-func roll_sect() -> String:
-	var w := sym_weights()
-	var total := 0
-	for k in VK.SECT_KEYS:
-		total += int(w[k])
-	if total <= 0:
-		return VK.SECT_KEYS[rng.randi_range(0, 3)]
-	var r := rng.randi_range(0, total - 1)
-	for k in VK.SECT_KEYS:
-		if r < int(w[k]):
-			return k
-		r -= int(w[k])
-	return VK.SECT_KEYS[3]
-
-
-## Rút cho ô i: trung cung dùng roll_sect, ô khác dùng roll_sym.
-func roll_cell(i: int) -> String:
-	return roll_sect() if i == CENTER else roll_sym()
+## Rút cho ô i: mọi cung (kể cả trung cung, từ 2026-12-06) đều rút như nhau, có thể ra Tạp khí.
+func roll_cell(_i: int) -> String:
+	return roll_sym()
 
 
 ## Linh căn đệ tử của đường li theo viền els: hành có ở ≥2 trong 3 cung; ba hành khác nhau → hành cung giữa đường.
@@ -370,7 +354,7 @@ var wave_spins := 0 # số lần chiêu mộ trong đợt hiện tại
 ## rồi Khí vận đè hàng giữa (đang giữ trung cung thì hàng giữa theo môn trung cung, không rút).
 ## Trả {"grid", "els"}. Dùng chung cho spin và preview_center — cây trống thì thứ tự rút y hệt luật gốc.
 func _draw_grid() -> Dictionary:
-	var keep := held_center and grid.size() == 9
+	var keep := held_center and grid.size() == 9 and grid[CENTER] != "tap" # Cải vận có thể đổi trung cung đang giữ thành Tạp khí
 	var gr: Array = []
 	for i in 9:
 		if keep and i == CENTER:
@@ -381,7 +365,7 @@ func _draw_grid() -> Dictionary:
 	for i in 9:
 		e.append(VK.ELS[rng.randi_range(0, 4)])
 	if miss >= qi_need():
-		var s: String = gr[CENTER] if keep else VK.SECT_KEYS[rng.randi_range(0, 3)]
+		var s: String = gr[CENTER] if keep else VK.SECT_KEYS[rng.randi_range(0, 3)] # không giữ được Tạp khí (toggle_hold_center)
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
@@ -401,6 +385,8 @@ func preview_center() -> String:
 ## Định Quẻ: bật/tắt giữ nguyên trung cung ở lần chiêu mộ kế (giá +HOLD_COST). Cần đã có bàn.
 func toggle_hold_center() -> bool:
 	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9:
+		return false
+	if not held_center and grid[CENTER] == "tap": # Tạp khí không bao giờ trúng: không cho giữ
 		return false
 	held_center = not held_center
 	return true
@@ -468,7 +454,7 @@ const REROLL_TRIES := 16
 
 
 ## Rút lại ký hiệu của cung i (0–8) trên rng của bàn, các cung khác giữ nguyên; ký hiệu mới luôn khác cũ
-## (trung cung dùng roll_sect nên vẫn không ra Tạp khí). ◇ Hoành Chuyển (mods respin_row): rút cả hành viền
+## (Tạp khí cũng có thể ra, kể cả ở trung cung). ◇ Hoành Chuyển (mods respin_row): rút cả hành viền
 ## của cung đó (khác hành cũ) → đổi linh căn đệ tử của đường qua cung. Xong xét đường + combo như chiêu mộ.
 func reroll_cell(i: int) -> bool:
 	if i < 0 or not can_reroll(i):
@@ -531,8 +517,6 @@ func _resolve(gr: Array) -> bool:
 			col.append_array(surv)
 			for r in 3:
 				ng[r * 3 + c] = col[r]
-		if ng[CENTER] == "tap": # Tạp khí rơi vào trung cung → rút lại một môn
-			ng[CENTER] = roll_sect()
 		cur = ng
 	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
 	for st in steps:

@@ -1,0 +1,8 @@
+{
+ "name": "kiem_tu_truc_co_idle",
+ "src": "godot/assets/characters_chibi/kiem_tu_truc_co.png",
+ "frames": 24,
+ "fps": 12,
+ "eyes": [[147,64,158,73]],
+ "blink": [17, 18]
+}

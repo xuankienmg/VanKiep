@@ -64,7 +64,7 @@ func do_spin() -> void:
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
-	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
+	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 and G.grid[Game.CENTER] != "tap" else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	G.spin()
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
 	for nu in roll_info.new_units:
@@ -158,8 +158,7 @@ func _roll_process(dt: float) -> void:
 		else:
 			all_done = false
 			if flip:
-				# trung cung không bao giờ ra Tạp khí, kể cả lúc nhảy hình
-				_set_cell(i, syms[randi() % (4 if i == Game.CENTER else syms.size())])
+				_set_cell(i, syms[randi() % syms.size()])
 				if not roll_info.get("keep_el", false):
 					_set_el(i, VK.ELS[randi() % 5]) # viền đổi hành liên tục
 				cells[i].tr.modulate = Color(1, 1, 1, 0.7)

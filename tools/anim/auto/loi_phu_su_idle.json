@@ -1,0 +1,8 @@
+{
+ "name": "loi_phu_su_idle",
+ "src": "godot/assets/characters_chibi/loi_phu_su.png",
+ "frames": 24,
+ "fps": 12,
+ "eyes": [[134,72,146,80]],
+ "blink": [17, 18]
+}

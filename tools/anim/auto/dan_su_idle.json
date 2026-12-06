@@ -1,0 +1,8 @@
+{
+ "name": "dan_su_idle",
+ "src": "godot/assets/characters_chibi/dan_su.png",
+ "frames": 24,
+ "fps": 12,
+ "eyes": [[167,70,178,79]],
+ "blink": [17, 18]
+}

@@ -1520,7 +1520,7 @@ func _render_shop() -> void:
 func _render_board_choices(in_battle: bool) -> void:
 	var busy: bool = rolling or in_battle or G.phase != "prep"
 	hold_btn.visible = G.mods.get("hold_col", false)
-	hold_btn.disabled = busy or G.grid.size() != 9
+	hold_btn.disabled = busy or G.grid.size() != 9 or (not G.held_center and G.grid[Game.CENTER] == "tap") # không giữ Tạp khí
 	hold_btn.text = "✓ Định Quẻ" if G.held_center else "Định Quẻ"
 	_gold_text(hold_btn, G.held_center)
 	favored_box.visible = G.mods.get("favored_sect", false)

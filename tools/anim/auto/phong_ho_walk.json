@@ -1,0 +1,9 @@
+{
+ "name": "phong_ho_walk",
+ "src": "godot/assets/enemies_chibi/phong_ho.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.35,
+ "frames": 16,
+ "fps": 12
+}

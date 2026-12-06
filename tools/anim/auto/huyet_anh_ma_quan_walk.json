@@ -1,0 +1,9 @@
+{
+ "name": "huyet_anh_ma_quan_walk",
+ "src": "godot/assets/enemies_chibi/huyet_anh_ma_quan.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.4,
+ "frames": 16,
+ "fps": 12
+}

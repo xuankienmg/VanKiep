@@ -1,0 +1,8 @@
+{
+ "name": "the_tu_idle",
+ "src": "godot/assets/characters_chibi/the_tu.png",
+ "frames": 24,
+ "fps": 12,
+ "eyes": [[130,58,142,67]],
+ "blink": [17, 18]
+}

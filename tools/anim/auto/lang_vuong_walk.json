@@ -1,0 +1,9 @@
+{
+ "name": "lang_vuong_walk",
+ "src": "godot/assets/enemies_chibi/lang_vuong.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.35,
+ "frames": 16,
+ "fps": 12
+}

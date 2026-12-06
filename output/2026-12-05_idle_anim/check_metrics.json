@@ -1,0 +1,10 @@
+{
+ "status": "layers_ready_export_blocked",
+ "preview_engine": "System.Drawing; not Pillow make_anim.py output",
+ "alpha_threshold": 24,
+ "frames_measured_per_character": 24,
+ "kiem_tu": {"canvas": [256,256], "original_ground_y": 235, "study_ground_y_min": 235, "study_ground_y_max": 235, "study_max_deviation_px": 0, "sheet_measured": false},
+ "yeu_lang": {"canvas": [192,192], "original_ground_y": 176, "study_ground_y_min": 176, "study_ground_y_max": 176, "study_max_deviation_px": 0, "sheet_measured": false},
+ "configs_valid": true,
+ "godot_test_ran": false
+}

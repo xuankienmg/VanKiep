@@ -17,16 +17,16 @@ Bản demo hiện cố ý để dễ hơn mục tiêu; người dùng đã chấ
 
 ## 2. Trạng thái hiện tại
 
-Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa, yêu đông dần theo đợt). Số từ `balance.gd`, N = 300.
+Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa, yêu đông dần theo đợt); đo lại 2026-12-06 sau khi trung cung ra lại Tạp khí. Số từ `balance.gd`, N = 300.
 
 | Phương án | Thắng | Hợp/ván | Đợt TB | Thua/ván |
 |---|---|---|---|---|
-| **Mặc định (yêu ×3,25 / ×1, số yêu +12%/đợt), cây trống** | **19,0%** | 37,3 | 11,1 | 1,86 |
-| **Mặc định, cây đầy** | **61,3%** | 135,8 | 26,7 | 0,47 |
-| Yêu ×3 / ×1, cây trống | 21,3% | 40,1 | 11,8 | 1,89 |
-| Yêu ×3 / ×1, cây đầy | 62,7% | 137,0 | 26,9 | 0,42 |
-| Yêu ×3,5 / ×1, cây trống | 16,0% | 34,0 | 10,4 | 1,91 |
-| Yêu ×3,5 / ×1, cây đầy | 58,7% | 134,3 | 26,5 | 0,53 |
+| **Mặc định (yêu ×3,25 / ×1, số yêu +12%/đợt), cây trống** | **17,3%** | 34,0 | 10,6 | 1,89 |
+| **Mặc định, cây đầy** | **61,0%** | 132,5 | 26,7 | 0,45 |
+| Yêu ×3 / ×1, cây trống | 21,0% | 35,7 | 11,0 | 1,93 |
+| Yêu ×3 / ×1, cây đầy | 63,0% | 134,0 | 26,9 | 0,42 |
+| Yêu ×3,5 / ×1, cây trống | 16,3% | 31,3 | 10,0 | 1,92 |
+| Yêu ×3,5 / ×1, cây đầy | 60,0% | 131,8 | 26,6 | 0,51 |
 
 Đánh giá:
 - **Đạt cả hai mục tiêu** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
@@ -160,6 +160,7 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-05 | Đo lại sau khi gộp cây truyền thừa v3 (79 nút) | 60,7% | 99,7% |
 | 2026-12-05 | **Bị động kế thừa từ môn khác: có hiệu ứng, không cộng chỉ số** (trước: chỉ cộng chỉ số, không hiệu ứng) | 36,3% | 88,3% |
 | 2026-12-05 | **Chốt:** yêu ×3,25 / ×1, số yêu +12%/đợt (`COUNT_PER_WAVE`) | **19,0%** | **61,3%** |
+| 2026-12-06 | Trung cung ra lại Tạp khí (bỏ luật 2026-12-04); Định Quẻ không giữ được Tạp khí (bot không dùng). Chưa chỉnh núm | **17,3%** | **61,0%** |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 

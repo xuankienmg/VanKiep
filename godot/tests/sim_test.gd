@@ -894,8 +894,6 @@ func _init() -> void:
 					var nnew: int = 3 - surv.size()
 					for j in surv.size():
 						var at: int = (nnew + j) * 3 + cc
-						if at == Game.CENTER and surv[j] == "tap":
-							continue # Tạp khí rơi vào trung cung được rút lại thành một môn
 						if nx[at] != surv[j]:
 							cascade_ok = false
 	check(cascade_ok, "Rơi theo cột: ô còn lại dồn xuống đúng thứ tự, ô mới ở trên")
@@ -907,8 +905,8 @@ func _init() -> void:
 	check(gl.line_hits(["kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem", "kiem"]).size() == 8, "Bàn toàn Kiếm → trúng cả 8 đường")
 	check(gl.line_hits(["tap", "tap", "tap", "the", "kiem", "loi", "dan", "the", "kiem"]).is_empty(), "Tạp khí không bao giờ trúng")
 	check(Game.line_cells([0, 3]) == [0, 1, 2, 3, 6], "Ô của hàng trên + cột trái (ô góc tính một lần)")
-	print("== Vòng Bát Quái: trung cung không Tạp khí, linh căn theo viền")
-	var center_ok := true
+	print("== Vòng Bát Quái: trung cung có thể ra Tạp khí, linh căn theo viền")
+	var center_tap := false
 	var el_ok := true
 	var els_ok := true
 	var el_count := {}
@@ -922,7 +920,7 @@ func _init() -> void:
 				els_ok = false
 			for st in gb.steps:
 				if st.grid[Game.CENTER] == "tap":
-					center_ok = false
+					center_tap = true
 			# mỗi đệ tử mới mang linh căn đúng theo viền của đường sinh ra nó (Căn Cốt không bật ở Game.new mặc định)
 			var nus: Array = gb.units.slice(before)
 			var q := 0
@@ -935,10 +933,7 @@ func _init() -> void:
 					q += 1
 			if gb.can_reroll(Game.CENTER):
 				gb.reroll_cell(Game.CENTER)
-				for st in gb.steps:
-					if st.grid[Game.CENTER] == "tap":
-						center_ok = false
-	check(center_ok, "Trung cung không bao giờ ra Tạp khí (quay, rơi combo, rút lại cung)")
+	check(center_tap, "Trung cung có thể ra Tạp khí như các cung khác")
 	check(els_ok, "Mỗi lần chiêu mộ có đủ 9 hành viền hợp lệ")
 	check(el_ok, "Đệ tử chiêu mộ mang linh căn theo viền của đường trúng")
 	var el_tot := 0
@@ -1169,7 +1164,7 @@ func _init() -> void:
 		rrg.spin()
 		rrg.reroll_cell(5)
 	check(rr1.steps[0].grid == rr2.steps[0].grid and rr1.grid == rr2.grid and rr1.units.size() == rr2.units.size(), "Rút lại cung tất định theo seed")
-	# trung cung: nhiều seed, ký hiệu mới không bao giờ là Tạp khí và luôn đổi
+	# trung cung: nhiều seed, ký hiệu mới luôn đổi
 	var c_ok := true
 	for sd in range(1, 201):
 		var gc = Game.new(7000 + sd)
@@ -1178,9 +1173,9 @@ func _init() -> void:
 		var oc: String = gc.grid[Game.CENTER]
 		gc.reroll_cell(Game.CENTER)
 		var nc: String = gc.steps[0].grid[Game.CENTER]
-		if nc == "tap" or nc == oc:
+		if nc == oc:
 			c_ok = false
-	check(c_ok, "Rút lại trung cung: luôn ra môn khác, không ra Tạp khí")
+	check(c_ok, "Rút lại trung cung: luôn ra ký hiệu khác")
 	# đường trúng sau khi rút lại: dựng bàn thiếu 1 ô, rút tới khi trúng → đệ tử mang linh căn theo viền
 	var line_ok := false
 	for sd in range(1, 400):
@@ -1640,7 +1635,7 @@ func test_tree_board_choice() -> void:
 		var will_qi: bool = p.miss >= p.qi_need()
 		p.spin()
 		saw_qi = saw_qi or will_qi
-		ok = ok and pv == p.steps[0].grid[Game.CENTER] and pv != "tap"
+		ok = ok and pv == p.steps[0].grid[Game.CENTER]
 	check(ok, "Tiên Tri: trung cung xem trước trùng trung cung của lần chiêu mộ thật (15 lần)")
 	check(saw_hold, "Tiên Tri: có lần xem trước khi đang giữ trung cung")
 	print("  (Khí vận trong 15 lần: %s)" % str(saw_qi))
@@ -1652,15 +1647,25 @@ func test_tree_board_choice() -> void:
 	h.spin()
 	var hold_ok := true
 	var cost_ok := true
-	for i in 10:
+	var held_n := 0
+	var tap_block := true
+	for i in 30:
+		if held_n >= 10:
+			break
 		var before: String = h.grid[Game.CENTER]
+		if before == "tap": # Tạp khí ở trung cung: không cho giữ, quay tiếp
+			tap_block = tap_block and not h.toggle_hold_center() and not h.held_center
+			h.spin()
+			continue
+		held_n += 1
 		var c0: int = h.spin_cost()
 		cost_ok = h.toggle_hold_center() and h.held_center and cost_ok
 		cost_ok = cost_ok and h.spin_cost() == c0 + Game.HOLD_COST
 		h.spin()
 		hold_ok = hold_ok and h.steps[0].grid[Game.CENTER] == before and not h.held_center
 	check(cost_ok, "Giá +5 khi giữ trung cung")
-	check(hold_ok, "Trung cung giữ nguyên ở bàn mới (10 lần, cả khi Khí vận) và quay xong thì bỏ giữ")
+	check(hold_ok and held_n == 10, "Trung cung giữ nguyên ở bàn mới (10 lần, cả khi Khí vận) và quay xong thì bỏ giữ")
+	check(tap_block, "Trung cung là Tạp khí thì không giữ được")
 	var h2 = Game.new(53, {"hold_col": true})
 	h2.stones = 99
 	h2.spin()

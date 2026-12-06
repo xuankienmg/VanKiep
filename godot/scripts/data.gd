@@ -357,6 +357,36 @@ static func chibi_path(path: String) -> String:
 	return ""
 
 
+## Sprite động: assets/anim/<tên file chibi>_<kind>.png/.json do tools/make_anim.py sinh (cùng canvas với ảnh
+## chibi tĩnh nên vẽ thay thẳng vào chỗ đó). kind: "idle" (đệ tử đứng chờ), "walk" (yêu đi). Không có file, hoặc
+## đang tắt chibi, thì trả {} -> vẽ ảnh tĩnh. Trả {tex, fps, n, cols, w, h}.
+static var _anim := {}
+
+
+static func anim(path: String, kind := "idle") -> Dictionary:
+	var key := path + "|" + kind
+	if not _anim.has(key):
+		var res := {}
+		var p := path
+		if USE_CHIBI:
+			var alt := chibi_path(path)
+			if alt != "" and ResourceLoader.exists(alt):
+				p = alt
+		if p.contains("_chibi/"):
+			var base := A + "anim/" + p.get_file().get_basename() + "_" + kind
+			if ResourceLoader.exists(base + ".png") and FileAccess.file_exists(base + ".json"):
+				var j = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+				if j is Dictionary and int(j.get("frames", 0)) > 0:
+					res = {"tex": load(base + ".png"), "fps": float(j.fps), "n": int(j.frames), "cols": int(j.cols),
+						"w": float(j.w), "h": float(j.h)}
+		_anim[key] = res
+	return _anim[key]
+
+
+static func idle_anim(path: String) -> Dictionary:
+	return anim(path, "idle")
+
+
 static func tex(path: String) -> Texture2D:
 	if not _tex.has(path):
 		var p := path

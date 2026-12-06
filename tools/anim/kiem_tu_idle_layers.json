@@ -1,0 +1,15 @@
+{
+ "name": "kiem_tu_idle",
+ "frames": 24,
+ "fps": 12,
+ "loop": true,
+ "layers": [
+  {"file": "kiem_tu/ponytail.png", "pivot": [118, 38], "sway_deg": 3, "sway_lag": 0.15, "cycles": 1,
+   "bend": {"root": [118, 38], "dir": "left", "length": 90, "amp": 4, "wave": 0.35, "power": 1.6}},
+  {"file": "kiem_tu/body.png", "pivot": [112, 235], "breath": 0.014, "cycles": 1,
+   "bend": {"root": [105, 120], "dir": "left", "length": 65, "amp": 2.5, "wave": 0.3, "power": 1.5, "lock_y": 205, "phase": 0.1}},
+  {"file": "kiem_tu/blink.png", "pivot": [112, 235], "breath": 0.014, "cycles": 1, "show": [17, 18]},
+  {"file": "kiem_tu/sword.png", "pivot": [213, 95], "bob": 5, "sway_deg": 3, "sway_lag": 0.2, "cycles": 1, "phase": 0.15},
+  {"files": ["kiem_tu/qi_0.png", "kiem_tu/qi_1.png", "kiem_tu/qi_2.png", "kiem_tu/qi_3.png"], "hold": 3, "pivot": [213, 95], "bob": 5, "sway_deg": 3, "sway_lag": 0.2, "cycles": 1, "phase": 0.15}
+ ]
+}
