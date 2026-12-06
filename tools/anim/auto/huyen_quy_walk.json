@@ -1,0 +1,9 @@
+{
+ "name": "huyen_quy_walk",
+ "src": "godot/assets/enemies_chibi/huyen_quy.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.28,
+ "frames": 16,
+ "fps": 12
+}

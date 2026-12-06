@@ -1,0 +1,23 @@
+Create ONE production-ready game UI ICON SPRITE SHEET, 4 columns by 5 rows, equal cells, perfectly regular grid. Exactly 18 distinct isolated icons in reading order, left to right then top to bottom. Remaining cells must be completely empty.
+STYLE: extremely simplified Chinese xianxia talisman pictograms, bold compact silhouettes, restrained hand-painted ivory and muted #E8574A accents. Smooth clean 2D game art with only two or three broad tonal areas per shape, thick readable forms. Readable at 40 pixels. NOT detailed illustrations. NO scenery, NO background ornaments, NO round medallions, NO circular frames, NO elaborate engravings, NO text or numbers, NO grid lines, NO labels, NO cast shadows on background, NO decorative particles.
+BACKGROUND: one perfectly flat saturated magenta #FF00FF chroma-key background across the whole sheet, including enclosed holes. Never use magenta or pink in the foreground. No checkerboard. All icons entirely separated by ample magenta empty space.
+LAYOUT: center each icon at its exact cell center. Each icon occupies at most 65 percent of the cell width AND height. Do not overlap cells. Keep consistent visual weight. Front or slight three-quarter view, single primary object per cell. Use strong ivory highlights so the silhouette reads on a dark game UI. Simplify any little detail aggressively.
+CELL CONTENTS (reading order):
+Cell row 1, column 1: one upright clenched martial fist with a plain wrist wrap.
+Cell row 1, column 2: one broad angular boulder with a single bold diagonal crack.
+Cell row 1, column 3: one clenched fist punching sideways with two short impact rays.
+Cell row 1, column 4: one broad simple bronze breastplate.
+Cell row 2, column 1: one large sturdy bone with metal capped ends.
+Cell row 2, column 2: one diagonal straight jian sword with a broad silver blade.
+Cell row 2, column 3: one small vertical sword embedded into a heart-shaped stone.
+Cell row 2, column 4: one winged sword pointing diagonally upward.
+Cell row 3, column 1: one horizontal sword emitting two bold expanding arcs from its tip.
+Cell row 3, column 2: one bold zigzag lightning bolt over a tiny hourglass.
+Cell row 3, column 3: one square seal stamp with a large lightning bolt emblem.
+Cell row 3, column 4: one lightning bolt inside a broad shield silhouette.
+Cell row 4, column 1: one lightning bolt inside a thin broken circular field.
+Cell row 4, column 2: one heart with a small medicinal leaf at its top.
+Cell row 4, column 3: one elegant jade teardrop with a small bright center.
+Cell row 4, column 4: one small medicine bottle bearing a simple heart emblem.
+Cell row 5, column 1: three tiny disciple heads sheltered beneath one broad shield.
+Cell row 5, column 2: two crossed short swords beneath a small sect pennant.

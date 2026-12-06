@@ -64,7 +64,7 @@ func do_spin() -> void:
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
-	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
+	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 and G.grid[Game.CENTER] != "tap" else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	G.spin()
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
 	for nu in roll_info.new_units:
@@ -92,84 +92,37 @@ func do_spin() -> void:
 	_render_header()
 
 
-## Xoay vòng ngoài 45° (miễn phí, G.rotate_max() lần mỗi đợt): biểu tượng 8 cung ngoài trượt theo vòng sang cung kế
-## (dir = 1 chiều kim đồng hồ; -1 ngược chiều — ◇ Hoành Chuyển), viền hành và trung cung đứng yên;
-## xong thì xét đường + combo như chiêu mộ.
-func do_rotate(dir := 1) -> void:
-	if rolling or G == null or not G.can_rotate(dir) or bview.battle != null:
+## Cải vận: rút lại cung đang chọn (reroll_sel; miễn phí, G.reroll_max() lần mỗi đợt): chỉ cung đó nhảy hình rồi dừng ở ký hiệu mới,
+## các cung khác đứng yên; viền hành cũng nhảy khi có ◇ Hoành Chuyển. Xong thì xét đường + combo như chiêu mộ.
+func do_reroll() -> void:
+	var i: int = reroll_sel
+	if rolling or G == null or i < 0 or not G.can_reroll(i) or bview.battle != null:
 		return
 	var units_before: int = G.units.size()
-	var old_grid: Array = G.grid.duplicate()
-	G.rotate_ring(dir)
-	_rot_dir = dir
-	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1}
+	var keep_el: bool = not G.mods.get("respin_row", false)
+	G.reroll_cell(i)
+	reroll_sel = -1
+	dial.sel_cell = -1
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "keep_el": keep_el}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
 	rolling = true
-	roll_t = -999.0 # không chạy nhánh quay nhảy hình
 	_render_shop()
+	_render_board_choices(false)
+	roll_t = 0.0
+	roll_tick = 0.0
+	roll_stop = []
+	roll_done = []
+	for j in 9:
+		roll_stop.append(0.5)
+		roll_done.append(j != i) # chỉ cung được chọn nhảy hình
+		cells[j].glow.modulate = Color(1, 1, 1, 0)
+		_set_el(j, _cell_el(j))
+	dial.hit_lines = []
 	spin_btn.disabled = true
 	btn_go.disabled = true
-	rotate_btn.disabled = true
-	rotate_ccw_btn.disabled = true
-	_render_board_choices(false)
+	reroll_btn.disabled = true
 	_render_header()
-	dial.hit_lines = []
-	for i in 9:
-		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		_set_el(i, _cell_el(i))
-		_set_cell(i, old_grid[i])
-	sfx.play("tick", 0.8)
-	# bóng biểu tượng nổi trên cùng vòng (để không bị cung kế bên che), ruột cung thật ẩn trong lúc trượt
-	_rot_ghosts = []
-	for i in Game.RING:
-		var c: Dictionary = cells[i]
-		var gh: Control
-		if c.tr.texture != null:
-			var t := TextureRect.new()
-			t.texture = c.tr.texture
-			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			gh = t
-		else:
-			var lb := label("≋", int(c.sz * 0.4), Color(0.78, 0.8, 0.86))
-			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			gh = lb
-		var gs: float = c.sz * 0.6
-		gh.size = Vector2(gs, gs)
-		gh.mouse_filter = MOUSE_FILTER_IGNORE
-		dial.add_child(gh)
-		_rot_ghosts.append({"n": gh, "i": i})
-		c.holder.visible = false
-	_rotate_step(0.0)
-	var run_g = G
-	var tw := create_tween()
-	tw.tween_method(_rotate_step, 0.0, 1.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	await tw.finished
-	for gd in _rot_ghosts:
-		gd.n.queue_free()
-	_rot_ghosts = []
-	for i in 9:
-		cells[i].holder.visible = true
-	if G != run_g:
-		return
-	for i in 9:
-		_set_cell(i, roll_info.steps[0].grid[i])
-	sfx.play("stop", 1.0)
-	_play_cascade()
-
-
-var _rot_dir := 1 # chiều của lần xoay vòng đang chạy hoạt cảnh
-var _rot_ghosts: Array = [] # bóng biểu tượng đang trượt khi xoay vòng: [{n: Control, i: ô gốc}]
-
-
-## Dời bóng biểu tượng của mỗi cung ngoài dọc vòng t × 45°.
-func _rotate_step(t: float) -> void:
-	for gd in _rot_ghosts:
-		var a: float = dial.CELL_ANGLE[int(gd.i)] + 45.0 * t * _rot_dir
-		var p: Vector2 = dial.center() + Vector2(sin(deg_to_rad(a)), -cos(deg_to_rad(a))) * dial.R
-		gd.n.position = p - gd.n.size / 2.0 - Vector2(0, cells[int(gd.i)].sz * 0.08)
 
 
 func _set_cell(i: int, s: String) -> void:
@@ -205,9 +158,9 @@ func _roll_process(dt: float) -> void:
 		else:
 			all_done = false
 			if flip:
-				# trung cung không bao giờ ra Tạp khí, kể cả lúc nhảy hình
-				_set_cell(i, syms[randi() % (4 if i == Game.CENTER else syms.size())])
-				_set_el(i, VK.ELS[randi() % 5]) # viền đổi hành liên tục
+				_set_cell(i, syms[randi() % syms.size()])
+				if not roll_info.get("keep_el", false):
+					_set_el(i, VK.ELS[randi() % 5]) # viền đổi hành liên tục
 				cells[i].tr.modulate = Color(1, 1, 1, 0.7)
 	if all_done:
 		dial.spinning = false

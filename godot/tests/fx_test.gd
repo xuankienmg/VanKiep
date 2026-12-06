@@ -22,9 +22,9 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	var view := View.new()
 	var damage_font: Font = View.DAMAGE_FONT
-	check(Array("0123456789.".split("")).all(func(ch): return damage_font.has_char(ch.unicode_at(0))), "Font sát thương có đủ chữ số và dấu thập phân")
-	check(view._uses_damage_font("12.6") and not view._uses_damage_font("+4") and not view._uses_damage_font("né"),
-		"Font sát thương dùng cho số damage, chữ hồi máu và thông báo dùng font giao diện")
+	check(Array("0123456789.+".split("")).all(func(ch): return damage_font.has_char(ch.unicode_at(0))), "Font sát thương có đủ chữ số, dấu thập phân và dấu +")
+	check(view._uses_damage_font("12.6") and view._uses_damage_font("+4") and not view._uses_damage_font("né") and not view._uses_damage_font("+5 máu"),
+		"Font sát thương dùng cho số damage và số hồi máu; thông báo chữ dùng font giao diện")
 	check(is_equal_approx(view.ex(5.0), view.ux(5.0)), "Yêu và đệ tử cùng vị trí dùng cùng tọa độ ngang")
 	check(view.forest_map == "bamboo" and view._forest_background() != null, "Thung lũng trúc là nền mặc định và nạp được")
 	for key in ["pine", "maple"]:
@@ -72,5 +72,29 @@ func _init() -> void:
 				ok = ok and bool(sh.loop)
 			check(ok, "Đạn %s_%s có sprite%s" % [proj, SkillVfx.EL_KEY[el], "" if proj == "missile" else " lặp"])
 	check(View.ATTACK_FX.dan.get("hit", true) == false and View.ATTACK_FX.heal.get("hit", true), "Đan: nổ có sẵn trong missile, heal vẫn hiện sprite hồi máu")
+	print("== Sprite động idle / walk (assets/anim)")
+	var kiem: Dictionary = VK.idle_anim(VK.SECT.kiem.sprite)
+	check(not kiem.is_empty(), "Kiếm tu có sheet idle")
+	check(VK.idle_anim(VK.SECT.kiem.sprite.get_basename() + "_khong_co.png").is_empty(), "Không có sheet thì trả {} (vẽ ảnh tĩnh)")
+	for t in VK.ENEMY:
+		check(not VK.anim(VK.enemy_tex(t), "walk").is_empty(), "Yêu %s có sheet walk" % t)
+	for s in VK.SECT:
+		if s != "tap":
+			check(not VK.idle_anim(VK.SECT[s].sprite).is_empty(), "Đệ tử %s có sheet idle" % s)
+	var dir := DirAccess.open("res://assets/anim")
+	for f in (dir.get_files() if dir else PackedStringArray()):
+		if not (f.ends_with("_idle.json") or f.ends_with("_walk.json")):
+			continue
+		var name := f.get_basename()
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/anim/" + f))
+		var t: Texture2D = load("res://assets/anim/%s.png" % name) if ResourceLoader.exists("res://assets/anim/%s.png" % name) else null
+		var ok: bool = j is Dictionary and t != null and int(j.frames) > 0
+		if ok:
+			var rows := ceili(float(j.frames) / float(j.cols))
+			ok = t.get_width() == int(j.cols * j.w) and t.get_height() == rows * int(j.h) and t.get_width() <= 4096 and t.get_height() <= 4096
+		check(ok, "%s: json khớp kích thước sheet, mép ≤ 4096" % name)
+		var src := name.trim_suffix("_idle").trim_suffix("_walk") + ".png"
+		var chibi := ResourceLoader.exists(VK.A + "characters_chibi/" + src) or ResourceLoader.exists(VK.A + "enemies_chibi/" + src)
+		check(chibi, "%s: có sprite chibi tĩnh cùng tên" % name)
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

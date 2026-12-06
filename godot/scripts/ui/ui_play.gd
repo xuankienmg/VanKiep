@@ -209,36 +209,21 @@ func _build_play() -> void:
 	odds_box = rich("", 11)
 	odds_box.visible = false
 	bp.add_child(odds_box)
-	# hàng trên: nút xoay vòng ngoài 45° (miễn phí, 1 lần mỗi đợt) + nút "!" tỉ lệ
+	# hàng trên: nút Cải vận (rút lại cung đang chọn) (miễn phí, 1 lần mỗi đợt) + nút "!" tỉ lệ
 	var arrows := HBoxContainer.new()
 	bp.add_child(arrows)
-	rotate_btn = btn("Xoay vòng", do_rotate)
-	rotate_btn.custom_minimum_size = Vector2(120, 28)
-	rotate_btn.add_theme_font_size_override("font_size", 14)
-	rotate_btn.add_theme_color_override("font_color", C_GOLD)
+	reroll_btn = btn("Cải vận", do_reroll)
+	reroll_btn.custom_minimum_size = Vector2(120, 28)
+	reroll_btn.add_theme_font_size_override("font_size", 14)
+	reroll_btn.add_theme_color_override("font_color", C_GOLD)
 	if VK.tex(UI + "icon_taiji.png") != null:
-		rotate_btn.icon = VK.tex(UI + "icon_taiji.png")
-		rotate_btn.add_theme_constant_override("icon_max_width", 16)
-	else:
-		rotate_btn.text = "↻ " + rotate_btn.text
-	rotate_btn.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-	rotate_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-	rotate_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
-	rotate_btn.focus_mode = Control.FOCUS_NONE
-	rotate_btn.tooltip_text = "Xoay vòng ngoài 45° theo chiều kim đồng hồ (miễn phí, 1 lần mỗi đợt; Tái Chuyển thêm lượt).
-Không rút mới: 8 cung ngoài dịch 1 nấc, trung cung và viền hành đứng yên.
-Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyên."
-	rotate_ccw_btn = btn("↺", do_rotate.bind(-1)) # ◇ Hoành Chuyển: xoay ngược chiều kim đồng hồ
-	rotate_ccw_btn.custom_minimum_size = Vector2(36, 28)
-	rotate_ccw_btn.add_theme_font_size_override("font_size", 16)
-	rotate_ccw_btn.add_theme_color_override("font_color", C_GOLD)
-	rotate_ccw_btn.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-	rotate_ccw_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
-	rotate_ccw_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
-	rotate_ccw_btn.focus_mode = Control.FOCUS_NONE
-	rotate_ccw_btn.tooltip_text = "Hoành Chuyển: xoay vòng ngoài 45° ngược chiều kim đồng hồ (dùng chung lượt xoay vòng)."
-	arrows.add_child(rotate_ccw_btn)
-	arrows.add_child(rotate_btn)
+		reroll_btn.icon = VK.tex(UI + "icon_taiji.png")
+		reroll_btn.add_theme_constant_override("icon_max_width", 16)
+	reroll_btn.add_theme_stylebox_override("normal", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	reroll_btn.add_theme_stylebox_override("disabled", skin("card_frame", 24, 4, box(C_PANEL2, C_LINE, 1, 6, 4)))
+	reroll_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
+	reroll_btn.focus_mode = Control.FOCUS_NONE
+	arrows.add_child(reroll_btn)
 	var asp := Control.new()
 	asp.size_flags_horizontal = SIZE_EXPAND_FILL
 	arrows.add_child(asp)
@@ -320,6 +305,7 @@ Chỉ hàng/cột ngoài có thể đổi; đường qua trung cung giữ nguyê
 			l.offset_top = 1
 		holder.add_child(l)
 		dial.add_child(pc)
+		clickable(pc, _select_cell.bind(i)) # chọn cung để rút lại
 		cells.append({"pc": pc, "tr": tr, "lbl": l, "glow": glow, "ell": ell, "tapl": tapl, "sz": sz, "holder": holder})
 	# nút ◇ của cây dưới vòng, gộp một hàng cho cột trái không cao thêm (ẩn khi chưa mở nút, xem _render_board_choices)
 	tree_row = HBoxContainer.new()
@@ -1027,9 +1013,9 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	fill.size_flags_vertical = SIZE_EXPAND_FILL
 	fill.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(fill)
-	# icon bị động: bản có hiệu ứng (cùng môn / ngũ hành) trước, tối đa Game.MAX_PASSIVES
+	# icon bị động: bị động cùng môn / ngũ hành trước, bị động kế thừa từ môn khác sau; tối đa Game.MAX_PASSIVES
 	var ids: Array = u.skills.keys()
-	ids.sort_custom(func(x, y): return int(Passives.effect_active(u, x)) > int(Passives.effect_active(u, y)))
+	ids.sort_custom(func(x, y): return int(Passives.stat_active(u, x)) > int(Passives.stat_active(u, y)))
 	if not ids.is_empty():
 		var ir := HBoxContainer.new()
 		ir.add_theme_constant_override("separation", 2)
@@ -1045,8 +1031,6 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.mouse_filter = MOUSE_FILTER_IGNORE
-			if not Passives.effect_active(u, id):
-				tr.modulate = Color(1, 1, 1, 0.45)
 			ir.add_child(tr)
 	var nm := label(VK.SECT[u.sect].name, 13)
 	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
@@ -1148,10 +1132,12 @@ func _render_char() -> void:
 	if u.realm < 2:
 		lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
-	var stat := "♥ Máu %d · ⚔ Công %.1f
-⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [ceili(G.u_max_hp(u)), G.u_dmg(u), G.u_aspd(u), G.u_range(u)]
+	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
+	var stat := "%s Máu %d · %s Công %.1f\n%s Tốc đánh %.1f/s · %s Tầm %.1f" % [
+		_stat_icon("hp"), ceili(G.u_max_hp(u)), _stat_icon("atk"), G.u_dmg(u),
+		_stat_icon("aspd"), G.u_aspd(u), _stat_icon("range"), G.u_range(u)]
 	if u.sect == "dan":
-		stat += " · ✚ Hồi %.1f" % G.u_heal(u)
+		stat += " · %s Hồi %.1f" % [_stat_icon("heal"), G.u_heal(u)]
 	lv.add_child(rich(stat, 12))
 	row.add_child(VSeparator.new())
 	var sc := ScrollContainer.new()
@@ -1166,6 +1152,21 @@ func _render_char() -> void:
 	if not in_battle and G.phase == "prep":
 		_char_tree_actions(body, u)
 	_tab_skill(body, u)
+
+
+## Icon chỉ số trong panel Nhân vật: [ký tự, màu] — sáng, đọc rõ trên nền giấy tối.
+const STAT_ICON := {
+	"hp": ["♥", "#ff6b6b"], # máu: đỏ
+	"atk": ["†", "#ffb347"], # công: cam (kiếm)
+	"aspd": ["»", "#6cc4ff"], # tốc đánh: lam
+	"range": ["➶", "#4fd6c0"], # tầm: ngọc
+	"heal": ["✚", "#7ee07e"], # hồi máu: lục
+}
+
+
+func _stat_icon(key: String) -> String:
+	var ic: Array = STAT_ICON[key]
+	return "[b][color=%s]%s[/color][/b]" % [ic[1], ic[0]]
 
 
 ## Hành động ◇ của cây cho đệ tử đang chọn (đầu cột kĩ năng): Truyền Công, Tẩy Linh Căn — chỉ hiện khi đã mở nút.
@@ -1224,18 +1225,18 @@ func _tab_skill(body: Control, u) -> void:
 		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1])
 	if u.realm >= 1:
 		_skill_line(body, "[color=#f0c96a]◆ Chủ động:[/color] [b]%s[/b]" % a.name, a.desc)
-	# chỉ bị động đã có: bị động có hiệu ứng (cùng môn / ngũ hành) trước, rồi bị động khác môn (bản chung: chỉ cộng chỉ số)
+	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
 	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()
 	ids.sort_custom(func(x, y):
-		var ox: bool = Passives.effect_active(u, x)
-		var oy: bool = Passives.effect_active(u, y)
+		var ox: bool = Passives.stat_active(u, x)
+		var oy: bool = Passives.stat_active(u, y)
 		return ox if ox != oy else order.find(x) < order.find(y))
 	for id in ids:
 		var lvl: int = mini(VK.MAX_LV, int(u.skills[id]))
-		var active: bool = Passives.effect_active(u, id)
-		var extra := "" if active else " (bản chung, chỉ cộng chỉ số)"
-		_skill_line(body, "[b]%s Lv%d/%d[/b] [color=%s]— %s%s[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV, MUTED, Game.passive_stat_text(id, lvl), extra], Passives.tooltip(id, lvl), Passives.icon(id))
+		var own: bool = Passives.stat_active(u, id)
+		var desc: String = Game.passive_stat_text(id, lvl) if own else "kế thừa, chỉ hiệu ứng"
+		_skill_line(body, "[b]%s Lv%d/%d[/b] [color=%s]— %s[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV, MUTED, desc], Passives.tooltip(id, lvl), Passives.icon(id))
 
 
 func start_run() -> void:
@@ -1518,10 +1519,8 @@ func _render_shop() -> void:
 ## Điều khiển ◇ quanh bàn chiêu mộ: chỉ hiện khi nút cây tương ứng đã mở.
 func _render_board_choices(in_battle: bool) -> void:
 	var busy: bool = rolling or in_battle or G.phase != "prep"
-	rotate_ccw_btn.visible = G.mods.get("respin_row", false)
-	rotate_ccw_btn.disabled = busy or not G.can_rotate(-1)
 	hold_btn.visible = G.mods.get("hold_col", false)
-	hold_btn.disabled = busy or G.grid.size() != 9
+	hold_btn.disabled = busy or G.grid.size() != 9 or (not G.held_center and G.grid[Game.CENTER] == "tap") # không giữ Tạp khí
 	hold_btn.text = "✓ Định Quẻ" if G.held_center else "Định Quẻ"
 	_gold_text(hold_btn, G.held_center)
 	favored_box.visible = G.mods.get("favored_sect", false)
@@ -1535,6 +1534,35 @@ func _render_board_choices(in_battle: bool) -> void:
 	preview_lbl.visible = G.mods.get("preview_col", false)
 	if preview_lbl.visible and not rolling:
 		preview_lbl.text = "Kế: " + VK.SYM[G.preview_center()]
+
+
+## Tên cung theo hướng Lạc Thư của ô 0–8 (khớp bat_quai_dial.CELL_ANGLE).
+const CUNG_NAME := ["Tây Bắc", "Bắc", "Đông Bắc", "Tây", "Trung cung", "Đông", "Tây Nam", "Nam", "Đông Nam"]
+
+
+## Bấm vào một cung: chọn/bỏ chọn nó để rút lại (chỉ khi còn lượt và bàn đang yên).
+func _select_cell(i: int) -> void:
+	if G == null or rolling or bview.battle != null or not G.can_reroll(i):
+		return
+	reroll_sel = -1 if reroll_sel == i else i
+	sfx.play("tick", 1.1)
+	render_play()
+
+
+## Nút "Cải vận" + vòng chọn trên vòng Bát Quái.
+func _render_reroll(in_battle: bool) -> void:
+	if not G.can_reroll() or in_battle:
+		reroll_sel = -1
+	dial.sel_cell = reroll_sel
+	var left: int = maxi(0, G.reroll_max() - G.rerolls_used)
+	reroll_btn.disabled = rolling or in_battle or reroll_sel < 0 or not G.can_reroll(reroll_sel)
+	var txt := "Cải vận" if reroll_sel >= 0 or not G.can_reroll() else "Chọn 1 cung"
+	reroll_btn.text = txt if G.reroll_max() <= 1 else "%s (%d)" % [txt, left]
+	var el_note := "\nHoành Chuyển: đổi cả hành viền của cung (linh căn đệ tử)." if G.mods.get("respin_row", false) else "\nHành viền giữ nguyên."
+	if reroll_sel >= 0:
+		reroll_btn.tooltip_text = "Cải vận: rút lại ký hiệu cung %s (miễn phí, %d lượt mỗi đợt), các cung khác giữ nguyên.%s" % [CUNG_NAME[reroll_sel], G.reroll_max(), el_note]
+	else:
+		reroll_btn.tooltip_text = "Cải vận: bấm một cung trên vòng Bát Quái rồi bấm nút để rút lại riêng cung đó (miễn phí, %d lượt mỗi đợt).%s" % [G.reroll_max(), el_note]
 
 
 ## Chữ vàng cho nút đang bật (giữ trung cung / môn ưu tiên), kể cả khi nút bị tắt.
@@ -1566,9 +1594,7 @@ func render_play() -> void:
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)" % ["\n  ".join(parts), hit_pct]
 	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct]
-	rotate_btn.disabled = rolling or in_battle or not G.can_respin()
-	var rot_left: int = maxi(0, G.rotate_max() - G.rotations_used)
-	rotate_btn.text = ("" if rotate_btn.icon != null else "↻ ") + ("Xoay vòng" if G.rotate_max() <= 1 else "Xoay vòng (%d)" % rot_left)
+	_render_reroll(in_battle)
 	_render_board_choices(in_battle)
 	var cost: int = G.spin_cost()
 	spin_lbl.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else str(cost))

@@ -1,0 +1,9 @@
+{
+ "name": "ho_vuong_walk",
+ "src": "godot/assets/enemies_chibi/ho_vuong.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.35,
+ "frames": 16,
+ "fps": 12
+}

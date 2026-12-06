@@ -11,7 +11,7 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 3.5 # chỉnh thử cân bằng
+static var ENEMY_HP_MULT := 3.25 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25)
 static var ENEMY_DMG_MULT := 1.0
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
@@ -19,6 +19,8 @@ const C_BAD := Color(0.95, 0.45, 0.4)
 const C_YEL := Color(1.0, 0.84, 0.42)
 const C_BLUE := Color(0.5, 0.83, 1.0)
 const C_LEAK := Color(1.0, 0.5, 0.38)
+const C_HURT := Color(1.0, 0.38, 0.3)
+const C_HEAL := Color(0.45, 1.0, 0.6)
 
 var g # game
 var m: Dictionary
@@ -76,7 +78,7 @@ func _init(game) -> void:
 	var idx := 0
 	for grp in VK.WAVES[g.wave - 1]:
 		var i := 0
-		for c in grp[2]:
+		for c in VK.group_count(grp, g.wave):
 			q.append({"t": 2.0 if VK.is_boss(grp[0]) else float(i), "type": grp[0], "el": grp[1], "i": idx})
 			i += 1
 			idx += 1
@@ -207,7 +209,27 @@ func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_un
 		if o.life > 0.65 and absf(float(o.pos) - pos) < 0.5 and absf(float(o.row) - row) < 0.5:
 			n += 1
 	var jx: float = randf_range(-8.0, 8.0) + (0.0 if n == 0 else (1.0 if n % 2 == 1 else -1.0) * (14.0 + 4.0 * n))
-	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy - 22.0 * n, "jx": jx, "big": big, "on_unit": on_unit, "row": row})
+	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy - 22.0 * n, "dy0": dy - 22.0 * n, "jx": jx, "big": big, "on_unit": on_unit, "row": row})
+
+
+## Số sát thương / hồi máu lên một mục tiêu. Đòn cùng loại dồn dập vào cùng mục tiêu (số cũ còn mới, life > 0,5)
+## được cộng dồn vào số đang hiện thay vì bật thêm số mới — đỡ rối khi nhiều đệ tử đánh một yêu.
+## kind: "khac" (khắc, to), "bi" (bị khắc, nhỏ), "" (thường), "hurt" (đệ tử bị đánh), "heal" (hồi máu, có dấu +).
+func add_num(tgt, val: float, kind: String, col: Color, dy := 0.0) -> void:
+	for i in range(fx.size() - 1, maxi(-1, fx.size() - 16), -1):
+		var o: Dictionary = fx[i]
+		if is_same(o.get("key"), tgt) and o.get("kind") == kind and o.life > 0.5:
+			o.val += val
+			o.text = ("+%d" % roundi(o.val)) if kind == "heal" else dmg_text(o.val)
+			o.life = 0.9 # bật lại (phóng to) và giữ chỗ cũ
+			o.dy = o.dy0
+			return
+	var text := ("+%d" % roundi(val)) if kind == "heal" else dmg_text(val)
+	add_fx(tgt.pos, text, col, dy, false, tgt.is_unit, tgt.row)
+	var f: Dictionary = fx[fx.size() - 1]
+	f.key = tgt
+	f.kind = kind
+	f.val = val
 
 
 func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.3, fr := 1.0, tr := 1.0, el := "") -> void:
@@ -276,7 +298,10 @@ func hit(src, tgt, base: float) -> void:
 			tgt["last_src"] = src # Phần Thiên nổ lan ghi cho người hạ yêu
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
-	add_fx(tgt.pos, dmg_text(d), col, 0.0, false, tgt.is_unit, tgt.row)
+	if tgt.is_unit:
+		add_num(tgt, d, "hurt", C_HURT) # đệ tử mất máu: luôn đỏ cam, không dùng màu khắc (xanh trên đệ tử dễ hiểu nhầm)
+	else:
+		add_num(tgt, d, "khac" if mul > 1.0 else ("bi" if mul < 1.0 else ""), col)
 
 
 ## Chữ số sát thương nổi: số nguyên (làm tròn), dưới 1 thì một chữ số thập phân.

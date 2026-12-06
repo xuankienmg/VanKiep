@@ -1,0 +1,7042 @@
+[
+  {
+    "icon": "thien_co",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "eb89b8690867cb5cf31ece33695eaf73bba7b46d1b3a0d4d37c44e12543791c5",
+          "bytes": 86939
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "e159129f0504dd903b7bf032066e53d9dac6ec59fbb2844fc08433514772f182",
+          "bytes": 57376
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      37,
+      35,
+      218,
+      220
+    ],
+    "sha256": "e159129f0504dd903b7bf032066e53d9dac6ec59fbb2844fc08433514772f182"
+  },
+  {
+    "icon": "tc_tam_tai",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "2e772eb99ee2f4d1921273b1003340104f51d8c21053a093bc493248db96d963",
+          "bytes": 65469
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "1b33c629495c79ed0e4c74a05b8c402390ae6c09f960c77ee3cb879fb6da7100",
+          "bytes": 40421
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      40,
+      35,
+      216,
+      220
+    ],
+    "sha256": "1b33c629495c79ed0e4c74a05b8c402390ae6c09f960c77ee3cb879fb6da7100"
+  },
+  {
+    "icon": "tc_tap_hoan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "49e5d6be379a5283a63b5ad44996a1b27e270bdf7892da13ad374c4554267633",
+          "bytes": 72131
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "f5e3521edd09dc4a3af4ab8ba09734fdb3a1946cf43bcc93ae9504f6e489ac31",
+          "bytes": 47239
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      37,
+      220,
+      218
+    ],
+    "sha256": "f5e3521edd09dc4a3af4ab8ba09734fdb3a1946cf43bcc93ae9504f6e489ac31"
+  },
+  {
+    "icon": "tc_xoay_them",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7bcf08a4470bc5ca621c543300da8e608205510fd53ee828c306fc07fa974dec",
+          "bytes": 76184
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "80af157f3908494d15b90cd18855d2053d187e03fec2992c75a837ca33bcad5f",
+          "bytes": 45895
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      43,
+      36,
+      212,
+      220
+    ],
+    "sha256": "80af157f3908494d15b90cd18855d2053d187e03fec2992c75a837ca33bcad5f"
+  },
+  {
+    "icon": "dai_dien",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "eee3850c84fd35fb240e652c94d8bdb9c402161c56f18448beecaa210e998007",
+          "bytes": 82341
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "4855a180cb92ae30bab73242f7f5d691ba5964a11cf49b585f097cebbf3b30e6",
+          "bytes": 54171
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      45,
+      36,
+      210,
+      221
+    ],
+    "sha256": "4855a180cb92ae30bab73242f7f5d691ba5964a11cf49b585f097cebbf3b30e6"
+  },
+  {
+    "icon": "tc_khi_van",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "8e5142a3d7763e5e3acca021d5a4b177d045b289f4617603236566dfbf381ff6",
+          "bytes": 59649
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "765e51944b4231d1f2e9bf59d2a39a16bd84a89e65464d4cef2ea31221b010f0",
+          "bytes": 30937
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      61,
+      36,
+      193,
+      220
+    ],
+    "sha256": "765e51944b4231d1f2e9bf59d2a39a16bd84a89e65464d4cef2ea31221b010f0"
+  },
+  {
+    "icon": "tc_xoay_hang",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "66e7b221647dac6d998c442202eae41657a971dcbdedc279106c05d4eada2447",
+          "bytes": 50923
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "649aab2e861848031d6825325afb3d1fd284014bdfd2e9cec068aabe4735bf02",
+          "bytes": 33472
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      46,
+      221,
+      210
+    ],
+    "sha256": "649aab2e861848031d6825325afb3d1fd284014bdfd2e9cec068aabe4735bf02"
+  },
+  {
+    "icon": "tc_thien_co_2",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "9001fedf2584d6cdc2b6d0f1bc53a8cbd0b1e7152f88ca47c910061431fbed6a",
+          "bytes": 83523
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "8c360a51de136867d27d9559497cd7b97f5f6fc403cb1f999cbe6585a11b9b3d",
+          "bytes": 56771
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      37,
+      36,
+      219,
+      221
+    ],
+    "sha256": "8c360a51de136867d27d9559497cd7b97f5f6fc403cb1f999cbe6585a11b9b3d"
+  },
+  {
+    "icon": "tc_xem_truoc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7d003503033219b352e9e3f954770614b205fe0f1c4cf956af4d6804aca72faa",
+          "bytes": 59394
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "1855a5690ef939d52e1675e18da86c3ad77e2ab1b740e8fb5b8e37d12b7462de",
+          "bytes": 32054
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      68,
+      220,
+      189
+    ],
+    "sha256": "1855a5690ef939d52e1675e18da86c3ad77e2ab1b740e8fb5b8e37d12b7462de"
+  },
+  {
+    "icon": "tc_chu_mon",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "cb6a1c27c8f66cd897cc52ec2ee2bb7a5b2b977c72d87a2003095a2a5e6e6972",
+          "bytes": 56236
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "1755379bdad933949305292691385a3be4c7fec912f9593ee740d25943753098",
+          "bytes": 32880
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      49,
+      36,
+      205,
+      221
+    ],
+    "sha256": "1755379bdad933949305292691385a3be4c7fec912f9593ee740d25943753098"
+  },
+  {
+    "icon": "tc_combo",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "3edc4459b9c6712d0352588466a7bf5d41689b4a910fa942ed748628e82d2597",
+          "bytes": 63266
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "2a38f796d462aa52d9029f85dc97f4f78e69d55d005b47f3da0a0519f3783bfa",
+          "bytes": 39625
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      36,
+      219,
+      220
+    ],
+    "sha256": "2a38f796d462aa52d9029f85dc97f4f78e69d55d005b47f3da0a0519f3783bfa"
+  },
+  {
+    "icon": "tc_giu_cot",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "22a43725e22fce07ac5c650f8be055b92649f35101b9958be51e72cfc59716cf",
+          "bytes": 55006
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "ae179a90845d8fd8943df6df4a4c156775e4ce3b74fa543afbb5e149f58090e3",
+          "bytes": 32062
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      55,
+      35,
+      200,
+      220
+    ],
+    "sha256": "ae179a90845d8fd8943df6df4a4c156775e4ce3b74fa543afbb5e149f58090e3"
+  },
+  {
+    "icon": "pt_lam_moi_re",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "2217f649f17debf406ab1438c975932806fea75f196871b87fd7d25ace5d2553",
+          "bytes": 83197
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "6fd9ee13304e22242b27418d7e47dc0e5ce737077a1c3256ffbeafdf2077e054",
+          "bytes": 43535
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      50,
+      220,
+      206
+    ],
+    "sha256": "6fd9ee13304e22242b27418d7e47dc0e5ce737077a1c3256ffbeafdf2077e054"
+  },
+  {
+    "icon": "pt_tui_dan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "64df25ce8098c3708a4a33c9a365ffdf2476b4f12b211fcf880811695539d380",
+          "bytes": 82151
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "564acfeed0d5eb5e01edcc5d642aee1aaf777c332db737ec8ec930646f156397",
+          "bytes": 46192
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      49,
+      36,
+      207,
+      220
+    ],
+    "sha256": "564acfeed0d5eb5e01edcc5d642aee1aaf777c332db737ec8ec930646f156397"
+  },
+  {
+    "icon": "pt_ban_dan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "546996d92ef0d5470f99b61d173c4b9e47ff17d9a4fe745d64f7ab1c3ae03301",
+          "bytes": 69092
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "4eccc3569d502fd3c3d04de5de137d380a4b08d292e74e62fa35ba0aa73c2506",
+          "bytes": 39405
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      47,
+      36,
+      209,
+      220
+    ],
+    "sha256": "4eccc3569d502fd3c3d04de5de137d380a4b08d292e74e62fa35ba0aa73c2506"
+  },
+  {
+    "icon": "song_tu",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "a3de071b771692fe0231ed64a2bced8211c0f366382b471d88ab3bd435b12fe7",
+          "bytes": 81826
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "a09c58982c3adb046ad80f407598cd8055d53520ee623022b2e7adfa6c702d6b",
+          "bytes": 45494
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      53,
+      219,
+      205
+    ],
+    "sha256": "a09c58982c3adb046ad80f407598cd8055d53520ee623022b2e7adfa6c702d6b"
+  },
+  {
+    "icon": "pt_lam_moi_free",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "3aff84b7f730960269c13ef2cfbea80b1109bd89c8434c3088332898ed518113",
+          "bytes": 71672
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "986f08d364f1abb5c6c81c22e5ae09df7a98b396e082d9c7cf707e8bfcc0d812",
+          "bytes": 41311
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      52,
+      36,
+      205,
+      220
+    ],
+    "sha256": "986f08d364f1abb5c6c81c22e5ae09df7a98b396e082d9c7cf707e8bfcc0d812"
+  },
+  {
+    "icon": "pt_khach_quen",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "b6a6d7c81a9eed22a15f28b2af72d11c7319cdadda6e0c6ef49cdc7e04345bc9",
+          "bytes": 67178
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "8ecb72e54a2b9faa97a7ec8d5210e566aed0b8480321c27279993bc82fc55fa7",
+          "bytes": 31490
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      78,
+      36,
+      179,
+      221
+    ],
+    "sha256": "8ecb72e54a2b9faa97a7ec8d5210e566aed0b8480321c27279993bc82fc55fa7"
+  },
+  {
+    "icon": "pt_giu_hang",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "0050e5f55339e6a3e5b2504fd2b11d6da355f4613fee7c65240addd5476474dd",
+          "bytes": 60046
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "de80a9c44c5d1f57f6f4187d80da0bce49e45f256c2edca4bd3f149c522dc046",
+          "bytes": 35421
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      60,
+      220,
+      196
+    ],
+    "sha256": "de80a9c44c5d1f57f6f4187d80da0bce49e45f256c2edca4bd3f149c522dc046"
+  },
+  {
+    "icon": "pt_hang_hiem",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "dd70d8bbb4e65c29d39d08d38bf2cd71c7a2e901a9b5d26cc26d5b8af497519f",
+          "bytes": 67033
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "83ff237d2b0a918899e87fc91606a4c61d0f54cb85b99967f84f46c48e8a3981",
+          "bytes": 46319
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      37,
+      220,
+      217
+    ],
+    "sha256": "83ff237d2b0a918899e87fc91606a4c61d0f54cb85b99967f84f46c48e8a3981"
+  },
+  {
+    "icon": "pt_thuong_hoi",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "6fb72cbf147f7bbacf3217eb866ac43093d0b750fc97ea44216060ff6fa86b4e",
+          "bytes": 93632
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "d8cad1a78a90ccc55eb7c58d1fda2b9784a346db0d67c3cf957bb84b594a061d",
+          "bytes": 50528
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      41,
+      220,
+      215
+    ],
+    "sha256": "d8cad1a78a90ccc55eb7c58d1fda2b9784a346db0d67c3cf957bb84b594a061d"
+  },
+  {
+    "icon": "pt_o_hang",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "210e3fe4e7a8ed92748743c27f49372d0b52b76d155a1cb50357c69439decb9b",
+          "bytes": 67775
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "a7b994de0db874e7bff9ba5bba5f9c2218f941633beeed5d06bfe7e15cb68b69",
+          "bytes": 34694
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      66,
+      220,
+      188
+    ],
+    "sha256": "a7b994de0db874e7bff9ba5bba5f9c2218f941633beeed5d06bfe7e15cb68b69"
+  },
+  {
+    "icon": "pt_de_tu_khac",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "b7b5be2ad6cc9ab0095374ac34d271626fa12986f6692c1f3ff15265e4fb65e0",
+          "bytes": 85419
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "d8f6602913d7600983175e0d5c4df7df59dc46a6560f77e1f5cf3e96db31d249",
+          "bytes": 49792
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      43,
+      35,
+      213,
+      220
+    ],
+    "sha256": "d8f6602913d7600983175e0d5c4df7df59dc46a6560f77e1f5cf3e96db31d249"
+  },
+  {
+    "icon": "pt_dai_thuong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "25b3c0fa8ea10767c021ad0ea0c8b32d65eea7fc0cd521a7bb4c8e93327d6827",
+          "bytes": 82961
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "f5b786eba81a0b1932cbf672a1d910dd87b917118c4e457eb19323373646b9e9",
+          "bytes": 47189
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      44,
+      220,
+      212
+    ],
+    "sha256": "f5b786eba81a0b1932cbf672a1d910dd87b917118c4e457eb19323373646b9e9"
+  },
+  {
+    "icon": "pt_mo_phap_bao",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "bb04e5b3046ad42a2e5611755e0be0306ff19f215ef4a0c68daf011567e77c68",
+          "bytes": 60608
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "863b35e40c77d1777999173b2e39538e7d9c00377970eb465749852484a51212",
+          "bytes": 29528
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      69,
+      36,
+      188,
+      220
+    ],
+    "sha256": "863b35e40c77d1777999173b2e39538e7d9c00377970eb465749852484a51212"
+  },
+  {
+    "icon": "pt_mo_bua_hiem",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "a47ac3dbeab43020e4f464cdcd21ca5111a2ae7948159037230fe6bfaac2e180",
+          "bytes": 65662
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "a74d975214392774a8359497a4c8cb4ee16f9e999697699357f59db7077df5cf",
+          "bytes": 35657
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      62,
+      35,
+      195,
+      219
+    ],
+    "sha256": "a74d975214392774a8359497a4c8cb4ee16f9e999697699357f59db7077df5cf"
+  },
+  {
+    "icon": "pt_mo_dan_hiem",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "ee7e0892e6a224aeec5f22d2ab9e0f56aaa289647e543722176fa8adf1757124",
+          "bytes": 86229
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "0d90656581f8693088703f25b987e211196a49413de4ffd1621590cedbadd5d9",
+          "bytes": 52462
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      41,
+      35,
+      216,
+      220
+    ],
+    "sha256": "0d90656581f8693088703f25b987e211196a49413de4ffd1621590cedbadd5d9"
+  },
+  {
+    "icon": "cc_luyen_the",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "d9041c9bf03732b3d77fe228e8438b7e42e17f1ab3af8541b98571d1855b3c1b",
+          "bytes": 50961
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "9a1026929519991d894fc43dc41097cc882d4f327e575acf7312c8aa15d29fcb",
+          "bytes": 42534
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      50,
+      35,
+      204,
+      220
+    ],
+    "sha256": "9a1026929519991d894fc43dc41097cc882d4f327e575acf7312c8aa15d29fcb"
+  },
+  {
+    "icon": "ban_thach",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "0ec342ab9270ac57b8852f3c8b7d087a94f210beb035ea1983f4e919bb602a09",
+          "bytes": 50909
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "c9c4255d6df2abaafab69b8003b9a632db28431803688f77bdecc4e230ccfe20",
+          "bytes": 38724
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      45,
+      220,
+      209
+    ],
+    "sha256": "c9c4255d6df2abaafab69b8003b9a632db28431803688f77bdecc4e230ccfe20"
+  },
+  {
+    "icon": "cc_the_cong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "d779397f8644cffab873c742127a5f57604962d770d52b67d7690c794afa25b5",
+          "bytes": 42425
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "e758a298adfe17862a7e16ff94ba95acdf744cc55e6023cb141693d482d1e308",
+          "bytes": 29755
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      74,
+      220,
+      182
+    ],
+    "sha256": "e758a298adfe17862a7e16ff94ba95acdf744cc55e6023cb141693d482d1e308"
+  },
+  {
+    "icon": "cc_the_hp2",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "1202777b2e67e66d952ceaf6aac92b93336435283030321d2f91f84027f413e9",
+          "bytes": 58808
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "ae0ddca5483d96fa4cf4e4272c374b4de12e357f9f77edd95e3a9be353e1573e",
+          "bytes": 45105
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      40,
+      220,
+      214
+    ],
+    "sha256": "ae0ddca5483d96fa4cf4e4272c374b4de12e357f9f77edd95e3a9be353e1573e"
+  },
+  {
+    "icon": "cc_the_giap",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "48e22ae95ce3d84dc523be5ed1d4a78c31c14ac07604b2ece59d3244e62f7e6b",
+          "bytes": 48004
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "5e60c974437dfa8d42fdb1ba2fe8edfa87265a951f1173bb836030b98c6167e7",
+          "bytes": 35423
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      38,
+      221,
+      217
+    ],
+    "sha256": "5e60c974437dfa8d42fdb1ba2fe8edfa87265a951f1173bb836030b98c6167e7"
+  },
+  {
+    "icon": "phong_nhan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "e1987552ab5c0668ca078a4ec35127ee1b41dc15aa78da4d04e812a659d959d3",
+          "bytes": 44466
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "4752c1518447c16176570905110c2ce4eb03fe75197eb8a62c649cb7600e708f",
+          "bytes": 32994
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      37,
+      36,
+      219,
+      221
+    ],
+    "sha256": "4752c1518447c16176570905110c2ce4eb03fe75197eb8a62c649cb7600e708f"
+  },
+  {
+    "icon": "cc_kiem_hp",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "15a789a50bee63e4e51cb5de2ca352b6c81daa09bf63d863da239987b8010c5b",
+          "bytes": 48034
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "10809de187b3cb33484d6e6a536b58946fdabd74f5ca4f5a0bbe0401df7606ed",
+          "bytes": 31418
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      60,
+      36,
+      195,
+      220
+    ],
+    "sha256": "10809de187b3cb33484d6e6a536b58946fdabd74f5ca4f5a0bbe0401df7606ed"
+  },
+  {
+    "icon": "cc_kiem_toc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "57c8ecdb01041f7605d0a2ed3e3fe55469007ee8c5b7ad48fb0eb644ae272a18",
+          "bytes": 63139
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "0d34252935d6321044b6bd9b2adfeef8bc17e8dbcbe7996687647653985a6d19",
+          "bytes": 46184
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      36,
+      220,
+      218
+    ],
+    "sha256": "0d34252935d6321044b6bd9b2adfeef8bc17e8dbcbe7996687647653985a6d19"
+  },
+  {
+    "icon": "cc_kiem_tam",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "6d4dfe97f4e80959b11834e3986e3b6bc94a0eb9190e519a6ea69aa9cf86181d",
+          "bytes": 39983
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "5bb365436e4ee6b0f70b9f4f6b9bdecb10e263f0b40d72cad06e8343b74c5f04",
+          "bytes": 22326
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      66,
+      219,
+      189
+    ],
+    "sha256": "5bb365436e4ee6b0f70b9f4f6b9bdecb10e263f0b40d72cad06e8343b74c5f04"
+  },
+  {
+    "icon": "loi_dong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7c128caac71c9de43a50dbb90c0bab8d6d2858774c204e0a08e37d7acea3b525",
+          "bytes": 37885
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "ee101f51c47e4469f2dea54d83a990f8d0be80cb998ff554507911d83a756231",
+          "bytes": 25433
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      75,
+      36,
+      178,
+      220
+    ],
+    "sha256": "ee101f51c47e4469f2dea54d83a990f8d0be80cb998ff554507911d83a756231"
+  },
+  {
+    "icon": "cc_loi_cong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "757143e6a997d00233284b7b0bfb2e2e72dbfd6bfc2d707665ff29b3d4273f9d",
+          "bytes": 47720
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "bbfce011b0f714f3f0cb954c9f7086f316e831973f7bf8d772e0aad459432e84",
+          "bytes": 42292
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      38,
+      220,
+      218
+    ],
+    "sha256": "bbfce011b0f714f3f0cb954c9f7086f316e831973f7bf8d772e0aad459432e84"
+  },
+  {
+    "icon": "cc_loi_hp",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "f15cfab56270d33441440485d2e91bbd0756168e846e58f6169cc11eff74d667",
+          "bytes": 49882
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "278a5402c9a00be86dcc7ac4d8ecca55555befbad585d4f7b149bb43df8a6ab4",
+          "bytes": 36883
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      48,
+      36,
+      207,
+      219
+    ],
+    "sha256": "278a5402c9a00be86dcc7ac4d8ecca55555befbad585d4f7b149bb43df8a6ab4"
+  },
+  {
+    "icon": "cc_loi_tam",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "082964cc057355a4f2b47b9a34a221803fa9871f7f9d7ecb7eb2de0ae0b18215",
+          "bytes": 58591
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "d68470ff3129ff3063f2af5ef299441ff2670dcb4c1f54e270398caa7e750fd0",
+          "bytes": 45883
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      38,
+      220,
+      218
+    ],
+    "sha256": "d68470ff3129ff3063f2af5ef299441ff2670dcb4c1f54e270398caa7e750fd0"
+  },
+  {
+    "icon": "thanh_tam",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "42d9e87e6052d123c92c3b65d35eb75a7a3511b7b4b2fe98c02466b66ca4bd27",
+          "bytes": 49773
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "6d122b769c00bea945eb900bba6123c77eea46dc1d6c7bb5c031adfead4f721f",
+          "bytes": 35336
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      49,
+      35,
+      206,
+      220
+    ],
+    "sha256": "6d122b769c00bea945eb900bba6123c77eea46dc1d6c7bb5c031adfead4f721f"
+  },
+  {
+    "icon": "ngoc_dich",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "fdbc41e4e2113209a6c522a4dd2e6625df6c32dc7b664f96cbc84652da53fbdd",
+          "bytes": 40263
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "7665401254bf4634da4f720a8f8beaf419cfc5b888b911fb419de5fcb59771fa",
+          "bytes": 30177
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      64,
+      36,
+      191,
+      220
+    ],
+    "sha256": "7665401254bf4634da4f720a8f8beaf419cfc5b888b911fb419de5fcb59771fa"
+  },
+  {
+    "icon": "cc_dan_hp",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "fe7e006ba8782a3414aea97b7bcfe232803b091ed352c11d4924b918ec99a9ea",
+          "bytes": 55294
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "0b72c49e557cbe3e624398704a210995b01d6d3210254eb2f3a8ec058dd7f38b",
+          "bytes": 45386
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      47,
+      35,
+      209,
+      220
+    ],
+    "sha256": "0b72c49e557cbe3e624398704a210995b01d6d3210254eb2f3a8ec058dd7f38b"
+  },
+  {
+    "icon": "cc_ton_mon_hp",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "f385c7affd20e70acf1da5a4c7d667316eafb69faf906559e30f3dd36bf5e9a8",
+          "bytes": 72579
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "619d912ae95922b896803aa3b93f54d6bea12be85eae22a78aff5398b048f51b",
+          "bytes": 53577
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      36,
+      219,
+      218
+    ],
+    "sha256": "619d912ae95922b896803aa3b93f54d6bea12be85eae22a78aff5398b048f51b"
+  },
+  {
+    "icon": "cc_ton_mon_cong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "4e80be73f75fb4d54e7a57edcaf241e46dc97110a3b13e3c65d8bb7cc6f1f131",
+          "bytes": 66103
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "eb094e42b8fd5b7c582d09343124996f1375b86b5f1267796b94d095aed09da6",
+          "bytes": 44340
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      53,
+      35,
+      203,
+      219
+    ],
+    "sha256": "eb094e42b8fd5b7c582d09343124996f1375b86b5f1267796b94d095aed09da6"
+  },
+  {
+    "icon": "ngo_tinh",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "60ce963ec818c0ba26c7f1a9a401ec48a53712cde78e1c82c0d402f94b458338",
+          "bytes": 67203
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "8ec5fa360737944923dba124a9fb47adda53417a816704cf3dd5eb6e4e4daef1",
+          "bytes": 38611
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      46,
+      221,
+      211
+    ],
+    "sha256": "8ec5fa360737944923dba124a9fb47adda53417a816704cf3dd5eb6e4e4daef1"
+  },
+  {
+    "icon": "cp_bang_chon",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "a87c670fa9acb20981912538e704b067834c19896ed1a1626e6ba8feb5970f9d",
+          "bytes": 56733
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "988146b17aead01932540cf1b821d0a8cd1b8adfc09b686b489e8e485e17d259",
+          "bytes": 35199
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      55,
+      220,
+      201
+    ],
+    "sha256": "988146b17aead01932540cf1b821d0a8cd1b8adfc09b686b489e8e485e17d259"
+  },
+  {
+    "icon": "ngu_hanh_tinh_thong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "081ec47ce8c7f97940521f268e57192be212fab86e0296c1c2a204b7faaa6a90",
+          "bytes": 69635
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "9c149da25794e50236db669796b492c7302b991a5004388b0de2991a14821908",
+          "bytes": 40898
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      41,
+      36,
+      214,
+      220
+    ],
+    "sha256": "9c149da25794e50236db669796b492c7302b991a5004388b0de2991a14821908"
+  },
+  {
+    "icon": "cp_the_lk",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7c0b49f0fdcdd224552b2a537eceb07f2afddccc062647b352bad7be77c17798",
+          "bytes": 65711
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "6e396b33686a4708833d16bfc7b5f97f52ab6346785a9fbe987dbe5a3fd48926",
+          "bytes": 34813
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      61,
+      220,
+      194
+    ],
+    "sha256": "6e396b33686a4708833d16bfc7b5f97f52ab6346785a9fbe987dbe5a3fd48926"
+  },
+  {
+    "icon": "cp_kiem_lk",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "c728ea581bb26f2cbdd692dee4ea12ade5c92ffa94b843215d2da71e6f35ddf4",
+          "bytes": 63048
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "7dabab126c557117969e1b4b1833c72d60e27e7d437481cc13be09152dc88356",
+          "bytes": 34417
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      47,
+      36,
+      210,
+      221
+    ],
+    "sha256": "7dabab126c557117969e1b4b1833c72d60e27e7d437481cc13be09152dc88356"
+  },
+  {
+    "icon": "cp_loi_lk",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "fc74290c3e79b64cae1850175d6b4c9984faa507d0a14ca90e617a176431a21e",
+          "bytes": 63244
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "14ae3a5d5385bf3bfba65ecd6e8b966406e1eea3d8400ec7ccb224856bef2c1f",
+          "bytes": 36138
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      59,
+      36,
+      197,
+      221
+    ],
+    "sha256": "14ae3a5d5385bf3bfba65ecd6e8b966406e1eea3d8400ec7ccb224856bef2c1f"
+  },
+  {
+    "icon": "cp_dan_lk",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "26efddf142bcd11d46721f1b9885e5de1fc6bbb5be30fef1ad1b0331f5e1533a",
+          "bytes": 50002
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "51b83ac95b6a74e21bde3581f54a38d627bc6b221037b65c773bbedb71b1fc91",
+          "bytes": 31962
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      42,
+      220,
+      213
+    ],
+    "sha256": "51b83ac95b6a74e21bde3581f54a38d627bc6b221037b65c773bbedb71b1fc91"
+  },
+  {
+    "icon": "cp_the_tc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "77086e33d5a7c0cf6274bc09c7d0cbeba184f1bb5a795e1b346c3b3625505fbf",
+          "bytes": 92211
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "24f9ac272d255bcf7b864570de6a5f5fa6965b625adeea1093f9a50abc3ad512",
+          "bytes": 52311
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      37,
+      220,
+      219
+    ],
+    "sha256": "24f9ac272d255bcf7b864570de6a5f5fa6965b625adeea1093f9a50abc3ad512"
+  },
+  {
+    "icon": "cp_kiem_tc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "1c5ebcf13320342eae54ada4760383f8fc4b807f783caf4da660320d3b8384f5",
+          "bytes": 67032
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "04a59fd78ebe91354a2a84c1a04fd2ff212394c5c9e400090204222d649430c9",
+          "bytes": 37758
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      47,
+      36,
+      210,
+      220
+    ],
+    "sha256": "04a59fd78ebe91354a2a84c1a04fd2ff212394c5c9e400090204222d649430c9"
+  },
+  {
+    "icon": "cp_loi_tc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "ac7808c0e56091a8e3dec0a53059b978772326d01264eda09b91eb6234a8f676",
+          "bytes": 62258
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "5d0001fa079c9e2794f1a896094cb3708e3c9d2a6c5d0b193bfce9c53981e227",
+          "bytes": 34439
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      43,
+      36,
+      212,
+      220
+    ],
+    "sha256": "5d0001fa079c9e2794f1a896094cb3708e3c9d2a6c5d0b193bfce9c53981e227"
+  },
+  {
+    "icon": "cp_dan_tc",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "62e94a37b8c61936bc1a3e987290da21ea592604f1f1bd53f11ad05c39cb4ca5",
+          "bytes": 70758
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "afd180ed45d09dc85b448e9e2780e6ef0c56f663dc7ef176198360f5b0e7cbab",
+          "bytes": 41390
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      47,
+      221,
+      209
+    ],
+    "sha256": "afd180ed45d09dc85b448e9e2780e6ef0c56f663dc7ef176198360f5b0e7cbab"
+  },
+  {
+    "icon": "cp_chon_lai",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "32f38f4fdfdf908493b0ccb28b847129ae74c490d9230e5e1deb567cf446b044",
+          "bytes": 68820
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "f7b25546cc0628abf9f91c3ae63c57b863e26b16721b829f03885ee6dd120d79",
+          "bytes": 38872
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      41,
+      36,
+      215,
+      220
+    ],
+    "sha256": "f7b25546cc0628abf9f91c3ae63c57b863e26b16721b829f03885ee6dd120d79"
+  },
+  {
+    "icon": "phan_thien",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "0ba3caa5b22bdf44fc62b9a160166f492786219aa0d94b1f91d7788726685591",
+          "bytes": 56685
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "8c3466f2c95a6a9e31ceb11a12e872bec71e78d5486735dfe58ad6bd9fbf0942",
+          "bytes": 32043
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      48,
+      36,
+      209,
+      220
+    ],
+    "sha256": "8c3466f2c95a6a9e31ceb11a12e872bec71e78d5486735dfe58ad6bd9fbf0942"
+  },
+  {
+    "icon": "cp_hop_hai",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "66dd54abac8d4b8c621787c844ad613761df7e752402b231a047fe7e41bd2ee2",
+          "bytes": 74701
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "401a995b15af530e818f7b3801f03a084c1b6fd4c78063ad7d603f71555053a1",
+          "bytes": 45173
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      43,
+      36,
+      212,
+      219
+    ],
+    "sha256": "401a995b15af530e818f7b3801f03a084c1b6fd4c78063ad7d603f71555053a1"
+  },
+  {
+    "icon": "tm_them_de_tu",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "f976bb62d6a6cc35962b92d4d61ef858468a41dcd2d629d2f0d97cc052019670",
+          "bytes": 76611
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "b81bb12d1cf5157b81ab2c4e65cb00f2faf927d1761cc58d49e90a675146e3c8",
+          "bytes": 44725
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      36,
+      221,
+      219
+    ],
+    "sha256": "b81bb12d1cf5157b81ab2c4e65cb00f2faf927d1761cc58d49e90a675146e3c8"
+  },
+  {
+    "icon": "can_cot",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "6d0438be19431691a944ebe3be4d6cadb27de40a9793acd5ba62c9e0e02c020e",
+          "bytes": 70494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "b00e461244324dd93c28746914eaf1a9097d9cd151fe05abf308b0b2d7470201",
+          "bytes": 39858
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      52,
+      36,
+      206,
+      220
+    ],
+    "sha256": "b00e461244324dd93c28746914eaf1a9097d9cd151fe05abf308b0b2d7470201"
+  },
+  {
+    "icon": "tm_chon_mon",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "2fee6f57fde3736c0ac51d52daed05cd94b077376ae7b1928db5d023ffb59bfe",
+          "bytes": 70542
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "51691a6c159f4b9085d10391137889f92c19477f288f7d435010c70630c2112f",
+          "bytes": 33678
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      58,
+      36,
+      196,
+      220
+    ],
+    "sha256": "51691a6c159f4b9085d10391137889f92c19477f288f7d435010c70630c2112f"
+  },
+  {
+    "icon": "tm_tu_vi_khoi_dau",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "213f168a76336ce1cdb3b35dcf2df908576e5a756176097ad6b68bbfb739d2c6",
+          "bytes": 62577
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "a446969bf08f1050cb1ebe8e9b17dc4af6703b54a1d7ebb4e2b081aec1d1fed7",
+          "bytes": 36097
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      46,
+      36,
+      210,
+      220
+    ],
+    "sha256": "a446969bf08f1050cb1ebe8e9b17dc4af6703b54a1d7ebb4e2b081aec1d1fed7"
+  },
+  {
+    "icon": "tm_phe_bo",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "952549c17a66d3a162f796e8162883943c99fdd029f7d320d66c7758789a9036",
+          "bytes": 83123
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "d64ad2d7dd05d4809f0283da939202291de6a879f7feb878d188dfb2d42ea62d",
+          "bytes": 43933
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      40,
+      35,
+      216,
+      219
+    ],
+    "sha256": "d64ad2d7dd05d4809f0283da939202291de6a879f7feb878d188dfb2d42ea62d"
+  },
+  {
+    "icon": "tm_ket_dan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "c394d30dd14b9e6cf5ab815f29d5472619cc189c14713654a8e9db0ba44c4460",
+          "bytes": 80657
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "eab813a85d9cd951882e5eeb472c6ea378c0b866979e7f160636cc41bc6ef69b",
+          "bytes": 46605
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      38,
+      36,
+      218,
+      220
+    ],
+    "sha256": "eab813a85d9cd951882e5eeb472c6ea378c0b866979e7f160636cc41bc6ef69b"
+  },
+  {
+    "icon": "tm_truyen_cong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "ca5e5e936e80cd09c21f61834794b239f0ff7bfdf192b357ed81dcabc7abfb31",
+          "bytes": 80984
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "9960876471aae678ee1ba83c5c1bab1a5fb41cc11bb081019c302a8974cecc41",
+          "bytes": 41204
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      44,
+      220,
+      210
+    ],
+    "sha256": "9960876471aae678ee1ba83c5c1bab1a5fb41cc11bb081019c302a8974cecc41"
+  },
+  {
+    "icon": "tm_doi_linh_can",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "a316155168509eb9bd21f6558e86110cceff362b733a8c99e5fa507305ed9494",
+          "bytes": 84172
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "7f37de2ac7b6350844c4782e890e38c7163e13572ac4feb851e30ef86ef7fe04",
+          "bytes": 43113
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      48,
+      36,
+      209,
+      220
+    ],
+    "sha256": "7f37de2ac7b6350844c4782e890e38c7163e13572ac4feb851e30ef86ef7fe04"
+  },
+  {
+    "icon": "tm_song_khoi",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "edb53e2bb971ae24a2ebb469584a33959907bf3732046f7ab0904373283e0c2e",
+          "bytes": 91690
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "4ecec6ef9ca968b028e389a1fcb7f33dd8af2aa34a033063a40a12c822f6115c",
+          "bytes": 44508
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      58,
+      220,
+      198
+    ],
+    "sha256": "4ecec6ef9ca968b028e389a1fcb7f33dd8af2aa34a033063a40a12c822f6115c"
+  },
+  {
+    "icon": "tm_mon_ngu_thu",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "edb92fc012e21c46786f12b6f76f945ee6d7445a0d03cfaa0262ce8d118f28a5",
+          "bytes": 75636
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "1fe5041af29163aadb24bdb6c3078f828d73ab2988c475382e4ec749a61c270c",
+          "bytes": 43683
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      44,
+      220,
+      212
+    ],
+    "sha256": "1fe5041af29163aadb24bdb6c3078f828d73ab2988c475382e4ec749a61c270c"
+  },
+  {
+    "icon": "tm_mon_tran",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "0144bba1511bc122461f8732d0eb48cf7216f6c18f1c56a7b94503a68fc33e17",
+          "bytes": 74540
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "900ada3dc1a7586b560d5e9ad66c2a28091dfcde98425cd4f8139c602eb9f828",
+          "bytes": 39628
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      40,
+      220,
+      216
+    ],
+    "sha256": "900ada3dc1a7586b560d5e9ad66c2a28091dfcde98425cd4f8139c602eb9f828"
+  },
+  {
+    "icon": "tm_mon_khoi_loi",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "d7fadef9b383efa5f47ec6197691141b294c43cd32b7062e4b48671dff8c0763",
+          "bytes": 75264
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "045f3403315346aadb5da14ad708dd7c7ea218e1fb7891c8e59e3cfa651b8c70",
+          "bytes": 44513
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      39,
+      36,
+      215,
+      220
+    ],
+    "sha256": "045f3403315346aadb5da14ad708dd7c7ea218e1fb7891c8e59e3cfa651b8c70"
+  },
+  {
+    "icon": "tu_bao",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "02dc774b363a76274147466565323960f448d3e2932435a1bee0165feb6a9a32",
+          "bytes": 46771
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "36eca5a387f91dd46f2927ef319aa29dd79eaedef9a3b0564e1a3a31c63ad9c5",
+          "bytes": 27471
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      78,
+      36,
+      176,
+      220
+    ],
+    "sha256": "36eca5a387f91dd46f2927ef319aa29dd79eaedef9a3b0564e1a3a31c63ad9c5"
+  },
+  {
+    "icon": "dia_mach",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "f8e645b24b1cb38a550aa37cdd6bedaf70c437cf39f614f73958d68be2e1989c",
+          "bytes": 74496
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "7613068d2dad54c0d2721a550362bc68857353753870e345ea3d763f659562a7",
+          "bytes": 37326
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      60,
+      220,
+      195
+    ],
+    "sha256": "7613068d2dad54c0d2721a550362bc68857353753870e345ea3d763f659562a7"
+  },
+  {
+    "icon": "linh_kho",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7326408227ea6fc9c9f40c86bf9804a689687adde5f6e540b576fa93fff9edc9",
+          "bytes": 69772
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "ad5830cd1fbc0ce7b933b7cd8ffccbb140243481cb11631fa7b63f176ad265a3",
+          "bytes": 40687
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      57,
+      220,
+      199
+    ],
+    "sha256": "ad5830cd1fbc0ce7b933b7cd8ffccbb140243481cb11631fa7b63f176ad265a3"
+  },
+  {
+    "icon": "tang_kinh_mo_rong",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "8ff123d957bee5d13feb86b88709cf415565fa44ee4a93c18c0dcf4048bafa6c",
+          "bytes": 64620
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "0d8bcd089ab6bcecb497290f6db18f19de4654f766a8985c04076dc74627568d",
+          "bytes": 40468
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      49,
+      221,
+      207
+    ],
+    "sha256": "0d8bcd089ab6bcecb497290f6db18f19de4654f766a8985c04076dc74627568d"
+  },
+  {
+    "icon": "ho_son_tran",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "a97ebc923554b4e4850aa7abfdea0246675c161a2cecf4b4e70d309b3e7e6c02",
+          "bytes": 88232
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "547cb1a9512eb64bdf636616c985a287440b68641823d532cc14af932a7d738d",
+          "bytes": 45689
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      63,
+      220,
+      194
+    ],
+    "sha256": "547cb1a9512eb64bdf636616c985a287440b68641823d532cc14af932a7d738d"
+  },
+  {
+    "icon": "hs_tu_bao_2",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "bb878100f5adf390c395a2ed593dba0e7413111eb8168d922d37ac45ee3a1230",
+          "bytes": 69659
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "efe7030fc5b666fa23d33a2fdaa3ccf97a607a73f6709db010c1cb155da57b97",
+          "bytes": 46055
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      36,
+      219,
+      221
+    ],
+    "sha256": "efe7030fc5b666fa23d33a2fdaa3ccf97a607a73f6709db010c1cb155da57b97"
+  },
+  {
+    "icon": "hs_chuoi_thua",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "3fcdaa0d47b3f38bcec5250b02ff4cf22cf295eeae02a3590206e51243c3b809",
+          "bytes": 73295
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "d07973a2973509fc3afe1238a5f4694f2bc57e6c3ca06f5e810d6ce71d5a9c72",
+          "bytes": 42761
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      35,
+      39,
+      220,
+      217
+    ],
+    "sha256": "d07973a2973509fc3afe1238a5f4694f2bc57e6c3ca06f5e810d6ce71d5a9c72"
+  },
+  {
+    "icon": "hoi_nguyen",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "6a56d0b72ebadda8ad805da56612e5d371b7f669421dbeada6be1965c49d65f5",
+          "bytes": 85389
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "01933929b7ebbc212c399737b0f4a425111ada6362597472f9b4155ba1ed6067",
+          "bytes": 47200
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      45,
+      220,
+      209
+    ],
+    "sha256": "01933929b7ebbc212c399737b0f4a425111ada6362597472f9b4155ba1ed6067"
+  },
+  {
+    "icon": "hs_ho_son_2",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "98f55b6c2bb44e44d7613ded8a53a4a9be350be8489faddb5e33143b5a21293a",
+          "bytes": 112253
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "32977778107aa5b04348a1571f00a656a4887689936bb4589bb5a51829bb3445",
+          "bytes": 56895
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      53,
+      220,
+      202
+    ],
+    "sha256": "32977778107aa5b04348a1571f00a656a4887689936bb4589bb5a51829bb3445"
+  },
+  {
+    "icon": "hs_lai",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "19d04a4aadcc9a200088109716b8eeda4ec5772b0a9c1396bf416c0cfb72321a",
+          "bytes": 74723
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "44b155116a99cb66bb3496561063fac61f13e5ad0013648833a656627672a551",
+          "bytes": 45156
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      53,
+      35,
+      204,
+      220
+    ],
+    "sha256": "44b155116a99cb66bb3496561063fac61f13e5ad0013648833a656627672a551"
+  },
+  {
+    "icon": "hs_hoi_mach_boss",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "2af81747f7be46a96648083d4c89d94e5216e6f10fa9fe0e9851614c7a7934f5",
+          "bytes": 80504
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "087627ebfeedee25c9f251c69d7545cb422ad945c79ecc15d5c39c13c2458dc3",
+          "bytes": 43570
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      37,
+      36,
+      219,
+      220
+    ],
+    "sha256": "087627ebfeedee25c9f251c69d7545cb422ad945c79ecc15d5c39c13c2458dc3"
+  },
+  {
+    "icon": "bat_diet_dan",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "59ea13a3defa86ac89562f89627868ed1660aa7a4dd6841975f391090c52680d",
+          "bytes": 80746
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "b3a4a016c27b2a24882dac90c39256c4abbe7995c24fa098aa01365ccd0d541c",
+          "bytes": 35712
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      59,
+      220,
+      196
+    ],
+    "sha256": "b3a4a016c27b2a24882dac90c39256c4abbe7995c24fa098aa01365ccd0d541c"
+  },
+  {
+    "icon": "tran_son_chi_bao",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "4490224fdca9411704edf90e269151535115117706d2fe76a9b1897d5fb2a239",
+          "bytes": 75560
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "500ee190444e1a844f201838212d4b13298e685324a236ee312a90f7a24f6deb",
+          "bytes": 45167
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      41,
+      36,
+      214,
+      220
+    ],
+    "sha256": "500ee190444e1a844f201838212d4b13298e685324a236ee312a90f7a24f6deb"
+  },
+  {
+    "icon": "dao_van",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "7b9abc35c2026c03d4650601ba2306ee04d5689888910b7b63bd151806c7ebf7",
+          "bytes": 71701
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "a155a0a015e7ebda5ee24c2713181cf2d42022781c47235f16d275ca06517150",
+          "bytes": 46258
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      36,
+      42,
+      220,
+      212
+    ],
+    "sha256": "a155a0a015e7ebda5ee24c2713181cf2d42022781c47235f16d275ca06517150"
+  },
+  {
+    "icon": "kn_kiep_1",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "065d06fc63f4099fc3c123a23dccd8833f1ba1b91839f86006412cce6058f127",
+          "bytes": 216731
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "f441e70584787135adb95a8e868ddc2728edaa38779312b2aa62e62e20f3e897",
+          "bytes": 32625
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      43,
+      35,
+      211,
+      220
+    ],
+    "sha256": "f441e70584787135adb95a8e868ddc2728edaa38779312b2aa62e62e20f3e897"
+  },
+  {
+    "icon": "kn_kiep_2",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "793b5eada9c4e33b5aec23b0d6e830bdc4011acbba38d1f048bce8ca558260dd",
+          "bytes": 251863
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "32cbc94e8ea8e45a2b23e4096f08e11628686bf6949f2c842a5c4ce30fa217a4",
+          "bytes": 39384
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      41,
+      35,
+      213,
+      220
+    ],
+    "sha256": "32cbc94e8ea8e45a2b23e4096f08e11628686bf6949f2c842a5c4ce30fa217a4"
+  },
+  {
+    "icon": "kn_kiep_3",
+    "qa": {
+      "status": "pass",
+      "method": "generate2dsprite process geometry v2: alpha above the geometry threshold, 8- or 4-connected components, ground-line anchors, one shared sampling grid with whole-pixel offsets, output-space scale metrics, forge_matte.matte_qa key residue",
+      "notProven": [
+        "pose quality, anatomy, identity and facing",
+        "loop seam, phase order and timing at game size",
+        "colour fidelity of keyed edges beyond the matte_qa residue counts",
+        "that the subject is complete where it does not touch a cell edge"
+      ],
+      "checks": [
+        {
+          "id": "empty_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "paste_clamped_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "output_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "source_edge_touch_frames",
+          "status": "pass",
+          "value": [],
+          "threshold": []
+        },
+        {
+          "id": "body_scale_cv",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        },
+        {
+          "id": "anchor_y_std",
+          "status": "skipped",
+          "value": 0.0,
+          "threshold": null
+        }
+      ],
+      "inputs": [
+        {
+          "path": "raw.png",
+          "sha256": "b8b390d89fb2e8172e1196d5d3c36015d7d502b12c8f54f74eb738899a32938c",
+          "bytes": 283383
+        }
+      ],
+      "outputs": [
+        {
+          "path": "clean.png",
+          "sha256": "39a597caea6e864aec5202ad35e813b012a2ec65459e964aedd8f2eb8b1b6532",
+          "bytes": 43746
+        }
+      ],
+      "tool": {
+        "name": "generate2dsprite.py process",
+        "version": "0.4.0"
+      }
+    },
+    "size": [
+      256,
+      256
+    ],
+    "bbox": [
+      42,
+      35,
+      212,
+      220
+    ],
+    "sha256": "39a597caea6e864aec5202ad35e813b012a2ec65459e964aedd8f2eb8b1b6532"
+  }
+]

@@ -69,6 +69,9 @@ var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
 var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
 var battle = null
+## Đồng hồ bước của từng yêu (khoá = e.ord): chỉ chạy khi yêu đang di chuyển, theo tốc độ trận × tốc độ yêu.
+var _walk_t := {}
+const WALK_REF_SP := 1.5 # yêu tốc độ này phát sheet walk đúng fps gốc
 var sfx = null
 var forest_map := VK.BG_DEFAULT_FOREST
 var speed := 1.0
@@ -158,6 +161,7 @@ func start(b) -> void:
 	skill_vfx.clear_all()
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
+	_walk_t.clear()
 	acc = 0.0
 	claw_tick = -1
 	notified = false
@@ -230,6 +234,11 @@ func _process(delta: float) -> void:
 		for e in battle.enemies:
 			e.atk_t = maxf(0.0, e.atk_t - rdt * speed)
 			e.death_t = maxf(0.0, e.death_t - rdt)
+			# Đang đi thì bước theo tốc độ; dừng (cắn, choáng, chết) thì về khung đứng.
+			if _enemy_moving(e):
+				_walk_t[e.ord] = float(_walk_t.get(e.ord, 0.0)) + rdt * speed * float(e.sp) / WALK_REF_SP
+			else:
+				_walk_t[e.ord] = 0.0
 		if battle.over != "" and not notified:
 			notified = true
 			if battle.over == "win":
@@ -467,8 +476,11 @@ func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
 
 
 ## Số sát thương (Lilita One): viền tối dày + bóng đổ để nổi trên nền cỏ/sprite; mới bật ra thì phóng to rồi thu về (life 0,9 → 0,75).
-func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0) -> void:
-	var size := 22
+## Cỡ số theo loại (battle.add_num): khắc to nhất, bị khắc nhỏ, đệ tử bị đánh / hồi máu nhỏ hơn số đánh yêu.
+const DAMAGE_SIZE := {"khac": 28, "": 22, "bi": 18, "hurt": 19, "heal": 19}
+
+
+func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0, size := 22) -> void:
 	var width := DAMAGE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var pop := 1.0 + clampf((life - 0.75) / 0.15, 0.0, 1.0) * 0.25
 	draw_set_transform(Vector2(roundf(center.x), roundf(center.y)) + _shake_off, 0.0, Vector2(pop, pop))
@@ -481,7 +493,8 @@ func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.
 
 
 func _uses_damage_font(text: String) -> bool:
-	return text.is_valid_float() and not text.begins_with("+") and not text.containsn("e")
+	var t := text.trim_prefix("+")
+	return t.is_valid_float() and not t.containsn("e")
 
 
 func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0) -> void:
@@ -496,17 +509,76 @@ func foot(c: Vector2, w: float, col: Color) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Đệ tử đang chọn: vòng ngoài dưới chân sáng lên theo nhịp + linh khí (hạt sáng màu linh căn) bốc lên từ vòng, mờ dần.
+## Gọi hai lần quanh sprite: front = false vẽ vòng sáng + hạt nửa sau vòng (sau lưng), front = true vẽ hạt nửa trước.
+## Chỉ hình ảnh, chạy theo clock của view (không đụng mô phỏng).
+const SEL_MOTES := 18
+
+
+func _draw_sel_aura(u, c: Vector2, s: float, alpha: float, front: bool) -> void:
+	var el_col: Color = VK.EL_COLOR[u.el]
+	var glow := el_col.lerp(Color(1.0, 0.95, 0.75), 0.45) # sáng hơn màu hành, ngả vàng
+	var pulse := 0.5 + 0.5 * sin(clock * 4.0)
+	var rx := 30.0 * s
+	var ry_k := 0.3 # elip dẹt như bóng chân
+	if not front:
+		draw_set_transform(c + _shake_off, 0.0, Vector2(1.0, ry_k))
+		# quầng sáng: nhiều vòng dày → mảnh, mờ → đậm
+		for k in 3:
+			var w: float = [14.0, 8.0, 3.0][k] * s
+			var al: float = [0.18, 0.32, 0.95][k] * (0.7 + 0.3 * pulse) * alpha
+			draw_arc(Vector2.ZERO, rx + 2.0 * s * pulse, 0, TAU, 48, Color(glow, al), w, true)
+		# vòng sóng toả ra, lặp mỗi 1,2 s
+		var wv := fposmod(clock / 1.2, 1.0)
+		draw_arc(Vector2.ZERO, rx * (1.0 + 0.45 * wv), 0, TAU, 48, Color(glow, 0.6 * (1.0 - wv) * alpha), 2.0 * s, true)
+	draw_set_transform(_shake_off, 0.0, Vector2.ONE)
+	# linh khí: mỗi hạt có góc cố định trên vòng (góc vàng), bay lên theo chu kì riêng
+	for i in SEL_MOTES:
+		var ang := float(i) * 2.39996 + float(u.id)
+		var is_front := sin(ang) > 0.0 # nửa dưới elip = gần người xem
+		if is_front != front:
+			continue
+		var period := 1.6 + 0.5 * fposmod(float(i) * 0.37, 1.0)
+		var ph := fposmod(clock / period + float(i) / SEL_MOTES, 1.0)
+		var base := c + Vector2(cos(ang) * rx * 0.9, sin(ang) * rx * 0.9 * ry_k)
+		var p := base + Vector2(sin(clock * 2.0 + float(i)) * 4.0 * s * ph, -ph * 78.0 * s)
+		var fade := sin(ph * PI) * alpha
+		var r := (3.4 - 1.6 * ph) * s
+		draw_circle(p, r * 2.4, Color(glow, 0.45 * fade)) # quầng màu linh căn
+		draw_circle(p, r, Color(glow.lightened(0.7), fade)) # lõi gần trắng
+
+
 ## Vẽ sprite (đáy giữa ở center_bottom). Có viền tối mảnh quanh bóng nhân vật để chibi áo sáng không chìm vào nền cỏ.
-func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE, rim_col := REALM_RIM[0], rim_w := SPRITE_RIM) -> void:
-	var t: Texture2D = VK.tex(path)
+## Có sheet idle (VK.idle_anim) thì vẽ khung theo đồng hồ; phase lệch nhịp để các nhân vật cùng loại không thở đồng loạt.
+## kind: "idle" chạy theo đồng hồ chung + phase; "walk" chạy theo `at` (đồng hồ bước riêng của yêu), thiếu sheet walk thì
+## lùi về idle rồi ảnh tĩnh.
+func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE, rim_col := REALM_RIM[0], rim_w := SPRITE_RIM, phase := 0.0, kind := "idle", at := -1.0) -> void:
+	var anim: Dictionary = VK.anim(path, kind)
+	if anim.is_empty() and kind != "idle":
+		anim = VK.anim(path, "idle")
+		at = -1.0
+	var t: Texture2D = anim.tex if not anim.is_empty() else VK.tex(path)
 	if t == null:
 		return
-	var r := Rect2(center_bottom.x - size / 2.0, center_bottom.y - size, size, size)
+	var src := Rect2()
+	var wide := size # khung sheet có thể rộng hơn cao (hiệu ứng lan ngang); chân luôn ở giữa ngang
+	if not anim.is_empty():
+		var f: int = posmod(int(floor((at if at >= 0.0 else clock + phase) * anim.fps)), anim.n)
+		src = Rect2((f % anim.cols) * anim.w, (f / anim.cols) * anim.h, anim.w, anim.h)
+		wide = size * anim.w / anim.h
+	var r := Rect2(center_bottom.x - wide / 2.0, center_bottom.y - size, wide, size)
 	if SPRITE_RIM > 0.0 and mod.a > 0.05:
 		var rim := Color(rim_col, rim_col.a * mod.a)
 		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-			draw_texture_rect(t, Rect2(r.position + o * rim_w, r.size), false, rim)
-	draw_texture_rect(t, r, false, mod)
+			_tex_draw(t, Rect2(r.position + o * rim_w, r.size), src, rim)
+	_tex_draw(t, r, src, mod)
+
+
+func _tex_draw(t: Texture2D, r: Rect2, src: Rect2, mod: Color) -> void:
+	if src.has_area():
+		draw_texture_rect_region(t, r, src, mod)
+	else:
+		draw_texture_rect(t, r, false, mod)
 
 
 ## Ảnh đệ tử theo cảnh giới: có file riêng cho Trúc Cơ / Kết Đan thì dùng, không thì dùng ảnh gốc của môn.
@@ -541,7 +613,7 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
 			draw_set_transform(Vector2(x, g) + _shake_off, 0.0, Vector2(1.0, 0.5))
 			draw_texture_rect(foot_ring, Rect2(-fw / 2.0, -fw / 2.0, fw, fw), false, Color(1, 0.86, 0.5, 0.85 * a) if rl == 2 else Color(1, 1, 1, 0.75 * a))
 			draw_set_transform(_shake_off, 0.0, Vector2.ONE)
-	sprite(unit_sprite(u), Vector2(x, g), size, mod, REALM_RIM[rl], REALM_RIM_W[rl])
+	sprite(unit_sprite(u), Vector2(x, g), size, mod, REALM_RIM[rl], REALM_RIM_W[rl], float(u.id) * 0.37)
 
 
 # ---------------- draw ----------------
@@ -708,6 +780,9 @@ func _draw_hover_tip() -> void:
 			return
 		lines = PlayUI.unit_tip(game, u)
 		anchor = Vector2(xp(u.pos) + 30 * sc(u.row), gy(u.row) - 90 * sc(u.row))
+	for i in lines.size():
+		for k in TIP_GLYPH:
+			lines[i] = String(lines[i]).replace(k, TIP_GLYPH[k])
 	var fnt := font()
 	var sizes := [14, 12, 12, 12]
 	var w := 0.0
@@ -729,7 +804,37 @@ func _draw_hover_tip() -> void:
 	draw_style_box(sb, box)
 	for i in lines.size():
 		var col: Color = GOLD if i == 0 else (Color(0.93, 0.88, 0.8) if i == 1 else Color(0.85, 0.82, 0.76))
-		draw_string(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i], col)
+		_draw_tip_line(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], sizes[i], col)
+
+
+## Ký tự icon trong tooltip: ⚔ ⚡ không có glyph trong font → thay bằng † » (cùng bộ với panel Nhân vật).
+const TIP_GLYPH := {"⚔": "†", "⚡": "»"}
+## Màu icon chỉ số (khớp STAT_ICON của ui_play.gd).
+const TIP_ICON_COL := {
+	"♥": Color("#ff6b6b"), # máu
+	"†": Color("#ffb347"), # công
+	"»": Color("#6cc4ff"), # tốc đánh
+	"➶": Color("#4fd6c0"), # tầm
+	"✚": Color("#7ee07e"), # hồi máu
+}
+
+
+## Vẽ một dòng tooltip, icon chỉ số tô màu riêng, phần chữ còn lại màu col.
+func _draw_tip_line(fnt: Font, at: Vector2, text: String, fs: int, col: Color) -> void:
+	var run := ""
+	var x := at.x
+	for ch in text:
+		if TIP_ICON_COL.has(ch):
+			if run != "":
+				draw_string(fnt, Vector2(x, at.y), run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+				x += fnt.get_string_size(run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				run = ""
+			draw_string(fnt, Vector2(x, at.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TIP_ICON_COL[ch])
+			x += fnt.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		else:
+			run += ch
+	if run != "":
+		draw_string(fnt, Vector2(x, at.y), run, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _draw_banner() -> void:
@@ -755,12 +860,12 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 	var s := sc(row)
 	var g := gy(row)
 	var bob := sin(clock * 2.2 + float(u.id)) * 1.5
-	if selected:
-		draw_set_transform(Vector2(x, g), 0.0, Vector2(1.0, 0.3))
-		draw_arc(Vector2.ZERO, 34 * s, 0, TAU, 40, Color(GOLD, alpha), 4.0, true)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	foot(Vector2(x, g), 48 * s, Color(VK.EL_COLOR[u.el], alpha))
+	if selected:
+		_draw_sel_aura(u, Vector2(x, g), s, alpha, false)
 	draw_unit_body(u, x, g + bob, s, haze(row, Color(1, 1, 1, alpha)))
+	if selected:
+		_draw_sel_aura(u, Vector2(x, g), s, alpha, true)
 	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u)
 	if int(u.realm) == 0 and int(u.pts) > 1:
 		ctext("tầng %d" % int(u.pts), Vector2(x, g - 90 * s), 10, Color(0.93, 0.88, 0.8, alpha))
@@ -821,7 +926,7 @@ func _draw_prep() -> void:
 				_draw_merge_preview(t, Game.merge_preview_lines(game.merge_preview(t.id, drag_id)))
 
 
-## Viền sáng quanh đệ tử sắp được hợp khi đang kéo: vàng = cùng môn (thừa kế bị động), lam = khác môn (chỉ cộng tu vi).
+## Viền sáng quanh đệ tử sắp được hợp khi đang kéo: vàng = cùng môn (thừa kế bị động), lam = khác môn (cộng tu vi, học bị động kế thừa: chỉ hiệu ứng).
 const MERGE_SAME_COL := Color(1.0, 0.82, 0.3)
 const MERGE_CROSS_COL := Color(0.45, 0.78, 1.0)
 
@@ -873,7 +978,7 @@ func _draw_battle() -> void:
 		var p := Vector2(xp(f.pos) + f.jx, (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
 		var color := Color(f.col, clampf(f.life * 1.6, 0.0, 1.0))
 		if _uses_damage_font(f.text):
-			_draw_damage_number(f.text, p, color, float(f.life))
+			_draw_damage_number(f.text, p, color, float(f.life), DAMAGE_SIZE.get(f.get("kind", ""), 22))
 		else:
 			ctext(f.text, p, 16 if f.big else 13, color)
 
@@ -893,14 +998,29 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 2)]
 	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, u.hp / u.max_hp, Color(0.44, 0.81, 0.54), 5.0)
 	foot(Vector2(cx, g), 48 * s, VK.EL_COLOR[u.el])
+	var picked: bool = game != null and game.sel == u.u.id
+	if picked:
+		_draw_sel_aura(u.u, Vector2(cx, g), s, a, false)
 	var mod := Color(1, 1, 1, a)
 	if not u.alive:
 		mod = Color(0.5, 0.5, 0.5, 0.4)
 	elif u.hit_t > 0.0:
 		mod = Color(1.6, 1.2, 1.2, a)
 	draw_unit_body(u.u, cx, by, s, haze(d, mod))
+	if picked:
+		_draw_sel_aura(u.u, Vector2(cx, g), s, a, true)
 	if u.inv_t > 0.0:
 		draw_arc(Vector2(cx, by - 44 * s), 44 * s + sin(clock * 12.0) * 2.0, 0, TAU, 40, Color(1, 0.84, 0.42), 3.0)
+
+
+## Thời điểm trong sheet walk: dừng thì đứng ở khung 0, đang đi thì lệch pha theo e.ord để bầy yêu không bước đều tăm tắp.
+func _walk_at(e) -> float:
+	var t := float(_walk_t.get(e.ord, 0.0))
+	return t + float(e.ord) * 0.29 if t > 0.0 else 0.0
+
+
+func _enemy_moving(e) -> bool:
+	return e.alive and e.stun_t <= 0.0 and absf(e.pos - e.prev_pos) > 0.0001
 
 
 func _enemy_depth(e, alpha: float) -> float:
@@ -915,7 +1035,7 @@ func _draw_enemy(e, alpha: float) -> void:
 	var sz: float = float(d.size) * s
 	var cx := ex(pos) + _lunge(e.atk_t, -1.0, 14.0)
 	var by := gy(depth)
-	if e.alive and e.stun_t <= 0.0 and absf(e.pos - e.prev_pos) > 0.0001:
+	if VK.anim(VK.enemy_tex(e.type), "walk").is_empty() and _enemy_moving(e): # chưa có sheet walk: nảy tay như cũ
 		by -= absf(sin(clock * 7.0 + e.ord)) * 2.5
 	var mod := Color.WHITE
 	if not e.alive:
@@ -932,7 +1052,8 @@ func _draw_enemy(e, alpha: float) -> void:
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], mod.a))
 	if e.get("shell_t", 0.0) > 0.0: # Huyền Giáp
 		draw_arc(Vector2(cx, by - sz * 0.45), sz * 0.5 + sin(clock * 8.0) * 3.0, 0, TAU, 48, Color(0.5, 0.83, 1.0, 0.8), 4.0)
-	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(depth, mod))
+	sprite(VK.enemy_tex(e.type), Vector2(cx, by), sz, haze(depth, mod), REALM_RIM[0], SPRITE_RIM, float(e.get("ord", 0)) * 0.53,
+		"walk", _walk_at(e))
 	if e.alive:
 		bar(cx - sz * 0.3, by - sz - 4, sz * 0.6, e.hp / e.max_hp, Color(0.94, 0.48, 0.42), 4.0)
 		if e.stun_t > 0.0:

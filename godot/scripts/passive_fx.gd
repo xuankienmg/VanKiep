@@ -9,6 +9,7 @@ const VFX_MAX := 300 # trần số sự kiện vfx tồn đọng (bot chạy nha
 const C_YEL := Color(1.0, 0.84, 0.42)
 const C_BLUE := Color(0.5, 0.83, 1.0)
 const C_GOOD := Color(0.37, 0.78, 0.48)
+const C_HEAL := Color(0.45, 1.0, 0.6) # = Battle.C_HEAL
 const C_POISON := Color(0.55, 0.9, 0.35)
 
 
@@ -365,7 +366,8 @@ static func heal_round(b, u, c: Array, low_mul: float) -> void:
 		var amt: float = minf(base, o.max_hp - o.hp)
 		o.hp += amt
 		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.el)
-		b.add_fx(o.pos, "+%d" % roundi(amt), C_BLUE, -12.0, false, true, o.row)
+		if amt >= 0.5:
+			b.add_num(o, amt, "heal", C_HEAL, -12.0)
 		for e in fx(u, "heal_hot"):
 			o.hot = maxf(float(o.hot), float(e.per_sec))
 			o.hot_t = maxf(float(o.hot_t), float(e.dur))

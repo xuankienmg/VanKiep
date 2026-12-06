@@ -1,0 +1,11 @@
+{
+ "name": "yeu_lang_idle",
+ "frames": 24,
+ "fps": 12,
+ "loop": true,
+ "layers": [
+  {"file": "yeu_lang/tail.png", "pivot": [140, 124], "sway_deg": 6, "sway_lag": 0.2, "cycles": 1,
+   "bend": {"root": [140, 124], "dir": "right", "length": 45, "amp": 4, "wave": 0.3, "power": 1.4}},
+  {"file": "yeu_lang/body.png", "pivot": [136, 176], "breath": 0.02, "cycles": 1}
+ ]
+}

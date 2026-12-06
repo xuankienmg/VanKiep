@@ -1,0 +1,8 @@
+{
+ "name": "dan_su_truc_co_idle",
+ "src": "godot/assets/characters_chibi/dan_su_truc_co.png",
+ "frames": 24,
+ "fps": 12,
+ "eyes": [[160,69,170,76]],
+ "blink": [17, 18]
+}

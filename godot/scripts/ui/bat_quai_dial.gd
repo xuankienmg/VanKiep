@@ -13,12 +13,15 @@ const SIZE := 300.0
 const R := 112.0 # bán kính vòng cung (vòng sét tím)
 const CELL_OUT := 58.0 # đường kính cung ngoài
 const CELL_IN := 76.0 # đường kính trung cung
+const LINE_OFF := 7.0 # độ lệch bán kính của hàng (ngoài) / cột (trong) so với R
 const WX_R := 64.0 # bán kính vòng ngũ hành
 const WX_ORDER := ["Hỏa", "Thổ", "Kim", "Thủy", "Mộc"] # tương sinh theo chiều kim đồng hồ
 const GOLD := Color(0.95, 0.8, 0.45)
 const VIOLET := Color(0.72, 0.45, 1.0)
 
 var spinning := false
+## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
+var sel_cell := -1
 ## Đường trúng đang sáng: [{"li": chỉ số trong Game.LINES, "col": Color}]
 var hit_lines: Array = []
 var _t := 0.0
@@ -131,11 +134,21 @@ func _draw() -> void:
 		draw_string(font, p + Vector2(-tw / 2.0, 3.0), e, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
 	# 8 đường xét trúng (mờ), rồi các đường đang trúng (đậm)
 	for li in Game.LINES.size():
-		_draw_line_path(li, Color(GOLD, 0.16), 1.0)
+		_draw_line_path(li, Color(GOLD, 0.3), 1.5)
 	for h in hit_lines:
 		var col: Color = h.col
 		_draw_line_path(int(h.li), Color(col, 0.35), 9.0)
 		_draw_line_path(int(h.li), Color(col.lightened(0.35), 0.95), 3.0)
+	# cung đang chọn để rút lại: quầng + vòng vàng đập nhẹ + 4 vạch xoay quanh (nằm ngoài viền cung nên không bị che)
+	if sel_cell >= 0 and sel_cell <= 8:
+		var sc := cell_center(sel_cell)
+		var rr := cell_size(sel_cell) / 2.0 + 5.0
+		var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+		draw_circle(sc, rr + 6.0, Color(GOLD, 0.12 + 0.1 * pulse))
+		draw_arc(sc, rr, 0.0, TAU, 48, Color(1.0, 0.92, 0.6, 0.75 + 0.25 * pulse), 2.5, true)
+		for k in 4:
+			var a0 := _t * 1.6 + k * TAU / 4.0
+			draw_arc(sc, rr + 4.0, a0, a0 + 0.7, 10, Color(GOLD, 0.9), 2.0, true)
 	# vệt sáng quét khi đang quay
 	if spinning:
 		var a := fmod(_t * 1.4, TAU)
@@ -154,4 +167,7 @@ func _draw_line_path(li: int, col: Color, w: float) -> void:
 		var tmp := a1
 		a1 = a2
 		a2 = tmp
-	draw_arc(center(), R, deg_to_rad(a1 - 90.0), deg_to_rad(a1), 24, col, w, true)
+	# hàng Bắc/Nam vẽ ngoài, cột Đông/Tây vẽ trong: 4 cung tách rời, bắt chéo ở ô góc — không liền thành một vòng,
+	# để thấy rõ ba ô liền nhau quanh một ô góc (vd Bắc–Đông Bắc–Đông) không phải đường trúng
+	var rr := R + (LINE_OFF if int(l[1]) in [1, 7] else -LINE_OFF)
+	draw_arc(center(), rr, deg_to_rad(a1 - 90.0), deg_to_rad(a1), 24, col, w, true)

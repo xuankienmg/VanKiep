@@ -4,6 +4,7 @@ extends Control
 signal node_selected(id: String)
 
 const VK = preload("res://scripts/data.gd")
+const CAPTION_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
 const CENTER := Vector2(440, 340) # tâm trong toạ độ dữ liệu JSON
 
 var meta = null
@@ -13,6 +14,8 @@ var zoom := 1.0
 var dragging := false
 var drag_moved := 0.0
 var fit_pending := false
+var _caption_key: Array = []
+var _caption_layout: Array = []
 
 
 func _ready() -> void:
@@ -114,6 +117,66 @@ func _process(_d: float) -> void:
 	queue_redraw()
 
 
+func _get_tooltip(at_position: Vector2) -> String:
+	if meta == null:
+		return ""
+	for n in meta.tree.nodes:
+		if to_screen(node_pos(n)).distance_to(at_position) <= node_size(n) * zoom / 2.0:
+			return "%s\n%s · %d Đạo Vận" % [n.name, n.desc, int(n.cost)]
+	return ""
+
+
+## Chỉ bố trí lại khi kéo/zoom/đổi lựa chọn; nhãn không che hình hoặc nhãn khác.
+func _layout_captions() -> Array:
+	var key: Array = [size, offset, zoom, selected]
+	if key == _caption_key:
+		return _caption_layout
+	_caption_key = key
+	_caption_layout = []
+	if zoom < 0.75:
+		return _caption_layout
+	var occupied: Array[Rect2] = [Rect2(0, 0, 220, 204)] # chú thích các nhánh
+	var nodes: Array = meta.tree.nodes.duplicate()
+	# Ưu tiên tên nút đang chọn khi khoảng trống hạn chế.
+	nodes.sort_custom(func(a, b): return a.id == selected and b.id != selected)
+	for n in nodes:
+		if n.id == "goc":
+			continue
+		var p := to_screen(node_pos(n))
+		var radius := node_size(n) * zoom / 2.0 + 4.0 + 2 * zoom
+		var paragraph := TextParagraph.new()
+		paragraph.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		paragraph.width = (LANE_PX - 4) * zoom
+		paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+		paragraph.max_lines_visible = 2
+		paragraph.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		paragraph.add_string(String(n.name).trim_prefix("Truyền: "), CAPTION_FONT, maxi(9, int(11 * zoom)))
+		var extent := paragraph.get_size()
+		var candidates := [p + Vector2(-extent.x / 2, radius), p + Vector2(-extent.x / 2, -radius - extent.y), p + Vector2(radius, -extent.y / 2), p + Vector2(-radius - extent.x, -extent.y / 2)]
+		for origin in candidates:
+			var rect := Rect2(origin, extent).grow(2)
+			if not Rect2(Vector2.ZERO, size).encloses(rect):
+				continue
+			var collision := false
+			for other in meta.tree.nodes:
+				var center := to_screen(node_pos(other))
+				var nearest := Vector2(clampf(center.x, rect.position.x, rect.end.x), clampf(center.y, rect.position.y, rect.end.y))
+				if center.distance_to(nearest) < node_size(other) * zoom / 2.0 + 2 * zoom:
+					collision = true
+					break
+			if not collision:
+				for used in occupied:
+					if rect.intersects(used):
+						collision = true
+						break
+			if collision:
+				continue
+			occupied.append(rect)
+			_caption_layout.append({"id": n.id, "paragraph": paragraph, "origin": origin})
+			break
+	return _caption_layout
+
+
 func _draw() -> void:
 	if meta == null:
 		return
@@ -148,7 +211,10 @@ func _draw() -> void:
 		var sz := node_size(n) * zoom
 		var col := color_of(n)
 		if st == "owned":
-			draw_circle(p, sz / 2.0 + 6 * zoom, Color(col, 0.22))
+			draw_circle(p, sz / 2.0 + 3 * zoom, Color(col, 0.12))
+		# Ảnh mới chỉ chứa chủ thể; nền và viền thuộc giao diện để không lặp khung.
+		if n.id != "goc":
+			draw_circle(p, sz / 2.0, Color(0.075, 0.065, 0.055))
 		var t: Texture2D = null
 		if String(n.icon) != "":
 			t = VK.tex("res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" or soon else ""])
@@ -164,14 +230,13 @@ func _draw() -> void:
 			draw_string(f, p + Vector2(sz * 0.32, -sz * 0.32), "◇", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * zoom), Color(col, al))
 		if n.id == selected:
 			draw_arc(p, sz / 2.0 + 6 * zoom, 0, TAU, 48, Color(0.95, 0.91, 0.85), 2.0, true)
-		if n.id != "goc" and zoom >= 0.75:
-			var ly := p.y + sz / 2.0 + 14 * zoom
-			var nc := Color(0.95, 0.91, 0.85) if st != "locked" and not soon else Color(0.66, 0.6, 0.54)
-			draw_string_outline(f, Vector2(p.x - 60, ly), n.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 12, 4, Color(0, 0, 0, 0.8 * al))
-			draw_string(f, Vector2(p.x - 60, ly), n.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 12, Color(nc, al))
-			var sub := "Sắp có" if soon else "%s · %d" % [n.desc, int(n.cost)]
-			draw_string_outline(f, Vector2(p.x - 70, ly + 14), sub, HORIZONTAL_ALIGNMENT_CENTER, 140, 10, 4, Color(0, 0, 0, 0.8 * al))
-			draw_string(f, Vector2(p.x - 70, ly + 14), sub, HORIZONTAL_ALIGNMENT_CENTER, 140, 10, Color(0.66, 0.6, 0.54, al))
+	# Tên vẽ sau các hình; nếu không đủ chỗ thì đọc qua tooltip hoặc bảng chi tiết.
+	for caption in _layout_captions():
+		var st: String = meta.state(caption.id)
+		var al := 0.4 if st == "soon" else 1.0
+		var nc := Color(0.66, 0.6, 0.54) if st == "locked" or st == "soon" else Color(0.95, 0.91, 0.85)
+		caption.paragraph.draw_outline(get_canvas_item(), caption.origin, 3, Color(0, 0, 0, 0.8 * al))
+		caption.paragraph.draw(get_canvas_item(), caption.origin, Color(nc, al))
 	# chú thích các nhánh
 	var y := 14.0
 	for reg in meta.tree.regions:
