@@ -17,6 +17,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 			G.spin()
 		if do_merge:
 			merge_all(G)
+		G.fit_cap() # vượt giới hạn đệ tử: hợp cùng môn / tán công người yếu nhất
 		G.auto_choose_all() # chọn bị động Trúc Cơ theo môn đầu tiên trong bảng
 		var bt = G.begin_battle()
 		bt.run_to_end()
@@ -61,14 +62,16 @@ static func shop_turn(G) -> void:
 				break
 
 
-## Hợp người tu vi thấp vào người tu vi cao hơn cho tới khi hết cặp.
+## Hợp người phẩm thấp vào người phẩm cao hơn (người nhận giữ phẩm); cùng phẩm thì tu vi thấp vào tu vi cao. Hợp tới khi hết cặp.
 static func merge_all(G) -> void:
 	var merged := true
 	while merged:
 		merged = false
 		for u in G.units:
 			for o in G.units:
-				if u.id != o.id and G.can_merge(u.id, o.id) and u.pts >= o.pts:
+				var uq := int(u.get("q", 0))
+				var oq := int(o.get("q", 0))
+				if u.id != o.id and G.can_merge(u.id, o.id) and (uq > oq or (uq == oq and u.pts >= o.pts)):
 					G.merge(u.id, o.id)
 					merged = true
 					break

@@ -19,22 +19,22 @@ Phạm vi: chỉ số gốc + đặc tính bẩm sinh (Lôi, Đan) + thay 5 bị
 
 | Môn | hp | dmg | aspd | range | DPS đơn mục tiêu (cũ → mới) |
 |---|---|---|---|---|---|
-| the | 48 | 4 → **3,5** | 1,0 → **1,4** | 1 | 4,0 → 4,9 |
+| the | 48 | 4 → **3,5** | 1,0 → **1,25** | 1 | 4,0 → 4,4 |
 | kiem | 24 → **22** | 8 → **9** | 0,8 | 4 | 6,4 → 7,2 |
 | loi | 26 | 5 → **3,5** | 1,0 → **1,5** | 3 | 5,0 → 5,25 (+ nổ lan) |
 | dan | 30 | 3 | 1,0 | 3 | 3,0 (+ độc) |
 
-Các con số là điểm xuất phát; giá trị cuối do đo `balance.gd` quyết định (xem mục 6).
+Trận chạy theo bước 0,1 s và nhịp đánh làm tròn lên bội số 0,1 s, nên tốc nên chọn sao cho 1/tốc là bội 0,1 (Thể 1,25 → 0,8 s; 1,4 cũng ra 0,8 s nên chọn 1,25 cho đúng số hiển thị). Lôi 1,5 → 0,7 s, tức thực tế ~1,43 đòn/giây. Các con số là điểm xuất phát; giá trị cuối do đo `balance.gd` quyết định (xem mục 6).
 
 ## 2. Đặc tính bẩm sinh
 
-Hằng số đặt trong `data.gd` cạnh các hằng `DAN_*` để test/bot đổi được:
+Núm đặt trong `data.gd` (cạnh các hằng `DAN_*`) dạng `static var`, để test tắt được nổ lan khi kiểm từng bị động và bot cân bằng chỉnh thử:
 
 ```
-const LOI_SPLASH_PCT := 0.40     # % sát thương đòn thường lan ra
-const LOI_SPLASH_R := 0.8        # bán kính lan quanh mục tiêu
-const DAN_POISON_PS := 1.5       # độc bẩm sinh mỗi giây (nhân pm như poison_on_hit)
-const DAN_POISON_DUR := 3.0
+static var LOI_SPLASH_PCT := 0.40 # % sát thương đòn thường lan ra
+static var LOI_SPLASH_R := 0.8    # bán kính lan quanh mục tiêu
+static var DAN_POISON_PS := 1.5   # độc bẩm sinh mỗi giây (nhân pm như poison_on_hit)
+static var DAN_POISON_DUR := 3.0
 ```
 
 ### Lôi — Lôi bạo (nổ lan)
@@ -43,7 +43,7 @@ const DAN_POISON_DUR := 3.0
 - Yêu bị lan cũng nhận chậm như mục tiêu chính (`slow_t = 1.0`, cùng `slow_amt`).
 - Đòn lan **không** gọi lại `after_attack` (không kích hoạt nảy/chuỗi/nổ của bị động lần nữa) — tránh dây chuyền.
 - Ghi sát thương: `ev` đi qua `hit()` nên `Battle.credit` đã được gọi như đòn thường; kiểm tra lại trong test.
-- Hình ảnh: một vfx `sk_thunder_blast` theo hành của đệ tử tại mục tiêu khi có ít nhất 1 yêu bị lan (không phát khi không lan, để đỡ rối mắt).
+- Hình ảnh: một vfx `sk_thunder_blast` theo hành của đệ tử tại mục tiêu khi có ít nhất 1 yêu bị lan (không phát khi không lan, để đỡ rối mắt). Phát qua `PassiveFx.emit(b, "blast", u, tg, 0.5)` (cd 0,5 s để tốc 1,5 đòn/giây không chồng vfx).
 - Tất định: không dùng ngẫu nhiên.
 
 ### Đan — Độc đan
@@ -65,6 +65,10 @@ Giữ nguyên **id** (không vỡ save, cây kĩ năng, thứ tự phá hoà). �
 | `kiem.van_hoa` (cây, TC) | Vạn Hoa Kiếm Trận — hào quang tốc đánh | **Vạn Hoa Kiếm Trận** — stats giữ `{atk: 3, hp: 8}`; fx `crit` Lv3 `{rate 0.10, mult 2.5}`, Lv5 `{rate 0.20, mult 2.5}` |
 | `dan.kim_dan` (cây, TC) | Kim Đan Hộ Thể — giảm sát thương sau khi được hồi | **Bạo Khí Đan Hương** — stats `{hp: 12, heal: 1}`; fx `lo_power` Lv3 `{pct: 0.10}`, Lv5 `{pct: 0.20}` |
 
+Bổ sung sau duyệt (2026-12-07): `kiem.a` **Nhất Kiếm Phá** đổi từ bạo kích ×2 (trùng Vạn Hoa) sang **đòn mở màn** `first_strike`: đòn đầu tiên của mỗi Kiếm tu lên mỗi yêu +`pct` sát thương (Lv1 +40%, Lv3 +120%, Lv5 +200%; ghi dấu `fs_by` trên yêu theo `ord` người đánh, tính cả đòn phụ; vfx `sk_crit_hit`). Stats giữ `{atk: 4}`.
+
+Bổ sung sau duyệt (2026-12-07): **Đan sư bỏ hồi máu mặc định** — `VK.DAN_HEAL_BASE` 6 → 0. Nhịp hồi máu chỉ chạy khi `Game.u_heal(u) > 0`, tức là có bị động/cây/item cộng "hồi máu" (Hồi Xuân Đan, Cam Lộ, Hộ Tâm Đan, Bách Hoa, Bách Thảo, Diệu Đan, Bạo Khí Đan Hương, Ất Mộc/Ly Hỏa…). Đan chỉ có Mộc Linh Độc Đan là Đan độc thuần, không hồi theo nhịp. Panel/tooltip ẩn "Hồi" khi bằng 0. Lò đan (thần thông) vẫn hồi theo vùng như cũ.
+
 ### Kiểu hiệu ứng mới
 
 - **`splash_up`** (`r`, `pct`): cộng vào bán kính và % nổ lan bẩm sinh của Lôi. Chỉ có tác dụng với Lôi phù sư (môn khác kế thừa thì không có đòn lan → không tác dụng; mô tả ghi rõ). Trần: bán kính lan tối đa 1,5; % lan tối đa 0,9 (thêm `"splash_pct": 0.9`, `"splash_r": 1.5` vào `FX_CAPS`). Thang theo cấp: `Passives` scale cả `r` và `pct`.
@@ -74,8 +78,8 @@ Giữ nguyên **id** (không vỡ save, cây kĩ năng, thứ tự phá hoà). �
 ### Phần đi kèm
 
 - `data/skill_tree.json` `cp.dan_tc`: đổi `name` thành "Truyền: Bạo Khí Đan Hương" và `desc` tương ứng. Chỉ đổi chữ — không đổi chi phí, vị trí, yêu cầu.
-- Icon: `loi.ho_the` và `dan.kim_dan` đang có icon mang nghĩa cũ (khiên/hộ thể). Tạm thời đặt `icon_of` sang `loi.oanh_dinh` và `dan.bach_thao`, đồng thời bỏ ưu tiên ô atlas/file rời cũ của hai id này (hoặc đổi tên file cũ) để icon mượn có hiệu lực. Vẽ icon mới ghi vào `docs/TODO.md`.
-- Chữ thần thông/tuyệt kỹ không đổi. Mô tả môn ở màn chọn/Nhân vật (nếu hiển thị đặc tính) thêm một dòng: Lôi "Đòn đánh nổ lan 40%", Đan "Đòn đánh gây độc".
+- Icon: `loi.ho_the` và `dan.kim_dan` đang có icon mang nghĩa cũ (khiên/hộ thể). Đặt `icon_of` sang `loi.oanh_dinh` và `dan.bach_thao`. Ô atlas của `loi.ho_the` trong `Passives.ICON_ROWS` thay bằng `"-"` (giữ đủ 6 cột); file rời `dan.kim_dan.png` đổi tên thành `dan.kim_dan_cu.png`. Vẽ icon mới ghi vào `docs/TODO.md`.
+- Chữ thần thông/tuyệt kỹ không đổi. UI hiện không có chỗ hiển thị đặc tính môn (chỉ tên thần thông) nên không thêm chữ; ghi vào `docs/TODO.md`.
 
 ## 4. Không đổi
 

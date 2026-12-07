@@ -16,10 +16,13 @@ static func field_scale(avail: Vector2) -> float:
 
 ## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name}].
 ## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
-static func wave_groups(wave: int, battle = null) -> Array:
+## surge = Game.surge (yêu triều cảm ứng); khi có battle thì lấy theo ván của battle.
+static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
+	if battle != null:
+		surge = battle.g.surge
 	var out := []
 	for g in VK.WAVES[wave - 1]:
-		var n: int = VK.group_count(g, wave)
+		var n: int = VK.group_count(g, wave, surge)
 		var alive := n
 		if battle != null:
 			alive = 0
@@ -52,14 +55,14 @@ static func khac_mark(u_el: String, g_el: String) -> int:
 
 ## "Đội hình: X đệ tử trên sân · khắc A/B nhóm yêu".
 static func team_summary(game) -> String:
-	var groups := wave_groups(game.wave)
+	var groups := wave_groups(game.wave, null, game.surge)
 	var khac := 0
 	for g in groups:
 		for u in game.on_field():
 			if khac_mark(u.el, g.el) == 1:
 				khac += 1
 				break
-	return "Đội hình: %d đệ tử trên sân · khắc %d/%d nhóm yêu" % [game.on_field().size(), khac, groups.size()]
+	return "Đội hình: %d/%d đệ tử trên sân · khắc %d/%d nhóm yêu" % [game.on_field().size(), game.unit_cap(), khac, groups.size()]
 
 
 ## "còn N lần hợp → Trúc Cơ" / "… → Kết Đan" / "đã tới Kết Đan". u chỉ cần realm và pts.
@@ -67,14 +70,15 @@ static func next_realm_text(u) -> String:
 	if int(u.realm) >= 2:
 		return "đã tới Kết Đan"
 	var goal: int = Game.TRUC_CO_PTS if int(u.realm) == 0 else Game.KET_DAN_PTS
-	return "còn %d lần hợp → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
+	return "còn %d tu vi → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
 
 
 ## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
 ## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
 static func unit_tip(game, u, f = null) -> Array:
+	var q := int(u.get("q", 0))
 	var lines := [
-		"%s · %s" % [VK.SECT[u.sect].name, u.el],
+		"%s · %s%s" % [VK.SECT[u.sect].name, u.el, (" · " + VK.QUALITY[q].name) if q > 0 else ""],
 		"%s · tu vi %d" % [Game.realm_name(u), int(u.pts)],
 	]
 	if f != null:
@@ -83,7 +87,7 @@ static func unit_tip(game, u, f = null) -> Array:
 	else:
 		lines.append("♥ Máu %d · ⚔ Công %.1f" % [ceili(game.u_max_hp(u)), game.u_dmg(u)])
 		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [game.u_aspd(u), game.u_range(u)])
-	if u.sect == "dan":
+	if u.sect == "dan" and game.u_heal(u) > 0.0:
 		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
 	return lines
 
@@ -162,10 +166,10 @@ static func wave_track(wave: int, bosses_slain: Array) -> Array:
 
 
 ## Tóm tắt một đợt cho thẻ "Đợt sau": "4× Phong hồ" và hành nhóm đầu; nhiều nhóm thì thêm " +n nhóm".
-static func wave_brief(wave: int) -> Dictionary:
+static func wave_brief(wave: int, surge := 1.0) -> Dictionary:
 	if wave < 1 or wave > Game.WAVE_COUNT:
 		return {}
-	var gs: Array = wave_groups(wave)
+	var gs: Array = wave_groups(wave, null, surge)
 	var t := "%d× %s" % [gs[0].count, gs[0].name]
 	if gs.size() > 1:
 		t += " +%d nhóm" % (gs.size() - 1)

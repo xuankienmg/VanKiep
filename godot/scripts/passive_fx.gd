@@ -29,6 +29,8 @@ static func setup(f, effects: Array) -> void:
 	f["buff_t"] = 0.0
 	f["aura_aspd"] = 0.0
 	f["aura_pow"] = 0.0
+	f["lo_pow"] = 0.0  # buff công khi đứng trong lò đan có Bạo Khí Đan Hương
+	f["lo_t"] = 0.0    # lò đan của chính f còn cháy bao lâu (đặt ở battle._cast_active)
 	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
 	f["dr_t"] = 0.0
 	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch, Thanh Mộc Đan Lô)
@@ -76,7 +78,7 @@ static func eff_rate(f, e) -> float:
 	return r
 
 
-## Hệ số công/hồi máu: buff đầu đợt (còn hạn) + aura Ly Hỏa.
+## Hệ số công/hồi máu: buff đầu đợt (còn hạn) + aura Ly Hỏa. (Lò đan Bạo Khí Đan Hương chỉ cộng công: xem strike.)
 static func power(f) -> float:
 	var buff: float = float(f.get("buff_pct", 0.0)) if float(f.get("buff_t", 0.0)) > 0.0 else 0.0
 	return 1.0 + buff + float(f.get("aura_pow", 0.0))
@@ -107,22 +109,39 @@ static func emit(b, type: String, src, tgt, cd := 0.0, origin = null) -> void:
 		v["link"] = true # vẽ nối từ v.from (mục tiêu chính) tới v.to
 
 
-## Làm chậm khi đánh của Lôi phù sư: mặc định 25%, Định Thân Phù mở mốc thì lấy giá trị cao nhất.
+## Làm chậm khi đánh của Lôi phù sư: mặc định 25% (Passives.BASE_SLOW), Định Thân Phù tăng dần theo cấp → lấy giá trị cao nhất.
 static func slow_amount(u) -> float:
 	var a := 0.25
 	for e in fx(u, "slow_override"):
 		a = maxf(a, float(e.amt))
 	return a
 
+## Tổng cộng thêm vào nổ lan bẩm sinh của Lôi phù sư từ Chưởng Tâm Lôi (splash_up): key = "r" (bán kính) hoặc "pct" (% sát thương).
+static func splash_bonus(u, key: String) -> float:
+	var s := 0.0
+	for e in fx(u, "splash_up"):
+		s += float(e.get(key, 0.0))
+	return s
 
-## Sát thương một đòn của u lên tgt: base × (buff + aura) × (bonus trạng thái, kết liễu) × (bạo kích).
+
+## Sát thương một đòn của u lên tgt: base × (buff + aura + lò đan) × (bonus trạng thái, kết liễu) × (bạo kích).
 ## Trả [sát thương, có bạo kích không].
 static func strike(b, u, tgt, base: float) -> Array:
-	var d: float = base * power(u)
+	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)))
 	var mul := 1.0
 	for e in fx(u, "bonus_vs_status"):
 		if tgt.stun_t > 0.0 or tgt.slow_t > 0.0:
 			mul += float(e.pct)
+	var first_hit := false
+	if not fx(u, "first_strike").is_empty():
+		# Nhất Kiếm Phá: đòn đầu tiên (đòn thường hoặc đòn phụ) của u lên mỗi yêu; ghi dấu trên yêu theo ord của u
+		var seen: Dictionary = tgt.get("fs_by", {})
+		if not seen.has(u.ord):
+			seen[u.ord] = true
+			tgt["fs_by"] = seen
+			first_hit = true
+			for e in fx(u, "first_strike"):
+				mul += float(e.pct)
 	var executed := false
 	for e in fx(u, "execute"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -131,6 +150,8 @@ static func strike(b, u, tgt, base: float) -> Array:
 	d *= mul
 	if executed:
 		emit(b, "execute", u, tgt, 1.0)
+	if first_hit:
+		emit(b, "first_strike", u, tgt)
 	var crit := false
 	for e in fx(u, "crit"):
 		if not crit and proc(u, e.src + ":crit", eff_rate(u, e)):
@@ -179,14 +200,17 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		if proc(u, e.src + ":stun", eff_rate(u, e)):
 			tg.stun_t = maxf(tg.stun_t, float(e.boss_dur) if tg.boss else float(e.dur))
 			emit(b, "stun_on_hit", u, tg)
+	# độc: Đan sư có độc bẩm sinh (VK.DAN_POISON_PS); Mộc Linh Độc Đan cộng thêm (kế thừa sang môn khác: chỉ phần bị động)
+	var psn := 0.0
+	var pdur := 0.0
+	if u.sect == "dan":
+		psn = VK.DAN_POISON_PS
+		pdur = VK.DAN_POISON_DUR
 	for e in fx(u, "poison_on_hit"):
-		# độc: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn
-		var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
-		var new_psn: float = float(e.per_sec) * float(u.pm)
-		if new_psn >= cur:
-			tg["psn_src"] = u # thống kê: độc mạnh hơn thì ghi cho người gây
-		tg["psn"] = maxf(cur, new_psn)
-		tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), float(e.dur))
+		psn += float(e.per_sec)
+		pdur = maxf(pdur, float(e.dur))
+	if psn > 0.0:
+		apply_poison(tg, u, psn * float(u.pm), pdur)
 		emit(b, "poison_on_hit", u, tg, 1.0)
 	for e in fx(u, "on_hit_heal"):
 		var amt := minf(float(e.flat), u.max_hp - u.hp)
@@ -261,7 +285,17 @@ static func weaken_mult(b, src) -> float:
 	return 1.0 - minf(w, float(VK.FX_CAPS.weaken))
 
 
-## Độc trên yêu (Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ xanh lá).
+## Gây độc per_sec/giây trong dur giây lên yêu tg: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn.
+## Độc mạnh hơn (hoặc bằng) thì ghi công cho src (thống kê sát thương).
+static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
+	var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
+	if per_sec >= cur:
+		tg["psn_src"] = src
+	tg["psn"] = maxf(cur, per_sec)
+	tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), dur)
+
+
+## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ xanh lá).
 ## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
 static func tick_poison(b, dt: float) -> void:
 	for en in b.enemies:
@@ -308,6 +342,19 @@ static func tick(b, dt: float) -> void:
 	for u in alive:
 		u.aura_aspd = 0.0
 		u.aura_pow = 0.0
+		u.lo_pow = 0.0
+	# lò đan (Bạo Khí Đan Hương): lò cháy hết thời hạn kể cả khi người lập lò đã ngã, như hồi dần của lò
+	for s in b.units:
+		if float(s.lo_t) <= 0.0:
+			continue
+		s.lo_t = maxf(0.0, float(s.lo_t) - dt)
+		var lo := {"pos": s.lo_pos, "row": s.lo_row}
+		for e in fx(s, "lo_power"):
+			for o in alive:
+				if b.dist(lo, o) <= VK.DAN_LO_RADIUS + EPS:
+					o.lo_pow = minf(float(VK.FX_CAPS.lo_power), float(o.lo_pow) + float(e.pct))
+			if s.alive:
+				emit(b, "lo_power", s, s, 3.0)
 	for s in alive:
 		for e in fx(s, "aura_aspd"):
 			for o in alive:

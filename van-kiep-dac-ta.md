@@ -53,7 +53,7 @@ Hệ khắc tương ứng: Mộc bị Kim khắc, Thủy bị Thổ khắc, Hỏ
 
 ## Đệ tử
 
-**Khu vực chuẩn bị** trải từ cổng tông môn đến giữa sân (vị trí 0,5 → 5) và hết chiều sâu sân (độ sâu 0 xa → 2 gần). **Không có kho chứa**: chiêu mộ trúng thì đệ tử mới bay từ bàn quay xuống và **ra sân ngay** ở chỗ trống đầu tiên (thứ tự tìm: vị trí 2,0 lùi về 0,5 rồi tiến tới 5,0, bước 0,5; mỗi vị trí thử độ sâu 1,0 → 0,4 → 1,6 → 0 → 2,0; "trống" là không ai trong ±0,4 cả hai chiều; sân kín thì đứng tạm ở 0,5/1,0), kèm hiệu ứng triệu hồi pixelfx tô màu theo linh căn. Người chơi kéo đệ tử thả **ở bất kỳ đâu**, không theo hàng hay lối nào, **không giới hạn số đệ tử**. Thả lên thân người khác là **hợp thành** (xem mục Cảnh giới & hợp thành); thả gần sát người khác mà không trúng thân (lệch dưới 0,4 cả ngang lẫn sâu) thì hai người đổi chỗ. Chuột trái chỉ để xem chỉ số, không đổi vị trí. Muốn bớt người thì phế bỏ. Người chơi đổi chỗ tùy ý trong pha chuẩn bị.
+**Khu vực chuẩn bị** trải từ cổng tông môn đến giữa sân (vị trí 0,5 → 5) và hết chiều sâu sân (độ sâu 0 xa → 2 gần). **Không có kho chứa**: chiêu mộ trúng thì đệ tử mới bay từ bàn quay xuống và **ra sân ngay** ở chỗ trống đầu tiên (thứ tự tìm: vị trí 2,0 lùi về 0,5 rồi tiến tới 5,0, bước 0,5; mỗi vị trí thử độ sâu 1,0 → 0,4 → 1,6 → 0 → 2,0; "trống" là không ai trong ±0,4 cả hai chiều; sân kín thì đứng tạm ở 0,5/1,0), kèm hiệu ứng triệu hồi pixelfx tô màu theo linh căn. Người chơi kéo đệ tử thả **ở bất kỳ đâu**, không theo hàng hay lối nào, **giới hạn số đệ tử** tăng theo đợt: 7 ở đợt 1, +1 mỗi 6 đợt (7 → 11; núm `Game.MAX_UNITS_BASE` / `MAX_UNITS_EVERY`, cộng thêm `unit_cap_add` từ cây/Phường Thị). Đầy rồi vẫn chiêu mộ được, đệ tử mới vẫn ra sân; nhưng vượt giới hạn thì **không được vào trận** tới khi hợp thành hoặc tán công cho đủ (người vào sau cùng hiện viền đỏ "Dư"). Nút **Tự sắp xếp** ở tab Đội hình làm hộ: hợp người yếu nhất vào người mạnh nhất cùng môn, hết cặp cùng môn thì tán công người yếu nhất (yếu = phẩm thấp, rồi tu vi thấp, rồi vào sau). Thả lên thân người khác là **hợp thành** (xem mục Cảnh giới & hợp thành); thả gần sát người khác mà không trúng thân (lệch dưới 0,4 cả ngang lẫn sâu) thì hai người đổi chỗ. Chuột trái chỉ để xem chỉ số, không đổi vị trí. Muốn bớt người thì phế bỏ. Người chơi đổi chỗ tùy ý trong pha chuẩn bị.
 
 | Đệ tử | HP | Tác dụng | Tầm |
 |---|---|---|---|
@@ -61,6 +61,19 @@ Hệ khắc tương ứng: Mộc bị Kim khắc, Thủy bị Thổ khắc, Hỏ
 | **Kiếm tu** | 24 | 8 sát thương/giây | 4 |
 | **Lôi phù sư** | 26 | 5 sát thương/giây, làm chậm mục tiêu 25% trong 1 giây, đánh lại thì làm mới thời gian | 3 |
 | **Đan sư** | 30 | Mỗi giây hồi 6 HP cho đồng môn khác thiếu nhiều HP nhất trong tầm 3, cùng sơn môn; đồng thời có đòn đánh thường (công gốc 3) theo nhịp riêng | 3 |
+
+### Phẩm chất
+
+Đệ tử chiêu mộ trên vòng Bát Quái mang một phẩm, nhân công, máu và hồi máu (không đổi tốc đánh, tầm):
+
+| Phẩm | Hệ số | Màu |
+|---|---|---|
+| Ngoại môn | ×1,00 | xám |
+| Nội môn | ×1,15 | lam |
+| Chân truyền | ×1,35 | tím |
+| Thiên kiêu | ×1,70 | vàng |
+
+Tỉ lệ ra phẩm theo n = số cung trên bàn cùng môn với đường trúng (Ngoại môn / Nội môn / Chân truyền / Thiên kiêu, %): n = 3 → 70/24/5/1; 4 → 50/35/12/3; 5 → 30/42/22/6; 6–8 → 10/45/33/12; cả 9 cung một môn → chắc chắn Thiên kiêu. Đệ tử khởi đầu, Thu Đồ và đệ tử mua ở Phường Thị luôn Ngoại môn. Hợp thành: người nhận giữ phẩm của mình. Phẩm hiện ở tooltip, panel Nhân vật (chữ màu) và vòng màu dưới chân (Nội môn trở lên); ra Chân truyền/Thiên kiêu có banner riêng.
 
 ## Cảnh giới & hợp thành
 

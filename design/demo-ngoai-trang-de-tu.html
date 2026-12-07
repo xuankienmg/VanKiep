@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vận Kiếp · Ngoại trang đệ tử</title>
+<style>
+  :root{color-scheme:dark;background:#15130f;color:#f2e7d3;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:clamp(17px,4vw,45px)}
+  h1,h2,p{margin:0}h1{color:#efd098;font:700 clamp(29px,5vw,49px) Cambria,Georgia,serif}
+  header p,.design{color:#c2b59f}header{margin-bottom:17px}
+  .sects{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .sect{font:inherit;color:#f2e7d3;background:#242019;border:1px solid #5c4a33;border-radius:5px;padding:6px 12px;cursor:pointer}
+  .sect[aria-pressed=true]{border-color:#e5bd71;color:#f1d49b;background:#32291c}.sect:focus-visible{outline:2px solid #f5d78f;outline-offset:3px}
+  .ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .rank{font:inherit;text-align:left;border:1px solid #5c4a33;border-radius:6px;color:inherit;background:#242019;padding:12px;cursor:pointer}
+  .rank[aria-pressed=true]{border-color:#e5bd71;background:#32291c}
+  .rank:focus-visible{outline:2px solid #f5d78f;outline-offset:3px}
+  .rank img{width:100%;height:clamp(114px,24vw,220px);display:block;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 5px 7px #0f0d09)}
+  .rank strong{display:block;margin-top:7px;color:#f1d49b}
+  .design{display:block;font-size:.86rem}
+  section{margin-top:20px}h2{font-size:1rem;margin-bottom:8px;color:#ebd1a0}
+  .arena{aspect-ratio:900/380;position:relative;overflow:hidden;border:1px solid #6b573c;border-radius:6px;background:#5c6b53 url("../godot/assets/backgrounds/forest/bamboo.png") center/100% 100%}
+  .arena::after{content:"";position:absolute;inset:0;pointer-events:none;background:#1c1c1226}
+  .actor{display:block;position:absolute;width:10%;height:18.5%;bottom:18%;left:45%;z-index:1;object-fit:contain;object-position:bottom center;filter:drop-shadow(1px 3px 2px #1e180ed9)}
+  .opponent{left:69%;bottom:20%}
+  #breakthrough{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+  .effect-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .caption{color:#c2b59f;margin-top:7px;font-size:.88rem}
+  @media(max-width:500px){.ranks{gap:5px}.rank{padding:6px}.rank img{height:104px}.design{font-size:.75rem}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ngoại trang đệ tử</h1>
+    <p>Chọn môn và cảnh giới để xem ngoại trang trên sân Thung lũng trúc.</p>
+  </header>
+  <div class="sects" role="group" aria-label="Chọn môn">
+    <button type="button" class="sect" aria-pressed="false" data-sect="body">Thể tu</button>
+    <button type="button" class="sect" aria-pressed="true" data-sect="sword">Kiếm tu</button>
+    <button type="button" class="sect" aria-pressed="false" data-sect="thunder">Lôi phù sư</button>
+    <button type="button" class="sect" aria-pressed="false" data-sect="healer">Đan sư</button>
+  </div>
+  <div class="ranks" role="group" aria-label="Cảnh giới của đệ tử">
+    <button class="rank" type="button" aria-pressed="false" data-rank="0">
+      <img src="../godot/assets/characters_chibi/kiem_tu.png" alt="">
+      <strong>Luyện Khí</strong><span class="design">Áo ngà · bản hiện tại</span>
+    </button>
+    <button class="rank" type="button" aria-pressed="true" data-rank="1">
+      <img src="parallax-art/kiem-tu-truc-co.png" alt="">
+      <strong>Trúc Cơ</strong><span class="design">Áo lam sẫm · viền ngọc</span>
+    </button>
+    <button class="rank" type="button" aria-pressed="false" data-rank="2">
+      <img src="parallax-art/kiem-tu-kim-dan.png" alt="">
+      <strong>Kim Đan</strong><span class="design">Áo ngà viền vàng · đai son</span>
+    </button>
+  </div>
+  <section aria-labelledby="battle-preview">
+    <h2 id="battle-preview">Thử ở kích thước trên sân</h2>
+    <div class="arena">
+      <img id="actor" class="actor" src="parallax-art/kiem-tu-truc-co.png" alt="Kiếm tu Trúc Cơ">
+      <img class="actor opponent" src="../godot/assets/enemies_chibi/yeu_lang.png" alt="Yêu lang để đối chiếu kích thước">
+      <canvas id="breakthrough" width="900" height="380" aria-hidden="true"></canvas>
+    </div>
+    <div class="effect-buttons" role="group" aria-label="Phát thử hiệu ứng đột phá">
+      <button class="sect" type="button" id="play-truc-co">Phát đột phá Trúc Cơ</button>
+      <button class="sect" type="button" id="play-kim-dan">Phát đột phá Kim Đan</button>
+    </div>
+    <p id="caption" class="caption" role="status">Trúc Cơ · Lam sẫm và viền ngọc làm nổi rõ dáng áo.</p>
+  </section>
+</main>
+<script>
+const cards = [...document.querySelectorAll("[data-rank]")];
+const sectButtons = [...document.querySelectorAll("[data-sect]")];
+const actor = document.getElementById("actor");
+const sects = {
+  body: { name:"Thể tu", sprite:"the_tu", outfit:"the-tu",
+    designs:["Tăng bào · bản hiện tại", "Băng tay lam · giáp đồng", "Giáp tay vàng · áo khoác đỏ son"] },
+  sword: { name:"Kiếm tu", sprite:"kiem_tu", outfit:"kiem-tu",
+    designs:["Áo ngà · bản hiện tại", "Áo lam sẫm · viền ngọc", "Áo ngà viền vàng · đai son"] },
+  thunder: { name:"Lôi phù sư", sprite:"loi_phu_su", outfit:"loi-phu",
+    designs:["Áo tím · bản hiện tại", "Áo chàm · phù viền xanh", "Áo tím mận · lôi phù viền vàng"] },
+  healer: { name:"Đan sư", sprite:"dan_su", outfit:"dan-su",
+    designs:["Áo lục nhạt · bản hiện tại", "Áo xanh ngọc · tay áo màu kem", "Áo ngà phối lục · lư hương vàng"] },
+};
+let currentSect = "sword";
+let currentRank = 1;
+const fx = document.getElementById("breakthrough").getContext("2d");
+let animationFrame;
+
+function cancelBreakthrough() {
+  cancelAnimationFrame(animationFrame);
+  fx.clearRect(0, 0, 900, 380);
+}
+
+function paintBreakthrough(t, gold) {
+  const x = 450;
+  const y = 280;
+  const color = gold ? "#ffd077" : "#83ffe0";
+  const fade = Math.min(1, t / .13, (1 - t) / .38);
+  const expansion = Math.max(0, (t - .22) / .78);
+  const radius = 15 + (gold ? 69 : 49) * expansion;
+  fx.clearRect(0, 0, 900, 380);
+  fx.save();
+  fx.strokeStyle = fx.fillStyle = color;
+  fx.shadowColor = color;
+  fx.shadowBlur = gold ? 18 : 11;
+  fx.globalAlpha = fade;
+  fx.lineWidth = 2.5;
+  for (let ring = 0; ring < (gold ? 2 : 1); ring++) {
+    const spin = t * Math.PI * (ring ? -2.2 : 2.6) + ring * Math.PI;
+    fx.beginPath();
+    fx.ellipse(x, y, radius * (1 - ring * .18), radius * (.78 - ring * .12), 0, spin, spin + Math.PI * 1.35);
+    fx.stroke();
+  }
+  if (gold) {
+    fx.beginPath();
+    fx.arc(x, y - 24 - 18 * t, 5 + 4 * Math.sin(t * Math.PI), 0, Math.PI * 2);
+    fx.fill();
+  }
+  for (let i = 0; i < (gold ? 16 : 10); i++) {
+    const angle = i * 2.399963 + t * 1.6;
+    const distance = radius * (.5 + (i % 4) * .15);
+    const px = x + Math.cos(angle) * distance;
+    const py = y + Math.sin(angle) * distance * .8 - t * 30;
+    fx.beginPath();
+    fx.moveTo(px, py + 3);
+    fx.lineTo(px, py - 4);
+    fx.stroke();
+  }
+  fx.restore();
+}
+
+function playBreakthrough(targetRank) {
+  cancelBreakthrough();
+  currentRank = targetRank - 1;
+  renderOutfits();
+  let start;
+  const duration = targetRank === 2 ? 1650 : 1150;
+  function frame(time) {
+    start ??= time;
+    const progress = Math.min(1, (time - start) / duration);
+    if (progress >= .34 && currentRank !== targetRank) {
+      currentRank = targetRank;
+      renderOutfits();
+    }
+    paintBreakthrough(progress, targetRank === 2);
+    if (progress < 1) animationFrame = requestAnimationFrame(frame);
+    else cancelBreakthrough();
+  }
+  animationFrame = requestAnimationFrame(frame);
+}
+
+document.getElementById("play-truc-co").addEventListener("click", () => playBreakthrough(1));
+document.getElementById("play-kim-dan").addEventListener("click", () => playBreakthrough(2));
+
+function renderOutfits() {
+  const sect = sects[currentSect];
+  const base = `../godot/assets/characters_chibi/${sect.sprite}`;
+  const paths = currentSect === "sword"
+    ? [base + ".png", "parallax-art/kiem-tu-truc-co.png", "parallax-art/kiem-tu-kim-dan.png"]
+    : [base + ".png", base + "_truc_co.png", base + "_ket_dan.png"];
+  for (const button of sectButtons) button.setAttribute("aria-pressed", String(button.dataset.sect === currentSect));
+  for (const [rank, card] of cards.entries()) {
+    card.setAttribute("aria-pressed", String(rank === currentRank));
+    card.querySelector("img").src = paths[rank];
+    card.querySelector(".design").textContent = currentSect === "sword" ? sect.designs[rank] : sect.name;
+  }
+  const realm = cards[currentRank].querySelector("strong").textContent;
+  actor.src = paths[currentRank];
+  actor.alt = sect.name + " " + realm;
+  document.getElementById("caption").textContent = sect.name + " · " + realm;
+}
+
+for (const button of sectButtons) {
+  button.addEventListener("click", () => {
+    cancelBreakthrough();
+    currentSect = button.dataset.sect;
+    renderOutfits();
+  });
+}
+for (const card of cards) {
+  card.addEventListener("click", () => {
+    cancelBreakthrough();
+    currentRank = Number(card.dataset.rank);
+    renderOutfits();
+  });
+}
+renderOutfits();
+</script>
+</body>
+</html>

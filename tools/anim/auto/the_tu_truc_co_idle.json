@@ -1,8 +1,47 @@
 {
  "name": "the_tu_truc_co_idle",
  "src": "godot/assets/characters_chibi/the_tu_truc_co.png",
- "frames": 24,
- "fps": 12,
- "eyes": [[130,58,142,67]],
- "blink": [17, 18]
+ "frames": 36,
+ "fps": 15,
+ "eyes": [
+  [
+   130,
+   58,
+   142,
+   67
+  ]
+ ],
+ "blink": [
+  25,
+  26
+ ],
+ "rest_cycle": true,
+ "amp": {
+  "breath": 1.45,
+  "flutter": 0,
+  "sway": 0.48,
+  "head": 0.45
+ },
+ "rig": {
+  "streamers": [
+   [
+    118,
+    148,
+    44,
+    172,
+    24,
+    2.1,
+    -0.2
+   ],
+   [
+    135,
+    157,
+    130,
+    209,
+    22,
+    1.5,
+    -1.0
+   ]
+  ]
+ }
 }

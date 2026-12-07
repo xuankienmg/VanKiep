@@ -195,6 +195,8 @@ Bốn cột theo môn, mỗi cột đi thẳng ra ngoài trên một lane cố �
 | `tm.ket_dan` | Kết Đan Đạo Quả | trung | 5 | 4 / −1 | tm.tu_vi_khoi_dau | Mỗi Kết Đan thêm +1 Đạo Vận |
 | `tm.truyen_cong` ◇ | Truyền Công | trung | 8 | 4 / 0 | tm.phe_bo | Phế bỏ đệ tử tu vi ≥ 3 có thể chọn truyền cho đồng môn (mục 6) |
 | `tm.doi_linh_can` ◇ | Tẩy Linh Căn | trung | 5 | 4 / 1 | tm.phe_bo | Mỗi đợt 1 lần: đổi linh căn 1 đệ tử Luyện Khí |
+| `tm.khai_son_1` | Khuếch Sơn Môn | trung | 5 | 3 / 0 | moc.can_cot hoặc tm.chon_mon | Giới hạn đệ tử vào trận +1 (`unit.cap`, thêm 2026-12-07) |
+| `tm.khai_son_2` | Vạn Đồ Phong | trung | 8 | 5 / 1 | tm.truyen_cong hoặc tm.doi_linh_can | Giới hạn đệ tử vào trận +1 nữa (`unit.cap`, thêm 2026-12-07) |
 | `tm.song_khoi` | Song Môn Khai Sơn | đại | 10 | 5 / 0 | all: tm.ket_dan, tm.doi_linh_can | +1 đệ tử Luyện Khí khởi đầu nữa |
 | `tm.mon_ngu_thu` | Ngự Thú Tông | Sắp có | 12 | 6 / −1 | tm.song_khoi | Mở môn Ngự Thú sư (đợt 2) |
 | `tm.mon_tran` | Trận Đạo Tông | Sắp có | 12 | 6 / 0 | tm.song_khoi | Mở môn Trận sư (đợt 2) |

@@ -56,11 +56,11 @@ func _init() -> void:
 
 	print("== Tóm tắt đội hình")
 	var G2 = Game.new(3)
-	check(PlayUI.team_summary(G2).begins_with("Đội hình: 0 đệ tử trên sân · khắc 0/"), "ván mới: chưa có đệ tử")
+	check(PlayUI.team_summary(G2).begins_with("Đội hình: 0/%d đệ tử trên sân · khắc 0/" % G2.unit_cap()), "ván mới: chưa có đệ tử")
 
 	print("== Chữ cảnh giới kế")
-	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d lần hợp → Trúc Cơ" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
-	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.TRUC_CO_PTS}) == "còn %d lần hợp → Kết Đan" % (Game.KET_DAN_PTS - Game.TRUC_CO_PTS), "Trúc Cơ")
+	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d tu vi → Trúc Cơ" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
+	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.TRUC_CO_PTS}) == "còn %d tu vi → Kết Đan" % (Game.KET_DAN_PTS - Game.TRUC_CO_PTS), "Trúc Cơ")
 	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "đã tới Kết Đan", "Kết Đan")
 
 	print("== Tooltip đệ tử")
@@ -72,9 +72,18 @@ func _init() -> void:
 	var joined := "\n".join(tip)
 	check(joined.contains("Máu %d" % ceili(gt.u_max_hp(ut))) and joined.contains("Công %.1f" % gt.u_dmg(ut)) \
 		and joined.contains("Tốc đánh %.1f/s" % gt.u_aspd(ut)) and joined.contains("Tầm %.1f" % gt.u_range(ut)), "đủ 4 chỉ số lúc chuẩn bị")
-	check(tip[1].begins_with("Trúc Cơ") and joined.contains("Hồi %.1f" % gt.u_heal(ut)), "Đan sư Trúc Cơ: có cảnh giới và chỉ số Hồi")
+	check(tip[1].begins_with("Trúc Cơ") and joined.contains("Hồi %.1f" % gt.u_heal(ut)) == (gt.u_heal(ut) > 0.0), "Đan sư Trúc Cơ: có cảnh giới; chỉ hiện Hồi khi có chỉ số hồi")
+	ut.skills = {"dan.a": 1}
+	check("\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư có Hồi Xuân Đan: hiện chỉ số Hồi")
+	ut.skills = {"dan.doc_dan": 1}
+	check(not "\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư không có bị động hồi: ẩn chỉ số Hồi")
 	var uk: Dictionary = gt.recruit("kiem", 1, "Kim")
 	check(not "\n".join(PlayUI.unit_tip(gt, uk)).contains("Hồi"), "Kiếm tu không có chỉ số Hồi")
+	var gq = Game.new(5)
+	var uq: Dictionary = gq.recruit("kiem", 1, "Kim", null, "", 2)
+	check(PlayUI.unit_tip(gq, uq)[0].contains("Chân truyền"), "Tooltip hiện tên phẩm khi q > 0")
+	var up: Dictionary = gq.recruit("kiem", 1, "Kim")
+	check(not PlayUI.unit_tip(gq, up)[0].contains("Ngoại môn"), "Ngoại môn không ghi tên bậc")
 	var bt = gt.begin_battle()
 	var fu = bt.units[0]
 	fu.hp = fu.max_hp * 0.5

@@ -5,7 +5,6 @@
   "pierce": "melee/thrust",
   "thunder_blast": "lightning/thunderclap",
   "stun": "status/stunned",
-  "slow": "arcane/time-stop",
   "thorns": "nature/thorns",
   "shield": "impacts/shield-block",
   "guard": "impacts/parry",

@@ -243,6 +243,18 @@ def _idle_offset(x: float, y: float, t: float, rig: dict, amp: dict) -> tuple:
     ph = tau * 2 * t - 2.6 * au
     dy += amp['flutter'] * w * math.sin(ph)
     dx += 0.45 * amp['flutter'] * w * (1 if u > 0 else -1) * math.sin(ph + 1.1)
+    for root_x, root_y, tip_x, tip_y, radius, amplitude, phase in rig.get('streamers', []):
+        vx, vy = tip_x - root_x, tip_y - root_y
+        length = math.hypot(vx, vy)
+        along = min(1.0, max(0.0, ((x - root_x) * vx + (y - root_y) * vy) / length**2))
+        distance = math.hypot(x - root_x - along * vx, y - root_y - along * vy)
+        weight = along**1.6 * (1 - _smooth(0.25 * radius, radius, distance))
+        if weight:
+            delay = phase - 1.5 * along
+            # A travelling bend normal to the strand. At the loop seam its shape is the source art.
+            bend = amplitude * weight * (math.sin(tau * t + delay) - math.sin(delay))
+            dx -= vy / length * bend
+            dy += vx / length * bend
     return dx * k, dy * k
 
 
@@ -342,16 +354,25 @@ def auto(cfg_path: str) -> None:
     frames = []
     for i in range(n):
         t = i / n
+        if cfg.get('rest_cycle', False):
+            # Start on the original sprite and ease back to it at the loop seam.
+            if i == 0:
+                frames.append(src.copy())
+                continue
+            strength = (1 - math.cos(2 * math.pi * t)) / 2
+        else:
+            strength = 1.0
+        frame_amp = {key: value * strength for key, value in amp.items()}
         canvas = Image.new('RGBA', src.size, (0, 0, 0, 0))
-        canvas.alpha_composite(_warp(closed if (i in blink and cfg.get('eyes')) else body, rig, t, amp, offset=offset))
+        canvas.alpha_composite(_warp(closed if (i in blink and cfg.get('eyes')) else body, rig, t, frame_amp, offset=offset))
         for m in props:
             layer = src.copy()
             layer.putalpha(ImageChops.multiply(a, m))
             bx = m.getbbox()
             piv = ((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2)
             wv = _wave(t, 1, 0.15)
-            canvas.alpha_composite(_transform(layer, piv, float(pr.get('sway_deg', 3)) * _wave(t, 1, 0.35), 1, 1,
-                                              0, -float(pr.get('bob', 4)) * wv))
+            canvas.alpha_composite(_transform(layer, piv, strength * float(pr.get('sway_deg', 3)) * _wave(t, 1, 0.35), 1, 1,
+                                              0, -strength * float(pr.get('bob', 4)) * wv))
         frames.append(canvas)
     print(f"rig: chân {rig['feet']}, đỉnh {rig['top']}, trục {rig['spine']:.0f}, nửa ngang {rig['half']:.0f}; "
           f'{len(props)} đạo cụ bay')

@@ -4,7 +4,7 @@ extends RefCounted
 ## Chỉ số chính: máu, công, tốc đánh (đòn/giây), tầm đánh (đo thẳng theo cả vị trí lẫn độ sâu).
 ## Thua khi cả đội gục (hoặc hết giờ): mất 1 máu cho mỗi yêu còn sống / chưa xuất hiện, boss tính BOSS_LOSS.
 ## Thứ tự mỗi bước: yêu xuất hiện → di chuyển → đánh & thần thông → chiêu boss → hồi máu → hồi sinh → kiểm tra kết thúc.
-## Máu/công yêu = chỉ số gốc × ENEMY_*_MULT × VK.wave_scale(đợt) (cả yêu do boss triệu).
+## Máu/công yêu = chỉ số gốc × ENEMY_*_MULT × VK.wave_scale(đợt) (cả yêu do boss triệu); boss nhân thêm BOSS_*_MULT.
 
 const VK = preload("res://scripts/data.gd")
 const Passives = preload("res://scripts/passives.gd")
@@ -13,6 +13,16 @@ const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 3.25 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25)
 static var ENEMY_DMG_MULT := 1.0
+## Hệ số riêng cho boss (nhân thêm sau ENEMY_*_MULT): boss không được nhân số lượng theo đợt nên tụt sau yêu thường.
+static var BOSS_HP_MULT := 2.0 # 2026-12-07: 1 → 2
+static var BOSS_DMG_MULT := 1.5 # 2026-12-07: 1 → 1,5
+## Nhịp ra yêu: mỗi nhóm thả SPAWN_PACK con cùng lúc (rải 3 hàng), cách nhau SPAWN_EVERY giây.
+## 2026-12-07: 1 con/1 s → 3 con/1,5 s (2 con/giây mỗi nhóm, ra thành từng đợt dồn).
+static var SPAWN_PACK := 3
+static var SPAWN_EVERY := 1.5
+## Hồi chiêu nền giữa hai nhịp hồi máu của Đan sư (giây, ở tốc đánh 1,0). Tốc đánh / Hồi Xuân Đan / aura chia nhỏ mức này.
+## 2026-12-07: trước là 1/tốc đánh (~1 s) → 2 s.
+static var HEAL_CD := 2.0
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
 const C_BAD := Color(0.95, 0.45, 0.4)
@@ -49,6 +59,16 @@ var vfx: Array = [] # hiệu ứng đòn đánh/âm thanh cho lớp hiển thị
 var fxdup := {} # khoá vfx đã phát trong bước hiện tại (gộp hiệu ứng trùng)
 var fxlast := {} # lần phát vfx gần nhất theo khoá (cho hiệu ứng có thời gian chờ)
 var sfx_q: Array = [] # tên âm phụ (khắc hệ, boss xuất hiện) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
+## Phản ứng nhận đòn cho lớp hiển thị (chớp, giật lùi, tia va chạm, ngưng khung…): {tgt, kind, el, heavy}.
+## kind: "hit" (trúng, mất máu) | "dodge" (né) | "armor" (giáp/miễn nuốt hết) | "kill" (yêu bị hạ).
+## heavy: đòn khắc hành lên yêu, đòn boss lên đệ tử, hạ yêu bằng đòn khắc. Chỉ ghi, không ảnh hưởng mô phỏng.
+var hits: Array = []
+const HITS_MAX := 128 # chạy headless (test/bot) không ai đọc: chặn trên để khỏi phình
+
+
+func react(tgt, kind: String, el := "", heavy := false) -> void:
+	if hits.size() < HITS_MAX:
+		hits.append({"tgt": tgt, "kind": kind, "el": el, "heavy": heavy})
 const KHAC_SFX := {"Kim": "khac_kim", "Mộc": "khac_moc", "Thủy": "khac_thuy", "Hỏa": "khac_hoa", "Thổ": "khac_tho"}
 
 
@@ -78,8 +98,9 @@ func _init(game) -> void:
 	var idx := 0
 	for grp in VK.WAVES[g.wave - 1]:
 		var i := 0
-		for c in VK.group_count(grp, g.wave):
-			q.append({"t": 2.0 if VK.is_boss(grp[0]) else float(i), "type": grp[0], "el": grp[1], "i": idx})
+		for c in VK.group_count(grp, g.wave, g.surge):
+			var ts: float = 2.0 if VK.is_boss(grp[0]) else floorf(float(i) / SPAWN_PACK) * SPAWN_EVERY
+			q.append({"t": ts, "type": grp[0], "el": grp[1], "i": idx})
 			i += 1
 			idx += 1
 	q.sort_custom(func(a, b): return a.t < b.t if a.t != b.t else a.i < b.i)
@@ -88,13 +109,37 @@ func _init(game) -> void:
 		q[k].row = 1.0 if VK.is_boss(q[k].type) else float(ROW_CYCLE[k % 3])
 
 
+## (máu, công) thật của một yêu loại `type` ở đợt `wave`: gốc × ENEMY_*_MULT × VK.wave_scale × (BOSS_*_MULT × surge nếu boss).
+## surge = Game.surge (yêu triều cảm ứng): yêu thường nhận qua số lượng (VK.group_count), boss nhận qua máu/công.
+static func enemy_stats(type: String, wave: int, surge := 1.0) -> Vector2:
+	var d = VK.ENEMY[type]
+	var ws: Vector2 = VK.wave_scale(wave)
+	var hp: float = d.hp * ENEMY_HP_MULT * ws.x
+	var dmg: float = d.dmg * ENEMY_DMG_MULT * ws.y
+	if VK.is_boss(type):
+		hp *= BOSS_HP_MULT * surge
+		dmg *= BOSS_DMG_MULT * surge
+	return Vector2(hp, dmg)
+
+
+## Phần máu đội còn lại (0..1): tổng máu đệ tử còn sống / tổng máu tối đa. Dùng cho yêu triều cảm ứng.
+func team_hp_ratio() -> float:
+	var hp := 0.0
+	var mx := 0.0
+	for u in units:
+		mx += u.max_hp
+		if u.alive:
+			hp += maxf(0.0, u.hp)
+	return hp / mx if mx > 0.0 else 0.0
+
+
 func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	var d = VK.ENEMY[sp.type]
-	var ws: Vector2 = VK.wave_scale(g.wave)
-	var hp: float = d.hp * ENEMY_HP_MULT * ws.x
+	var st := enemy_stats(sp.type, g.wave, g.surge)
+	var hp: float = st.x
 	var e := {
 		"is_unit": false, "type": sp.type, "el": sp.el, "pos": pos,
-		"hp": hp, "max_hp": hp, "sp": d.sp, "dmg": d.dmg * ENEMY_DMG_MULT * ws.y, "boss": VK.is_boss(sp.type),
+		"hp": hp, "max_hp": hp, "sp": d.sp, "dmg": st.y, "boss": VK.is_boss(sp.type),
 		"aspd": float(d.aspd), "range": float(d.range),
 		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": d.n,
 		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)), "prev_row": float(sp.get("row", 1.0)),
@@ -276,14 +321,18 @@ func hit(src, tgt, base: float) -> void:
 	if tgt.is_unit:
 		if tgt.inv_t > 0.0:
 			add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
+			react(tgt, "armor", src.el)
 			return
 		var inc: Array = PassiveFx.incoming(self, src, tgt, d) # né, giảm sát thương, giáp
 		if inc.is_empty():
-			return # bị né: không có phản ứng khi bị đánh
+			react(tgt, "dodge", src.el)
+			return # bị né: không mất máu
 		d = inc[0]
 		if d <= 0.0:
+			react(tgt, "armor", src.el)
 			PassiveFx.on_hit_taken(self, src, tgt, inc[1]) # giáp nuốt hết vẫn phản/làm chậm
 			return
+		react(tgt, "hit", src.el, src.get("boss", false))
 		tgt.hp -= d
 		if tgt.hp <= 0.0 and tgt.ult and tgt.sect == "the" and not tgt.kt_used:
 			tgt.hp = 1.0
@@ -298,6 +347,7 @@ func hit(src, tgt, base: float) -> void:
 			tgt["last_src"] = src # Phần Thiên nổ lan ghi cho người hạ yêu
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
+		react(tgt, "hit", src.el, tgt.last_khac)
 	if tgt.is_unit:
 		add_num(tgt, d, "hurt", C_HURT) # đệ tử mất máu: luôn đỏ cam, không dùng màu khắc (xanh trên đệ tử dễ hiểu nhầm)
 	else:
@@ -363,8 +413,10 @@ func step() -> void:
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
+				var sa: float = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow"))
 				in_r[0].slow_t = 1.0
-				in_r[0].slow_amt = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow"))
+				in_r[0].slow_amt = sa
+				_loi_splash(u, in_r[0], sa, ev)
 			PassiveFx.after_attack(self, u, in_r, ev)
 		if u.act and t >= u.act_next - EPS:
 			u.act_next += float(VK.SECT[u.sect].active.cd)
@@ -413,6 +465,7 @@ func step() -> void:
 			e.alive = false
 			e.death_t = 0.6
 			killed.append(e)
+			react(e, "kill", "", e.last_khac)
 			add_vfx("enemy_die", e.pos, e.pos, Color.WHITE, 0.3, e.row, e.row)
 			note("Diệt %s%s." % [e.name, " bằng đòn khắc" if e.last_khac else ""])
 			PassiveFx.on_kill(self)
@@ -428,8 +481,10 @@ func step() -> void:
 					credit(k.get("last_src"), o, bd)
 					o.hp -= bd
 					add_fx(o.pos, str(int(bd)), C_BAD, 0.0, false, false, o.row)
+					react(o, "hit", "Hỏa")
 					if o.hp <= 0.0:
 						o.alive = false
+						react(o, "kill")
 						PassiveFx.on_kill(self)
 
 	_boss_skills()
@@ -437,7 +492,7 @@ func step() -> void:
 	# hồi máu
 	var low_mul: float = float(m.get("low_hp_heal_mult", 1.0))
 	for u in alive_u:
-		if u.sect != "dan":
+		if u.sect != "dan" or g.u_heal(u.u) <= EPS: # Đan không có chỉ số hồi máu (chưa có bị động hồi) thì không hồi theo nhịp
 			continue
 		u.cd = maxf(0.0, u.cd - DT)
 		if u.cd > EPS:
@@ -450,7 +505,7 @@ func step() -> void:
 			var rb: float = b.hp / b.max_hp
 			return ra < rb if absf(ra - rb) > EPS else a.ord < b.ord)
 		PassiveFx.heal_round(self, u, c, low_mul)
-		u.cd = 1.0 / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd)))
+		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd)))
 		u.atk_t = 0.28
 
 	# hồi sinh: Cửu Chuyển (Đan sư) trước, rồi Bất Diệt Đan
@@ -509,7 +564,7 @@ func _lose() -> void:
 		var saved := loss / 2 # giữ phần làm tròn xuống → mất phần làm tròn lên
 		loss -= saved
 		add_fx(1.0, "Hộ Sơn Trận chặn %d!" % saved, C_BLUE, 0.0, true, true, 1.0)
-		note("Hộ Sơn Trận: lần thua này chỉ mất %d máu (chặn %d)." % [loss, saved])
+		note("Hộ Sơn Trận: lần thua này chỉ mất %d linh mạch (chặn %d)." % [loss, saved])
 	g.veins -= loss
 	veins_lost = loss
 	if loss > 0:
@@ -517,6 +572,22 @@ func _lose() -> void:
 		add_fx(1.0, "−%d máu" % loss, C_LEAK, 0.0, true, true, 1.0)
 		note("Đội hình gục ngã, còn %d yêu: −%d máu." % [survivors, loss])
 
+
+## Lôi bạo (bẩm sinh): đòn thường của Lôi phù sư nổ lan lên yêu khác quanh mục tiêu; yêu bị lan cũng chậm.
+## Bán kính / % cộng thêm từ Chưởng Tâm Lôi (splash_up), trần FX_CAPS. Đòn lan không gọi after_attack (không dây chuyền).
+func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
+	var r: float = minf(float(VK.FX_CAPS.splash_r), VK.LOI_SPLASH_R + PassiveFx.splash_bonus(u, "r"))
+	var pct: float = minf(float(VK.FX_CAPS.splash_pct), VK.LOI_SPLASH_PCT + PassiveFx.splash_bonus(u, "pct"))
+	if pct <= 0.0:
+		return
+	var any := false
+	for o in enemies:
+		if o.alive and o != tg and dist(o, tg) <= r + EPS:
+			ev.append([u, o, PassiveFx.strike(self, u, o, u.dmg * pct)[0]])
+			PassiveFx.apply_slow(o, slow_amt, 1.0) # không hạ cấp chậm mạnh/lâu hơn đang có (Lôi Võng, Quý Thủy…)
+			any = true
+	if any:
+		PassiveFx.emit(self, "blast", u, tg, 0.5)
 
 ## Kĩ năng chủ động (từ Trúc Cơ). Sát thương đi qua hit() nên vẫn chịu ngũ hành & giảm sát thương.
 func _cast_active(u, ev: Array) -> void:
@@ -553,6 +624,9 @@ func _cast_active(u, ev: Array) -> void:
 				add_fx(u.pos, "Lôi Võng!", C_YEL, -30.0, true, true, u.row)
 		"dan":
 			# Thanh Mộc Đan Lô: đồng môn (kể cả mình) trong bán kính hồi dần (dùng chung ô hot với Cam Lộ: lấy mức lớn hơn)
+			u["lo_t"] = VK.DAN_LO_DUR # lò đang cháy: Bạo Khí Đan Hương (lo_power) đọc vị trí lò
+			u["lo_pos"] = u.pos
+			u["lo_row"] = u.row
 			for o in units:
 				if o.alive and dist(u, o) <= VK.DAN_LO_RADIUS + EPS:
 					o.hot = maxf(float(o.hot) if float(o.hot_t) > 0.0 else 0.0, VK.DAN_LO_HPS * u.pm)
