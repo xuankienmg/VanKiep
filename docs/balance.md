@@ -240,4 +240,11 @@ Bù lại bằng **giảm tỉ lệ ra Chân truyền / Thiên kiêu** (người
 | 0,5 | Nội môn | 35,3% | 70,0% |
 | **0,5 (chốt)** | **Ngoại môn** | **34,3%** | **70,3%** |
 
-Chốt f = 0,5 dồn về Ngoại môn (tỉ lệ Nội môn giữ nguyên): `Game.Q_WEIGHTS` thang ×10 = n3 730/240/25/5, n4 575/350/60/15, n5 440/420/110/30, n6–8 325/450/165/60, n9 Thiên kiêu 100%. Cây trống về gần mốc trước khi tăng sức mạnh (32,7%); **cây đầy chững ~70%** (mốc cũ 66%) — giảm tỉ lệ phẩm thêm không kéo xuống được, muốn hạ phải chỉnh cây/kinh tế.
+Chốt f = 0,5 dồn về Ngoại môn (tỉ lệ Nội môn giữ nguyên): `Game.Q_WEIGHTS` thang ×10 = n3 730/240/25/5, n4 575/350/60/15, n5 440/420/110/30, n6–8 325/450/165/60, n9 Thiên kiêu 100%. Bảng chốt bằng `balance.gd` (N = 300, cùng trọng số; lệch vài điểm so với dòng dò ở trên do sai số):
+
+| Phương án | Thắng | Hợp/ván | Thua/ván |
+|---|---|---|---|
+| Có phẩm, cây trống | **34,7%** | 79,0 | 1,55 |
+| Có phẩm, cây đầy | **67,7%** | 178,1 | 0,24 |
+
+Theo phẩm cao nhất ở đợt 1–5 (cây trống): Thiên kiêu 53 ván thắng 79,2%; Chân truyền 76 ván 39,5%; chỉ Ngoại/Nội môn 171 ván 18,7%. Cây trống về gần mốc trước khi tăng sức mạnh (32,7%); cây đầy ~68–70% (mốc cũ 66%) — giảm tỉ lệ phẩm thêm không kéo xuống rõ, muốn hạ phải chỉnh cây/kinh tế.
