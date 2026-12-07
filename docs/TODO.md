@@ -10,6 +10,13 @@ Ngày 2026-12-04 đã đổi tên "Khai quẻ" thành "Chiêu mộ" trong game v
 - `godot/scripts/meta.gd` dòng ~165–166: "Khai quẻ đầu miễn phí", "Lần khai quẻ đầu mỗi đợt".
 - `cay-ky-nang-dac-ta.md`: 3 chỗ.
 
+## Phần còn lại của việc định hình vai 4 môn (2026-12-07)
+
+Spec: `docs/superpowers/specs/2026-12-07-vai-mon-phai-design.md`.
+
+- Icon mới cho bị động **Chưởng Tâm Lôi** (`loi.ho_the`, đang mượn icon Ngũ Lôi Oanh Đỉnh) và **Bạo Khí Đan Hương** (`dan.kim_dan`, đang mượn icon Bách Thảo Quyết). Icon cũ `dan.kim_dan_cu.png` và ô atlas cũ của `loi.ho_the` không còn dùng.
+- Hiện đặc tính bẩm sinh của môn trên UI (Lôi: đòn đánh nổ lan; Đan: đòn đánh gây độc). UI hiện chỉ hiện tên thần thông.
+
 ## Thêm môn phái mới (đề xuất 2026-12-04, chưa chọn)
 
 Bốn môn hiện có, mỗi môn một vai: Thể tu chặn tuyến đầu, Kiếm tu gây sát thương tầm xa, Lôi phù sư đánh diện rộng và khống chế, Đan sư hồi máu. Còn trống ba hướng: **điều khiển theo vùng trên sân**, **triệu hồi**, và **đánh đổi rủi ro**.

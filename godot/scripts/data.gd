@@ -20,22 +20,34 @@ const DAN_LO_RADIUS := 2.5
 const DAN_LO_HPS := 3.5
 const DAN_LO_DUR := 4.0
 const DAN_REVIVE_INV := 1.5 # Cửu Chuyển Hoàn Hồn Đan: miễn sát thương sau khi hồi sinh
+## Đặc tính bẩm sinh theo môn (static var để test/bot cân bằng chỉnh thử; spec 2026-12-07-vai-mon-phai-design.md).
+static var LOI_SPLASH_PCT := 0.40 # Lôi bạo: % sát thương đòn thường lan ra yêu quanh mục tiêu
+static var LOI_SPLASH_R := 0.8    # bán kính lan quanh mục tiêu
+static var DAN_POISON_PS := 1.5   # Độc đan: độc mỗi giây của đòn thường Đan sư (nhân hệ số tu vi pm)
+static var DAN_POISON_DUR := 3.0
 const SECT_KEYS := ["the", "kiem", "loi", "dan"]
+## Phẩm chất đệ tử (chỉ dữ liệu hiển thị; hệ số ở Game.Q_MULT). Chỉ số = q (0..3).
+const QUALITY := [
+	{"name": "Ngoại môn", "short": "Ngoại", "color": Color("9aa0a6")},
+	{"name": "Nội môn", "short": "Nội", "color": Color("4fa3ff")},
+	{"name": "Chân truyền", "short": "Chân truyền", "color": Color("b46cff")},
+	{"name": "Thiên kiêu", "short": "Thiên kiêu", "color": Color("ffc83d")},
+]
 const SECT := {
 	"the": {
-		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 4.0, "aspd": 1.0, "range": 1.0,
+		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 3.5, "aspd": 1.25, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
 		"active": {"name": "Kim Cương Chấn", "desc": "Mỗi 7s: dậm đất, 10 sát thương mọi yêu trong bán kính 1,5 và choáng 0,8s", "cd": 7.0, "first": 3.0},
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
-		"name": "Kiếm tu", "short": "Kiếm", "hp": 24.0, "dmg": 8.0, "aspd": 0.8, "range": 4.0,
+		"name": "Kiếm tu", "short": "Kiếm", "hp": 22.0, "dmg": 9.0, "aspd": 0.8, "range": 4.0,
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
 		"active": {"name": "Ngự Kiếm Phi Hành", "desc": "Mỗi 6s: phi kiếm đánh yêu gần tông môn nhất trên toàn sân, 3× sát thương", "cd": 6.0, "first": 2.0},
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
 	"loi": {
-		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 5.0, "aspd": 1.0, "range": 3.0,
+		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 3.5, "aspd": 1.5, "range": 3.0,
 		"sprite": A + "characters/loi_phu_su.png", "portrait": A + "characters/portrait_loi_phu_su.png",
 		"active": {"name": "Lôi Võng", "desc": "Mỗi 7s: tối đa 3 yêu trong tầm chịu 12 sát thương, chậm 50% trong 2s", "cd": 7.0, "first": 3.0},
 		"ult": ["Thiên Lôi Dẫn", "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"],
@@ -48,10 +60,11 @@ const SECT := {
 	},
 }
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
-const DAN_HEAL_BASE := 6.0
+## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
+const DAN_HEAL_BASE := 0.0
 ## ---- Bộ bị động 5 cấp (đặc tả 2026-12-02-passive-skills-design.md) ----
 ## stats = chỉ số cộng MỖI CẤP cho người sở hữu cùng môn (bị động kế thừa từ môn khác không cộng; ngũ hành Trúc Cơ cộng cho mọi môn): atk (công), hp (máu), heal (hồi máu), aspd_pct (% tốc đánh).
-## fx3 / fx5 = hiệu ứng mở ở Lv3 / Lv5 (Lv5 THAY Lv3, không cộng chồng). Tham số xác suất `rate` chạy theo bộ tích lũy tất định.
+## fx3 / fx5 = hiệu ứng ở Lv3 / Lv5. Hiệu ứng mở từ Lv1 và mạnh dần theo cấp: Lv1–2 = 1/3, 2/3 sức mạnh chính của Lv3, Lv4 = giữa Lv3–Lv5 (Passives.fx_at). Tham số xác suất `rate` chạy theo bộ tích lũy tất định.
 ## Hiệu ứng hoạt động với mọi người sở hữu; luyen_khi + truc_co_mon kế thừa từ môn khác thì không cộng stats (Passives.stat_active).
 ## Thứ tự khai báo quan trọng: a, b đứng đầu kho mỗi môn (dùng để phá hoà khi hợp thành khác môn).
 const MAX_LV := 5
@@ -61,24 +74,27 @@ const FX_TYPES := [
 	"shield_start", "dodge", "regen", "on_hit_heal", "bonus_vs_status", "execute", "aura_aspd",
 	"heal_speed", "heal_targets", "heal_crit", "heal_hot", "heal_dr", "team_shield_pulse",
 	"wave_buff", "on_kill_heal", "hit_slow_attacker", "aura_power", "low_hp_dr",
-	"poison_on_hit", "weaken_aura",
+	"poison_on_hit", "weaken_aura", "splash_up", "lo_power", "first_strike",
 ]
 ## Trần cộng dồn (theo kiểu hiệu ứng; tỉ lệ tính 0–1, aspd_pct tính %, dr = tổng giảm sát thương nhận).
 const FX_CAPS := {
 	"crit": 0.75, "extra_strike": 0.6, "stun_on_hit": 0.5, "dodge": 0.5, "heal_crit": 0.75,
 	"dr": 0.5, "slow": 0.9, "aspd_pct": 100.0, "weaken": 0.3,
+	"splash_pct": 0.9, "splash_r": 1.5, "lo_power": 0.4,
 }
 ## Kiểu hiệu ứng → kind vfx (lớp hiển thị chơi sprite sheet pixelfx `assets/fx/skill_<kind bỏ sk_>_<hành>.png`).
-## "thorns" (phản đòn) cố ý không có vfx: chỉ hiện số sát thương phản.
+## "thorns" (phản đòn) cố ý không có vfx: chỉ hiện số sát thương phản. Làm chậm / độc (slow_override, hit_slow_attacker,
+## poison_on_hit) cũng không có vfx: yêu bị chậm/độc đổi màu trong battle_view.gd `_draw_enemy`.
 const FX_VFX := {
 	"extra_strike": "sk_double_slash", "bounce": "sk_chain_bolt", "chain": "sk_chain_bolt", "crit": "sk_crit_hit",
-	"pierce": "sk_pierce", "blast": "sk_thunder_blast", "stun_on_hit": "sk_stun", "slow_override": "sk_slow",
-	"hit_slow_attacker": "sk_slow", "shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
+	"pierce": "sk_pierce", "blast": "sk_thunder_blast", "stun_on_hit": "sk_stun",
+	"shield_start": "sk_shield", "team_shield_pulse": "sk_shield",
 	"heal_dr": "sk_guard", "low_hp_dr": "sk_guard", "dodge": "sk_dodge", "on_hit_heal": "sk_heal_pop",
 	"heal_hot": "sk_heal_pop", "regen": "sk_heal_pop", "on_kill_heal": "sk_bloom", "heal_crit": "sk_heal_ring",
 	"heal_targets": "sk_heal_ring", "aura_aspd": "sk_aura", "aura_power": "sk_aura", "wave_buff": "sk_aura",
 	"execute": "sk_exec_spark", "bonus_vs_status": "sk_exec_spark",
-	"poison_on_hit": "sk_slow", "weaken_aura": "sk_aura",
+	"weaken_aura": "sk_aura",
+	"splash_up": "sk_thunder_blast", "lo_power": "sk_aura", "first_strike": "sk_crit_hit",
 }
 const PASSIVES := {
 	# ---------- Thể tu ----------
@@ -96,7 +112,7 @@ const PASSIVES := {
 		"fx3": [{"type": "bonus_vs_status", "pct": 0.30}], "fx5": [{"type": "bonus_vs_status", "pct": 0.60}]},
 	# ---------- Kiếm tu ----------
 	"kiem.a": {"name": "Nhất Kiếm Phá", "tier": "luyen_khi", "sect": "kiem", "stats": {"atk": 4},
-		"fx3": [{"type": "crit", "rate": 0.10, "mult": 2.0}], "fx5": [{"type": "crit", "rate": 0.20, "mult": 2.0}]},
+		"fx3": [{"type": "first_strike", "pct": 1.20}], "fx5": [{"type": "first_strike", "pct": 2.00}]},
 	"kiem.b": {"name": "Phân Quang Kiếm", "tier": "luyen_khi", "sect": "kiem", "stats": {"atk": 1, "hp": 6},
 		"fx3": [{"type": "bounce", "n": 1, "dmg_pct": 0.60}], "fx5": [{"type": "bounce", "n": 2, "dmg_pct": 0.55}]},
 	"kiem.doc_co": {"name": "Độc Cô Cửu Kiếm", "tier": "luyen_khi", "sect": "kiem", "stats": {"atk": 1, "aspd_pct": 5},
@@ -118,8 +134,8 @@ const PASSIVES := {
 		"fx3": [{"type": "blast", "every": 5, "dmg_pct": 0.60, "radius": 1.0}], "fx5": [{"type": "blast", "every": 5, "dmg_pct": 0.90, "radius": 1.0}]},
 	"loi.dan_loi": {"name": "Dẫn Lôi Quyết", "tier": "truc_co_mon", "sect": "loi", "stats": {"aspd_pct": 6, "hp": 8},
 		"fx3": [{"type": "aura_aspd", "pct": 0.15, "radius": 2.5}], "fx5": [{"type": "aura_aspd", "pct": 0.30, "radius": 2.5}]},
-	"loi.ho_the": {"name": "Lôi Điện Hộ Thể", "tier": "truc_co_mon", "sect": "loi", "stats": {"hp": 28},
-		"fx3": [{"type": "thorns", "flat": 5.0, "rate": 0.25, "slow": 0.30, "dur": 1.0}], "fx5": [{"type": "thorns", "flat": 8.0, "rate": 0.40, "slow": 0.30, "dur": 1.0}]},
+	"loi.ho_the": {"name": "Chưởng Tâm Lôi", "tier": "truc_co_mon", "sect": "loi", "stats": {"aspd_pct": 8, "atk": 1}, "icon_of": "loi.oanh_dinh",
+		"fx3": [{"type": "splash_up", "r": 0.3, "pct": 0.15}], "fx5": [{"type": "splash_up", "r": 0.6, "pct": 0.30}]},
 	# ---------- Đan sư ----------
 	"dan.a": {"name": "Hồi Xuân Đan", "tier": "luyen_khi", "sect": "dan", "stats": {"hp": 12, "heal": 4},
 		"fx3": [{"type": "heal_speed", "pct": 0.15}], "fx5": [{"type": "heal_speed", "pct": 0.30}]},
@@ -152,15 +168,15 @@ const PASSIVES := {
 	"kiem.pha_giap": {"name": "Phá Giáp Kiếm", "tier": "luyen_khi", "sect": "kiem", "stats": {"atk": 3}, "unlock": "cp.kiem_lk", "icon_of": "kiem.a",
 		"fx3": [{"type": "bonus_vs_status", "pct": 0.25}], "fx5": [{"type": "bonus_vs_status", "pct": 0.50}]},
 	"kiem.van_hoa": {"name": "Vạn Hoa Kiếm Trận", "tier": "truc_co_mon", "sect": "kiem", "stats": {"atk": 3, "hp": 8}, "unlock": "cp.kiem_tc", "icon_of": "kiem.thanh_lien",
-		"fx3": [{"type": "aura_aspd", "pct": 0.10, "radius": 2.0}], "fx5": [{"type": "aura_aspd", "pct": 0.20, "radius": 2.0}]},
-	"loi.loi_hoa": {"name": "Lôi Hỏa Phù", "tier": "luyen_khi", "sect": "loi", "stats": {"atk": 3}, "unlock": "cp.loi_lk", "icon_of": "loi.b",
-		"fx3": [{"type": "crit", "rate": 0.10, "mult": 2.0}], "fx5": [{"type": "crit", "rate": 0.20, "mult": 2.0}]},
-	"loi.loi_nguc": {"name": "Cửu Thiên Lôi Ngục", "tier": "truc_co_mon", "sect": "loi", "stats": {"atk": 4}, "unlock": "cp.loi_tc", "icon_of": "loi.oanh_dinh",
-		"fx3": [{"type": "execute", "pct": 0.50, "threshold": 0.25}], "fx5": [{"type": "execute", "pct": 1.00, "threshold": 0.35}]},
+		"fx3": [{"type": "crit", "rate": 0.10, "mult": 2.5}], "fx5": [{"type": "crit", "rate": 0.20, "mult": 2.5}]},
+	"loi.loi_hoa": {"name": "Lôi Hỏa Phù", "tier": "luyen_khi", "sect": "loi", "stats": {"atk": 2, "aspd_pct": 5}, "unlock": "cp.loi_lk", "icon_of": "loi.b",
+		"fx3": [{"type": "bonus_vs_status", "pct": 0.25}], "fx5": [{"type": "bonus_vs_status", "pct": 0.50}]},
+	"loi.loi_nguc": {"name": "Cửu Thiên Lôi Ngục", "tier": "truc_co_mon", "sect": "loi", "stats": {"atk": 2, "hp": 6}, "unlock": "cp.loi_tc", "icon_of": "loi.oanh_dinh",
+		"fx3": [{"type": "stun_on_hit", "rate": 0.10, "dur": 1.0, "boss_dur": 0.5}], "fx5": [{"type": "stun_on_hit", "rate": 0.15, "dur": 1.2, "boss_dur": 0.6}]},
 	"dan.dieu_dan": {"name": "Diệu Đan Bạo Phát", "tier": "luyen_khi", "sect": "dan", "stats": {"hp": 10, "heal": 2}, "unlock": "cp.dan_lk", "icon_of": "dan.a",
 		"fx3": [{"type": "heal_crit", "rate": 0.15, "mult": 2.0}], "fx5": [{"type": "heal_crit", "rate": 0.30, "mult": 2.0}]},
-	"dan.kim_dan": {"name": "Kim Đan Hộ Thể", "tier": "truc_co_mon", "sect": "dan", "stats": {"hp": 16, "heal": 1}, "unlock": "cp.dan_tc", "icon_of": "dan.b",
-		"fx3": [{"type": "heal_dr", "pct": 0.15, "dur": 2.0}], "fx5": [{"type": "heal_dr", "pct": 0.25, "dur": 3.0}]},
+	"dan.kim_dan": {"name": "Bạo Khí Đan Hương", "tier": "truc_co_mon", "sect": "dan", "stats": {"hp": 12, "heal": 1}, "unlock": "cp.dan_tc", "icon_of": "dan.bach_thao",
+		"fx3": [{"type": "lo_power", "pct": 0.10}], "fx5": [{"type": "lo_power", "pct": 0.20}]},
 }
 
 
@@ -173,7 +189,7 @@ static func pool(sect: String, tier: String, unlocked: Array = []) -> Array:
 		if p.tier == tier and p.get("sect", "") == sect and (not p.has("unlock") or unlocked.has(id)):
 			out.append(id)
 	return out
-const SYM := {"the": "Kim Cang", "kiem": "Kiếm", "loi": "Lôi Phù", "dan": "Đan", "tap": "Tạp khí"}
+const SYM := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư", "tap": "Tạp khí"} # tên hiển thị ký hiệu trên bàn = tên môn
 const SYM_TEX := {
 	"the": A + "board/min/sym_the.png", "kiem": A + "board/min/sym_kiem.png", "loi": A + "board/min/sym_loi.png",
 	"dan": A + "board/min/sym_dan.png", "tap": A + "board/min/sym_tap.png",
@@ -189,13 +205,11 @@ const ENEMY := {
 	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
 	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
 	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
-	# Ba boss yêu thú (đợt 10/20/30): "boss" là cờ, "skill" là chiêu riêng (battle.gd), "alt" là sprite cùng loài
-	# dùng tạm (phóng to) khi chưa có sprite boss trong enemies_chibi/.
-	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies/lang_vuong.png", "alt": A + "enemies/yeu_lang.png", "size": 260.0, "boss": true, "skill": "frenzy",
+	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "boss": true, "skill": "frenzy",
 		"desc": "BOSS · Huyết Nguyệt Cuồng Hoá: lần đầu còn ≤ 50% máu, tốc đánh và tốc chạy ×1,5 tới hết trận."},
-	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies/ho_vuong.png", "alt": A + "enemies/phong_ho.png", "size": 260.0, "boss": true, "skill": "summon_fox",
+	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "boss": true, "skill": "summon_fox",
 		"desc": "BOSS · Cửu Vĩ Hô Phong: mỗi 6 giây (lần đầu sau 4 giây) triệu 2 Phong hồ cùng hành."},
-	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies/huyen_quy.png", "alt": A + "enemies/thach_quy.png", "size": 300.0, "boss": true, "skill": "shell",
+	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "boss": true, "skill": "shell",
 		"desc": "BOSS · Huyền Giáp: lần đầu còn ≤ 50% máu, giảm 60% sát thương nhận trong 4 giây."},
 }
 ## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
@@ -237,7 +251,7 @@ static var DMG_PER_WAVE := 0.05
 ## Số lượng yêu mỗi nhóm thường (núm cân bằng): × (COUNT_MULT + COUNT_PER_WAVE × (đợt − 1)); boss không nhân.
 ## Mọi nơi đếm yêu của đợt đi qua group_count().
 static var COUNT_MULT := 1.0
-static var COUNT_PER_WAVE := 0.12 # 2026-12-05: đợt 10 ×2,08, đợt 30 ×4,48
+static var COUNT_PER_WAVE := 0.15 # 2026-12-07: 0,12 → 0,15 (đợt 10 ×2,35, đợt 30 ×5,35)
 ## 4 ô nối tiếp trên sơn môn; S4 gần yêu nhất.
 const SLOT_KEYS := ["S1", "S2", "S3", "S4"]
 const SLOT_POS := {"S1": 2.0, "S2": 3.0, "S3": 4.0, "S4": 5.0}
@@ -307,11 +321,12 @@ static func is_boss(type: String) -> bool:
 	return bool(ENEMY[type].get("boss", false))
 
 
-## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, hành, số lượng]) sau hệ số số lượng; boss giữ nguyên.
-static func group_count(g: Array, wave: int) -> int:
+## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, hành, số lượng]) sau hệ số số lượng và hệ số
+## yêu triều cảm ứng `surge` (Game.surge); boss giữ nguyên số lượng (surge nhân vào sức boss, xem Battle.enemy_stats).
+static func group_count(g: Array, wave: int, surge := 1.0) -> int:
 	if is_boss(g[0]):
 		return int(g[2])
-	return maxi(1, roundi(float(g[2]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1))))
+	return maxi(1, roundi(float(g[2]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1)) * surge))
 
 
 ## Các đợt có boss (tăng dần).
@@ -323,12 +338,8 @@ static func boss_waves() -> Array:
 	return out
 
 
-## Sprite của loại yêu: boss chưa có sprite riêng thì dùng sprite cùng loài ("alt").
 static func enemy_tex(type: String) -> String:
-	var d: Dictionary = ENEMY[type]
-	if d.has("alt") and tex(d.tex) == null:
-		return d.alt
-	return d.tex
+	return ENEMY[type].tex
 
 
 static func wave_els(wave: int) -> Array:

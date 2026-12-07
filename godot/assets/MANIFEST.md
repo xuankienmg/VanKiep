@@ -231,7 +231,7 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 | skills/passives/loi.loi_hoa.png | 202×202 | Lôi Hỏa Phù | PNG RGB, ô rời, cùng phong cách passive_icons.png |
 | skills/passives/loi.loi_nguc.png | 202×202 | Cửu Thiên Lôi Ngục | PNG RGB, ô rời, cùng phong cách passive_icons.png |
 | skills/passives/dan.dieu_dan.png | 202×202 | Diệu Đan Bạo Phát | PNG RGB, ô rời, cùng phong cách passive_icons.png |
-| skills/passives/dan.kim_dan.png | 202×202 | Kim Đan Hộ Thể | PNG RGB, ô rời, cùng phong cách passive_icons.png |
+| skills/passives/dan.kim_dan_cu.png | 202×202 | Kim Đan Hộ Thể (cũ) — không dùng; Bạo Khí Đan Hương mượn icon Bách Thảo Quyết | PNG RGB, ô rời, cùng phong cách passive_icons.png |
 | board/board_frame.png | 720×720 | Single centered game UI asset, isolated, perfectly top-down ornate octagonal bagua board, dark lacquered wood gold inlay, exactly nine square empty recessed sockets in a regular 3x3 grid, consistent uniform spacing, fully visible edges. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
 | board/cell_hit_glow.png | 256×256 | Single centered game UI asset, isolated, soft golden radial glow ring with sparse faint rune particles, mostly transparent additive light effect, no substrate. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
 | board/cell_lock.png | 96×96 | Single centered game UI asset, isolated, small vivid red cinnabar seal stamp shaped like a padlock. Chinese xianxia cultivation fantasy, ink wash painting style blended with clean 2D game art, bold brush outlines where appropriate, palette of dark ink, aged paper and muted gold, soft top-left lighting, no text, no watermark, readable silhouette at small size. Square canvas, true transparent background, object within safe margins. | PNG có alpha |
@@ -248,6 +248,8 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 
 
 ## Sprite sân đấu chibi (Đợt 6)
+
+> Từ 2026-12-07 mọi cảnh giới dùng chung ảnh `<môn>.png`; cảnh giới chỉ khác vòng trận pháp sau lưng: Trúc Cơ `characters/aura_truc_co_back.png` (256×256, dựng bằng script từ `aura_ket_dan.png`: khoét quả đan bán kính 66 px + mờ dần 14 px, đổi sang tông bạc ngọc theo độ sáng — không qua AI), Kết Đan `aura_ket_dan.png`. Các file `<môn>_truc_co.png` / `_ket_dan.png` (và sheet `anim/<môn>_truc_co|ket_dan_idle.*`) không còn được game dùng.
 
 | File | Kích thước | Prompt đã dùng | Ghi chú |
 |---|---|---|---|
@@ -282,7 +284,6 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx>`; danh sách effect �
 | pierce | melee/thrust | đòn xuyên |
 | thunder_blast | lightning/thunderclap | sét nổ |
 | stun | status/stunned | choáng |
-| slow | arcane/time-stop | làm chậm |
 | thorns | nature/thorns | phản sát thương |
 | shield | impacts/shield-block | giáp |
 | guard | impacts/parry | giảm sát thương nhận |

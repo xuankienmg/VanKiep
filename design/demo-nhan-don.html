@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo nhận đòn</title>
+<style>
+  :root { --bg:#14110f; --panel:#1f1a16; --ink:#efe4cf; --dim:#a8987c; --gold:#e8c46a; --line:#3a3128; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:20px; margin:0 0 4px; color:var(--gold); font-weight:600; }
+  .sub { color:var(--dim); margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns: 1fr 330px; gap:16px; }
+  @media (max-width:900px){ .grid{ grid-template-columns:1fr; } }
+  canvas { width:100%; aspect-ratio: 900/380; background:#2a241d; border:1px solid var(--line); border-radius:8px; display:block; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  button { background:#2c241d; color:var(--ink); border:1px solid #5a4a36; border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--gold); }
+  button.on { background:#4a3a22; border-color:var(--gold); color:var(--gold); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .panel h2 { font-size:14px; margin:0 0 8px; color:var(--gold); }
+  label.fx { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-bottom:1px dashed var(--line); cursor:pointer; }
+  label.fx:last-child { border-bottom:0; }
+  label.fx input { margin-top:3px; accent-color:#e8c46a; }
+  label.fx b { display:block; font-weight:600; }
+  label.fx span { color:var(--dim); font-size:12.5px; }
+  .tag { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; margin-left:4px; vertical-align:1px; }
+  .p1 { background:#3d5a2e; color:#cfe8b8; } .p2 { background:#5a4a22; color:#f0dca0; } .p3 { background:#3a3a4a; color:#c8c8e0; }
+  .mode { display:flex; gap:6px; margin-bottom:10px; }
+  .mode button { flex:1; }
+  .note { color:var(--dim); font-size:12.5px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hiệu ứng nhận đòn — đề xuất</h1>
+  <p class="sub">Bấm các nút đòn đánh để xem. Bật/tắt từng hiệu ứng ở cột phải; "Hiện tại" = chỉ có sáng ửng 0,15 s + số sát thương như bản Godot.</p>
+  <div class="grid">
+    <div>
+      <canvas id="cv" width="900" height="380"></canvas>
+      <div class="btns">
+        <button data-a="normal">Đệ tử đánh thường</button>
+        <button data-a="khac">Đòn khắc hành</button>
+        <button data-a="kill">Hạ yêu</button>
+        <button data-a="enemy">Yêu đánh đệ tử</button>
+        <button data-a="boss">Boss đánh đệ tử</button>
+        <button data-a="dodge">Đệ tử né</button>
+        <button data-a="armor">Giáp hấp thụ</button>
+        <button id="auto">Tự đánh liên tục</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="mode"><button id="mCur">Hiện tại</button><button id="mNew" class="on">Đề xuất</button></div>
+      <h2>Hiệu ứng</h2>
+      <div id="list"></div>
+      <p class="note"><span class="tag p1">Ưu tiên 1</span> rẻ, chỉ sửa <code>battle_view.gd</code> · <span class="tag p2">Ưu tiên 2</span> cần thêm cờ/sự kiện từ <code>battle.gd</code> · <span class="tag p3">Ưu tiên 3</span> trang trí thêm.</p>
+    </div>
+  </div>
+</div>
+<script>
+const FX = [
+  ["flash", "Chớp trắng", "Thân sprite loé trắng tinh ~0,08 s rồi tắt (thay cho tô sáng hồng hiện tại, vốn khó thấy trên yêu màu sáng).", "p1"],
+  ["recoil", "Giật lùi + nén thân", "Bị đánh lùi 4–8 px theo hướng đòn, dẹt xuống ~8% rồi bật lại. Khắc hành giật mạnh gấp đôi.", "p1"],
+  ["spark", "Tia va chạm theo hành", "Chớp sao 4 cánh + 6–10 hạt văng màu hành của người đánh, ngay điểm trúng.", "p1"],
+  ["ghost", "Vệt máu trễ", "Thanh máu tụt ngay, phần mất hiện trắng rồi rút dần sau 0,3 s — đọc được lượng máu vừa mất.", "p1"],
+  ["stop", "Ngưng khung (hit-stop)", "Đòn khắc / hạ yêu / boss đánh: dừng hình 50–90 ms (chỉ phần vẽ, mô phỏng vẫn tất định).", "p2"],
+  ["shake", "Rung màn nhẹ", "Chỉ cho đòn nặng: boss đánh, hạ yêu bằng khắc. Biên độ nhỏ hơn rung khi lọt cổng.", "p2"],
+  ["hurt", "Đệ tử trúng đòn: viền đỏ + ngả người", "Viền sprite đỏ, nghiêng ra sau 6°; khi máu < 30% có quầng đỏ nhịp tim dưới chân.", "p2"],
+  ["defend", "Phản hồi né / giáp", "Né: bóng mờ lướt sang bên + chữ \"né\". Giáp: vòng khiên lục giác loé xanh, không giật lùi.", "p2"],
+  ["ring", "Vòng khắc hành", "Đòn khắc vẽ thêm vòng sóng màu hành nở ra + ký tự hành (金木水火土) nhỏ bay lên.", "p3"],
+];
+const on = {}; FX.forEach(f => on[f[0]] = true);
+let mode = "new";
+const list = document.getElementById("list");
+FX.forEach(([k, n, d, p]) => {
+  const l = document.createElement("label"); l.className = "fx";
+  l.innerHTML = `<input type="checkbox" checked data-k="${k}"><div><b>${n}<span class="tag ${p}">${p === "p1" ? "Ưu tiên 1" : p === "p2" ? "Ưu tiên 2" : "Ưu tiên 3"}</span></b><span>${d}</span></div>`;
+  list.appendChild(l);
+});
+list.addEventListener("change", e => { on[e.target.dataset.k] = e.target.checked; });
+const use = k => mode === "new" && on[k];
+document.getElementById("mCur").onclick = () => { mode = "cur"; mCur.classList.add("on"); mNew.classList.remove("on"); };
+document.getElementById("mNew").onclick = () => { mode = "new"; mNew.classList.add("on"); mCur.classList.remove("on"); };
+
+const cv = document.getElementById("cv"), g = cv.getContext("2d");
+const A = "../godot/assets/";
+const ABS = "file:///D:/projects/VanKiep/godot/assets/";
+// Hình thay thế khi không nạp được ảnh (mở trang ngoài thư mục dự án).
+function stub(col, big) {
+  const c = document.createElement("canvas"); c.width = 120; c.height = 150; const x = c.getContext("2d");
+  x.fillStyle = col; x.beginPath(); x.ellipse(60, 105, big ? 52 : 38, 42, 0, 0, 7); x.fill();
+  x.beginPath(); x.arc(60, 48, big ? 34 : 28, 0, 7); x.fill();
+  x.fillStyle = "#111"; x.fillRect(48, 42, 6, 6); x.fillRect(68, 42, 6, 6);
+  c.naturalWidth = 120; c.naturalHeight = 150; c.complete = true; return c;
+}
+function img(p, col, big) {
+  const box = { im: null };
+  const i = new Image();
+  i.onload = () => box.im = i;
+  i.onerror = () => { if (!i.dataset.abs) { i.dataset.abs = 1; i.src = ABS + p; } else box.im = stub(col, big); };
+  i.src = A + p;
+  setTimeout(() => { if (!box.im) box.im = stub(col, big); }, 1500);
+  return box;
+}
+const IM = { unit: img("characters_chibi/kiem_tu.png", "#8fb0d8"), enemy: img("enemies_chibi/yeu_lang.png", "#8a7a6a"), boss: img("enemies_chibi/lang_vuong.png", "#6a4a4a", true) };
+const EL = { kim: "#f1e3a0", moc: "#7fd36b", thuy: "#5fb8ff", hoa: "#ff7a4a", tho: "#d0a060" };
+const EL_CH = { kim: "金", moc: "木", thuy: "水", hoa: "火", tho: "土" };
+
+function mk(x, y, size, im, face) { return { x, y, size, im, face, hp: 1, ghost: 1, ghostDelay: 0, hit: 0, flash: 0, rec: 0, recDir: 0, squash: 0, lean: 0, dodge: 0, shield: 0, dead: 0, alive: true }; }
+let unit, enemy, boss;
+function reset() { unit = mk(250, 300, 150, IM.unit, 1); enemy = mk(640, 300, 140, IM.enemy, -1); boss = null; }
+reset();
+
+let parts = [], nums = [], rings = [], shake = 0, stop = 0, clock = 0, lunge = { who: null, t: 0 };
+const off = document.createElement("canvas"), og = off.getContext("2d");
+
+function hitT(t, dmg, el, heavy, isUnit) {
+  t.hit = 0.15; t.flash = 0.08;
+  const kb = heavy ? 2 : 1;
+  t.rec = 0.22; t.recDir = (isUnit ? -1 : 1) * kb; t.squash = 0.18 * (heavy ? 1.3 : 1);
+  if (isUnit) t.lean = 0.3;
+  t.hp = Math.max(0, t.hp - dmg); t.ghostDelay = 0.3;
+  const hx = t.x - t.face * t.size * 0.18, hy = t.y - t.size * 0.5;
+  if (use("spark")) spark(hx, hy, EL[el], heavy ? 12 : 7, isUnit ? -1 : 1);
+  nums.push({ x: t.x + (Math.random() * 16 - 8), y: t.y - t.size * 1.02, v: Math.round(dmg * 100), col: isUnit ? "#ff8a5a" : (heavy ? "#7dff9a" : "#fff"), big: heavy, life: 0.9 });
+}
+function spark(x, y, col, n, dir) {
+  parts.push({ star: true, x, y, col, life: 0.14, max: 0.14 });
+  for (let i = 0; i < n; i++) {
+    const a = (Math.random() - 0.5) * 2.2 + (dir > 0 ? 0 : Math.PI);
+    const sp = 140 + Math.random() * 220;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, col, life: 0.35 + Math.random() * 0.2, max: 0.5 });
+  }
+}
+function act(a) {
+  if (!enemy.alive || enemy.hp <= 0.05) { enemy = mk(640, 300, 140, IM.enemy, -1); }
+  if (unit.hp <= 0.1) unit.hp = 1, unit.ghost = 1;
+  switch (a) {
+    case "normal": lunge = { who: unit, t: 0.28 }; later(0.12, () => hitT(enemy, 0.12, "kim", false, false)); break;
+    case "khac": lunge = { who: unit, t: 0.28 }; later(0.12, () => {
+      hitT(enemy, 0.28, "kim", true, false);
+      if (use("stop")) stop = 0.06;
+      if (use("ring")) rings.push({ x: enemy.x, y: enemy.y - enemy.size * 0.5, col: EL.kim, ch: EL_CH.kim, life: 0.5 });
+    }); break;
+    case "kill": lunge = { who: unit, t: 0.28 }; later(0.12, () => {
+      hitT(enemy, 1, "kim", true, false); enemy.alive = false; enemy.dead = 0.6;
+      if (use("stop")) stop = 0.09; if (use("shake")) shake = 0.35;
+      if (use("ring")) rings.push({ x: enemy.x, y: enemy.y - enemy.size * 0.5, col: EL.kim, ch: EL_CH.kim, life: 0.5 });
+    }); break;
+    case "enemy": lunge = { who: enemy, t: 0.28 }; later(0.12, () => hitT(unit, 0.1, "moc", false, true)); break;
+    case "boss":
+      boss = mk(700, 310, 250, IM.boss, -1); enemy.alive = false; enemy.dead = 0;
+      lunge = { who: boss, t: 0.32 }; later(0.14, () => { hitT(unit, 0.32, "hoa", true, true); if (use("stop")) stop = 0.08; if (use("shake")) shake = 0.5; });
+      later(1.4, () => { boss = null; enemy = mk(640, 300, 140, IM.enemy, -1); }); break;
+    case "dodge": lunge = { who: enemy, t: 0.28 }; later(0.12, () => {
+      if (use("defend")) { unit.dodge = 0.3; nums.push({ x: unit.x, y: unit.y - unit.size * 1.02, txt: "né", col: "#bfe4ff", life: 0.9 }); }
+    }); break;
+    case "armor": lunge = { who: enemy, t: 0.28 }; later(0.12, () => {
+      if (use("defend")) { unit.shield = 0.35; nums.push({ x: unit.x, y: unit.y - unit.size * 1.02, txt: "giáp", col: "#9fe0ff", life: 0.9 }); }
+      else { unit.hit = 0.15; nums.push({ x: unit.x, y: unit.y - unit.size * 1.02, v: 0, col: "#ff8a5a", life: 0.9 }); }
+    }); break;
+  }
+}
+const timers = [];
+function later(t, f) { timers.push({ t, f }); }
+document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a));
+let auto = null;
+document.getElementById("auto").onclick = e => {
+  if (auto) { clearInterval(auto); auto = null; e.target.classList.remove("on"); return; }
+  e.target.classList.add("on");
+  const seq = ["normal", "normal", "khac", "enemy", "normal", "dodge", "khac", "armor", "normal", "kill", "enemy", "boss"];
+  let i = 0; auto = setInterval(() => act(seq[i++ % seq.length]), 750);
+};
+
+function drawSprite(t, alpha = 1) {
+  const im = t.im.im; if (!im) return;
+  const h = t.size, w = h * im.naturalWidth / im.naturalHeight;
+  let x = t.x, y = t.y, sx = 1, sy = 1, rot = 0;
+  if (lunge.who === t && lunge.t > 0) x += Math.sin((1 - lunge.t / 0.28) * Math.PI) * 18 * -t.face * -1;
+  if (use("recoil") && t.rec > 0) {
+    const p = 1 - t.rec / 0.22;
+    x += Math.sin(p * Math.PI) * 7 * t.recDir * (p < 0.5 ? 1 : 1 - (p - 0.5));
+    const sq = Math.sin(Math.min(1, (0.18 - Math.max(0, t.squash)) / 0.18) * Math.PI) * 0.08;
+    sx = 1 + sq; sy = 1 - sq;
+  }
+  if (use("hurt") && t.lean > 0) rot = -t.face * 0.1 * Math.sin((1 - t.lean / 0.3) * Math.PI);
+  y += Math.sin(clock * 2.4 + x) * 1.5;
+  // bóng chân
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(t.x, t.y, w * 0.3, 8, 0, 0, 7); g.fill();
+  if (use("hurt") && t === unit && t.hp < 0.3) {
+    const pu = 0.5 + 0.5 * Math.sin(clock * 6);
+    g.fillStyle = `rgba(255,60,40,${0.18 + 0.2 * pu})`; g.beginPath(); g.ellipse(t.x, t.y, w * 0.45 + pu * 6, 14, 0, 0, 7); g.fill();
+  }
+  // dựng sprite ra canvas phụ để tô màu
+  off.width = Math.ceil(w); off.height = Math.ceil(h);
+  og.clearRect(0, 0, off.width, off.height);
+  og.save(); if (t.face < 0) { og.translate(off.width, 0); og.scale(-1, 1); }
+  og.drawImage(im, 0, 0, w, h); og.restore();
+  og.globalCompositeOperation = "source-atop";
+  if (use("flash") && t.flash > 0) { og.fillStyle = `rgba(255,255,255,${Math.min(1, t.flash / 0.08) * 0.95})`; og.fillRect(0, 0, w, h); }
+  else if (t.hit > 0) { og.fillStyle = mode === "new" && t === unit && on.hurt ? "rgba(255,70,50,.45)" : "rgba(255,190,190,.32)"; og.fillRect(0, 0, w, h); }
+  if (!t.alive) { og.fillStyle = "rgba(255,80,60,.5)"; og.fillRect(0, 0, w, h); }
+  og.globalCompositeOperation = "source-over";
+  g.save(); g.globalAlpha = alpha;
+  if (use("defend") && t.dodge > 0) { // bóng mờ né
+    const p = 1 - t.dodge / 0.3;
+    g.globalAlpha = 0.35 * (1 - p); g.drawImage(off, x - w / 2, y - h);
+    x -= Math.sin(p * Math.PI) * 26 * t.face; g.globalAlpha = alpha;
+  }
+  g.translate(x, y); g.rotate(rot); g.scale(sx, sy); g.drawImage(off, -w / 2, -h); g.restore();
+  if (use("defend") && t.shield > 0) {
+    const p = 1 - t.shield / 0.35, r = h * 0.5 + p * 10;
+    g.save(); g.strokeStyle = `rgba(140,220,255,${1 - p})`; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; g.lineTo(x + Math.cos(a) * r * 0.8, y - h * 0.5 + Math.sin(a) * r); }
+    g.stroke(); g.fillStyle = `rgba(140,220,255,${0.18 * (1 - p)})`; g.fill(); g.restore();
+  }
+  // thanh máu
+  if (t.alive) {
+    const bw = 70, bx = t.x - bw / 2, by = t.y - h - 10;
+    g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(bx - 1, by - 1, bw + 2, 7);
+    if (use("ghost")) { g.fillStyle = "#fff4dc"; g.fillRect(bx, by, bw * t.ghost, 5); }
+    g.fillStyle = t === unit ? "#70cf8a" : "#f07a6b"; g.fillRect(bx, by, bw * t.hp, 5);
+  }
+}
+
+let last = performance.now();
+function frame(now) {
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (stop > 0) { stop -= dt; dt = 0; }
+  clock += dt;
+  for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { timers[i].f(); timers.splice(i, 1); } }
+  lunge.t = Math.max(0, lunge.t - dt);
+  for (const t of [unit, enemy, boss]) if (t) {
+    for (const k of ["hit", "flash", "rec", "squash", "lean", "dodge", "shield"]) t[k] = Math.max(0, t[k] - dt);
+    if (t.ghostDelay > 0) t.ghostDelay -= dt; else t.ghost = Math.max(t.hp, t.ghost - dt * 1.2);
+    if (!use("ghost")) t.ghost = t.hp;
+    if (!t.alive) t.dead = Math.max(0, t.dead - dt);
+  }
+  shake = Math.max(0, shake - dt * 2.5);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, 900, 380);
+  const sx = shake > 0 ? (Math.random() * 2 - 1) * 6 * shake : 0, sy = shake > 0 ? (Math.random() * 2 - 1) * 6 * shake : 0;
+  g.setTransform(1, 0, 0, 1, sx, sy);
+  // nền
+  const gr = g.createLinearGradient(0, 0, 0, 380); gr.addColorStop(0, "#3b4a52"); gr.addColorStop(0.55, "#4a5a48"); gr.addColorStop(1, "#2e3626");
+  g.fillStyle = gr; g.fillRect(-10, -10, 920, 400);
+  g.fillStyle = "rgba(255,255,255,.04)"; for (let i = 0; i < 9; i++) g.fillRect(i * 110 - 20, 250, 60, 2);
+  drawSprite(unit);
+  if (enemy.alive || enemy.dead > 0) drawSprite(enemy, enemy.alive ? 1 : enemy.dead / 0.6);
+  if (boss) drawSprite(boss);
+  // vòng khắc
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.life -= dt; if (r.life <= 0) { rings.splice(i, 1); continue; }
+    const p = 1 - r.life / 0.5;
+    g.strokeStyle = r.col; g.globalAlpha = 1 - p; g.lineWidth = 4 * (1 - p) + 1;
+    g.beginPath(); g.ellipse(r.x, r.y, 20 + p * 70, (20 + p * 70) * 0.55, 0, 0, 7); g.stroke();
+    g.fillStyle = r.col; g.font = "bold 22px serif"; g.textAlign = "center"; g.fillText(r.ch, r.x + 30, r.y - 30 - p * 30);
+    g.globalAlpha = 1;
+  }
+  // hạt
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
+    const a = p.life / p.max;
+    if (p.star) {
+      const s = 34 * (1 - a * 0.4);
+      g.save(); g.translate(p.x, p.y); g.globalAlpha = a; g.fillStyle = "#fff";
+      g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? s * 0.18 : s; const an = k * Math.PI / 4; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.fill();
+      g.fillStyle = p.col; g.globalAlpha = a * 0.6; g.beginPath(); g.arc(0, 0, s * 0.45, 0, 7); g.fill(); g.restore();
+      continue;
+    }
+    p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    g.globalAlpha = a; g.strokeStyle = p.col; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); g.stroke(); g.globalAlpha = 1;
+  }
+  // số
+  for (let i = nums.length - 1; i >= 0; i--) {
+    const n = nums[i]; n.life -= dt; if (n.life <= 0) { nums.splice(i, 1); continue; }
+    const pop = 1 + Math.max(0, n.life - 0.75) * 3;
+    g.save(); g.translate(n.x, n.y - (0.9 - n.life) * 40); g.scale(pop, pop);
+    g.globalAlpha = Math.min(1, n.life * 1.6); g.font = `bold ${n.big ? 28 : 21}px "Segoe UI", sans-serif`; g.textAlign = "center";
+    g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.75)"; const s = n.txt ?? String(n.v);
+    g.strokeText(s, 0, 0); g.fillStyle = n.col; g.fillText(s, 0, 0); g.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

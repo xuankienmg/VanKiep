@@ -7,7 +7,7 @@ const ICON_ATLAS = preload("res://assets/skills/passive_icons.png")
 const ICON_ROWS := [
 	["the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can", "the.phuc_ma"],
 	["kiem.a", "kiem.b", "kiem.doc_co", "kiem.thanh_lien", "kiem.lang_ba", "kiem.tru_tien"],
-	["loi.a", "loi.b", "loi.tu_tieu", "loi.oanh_dinh", "loi.dan_loi", "loi.ho_the"],
+	["loi.a", "loi.b", "loi.tu_tieu", "loi.oanh_dinh", "loi.dan_loi", "-"], # ô 6 (Lôi Điện Hộ Thể cũ) bỏ: Chưởng Tâm Lôi mượn icon_of
 	["dan.a", "dan.doc_dan", "dan.bo_de", "dan.b", "dan.hoa_huong", "dan.bach_thao"], # doc_dan, hoa_huong tạm dùng icon ô cũ tới khi có icon mới
 	["hanh.kim", "hanh.moc", "hanh.thuy", "hanh.hoa", "hanh.tho"],
 ]
@@ -52,16 +52,61 @@ static func stat_active(u, id: String) -> bool:
 	return p.tier == "truc_co_hanh" or p.get("sect", "") == String(u.get("sect", ""))
 
 
-## Hiệu ứng đang hiệu lực của đệ tử u (Lv5 thay Lv3). Mỗi phần tử là bản sao của dict hiệu ứng, thêm `src` = id skill.
+## Trường "sức mạnh chính" của mỗi kiểu hiệu ứng: Lv1/Lv2 lấy 1/3, 2/3 giá trị Lv3 của các trường này
+## (trường khác giữ như Lv3). Kiểu không có ở đây (heal_targets: số người là số nguyên) thì Lv1–2 = Lv3.
+const PRIMARY := {
+	"regen": ["pct"], "shield_start": ["pct"], "extra_strike": ["rate"], "on_hit_heal": ["flat"],
+	"bonus_vs_status": ["pct"], "crit": ["rate"], "bounce": ["dmg_pct"], "pierce": ["dmg_pct"], "dodge": ["rate"],
+	"execute": ["pct"], "chain": ["dmg_pct"], "stun_on_hit": ["rate"], "blast": ["dmg_pct"], "aura_aspd": ["pct"],
+	"heal_speed": ["pct"], "poison_on_hit": ["per_sec"], "heal_hot": ["per_sec"], "weaken_aura": ["pct"],
+	"team_shield_pulse": ["amt"], "wave_buff": ["pct"], "on_kill_heal": ["pct"], "hit_slow_attacker": ["amt"],
+	"aura_power": ["pct"], "low_hp_dr": ["pct"], "heal_crit": ["rate"], "heal_dr": ["pct"],
+	"splash_up": ["r", "pct"], "lo_power": ["pct"], "first_strike": ["pct"],
+}
+## Trường số nguyên (số mục tiêu, nhịp đòn): không nội suy, đổi thẳng ở Lv5.
+const INT_KEYS := ["n", "every"]
+## Làm chậm gốc của Lôi phù sư (PassiveFx.slow_amount): Định Thân Phù Lv1–2 nội suy từ mức này lên Lv3.
+const BASE_SLOW := 0.25
+
+
+## Hiệu ứng của skill id ở cấp lv (1..5), mở từ Lv1 và mạnh dần theo cấp: Lv3 = fx3, Lv5 = fx5 (dữ liệu),
+## Lv4 = trung bình Lv3–Lv5, Lv1/Lv2 = 1/3, 2/3 trường sức mạnh chính của Lv3 (PRIMARY). Trả bản sao.
+static func fx_at(id: String, lv: int) -> Array:
+	var p: Dictionary = VK.PASSIVES[id]
+	lv = clampi(lv, 1, VK.MAX_LV)
+	var out: Array = []
+	for i in p.fx3.size():
+		var a: Dictionary = p.fx3[i]
+		var b: Dictionary = p.fx5[i] if i < p.fx5.size() else a
+		var c: Dictionary = (b if lv >= 5 else a).duplicate()
+		if lv == 4:
+			for k in a:
+				if INT_KEYS.has(k) or not (a[k] is float or a[k] is int) or not b.has(k):
+					continue
+				c[k] = (float(a[k]) + float(b[k])) / 2.0
+		elif lv < 3:
+			var f := lv / 3.0
+			if a.type == "slow_override":
+				c.amt = BASE_SLOW + (float(a.amt) - BASE_SLOW) * f
+			for k in PRIMARY.get(a.type, []):
+				if a.has(k):
+					c[k] = float(a[k]) * f
+			if a.type == "thorns": # phản theo % hoặc giật theo lượng cố định: thu nhỏ trường đang dùng
+				for k in ["pct", "flat"]:
+					if a.has(k):
+						c[k] = float(a[k]) * f
+		out.append(c)
+	return out
+
+
+## Hiệu ứng đang hiệu lực của đệ tử u (theo cấp, xem fx_at). Mỗi phần tử là bản sao của dict hiệu ứng, thêm `src` = id skill.
 static func effects(u) -> Array:
 	var out: Array = []
 	for id in u.skills:
 		if not effect_active(u, id):
 			continue
-		var p: Dictionary = VK.PASSIVES[id]
 		var lv: int = mini(VK.MAX_LV, int(u.skills[id]))
-		var list: Array = p.fx5 if lv >= 5 else (p.fx3 if lv >= 3 else [])
-		for e in list:
+		for e in fx_at(id, lv):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
 			out.append(c)
@@ -166,19 +211,41 @@ static func fx_text(e: Dictionary) -> String:
 			return "đòn ném đan gây độc %s sát thương/giây trong %ss" % [num(e.per_sec), num(e.dur)]
 		"weaken_aura":
 			return "yêu trong %s ô quanh mình gây ít hơn %d%% sát thương" % [num(e.radius), roundi(e.pct * 100.0)]
+		"splash_up":
+			return "đòn nổ lan của Lôi phù sư rộng thêm %s ô, +%d%% sát thương lan (môn khác không có tác dụng)" % [num(e.r), roundi(e.pct * 100.0)]
+		"first_strike":
+			return "đòn đầu tiên lên mỗi yêu: +%d%% sát thương" % roundi(e.pct * 100.0)
+		"lo_power":
+			return "đồng đội đứng trong lò đan được +%d%% công (môn khác không có lò: không có tác dụng)" % roundi(e.pct * 100.0)
 	return ""
 
 
-## Chữ mô tả đủ của skill id ở cấp lv (dùng cho tooltip): chỉ số mỗi cấp + trạng thái hai mốc.
+## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng đang có
+## ở cấp lv (fx_at). own = Passives.stat_active(u, id).
+static func summary(id: String, lv: int, own: bool) -> String:
+	var parts := []
+	if own:
+		var st := stat_text(id, lv)
+		if st != "":
+			parts.append(st)
+	else:
+		parts.append("kế thừa: không cộng chỉ số")
+	var texts := []
+	for e in fx_at(id, lv):
+		texts.append(fx_text(e))
+	parts.append("; ".join(texts))
+	return " · ".join(parts)
+
+
+## Chữ mô tả đủ của skill id ở cấp lv (dùng cho tooltip): chỉ số mỗi cấp + hiệu ứng từng cấp (đánh dấu cấp hiện tại).
 static func tooltip(id: String, lv: int) -> String:
 	var p: Dictionary = VK.PASSIVES[id]
-	var lines := ["Mỗi cấp: %s" % stat_text(id, 1)]
-	for mark in [3, 5]:
-		var key := "fx%d" % mark
+	var lines := ["Mỗi cấp: %s" % stat_text(id, 1), "Hiệu ứng mạnh dần theo cấp:"]
+	for l in range(1, VK.MAX_LV + 1):
 		var texts := []
-		for e in p[key]:
+		for e in fx_at(id, l):
 			texts.append(fx_text(e))
-		lines.append("Lv%d (%s): %s" % [mark, "đã mở" if lv >= mark else "chưa mở", "; ".join(texts)])
+		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, "; ".join(texts)])
 	if p.tier != "truc_co_hanh":
 		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
 	return "\n".join(lines)

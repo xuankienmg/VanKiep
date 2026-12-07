@@ -1,8 +1,47 @@
 {
  "name": "dan_su_idle",
  "src": "godot/assets/characters_chibi/dan_su.png",
- "frames": 24,
- "fps": 12,
- "eyes": [[167,70,178,79]],
- "blink": [17, 18]
+ "frames": 36,
+ "fps": 15,
+ "eyes": [
+  [
+   167,
+   70,
+   178,
+   79
+  ]
+ ],
+ "blink": [
+  25,
+  26
+ ],
+ "rest_cycle": true,
+ "amp": {
+  "breath": 0.8,
+  "flutter": 0,
+  "sway": 0.48,
+  "head": 0.45
+ },
+ "rig": {
+  "streamers": [
+   [
+    148,
+    54,
+    46,
+    106,
+    31,
+    3.2,
+    0.35
+   ],
+   [
+    144,
+    154,
+    66,
+    204,
+    42,
+    2.7,
+    -0.8
+   ]
+  ]
+ }
 }

@@ -1,8 +1,47 @@
 {
  "name": "kiem_tu_truc_co_idle",
  "src": "godot/assets/characters_chibi/kiem_tu_truc_co.png",
- "frames": 24,
- "fps": 12,
- "eyes": [[147,64,158,73]],
- "blink": [17, 18]
+ "frames": 36,
+ "fps": 15,
+ "eyes": [
+  [
+   147,
+   64,
+   158,
+   73
+  ]
+ ],
+ "blink": [
+  25,
+  26
+ ],
+ "rest_cycle": true,
+ "amp": {
+  "breath": 0.85,
+  "flutter": 0,
+  "sway": 0.48,
+  "head": 0.45
+ },
+ "rig": {
+  "streamers": [
+   [
+    143,
+    57,
+    58,
+    103,
+    36,
+    3.6,
+    0.45
+   ],
+   [
+    132,
+    150,
+    59,
+    200,
+    36,
+    2.8,
+    -0.7
+   ]
+  ]
+ }
 }

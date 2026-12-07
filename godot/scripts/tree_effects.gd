@@ -23,7 +23,7 @@ static func defaults() -> Dictionary:
 		"refresh_base_add": 0, "bag_add": 0, "slots_add": 0, "rarity_add": {}, "first_buy_discount": 0,
 		"wave_reward_add": 0, "interest": {}, "loss_streak_add": 0, "boss_veins": 0,
 		"start_unit_pts": 0, "discard_add": 0, "passives_unlocked": [], "offer_add": 0,
-		"dao_van_per_run": 0, "dao_van_per_ket_dan": 0, "leak_block_every": 0,
+		"dao_van_per_run": 0, "dao_van_per_ket_dan": 0, "leak_block_every": 0, "unit_cap_add": 0,
 	}
 	for f in BOOL_FLAGS:
 		m[f] = false
@@ -98,6 +98,7 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 		"econ.loss_streak": m.loss_streak_add += int(e.add)
 		"econ.boss_veins": m.boss_veins += int(e.add)
 		"start.unit_pts": m.start_unit_pts += int(e.add)
+		"unit.cap": m.unit_cap_add += int(e.add)
 		"discard.per_pts": m.discard_add += int(e.add)
 		"passive.unlock": m.passives_unlocked.append(String(e.passive))
 		"truc_co.offer": m.offer_add += int(e.add)
@@ -118,8 +119,8 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 						m[f] = true
 
 
-const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù", "dan": "Đan sư"}
-const STAT_LABEL := {"hp": "HP", "atk": "Sát thương", "aspd_pct": "Tốc đánh", "range": "Tầm", "heal": "Hồi máu", "slow": "Làm chậm", "dr": "Giảm sát thương nhận"}
+const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư"}
+const STAT_LABEL := {"hp": "Máu", "atk": "Công", "aspd_pct": "Tốc đánh", "range": "Tầm", "heal": "Hồi máu", "slow": "Làm chậm", "dr": "Giảm sát thương nhận"}
 
 
 ## Dòng tóm tắt "Áp dụng cho ván kế": [[nhãn, giá trị]].
@@ -128,33 +129,34 @@ static func summary(m: Dictionary) -> Array:
 	if m.start_stones: out.append(["Linh thạch khởi đầu", "+%d" % m.start_stones])
 	if m.cap_stones: out.append(["Giới hạn linh thạch", "+%d" % m.cap_stones])
 	if m.start_veins: out.append(["Linh mạch khởi đầu & tối đa", "+%d" % m.start_veins])
-	if m.tap_weight: out.append(["Trọng số Tạp khí", "%d" % m.tap_weight])
+	if m.tap_weight: out.append(["Tỉ lệ ô Tạp khí (trọng số)", "%d" % m.tap_weight])
 	if m.first_spin_free: out.append(["Chiêu mộ đầu miễn phí", "✓"])
 	if m.wave_first_spin_discount_pct: out.append(["Lần chiêu mộ đầu mỗi đợt", "−%d%%" % m.wave_first_spin_discount_pct])
 	if m.tam_tai_add: out.append(["Tam Tài", "+%d linh thạch" % m.tam_tai_add])
 	if m.miss_refund: out.append(["Chiêu mộ trượt hoàn", "%d linh thạch" % m.miss_refund])
-	if m.respin_add: out.append(["Lượt Cải vận mỗi đợt", "%d" % (1 + m.respin_add)])
+	if m.respin_add: out.append(["Lượt Đổi 1 ô mỗi đợt", "%d" % (1 + m.respin_add)])
 	if m.qi_need_add: out.append(["Khí vận cần trượt", "%d lần" % m.qi_need_add])
 	if m.max_combo_add: out.append(["Combo tối đa", "+%d lần rơi" % m.max_combo_add])
 	if m.refresh_base_add: out.append(["Giá làm mới Phường Thị", "%d" % m.refresh_base_add])
 	if m.bag_add: out.append(["Sức chứa túi đan", "+%d" % m.bag_add])
 	if m.slots_add: out.append(["Ô hàng Phường Thị", "+%d" % m.slots_add])
-	if m.rarity_add.get("hiem", 0): out.append(["Trọng số hàng hiếm", "+%d" % m.rarity_add.hiem])
+	if m.rarity_add.get("hiem", 0): out.append(["Hàng hiếm ra nhiều hơn", "×%d" % (1 + m.rarity_add.hiem)])
 	if m.first_buy_discount: out.append(["Món mua đầu mỗi đợt", "−%d" % m.first_buy_discount])
 	if m.wave_reward_add: out.append(["Thưởng đợt", "+%d" % m.wave_reward_add])
 	if not m.interest.is_empty(): out.append(["Lãi cuối đợt", "+1 / %d (tối đa %d)" % [m.interest.per, m.interest.max]])
-	if m.loss_streak_add: out.append(["Phụ thu chuỗi thua", "+%d mỗi mức" % m.loss_streak_add])
+	if m.loss_streak_add: out.append(["Linh thạch bù khi thua liên tiếp", "+%d" % m.loss_streak_add])
 	if m.boss_veins: out.append(["Thắng boss hồi linh mạch", "+%d" % m.boss_veins])
 	if m.start_unit: out.append(["Đệ tử khởi đầu", "+%d" % m.start_unit])
+	if m.unit_cap_add: out.append(["Giới hạn đệ tử vào trận", "+%d" % m.unit_cap_add])
 	if m.start_unit_pts: out.append(["Tu vi đệ tử khởi đầu", "+%d" % m.start_unit_pts])
 	if m.choose_starter_el: out.append(["Đệ tử khởi đầu mang linh căn khắc yêu đợt 1", "✓"])
 	if not m.start_items.is_empty(): out.append(["Túi đan khởi đầu", "+%d" % m.start_items.size()])
-	if m.start_relic: out.append(["Pháp bảo khởi đầu", "+%d" % m.start_relic])
-	if m.discard_add: out.append(["Phế bỏ mỗi tu vi", "+%d linh thạch" % m.discard_add])
+	if m.start_relic: out.append(["Món vĩnh viễn khởi đầu", "+%d" % m.start_relic])
+	if m.discard_add: out.append(["Giải tán: mỗi tu vi", "+%d linh thạch" % m.discard_add])
 	if m.merge_bonus_first: out.append(["Hợp thành đầu tiên", "+%d tu vi" % m.merge_bonus_first])
-	if m.block_first_leak: out.append(["Lần thua trận đầu chỉ mất nửa máu", "✓" if not m.leak_block_every else "mỗi %d đợt" % m.leak_block_every])
+	if m.block_first_leak: out.append(["Lần thua đầu chỉ mất nửa linh mạch", "✓" if not m.leak_block_every else "mỗi %d đợt" % m.leak_block_every])
 	elif m.leak_block_every: out.append(["Hộ Sơn Đại Trận: chặn thua", "mỗi %d đợt" % m.leak_block_every])
-	if m.low_hp_heal_mult > 1.0: out.append(["Hồi máu khi dưới 30% HP", "×%d" % int(m.low_hp_heal_mult)])
+	if m.low_hp_heal_mult > 1.0: out.append(["Đan sư hồi cho người dưới 30% máu", "×%d" % int(m.low_hp_heal_mult)])
 	if m.revive_first > 0.0: out.append(["Hồi sinh đệ tử đầu tiên / đợt", "%d%%" % int(m.revive_first * 100)])
 	for s in m.sect_stats:
 		for st in m.sect_stats[s]:
@@ -162,10 +164,10 @@ static func summary(m: Dictionary) -> Array:
 			var txt := "+%d%%" % roundi(v * 100) if st in ["slow", "dr"] else ("+%d%%" % roundi(v) if st == "aspd_pct" else (("+%.1f" % v).replace(".", ",") if st == "range" else ("+%d/s" % roundi(v) if st == "heal" else "+%d" % roundi(v))))
 			out.append(["%s %s" % [STAT_LABEL.get(st, st), SECT_NAME.get(s, s)], txt])
 	for st in m.all_stats:
-		var lab: String = {"hp": "HP mọi đệ tử", "hp_pct": "HP mọi đệ tử", "atk_pct": "Sát thương mọi đệ tử"}.get(st, st)
+		var lab: String = {"hp": "Máu mọi đệ tử", "hp_pct": "Máu mọi đệ tử", "atk_pct": "Sát thương mọi đệ tử"}.get(st, st)
 		out.append([lab, ("+%d%%" if st.ends_with("_pct") else "+%d") % roundi(m.all_stats[st])])
-	if m.khac_add: out.append(["Hệ số khắc", "+%.2f" % m.khac_add])
-	if m.khac_burst: out.append(["Nổ khi hạ bằng đòn khắc", "%d" % int(m.khac_burst)])
+	if m.khac_add: out.append(["Sát thương đòn khắc hành", "+%d%%" % roundi(m.khac_add * 100)])
+	if m.khac_burst: out.append(["Nổ khi hạ yêu bằng đòn khắc", "%d sát thương" % int(m.khac_burst)])
 	if not m.passives_unlocked.is_empty(): out.append(["Bị động mới đã mở", "%d" % m.passives_unlocked.size()])
 	if m.offer_add: out.append(["Lựa chọn khi Trúc Cơ", "+%d" % m.offer_add])
 	if m.dao_van_per_run: out.append(["Đạo Vận mỗi ván", "+%d" % m.dao_van_per_run])

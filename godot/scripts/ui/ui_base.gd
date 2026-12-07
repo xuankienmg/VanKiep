@@ -133,7 +133,7 @@ var G = null
 
 
 # hiệu ứng chiêu mộ
-var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow, ell (chữ hành), tapl (ký hiệu Tạp khí / ?), sz}
+var cells: Array = [] # mỗi cung: {pc, tr, lbl, glow, tapl (ký hiệu Tạp khí / ?), sz}
 
 
 var rolling := false
@@ -237,6 +237,7 @@ var roster_row: HBoxContainer # thẻ chân dung đội hình (dock dưới)
 
 
 var roster_hint: Label
+var roster_fit: Button # "Tự sắp xếp": chỉ hiện khi vượt giới hạn đệ tử (Game.fit_cap)
 
 
 var roster_t := 0.0
@@ -264,6 +265,7 @@ var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nh�
 
 
 var last_stones := -1
+var stone_pops: Array = [] # các dòng "+N" / "−N" đang hiện dưới số linh thạch (mới nhất ở trên)
 
 
 var last_veins := -1
@@ -286,6 +288,7 @@ var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chi
 
 
 var favored_box: HBoxContainer # ◇ Chủ Môn: 4 nút chọn môn ưu tiên của đợt
+var favored_lbl: Label # nhãn đầu favored_box ("Môn ưu tiên:" / "Đã khoá:")
 
 
 var preview_lbl: Label # ◇ Tiên Tri: trung cung của lần chiêu mộ kế

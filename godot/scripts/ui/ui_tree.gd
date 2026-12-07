@@ -28,14 +28,14 @@ func _build_tree() -> void:
 	var tvv := VBoxContainer.new()
 	tvv.add_theme_constant_override("separation", 0)
 	tvv.add_child(heading("Tông Môn Truyền Thừa", 20))
-	tvv.add_child(label("Áp dụng cho mọi ván mới", 11, Color(0.66, 0.6, 0.54)))
+	tvv.add_child(label("Dùng Đạo Vận (nhận sau mỗi ván) mở nút · áp dụng cho mọi ván mới", 11, Color(0.66, 0.6, 0.54)))
 	th.add_child(tvv)
 	var go := primary(btn("Vào ván mới", start_run))
 	go.custom_minimum_size.y = 46
 	lv.add_child(go)
 	t_detail = panel(lv, "")
 	t_summary = panel(lv, "Áp dụng cho ván kế", true)
-	var reset := btn("Tẩy Tủy · hoàn lại toàn bộ Đạo Vận", func():
+	var reset := btn("Đặt lại cây · hoàn lại toàn bộ Đạo Vận", func():
 		meta.reset_tree()
 		render_tree())
 	reset.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
@@ -72,6 +72,8 @@ func _build_tree() -> void:
 
 func render_tree() -> void:
 	t_dao.text = "%d Đạo Vận" % meta.dao_van
+	t_dao.tooltip_text = "Đạo Vận: nhận sau mỗi ván (thắng hay thua), dùng để mở nút trên cây."
+	t_dao.mouse_filter = MOUSE_FILTER_STOP
 	clear(t_detail)
 	var n = meta.nodes[tv.selected]
 	var reg = meta.regions[n.region]
@@ -94,14 +96,20 @@ func render_tree() -> void:
 	var nv := VBoxContainer.new()
 	nv.add_theme_constant_override("separation", 0)
 	nv.add_child(heading(n.name, 18))
-	var kind_txt: String = " · Sắp có" if st == "soon" else (" · ◇ Lựa chọn" if n.get("kind", "") == "choice" else "")
-	var sub: String = ("%s · %s%s" % [reg.name, TIER.get(n.tier, ""), kind_txt]) if n.id != "goc" else "Gốc của cây"
+	var unlock_pid := "" # nút "Truyền: …": id bị động được mở
+	for e in n.get("effects", []):
+		if e.get("type", "") == "passive.unlock":
+			unlock_pid = e.passive
+	var kind_txt: String = " · Sắp có" if st == "soon" else ((" · ◇ Mở bị động mới" if unlock_pid != "" else " · ◇ Thêm thao tác trong ván") if n.get("kind", "") == "choice" else "")
+	var sub: String = ("%s%s" % [reg.name, kind_txt]) if n.id != "goc" else "Gốc của cây"
 	nv.add_child(label(sub, 11, Color(reg.color)))
 	row.add_child(nv)
 	t_detail.add_child(row)
 	t_detail.add_child(rich(n.desc if n.id != "goc" else "Nút gốc, mở sẵn. Mọi hướng đều bắt đầu từ đây.", 14))
+	if unlock_pid != "" and VK.PASSIVES.has(unlock_pid): # nói luôn bị động mới làm gì
+		t_detail.add_child(rich("[color=%s]%s[/color]" % [MUTED, Passives.tooltip(unlock_pid, 0)], 11))
 	if n.id != "goc":
-		t_detail.add_child(label("Giá lĩnh ngộ: %d Đạo Vận" % int(n.cost), 12, Color(0.66, 0.6, 0.54)))
+		t_detail.add_child(label("Giá mở: %d Đạo Vận" % int(n.cost), 12, Color(0.66, 0.6, 0.54)))
 		var req: Dictionary = n.requires
 		var lst: Array = req.get("all", req.get("any", []))
 		var parts := []
@@ -111,7 +119,7 @@ func render_tree() -> void:
 		t_detail.add_child(rich("[color=%s]Yêu cầu:[/color] %s" % [MUTED, joiner.join(parts)], 12))
 		var b: Button
 		if st == "owned":
-			b = btn("Đã lĩnh ngộ", func(): pass, false)
+			b = btn("Đã mở", func(): pass, false)
 		elif st == "soon":
 			b = btn("Sắp có", func(): pass, false)
 		else:
@@ -120,7 +128,7 @@ func render_tree() -> void:
 				if meta.unlock(nid):
 					sfx.play("unlock")
 				render_tree()
-			b = btn("Lĩnh ngộ · %d Đạo Vận" % int(n.cost), do_unlock, meta.can_unlock(nid))
+			b = btn("Mở · %d Đạo Vận" % int(n.cost), do_unlock, meta.can_unlock(nid))
 			primary(b, Color(reg.color), Color(0.06, 0.05, 0.04))
 		b.custom_minimum_size.y = 44
 		t_detail.add_child(b)
@@ -131,7 +139,7 @@ func render_tree() -> void:
 		c.queue_free()
 	var sm: Array = meta.summary()
 	if sm.is_empty():
-		t_summary.add_child(label("Chưa lĩnh ngộ kĩ năng nào.", 12, Color(0.66, 0.6, 0.54)))
+		t_summary.add_child(label("Chưa mở nút nào.", 12, Color(0.66, 0.6, 0.54)))
 	for line in sm:
 		var r2 := HBoxContainer.new()
 		var l := label(line[0], 13)

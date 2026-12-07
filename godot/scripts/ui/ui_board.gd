@@ -53,8 +53,6 @@ func _set_el(i: int, el: String, hit := false, hit_col := C_GOLD) -> void:
 	sb.shadow_size = 12 if hit else 5
 	sb.anti_aliasing = true
 	c.pc.add_theme_stylebox_override("panel", sb)
-	c.ell.text = el
-	c.ell.add_theme_color_override("font_color", ec.lightened(0.25))
 
 
 func do_spin() -> void:
@@ -84,7 +82,8 @@ func do_spin() -> void:
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(i, "")
 	dial.hit_lines = []
-	dial.spinning = true
+	dial.start_highlight(roll_info.new_units)
+	dial.advance_highlight(float(roll_stop.max()))
 	if locked_idx >= 0:
 		_set_cell(locked_idx, roll_info.steps[0].grid[locked_idx])
 	spin_btn.disabled = true
@@ -119,6 +118,8 @@ func do_reroll() -> void:
 		cells[j].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(j, _cell_el(j))
 	dial.hit_lines = []
+	dial.start_highlight(roll_info.new_units)
+	dial.advance_highlight(float(roll_stop.max()))
 	spin_btn.disabled = true
 	btn_go.disabled = true
 	reroll_btn.disabled = true
@@ -131,10 +132,13 @@ func _set_cell(i: int, s: String) -> void:
 	c.tapl.text = "≋"
 	c.tapl.visible = s == "tap"
 	c.lbl.text = VK.SECT[s].name if VK.SECT.has(s) else VK.SYM.get(s, "")
+	c.pc.tooltip_text = ("Tạp khí: ô trống, không tạo thành đường." if s == "tap"
+		else "%s: 3 ô %s thẳng một đường → chiêu mộ 1 %s.\nHành ở viền ô quyết định linh căn (hành) của đệ tử." % [VK.SECT[s].name, VK.SECT[s].name, VK.SECT[s].name] if VK.SECT.has(s) else "")
 
 
 func _roll_process(dt: float) -> void:
 	roll_t += dt
+	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
 	var syms := ["the", "kiem", "loi", "dan", "tap"]
 	var flip := roll_tick >= 0.055
@@ -183,7 +187,7 @@ func _play_cascade() -> void:
 		if hits.is_empty():
 			if si == 0:
 				sfx.play("miss")
-				_banner("Trượt", Color(0.75, 0.69, 0.6), 22)
+				_banner("Trượt · Khí vận đầy, lần sau chắc trúng" if G.miss >= G.qi_need() else "Trượt", Color(0.75, 0.69, 0.6), 22)
 			break
 		# 1. sáng các ô và đường trúng trên vòng (màu theo môn)
 		dial.hit_lines = []
@@ -231,13 +235,27 @@ func _play_cascade() -> void:
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
-			txt = "TAM TÀI HỘI TỤ! %d đường" % hits.size()
+			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
 			sfx.play("tam_tai")
 		else:
 			sfx.play("hit_row", 1.0 + 0.12 * si)
 		if si > 0:
 			txt = "COMBO ×%d!  %s" % [si + 1, txt]
 		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
+		# đệ tử ra Chân truyền/Thiên kiêu: báo riêng sau banner chiêu mộ (chọn phẩm cao nhất của bước)
+		var best = null
+		for rid in st.recruit_ids:
+			var ru = run_g.get_unit(int(rid))
+			if ru != null and int(ru.get("q", 0)) >= 2 and (best == null or int(ru.q) > int(best.q)):
+				best = ru
+		if best != null:
+			await _wait(0.35)
+			if G != run_g:
+				return
+			var bq := int(best.q)
+			dial.flash_el(best.el)
+			sfx.play("unlock" if bq == 3 else "recruit", 1.2 if bq == 3 else 1.1)
+			_banner("%s %s!" % [VK.QUALITY[bq].name.to_upper(), VK.SECT[best.sect].name], VK.QUALITY[bq].color, 30 if bq == 3 else 24)
 		await _wait(0.65)
 		if G != run_g:
 			return
@@ -278,7 +296,7 @@ func _play_cascade() -> void:
 				tr.modulate = Color(1, 1, 1, 0.0 if is_new else 1.0)
 				if drop == 0:
 					continue
-				var rest: float = cell.sz * 0.12
+				var rest: float = (cell.sz - round(cell.sz * 0.6)) / 2.0 # vị trí nghỉ = giữa cung (khớp ui_play)
 				tr.position.y = rest - drop * 26.0 # rơi từ phía trên cung (khoảng cách cố định trên vòng)
 				var tw := create_tween()
 				tw.set_parallel(true)
@@ -292,6 +310,9 @@ func _play_cascade() -> void:
 	rolling = false
 	roll_t = 0.0
 	render_play()
+	if G.over_cap() > 0 and not roll_info.get("new_units", []).is_empty():
+		sfx.play("miss", 0.8)
+		_field_banner("Vượt giới hạn %d/%d đệ tử — hợp thành hoặc giải tán trước khi vào trận" % [G.units.size(), G.unit_cap()], Color(0.95, 0.42, 0.36))
 
 
 func _banner(text: String, col: Color, fs: int) -> void:
