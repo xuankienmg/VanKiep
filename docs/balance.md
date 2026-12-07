@@ -213,3 +213,31 @@ Phẩm là phần thưởng may mắn, **không bù bằng sức yêu**: ngườ
 | Có phẩm, cây đầy | chưa đo (dừng giữa chừng) |
 
 Theo phẩm cao nhất chiêu mộ ở đợt 1–5 (có phẩm, cây trống): Thiên kiêu 55 ván thắng 70,9%; Chân truyền 112 ván 37,5%; chỉ Ngoại/Nội môn 133 ván 12,0%. Mốc nền 24,3% / 64,3% cao hơn số 17,3% / 61,0% trước đó là do bàn đổi sang 12 đường, không do phẩm.
+
+### Tăng sức mạnh Chân truyền / Thiên kiêu (2026-12-07, N = 300)
+
+Người dùng muốn Chân truyền / Thiên kiêu có kĩ năng mạnh hơn và chỉ số nhỉnh hơn. Núm mới / đổi:
+- `Game.Q_MULT` (công/máu/hồi) `[1,0; 1,15; 1,35; 1,7]` → `[1,0; 1,15; 1,45; 1,9]`.
+- `Game.Q_ASPD` (mới) `[1,0; 1,05; 1,1; 1,2]` — hệ số tốc đánh.
+- `Game.Q_RANGE` (mới) `[0; 0; 0,25; 0,5]` — tầm cộng thêm (ô).
+- `Passives.Q_SKILL` (mới) `[1,0; 1,0; 1,2; 1,4]` — nhân trường sức mạnh chính (PRIMARY, thorns pct/flat, slow_override amt) của mọi bị động sau khi tính cấp; xác suất ≤ 100%, làm chậm ≤ 90%. Hộ Tâm Đan (số người hồi, số nguyên) không đổi.
+
+| Phương án | Trước | Chỉ số + bị động | + tốc đánh + tầm (chốt) |
+|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 14,0% | 14,0% | 14,0% |
+| Nền (tắt phẩm), cây đầy | 49,0% | 49,0% | 49,0% |
+| Có phẩm, cây trống | 32,7% | 39,0% | **41,0%** |
+| Có phẩm, cây đầy | 66,0% | 70,0% | **70,7%** |
+
+Theo phẩm cao nhất ở đợt 1–5 (cây trống, trước → chốt): Thiên kiêu 55,7% → 59,0%; Chân truyền 32,5% → 48,4%; chỉ Ngoại/Nội môn 21,0% → 23,9%. Chưa bù bằng sức yêu (cả hai đều trên mục tiêu ~20% / ~60%).
+
+Bù lại bằng **giảm tỉ lệ ra Chân truyền / Thiên kiêu** (người dùng chọn, không đụng sức yêu): nhân trọng số hai phẩm này với f, phần bớt dồn về Ngoại môn hoặc Nội môn. Dò N = 100 (dồn Nội môn): f 1,0 → 39% / 76%; 0,75 → 35% / 75%; 0,6 → 33% / 71%; 0,5 → 32% / 71%; 0,4 → 33% / 72%. N = 300:
+
+| f | Dồn về | Cây trống | Cây đầy |
+|---|---|---|---|
+| 1,0 (trước khi giảm) | — | 41,0% | 70,7% |
+| 0,6 | Nội môn | 37,7% | 70,7% |
+| 0,5 | Nội môn | 35,3% | 70,0% |
+| **0,5 (chốt)** | **Ngoại môn** | **34,3%** | **70,3%** |
+
+Chốt f = 0,5 dồn về Ngoại môn (tỉ lệ Nội môn giữ nguyên): `Game.Q_WEIGHTS` thang ×10 = n3 730/240/25/5, n4 575/350/60/15, n5 440/420/110/30, n6–8 325/450/165/60, n9 Thiên kiêu 100%. Cây trống về gần mốc trước khi tăng sức mạnh (32,7%); **cây đầy chững ~70%** (mốc cũ 66%) — giảm tỉ lệ phẩm thêm không kéo xuống được, muốn hạ phải chỉnh cây/kinh tế.

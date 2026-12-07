@@ -257,13 +257,18 @@ func all_stat(stat: String) -> float:
 
 
 ## Phẩm chất: hệ số công/máu/hồi theo q (0 Ngoại môn → 3 Thiên kiêu). Núm cân bằng.
-static var Q_MULT := [1.0, 1.15, 1.35, 1.7]
+## Sức mạnh bị động theo phẩm nằm ở Passives.Q_SKILL.
+static var Q_MULT := [1.0, 1.15, 1.45, 1.9]
+## Phẩm chất: hệ số tốc đánh và tầm cộng thêm (ô) theo q. Núm cân bằng.
+static var Q_ASPD := [1.0, 1.05, 1.1, 1.2]
+static var Q_RANGE := [0.0, 0.0, 0.25, 0.5]
 ## Trọng số rút phẩm [Ngoại môn, Nội môn, Chân truyền, Thiên kiêu] theo n = số cung cùng môn với đường trúng (6 dùng cho 6–8). Núm cân bằng.
+## Thang ×10 (tổng 1000). 2026-12-07: Chân truyền/Thiên kiêu mạnh hơn → tỉ lệ ra hai phẩm này giảm một nửa, phần bớt dồn về Ngoại môn.
 static var Q_WEIGHTS := {
-	3: [70, 24, 5, 1],
-	4: [50, 35, 12, 3],
-	5: [30, 42, 22, 6],
-	6: [10, 45, 33, 12],
+	3: [730, 240, 25, 5],
+	4: [575, 350, 60, 15],
+	5: [440, 420, 110, 30],
+	6: [325, 450, 165, 60],
 	9: [0, 0, 0, 100],
 }
 
@@ -314,12 +319,16 @@ func u_dmg(u) -> float:
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
 func u_aspd(u) -> float:
 	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct"))
-	return float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0)
+	return float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
 
 
 ## Tầm đánh (ô trên sân, đo theo khoảng cách thẳng cả ngang lẫn độ sâu).
 func u_range(u) -> float:
-	return float(VK.SECT[u.sect].range) + shop.eff("range_add", u.sect) + sect_stat(u, "range")
+	return float(VK.SECT[u.sect].range) + shop.eff("range_add", u.sect) + sect_stat(u, "range") + float(Q_RANGE[_q(u)])
+
+
+func _q(u) -> int:
+	return clampi(int(u.get("q", 0)), 0, Q_MULT.size() - 1)
 
 
 func u_heal(u) -> float:

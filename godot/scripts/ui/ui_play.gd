@@ -1143,6 +1143,9 @@ func _render_char() -> void:
 	var uq := int(u.get("q", 0)) # luôn ghi phẩm chất, kể cả Ngoại môn (thấp nhất)
 	var qn := rich("[color=#%s]%s[/color]" % [VK.QUALITY[uq].color.to_html(false), VK.QUALITY[uq].name], 12)
 	qn.size_flags_vertical = SIZE_SHRINK_CENTER
+	if uq > 0:
+		qn.tooltip_text = PlayUI.quality_bonus_text(uq)
+		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
 	var where := "" if u.pos < 0.0 else " · vị trí %.2f" % u.pos
 	lv.add_child(rich("[color=%s]%s · tu vi %d%s[/color]" % [MUTED, Game.realm_name(u), u.pts, where], 12))

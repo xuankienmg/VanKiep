@@ -3,6 +3,7 @@ extends RefCounted
 
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
+const Passives = preload("res://scripts/passives.gd")
 
 ## Hệ toạ độ vẽ của sân (battle_view.gd): giữ nguyên, chỉ phóng cả khung.
 const FIELD_W := 900.0
@@ -89,7 +90,33 @@ static func unit_tip(game, u, f = null) -> Array:
 		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [game.u_aspd(u), game.u_range(u)])
 	if u.sect == "dan" and game.u_heal(u) > 0.0:
 		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
+	if q > 0:
+		lines.append("✦ %s: %s" % [VK.QUALITY[q].name, quality_bonus_text(q)])
 	return lines
+
+
+## Thưởng của phẩm q (Game.Q_MULT/Q_ASPD/Q_RANGE, Passives.Q_SKILL),
+## vd "Công/máu/hồi ×1,45 · tốc đánh +10% · tầm +0,25 · bị động mạnh +20%"; Ngoại môn → "".
+static func quality_bonus_text(q: int) -> String:
+	if q <= 0:
+		return ""
+	var t := "Công/máu/hồi ×%s" % _vn_num(float(Game.Q_MULT[q]))
+	var asp := float(Game.Q_ASPD[q])
+	if asp > 1.0:
+		t += " · tốc đánh +%d%%" % roundi((asp - 1.0) * 100.0)
+	var rg := float(Game.Q_RANGE[q])
+	if rg > 0.0:
+		t += " · tầm +%s" % _vn_num(rg)
+	var sk := float(Passives.Q_SKILL[q])
+	if sk > 1.0:
+		t += " · bị động mạnh +%d%%" % roundi((sk - 1.0) * 100.0)
+	return t
+
+
+## Số thập phân kiểu Việt (dấu phẩy), bỏ số 0 thừa: 1.45 → "1,45", 1.9 → "1,9".
+static func _vn_num(x: float) -> String:
+	var s := ("%.2f" % x).rstrip("0").rstrip(".")
+	return s.replace(".", ",")
 
 
 ## Linh mạch dưới 30% tối đa.
