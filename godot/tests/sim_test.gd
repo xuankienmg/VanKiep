@@ -1836,6 +1836,17 @@ func test_tree_unit_choice() -> void:
 func test_pham_chat() -> void:
 	print("== Phẩm chất")
 	check(VK.QUALITY.size() == 4 and Game.Q_MULT.size() == 4, "4 bậc phẩm")
+	check(Game.Q_MULT == [1.0, 1.15, 1.45, 1.9], "Hệ số chỉ số theo phẩm: Chân truyền ×1,45, Thiên kiêu ×1,9")
+	var qw_ok := true
+	for k in Game.Q_WEIGHTS:
+		var w: Array = Game.Q_WEIGHTS[k]
+		var tot := 0
+		for x in w:
+			tot += int(x)
+		if k != 9 and (float(w[2]) / tot > 0.17 or float(w[3]) / tot > 0.061):
+			qw_ok = false
+	check(qw_ok and Game.Q_WEIGHTS[6] == [325, 450, 165, 60] and Game.Q_WEIGHTS[9] == [0, 0, 0, 100],
+		"Tỉ lệ ra Chân truyền / Thiên kiêu giảm một nửa (n6–8: 16,5% / 6%), 9 cung cùng môn vẫn chắc Thiên kiêu")
 	var g = Game.new(91)
 	g.units.clear()
 	var a: Dictionary = g.recruit("kiem", 3, "Kim")
@@ -1845,13 +1856,19 @@ func test_pham_chat() -> void:
 	var hp0: float = g.u_max_hp(a)
 	var heal0: float = g.u_heal(b)
 	var aspd0: float = g.u_aspd(a)
+	var range0: float = g.u_range(a)
+	check(Game.Q_ASPD == [1.0, 1.05, 1.1, 1.2] and Game.Q_RANGE == [0.0, 0.0, 0.25, 0.5], "Tốc đánh ×1/1,05/1,1/1,2; tầm +0/0/0,25/0,5 ô theo phẩm")
 	a.q = 2
 	b.q = 2
 	check(is_equal_approx(g.u_dmg(a), dmg0 * Game.Q_MULT[2]) and is_equal_approx(g.u_max_hp(a), hp0 * Game.Q_MULT[2]), "Chân truyền nhân công và máu")
 	check(is_equal_approx(g.u_heal(b), heal0 * Game.Q_MULT[2]), "Chân truyền nhân hồi máu")
-	check(is_equal_approx(g.u_aspd(a), aspd0), "Phẩm không đổi tốc đánh")
+	check(is_equal_approx(g.u_aspd(a), aspd0 * 1.1) and is_equal_approx(g.u_range(a), range0 + 0.25), "Chân truyền: tốc đánh ×1,1, tầm +0,25")
+	a.q = 3
+	check(is_equal_approx(g.u_aspd(a), aspd0 * 1.2) and is_equal_approx(g.u_range(a), range0 + 0.5), "Thiên kiêu: tốc đánh ×1,2, tầm +0,5")
+	a.q = 1
+	check(is_equal_approx(g.u_aspd(a), aspd0 * 1.05) and is_equal_approx(g.u_range(a), range0), "Nội môn: tốc đánh ×1,05, tầm giữ nguyên")
 	a.erase("q")
-	check(is_equal_approx(g.u_dmg(a), dmg0), "Thiếu khoá q coi là Phàm")
+	check(is_equal_approx(g.u_dmg(a), dmg0) and is_equal_approx(g.u_aspd(a), aspd0) and is_equal_approx(g.u_range(a), range0), "Thiếu khoá q coi là Phàm")
 	# rút phẩm theo n
 	var gq = Game.new(92)
 	check(gq.roll_quality(9) == 3, "9 cung cùng môn → chắc Thiên kiêu")
