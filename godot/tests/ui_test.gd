@@ -79,6 +79,13 @@ func _init() -> void:
 	check(not "\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư không có bị động hồi: ẩn chỉ số Hồi")
 	var uk: Dictionary = gt.recruit("kiem", 1, "Kim")
 	check(not "\n".join(PlayUI.unit_tip(gt, uk)).contains("Hồi"), "Kiếm tu không có chỉ số Hồi")
+	check(PlayUI.quality_bonus_text(0) == "" and PlayUI.quality_bonus_text(1) == "Công/máu/hồi ×1,15 · tốc đánh +5%", "Chữ thưởng phẩm: Ngoại môn trống, Nội môn có chỉ số + tốc đánh")
+	check(PlayUI.quality_bonus_text(2) == "Công/máu/hồi ×1,45 · tốc đánh +10% · tầm +0,25 · bị động mạnh +20%" and PlayUI.quality_bonus_text(3) == "Công/máu/hồi ×1,9 · tốc đánh +20% · tầm +0,5 · bị động mạnh +40%",
+		"Chữ thưởng phẩm Chân truyền / Thiên kiêu")
+	uk.q = 3
+	check("\n".join(PlayUI.unit_tip(gt, uk)).contains("bị động mạnh +40%"), "Tooltip Thiên kiêu ghi thưởng phẩm")
+	uk.q = 0
+	check(PlayUI.unit_tip(gt, uk).size() == 4, "Ngoại môn: tooltip không thêm dòng thưởng phẩm")
 	var gq = Game.new(5)
 	var uq: Dictionary = gq.recruit("kiem", 1, "Kim", null, "", 2)
 	check(PlayUI.unit_tip(gq, uq)[0].contains("Chân truyền"), "Tooltip hiện tên phẩm khi q > 0")

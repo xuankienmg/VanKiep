@@ -135,6 +135,30 @@ func test_passives() -> void:
 	var hanh := {"sect": "dan", "skills": {"hanh.kim": 3}}
 	check(Passives.effects(hanh).size() == 1 and Passives.effects(hanh)[0].type == "wave_buff", "Skill ngũ hành: mọi môn đều có hiệu ứng")
 	check(Passives.effect_active(cross, "kiem.doc_co") and Passives.effect_active(hanh, "hanh.kim"), "effect_active: mọi bị động")
+	print("== Passives: phẩm Chân truyền / Thiên kiêu mạnh bị động")
+	check(Passives.Q_SKILL == [1.0, 1.0, 1.2, 1.4], "Hệ số bị động theo phẩm: Ngoại/Nội ×1, Chân truyền ×1,2, Thiên kiêu ×1,4")
+	for q in 4:
+		var uq := {"sect": "kiem", "q": q, "skills": {"kiem.doc_co": 5}}
+		var eq: Dictionary = Passives.effects(uq)[0]
+		check(is_equal_approx(eq.rate, 0.30 * Passives.Q_SKILL[q]) and is_equal_approx(eq.dmg_pct, 0.8),
+			"Phẩm %d: xác suất (trường chính) × hệ số phẩm, trường phụ giữ nguyên" % q)
+	var stun := {"sect": "kiem", "q": 3, "skills": {}}
+	for id in VK.PASSIVES:
+		stun.skills[id] = 5
+	var capped := true
+	for e in Passives.effects(stun):
+		if e.has("rate") and float(e.rate) > 1.0 + 1e-6:
+			capped = false
+	check(capped, "Xác suất sau hệ số phẩm không vượt 100%")
+	var base_thorns: Array = Passives.effects({"sect": "the", "skills": {"the.thiet_bo": 5}})
+	var tk_thorns: Array = Passives.effects({"sect": "the", "q": 3, "skills": {"the.thiet_bo": 5}})
+	check(not base_thorns.is_empty() and base_thorns[0].type == "thorns", "the.thiet_bo là phản đòn (thorns)")
+	if not base_thorns.is_empty() and base_thorns[0].type == "thorns":
+		check(is_equal_approx(float(tk_thorns[0].get("pct", 0.0)), float(base_thorns[0].get("pct", 0.0)) * 1.4)
+			and is_equal_approx(float(tk_thorns[0].get("flat", 0.0)), float(base_thorns[0].get("flat", 0.0)) * 1.4),
+			"Phản đòn (thorns) Thiên kiêu: pct/flat ×1,4")
+	var no_q: Array = Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 5}})
+	check(is_equal_approx(no_q[0].rate, 0.30), "Thiếu trường q = Ngoại môn (không đổi)")
 	check(not Passives.stat_active(cross, "kiem.doc_co") and Passives.stat_active(hanh, "hanh.kim") and Passives.stat_active(lv5, "kiem.doc_co"), "stat_active: cùng môn / ngũ hành có, kế thừa khác môn không")
 
 	print("== Passives: bảng chọn Trúc Cơ")

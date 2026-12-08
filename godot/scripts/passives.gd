@@ -100,8 +100,13 @@ static func fx_at(id: String, lv: int) -> Array:
 
 
 ## Hiệu ứng đang hiệu lực của đệ tử u (theo cấp, xem fx_at). Mỗi phần tử là bản sao của dict hiệu ứng, thêm `src` = id skill.
+## Phẩm Chân truyền / Thiên kiêu có bị động mạnh hơn: trường chính (PRIMARY) × Q_SKILL[q] (sau khi tính cấp). Núm cân bằng.
+static var Q_SKILL := [1.0, 1.0, 1.2, 1.4]
+
+
 static func effects(u) -> Array:
 	var out: Array = []
+	var qm := float(Q_SKILL[clampi(int(u.get("q", 0)), 0, Q_SKILL.size() - 1)])
 	for id in u.skills:
 		if not effect_active(u, id):
 			continue
@@ -109,8 +114,26 @@ static func effects(u) -> Array:
 		for e in fx_at(id, lv):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
+			if qm != 1.0:
+				_q_scale(c, qm)
 			out.append(c)
 	return out
+
+
+## Nhân trường sức mạnh chính của hiệu ứng c theo hệ số phẩm; xác suất tối đa 100%, làm chậm tối đa 90%.
+static func _q_scale(c: Dictionary, qm: float) -> void:
+	var keys: Array = PRIMARY.get(c.type, [])
+	if c.type == "thorns":
+		keys = ["pct", "flat"]
+	elif c.type == "slow_override":
+		keys = ["amt"]
+	for k in keys:
+		if c.has(k) and not INT_KEYS.has(k):
+			c[k] = float(c[k]) * qm
+	if c.has("rate"):
+		c.rate = minf(float(c.rate), 1.0)
+	if c.type in ["slow_override", "hit_slow_attacker"] and c.has("amt"):
+		c.amt = minf(float(c.amt), 0.9)
 
 
 ## Bảng chọn khi Trúc Cơ: 2 skill Trúc Cơ theo môn chưa sở hữu (rút ngẫu nhiên bằng rng) + skill ngũ hành đúng linh căn

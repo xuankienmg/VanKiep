@@ -105,5 +105,11 @@ func _init() -> void:
 		var src := name.trim_suffix("_idle").trim_suffix("_walk") + ".png"
 		var chibi := ResourceLoader.exists(VK.A + "characters_chibi/" + src) or ResourceLoader.exists(VK.A + "enemies_chibi/" + src)
 		check(chibi, "%s: có sprite chibi tĩnh cùng tên" % name)
+	# Sheet khung 160–384px bị thu còn ~60–90px trên sân (lọc LINEAR_WITH_MIPMAPS): thiếu mipmap thì chi tiết lấy mẫu thưa,
+	# nhân vật nhún nửa pixel + đổi khung → lấp lánh/nhấp nháy. Ảnh chibi tĩnh vốn có mipmap.
+	for f in (dir.get_files() if dir else PackedStringArray()):
+		if f.ends_with(".png"):
+			var tx: Texture2D = load("res://assets/anim/" + f)
+			check(tx != null and tx.get_image().has_mipmaps(), "%s: có mipmap (khỏi nhấp nháy khi thu nhỏ)" % f)
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
