@@ -108,11 +108,11 @@ func test_30_dot_boss() -> void:
 				tu[k].max_hp = 1e9
 				tu[k].shield = 0.0
 				tu[k].inv_t = 0.0
-			var nf := count_fx(b2, s2.name + "!")
+			var nf: int = b2.vfx.filter(func(x): return x.kind == e2.s2).size() # đòn ra = có vfx chiêu (sau tụ lực nếu có)
 			var t_s: float = b2.t
 			b2.step()
 			var loss: Array = tu.map(func(x): return 1e9 - x.hp)
-			if count_fx(b2, s2.name + "!") > nf:
+			if b2.vfx.filter(func(x): return x.kind == e2.s2).size() > nf:
 				s2_t.append(t_s)
 				s2_loss.append(loss)
 			elif loss[0] > 0.0:
@@ -124,7 +124,52 @@ func test_30_dot_boss() -> void:
 			gap_ok2 = gap_ok2 and dt2 >= float(s2.cd) - 0.05 and dt2 <= float(s2.cd) + 1.0 / e2.aspd + 0.15
 		check(gap_ok2, "%s: hồi %.0f s giữa hai lần (%s)" % [nm, s2.cd, str(s2_t)])
 		check(not s2_loss.is_empty() and not n_loss.is_empty() and absf(s2_loss[0][0] / n_loss[0] - float(s2.mult)) < 0.01, "%s: sát thương = %.0f%% đánh thường" % [nm, float(s2.mult) * 100.0])
-		check(not s2_loss.is_empty() and s2_loss[-1][1] > 0.0 and is_equal_approx(s2_loss[-1][2], 0.0), "%s: khi đã áp sát, trúng cả người đứng sát, không trúng người ở xa" % nm)
+		if s2.area == "front":
+			check(not s2_loss.is_empty() and s2_loss[-1][1] > 0.0 and s2_loss[-1][2] > 0.0, "%s: trúng mọi đệ tử phía trước, kể cả người ở xa (tầm %.1f)" % [nm, s2.r])
+		else:
+			check(not s2_loss.is_empty() and s2_loss[-1][1] > 0.0 and is_equal_approx(s2_loss[-1][2], 0.0), "%s: khi đã áp sát, trúng cả người đứng sát, không trúng người ở xa" % nm)
+
+	# Huyền Quy — Địa Chấn: tụ lực (đứng yên) rồi mới ra đòn; không trúng người sau lưng boss
+	var rq: Array = boss_battle(30, "huyen_quy", "Thổ")
+	var bq = rq[0]
+	var eq = rq[1]
+	while bq.units.size() < 2:
+		var cpq: Dictionary = bq.units[0].duplicate()
+		cpq.ord = 3000 + bq.units.size()
+		bq.units.append(cpq)
+	for k in bq.units.size():
+		bq.units[k].alive = k < 2
+	eq.pos = 6.4
+	var layq := [4.5, 9.8] # phía trước (gần, là mục tiêu) và sau lưng boss
+	var t_w := -1.0
+	var pos_w := 0.0
+	var t_fire := -1.0
+	var lossq: Array = []
+	for i in 120:
+		eq.hp = eq.max_hp
+		for k in 2:
+			bq.units[k].pos = layq[k]
+			bq.units[k].row = 1.0
+			bq.units[k].hp = 1e9
+			bq.units[k].max_hp = 1e9
+			bq.units[k].shield = 0.0
+			bq.units[k].inv_t = 0.0
+		var nv: int = bq.vfx.filter(func(x): return x.kind == "dia_chan").size()
+		var t_s: float = bq.n / 10.0
+		bq.step()
+		if t_w < 0.0 and float(eq.s2_c) > 0.0:
+			t_w = t_s
+			pos_w = eq.pos
+		if t_w >= 0.0 and t_fire < 0.0 and float(eq.s2_c) > 0.0 and not is_equal_approx(eq.pos, pos_w):
+			pos_w = -99.0 # boss bị xê dịch khi đang tụ lực
+		if bq.vfx.filter(func(x): return x.kind == "dia_chan").size() > nv:
+			t_fire = t_s
+			lossq = bq.units.slice(0, 2).map(func(x): return 1e9 - x.hp)
+			break
+	var wq: float = float(Battle.S2.dia_chan.windup)
+	check(t_w >= 0.0 and absf(t_fire - t_w - wq) < 0.05, "Địa Chấn: tụ lực %.1f s rồi mới ra đòn (bắt đầu %.1f, ra %.1f)" % [wq, t_w, t_fire])
+	check(pos_w > -99.0, "Địa Chấn: boss đứng yên khi tụ lực")
+	check(lossq.size() == 2 and lossq[0] > 0.0 and is_equal_approx(lossq[1], 0.0), "Địa Chấn: trúng người phía trước, không trúng người sau lưng boss")
 
 	# Lang Vương — Huyết Lang Quang (chùm sáng AOE)
 	var r: Array = boss_battle(10, "lang_vuong", "Mộc")
@@ -219,6 +264,7 @@ func test_30_dot_boss() -> void:
 	var times: Array = []
 	var last := 0
 	var new_rows: Array = []
+	var new_pos: Array = []
 	for i in 50:
 		b.step()
 	check(b.enemies.filter(func(x): return x.type == "ho").is_empty(), "Hồ Vương: trên 50% máu không triệu hồ")
@@ -232,9 +278,12 @@ func test_30_dot_boss() -> void:
 			times.append([t0, foxes.size() - last])
 			for x in foxes.slice(last):
 				new_rows.append(x.row)
+				new_pos.append(x.pos)
 			last = foxes.size()
 	check(times.size() == 3 and times.all(func(x): return x[1] == 9), "Hồ Vương: mỗi lần triệu đúng 9 hồ con: %s" % str(times))
-	check(times.size() == 3 and is_equal_approx(times[0][0], t_low) and is_equal_approx(times[1][0], t_low + Battle.SUMMON_EVERY) and is_equal_approx(times[2][0], t_low + 2.0 * Battle.SUMMON_EVERY), "Hồ Vương: ≤ 50%% máu triệu ngay, rồi mỗi %.0f s: %s" % [Battle.SUMMON_EVERY, str(times)])
+	var tw: float = t_low + Battle.HOWL_WINDUP # hú xong hồ con mới ra
+	check(times.size() == 3 and is_equal_approx(times[0][0], tw) and is_equal_approx(times[1][0], tw + Battle.SUMMON_EVERY) and is_equal_approx(times[2][0], tw + 2.0 * Battle.SUMMON_EVERY), "Cửu Vĩ Hiệu Lệnh: ≤ 50%% máu hú ngay, %.1f s sau hồ con ra, rồi mỗi %.0f s: %s" % [Battle.HOWL_WINDUP, Battle.SUMMON_EVERY, str(times)])
+	check(new_pos.size() == 27 and new_pos.all(func(x): return is_equal_approx(x, Battle.SUMMON_POS)), "Cửu Vĩ Hiệu Lệnh: hồ con lao vào từ cuối sân (vị trí %.0f)" % Battle.SUMMON_POS)
 	var foxes2: Array = b.enemies.filter(func(x): return x.type == "ho")
 	check(foxes2.all(func(x): return x.el == "Hỏa") and [0.0, 1.0, 2.0].all(func(row): return new_rows.count(row) == 9), "Hồ con cùng hành boss, chia đều ba hàng")
 	var normal: Vector2 = Battle.enemy_stats("ho", b.g.wave, b.g.surge)

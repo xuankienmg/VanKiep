@@ -11,11 +11,11 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 3.25 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25)
-static var ENEMY_DMG_MULT := 1.0
+static var ENEMY_HP_MULT := 4.0 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0)
+static var ENEMY_DMG_MULT := 1.2 # 2026-12-08: 1 → 1,1 → 1,2
 ## Hệ số riêng cho boss (nhân thêm sau ENEMY_*_MULT): boss không được nhân số lượng theo đợt nên tụt sau yêu thường.
-static var BOSS_HP_MULT := 2.0 # 2026-12-07: 1 → 2
-static var BOSS_DMG_MULT := 1.5 # 2026-12-07: 1 → 1,5
+static var BOSS_HP_MULT := 2.2 # 2026-12-07: 1 → 2; 2026-12-08: 2 → 2,2
+static var BOSS_DMG_MULT := 1.65 # 2026-12-07: 1 → 1,5; 2026-12-08: 1,5 → 1,65
 ## Nhịp ra yêu: mỗi nhóm thả SPAWN_PACK con cùng lúc (rải 3 hàng), cách nhau SPAWN_EVERY giây.
 ## 2026-12-07: 1 con/1 s → 3 con/1,5 s (2 con/giây mỗi nhóm, ra thành từng đợt dồn).
 static var SPAWN_PACK := 3
@@ -54,17 +54,25 @@ const GAP_DEPTH_K := 0.2
 ## ── Boss: 3 chiêu ── (1) đánh thường cào/cắn; (2) chiêu hồi chiêu mạnh hơn đánh thường ("s2" trong VK.ENEMY);
 ## (3) chiêu riêng chỉ dùng khi còn ≤ BOSS_LOW máu, có hồi chiêu, lần đầu ngay khi tụt xuống ("skill").
 ## Chiêu 2 thay một lượt đánh thường khi đã hồi và có đệ tử trong tầm; lần đầu sau S2_FIRST giây kể từ khi boss ra.
-## area "target": trúng mục tiêu + mọi đệ tử cách mục tiêu ≤ r; "self": mọi đệ tử cách mép thân boss ≤ r.
+## area "target": trúng mục tiêu + mọi đệ tử cách mục tiêu ≤ r; "self": mọi đệ tử cách mép thân boss ≤ r;
+## "front": mọi đệ tử phía trước boss (pos ≤ boss), cách mép thân ≤ r theo chiều ngang, mọi độ sâu.
+## windup: số giây đứng tụ lực trước khi đòn ra (đứng yên, không đánh; choáng thì dừng đếm) — hồi chiêu tính từ lúc bắt đầu.
+## show: thời lượng vfx cho lớp vẽ (giây, theo demo output/tuyet-ky-boss-phoi-hop-v4 và huyen-quy-dia-chan-pixelfx-v2).
 const S2_FIRST := 3.0
 const S2 := {
-	"huyet_trao": {"name": "Huyết Trảo", "cd": 5.0, "mult": 2.5, "r": 0.8, "area": "target"}, # Lang Vương
-	"vi_phong": {"name": "Vĩ Phong Quét", "cd": 5.0, "mult": 1.6, "r": 1.5, "area": "self"}, # Hồ Vương
-	"dia_chan": {"name": "Địa Chấn", "cd": 6.0, "mult": 1.8, "r": 1.5, "area": "self"}, # Huyền Quy
+	"huyet_trao": {"name": "Huyết Trảo", "cd": 5.0, "mult": 2.5, "r": 0.8, "area": "target", "show": 1.33}, # Lang Vương
+	"vi_phong": {"name": "Vĩ Phong Quét", "cd": 5.0, "mult": 1.6, "r": 1.5, "area": "self", "show": 1.23}, # Hồ Vương
+	# Huyền Quy nhấc mình rồi dậm: vết nứt toả khắp sân phía trước (demo output/huyen-quy-dia-chan-pixelfx-v2)
+	"dia_chan": {"name": "Địa Chấn", "cd": 6.0, "mult": 1.8, "r": 6.5, "area": "front", "windup": 0.7, "show": 2.6}, # Huyền Quy
 }
 const BOSS_LOW := 0.5
-## Chiêu 3 Hồ Vương — Cửu Vĩ Hô Phong: mỗi SUMMON_EVERY giây triệu 9 hồ con. Huyền Quy — Huyền Giáp: giảm SHELL_CUT
+## Chiêu 3 Hồ Vương — Cửu Vĩ Hiệu Lệnh: mỗi SUMMON_EVERY giây đứng hú HOWL_WINDUP giây (đứng yên, không đánh) rồi 9 hồ con
+## lao vào từ cuối sân (SUMMON_POS), chia 3 hàng (demo output/tuyet-ky-boss-phoi-hop-v4). Huyền Quy — Huyền Giáp: giảm SHELL_CUT
 ## sát thương nhận trong SHELL_DUR giây, hồi SHELL_EVERY giây.
 const SUMMON_EVERY := 6.0
+const HOWL_WINDUP := 0.7
+const HOWL_SHOW := 1.8 # lớp vẽ: dáng hú + sóng âm kéo dài ngần này giây
+const SUMMON_POS := 10.0
 const SHELL_CUT := 0.6
 const SHELL_DUR := 4.0
 const SHELL_EVERY := 10.0
@@ -169,7 +177,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": d.n,
 		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)), "prev_row": float(sp.get("row", 1.0)),
 		"skill": String(d.get("skill", "")), "shell_t": 0.0, "s3_t": 0.0,
-		"s2": String(d.get("s2", "")), "s2_t": t + S2_FIRST,
+		"s2": String(d.get("s2", "")), "s2_t": t + S2_FIRST, "s2_c": 0.0, "s2_tg": null, "s3_c": 0.0,
 		"beam": String(d.get("skill", "")) == "beam", "beam_c": 0.0, "beam_hold": 0.0,
 	}
 	ord += 1
@@ -192,7 +200,20 @@ static func boss_low(e) -> bool:
 ## Chiêu 3 của boss còn sống (sau lượt đánh, trước hồi máu). Huyết Lang Quang chạy riêng trong _lang_beam (cần đứng tụ khí).
 func _boss_skills() -> void:
 	for e in enemies.duplicate(): # summon thêm yêu vào enemies trong lúc duyệt
-		if not e.boss or not e.alive or not boss_low(e) or t < e.s3_t - EPS:
+		if not e.boss or not e.alive:
+			continue
+		if float(e.get("s3_c", 0.0)) > 0.0: # Cửu Vĩ Hiệu Lệnh: đang hú, hết giờ thì hồ con ùa vào
+			e.s3_c -= DT
+			if e.s3_c <= EPS:
+				e.s3_c = 0.0
+				for i in 9:
+					var cub := spawn({"type": "ho", "el": e.el, "row": float(i % 3)}, SUMMON_POS)
+					cub.name = "Hồ con"
+					for stat in ["hp", "max_hp", "dmg", "sp", "aspd", "range"]:
+						cub[stat] *= 0.5
+				note("%s triệu 9 hồ con." % e.name)
+			continue
+		if not boss_low(e) or t < e.s3_t - EPS:
 			continue
 		match e.skill:
 			"shell":
@@ -204,14 +225,10 @@ func _boss_skills() -> void:
 				note("%s khoác Huyền Giáp." % e.name)
 			"summon_fox":
 				e.s3_t = t + SUMMON_EVERY
-				for i in 9:
-					var cub := spawn({"type": "ho", "el": e.el, "row": float(i % 3)}, e.pos)
-					cub.name = "Hồ con"
-					for stat in ["hp", "max_hp", "dmg", "sp", "aspd", "range"]:
-						cub[stat] *= 0.5
-				add_vfx("ho_phong", e.pos, e.pos, VK.EL_COLOR[e.el], 1.6, e.row, e.row, e.el)
-				add_fx(e.pos, "Cửu Vĩ Hô Phong!", C_BAD, -20.0, true, false, e.row)
-				note("%s triệu 9 hồ con." % e.name)
+				e.s3_c = HOWL_WINDUP
+				add_vfx("ho_hieu_lenh", e.pos, e.pos, VK.EL_COLOR[e.el], HOWL_SHOW, e.row, e.row, e.el)
+				vfx[vfx.size() - 1].ent = e # lớp vẽ: dáng hú + sóng âm theo boss
+				add_fx(e.pos, "Cửu Vĩ Hiệu Lệnh!", C_BAD, -20.0, true, false, e.row)
 
 
 ## Chiêu 2 sẵn sàng (đã hồi) — gọi khi boss tới lượt đánh và có mục tiêu trong tầm.
@@ -223,19 +240,49 @@ func s2_ready(e) -> bool:
 func _boss_s2(e, tg, ev: Array) -> void:
 	var s: Dictionary = S2[e.s2]
 	e.s2_t = t + float(s.cd)
+	add_fx(e.pos, "%s!" % s.name, C_BAD, -20.0, true, false, e.row)
+	if float(s.get("windup", 0.0)) > 0.0:
+		e.s2_c = float(s.windup) # tụ lực: đòn ra ở _boss_s2_tick khi đếm hết
+		e.s2_tg = tg
+		return
+	_boss_s2_fire(e, tg, ev)
+
+
+## Đếm tụ lực chiêu 2 (gọi trong lượt đánh của yêu, đã bỏ qua khi choáng). Trả true khi boss đang bận tụ lực.
+func _boss_s2_tick(e, ev: Array) -> bool:
+	if float(e.get("s2_c", 0.0)) <= 0.0:
+		return false
+	e.s2_c -= DT
+	if e.s2_c <= EPS:
+		e.s2_c = 0.0
+		var tg = e.get("s2_tg")
+		_boss_s2_fire(e, tg if tg != null and tg.alive else e, ev)
+	return true
+
+
+## Đòn chiêu 2 ra: chọn người trúng theo area, đẩy vào ev → hit() như đòn thường.
+func _boss_s2_fire(e, tg, ev: Array) -> void:
+	var s: Dictionary = S2[e.s2]
 	var r: float = float(s.r)
 	var hit_u: Array = []
 	for u in units:
 		if not u.alive:
 			continue
-		var d := dist(tg, u) if s.area == "target" else dist(e, u) - float(e.body)
-		if u == tg or d <= r + EPS:
+		var ok: bool
+		match String(s.area):
+			"target":
+				ok = u == tg or dist(tg, u) <= r + EPS
+			"front":
+				ok = float(u.pos) <= float(e.pos) + EPS and float(e.pos) - float(e.body) - float(u.pos) <= r + EPS
+			_:
+				ok = u == tg or dist(e, u) - float(e.body) <= r + EPS
+		if ok:
 			hit_u.append(u)
 	for u in hit_u:
 		ev.append([e, u, e.dmg * float(s.mult)])
-	add_vfx(e.s2, e.pos, tg.pos, VK.EL_COLOR[e.el], 0.55, e.row, tg.row, e.el)
+	add_vfx(e.s2, e.pos, tg.pos, VK.EL_COLOR[e.el], float(s.get("show", 0.55)), e.row, tg.row, e.el)
 	vfx[vfx.size() - 1].rad = r + (0.0 if s.area == "target" else float(e.body)) # bán kính vùng (đơn vị vị trí) cho lớp vẽ
-	add_fx(e.pos, "%s!" % s.name, C_BAD, -20.0, true, false, e.row)
+	vfx[vfx.size() - 1].ent = e # lớp vẽ: boss lao tới / lắc mình theo vfx
 	note("%s dùng %s trúng %d đệ tử." % [e.name, s.name, hit_u.size()])
 
 
@@ -520,7 +567,7 @@ func step() -> void:
 		if tg != null:
 			approach(u, tg, VK.UNIT_SPEED, u.range + float(tg.get("body", 0.0)))
 	for e in alive_e:
-		if e.stun_t > 0.0 or beam_busy(e):
+		if e.stun_t > 0.0 or beam_busy(e) or float(e.s2_c) > 0.0 or float(e.s3_c) > 0.0: # boss đang chiêu: đứng yên
 			continue
 		var tu = nearest(e, alive_u)
 		if tu != null:
@@ -570,6 +617,10 @@ func step() -> void:
 				add_fx(e0.pos, "Choáng!", C_YEL, -20.0, true, false, e0.row)
 	for e in alive_e:
 		if not e.alive or e.stun_t > 0.0:
+			continue
+		if _boss_s2_tick(e, ev): # đang tụ lực chiêu 2
+			continue
+		if float(e.s3_c) > 0.0: # đang hú Cửu Vĩ Hiệu Lệnh
 			continue
 		if e.beam and _lang_beam(e, ev):
 			continue

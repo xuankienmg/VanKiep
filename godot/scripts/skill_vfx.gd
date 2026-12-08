@@ -12,7 +12,7 @@ const MAX_DUR := 1.2 # bị động skill_*
 const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
 const ACT_MAX_DUR := 1.0 # thần thông act_*, Vạn Kiếm, Thiên Lôi
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
-const BOSS_MAX_DUR := {"huyet_trao": 0.6, "vi_phong": 0.7, "dia_chan": 1.4, "ho_phong": 1.6, "huyen_giap": 99.0}
+const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)

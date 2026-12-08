@@ -249,3 +249,20 @@ Chốt f = 0,5 dồn về Ngoại môn (tỉ lệ Nội môn giữ nguyên): `Ga
 | Có phẩm, cây đầy | **67,7%** | 178,1 | 0,24 |
 
 Theo phẩm cao nhất ở đợt 1–5 (cây trống): Thiên kiêu 53 ván thắng 79,2%; Chân truyền 76 ván 39,5%; chỉ Ngoại/Nội môn 171 ván 18,7%. Cây trống về gần mốc trước khi tăng sức mạnh (32,7%); cây đầy ~68–70% (mốc cũ 66%) — giảm tỉ lệ phẩm thêm không kéo xuống rõ, muốn hạ phải chỉnh cây/kinh tế.
+
+### Tăng độ khó sau bộ 3 chiêu boss (2026-12-08, dò N = 100 — chưa chốt)
+
+Nhánh `feat/hop-thanh-trang-thai-yeu` đổi luật trận: mỗi boss 3 chiêu (Huyết Trảo / Vĩ Phong Quét / Địa Chấn tụ lực 0,7 s trúng cả sân phía trước; chiêu ≤ 50% máu: Huyết Lang Quang, Cửu Vĩ Hiệu Lệnh hú 0,7 s rồi 9 hồ con từ cuối sân, Huyền Giáp hồi 10 s), bỏ Cuồng hoá, yêu giữ khoảng với đệ tử (`UNIT_GAP`, boss có `gap`/`body`). Người dùng yêu cầu tăng độ khó cả yêu thường và boss, đo nhanh N = 100:
+
+- `Battle.ENEMY_HP_MULT` 3,25 → 3,6; `ENEMY_DMG_MULT` 1,0 → 1,1; `BOSS_HP_MULT` 2,0 → 2,2; `BOSS_DMG_MULT` 1,5 → 1,65.
+
+| Phương án | Mốc main (N = 300, luật cũ) | Sau (N = 100) | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 14,0% | 6,0% | 54,2 | 13,5 | 2,00 |
+| Nền (tắt phẩm), cây đầy | 49,0% | 43,0% | 164,3 | 26,0 | 0,58 |
+| Có phẩm, cây trống | 34,7% | **28,0%** | 66,2 | 15,6 | 1,74 |
+| Có phẩm, cây đầy | 67,7% | **66,0%** | 175,7 | 27,4 | 0,35 |
+
+Số "sau" gộp cả đổi luật boss lẫn 4 núm nên không tách được phần của từng thứ. N = 100 sai số ~±5 điểm; chưa đo N = 300 nên chưa cập nhật dòng trạng thái trong `CLAUDE.md`. Có phẩm vẫn trên mục tiêu ~20% / ~60%; khoảng cách cây trống–đầy 38 điểm (đúng ~40).
+
+Bước 2 (người dùng: tăng tiếp): `ENEMY_HP_MULT` 3,6 → 4,0, `ENEMY_DMG_MULT` 1,1 → 1,2 (boss giữ ×2,2 / ×1,65). Đang dò N = 100 hai dòng có phẩm — chưa có số.

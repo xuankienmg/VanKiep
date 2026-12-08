@@ -314,16 +314,19 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | van_kiem | melee/dagger-flurry | Vạn Kiếm |
 | thien_loi | lightning/storm-cloud | Thiên Lôi |
 
+## enemies_chibi/ho_vuong_hu.png — Hồ Vương dáng hú
+
+Ảnh 1254×1254 RGBA (dáng hú ngửa đầu) do người dùng cung cấp trong `output/tuyet-ky-boss-phoi-hop-v4/ho_hu.png`. Dùng cho Cửu Vĩ Hiệu Lệnh (`HOWL_PATH` trong `battle_view.gd`): thay sprite Hồ Vương trong lúc hú, cắt theo khung bao và cao bằng hình thật của boss.
+
 ## fx/boss_* — chiêu boss (pixelfx, MIT)
 
 Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/boss_fx_config.json --prefix boss`; 5 màu theo linh căn thành `boss_<kind>_<hành>.png` + `.json` (Huyết Trảo luôn phát bản `hoa`). Cách neo/cỡ: `BOSS_FX` trong `battle_view.gd`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
 
 | kind | effect pixelfx | dùng cho |
 |---|---|---|
-| huyet_trao | melee/double-slash | Lang Vương — Huyết Trảo (chiêu 2) |
-| vi_phong | melee/spin-slash | Hồ Vương — Vĩ Phong Quét (chiêu 2) |
-| dia_chan | nature/quake | Huyền Quy — Địa Chấn (chiêu 2) |
-| ho_phong | nature/tornado | Hồ Vương — Cửu Vĩ Hô Phong (chiêu 3) |
+| huyet_trao | melee/double-slash | Lang Vương — Huyết Trảo (chiêu 2): chỉ làm vân cho hai dải chém chữ X vẽ tay theo `output/tuyet-ky-boss-phoi-hop-v4` |
+| vi_phong | melee/spin-slash | Hồ Vương — Vĩ Phong Quét (chiêu 2): chỉ làm vân cho dải gió nửa elip vẽ tay theo `output/tuyet-ky-boss-phoi-hop-v4` |
+| dia_chan | nature/quake | Huyền Quy — Địa Chấn (chiêu 2): chỉ dùng bản `tho` làm 3 cột phun dọc vết nứt; vết nứt/sóng/đá/bụi vẽ tay theo `output/huyen-quy-dia-chan-pixelfx-v2` (`_draw_dia_chan_floor`/`_air`) |
 | huyen_giap | holy/divine-shield | Huyền Quy — Huyền Giáp (chiêu 3, lặp suốt 4 s, bám theo boss) |
 
 ## fx/proj_* — đạn bay (pixelfx, MIT)

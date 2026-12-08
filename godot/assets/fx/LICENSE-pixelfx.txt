@@ -3,7 +3,7 @@ Hiệu ứng trong thư mục này xuất từ pixelfx (https://github.com/patch
 - skill_*: melee/double-slash, lightning/chain-lightning, impacts/crit-hit, melee/thrust, lightning/thunderclap, status/stunned, arcane/time-stop, nature/thorns, impacts/shield-block, impacts/parry, spawn/poof, pickups/heart-pickup, nature/healing-bloom, holy/heal-aoe, holy/sunburst, impacts/hit-spark
 - atk_*: impacts/blunt-hit, melee/sword-slash, arcane/mana-burst, lightning/zap-hit, holy/heal, melee/claw-swipe, impacts/ground-slam, melee/heavy-cleave, lightning/lightning-strike, holy/blessing, melee/dagger-flurry, lightning/storm-cloud
 - proj_*: projectiles/arrow, projectiles/magic-missile, lightning/ball-lightning
-- boss_*: melee/double-slash, melee/spin-slash, nature/quake, nature/tornado, holy/divine-shield
+- boss_*: melee/double-slash, melee/spin-slash, nature/quake, holy/divine-shield
 
 MIT License
 

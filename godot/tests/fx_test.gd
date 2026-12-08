@@ -35,7 +35,8 @@ func _init() -> void:
 	view.free()
 	print("== Sprite sheet chiêu boss")
 	var s2_kinds: Array = Battle.S2.keys()
-	check(s2_kinds.all(func(k): return View.BOSS_FX.has(k)) and View.BOSS_FX.has("ho_phong") and View.BOSS_FX.has("huyen_giap"), "Mọi chiêu 2 của boss + Cửu Vĩ Hô Phong + Huyền Giáp có mục BOSS_FX")
+	check(s2_kinds.all(func(k): return View.BOSS_FX.has(k)) and View.BOSS_FX.has("huyen_giap"), "Mọi chiêu 2 của boss + Huyền Giáp có mục BOSS_FX")
+	check(ResourceLoader.exists(View.HOWL_PATH), "Có ảnh dáng hú Hồ Vương (Cửu Vĩ Hiệu Lệnh)")
 	for kind in View.BOSS_FX:
 		for el in SkillVfx.EL_KEY:
 			var shb: Dictionary = SkillVfx.sheet(kind, el, "boss")
