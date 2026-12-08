@@ -11,6 +11,8 @@ const MIN_SPEED := 1.6 # hiệu ứng ngắn vẫn phát nhanh 1,6× cho kịp n
 const MAX_DUR := 1.2 # bị động skill_*
 const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
 const ACT_MAX_DUR := 1.0 # thần thông act_*, Vạn Kiếm, Thiên Lôi
+## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
+const BOSS_MAX_DUR := {"huyet_trao": 0.6, "vi_phong": 0.7, "dia_chan": 1.4, "ho_phong": 1.6, "huyen_giap": 99.0}
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
@@ -96,6 +98,8 @@ static func sword_tex() -> Texture2D:
 static func max_dur(kind: String, prefix := "skill") -> float:
 	if prefix == "skill":
 		return MAX_DUR
+	if prefix == "boss":
+		return float(BOSS_MAX_DUR.get(kind, ACT_MAX_DUR))
 	if kind.begins_with("act_") or kind == "van_kiem" or kind == "thien_loi":
 		return ACT_MAX_DUR
 	return ATK_MAX_DUR
@@ -116,9 +120,10 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		return
 	_trim()
 	var enemy: bool = bool(v.get("on_enemy", false)) if on_enemy == null else bool(on_enemy)
+	# v.px_k: cỡ riêng (chiêu boss vùng rộng); v.hold: phát lặp trong ngần ấy giây; v.ent: bám theo người này (dict yêu/đệ tử)
 	items.append({
-		"sh": sh, "t": 0.0,
-		"k": SCALE if prefix == "skill" else ATK_SCALE,
+		"sh": sh, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
+		"k": float(v.get("px_k", SCALE if prefix == "skill" else ATK_SCALE)),
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
 		"enemy": enemy, "flip": flip, "body": body,
@@ -173,7 +178,16 @@ func clear_all() -> void:
 
 
 func _frame(it: Dictionary) -> int:
-	return int(it.t * float(it.sh.fps) * float(it.sh.speed))
+	var f := int(it.t * float(it.sh.fps) * float(it.sh.speed))
+	return posmod(f, int(it.sh.frames)) if float(it.get("hold", 0.0)) > 0.0 else f
+
+
+## Còn phát: hiệu ứng lặp (hold) tới hết giờ và người được bám còn sống; còn lại tới khung cuối.
+func _alive(it: Dictionary) -> bool:
+	if float(it.get("hold", 0.0)) > 0.0:
+		var ent = it.get("ent")
+		return it.t < float(it.hold) and (ent == null or bool(ent.get("alive", true)))
+	return _frame(it) < int(it.sh.frames)
 
 
 ## Tốc độ trận (1–2×) để đạn không trễ nhịp khi tua nhanh.
@@ -187,7 +201,7 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 0.1)
 	for it in items:
 		it.t += dt
-	items = items.filter(func(it): return _frame(it) < int(it.sh.frames))
+	items = items.filter(func(it): return _alive(it))
 	var keep: Array = []
 	var arrived: Array = []
 	for pr in projs:
@@ -226,6 +240,10 @@ func _draw() -> void:
 		if it.link:
 			_draw_link(it, sh, src)
 			continue
+		var ent = it.get("ent")
+		if ent != null: # bám theo người (vd boss đang đi khi khoác Huyền Giáp)
+			it.pos = float(ent.pos)
+			it.row = float(ent.row)
 		var x: float = view.ex(it.pos) if it.enemy else view.ux(it.pos)
 		var foot := Vector2(x, view.gy(it.row))
 		var s: float = view.sc(it.row) * float(it.k)

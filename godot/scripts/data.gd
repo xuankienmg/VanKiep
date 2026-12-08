@@ -205,12 +205,12 @@ const ENEMY := {
 	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
 	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
 	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
-	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "boss": true, "skill": "frenzy",
-		"desc": "BOSS · Huyết Nguyệt Cuồng Hoá: lần đầu còn ≤ 50% máu, tốc đánh và tốc chạy ×1,5 tới hết trận."},
-	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "boss": true, "skill": "summon_fox",
-		"desc": "BOSS · Cửu Vĩ Hô Phong: mỗi 6 giây (lần đầu sau 4 giây) triệu 2 Phong hồ cùng hành."},
-	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "boss": true, "skill": "shell",
-		"desc": "BOSS · Huyền Giáp: lần đầu còn ≤ 50% máu, giảm 60% sát thương nhận trong 4 giây."},
+	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam",
+		"desc": "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."},
+	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "vi_phong", "skill": "summon_fox",
+		"desc": "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hô Phong (còn ≤ 50% máu, hồi 6 giây): gọi 9 hồ con cùng hành, mỗi con 50% chỉ số Phong Hồ thường cùng đợt."},
+	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell",
+		"desc": "BOSS · Địa Chấn (hồi 6 giây): dậm đất, sóng chấn 180% công lên mọi đệ tử quanh thân (≤ 1,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."},
 }
 ## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
 const WAVES := [

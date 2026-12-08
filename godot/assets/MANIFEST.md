@@ -314,6 +314,18 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | van_kiem | melee/dagger-flurry | Vạn Kiếm |
 | thien_loi | lightning/storm-cloud | Thiên Lôi |
 
+## fx/boss_* — chiêu boss (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/boss_fx_config.json --prefix boss`; 5 màu theo linh căn thành `boss_<kind>_<hành>.png` + `.json` (Huyết Trảo luôn phát bản `hoa`). Cách neo/cỡ: `BOSS_FX` trong `battle_view.gd`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| huyet_trao | melee/double-slash | Lang Vương — Huyết Trảo (chiêu 2) |
+| vi_phong | melee/spin-slash | Hồ Vương — Vĩ Phong Quét (chiêu 2) |
+| dia_chan | nature/quake | Huyền Quy — Địa Chấn (chiêu 2) |
+| ho_phong | nature/tornado | Hồ Vương — Cửu Vĩ Hô Phong (chiêu 3) |
+| huyen_giap | holy/divine-shield | Huyền Quy — Huyền Giáp (chiêu 3, lặp suốt 4 s, bám theo boss) |
+
 ## fx/proj_* — đạn bay (pixelfx, MIT)
 
 Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/projectile_fx_config.json --prefix proj`; 5 màu theo linh căn thành `proj_<tên>_<hành>.png` + `.json`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.

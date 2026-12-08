@@ -169,6 +169,7 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-07 | Boss mạnh hơn: máu ×2, công ×1,5 (`BOSS_HP_MULT/DMG_MULT`). Boss đợt 10/20/30: 1 788 / 3 604 / 7 768 máu, công 22 / 26 / 59. Chưa đo | – | – |
 | 2026-12-07 | Yêu đông hơn: `COUNT_PER_WAVE` 0,12 → 0,15 (đợt 10/20/30: 15 / 24 / 54 yêu, đợt 29: 89); ra theo bầy 3 con mỗi 1,5 s thay 1 con mỗi giây. Chưa đo | – | – |
 | 2026-12-07 | Yêu triều cảm ứng (`Game.surge` ×0,85–×1,3, ±0,05 theo kết quả đợt trước; nhân số yêu thường và sức boss). Đo gộp 3 thay đổi trên (boss ×2/×1,5, số yêu +15%/đợt + ra theo bầy, cảm ứng), N = 300, có phẩm. Tắt phẩm: 6,0% / 33,3%. Lưu ý: đo trên cây làm việc lúc 16:44, trong khi một nhánh khác đang sửa chỉ số môn phái/bị động chưa commit | 14,7% | 56,7% |
+| 2026-12-07 | Hồi máu Đan sư: hồi chiêu nền `Battle.HEAL_CD` 1 s → 2 s. Đo HEAL_CD 1 và 2 (`VK_HEAL_CD=1.0`), N = 300: **trùng khít từng số** (tắt phẩm 14,0% / 49,0%; có phẩm 32,7% / 66,0%) — bot dồn đội về ~1 đệ tử nên Đan sư không có đồng đội để hồi (chỉ lò đan chạy). Bot không đo được thay đổi hồi máu | 32,7% | 66,0% |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
