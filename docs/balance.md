@@ -169,6 +169,7 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-07 | Boss mạnh hơn: máu ×2, công ×1,5 (`BOSS_HP_MULT/DMG_MULT`). Boss đợt 10/20/30: 1 788 / 3 604 / 7 768 máu, công 22 / 26 / 59. Chưa đo | – | – |
 | 2026-12-07 | Yêu đông hơn: `COUNT_PER_WAVE` 0,12 → 0,15 (đợt 10/20/30: 15 / 24 / 54 yêu, đợt 29: 89); ra theo bầy 3 con mỗi 1,5 s thay 1 con mỗi giây. Chưa đo | – | – |
 | 2026-12-07 | Yêu triều cảm ứng (`Game.surge` ×0,85–×1,3, ±0,05 theo kết quả đợt trước; nhân số yêu thường và sức boss). Đo gộp 3 thay đổi trên (boss ×2/×1,5, số yêu +15%/đợt + ra theo bầy, cảm ứng), N = 300, có phẩm. Tắt phẩm: 6,0% / 33,3%. Lưu ý: đo trên cây làm việc lúc 16:44, trong khi một nhánh khác đang sửa chỉ số môn phái/bị động chưa commit | 14,7% | 56,7% |
+| 2026-12-07 | Hồi máu Đan sư: hồi chiêu nền `Battle.HEAL_CD` 1 s → 2 s. Đo HEAL_CD 1 và 2 (`VK_HEAL_CD=1.0`), N = 300: **trùng khít từng số** (tắt phẩm 14,0% / 49,0%; có phẩm 32,7% / 66,0%) — bot dồn đội về ~1 đệ tử nên Đan sư không có đồng đội để hồi (chỉ lò đan chạy). Bot không đo được thay đổi hồi máu | 32,7% | 66,0% |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
@@ -248,3 +249,20 @@ Chốt f = 0,5 dồn về Ngoại môn (tỉ lệ Nội môn giữ nguyên): `Ga
 | Có phẩm, cây đầy | **67,7%** | 178,1 | 0,24 |
 
 Theo phẩm cao nhất ở đợt 1–5 (cây trống): Thiên kiêu 53 ván thắng 79,2%; Chân truyền 76 ván 39,5%; chỉ Ngoại/Nội môn 171 ván 18,7%. Cây trống về gần mốc trước khi tăng sức mạnh (32,7%); cây đầy ~68–70% (mốc cũ 66%) — giảm tỉ lệ phẩm thêm không kéo xuống rõ, muốn hạ phải chỉnh cây/kinh tế.
+
+### Tăng độ khó sau bộ 3 chiêu boss (2026-12-08, dò N = 100 — chưa chốt)
+
+Nhánh `feat/hop-thanh-trang-thai-yeu` đổi luật trận: mỗi boss 3 chiêu (Huyết Trảo / Vĩ Phong Quét / Địa Chấn tụ lực 0,7 s trúng cả sân phía trước; chiêu ≤ 50% máu: Huyết Lang Quang, Cửu Vĩ Hiệu Lệnh hú 0,7 s rồi 9 hồ con từ cuối sân, Huyền Giáp hồi 10 s), bỏ Cuồng hoá, yêu giữ khoảng với đệ tử (`UNIT_GAP`, boss có `gap`/`body`). Người dùng yêu cầu tăng độ khó cả yêu thường và boss, đo nhanh N = 100:
+
+- `Battle.ENEMY_HP_MULT` 3,25 → 3,6; `ENEMY_DMG_MULT` 1,0 → 1,1; `BOSS_HP_MULT` 2,0 → 2,2; `BOSS_DMG_MULT` 1,5 → 1,65.
+
+| Phương án | Mốc main (N = 300, luật cũ) | Sau (N = 100) | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 14,0% | 6,0% | 54,2 | 13,5 | 2,00 |
+| Nền (tắt phẩm), cây đầy | 49,0% | 43,0% | 164,3 | 26,0 | 0,58 |
+| Có phẩm, cây trống | 34,7% | **28,0%** | 66,2 | 15,6 | 1,74 |
+| Có phẩm, cây đầy | 67,7% | **66,0%** | 175,7 | 27,4 | 0,35 |
+
+Số "sau" gộp cả đổi luật boss lẫn 4 núm nên không tách được phần của từng thứ. N = 100 sai số ~±5 điểm; chưa đo N = 300 nên chưa cập nhật dòng trạng thái trong `CLAUDE.md`. Có phẩm vẫn trên mục tiêu ~20% / ~60%; khoảng cách cây trống–đầy 38 điểm (đúng ~40).
+
+Bước 2 (người dùng: tăng tiếp): `ENEMY_HP_MULT` 3,6 → 4,0, `ENEMY_DMG_MULT` 1,1 → 1,2 (boss giữ ×2,2 / ×1,65). Đang dò N = 100 hai dòng có phẩm — chưa có số.

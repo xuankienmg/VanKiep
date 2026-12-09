@@ -3,6 +3,7 @@ extends SceneTree
 ## Mọi đòn đánh có sprite sheet pixelfx đủ 5 hành.
 
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const Battle = preload("res://scripts/battle.gd")
 const View = preload("res://scripts/battle_view.gd")
 const VK = preload("res://scripts/data.gd")
 
@@ -32,6 +33,15 @@ func _init() -> void:
 		check(view._forest_background() != null, "Nạp được nền dự phòng " + key)
 	check(VK.tex(VK.BG_FOREST_MIST) != null and VK.tex(VK.BG_FOREST_CRANES) != null, "Nạp được ảnh mây và dải khung hạc")
 	view.free()
+	print("== Sprite sheet chiêu boss")
+	var s2_kinds: Array = Battle.S2.keys()
+	check(s2_kinds.all(func(k): return View.BOSS_FX.has(k)) and View.BOSS_FX.has("huyen_giap"), "Mọi chiêu 2 của boss + Huyền Giáp có mục BOSS_FX")
+	check(ResourceLoader.exists(View.HOWL_PATH), "Có ảnh dáng hú Hồ Vương (Cửu Vĩ Hiệu Lệnh)")
+	for kind in View.BOSS_FX:
+		for el in SkillVfx.EL_KEY:
+			var shb: Dictionary = SkillVfx.sheet(kind, el, "boss")
+			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	check(SkillVfx.sheet("huyen_giap", "Thổ", "boss").loop and View.BOSS_FX.huyen_giap.get("hold", false), "Huyền Giáp: sheet lặp, phát suốt thời gian giáp")
 	print("== Sprite sheet đòn đánh")
 	check(View.ATTACK_FX.size() == 12, "Bảng ATTACK_FX có 12 đòn")
 	for kind in View.ATTACK_FX:
