@@ -326,3 +326,14 @@ Có phẩm (luật hiện hành) đạt mục tiêu ~20% / ~60%, khoảng cách 
 | 0,40 | 2,0 (0,08) | 10% | 80% |
 
 Tăng yêu cuối ván và yêu triều đều kéo cây trống xuống nhanh hơn cây đầy: khoảng cách giãn lên 70–85 điểm (mục tiêu ~40). Không tổ hợp núm yêu nào đạt cùng lúc ~20% / ~60% → khoảng cách là việc của cây kĩ năng (ticket khác) hoặc sức đội giữa ván, không phải sức yêu. Chưa chỉnh `SURGE_*`; `LATE_*` đang để 10 / 0,10 / 0,05 (không đổi tỉ lệ thắng).
+
+**Chốt N = 300 (2026-12-11)** với `LATE_WAVE` 10 / `LATE_HP` 0,4 / `LATE_DMG` 0,2, `SURGE_MAX` 1,6 / `SURGE_STEP` 0,08:
+
+| Phương án | Thắng | Hợp/ván | Tu vi max | Kết Đan | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 0,0% | 37,5 | 16,3 | 51,7% | 13,5 | 1,88 |
+| Nền (tắt phẩm), cây đầy | 24,7% | 144,0 | 56,4 | 100% | 29,4 | 0,01 |
+| **Có phẩm, cây trống** | **21,7%** | 65,1 | 26,4 | 65,7% | 19,7 | 1,61 |
+| **Có phẩm, cây đầy** | **97,3%** | 148,2 | 57,6 | 100% | 30,0 | 0,00 |
+
+Cây trống đạt mục tiêu (~20%); cây đầy vẫn quá dễ (mục tiêu ~60%), khoảng cách 76 điểm — việc của cây kĩ năng. Theo phẩm cao nhất đợt 1–5 (cây trống): Thiên kiêu 41,3% / Chân truyền 28,6% / chỉ Ngoại–Nội môn 12,3%.
