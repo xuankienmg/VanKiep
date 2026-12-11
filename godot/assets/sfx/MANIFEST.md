@@ -19,7 +19,7 @@ Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** t�
 | `punch.wav` | 1.60 s (Mẫu mới) |
 | `heal.wav` | 2.55 s (Mẫu mới) |
 | `claw.wav` | 0.14 s (Mẫu mới) |
-| `enemy_die.wav` | 2.05 s |
+| `enemy_die.wav` | 0.67 s (Hồn tan) |
 | `unit_die.wav` | 1.97 s (Mẫu mới) |
 | `leak.wav` | 0.39 s (Mẫu mới) |
 | `ult.wav` | 2.68 s (Mẫu mới) |

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu tên chiêu kiểu nét bút</title>
+<style>
+@font-face { font-family: "NotoSerif"; src: url("../godot/assets/fonts/NotoSerif-Variable.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Hand"; src: url("../godot/assets/fonts/PatrickHand-Regular.ttf"); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; background: #15100c; color: #e8dcc8; font-family: "Hand", sans-serif; }
+h1 { font-family: "NotoSerif"; font-weight: 700; color: #e8c46a; font-size: 24px; margin: 0 0 4px; }
+.sub { color: #a89880; margin-bottom: 22px; font-size: 17px; }
+.grid { display: grid; grid-template-columns: repeat(3, 400px); gap: 22px 26px; }
+.stage { position: relative; width: 400px; height: 270px; background: url("demo-ten-chieu-bg.png"); border: 1px solid #4a3a2a; border-radius: 8px; overflow: hidden; }
+.cap { margin-top: 8px; font-size: 19px; color: #e8c46a; }
+.cap b { color: #fff; font-weight: normal; }
+.desc { font-size: 15px; color: #b0a08a; line-height: 1.35; margin-top: 2px; }
+.anchor { position: absolute; left: 165px; top: 112px; width: 0; height: 0; }
+/* khối tên chiêu: nét bút (svg) nằm sau chữ */
+.c { position: absolute; left: 0; top: 0; width: 236px; height: 54px; transform: translate(-50%, -100%);
+  display: grid; place-items: center; animation: rise 2.8s infinite; }
+.c svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: wipe 2.8s infinite; }
+.c span { position: relative; font-family: "NotoSerif"; font-weight: 700; font-size: 19px; letter-spacing: .5px; white-space: nowrap; text-shadow: 0 0 2px rgba(0,0,0,.7); animation: txt 2.8s infinite; }
+@keyframes rise {
+  0% { opacity: 1; }
+  75% { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 16px)); }
+}
+@keyframes wipe { 0% { clip-path: inset(-30% 100% -30% -5%); } 13% { clip-path: inset(-30% -5% -30% -5%); } 100% { clip-path: inset(-30% -5% -30% -5%); } }
+@keyframes txt { 0%, 6% { opacity: 0; transform: translateX(-6px); } 16% { opacity: 1; transform: none; } }
+/* biến thể vẩy mực: nét bung ra từ giữa */
+.splash svg { animation-name: burst; }
+@keyframes burst { 0% { transform: scale(.2, .6); opacity: 0; } 9% { transform: scale(1.08, 1.05); opacity: 1; } 15% { transform: none; } }
+/* biến thể gạch chân: chữ nổi, chỉ có nét mảnh bên dưới */
+.under span { text-shadow: 0 0 2px #1a0f08, 0 0 2px #1a0f08, 0 0 5px #1a0f08; transform: translateY(-6px); }
+.under svg { top: 14px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- mép xơ + vệt lông bút khô -->
+    <filter id="dry" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.4" numOctaves="3" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.003 0.55" numOctaves="2" seed="11" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.95" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <!-- chỉ mép xơ, nét đặc -->
+    <filter id="rough" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.3" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- mực loang -->
+    <filter id="wash" x="-20%" y="-60%" width="140%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="2.4"/>
+    </filter>
+    <path id="stroke" d="M6 27 C 24 11, 70 8, 120 10 S 212 7, 233 18 C 239 29, 214 38, 150 37 S 44 43, 16 37 C 4 34, 2 30, 6 27 Z"/>
+    <path id="tail" d="M176 35 L 238 42 L 190 43 Z"/>
+    <path id="thin" d="M2 31 C 50 24, 130 21, 238 25 C 214 29, 130 34, 2 31 Z"/>
+  </defs>
+</svg>
+
+<h1>Tên chiêu kiểu nét bút: 6 biến thể</h1>
+<div class="sub">Nét bút quét từ trái sang, chữ hiện theo sau, rồi cả khối bay lên và mờ (lặp 2,8 s).</div>
+<div class="grid">
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none"><g filter="url(#dry)" fill="#140c06" fill-opacity=".9"><use href="#stroke"/><use href="#tail"/></g></svg>
+    <span style="color:#f2d27a">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">A. <b>Mực khô</b></div><div class="desc">Nét mực đen, mép xơ, có vệt lông bút khô để lộ nền. Chữ vàng. Gần mẫu 4 nhất nhưng tự nhiên hơn.</div></div>
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none"><g filter="url(#dry)" fill="#b3261a"><use href="#stroke"/><use href="#tail"/></g></svg>
+    <span style="color:#fff3dc; text-shadow: 0 1px 0 #4a0c06, 0 0 3px #4a0c06">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">B. <b>Chu sa</b></div><div class="desc">Nét son đỏ như mực chu sa phê sớ, chữ trắng ngà. Nổi nhất trên nền cát, giữ ý "màu đỏ" bạn muốn.</div></div>
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none">
+      <g filter="url(#rough)" transform="translate(0 3)" fill="#d9a441"><use href="#stroke"/></g>
+      <g filter="url(#dry)" fill="#140c06" fill-opacity=".92"><use href="#stroke"/><use href="#tail"/></g></svg>
+    <span style="color:#fbe7b0">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">C. <b>Mực viền kim</b></div><div class="desc">Nét mực đè lên một nét vàng lệch xuống dưới, như viền thếp vàng. Sang hơn, hợp khung vàng của giao diện.</div></div>
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c splash">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none"><g filter="url(#wash)" fill="#140c06" fill-opacity=".78">
+      <ellipse cx="120" cy="25" rx="108" ry="17"/>
+      <circle cx="10" cy="12" r="3"/><circle cx="228" cy="40" r="4"/><circle cx="236" cy="12" r="2"/><circle cx="20" cy="44" r="2.5"/><circle cx="200" cy="4" r="2"/></g></svg>
+    <span style="color:#fff">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">D. <b>Vẩy mực</b></div><div class="desc">Vũng mực loang bung ra từ giữa, có vài giọt bắn. Chữ trắng. Mạnh tay, hợp chiêu bạo kích / nổ.</div></div>
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c under">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none"><g filter="url(#rough)" fill="#b3261a"><use href="#thin"/></g></svg>
+    <span style="color:#f6d77e">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">E. <b>Gạch nét son</b></div><div class="desc">Không có nền: chỉ một nét bút đỏ thon hai đầu gạch dưới chữ vàng. Nhẹ, ít che sân nhất.</div></div>
+
+  <div class="card"><div class="stage"><div class="anchor"><div class="c">
+    <svg viewBox="0 0 240 50" preserveAspectRatio="none"><g filter="url(#dry)" fill="#7a4a12" fill-opacity=".95"><use href="#stroke"/><use href="#tail"/></g></svg>
+    <span style="color:#ffe9bf; text-shadow: 0 0 3px #2a1406">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">F. <b>Theo hành</b></div><div class="desc">Màu nét theo hành của đệ tử (ở đây Thổ = nâu đất; Hỏa đỏ, Thủy lam đậm, Mộc lục, Kim xám bạc). Nhìn là biết ai dùng chiêu.</div></div>
+
+</div>
+</body>
+</html>

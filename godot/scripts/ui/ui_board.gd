@@ -144,7 +144,7 @@ func _roll_process(dt: float) -> void:
 	var flip := roll_tick >= 0.055
 	if flip:
 		roll_tick = 0.0
-		sfx.play("tick", randf_range(0.9, 1.2))
+		sfx.play("wheel_tick", randf_range(1.0, 1.13))
 	var all_done := true
 	for i in 9:
 		if roll_done[i]:
@@ -158,7 +158,7 @@ func _roll_process(dt: float) -> void:
 			tr.pivot_offset = tr.size / 2.0
 			tr.scale = Vector2(1.35, 1.35)
 			create_tween().tween_property(tr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			sfx.play("stop", randf_range(0.95, 1.1))
+			sfx.play("wheel_final" if not roll_done.has(false) else "wheel_stop")
 		else:
 			all_done = false
 			if flip:

@@ -1,0 +1,9 @@
+{
+ "name": "yeu_vu_walk",
+ "src": "godot/assets/enemies_chibi/yeu_vu.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.3,
+ "frames": 16,
+ "fps": 12
+}

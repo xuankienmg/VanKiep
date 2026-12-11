@@ -202,52 +202,74 @@ const BQ_TEX := {
 const REALMS := ["Luyện Khí", "Trúc Cơ", "Kết Đan"]
 
 const ENEMY := {
-	"lang": {"n": "Yêu lang", "hp": 14.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
-	"ho": {"n": "Phong hồ", "hp": 10.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
-	"quy": {"n": "Thạch quy", "hp": 30.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
+	"lang": {"n": "Yêu lang", "hp": 16.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
+	"ho": {"n": "Phong hồ", "hp": 13.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
+	"quy": {"n": "Thạch quy", "hp": 32.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
+	# Loài mới (2026-12-11): chưa có ảnh thì dùng ảnh loài "alt" (VK.enemy_tex). Luật ở battle.gd (_enemy_target, _vu_heal, _thi_boom).
+	"nha": {"n": "Hắc Nha", "hp": 8.0, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back",
+		"desc": "Quạ yêu bay, đứng xa (tầm 2,6) mổ đệ tử ít máu tối đa nhất — thường là Đan sư / Lôi phù sư hàng sau."},
+	"thi": {"n": "Bạo Thi", "hp": 12.0, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true,
+		"desc": "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi đệ tử trong bán kính 1."},
+	"vu": {"n": "Yêu Vu", "hp": 16.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true,
+		"desc": "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa cho yêu quanh mình (bán kính 2,5). Mỗi yêu chỉ nhận một lần hồi mỗi 4 giây."},
 	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam",
 		"desc": "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."},
 	"ho_vuong": {"n": "Hồ Vương", "hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "vi_phong", "skill": "summon_fox",
-		"desc": "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con 50% chỉ số Phong Hồ thường cùng đợt."},
+		"desc": "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt."},
 	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell",
 		"desc": "BOSS · Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."},
 }
-## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu cùng tiến vào: [loại, hành, số lượng].
+## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu: [loại, hành, số lượng, pha?].
+## Pha (mặc định 0, đọc qua group_phase): nhóm pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + Battle.PHASE_GAP.
+## Đừng để hai nhóm cùng loại + hành trong một đợt (PlayUI.wave_groups đếm yêu còn sống theo loại + hành).
+## Bố cục 2026-12-11: 3 chương × 10 đợt — dạy loài mới (Hắc Nha 6, Bạo Thi 12, Yêu Vu 14) → phối hợp →
+## đợt đơn hành ★ (9 Kim, 15 Hỏa, 24 Thủy) → boss. Yêu Vu không đi cùng boss (hồi 12% máu tối đa cả boss).
 const WAVES := [
 	[["lang", "Mộc", 3]],
-	[["lang", "Mộc", 3], ["lang", "Thủy", 3]],
+	[["lang", "Mộc", 3], ["lang", "Thủy", 3, 1]],
 	[["ho", "Hỏa", 4], ["lang", "Kim", 2]],
-	[["lang", "Kim", 4], ["ho", "Thủy", 3]],
-	[["quy", "Thổ", 2], ["ho", "Hỏa", 4]],
-	[["lang", "Thủy", 5], ["ho", "Kim", 3]],
-	[["quy", "Mộc", 3], ["lang", "Hỏa", 4]],
-	[["ho", "Thủy", 6], ["quy", "Thổ", 2]],
-	[["lang", "Kim", 5], ["ho", "Mộc", 4], ["quy", "Hỏa", 1]],
-	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 6]],
-	[["ho", "Hỏa", 6], ["quy", "Thủy", 3]],
-	[["lang", "Thổ", 6], ["ho", "Kim", 4]],
-	[["quy", "Kim", 4], ["lang", "Hỏa", 5]],
-	[["ho", "Mộc", 7], ["quy", "Thổ", 3]],
-	[["lang", "Thủy", 6], ["ho", "Hỏa", 4], ["quy", "Kim", 2]],
-	[["quy", "Mộc", 5], ["ho", "Thủy", 5]],
-	[["lang", "Hỏa", 7], ["quy", "Thổ", 4]],
-	[["ho", "Kim", 8], ["lang", "Mộc", 4]],
-	[["lang", "Thổ", 6], ["ho", "Thủy", 5], ["quy", "Hỏa", 3]],
-	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 6]],
-	[["quy", "Thủy", 5], ["lang", "Kim", 6]],
-	[["ho", "Mộc", 8], ["quy", "Thổ", 4]],
-	[["lang", "Hỏa", 8], ["ho", "Kim", 5]],
-	[["quy", "Kim", 6], ["lang", "Thủy", 6]],
-	[["ho", "Thổ", 8], ["quy", "Mộc", 4], ["lang", "Hỏa", 3]],
-	[["lang", "Kim", 8], ["ho", "Thủy", 6]],
-	[["quy", "Hỏa", 6], ["ho", "Mộc", 7]],
-	[["lang", "Thủy", 8], ["quy", "Thổ", 5], ["ho", "Kim", 3]],
-	[["ho", "Hỏa", 9], ["lang", "Mộc", 5], ["quy", "Kim", 3]],
-	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["lang", "Thủy", 6]],
+	[["lang", "Kim", 4], ["ho", "Thủy", 3, 1]],
+	[["quy", "Thổ", 2], ["ho", "Hỏa", 4, 1]],
+	[["lang", "Thủy", 5], ["nha", "Kim", 2, 1]], # dạy Hắc Nha
+	[["quy", "Mộc", 3], ["lang", "Hỏa", 4, 1]],
+	[["ho", "Thủy", 5], ["quy", "Thổ", 2], ["nha", "Kim", 2, 1]],
+	[["lang", "Kim", 6], ["ho", "Kim", 4, 1]], # ★ đơn hành Kim
+	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 3], ["ho", "Mộc", 3, 1]],
+	[["ho", "Hỏa", 5], ["quy", "Thủy", 3], ["nha", "Thổ", 2, 1]],
+	[["lang", "Thổ", 6], ["thi", "Hỏa", 3, 1]], # dạy Bạo Thi
+	[["quy", "Kim", 4], ["ho", "Hỏa", 4], ["thi", "Hỏa", 2, 1]],
+	[["quy", "Mộc", 4], ["ho", "Thủy", 4], ["vu", "Thổ", 1, 1]], # dạy Yêu Vu
+	[["lang", "Hỏa", 5], ["nha", "Hỏa", 3], ["thi", "Hỏa", 2, 1]], # ★ đơn hành Hỏa
+	[["ho", "Mộc", 7], ["quy", "Thổ", 3, 1]],
+	[["lang", "Thủy", 6], ["thi", "Thổ", 3, 1]],
+	[["ho", "Mộc", 6], ["nha", "Kim", 4]], # mưa quạ
+	[["quy", "Thổ", 4], ["vu", "Hỏa", 1], ["lang", "Thủy", 6, 1]],
+	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 4], ["nha", "Hỏa", 2, 1]],
+	[["quy", "Thủy", 4], ["lang", "Kim", 5], ["thi", "Thủy", 2, 1]],
+	[["ho", "Mộc", 7], ["quy", "Thổ", 3], ["vu", "Mộc", 1, 1]],
+	[["lang", "Hỏa", 7], ["nha", "Kim", 4, 1]],
+	[["quy", "Thủy", 5], ["vu", "Thủy", 1], ["thi", "Thủy", 3, 1]], # ★ đơn hành Thủy
+	[["ho", "Thổ", 7], ["quy", "Mộc", 4], ["nha", "Hỏa", 3, 1]],
+	[["lang", "Kim", 7], ["thi", "Thủy", 4, 1]],
+	[["quy", "Hỏa", 5], ["vu", "Hỏa", 1], ["ho", "Mộc", 6, 1]],
+	[["lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["thi", "Kim", 3, 1]],
+	[["ho", "Hỏa", 8], ["quy", "Kim", 3], ["vu", "Mộc", 2, 1]],
+	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["nha", "Thủy", 4, 1]],
 ]
-## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1), công 1 + DMG_PER_WAVE × (đợt − 1).
+## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1) + LATE_HP × max(0, đợt − LATE_WAVE), công tương tự.
 static var HP_PER_WAVE := 0.08
 static var DMG_PER_WAVE := 0.05
+## Tăng thêm cuối ván (núm cân bằng, 2026-12-11): từ sau đợt LATE_WAVE, mỗi đợt cộng thêm LATE_HP / LATE_DMG vào hệ số
+## máu / công. Cây trống thường thua trước đợt này nên núm chủ yếu đánh vào đội mạnh (cây đầy). 0 = tắt.
+static var LATE_WAVE := 10 # 2026-12-11: 15 → 10
+static var LATE_HP := 0.4 # 2026-12-11: 0,06 → 0,4 (từ đợt 10)
+static var LATE_DMG := 0.2 # 2026-12-11: 0,03 → 0,2
+## Loài yêu mới (2026-12-11): Bạo Thi nổ khi chết, Yêu Vu hồi máu bầy.
+static var THI_BOOM := 2.0 # × công Bạo Thi
+const THI_R := 1.0
+const VU_EVERY := 4.0
+static var VU_HEAL := 0.12 # × máu tối đa của yêu được hồi
+const VU_R := 2.5
 ## Số lượng yêu mỗi nhóm thường (núm cân bằng): × (COUNT_MULT + COUNT_PER_WAVE × (đợt − 1)); boss không nhân.
 ## Mọi nơi đếm yêu của đợt đi qua group_count().
 static var COUNT_MULT := 1.0
@@ -314,7 +336,13 @@ static func el_tag(el: String) -> String:
 
 ## Hệ số (máu, công) của yêu ở đợt w; đợt 1 = (1, 1).
 static func wave_scale(w: int) -> Vector2:
-	return Vector2(1.0 + HP_PER_WAVE * (w - 1), 1.0 + DMG_PER_WAVE * (w - 1))
+	var late := float(maxi(0, w - LATE_WAVE))
+	return Vector2(1.0 + HP_PER_WAVE * (w - 1) + LATE_HP * late, 1.0 + DMG_PER_WAVE * (w - 1) + LATE_DMG * late)
+
+
+## Pha ra trận của một nhóm trong WAVES (phần tử thứ 4, mặc định 0).
+static func group_phase(g: Array) -> int:
+	return int(g[3]) if g.size() > 3 else 0
 
 
 static func is_boss(type: String) -> bool:
@@ -338,8 +366,13 @@ static func boss_waves() -> Array:
 	return out
 
 
+## Ảnh yêu; loài chưa có ảnh (cả bản thường lẫn chibi) thì dùng ảnh loài "alt".
 static func enemy_tex(type: String) -> String:
-	return ENEMY[type].tex
+	var p: String = ENEMY[type].tex
+	var alt: String = ENEMY[type].get("alt", "")
+	if alt != "" and not ResourceLoader.exists(p) and not ResourceLoader.exists(chibi_path(p)):
+		return enemy_tex(alt)
+	return p
 
 
 static func wave_els(wave: int) -> Array:

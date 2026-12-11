@@ -309,13 +309,19 @@ func _process(delta: float) -> void:
 
 func _vfx_sound(v) -> void:
 	match v.kind:
-		"the": snd("punch", randf_range(0.9, 1.1))
-		"kiem", "dan": snd("sword", randf_range(0.9, 1.15))
-		"loi": snd("zap", randf_range(0.9, 1.1))
+		"the": snd("hit_the")
+		"kiem": snd("hit_kiem")
+		"loi": snd("hit_loi")
+		"dan": snd("hit_dan")
 		"heal": snd("heal")
 		"claw": snd("claw", randf_range(0.8, 1.2))
-		"van_kiem": snd("ult")
-		"thien_loi": snd("zap", 0.6)
+		"enemy_bolt": snd("zap", randf_range(1.3, 1.5), -6.0)
+		"thi_boom":
+			snd("punch", 0.6)
+			shake = maxf(shake, 0.4)
+		"vu_heal": snd("heal", 0.8, -4.0)
+		"van_kiem": snd("ult_kiem")
+		"thien_loi": snd("ult_loi")
 		"lang_charge": snd("ult", 0.7, -3.0)
 		"lang_beam": snd("zap", 0.45)
 		"huyet_trao": snd("claw", 0.6)
@@ -331,11 +337,11 @@ func _vfx_sound(v) -> void:
 			snd("leak")
 			shake = 1.0
 		"act_the":
-			snd("punch", 0.6)
+			snd("ult_the")
 			shake = 0.5
-		"act_kiem": snd("ult", 1.2)
-		"act_loi": snd("zap", 0.8)
-		"act_dan": snd("unlock", 0.8)
+		"act_kiem": snd("ult_kiem")
+		"act_loi": snd("ult_loi")
+		"act_dan": snd("ult_dan")
 
 
 # ---------------- phản ứng nhận đòn ----------------
@@ -604,8 +610,20 @@ func merge_candidate(p: Vector2, did: int):
 	return null
 
 
-## Bảng xem trước kết quả hợp thành, nổi phía trên đầu người nhận.
-func _draw_merge_preview(t, lines: Array) -> void:
+## Người dưới điểm thả mà bình cảnh chặn hợp (để hiện lý do đỏ); null nếu không có.
+func blocked_candidate(p: Vector2, did: int):
+	var f: Array = game.on_field()
+	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
+	for u in f:
+		if u.id == did or summon_fx.reveal(u.id) <= 0.0 or game.merge_block_reason(u.id, did) == "":
+			continue
+		if body_rect(u).grow(4).has_point(p):
+			return u
+	return null
+
+
+## Bảng xem trước kết quả hợp thành, nổi phía trên đầu người nhận. bad = bị bình cảnh chặn (viền/chữ đỏ).
+func _draw_merge_preview(t, lines: Array, bad := false) -> void:
 	if lines.is_empty():
 		return
 	var fs := 12
@@ -619,9 +637,10 @@ func _draw_merge_preview(t, lines: Array) -> void:
 	var y := maxf(4.0, top.position.y - h - 12.0)
 	var r := Rect2(x, y, w, h)
 	draw_rect(r, Color(0.067, 0.055, 0.047, 0.94))
-	draw_rect(r, Color(1, 0.85, 0.4), false, 1.5)
+	var edge := Color(1, 0.4, 0.35) if bad else Color(1, 0.85, 0.4)
+	draw_rect(r, edge, false, 1.5)
 	for i in lines.size():
-		var col := Color(1, 0.85, 0.4) if i == 0 else (Color(0.62, 0.9, 0.55) if String(lines[i]).begins_with("Đột phá") else Color(0.93, 0.88, 0.8))
+		var col := edge if i == 0 else (Color(0.62, 0.9, 0.55) if String(lines[i]).begins_with("Đột phá") else Color(0.93, 0.88, 0.8))
 		draw_string(font(), Vector2(x + 10, y + 18 + i * 17), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -642,6 +661,10 @@ func _can_drop_data(at: Vector2, data) -> bool:
 	if tgt != null:
 		drop_hover = {"mode": "merge", "id": tgt.id, "unit": did}
 		return true
+	var blk = blocked_candidate(at, did) # bình cảnh chặn: nhận thả nhưng không làm gì, hiện lý do
+	if blk != null:
+		drop_hover = {"mode": "blocked", "id": blk.id, "unit": did}
+		return true
 	if zone_rect().has_point(at):
 		drop_hover = {"mode": "place", "pos": game.snap_pos(pos_from_x(at.x)), "row": depth_from_y(at.y), "unit": did}
 		return true
@@ -653,6 +676,8 @@ func _drop_data(at: Vector2, data) -> void:
 		return
 	var h := drop_hover
 	drop_hover = {}
+	if h.mode == "blocked":
+		return # đệ tử về chỗ cũ
 	if h.mode == "merge":
 		unit_merged.emit(int(h.id), int(h.unit))
 	else:
@@ -670,6 +695,39 @@ func _notification(what: int) -> void:
 # ---------------- helpers vẽ ----------------
 func font() -> Font:
 	return get_theme_default_font()
+
+
+## Tên bị động (passive_fx.callout) kiểu "mực viền kim": nét bút mực viền vàng quét từ trái sang, chữ serif vàng ngà hiện theo.
+## Ảnh nét sinh bằng tools/make_callout_brush.gd; mẫu design/demo-net-but.html (C).
+const CALLOUT_BRUSH = preload("res://assets/fx/callout_brush.png")
+const CALLOUT_TXT := Color(0.98, 0.9, 0.69)
+const CALLOUT_LIFE := 1.5 # = passive_fx.callout
+var _callout_font: FontVariation
+func callout_font() -> Font:
+	if _callout_font == null:
+		_callout_font = FontVariation.new()
+		_callout_font.base_font = preload("res://assets/fonts/NotoSerif-Variable.ttf")
+		_callout_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+	return _callout_font
+
+
+## p = điểm neo (giữa, chân chữ); life giảm từ CALLOUT_LIFE về 0; a = độ mờ chung.
+func _draw_callout(text: String, p: Vector2, life: float, a: float) -> void:
+	var age := CALLOUT_LIFE - life
+	var fs := 18
+	var cf := callout_font()
+	var tw: float = cf.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var bw := tw + 76.0
+	var bh := 50.0
+	var wipe := clampf(age / 0.18, 0.0, 1.0) # nét quét trái → phải
+	var ts: Vector2 = CALLOUT_BRUSH.get_size()
+	var r := Rect2(p.x - bw * 0.5, p.y - bh * 0.5 - 6.0, bw * wipe, bh)
+	draw_texture_rect_region(CALLOUT_BRUSH, r, Rect2(0, 0, ts.x * wipe, ts.y), Color(1, 1, 1, a))
+	var ta := a * clampf((age - 0.08) / 0.14, 0.0, 1.0) # chữ hiện theo sau nét
+	var tx := lerpf(-6.0, 0.0, clampf((age - 0.08) / 0.14, 0.0, 1.0))
+	var o := Vector2(p.x - 200 + tx, p.y)
+	draw_string_outline(cf, o, text, HORIZONTAL_ALIGNMENT_CENTER, 400, fs, 3, Color(0.05, 0.03, 0.01, 0.6 * ta))
+	draw_string(cf, o, text, HORIZONTAL_ALIGNMENT_CENTER, 400, fs, Color(CALLOUT_TXT, ta))
 
 
 func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
@@ -1183,6 +1241,10 @@ func _draw_prep() -> void:
 			var t = game.get_unit(int(drop_hover.id))
 			if t != null:
 				_draw_merge_preview(t, Game.merge_preview_lines(game.merge_preview(t.id, drag_id)))
+		elif drop_hover.get("mode", "") == "blocked":
+			var bt = game.get_unit(int(drop_hover.id))
+			if bt != null:
+				_draw_merge_preview(bt, [game.merge_block_reason(bt.id, drag_id)], true)
 
 
 ## Viền sáng quanh đệ tử sắp được hợp khi đang kéo: vàng = cùng môn (thừa kế bị động), lam = khác môn (cộng tu vi, học bị động kế thừa: chỉ hiệu ứng).
@@ -1288,6 +1350,9 @@ func _draw_battle() -> void:
 		var on_u: bool = f.get("on_unit", false)
 		var p := Vector2(xp(f.pos) + f.jx, (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
 		var color := Color(f.col, clampf(f.life * 1.6, 0.0, 1.0))
+		if f.get("skill", false): # tên bị động vừa kích hoạt (passive_fx.callout)
+			_draw_callout(f.text, p, float(f.life), color.a)
+			continue
 		if _uses_damage_font(f.text):
 			_draw_damage_number(f.text, p, color, float(f.life), DAMAGE_SIZE.get(f.get("kind", ""), 22))
 		else:
@@ -1370,7 +1435,16 @@ func _draw_enemy(e, alpha: float) -> void:
 		cx -= _huyet_trao_lunge(e, _boss_k(path, sz)) # Huyết Trảo: lao tới
 	var kind := "walk"
 	var at := _walk_at(e)
-	if e.boss or e.type in ["lang", "ho", "quy"]:
+	if e.type in ["nha", "thi", "vu"]:
+		var elapsed := float(battle.t) + acc - float(e.get("bite_started", -1000.0))
+		var bite := VK.anim(path, "bite")
+		if e.alive and e.stun_t <= 0.0 and not bite.is_empty() and elapsed < float(bite.n) / bite.fps:
+			kind = "bite"
+			at = elapsed
+		elif not _enemy_moving(e):
+			kind = "idle"
+			at = -1.0
+	elif e.boss or e.type in ["lang", "ho", "quy"]:
 		if e.alive and e.stun_t <= 0.0 and e.cd > 0.0 and (e.atk_t > 0.0 or not _enemy_moving(e)):
 			var bite := VK.anim(path, "bite")
 			if not bite.is_empty():
@@ -1944,6 +2018,24 @@ func _draw_vfx(v) -> void:
 			for i in 3:
 				var o := Vector2(i * 7.0 - 7.0, i * -3.0)
 				draw_line(t + o + Vector2(10, -14), t + o + Vector2(10 - ln * 0.5, -14 + ln), Color(1, 0.35, 0.3, a), 3.0, true)
+		"enemy_bolt": # Hắc Nha / Yêu Vu bắn từ xa: viên khí bay từ yêu tới đệ tử
+			var s := Vector2(ex(v.from) - 10, ey(fr) - 6)
+			var t := Vector2(ux(v.to) + 10, uy(tr))
+			var hp: float = clampf(p / 0.7, 0.0, 1.0)
+			var head := s.lerp(t, hp)
+			draw_line(s.lerp(t, maxf(0.0, hp - 0.25)), head, Color(col, 0.45 * a), 6.0, true)
+			draw_circle(head, 5.0, Color(col, a))
+			draw_circle(head, 2.5, Color(1, 1, 1, a))
+		"thi_boom": # Bạo Thi nổ: vòng lửa lan bán kính THI_R
+			var t := Vector2(ex(v.to), ey(tr))
+			var r := absf(xp(v.to + VK.THI_R) - xp(v.to)) * (0.35 + 0.65 * p)
+			draw_circle(t, r, Color(col.lerp(Color(1, 0.5, 0.2), 0.5), 0.35 * a))
+			draw_arc(t, r, 0, TAU, 32, Color(1, 0.85, 0.5, a), 3.0, true)
+		"vu_heal": # Yêu Vu: vòng xanh lan bán kính VU_R
+			var t := Vector2(ex(v.to), gy(tr))
+			var r := absf(xp(v.to + VK.VU_R) - xp(v.to)) * p
+			draw_arc(t, r, 0, TAU, 40, Color(col, 0.7 * a), 2.5, true)
+			draw_arc(t, r * 0.6, 0, TAU, 32, Color(col, 0.35 * a), 1.5, true)
 		"van_kiem":
 			var t := Vector2(ex(v.to), ey(tr))
 			for i in 4:
