@@ -21,20 +21,21 @@ func _build_tree() -> void:
 	back.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	back.custom_minimum_size.y = 42
 	lv.add_child(back)
-	var th := HBoxContainer.new()
-	th.add_theme_constant_override("separation", 10)
-	lv.add_child(th)
-	th.add_child(texrect("res://assets/skills/nhap_mon.png", 52))
-	var tvv := VBoxContainer.new()
-	tvv.add_theme_constant_override("separation", 0)
-	tvv.add_child(heading("Tông Môn Truyền Thừa", 20))
-	tvv.add_child(label("Dùng Đạo Vận (nhận sau mỗi ván) mở nút · áp dụng cho mọi ván mới", 11, Color(0.66, 0.6, 0.54)))
-	th.add_child(tvv)
-	var go := primary(btn("Vào ván mới", start_run))
-	go.custom_minimum_size.y = 46
-	lv.add_child(go)
 	t_detail = panel(lv, "")
-	t_summary = panel(lv, "Áp dụng cho ván kế", true)
+	# danh sách dài (cây đầy) → cuộn dọc trong khung, không đẩy tràn cột trái
+	var sp := panel(lv, "Áp dụng cho ván kế", true)
+	var ss := ScrollContainer.new()
+	ss.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ss.size_flags_vertical = SIZE_EXPAND_FILL
+	ss.custom_minimum_size.y = 120
+	sp.add_child(ss)
+	var sm_pad := MarginContainer.new() # chừa chỗ thanh cuộn khỏi đè số bên phải
+	sm_pad.add_theme_constant_override("margin_right", 14)
+	sm_pad.size_flags_horizontal = SIZE_EXPAND_FILL
+	ss.add_child(sm_pad)
+	t_summary = VBoxContainer.new()
+	t_summary.add_theme_constant_override("separation", 6)
+	sm_pad.add_child(t_summary)
 	var reset := btn("Đặt lại cây · hoàn lại toàn bộ Đạo Vận", func():
 		meta.reset_tree()
 		render_tree())
@@ -67,7 +68,14 @@ func _build_tree() -> void:
 	tv.size_flags_vertical = SIZE_EXPAND_FILL
 	tv.size_flags_horizontal = SIZE_EXPAND_FILL
 	tv.node_selected.connect(func(_id): render_tree())
-	right.add_child(tv)
+	var backdrop := TextureRect.new()
+	backdrop.texture = preload("res://assets/backgrounds/bg_inheritance_tree.png")
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.size_flags_vertical = SIZE_EXPAND_FILL
+	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
+	right.add_child(backdrop)
+	backdrop.add_child(full(tv))
 
 
 func render_tree() -> void:
@@ -133,8 +141,7 @@ func render_tree() -> void:
 		b.custom_minimum_size.y = 44
 		t_detail.add_child(b)
 	# tổng hợp
-	while t_summary.get_child_count() > 1:
-		var c := t_summary.get_child(1)
+	for c in t_summary.get_children():
 		t_summary.remove_child(c)
 		c.queue_free()
 	var sm: Array = meta.summary()

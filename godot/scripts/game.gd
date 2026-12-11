@@ -58,9 +58,9 @@ var loss_streak := 0 # số đợt thua liên tiếp (còn máu); thắng thì v
 ## Yêu triều cảm ứng: hệ số nhân số yêu thường và máu/công boss, tự chỉnh theo kết quả đợt trước (update_surge).
 ## Thắng mà đội còn ≥ SURGE_EASY máu → +SURGE_STEP; thắng sát (< SURGE_HARD máu) → −SURGE_STEP; thua → −2 × SURGE_STEP.
 ## Kẹp trong [SURGE_MIN, SURGE_MAX]. SURGE_STEP = 0 là tắt.
-static var SURGE_STEP := 0.05
+static var SURGE_STEP := 0.08 # 2026-12-11: 0,05 → 0,08
 static var SURGE_MIN := 0.85
-static var SURGE_MAX := 1.3
+static var SURGE_MAX := 1.6 # 2026-12-11: 1,3 → 1,6
 static var SURGE_EASY := 0.7
 static var SURGE_HARD := 0.3
 var surge := 1.0
@@ -87,10 +87,14 @@ static var KET_DAN_PTS := 11
 static var PTS_BONUS := 0.25 # hệ số HP/sát thương/hồi máu cộng mỗi tu vi thêm (trước 2026-12-04: 1,0)
 ## Số bị động tối đa mỗi đệ tử. Đủ rồi mà có bị động mới (hợp thành, Trúc Cơ) → vào hàng chờ `swap`: giữ nguyên hoặc thay 1 bị động cũ.
 static var MAX_PASSIVES := 5
-## Giới hạn đệ tử: MAX_UNITS_BASE ở đợt 1, +1 mỗi MAX_UNITS_EVERY đợt (7 → 11 qua 30 đợt), + cây/Phường Thị (`unit_cap_add`).
+## Giới hạn đệ tử: MAX_UNITS_BASE cố định cả ván, + cây/Phường Thị (`unit_cap_add`; cây có 3 nút +1), không vượt MAX_UNITS_CAP.
 ## Chiêu mộ vẫn được khi đầy; vượt giới hạn thì phải hợp thành / tán công trước khi vào trận.
 static var MAX_UNITS_BASE := 7
-static var MAX_UNITS_EVERY := 6
+static var MAX_UNITS_CAP := 10
+## Bình cảnh hợp thành: người tu vi thấp hơn trong cặp phải có tu vi ≥ ngưỡng theo cảnh giới của người tu vi cao hơn
+## (Luyện Khí: không giới hạn). Đối xứng theo tu vi, không theo vai nhận/bị hợp. 0 = tắt.
+static var MERGE_MIN_TRUC_CO := 3
+static var MERGE_MIN_KET_DAN := 6
 var nid := 1
 var sel := -1
 var log_lines: Array = []
@@ -799,9 +803,23 @@ func interest_gain() -> int:
 	return mini(int(it.get("max", 0)), stones / per)
 
 
-## Thưởng vượt đợt hiện tại.
+## Thưởng vượt đợt hiện tại. Phần gốc (BASE + PER × đợt) nhân reward_mult() — co theo sức đội; cộng thêm từ
+## Phường Thị / cây kĩ năng giữ nguyên.
 func wave_reward() -> int:
-	return WAVE_REWARD_BASE + WAVE_REWARD_PER * wave + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0))
+	var base := roundi(float(WAVE_REWARD_BASE + WAVE_REWARD_PER * wave) * reward_mult())
+	return base + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0))
+
+
+## Kinh tế co giãn (2026-12-11): tính lại mỗi đợt theo yêu triều cảm ứng (surge — đo sức đội qua kết quả các đợt
+## trước). Đội đang thắng dễ (surge > 1) nhận ít thưởng hơn để không giàu lên quá nhanh; đội chật vật (surge < 1)
+## được bù. Hệ số = 1 − REWARD_SURGE_K × (surge − 1), kẹp [REWARD_MULT_MIN, REWARD_MULT_MAX]. K = 0 là tắt.
+static var REWARD_SURGE_K := 1.0
+static var REWARD_MULT_MIN := 0.7
+static var REWARD_MULT_MAX := 1.15
+
+
+func reward_mult() -> float:
+	return clampf(1.0 - REWARD_SURGE_K * (surge - 1.0), REWARD_MULT_MIN, REWARD_MULT_MAX)
 
 
 ## Phụ thu gỡ thế khi đang có chuỗi thua k (k ≥ 1).
@@ -841,10 +859,40 @@ static func realm_for(pts: int) -> int:
 	return 0
 
 
+## Tu vi tối thiểu của người yếu hơn khi người mạnh hơn có tu vi hi_pts (bình cảnh; 0 = không giới hạn).
+static func merge_min_pts(hi_pts: int) -> int:
+	match realm_for(hi_pts):
+		2:
+			return MERGE_MIN_KET_DAN
+		1:
+			return MERGE_MIN_TRUC_CO
+	return 0
+
+
+## Hai người tu vi a, b có qua được bình cảnh không (dùng chung cho can_merge và fit_cap_plan).
+static func merge_ok(pts_a: int, pts_b: int) -> bool:
+	return mini(pts_a, pts_b) >= merge_min_pts(maxi(pts_a, pts_b))
+
+
+## Lý do không hợp được (khác môn, bình cảnh); rỗng nếu hợp được (hoặc thiếu người / cùng người — can_merge lo).
+func merge_block_reason(target_id: int, donor_id: int) -> String:
+	var t = get_unit(target_id)
+	var d = get_unit(donor_id)
+	if t == null or d == null or t.id == d.id:
+		return ""
+	if t.sect != d.sect:
+		return "Chỉ hợp được đệ tử cùng môn"
+	if merge_ok(int(t.pts), int(d.pts)):
+		return ""
+	var hi: int = maxi(int(t.pts), int(d.pts))
+	return "%s chỉ hợp với người tu vi ≥ %d" % [VK.REALMS[realm_for(hi)], merge_min_pts(hi)]
+
+
+## Chỉ hợp được đệ tử cùng môn và phải qua bình cảnh (luật 2026-12-11).
 func can_merge(target_id: int, donor_id: int) -> bool:
 	var t = get_unit(target_id)
 	var d = get_unit(donor_id)
-	return t != null and d != null and t.id != d.id # khác môn cũng hợp được (người nhận giữ môn của mình)
+	return t != null and d != null and t.id != d.id and merge_block_reason(target_id, donor_id) == ""
 
 
 ## Tu vi người nhận được cộng khi hợp với người bị hợp d (dùng chung cho merge và merge_preview).
@@ -856,16 +904,17 @@ func merge_gain(d) -> int:
 
 
 ## Bị động sau khi d hợp vào t (không đổi trạng thái). Cấp tối đa MAX_LV.
-## Cùng môn: mọi bị động t đang có +1 cấp; bị động d có mà t chưa có → học ở cấp của d.
-## Khác môn: t học 1 bị động của d (cấp cao nhất ở MỌI tầng; hoà → đứng trước trong kho): cấp 1 nếu mới, có rồi thì +1 cấp.
+## Cùng môn: bị động cả hai cùng có → max(cấp hai bên) + 1; chỉ d có → học ở cấp của d; chỉ t có → giữ nguyên.
+## Khác môn (game không còn cho hợp khác môn — can_merge chặn; nhánh này giữ cho Song Truyền, xem docs/TODO.md): t học 1 bị động của d (cấp cao nhất ở MỌI tầng; hoà → đứng trước trong kho): cấp 1 nếu mới, có rồi thì +1 cấp.
 static func merged_skills(t, d, two := false) -> Dictionary:
 	var out: Dictionary = t.skills.duplicate()
 	if t.sect == d.sect:
-		for id in out:
-			out[id] = mini(VK.MAX_LV, int(out[id]) + 1)
 		for id in d.skills:
-			if not out.has(id):
-				out[id] = mini(VK.MAX_LV, int(d.skills[id]))
+			var lv_d: int = int(d.skills[id])
+			if out.has(id):
+				out[id] = mini(VK.MAX_LV, maxi(int(out[id]), lv_d) + 1)
+			else:
+				out[id] = mini(VK.MAX_LV, lv_d)
 	else:
 		var picks := []
 		for k in (2 if two else 1):
@@ -880,11 +929,19 @@ static func merged_skills(t, d, two := false) -> Dictionary:
 	return out
 
 
+## Phẩm và linh căn sau khi d hợp vào t: phẩm cao hơn; linh căn theo người phẩm cao hơn (cùng phẩm giữ của t). Trả [q, el].
+static func merged_q_el(t, d) -> Array:
+	var qt: int = int(t.get("q", 0))
+	var qd: int = int(d.get("q", 0))
+	return [qd, d.el] if qd > qt else [qt, t.el]
+
+
 ## Xem trước kết quả hợp thành, không đổi trạng thái. Rỗng nếu không hợp được.
 ## Trả về: pts_from/pts_to, pct_from/pct_to (% chỉ số cộng thêm), realm_from/realm_to,
 ## name_to (tên cảnh giới sau khi hợp), leveled ([id, cấp mới] bị động lên cấp), learned ([id, cấp] bị động học mới),
 ## inherit (tên bị động học mới), d_atk/d_hp (công/máu cộng thêm từ bị động, chưa nhân tu vi),
-## learn_active (tên chủ động mở), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field.
+## learn_active (tên chủ động mở), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
+## q_from/q_to, el_from/el_to (phẩm, linh căn sau khi hợp).
 func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	if not can_merge(target_id, donor_id):
 		return {}
@@ -894,6 +951,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	var pts_to: int = int(t.pts) + merge_gain(d)
 	var realm_to := realm_for(pts_to)
 	var cross: bool = t.sect != d.sect
+	var qe := merged_q_el(t, d)
 	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
 	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
 	var after: Dictionary = split.kept
@@ -915,10 +973,10 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		for mark in [3, 5]:
 			if before_lv < mark and lv >= mark and Passives.effect_active(t, id):
 				unlocks.append([id, mark])
-		if before_lv >= VK.MAX_LV and t.sect == d.sect:
+		if before_lv >= VK.MAX_LV and t.sect == d.sect and d.skills.has(id):
 			capped.append(id)
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
-	var sim := {"sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(t.get("q", 0))}
+	var sim := {"sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
 	var left := -1
 	if realm_to == 0:
 		left = TRUC_CO_PTS - pts_to
@@ -942,6 +1000,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"left": left,
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
 		"cross": cross, "sect_to": s.name, "sect_from": VK.SECT[d.sect].name,
+		"q_from": int(t.get("q", 0)), "q_to": int(qe[0]), "el_from": t.el, "el_to": qe[1],
 	}
 
 
@@ -976,11 +1035,13 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append("Đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s Lv%d" % [MAX_PASSIVES, skill_name(e[0]), e[1]])
 	if not p.get("capped", []).is_empty():
 		lines.append("Đã đạt cấp tối đa: " + ", ".join(p.capped.map(func(id): return skill_name(id))))
+	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)) or String(p.get("el_to", "")) != String(p.get("el_from", "")):
+		lines.append("Phẩm %s · linh căn %s" % [VK.QUALITY[int(p.q_to)].name, p.el_to])
 	return lines
 
 
 ## Hợp thành: người bị hợp biến mất, người nhận cộng tu vi, bị động đổi theo merged_skills, có thể lên cảnh giới.
-## Khác môn vẫn hợp được: người nhận giữ môn phái, linh căn; học 1 bị động (bản chung) của người bị hợp.
+## Chỉ hợp cùng môn (can_merge); phẩm/linh căn lấy theo người phẩm cao hơn (merged_q_el).
 func merge(target_id: int, donor_id: int) -> bool:
 	if not can_merge(target_id, donor_id):
 		return false
@@ -1001,6 +1062,11 @@ func merge(target_id: int, donor_id: int) -> bool:
 		elif int(after[id]) > int(t.skills[id]):
 			changes.append("%s Lv%d" % [skill_name(id), int(after[id])])
 	t.skills = after
+	var qe := merged_q_el(t, d)
+	if int(qe[0]) != int(t.get("q", 0)) or qe[1] != t.el:
+		changes.append("phẩm %s, linh căn %s" % [VK.QUALITY[int(qe[0])].name, qe[1]])
+	t.q = int(qe[0])
+	t.el = qe[1]
 	queue_swap(t, split.over)
 	if d.pos >= 0.0 and t.pos < 0.0:
 		t.pos = d.pos # người nhận đứng vào chỗ của người bị hợp
@@ -1054,7 +1120,7 @@ func reroll_offer(unit_id: int) -> bool:
 ## ---------- giới hạn đệ tử ----------
 ## Số đệ tử tối đa được vào trận ở đợt hiện tại.
 func unit_cap() -> int:
-	return MAX_UNITS_BASE + (wave - 1) / maxi(1, MAX_UNITS_EVERY) + int(mods.get("unit_cap_add", 0)) + int(shop.eff("unit_cap_add"))
+	return mini(MAX_UNITS_CAP, MAX_UNITS_BASE + int(mods.get("unit_cap_add", 0)) + int(shop.eff("unit_cap_add")))
 
 
 ## Số người vượt giới hạn (0 nếu chưa vượt).
@@ -1080,8 +1146,10 @@ func can_begin_battle() -> bool:
 ## Kế hoạch "Tự sắp xếp" để về đúng giới hạn: mỗi bước {"op": "merge", "t", "d"} hoặc {"op": "tan", "id"}.
 ## Ưu tiên hợp cùng môn (người yếu nhất vào người mạnh nhất cùng môn); hết cặp cùng môn thì tán công người yếu nhất.
 ## "Yếu" = phẩm thấp, rồi tu vi thấp, rồi id lớn (vào sau). Không đổi trạng thái — fit_cap() mới thực hiện.
+## Chỉ chọn cặp qua bình cảnh (merge_ok trên tu vi giả lập; tu vi cộng như merge_gain, kể cả Ngộ Tính lần hợp đầu).
 func fit_cap_plan() -> Array:
 	var plan := []
+	var bonus_left := not first_merge_used
 	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts)})
 	var weaker := func(a, b): # a yếu hơn b?
 		if a.q != b.q:
@@ -1096,9 +1164,11 @@ func fit_cap_plan() -> Array:
 		for d in left: # yếu nhất trước
 			for i in range(left.size() - 1, -1, -1): # mạnh nhất cùng môn
 				var t = left[i]
-				if t.id != d.id and t.sect == d.sect:
+				if t.id != d.id and t.sect == d.sect and merge_ok(int(t.pts), int(d.pts)):
 					step = {"op": "merge", "t": t.id, "d": d.id}
-					t.pts += d.pts
+					t.pts += d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0)
+					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q_el)
+					bonus_left = false
 					break
 			if not step.is_empty():
 				break
@@ -1255,6 +1325,8 @@ func finish_wave(res: String) -> void:
 	if bt != null:
 		dmg_wave = bt.dmg_by.duplicate()
 		dmg_run = dmg_add(dmg_run, dmg_wave)
+	var reward := wave_end_reward(res) # theo yêu triều của đợt vừa đánh (khớp số hiện trên giao diện trước trận)
+	var rmult := reward_mult()
 	update_surge(res, bt.team_hp_ratio() if bt != null else -1.0)
 	if res == "win" and VK.boss_waves().has(wave):
 		stats.bosses.append(wave)
@@ -1278,7 +1350,7 @@ func finish_wave(res: String) -> void:
 			dao_van_earned += int(b[1])
 		return
 	var interest := interest_gain()
-	var reward := wave_end_reward(res)
+	# reward đã tính trước update_surge
 	stones += reward
 	if interest > 0:
 		stones += interest
@@ -1290,7 +1362,7 @@ func finish_wave(res: String) -> void:
 		leak_block_used = false
 	if res == "win":
 		loss_streak = 0
-		add_log("Vượt đợt %d: +%d linh thạch." % [wave, reward])
+		add_log("Vượt đợt %d: +%d linh thạch%s." % [wave, reward, "" if is_equal_approx(rmult, 1.0) else " (thưởng gốc ×%.2f theo yêu triều)" % rmult])
 	else:
 		loss_streak += 1
 		stats.lost_waves += 1

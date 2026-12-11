@@ -15,7 +15,7 @@ static func field_scale(avail: Vector2) -> float:
 	return maxf(0.5, minf(avail.x / FIELD_W, avail.y / FIELD_H))
 
 
-## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name}].
+## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name, phase}] (phase 1 = ra sau khi pha 0 ra hết).
 ## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
 ## surge = Game.surge (yêu triều cảm ứng); khi có battle thì lấy theo ván của battle.
 static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
@@ -33,7 +33,7 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 			for sp in battle.q:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
-		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.ENEMY[g[0]].n})
+		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.ENEMY[g[0]].n, "phase": VK.group_phase(g)})
 	return out
 
 

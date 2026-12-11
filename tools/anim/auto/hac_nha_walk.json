@@ -1,0 +1,9 @@
+{
+ "name": "hac_nha_walk",
+ "src": "godot/assets/enemies_chibi/hac_nha.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.12,
+ "frames": 16,
+ "fps": 12
+}

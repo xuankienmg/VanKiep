@@ -269,21 +269,23 @@ func test_game_stats() -> void:
 	t3.skills = {"kiem.a": 1}
 	d3.skills = {"the.a": 2, "hanh.kim": 2}
 	gm.units.append_array([t3, d3])
-	gm.merge(t3.id, d3.id)
+	check(not gm.can_merge(t3.id, d3.id) and gm.merge_block_reason(t3.id, d3.id) == "Chỉ hợp được đệ tử cùng môn", "Khác môn không hợp được (luật 2026-12-11)")
+	# nhánh khác môn của merged_skills (giữ cho Song Truyền) — kiểm tra trực tiếp hàm thuần
+	t3.skills = Game.merged_skills(t3, d3)
 	check(t3.skills == {"kiem.a": 1, "the.a": 1}, "Khác môn: học 1 skill của người bị hợp ở cấp 1; hoà cấp (the.a Lv2, hanh.kim Lv2) thì lấy the.a đứng trước trong kho")
 	var t4 = gm.make_unit("kiem")
 	var d4 = gm.make_unit("the")
 	t4.skills = {"kiem.a": 1}
 	d4.skills = {"the.a": 2, "hanh.kim": 3}
 	gm.units.append_array([t4, d4])
-	gm.merge(t4.id, d4.id)
+	t4.skills = Game.merged_skills(t4, d4)
 	check(t4.skills.has("hanh.kim") and t4.skills["hanh.kim"] == 1 and not t4.skills.has("the.a"), "Khác môn: chọn skill cấp cao nhất ở MỌI tầng (kể cả ngũ hành)")
 	var t5 = gm.make_unit("kiem")
 	var d5 = gm.make_unit("the")
 	t5.skills = {"kiem.a": 1}
 	d5.skills = {"the.b": 2, "the.a": 2}
 	gm.units.append_array([t5, d5])
-	gm.merge(t5.id, d5.id)
+	t5.skills = Game.merged_skills(t5, d5)
 	check(t5.skills.has("the.a") and not t5.skills.has("the.b"), "Khác môn: hoà cấp thì lấy skill đứng trước trong kho (a trước b)")
 
 
@@ -317,6 +319,7 @@ func test_truc_co() -> void:
 	h2.skills = {}
 	var h3 = g4.make_unit("kiem")
 	h3.skills = {"kiem.tru_tien": 2}
+	h3.pts = Game.MERGE_MIN_TRUC_CO # qua bình cảnh: Trúc Cơ chỉ hợp với người tu vi ≥ 3
 	g4.units.append_array([h, h2, h3])
 	g4.merge(h.id, h2.id)
 	h.choice = ["kiem.tru_tien"]
@@ -342,6 +345,7 @@ func test_truc_co() -> void:
 	print("== Trúc Cơ: nhảy thẳng lên Kết Đan vẫn có bảng chọn")
 	var g3 = Game.new(23)
 	var f = g3.make_unit("the")
+	f.pts = Game.MERGE_MIN_TRUC_CO # vẫn Luyện Khí; qua bình cảnh với người tu vi 10
 	var big = g3.make_unit("the")
 	big.pts = 10
 	g3.units.append_array([f, big])
@@ -1014,19 +1018,11 @@ func test_tree_unlock() -> void:
 	var two: Dictionary = Game.merged_skills(t, d, true)
 	check(one.has("kiem.a") and not one.has("kiem.b"), "Khác môn mặc định học 1 bị động")
 	check(two.has("kiem.a") and two.has("kiem.b"), "Song Truyền: học 2 bị động")
-	# Song Truyền + trần MAX_PASSIVES: bị động thứ hai dư thì vào hàng chờ giữ/thay như mọi bị động mới
+	# Song Truyền chỉ còn ở hàm thuần: game không cho hợp khác môn kể cả khi có cờ (xem docs/TODO.md)
 	var gs = Game.new(11, {"cross_merge_two": true})
 	var ts: Dictionary = gs.recruit("the")
-	ts.skills = {}
-	for id in ["the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can"].slice(0, Game.MAX_PASSIVES - 1):
-		ts.skills[id] = 1
 	var ds: Dictionary = gs.recruit("kiem")
-	ds.skills = {"kiem.a": 3, "kiem.b": 2}
-	var pv: Dictionary = gs.merge_preview(ts.id, ds.id)
-	check(pv.over.size() == 1 and pv.over[0][0] == "kiem.b", "Song Truyền xem trước: bị động thứ hai vượt trần → over")
-	gs.merge(ts.id, ds.id)
-	check(ts.skills.size() == Game.MAX_PASSIVES and ts.skills.has("kiem.a"), "Song Truyền: học bị động đầu tới đủ trần")
-	check(ts.swap.size() == 1 and ts.swap[0][0] == "kiem.b" and gs.pending_choice_ids().has(ts.id), "Song Truyền: bị động thứ hai vào hàng chờ swap")
+	check(not gs.can_merge(ts.id, ds.id) and gs.merge_preview(ts.id, ds.id).is_empty(), "Có Song Truyền vẫn không hợp được khác môn")
 	# Tái Ngộ
 	var gr = Game.new(9, {"offer_reroll": true})
 	var ur: Dictionary = gr.recruit("loi", 6)
