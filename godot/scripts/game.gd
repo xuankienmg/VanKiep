@@ -1032,7 +1032,7 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 			lines.append("Tuyệt kĩ %s → Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
 		else:
 			lines.append("Tuyệt kĩ đổi: %s Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
-	var owner :={"sect": String(p.get("sect", ""))}
+	var owner := {"sect": String(p.get("sect", ""))}
 	for e in p.get("leveled", []):
 		var st: String = Passives.stat_note(e[0], 1, Passives.stat_active(owner, e[0]))
 		lines.append("%s → Lv%d%s" % [skill_name(e[0]), e[1], " (%s)" % st if st != "" else ""])
