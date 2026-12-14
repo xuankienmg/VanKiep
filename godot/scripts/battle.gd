@@ -9,6 +9,7 @@ extends RefCounted
 const VK = preload("res://scripts/data.gd")
 const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
+const Actives = preload("res://scripts/actives.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 4.2 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2)
@@ -25,6 +26,8 @@ static var PHASE_GAP := 2.0
 ## Hồi chiêu nền giữa hai nhịp hồi máu của Đan sư (giây, ở tốc đánh 1,0). Tốc đánh / Hồi Xuân Đan / aura chia nhỏ mức này.
 ## 2026-12-07: trước là 1/tốc đánh (~1 s) → 2 s.
 static var HEAL_CD := 2.0
+## Bật tuyệt kĩ chủ động (Actives). Test đo bị động / số liệu cũ tắt để khỏi lệch (passive_test).
+static var TK_ON := true
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
 const C_BAD := Color(0.95, 0.45, 0.4)
@@ -46,6 +49,8 @@ var veins_lost := 0
 var survivors := 0 # số yêu còn sống/chưa ra khi thua trận
 ## Thống kê: id đệ tử → sát thương thực gây cho yêu trong trận này (chỉ ghi, không ảnh hưởng diễn biến).
 var dmg_by := {}
+## Vùng / hàng đợi tuyệt kĩ đang hiệu lực (Actives.tick chạy mỗi bước).
+var zones: Array = []
 const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
 const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
 ## Khoảng cách tối thiểu yêu ↔ đệ tử, đo theo màn hình: độ sâu nhân GAP_DEPTH_K (1 độ sâu chỉ ~27 px, 1 vị trí ~76 px, sprite cao ~60 px: lệch sâu che gần như không tách hình)
@@ -125,10 +130,11 @@ func _init(game) -> void:
 			"cd": 0.0, "acd": 0.0, "inv_t": 0.0, "alive": true, "prev_pos": float(u.pos), "prev_row": float(u.row),
 			"kt_used": false, "rev_used": false, "ult": u.realm == 2,
 			"next_ult": 5.0 if u.sect == "kiem" else 3.0, "ord": ord, "hit_t": 0.0, "atk_t": 0.0,
-			"act": u.realm >= 1, "act_next": float(VK.SECT[u.sect].active.first), "pm": g.pts_mult(u),
+			"pm": g.pts_mult(u),
 			"dr_base": g.sect_stat(u, "dr"),
 		}
 		PassiveFx.setup(f, Passives.effects(u))
+		Actives.setup_unit(f, u)
 		units.append(f)
 		ord += 1
 	# pha 0 ra từ giây 0; pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + PHASE_GAP (tự giãn theo số yêu)
@@ -193,6 +199,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"beam": String(d.get("skill", "")) == "beam", "beam_c": 0.0, "beam_hold": 0.0,
 		"ai": String(d.get("ai", "")), "boom": bool(d.get("boom", false)),
 		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
+		"nc_t": 0.0, "nc_amt": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak)
 	}
 	ord += 1
 	enemies.append(e)
@@ -203,6 +210,9 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 
 ## Đệ tử yêu e nhắm tới. Hắc Nha ("back"): người có máu tối đa thấp nhất (hàng sau, Đan sư); còn lại: gần nhất.
 func _enemy_target(e, pool: Array):
+	var tn = Actives.taunter(self, e, pool) # Bất Động Minh Vương khiêu khích
+	if tn != null:
+		return tn
 	if e.ai != "back":
 		return nearest(e, pool)
 	var best = null
@@ -552,6 +562,7 @@ func hit(src, tgt, base: float) -> void:
 	var d: float = base * mul
 	if not src.is_unit and tgt.is_unit:
 		d *= PassiveFx.weaken_mult(self, src) # Bách Hoa Mê Hương
+		d *= 1.0 - Actives.weak(src) # Thập Hương Nhuyễn Cân Tán
 	if src.is_unit:
 		if mul > 1.0:
 			g.stats.khac += 1
@@ -636,7 +647,7 @@ func step() -> void:
 			continue
 		var tu = _enemy_target(e, alive_u)
 		if tu != null:
-			var factor: float = (1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0
+			var factor: float = ((1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0) * (1.0 - Actives.weak(e))
 			if e.ai != "": # yêu đánh xa (Hắc Nha, Yêu Vu): đứng ở mép tầm, không áp sát
 				approach(e, tu, e.sp * factor, float(e.range) - 0.1)
 			else:
@@ -647,6 +658,8 @@ func step() -> void:
 
 	# đánh & thần thông
 	var ev: Array = []
+	if TK_ON: # đếm giờ tuyệt kĩ trước lượt thi triển: hiệu ứng mới tạo ở bước này không bị trừ 0,1s ngay
+		Actives.tick(self, ev, DT)
 	for u in alive_u:
 		# Đan sư: "cd" dành cho hồi máu, đánh thường dùng "acd" riêng
 		var ck := "acd" if u.sect == "dan" else "cd"
@@ -655,7 +668,7 @@ func step() -> void:
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
 			ev.append([u, in_r[0], s0[0]])
-			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd)))
+			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd) + Actives.haste(u)))
 			u.atk_t = 0.28
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
 			if s0[1]:
@@ -666,9 +679,8 @@ func step() -> void:
 				in_r[0].slow_amt = sa
 				_loi_splash(u, in_r[0], sa, ev)
 			PassiveFx.after_attack(self, u, in_r, ev)
-		if u.act and t >= u.act_next - EPS:
-			u.act_next += float(VK.SECT[u.sect].active.cd)
-			_cast_active(u, ev)
+		if TK_ON:
+			Actives.try_cast(self, u, ev)
 		if u.ult and u.sect == "kiem" and t >= u.next_ult - EPS:
 			u.next_ult += 5.0
 			for e in in_r:
@@ -697,7 +709,7 @@ func step() -> void:
 		if b != null and dist(e, b) > e.range + EPS and e.ai == "back":
 			b = nearest(e, units) # mục tiêu hàng sau còn ngoài tầm: mổ người gần nhất trong lúc chờ
 		if b != null and dist(e, b) <= e.range + EPS and e.cd <= EPS:
-			e.cd = 1.0 / e.aspd
+			e.cd = 1.0 / (e.aspd * (1.0 - Actives.weak(e)))
 			if e.type in ["nha", "thi", "vu"]:
 				e.bite_started = t
 			e.atk_t = 0.28
@@ -772,7 +784,7 @@ func step() -> void:
 			var rb: float = b.hp / b.max_hp
 			return ra < rb if absf(ra - rb) > EPS else a.ord < b.ord)
 		PassiveFx.heal_round(self, u, c, low_mul)
-		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd)))
+		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd) + Actives.haste(u)))
 		u.atk_t = 0.28
 
 	# hồi sinh: Cửu Chuyển (Đan sư) trước, rồi Bất Diệt Đan
@@ -855,53 +867,6 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 			any = true
 	if any:
 		PassiveFx.emit(self, "blast", u, tg, 0.5)
-
-## Kĩ năng chủ động (từ Trúc Cơ). Sát thương đi qua hit() nên vẫn chịu ngũ hành & giảm sát thương.
-func _cast_active(u, ev: Array) -> void:
-	var col: Color = VK.EL_COLOR[u.el]
-	match u.sect:
-		"the":
-			var any := false
-			for e in enemies:
-				if e.alive and dist(u, e) <= 1.5 + EPS:
-					ev.append([u, e, 10.0 * u.pm])
-					e.stun_t = maxf(e.stun_t, 0.4 if e.boss else 0.8)
-					any = true
-			add_vfx("act_the", u.pos, u.pos, col, 0.6, u.row, u.row, u.el)
-			add_fx(u.pos, "Kim Cương Chấn!", C_YEL, -30.0, true, true, u.row)
-			u.atk_t = 0.28
-		"kiem":
-			var tg = null
-			for e in enemies:
-				if e.alive and (tg == null or e.pos < tg.pos):
-					tg = e
-			if tg != null:
-				ev.append([u, tg, u.dmg * 3.0])
-				add_vfx("act_kiem", u.pos, tg.pos, col, 0.55, u.row, tg.row, u.el)
-				add_fx(u.pos, "Ngự Kiếm!", C_YEL, -30.0, true, true, u.row)
-		"loi":
-			var in_r := in_range(u, enemies, u.range)
-			for i in mini(3, in_r.size()):
-				var e = in_r[i]
-				ev.append([u, e, 12.0 * u.pm])
-				e.slow_t = maxf(e.slow_t, 2.0)
-				e.slow_amt = maxf(e.slow_amt, 0.5)
-				add_vfx("act_loi", u.pos, e.pos, Color(0.7, 0.85, 1.0), 0.5, u.row, e.row, u.el)
-			if not in_r.is_empty():
-				add_fx(u.pos, "Lôi Võng!", C_YEL, -30.0, true, true, u.row)
-		"dan":
-			# Thanh Mộc Đan Lô: đồng môn (kể cả mình) trong bán kính hồi dần (dùng chung ô hot với Cam Lộ: lấy mức lớn hơn)
-			u["lo_t"] = VK.DAN_LO_DUR # lò đang cháy: Bạo Khí Đan Hương (lo_power) đọc vị trí lò
-			u["lo_pos"] = u.pos
-			u["lo_row"] = u.row
-			for o in units:
-				if o.alive and dist(u, o) <= VK.DAN_LO_RADIUS + EPS:
-					o.hot = maxf(float(o.hot) if float(o.hot_t) > 0.0 else 0.0, VK.DAN_LO_HPS * u.pm)
-					o.hot_t = maxf(float(o.hot_t), VK.DAN_LO_DUR)
-					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.6, u.row, o.row, u.el)
-			add_vfx("act_dan", u.pos, u.pos, Color(0.5, 0.95, 0.75), 0.7, u.row, u.row, u.el)
-			add_fx(u.pos, "Thanh Mộc Đan Lô!", C_BLUE, -30.0, true, true, u.row)
-
 
 func run_to_end() -> void:
 	var guard := 0

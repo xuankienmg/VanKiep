@@ -5,11 +5,13 @@ const VK = preload("res://scripts/data.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
+const Actives = preload("res://scripts/actives.gd")
 
 var seed_val := 0
 var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tông Môn Chiêu Mộ
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var q_rng := RandomNumberGenerator.new() # luồng riêng rút phẩm chất: không làm lệch luồng của bàn quay
+var tk_rng := RandomNumberGenerator.new() # luồng riêng rút tuyệt kĩ khi chiêu mộ: không làm lệch luồng của bàn quay
 var mods: Dictionary = {}
 var stones := 50
 ## Số lần chiêu mộ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
@@ -123,6 +125,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	rng.seed = s
 	skill_rng.seed = s ^ 0x5EED
 	q_rng.seed = s ^ 0x9A11
+	tk_rng.seed = s ^ 0x7C1D
 	mods = m
 	shop = Shop.new(s, mods)
 	stones += int(mods.get("start_stones", 0))
@@ -177,7 +180,9 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
 	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
 	# swap: bị động mới chờ quyết (đã đủ MAX_PASSIVES) — mảng [id, cấp].
-	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false}
+	# tk / tk_lv: tuyệt kĩ chủ động (VK.ACTIVES) và cấp 1..TK_MAX_LV, rút bằng tk_rng.
+	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
+		"tk": Actives.roll(sect, tk_rng), "tk_lv": 1}
 	nid += 1
 	return u
 
@@ -940,7 +945,7 @@ static func merged_q_el(t, d) -> Array:
 ## Trả về: pts_from/pts_to, pct_from/pct_to (% chỉ số cộng thêm), realm_from/realm_to,
 ## name_to (tên cảnh giới sau khi hợp), leveled ([id, cấp mới] bị động lên cấp), learned ([id, cấp] bị động học mới),
 ## inherit (tên bị động học mới), d_atk/d_hp (công/máu cộng thêm từ bị động, chưa nhân tu vi),
-## learn_active (tên chủ động mở), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
+## tk_from/tk_lv_from, tk_to/tk_lv_to (tuyệt kĩ trước/sau), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
 ## q_from/q_to, el_from/el_to (phẩm, linh căn sau khi hợp).
 func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	if not can_merge(target_id, donor_id):
@@ -982,6 +987,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		left = TRUC_CO_PTS - pts_to
 	elif realm_to == 1:
 		left = KET_DAN_PTS - pts_to
+	var tk: Array = Actives.merged(t, d)
 	return {
 		"sect": t.sect, "pts_from": int(t.pts), "pts_to": pts_to,
 		"pct_from": int(round((pts_mult(t) - 1.0) * 100.0)),
@@ -995,7 +1001,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"d_hp": skill_bonus({"sect": t.sect, "skills": after}, "hp") - skill_bonus(t, "hp"),
 		"hp_from": ceili(u_max_hp(t)), "hp_to": ceili(u_max_hp(sim)),
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
-		"learn_active": s.active.name if int(t.realm) < 1 and realm_to >= 1 else "",
+		"tk_from": Actives.unit_tk(t), "tk_lv_from": Actives.unit_lv(t), "tk_to": tk[0], "tk_lv_to": tk[1],
 		"ult": s.ult[0] if int(t.realm) < 2 and realm_to == 2 else "",
 		"left": left,
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
@@ -1011,8 +1017,6 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 	var lines := ["Tu vi %d→%d · Máu %d→%d · Công %.1f→%.1f" % [p.pts_from, p.pts_to, p.hp_from, p.hp_to, p.atk_from, p.atk_to]]
 	if p.realm_to > p.realm_from:
 		var t := "Đột phá %s" % p.name_to
-		if p.learn_active != "":
-			t += " · mở %s" % p.learn_active
 		if p.ult != "":
 			t += " · thần thông %s" % p.ult
 		if p.get("truc_co", false):
@@ -1022,13 +1026,19 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append("%s · còn %d lần → %s" % [p.name_to, p.left, VK.REALMS[p.realm_to + 1]])
 	else:
 		lines.append(p.name_to)
+	var tk_to := String(p.get("tk_to", ""))
+	if tk_to != "" and (tk_to != String(p.tk_from) or int(p.tk_lv_to) != int(p.tk_lv_from)):
+		if tk_to == String(p.tk_from):
+			lines.append("Tuyệt kĩ %s → Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
+		else:
+			lines.append("Tuyệt kĩ đổi: %s Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
 	var owner := {"sect": String(p.get("sect", ""))}
 	for e in p.get("leveled", []):
-		var st: String = passive_stat_text(e[0], 1) if Passives.stat_active(owner, e[0]) else "kế thừa: không cộng chỉ số"
-		lines.append("%s → Lv%d (%s)" % [skill_name(e[0]), e[1], st])
+		var st: String = Passives.stat_note(e[0], 1, Passives.stat_active(owner, e[0]))
+		lines.append("%s → Lv%d%s" % [skill_name(e[0]), e[1], " (%s)" % st if st != "" else ""])
 	for e in p.get("learned", []):
-		var st: String = passive_stat_text(e[0], e[1]) if Passives.stat_active(owner, e[0]) else "kế thừa: không cộng chỉ số"
-		lines.append("Học %s Lv%d (%s)" % [skill_name(e[0]), e[1], st])
+		var st: String = Passives.stat_note(e[0], e[1], Passives.stat_active(owner, e[0]))
+		lines.append("Học %s Lv%d%s" % [skill_name(e[0]), e[1], " (%s)" % st if st != "" else ""])
 	for e in p.get("unlocks", []):
 		lines.append("%s: mở hiệu ứng Lv%d" % [skill_name(e[0]), e[1]])
 	for e in p.get("over", []):
@@ -1062,6 +1072,9 @@ func merge(target_id: int, donor_id: int) -> bool:
 		elif int(after[id]) > int(t.skills[id]):
 			changes.append("%s Lv%d" % [skill_name(id), int(after[id])])
 	t.skills = after
+	var tk: Array = Actives.merged(t, d)
+	t.tk = tk[0]
+	t.tk_lv = tk[1]
 	var qe := merged_q_el(t, d)
 	if int(qe[0]) != int(t.get("q", 0)) or qe[1] != t.el:
 		changes.append("phẩm %s, linh căn %s" % [VK.QUALITY[int(qe[0])].name, qe[1]])
@@ -1083,7 +1096,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 		msg += ", " + ", ".join(changes)
 	add_log(msg + ".")
 	if t.realm > old_realm:
-		add_log("%s đột phá %s! Lĩnh ngộ chủ động %s." % [VK.SECT[t.sect].name, VK.REALMS[t.realm], VK.SECT[t.sect].active.name] if t.realm == 1 else "%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]])
+		add_log("%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]])
 		if old_realm == 0 and t.realm >= 1:
 			offer_truc_co(t)
 		if t.realm == 2:

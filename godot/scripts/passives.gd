@@ -167,6 +167,15 @@ static func stat_text(id: String, lv: int) -> String:
 	return " ".join(parts)
 
 
+## Chữ chỉ số cho người sở hữu: "" nếu bị động không cộng chỉ số nào (đa số: bị động chỉ có hiệu ứng,
+## 2026-12-14), "kế thừa: không cộng chỉ số" nếu có chỉ số nhưng kế thừa từ môn khác (own = stat_active).
+static func stat_note(id: String, lv: int, own: bool) -> String:
+	var st := stat_text(id, lv)
+	if st == "" or own:
+		return st
+	return "kế thừa: không cộng chỉ số"
+
+
 static func _nhip(rate: float) -> String:
 	return "khoảng mỗi %d lần" % maxi(1, roundi(1.0 / rate))
 
@@ -239,7 +248,7 @@ static func fx_text(e: Dictionary) -> String:
 		"first_strike":
 			return "đòn đầu tiên lên mỗi yêu: +%d%% sát thương" % roundi(e.pct * 100.0)
 		"lo_power":
-			return "đồng đội đứng trong lò đan được +%d%% công (môn khác không có lò: không có tác dụng)" % roundi(e.pct * 100.0)
+			return "sau khi Đan sư dùng tuyệt kĩ, đồng đội quanh người đó (hoặc quanh Tụ Linh Trận nếu là chiêu ấy) được +%d%% công trong %s giây (môn khác không có tác dụng)" % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
 	return ""
 
 
@@ -247,12 +256,9 @@ static func fx_text(e: Dictionary) -> String:
 ## ở cấp lv (fx_at). own = Passives.stat_active(u, id).
 static func summary(id: String, lv: int, own: bool) -> String:
 	var parts := []
-	if own:
-		var st := stat_text(id, lv)
-		if st != "":
-			parts.append(st)
-	else:
-		parts.append("kế thừa: không cộng chỉ số")
+	var st := stat_note(id, lv, own)
+	if st != "":
+		parts.append(st)
 	var texts := []
 	for e in fx_at(id, lv):
 		texts.append(fx_text(e))
@@ -263,12 +269,13 @@ static func summary(id: String, lv: int, own: bool) -> String:
 ## Chữ mô tả đủ của skill id ở cấp lv (dùng cho tooltip): chỉ số mỗi cấp + hiệu ứng từng cấp (đánh dấu cấp hiện tại).
 static func tooltip(id: String, lv: int) -> String:
 	var p: Dictionary = VK.PASSIVES[id]
-	var lines := ["Mỗi cấp: %s" % stat_text(id, 1), "Hiệu ứng mạnh dần theo cấp:"]
+	var per := stat_text(id, 1)
+	var lines := (["Mỗi cấp: %s" % per] if per != "" else []) + ["Hiệu ứng mạnh dần theo cấp:"]
 	for l in range(1, VK.MAX_LV + 1):
 		var texts := []
 		for e in fx_at(id, l):
 			texts.append(fx_text(e))
 		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, "; ".join(texts)])
-	if p.tier != "truc_co_hanh":
+	if p.tier != "truc_co_hanh" and per != "":
 		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
 	return "\n".join(lines)

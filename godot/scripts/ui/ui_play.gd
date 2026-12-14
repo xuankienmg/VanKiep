@@ -1241,11 +1241,12 @@ func _skill_line(parent: Control, title: String, desc: String, tip: String, icon
 
 func _tab_skill(body: Control, u) -> void:
 	var s = VK.SECT[u.sect]
-	var a: Dictionary = s.active
 	if u.realm == 2: # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
 		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1], s.ult[1])
-	if u.realm >= 1:
-		_skill_line(body, "[color=#f0c96a]◆ Chủ động:[/color] [b]%s[/b]" % a.name, a.desc, a.desc)
+	var tk: String = Actives.unit_tk(u)
+	var tk_lv: int = Actives.unit_lv(u)
+	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kĩ:[/color] [b]%s[/b] Lv%d · CD %ss" % [Actives.tk_name(tk), tk_lv, Actives.num(Actives.cd(tk, tk_lv))],
+		Actives.effect_text(tk, tk_lv), Actives.tooltip(tk, tk_lv))
 	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
 	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()

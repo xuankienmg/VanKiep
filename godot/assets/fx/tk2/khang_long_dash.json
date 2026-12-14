@@ -1,0 +1,234 @@
+{
+    "frames":  [
+                   {
+                       "filename":  "khang_long_dash 0",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 1",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  512
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 2",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  1024
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 3",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  1536
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 4",
+                       "frame":  {
+                                     "y":  192,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 5",
+                       "frame":  {
+                                     "y":  192,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  512
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 6",
+                       "frame":  {
+                                     "y":  192,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  1024
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 7",
+                       "frame":  {
+                                     "y":  192,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  1536
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 8",
+                       "frame":  {
+                                     "y":  384,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "khang_long_dash 9",
+                       "frame":  {
+                                     "y":  384,
+                                     "w":  512,
+                                     "h":  192,
+                                     "x":  512
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  512,
+                                                "h":  192,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  192,
+                                          "w":  512
+                                      },
+                       "duration":  40
+                   }
+               ],
+    "meta":  {
+                 "app":  "ImageGen + System.Drawing",
+                 "format":  "RGBA8888",
+                 "scale":  "1",
+                 "size":  {
+                              "h":  576,
+                              "w":  2048
+                          },
+                 "image":  "khang_long_dash.png"
+             }
+}

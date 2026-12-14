@@ -29,11 +29,11 @@ static func setup(f, effects: Array) -> void:
 	f["buff_t"] = 0.0
 	f["aura_aspd"] = 0.0
 	f["aura_pow"] = 0.0
-	f["lo_pow"] = 0.0  # buff công khi đứng trong lò đan có Bạo Khí Đan Hương
-	f["lo_t"] = 0.0    # lò đan của chính f còn cháy bao lâu (đặt ở battle._cast_active)
+	f["lo_pow"] = 0.0  # buff công khi đứng trong hương Bạo Khí Đan Hương (sau tuyệt kĩ của Đan sư)
+	f["lo_t"] = 0.0    # hương Bạo Khí / Tụ Linh Trận của chính f còn bao lâu (đặt ở Actives.cast, _heal_array)
 	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
 	f["dr_t"] = 0.0
-	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch, Thanh Mộc Đan Lô)
+	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch)
 	f["hot_t"] = 0.0
 	f["pulse_next"] = 5.0
 
@@ -154,7 +154,7 @@ static func splash_bonus(u, key: String) -> float:
 ## Sát thương một đòn của u lên tgt: base × (buff + aura + lò đan) × (bonus trạng thái, kết liễu) × (bạo kích).
 ## Trả [sát thương, có bạo kích không].
 static func strike(b, u, tgt, base: float) -> Array:
-	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)))
+	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)) + float(u.get("dh_atk", 0.0) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0)) # + Đại Hoàn Đan
 	var mul := 1.0
 	for e in fx(u, "bonus_vs_status"):
 		if tgt.stun_t > 0.0 or tgt.slow_t > 0.0:
@@ -269,6 +269,7 @@ static func incoming(b, src, tgt, d: float) -> Array:
 	if sh > 0.0 and d > 0.0:
 		var ab := minf(sh, d)
 		tgt["shield"] = sh - ab
+		tgt["tk_sh"] = maxf(0.0, float(tgt.get("tk_sh", 0.0)) - ab) # giáp Minh Vương hấp thụ trước
 		d -= ab
 		emit(b, "shield_start", tgt, tgt, 1.0)
 	return [d, pre]
@@ -370,7 +371,7 @@ static func tick(b, dt: float) -> void:
 		u.aura_aspd = 0.0
 		u.aura_pow = 0.0
 		u.lo_pow = 0.0
-	# lò đan (Bạo Khí Đan Hương): lò cháy hết thời hạn kể cả khi người lập lò đã ngã, như hồi dần của lò
+	# hương đan (Bạo Khí Đan Hương): hết thời hạn kể cả khi người dùng tuyệt kĩ đã ngã
 	for s in b.units:
 		if float(s.lo_t) <= 0.0:
 			continue

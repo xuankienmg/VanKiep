@@ -6,6 +6,9 @@ const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const Battle = preload("res://scripts/battle.gd")
 const View = preload("res://scripts/battle_view.gd")
 const VK = preload("res://scripts/data.gd")
+const Game = preload("res://scripts/game.gd")
+const Actives = preload("res://scripts/actives.gd")
+const TkScene = preload("res://scripts/tk_scene.gd")
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -43,7 +46,7 @@ func _init() -> void:
 			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	check(SkillVfx.sheet("huyen_giap", "Thổ", "boss").loop and View.BOSS_FX.huyen_giap.get("hold", false), "Huyền Giáp: sheet lặp, phát suốt thời gian giáp")
 	print("== Sprite sheet đòn đánh")
-	check(View.ATTACK_FX.size() == 12, "Bảng ATTACK_FX có 12 đòn")
+	check(View.ATTACK_FX.size() == 8, "Bảng ATTACK_FX có 8 đòn (thần thông cũ chuyển sang ACTIVE_FX)")
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
@@ -56,16 +59,16 @@ func _init() -> void:
 			if sh.is_empty():
 				continue
 			var d := float(sh.frames) / (float(sh.fps) * float(sh.speed))
-			if String(kind).begins_with("act_") or kind == "van_kiem" or kind == "thien_loi":
+			if kind == "van_kiem" or kind == "thien_loi":
 				worst_act = maxf(worst_act, d)
 			else:
 				worst_atk = maxf(worst_atk, d)
 	check(worst_atk <= 0.45 + 1e-6, "Đánh thường phát không quá 0,45 s (dài nhất %.2f s)" % worst_atk)
-	check(worst_act <= 1.0 + 1e-6, "Thần thông / Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
+	check(worst_act <= 1.0 + 1e-6, "Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
 	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
 	print("== Đạn bay (proj_*)")
-	var with_proj := ["kiem", "act_kiem", "van_kiem", "dan", "heal", "loi", "act_loi"]
+	var with_proj := ["kiem", "van_kiem", "dan", "heal", "loi"]
 	for kind in View.ATTACK_FX:
 		var has: bool = View.ATTACK_FX[kind].has("proj")
 		check(has == (kind in with_proj), "%s %s đạn bay" % [kind, "có" if kind in with_proj else "không có"])
@@ -112,5 +115,81 @@ func _init() -> void:
 		if f.ends_with(".png"):
 			var tx: Texture2D = load("res://assets/anim/" + f)
 			check(tx != null and tx.get_image().has_mipmaps(), "%s: có mipmap (khỏi nhấp nháy khi thu nhỏ)" % f)
+	print("== Tuyệt kĩ (tk_*)")
+	var tk_kinds := {}
+	for id in VK.ACTIVES:
+		var g = Game.new(1)
+		var u = g.make_unit(VK.ACTIVES[id].sect)
+		u.tk = id
+		u.pos = 2.0
+		u.row = 1.0
+		g.units.append(u)
+		var b = g.begin_battle()
+		b.q.clear()
+		for p in [3.0, 3.6, 4.2]:
+			var e = b.spawn({"type": "quy", "el": "Thổ", "row": 1.0}, p)
+			e.hp = 1e9
+			e.max_hp = 1e9
+			e.dmg = 0.0
+			e.sp = 0.0
+		var ev: Array = []
+		Actives.cast(b, b.units[0], ev)
+		for i in 60:
+			b.t = 0.1 * (i + 1)
+			Actives.tick(b, ev, 0.1)
+		for v in b.vfx:
+			if String(v.kind).begins_with("tk_"):
+				tk_kinds[v.kind] = true
+	check(tk_kinds.size() == View.ACTIVE_FX.size() and tk_kinds.keys().all(func(k): return View.ACTIVE_FX.has(k)), "Mọi vfx tuyệt kĩ có mục ACTIVE_FX và ngược lại (%s)" % str(tk_kinds.keys()))
+	for kind in View.ACTIVE_FX:
+		for el in SkillVfx.EL_KEY:
+			var sht: Dictionary = SkillVfx.sheet(kind, el, "tk")
+			check(not sht.is_empty() and int(sht.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	for kind in View.ACTIVE_LAYERS: # lớp pixelfx chồng (ACTIVE_FX.layers): đủ sheet 5 hành, được tham chiếu
+		check(View.ACTIVE_FX.values().any(func(a): return kind in a.get("layers", [])), "Lớp %s được ACTIVE_FX tham chiếu" % kind)
+		for el in SkillVfx.EL_KEY:
+			var shl: Dictionary = SkillVfx.sheet(kind, el, "tk")
+			check(not shl.is_empty() and int(shl.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	print("== Tuyệt kĩ vẽ tay (fx/tk2)")
+	for kind in View.TK2:
+		var c: Dictionary = View.TK2[kind]
+		var nm := String(kind).trim_prefix("tk_")
+		check(View.ACTIVE_FX.has(kind), "TK2 %s là một vfx tuyệt kĩ trong ACTIVE_FX" % kind)
+		var png := "res://assets/fx/tk2/%s.png" % nm
+		var js := "res://assets/fx/tk2/%s.json" % nm
+		check(ResourceLoader.exists(png) and FileAccess.file_exists(js), "fx/tk2/%s có png + json" % nm)
+		var sh: Dictionary = SkillVfx.tk2_sheet(kind, String(c.get("anchor", "center")))
+		check(not sh.is_empty() and int(sh.frames) > 0, "fx/tk2/%s đọc được sheet" % nm)
+		if sh.is_empty():
+			continue
+		var tx: Texture2D = sh.tex
+		var full := Rect2(0, 0, tx.get_width(), tx.get_height())
+		check(sh.rects.all(func(r): return full.encloses(r) and r.size == Vector2(sh.fw, sh.fh)), "fx/tk2/%s: mọi khung JSON cùng cỡ và nằm trong ảnh %dx%d" % [nm, tx.get_width(), tx.get_height()])
+		check(tx.get_image().has_mipmaps(), "fx/tk2/%s: có mipmap (tranh thu nhỏ nhiều trên sân)" % nm)
+		for lk in c.get("layers", []):
+			check(View.ACTIVE_LAYERS.has(lk), "TK2 %s: lớp %s có trong ACTIVE_LAYERS" % [kind, lk])
+		var lp: Array = c.get("loop", [])
+		check(lp.is_empty() or (int(lp[0]) >= 0 and int(lp[1]) < int(sh.frames) and int(lp[0]) <= int(lp[1])), "TK2 %s: đoạn lặp trong số khung" % kind)
+	check(not View.ATTACK_FX.has("act_the") and not View.ATTACK_FX.has("act_dan"), "Bỏ thần thông cũ act_* khỏi ATTACK_FX")
+	print("== Cảnh tuyệt kĩ (tk_scene: tư thế + tranh phụ demo v4)")
+	for id in VK.ACTIVES:
+		check(TkScene.TIMING.has(id), "%s có nhịp đóng băng (TkScene.TIMING)" % id)
+		check(TkScene.POSE.has(id), "%s có tư thế thi triển" % id)
+	for id in TkScene.POSE:
+		var q: Array = TkScene.POSE[id]
+		var pp := TkScene.POSE_DIR % q[0]
+		check(ResourceLoader.exists(pp), "characters_pose/%s.png có (%s)" % [q[0], id])
+		if ResourceLoader.exists(pp):
+			var pt: Texture2D = load(pp)
+			check(pt.get_width() == 256 and pt.get_height() == 256, "characters_pose/%s.png là ô 256²" % q[0])
+			check(pt.get_image().has_mipmaps(), "characters_pose/%s.png có mipmap" % q[0])
+	for nm in TkScene.ARTS:
+		var ap := TkScene.ART % nm
+		check(ResourceLoader.exists(ap), "fx/tk_art/%s.png có" % nm)
+		if ResourceLoader.exists(ap):
+			check((load(ap) as Texture2D).get_image().has_mipmaps(), "fx/tk_art/%s.png có mipmap" % nm)
+	var src := FileAccess.get_file_as_string("res://scripts/tk_scene.gd")
+	for id in VK.ACTIVES:
+		check(src.contains("func _s_%s()" % String(id).get_slice(".", 1)), "tk_scene có kịch bản %s" % id)
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

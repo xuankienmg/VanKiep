@@ -77,7 +77,7 @@ func do_spin() -> void:
 	# dừng lần lượt theo chiều kim đồng hồ từ cung Bắc, trung cung sau cùng
 	const STOP_ORDER := [1, 2, 5, 8, 7, 6, 3, 0, 4]
 	for i in 9:
-		roll_stop.append(0.45 + float(STOP_ORDER.find(i)) * 0.09)
+		roll_stop.append(0.6 + float(STOP_ORDER.find(i)) * 0.12)
 		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(i, "")
@@ -113,7 +113,7 @@ func do_reroll() -> void:
 	roll_stop = []
 	roll_done = []
 	for j in 9:
-		roll_stop.append(0.5)
+		roll_stop.append(0.65)
 		roll_done.append(j != i) # chỉ cung được chọn nhảy hình
 		cells[j].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(j, _cell_el(j))
@@ -141,7 +141,7 @@ func _roll_process(dt: float) -> void:
 	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
 	var syms := ["the", "kiem", "loi", "dan", "tap"]
-	var flip := roll_tick >= 0.055
+	var flip := roll_tick >= 0.075
 	if flip:
 		roll_tick = 0.0
 		sfx.play("wheel_tick", randf_range(1.0, 1.13))
@@ -233,6 +233,10 @@ func _play_cascade() -> void:
 		for s in order:
 			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
+		if st.recruit_ids.size() == 1: # một đệ tử mới: kèm tên tuyệt kĩ
+			var ru1 = run_g.get_unit(int(st.recruit_ids[0]))
+			if ru1 != null:
+				txt += " · " + Actives.tk_name(Actives.unit_tk(ru1))
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
@@ -359,8 +363,7 @@ func _on_merge(target_id: int, donor_id: int) -> void:
 	render_play()
 	if t.realm > old_realm:
 		sfx.play("tam_tai")
-		var extra_txt: String = " · " + VK.SECT[t.sect].active.name if t.realm == 1 else ""
-		_field_banner("%s đột phá %s!%s" % [VK.SECT[t.sect].name, VK.REALMS[t.realm], extra_txt], Color(1, 0.85, 0.45))
+		_field_banner("%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]], Color(1, 0.85, 0.45))
 	else:
 		sfx.play("unlock")
 		_field_banner("Hợp thành! %s %s" % [VK.SECT[t.sect].name, Game.realm_name(t)], Color(0.94, 0.79, 0.42))

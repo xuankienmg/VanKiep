@@ -307,12 +307,38 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | loi | lightning/zap-hit | Lôi phù sư đánh thường |
 | heal | holy/heal | Đan sư hồi máu |
 | claw | melee/claw-swipe | yêu cào |
-| act_the | impacts/ground-slam | Kim Cương Chấn |
-| act_kiem | melee/heavy-cleave | Ngự Kiếm Phi Hành |
-| act_loi | lightning/lightning-strike | Lôi Võng |
-| act_dan | holy/blessing | Linh Đan Phổ Tế |
 | van_kiem | melee/dagger-flurry | Vạn Kiếm |
 | thien_loi | lightning/storm-cloud | Thiên Lôi |
+
+## fx/tk_* — hiệu ứng tuyệt kĩ chủ động (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/active_fx_config.json --prefix tk`; mỗi kind xuất 5 màu theo linh căn thành `tk_<kind>_<hành>.png` + `.json`. Phát qua bảng `ACTIVE_FX` trong `battle_view.gd`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| charge | arcane/spell-charge | tụ lực mọi tuyệt kĩ |
+| su_tu_hong | explosions/implosion | Sư Tử Hống (+ vòng sóng âm vẽ tay) |
+| minh_vuong_halo | holy/halo | Bất Động Minh Vương — hào quang (bám người tới khi hết giáp `tk_sh_t`) |
+| minh_vuong_giap | scifi/force-field | Bất Động Minh Vương — vòm khiên: phát từ khung 13 (bật khiên) rồi chỉ lặp khung 0–12 (`loop`), không chớp |
+| khang_long_dash | moves/dash-strike | Kháng Long Hữu Hối — lướt |
+| khang_long_hit | water/wave-crash | Kháng Long Hữu Hối — chưởng |
+| luu_tinh | melee/thrust | Lưu Tinh Nhất Kiếm (+ kiếm rơi vẽ tay) |
+| dai_canh_tran | arcane/rune-circle | Đại Canh Kiếm Trận — trận đồ |
+| dai_canh_hit | arcane/star-fall | Đại Canh Kiếm Trận — nhát chém |
+| luc_mach | arcane/arcane-beam | Lục Mạch Thần Kiếm |
+| tich_ta | lightning/lightning-strike | Tịch Tà Thần Lôi |
+| loi_tran | lightning/tesla-coil | Lôi Trận (+ trận đồ sét vẽ tay) |
+| ngu_loi_tu | lightning/charge-up | Ngự Lôi Chân Quyết — tụ lôi |
+| ngu_loi | lightning/lightning-strike | Ngự Lôi Chân Quyết — thiên lôi (phóng ×1,45, bỏ 23 khung đầu, phát chậm) |
+| ngu_loi_no | lightning/thunderclap | Ngự Lôi Chân Quyết — sét nổ toả + vòng xung kích tại đích (lớp chồng `ACTIVE_LAYERS`) |
+| ngu_loi_dat | impacts/ground-slam | Ngự Lôi Chân Quyết — đất nứt, bụi đá tại đích (lớp chồng `ACTIVE_LAYERS`) |
+| ngu_loi_lan | lightning/spark-arc | Ngự Lôi Chân Quyết — sét lan |
+| dai_hoan_orb | arcane/arcane-orb | Đại Hoàn Đan — viên đan |
+| dai_hoan | status/rage | Đại Hoàn Đan — hào quang buff |
+| tu_linh_lap | arcane/magic-circle-cast | Tụ Linh Trận — lập trận |
+| tu_linh | arcane/rune-circle | Tụ Linh Trận — vòng trận |
+| nhuyen_can_rac | nature/spore-burst | Thập Hương Nhuyễn Cân Tán — rắc hương |
+| nhuyen_can | shadow/curse | Thập Hương Nhuyễn Cân Tán — khói mê bám yêu |
 
 ## enemies_chibi/ho_vuong_hu.png — Hồ Vương dáng hú
 
@@ -337,7 +363,7 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 |---|---|---|
 | arrow | projectiles/arrow (lặp, mũi ở trụ, quay phải) | dự phòng phi kiếm khi thiếu `proj_sword.png` |
 | missile | projectiles/magic-missile (one-shot: tụ → bay 112 px → nổ khung ~25) | `dan`, `heal` |
-| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi`, `act_loi` |
+| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi` |
 
 ## fx/callout_brush.png — nét bút sau tên bị động
 
@@ -430,3 +456,90 @@ Sinh bằng `python tools/make_anim.py puppet tools/anim/<tên>_idle.json` từ 
 | enemies_chibi/yeu_vu.png | 192×192 | Yêu Vu — vu yêu mặt nạ quỷ gỗ, áo lông, trượng xương treo chuông, lửa xanh lục | `v2/masked-demon-shaman.png` |
 | anim/{hac_nha,bao_thi,yeu_vu}_walk.png | 16 khung, 12 fps, lưới 4×4 | `make_anim.py auto tools/anim/auto/<tên>_walk.json` (preset walk, facing left; Hắc Nha `legs` 0,12 vì bay) | từ ảnh chibi |
 | anim/{hac_nha,bao_thi,yeu_vu}_bite.png | 4 khung, 9 fps, lưới 2×2, không lặp | Người dùng cung cấp (2026-12-11). Hắc Nha dùng nguyên. Bạo Thi bản gốc vẽ nhân vật nhỏ (~100 px so với ~170 px ảnh tĩnh) nên phóng LANCZOS ×1,7, neo chân vào chân ảnh tĩnh. Yêu Vu bản 3 (`yeu_vu_bite_v3.png`, 384×384 đúng khung) chỉ nhích lên 3 px cho chân khớp ảnh tĩnh (bản 2 `yeu_vu_bite_v2.webp` không dùng). Gốc lưu ở `output/yeu-moi-src/bite-goc/` | người dùng |
+
+
+## fx/tran/* — trận đồ tuyệt kĩ
+
+Prompt P dùng chung cho cả sáu ô trong một lượt ImageGen, bật nền trong suốt.
+
+> Three by two regular atlas, landscape 3:2, six separate equal square cells, invisible grid, generous clear gutters. Each cell contains ONE complete perfectly centered circular design. Top row: 1 gold double annulus with eight inward straight jian swords and abstract sword runes; 2 jade green annulus of medicinal leaves curling vines and abstract alchemy marks; 3 pure grayscale double annulus with six lightning prongs and jagged talisman marks. Top row centers entirely EMPTY. Bottom row complementary rotating cores: 1 warm gold sharp hollow eight-point blade star with detached diamond sparks aligned to tips; 2 jade green swirling eight-petal open lotus with detached dewdrop sparks; 3 pure white gray six-point hexagonal thunder star with angular lightning linking vertices and detached pointed sparks. Keep core motifs relatively compact with isolated sparks further out. All motifs sparse open thick calligraphic strokes, soft luminous edges, transparent interiors. Top-down perfectly circular glowing magic formation sigil, chinese xianxia talisman runes, ink brush line art with soft light glow, transparent background, centered, symmetrical, no perspective, no text, no shadow. No frames, no labels, no scene, no dark outlines. Readable at small size.
+
+| File | Kích thước | Prompt đã dùng | Ghi chú |
+|---|---|---|---|
+| fx/tran/dai_canh_ngoai.png | 1024×1024 | P, trên trái | Vành kim, tám kiếm hướng tâm |
+| fx/tran/dai_canh_trong.png | 1024×1024 | P, dưới trái | Sao tám mũi kiếm, tâm rỗng |
+| fx/tran/tu_linh_ngoai.png | 1024×1024 | P, trên giữa | Dây lá, phù linh dược xanh Mộc |
+| fx/tran/tu_linh_trong.png | 1024×1024 | P, dưới giữa | Sen xoáy tám cánh và giọt linh khí |
+| fx/tran/loi_tran_ngoai.png | 1024×1024 | P, trên phải | Vành kép, sáu chấu sét, RGB trung tính |
+| fx/tran/loi_tran_trong.png | 1024×1024 | P, dưới phải | Sao sáu đỉnh gấp khúc, dùng modulate |
+
+## fx/tk2/* — hiệu ứng tuyệt kĩ vẽ lại
+
+| File | Kích thước sheet và ô | Số khung | Prompt đã dùng | Ghi chú |
+|---|---|---:|---|---|
+| fx/tk2/su_tu_hong.png | 1536×1024 (ô 384×256) | 14 | Roaring Chinese guardian lion head in right-facing three-quarter profile, open dark mouth and ivory fangs, intense eyes, curling amber-orange and antique-gold mane, bold dark ink contours. Three expanding gold sound rings. | màu cố định, tâm, không lặp |
+| fx/tk2/su_tu_hong.json | 1536×1024 (ô 384×256) | 14 | Roaring Chinese guardian lion head in right-facing three-quarter profile, open dark mouth and ivory fangs, intense eyes, curling amber-orange and antique-gold mane, bold dark ink contours. Three expanding gold sound rings. | màu cố định, tâm, không lặp |
+| fx/tk2/minh_vuong_halo.png | 768×768 (ô 192×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Perfect round OPEN Buddhist fire halo with evenly spaced 12 gold flame rays and tiny vermilion tips, rotational symmetry, empty center. | màu cố định, tâm, lặp từ khung 1 |
+| fx/tk2/minh_vuong_halo.json | 768×768 (ô 192×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Perfect round OPEN Buddhist fire halo with evenly spaced 12 gold flame rays and tiny vermilion tips, rotational symmetry, empty center. | màu cố định, tâm, lặp từ khung 1 |
+| fx/tk2/minh_vuong_giap.png | 1024×1920 (ô 256×384) | 20 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Tall frontal translucent golden wrathful Buddhist guardian apparition standing in mudra within a faint domed shield, flaming crown, lower body dissolving. | màu cố định, đáy giữa, hiện 1–6, lặp 7–20 |
+| fx/tk2/minh_vuong_giap.json | 1024×1920 (ô 256×384) | 20 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Tall frontal translucent golden wrathful Buddhist guardian apparition standing in mudra within a faint domed shield, flaming crown, lower body dissolving. | màu cố định, đáy giữa, hiện 1–6, lặp 7–20 |
+| fx/tk2/khang_long_dash.png | 2048×576 (ô 512×192) | 10 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Ultra-wide horizontal white silver Chinese dragon made of flowing energy, thin tail starts at left edge midline, winding scaled body and cloud curls, dragon head at right edge midline, facing right. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/khang_long_dash.json | 2048×576 (ô 512×192) | 10 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Ultra-wide horizontal white silver Chinese dragon made of flowing energy, thin tail starts at left edge midline, winding scaled body and cloud curls, dragon head at right edge midline, facing right. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/khang_long_hit.png | 1280×1280 (ô 320×320) | 14 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Centered frontal open-mouthed white qi dragon head lunging directly at viewer with scalloped scale-shaped energy ripples. | tô màu, tâm, không lặp |
+| fx/tk2/khang_long_hit.json | 1280×1280 (ô 320×320) | 14 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Centered frontal open-mouthed white qi dragon head lunging directly at viewer with scalloped scale-shaped energy ripples. | tô màu, tâm, không lặp |
+| fx/tk2/luu_tinh.png | 1280×1280 (ô 320×320) | 14 | Four-point white meteor impact star with elongated diagonal facets, bold bright strokes, fine graphite outline and outlined flying slivers. Grayscale transparent cutout. | tô màu, tâm, không lặp |
+| fx/tk2/luu_tinh.json | 1280×1280 (ô 320×320) | 14 | Four-point white meteor impact star with elongated diagonal facets, bold bright strokes, fine graphite outline and outlined flying slivers. Grayscale transparent cutout. | tô màu, tâm, không lặp |
+| fx/tk2/luc_mach.png | 2048×192 (ô 512×96) | 8 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Ultra-wide horizontal single narrow silver white sword-energy ray. From left midline to needle point at right midline, sharp white blade core and trembling wisps. No physical hilt. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/luc_mach.json | 2048×192 (ô 512×96) | 8 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Ultra-wide horizontal single narrow silver white sword-energy ray. From left midline to needle point at right midline, sharp white blade core and trembling wisps. No physical hilt. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/tich_ta.png | 768×1536 (ô 192×512) | 12 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Tall narrow vertical pale gold white exorcism lightning pillar with faint abstract talisman strokes inside, arcs converge into tiny white ground flare at bottom center. | màu cố định, đáy giữa, không lặp |
+| fx/tk2/tich_ta.json | 768×1536 (ô 192×512) | 12 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Tall narrow vertical pale gold white exorcism lightning pillar with faint abstract talisman strokes inside, arcs converge into tiny white ground flare at bottom center. | màu cố định, đáy giữa, không lặp |
+| fx/tk2/ngu_loi_tu.png | 768×768 (ô 192×192) | 15 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Circular compact white qi hand-seal glyph of abstract nonlinguistic brushstrokes, ring of small crawling lightning, hollow cutouts, no hand. | tô màu, tâm, không lặp |
+| fx/tk2/ngu_loi_tu.json | 768×768 (ô 192×192) | 15 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Circular compact white qi hand-seal glyph of abstract nonlinguistic brushstrokes, ring of small crawling lightning, hollow cutouts, no hand. | tô màu, tâm, không lặp |
+| fx/tk2/ngu_loi.png | 1280×2560 (ô 320×640) | 16 | Single vertical lightning strike, brilliant white angular channel, narrow graphite contour and jagged forks. Three leader frames, ground contact and flash, changing 8–14 px core, flattened shock ring and sparks, then decay. | tô màu, đáy giữa, không lặp |
+| fx/tk2/ngu_loi.json | 1280×2560 (ô 320×640) | 16 | Single vertical lightning strike, brilliant white angular channel, narrow graphite contour and jagged forks. Three leader frames, ground contact and flash, changing 8–14 px core, flattened shock ring and sparks, then decay. | tô màu, đáy giữa, không lặp |
+| fx/tk2/ngu_loi_lan.png | 1536×256 (ô 384×128) | 8 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Wide narrow horizontal jagged chain lightning jumping from left center to right center with sharply broken zigzags. white multistrand core. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/ngu_loi_lan.json | 1536×256 (ô 384×128) | 8 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Wide narrow horizontal jagged chain lightning jumping from left center to right center with sharply broken zigzags. white multistrand core. | tô màu, trái giữa → phải giữa, không lặp |
+| fx/tk2/dai_hoan_orb.png | 768×576 (ô 192×192) | 12 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Single small circular polished golden alchemy pill, lustrous highlight, finely marbled gold surface, suspended gold dust. | màu cố định, tâm, không lặp |
+| fx/tk2/dai_hoan_orb.json | 768×576 (ô 192×192) | 12 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Single small circular polished golden alchemy pill, lustrous highlight, finely marbled gold surface, suspended gold dust. | màu cố định, tâm, không lặp |
+| fx/tk2/dai_hoan.png | 768×1024 (ô 192×256) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Vertical empty aura of spiralling fine gold qi brush ribbons sweeping upward around invisible person, gold motes and sparse vermilion accents. No figure. | màu cố định, đáy giữa, lặp từ khung 1 |
+| fx/tk2/dai_hoan.json | 768×1024 (ô 192×256) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Vertical empty aura of spiralling fine gold qi brush ribbons sweeping upward around invisible person, gold motes and sparse vermilion accents. No figure. | màu cố định, đáy giữa, lặp từ khung 1 |
+| fx/tk2/nhuyen_can_rac.png | 1280×1024 (ô 320×256) | 14 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Small torn folded incense powder sachet bursting in airy lilac pink fragrant smoke, pale jade accents and small flying petals. | màu cố định, tâm, không lặp |
+| fx/tk2/nhuyen_can_rac.json | 1280×1024 (ô 320×256) | 14 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Small torn folded incense powder sachet bursting in airy lilac pink fragrant smoke, pale jade accents and small flying petals. | màu cố định, tâm, không lặp |
+| fx/tk2/nhuyen_can.png | 640×768 (ô 160×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Thin pink lilac incense trails curl around invisible creature, a few horizontal orbiting dizziness rings at top, empty interior. No creature. | màu cố định, đáy giữa, lặp từ khung 1 |
+| fx/tk2/nhuyen_can.json | 640×768 (ô 160×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Thin pink lilac incense trails curl around invisible creature, a few horizontal orbiting dizziness rings at top, empty interior. No creature. | màu cố định, đáy giữa, lặp từ khung 1 |
+
+## fx/tk_art/* — tranh phụ tuyệt kĩ (demo v4)
+
+Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng trong `scripts/tk_scene.gd`. Mỗi prompt nối thêm phần chung:
+"Single static isolated game sprite on true transparent alpha, soft alpha glow, no background, no matte, no large black areas, no lettering. Chinese xianxia ink wash blended with smooth clean 2D game art, clear small silhouette, soft upper-left light. Entire silhouette inside canvas."
+
+| File | Kích thước | Prompt riêng | Dùng ở |
+|---|---|---|---|
+| fx/tk_art/kiem_sao_bang.png | 192×640 | Tall narrow meteor jian perfectly vertical, sharp point down near bottom, handle at 60 percent canvas height, thin dark blade rim bright white core. Long narrow luminous comet plume stretches from pommel to top tapering to a hairline with a few stars. Pure grayscale. | Lưu Tinh Nhất Kiếm (nhân màu hành pha trắng) |
+| fx/tk_art/phu_tich_ta.png | 128×224 | Single upright yellow #E8C860 paper exorcism talisman with abstract gestural vermilion #C9442F ink loops and jagged strokes, no actual characters. Lightly singed edge, faint pale yellow glow. | Tịch Tà Thần Lôi (3 lá bùa) |
+| fx/tk_art/may_loi.png | 768×288 | Very wide shallow elliptical storm cloud vortex seen from below, spiral cloud banks around central luminous eye, a few tiny lightning filaments within. Pure neutral grayscale darkest #404040 up to white. Dissolving transparent edges. | Ngự Lôi Chân Quyết (mây giông xám chì) |
+| fx/tk_art/ho_lo_dan.png | 160×200 | Single antique #B8863B bronze double-bellied medicine gourd, cinnabar red stopper slightly ajar and red cord tassel, pale gold vapor curls up from mouth. | Đại Hoàn Đan (dự phòng khi thiếu tư thế) |
+| fx/tk_art/chuong_an.png | 320×320 | One gigantic open palm of qi, five distinct fingers, front-facing angled slightly right. White glowing palm core, dragon scales on rim, elegant cloud curls. Grayscale only. | Kháng Long Hữu Hối (chưởng khí) |
+| fx/tk_art/huong_hoa.png | 256×256 | Exactly ten small separate individual loose petals, each clearly spaced with lots of empty space, scattered irregularly. Pink lilac #B57BD6 and pale mint #9FD8C8, two wispy incense smoke strands. No flowers or branches. | Thập Hương Nhuyễn Cân Tán (cánh hoa rắc) |
+
+## characters_pose/* — tư thế thi triển tuyệt kĩ (demo v4)
+
+256×256, chân ở y≈236 như ô idle `assets/anim/*_idle` (vẽ cùng cỡ, cùng chân với sprite trên sân). Codex chỉnh từ ảnh
+`characters_chibi/<nguồn>.png` (báo cáo `output/tuyet-ky-demo-v4/codex_pose_report.md`). Prompt = phần chung + câu riêng:
+"Edit the reference into one full-body transparent game sprite facing RIGHT. Preserve exact identity, face, hairstyle, clothing, gold ornamentation, proportions, ink and watercolor shading from attached reference. No backdrop, text, ground shadow or large magic effects. All limbs and props fully inside frame."
+Điểm tay (hiệu ứng phát ra) ghi trong `tk_scene.gd` (`POSE`).
+
+| File | Nguồn | Prompt riêng | Chiêu |
+|---|---|---|---|
+| characters_pose/the_gam.png | the_tu.png | Wide firm stance, chest raised, fists spread wide on either side, mouth wide open roaring, sash blowing backwards. | Sư Tử Hống |
+| characters_pose/the_an.png | the_tu.png | Standing straight, eyes closed, serene, palms pressed together before chest with joined index fingers upright in Buddhist mudra. | Bất Động Minh Vương |
+| characters_pose/the_chuong.png | the_tu.png | Deep rightward bow stance, front knee bent, leaning and thrusting one vertical open palm hard to the right, other hand drawn to hip. | Kháng Long Hữu Hối |
+| characters_pose/kiem_thien.png | kiem_tu.png | One hand raises a compact straight sword vertically to the sky, tip up, elbow bent so hilt is beside temple, other hand forms sword mudra before chest, billowing robes. | Lưu Tinh Nhất Kiếm |
+| characters_pose/kiem_chi.png | kiem_tu.png | Extend right arm horizontally to right pointing with index and middle fingers joined; sword sheathed at waist. | Lục Mạch Thần Kiếm |
+| characters_pose/kiem_ngu.png | kiem_tu.png | Sweep straight sword horizontally out to right with bent elbow, other hand lifted high commanding flying swords, windswept robes. Only one physical sword. | Đại Canh Kiếm Trận |
+| characters_pose/loi_dan.png | loi_phu_su.png | One open palm raised overhead to call lightning, other hand holds yellow talisman at chest, hair slightly lifting from static. | Ngự Lôi Chân Quyết |
+| characters_pose/loi_nem.png | loi_phu_su.png | Swing arm to throw to the right, three separate little yellow talismans fanning out just leaving fingertips. | Tịch Tà Thần Lôi |
+| characters_pose/loi_phu.png | loi_phu_su.png | Lean forward, index and middle fingers tracing a glyph in the air to the right, other hand holds a paper talisman. Invisible glyph. | Lôi Trận |
+| characters_pose/dan_holo.png | dan_su.png | Both hands lifting a small double-lobed medicine gourd just above head, clearly grasping it. | Đại Hoàn Đan |
+| characters_pose/dan_nem.png | dan_su.png | Twist torso and swing arm throwing a small fabric perfume sachet to right, sachet just leaving fingers. | Thập Hương Nhuyễn Cân Tán |
+| characters_pose/dan_an.png | dan_su.png | Stand grounded, hands cradling a tiny green spirit orb before abdomen, one palm above and one below, robes flutter gently. | Tụ Linh Trận |

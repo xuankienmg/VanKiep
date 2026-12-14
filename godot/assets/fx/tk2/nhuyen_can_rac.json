@@ -1,0 +1,322 @@
+{
+    "frames":  [
+                   {
+                       "filename":  "nhuyen_can_rac 0",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 1",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  320
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 2",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  640
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 3",
+                       "frame":  {
+                                     "y":  0,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  960
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 4",
+                       "frame":  {
+                                     "y":  256,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 5",
+                       "frame":  {
+                                     "y":  256,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  320
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 6",
+                       "frame":  {
+                                     "y":  256,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  640
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 7",
+                       "frame":  {
+                                     "y":  256,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  960
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 8",
+                       "frame":  {
+                                     "y":  512,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 9",
+                       "frame":  {
+                                     "y":  512,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  320
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 10",
+                       "frame":  {
+                                     "y":  512,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  640
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 11",
+                       "frame":  {
+                                     "y":  512,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  960
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 12",
+                       "frame":  {
+                                     "y":  768,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  0
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   },
+                   {
+                       "filename":  "nhuyen_can_rac 13",
+                       "frame":  {
+                                     "y":  768,
+                                     "w":  320,
+                                     "h":  256,
+                                     "x":  320
+                                 },
+                       "rotated":  false,
+                       "trimmed":  false,
+                       "spriteSourceSize":  {
+                                                "y":  0,
+                                                "w":  320,
+                                                "h":  256,
+                                                "x":  0
+                                            },
+                       "sourceSize":  {
+                                          "h":  256,
+                                          "w":  320
+                                      },
+                       "duration":  40
+                   }
+               ],
+    "meta":  {
+                 "app":  "ImageGen + System.Drawing",
+                 "format":  "RGBA8888",
+                 "scale":  "1",
+                 "size":  {
+                              "h":  1024,
+                              "w":  1280
+                          },
+                 "image":  "nhuyen_can_rac.png"
+             }
+}

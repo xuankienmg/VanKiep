@@ -1,8 +1,10 @@
 extends Control
-## Lớp phát hiệu ứng pixelfx trên sân: vfx bị động `sk_*` (assets/fx/skill_*) và đòn đánh trong ATTACK_FX
-## của battle_view.gd (assets/fx/atk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
+## Lớp phát hiệu ứng pixelfx trên sân: vfx bị động `sk_*` (assets/fx/skill_*), đòn đánh trong ATTACK_FX
+## của battle_view.gd (assets/fx/atk_*) và tuyệt kĩ trong ACTIVE_FX (assets/fx/tk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
 ## tất định giữ nguyên. Thiếu sprite sheet thì bỏ qua lặng lẽ.
 ## Sprite sheet: assets/fx/<prefix>_<kind bỏ sk_>_<hành>.png/.json do tools/export_skill_fx.mjs sinh ra.
+## Tuyệt kĩ vẽ tay (play_paint, assets/fx/tk2/<kind>, bảng battle_view.TK2): giữ nhịp ở đây nhưng battle_view tự vẽ
+## (draw_paint, lọc linear + mipmap, xếp lớp theo độ sâu cùng nhân vật).
 ## Đạn bay (play_proj, assets/fx/proj_*): đòn xa bay từ tay người ra đòn tới đích rồi mới phát hiệu ứng nổ atk_*.
 
 const MAX_ITEMS := 40 # số hiệu ứng (nổ + đạn) hiện cùng lúc; vượt thì bỏ cái cũ nhất
@@ -10,9 +12,11 @@ const MIN_SPEED := 1.6 # hiệu ứng ngắn vẫn phát nhanh 1,6× cho kịp n
 ## Thời lượng thực tối đa một lần phát (giây): sheet dài hơn được tăng tốc thêm.
 const MAX_DUR := 1.2 # bị động skill_*
 const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
-const ACT_MAX_DUR := 1.0 # thần thông act_*, Vạn Kiếm, Thiên Lôi
+const ACT_MAX_DUR := 1.0 # Vạn Kiếm, Thiên Lôi
+const TK_MAX_DUR := 1.0 # tuyệt kĩ tk_* (vùng/buff phát lặp theo v.hold, không bị giới hạn này)
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
 const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
+const UNTIL_FADE := 0.4 # giây hiệu lực (sim) cuối cùng: hiệu ứng px_until mờ dần
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
@@ -59,7 +63,7 @@ func _ready() -> void:
 ## Sprite sheet của (prefix, kind, linh căn): {tex, fw, fh, cols, frames, fps, pivot, loop, speed}; rỗng nếu chưa xuất.
 ## speed = tốc độ phát: max(MIN_SPEED, thời lượng gốc / max_dur(kind, prefix)) — cache theo key nên đã tính riêng từng loại đòn.
 static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
-	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_"), EL_KEY.get(el, "kim")]
+	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_").trim_prefix("tk_"), EL_KEY.get(el, "kim")]
 	if _sheets.has(key):
 		return _sheets[key]
 	var base := "res://assets/fx/%s" % key
@@ -75,6 +79,42 @@ static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
 				"pivot": Vector2(float(px.pivot[0]), float(px.pivot[1])),
 				"loop": bool(px.get("loop", false)),
 				"speed": maxf(MIN_SPEED, float(px.frames) / float(px.fps) / max_dur(kind, prefix)),
+			}
+	_sheets[key] = info
+	return info
+
+
+## Sheet tuyệt kĩ vẽ tay (assets/fx/tk2/<kind>.png/.json — một sheet mỗi kind, không chia hành; JSON kiểu
+## Aseprite: mảng frames {frame{x,y,w,h}, duration ms}). Rỗng nếu thiếu. pivot theo anchor: "center" = tâm ô,
+## "bottom" = đáy giữa, "link" = trái giữa (sheet kéo giãn từ nguồn tới đích). speed 1: tranh vẽ theo nhịp gốc.
+static func tk2_sheet(kind: String, anchor := "center") -> Dictionary:
+	var name := kind.trim_prefix("tk_")
+	var key := "tk2_%s_%s" % [name, anchor]
+	if _sheets.has(key):
+		return _sheets[key]
+	var base := "res://assets/fx/tk2/%s" % name
+	var info := {}
+	if ResourceLoader.exists(base + ".png") and FileAccess.file_exists(base + ".json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+		if typeof(j) == TYPE_DICTIONARY and j.get("frames") is Array and not j.frames.is_empty():
+			var rects: Array = []
+			var ms := 0.0
+			for fr in j.frames:
+				var r: Dictionary = fr.frame
+				rects.append(Rect2(float(r.x), float(r.y), float(r.w), float(r.h)))
+				ms += float(fr.get("duration", 40))
+			var fw: float = rects[0].size.x
+			var fh: float = rects[0].size.y
+			var pv := Vector2(fw * 0.5, fh * 0.5)
+			if anchor == "bottom":
+				pv = Vector2(fw * 0.5, fh)
+			elif anchor == "link":
+				pv = Vector2(0.0, fh * 0.5)
+			info = {
+				"tex": load(base + ".png"), "fw": int(fw), "fh": int(fh), "rects": rects,
+				"cols": maxi(1, int(float(j.get("meta", {}).get("size", {}).get("w", fw)) / fw)),
+				"frames": rects.size(), "fps": 1000.0 * rects.size() / maxf(ms, 1.0),
+				"pivot": pv, "loop": false, "speed": 1.0, "paint": true,
 			}
 	_sheets[key] = info
 	return info
@@ -100,7 +140,9 @@ static func max_dur(kind: String, prefix := "skill") -> float:
 		return MAX_DUR
 	if prefix == "boss":
 		return float(BOSS_MAX_DUR.get(kind, ACT_MAX_DUR))
-	if kind.begins_with("act_") or kind == "van_kiem" or kind == "thien_loi":
+	if prefix == "tk":
+		return TK_MAX_DUR
+	if kind == "van_kiem" or kind == "thien_loi":
 		return ACT_MAX_DUR
 	return ATK_MAX_DUR
 
@@ -123,13 +165,142 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 	# v.px_k: cỡ riêng (chiêu boss vùng rộng); v.hold: phát lặp trong ngần ấy giây; v.ent: bám theo người này (dict yêu/đệ tử)
 	items.append({
 		"sh": sh, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
+		"f0": int(v.get("px_f0", 0)), # v.px_f0: bắt đầu từ khung này (bỏ đoạn đầu sheet)
+		# v.px_loop [a, b]: (với hold) phát mở đầu một lần rồi chỉ lặp đoạn khung a..b (đoạn "đứng yên" của sheet)
+		"loop": v.get("px_loop", []),
+		"rate": float(v.get("px_rate", 1.0)), # v.px_rate: nhân tốc phát (< 1 = chậm hơn, nặng hơn)
+		# v.px_until: (với hold + ent) còn phát khi ent[px_until] > 0 (đồng hồ hiệu lực trong sim, vd tk_sh_t) thay vì
+		# đếm giờ thật — khớp đúng thời gian hiệu lực ở mọi tốc độ trận, mờ dần ở UNTIL_FADE giây cuối
+		"until": String(v.get("px_until", "")),
 		"k": float(v.get("px_k", SCALE if prefix == "skill" else ATK_SCALE)),
+		"ky": float(v.get("px_ky", 1.0)), # v.px_ky: kéo giãn dọc thêm (vòm khiên dẹt → trùm hết người)
+		"delay": float(v.get("px_delay", 0.0)), # v.px_delay: chờ ngần ấy giây (theo nhịp vfx của trận) rồi mới phát
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
 		"enemy": enemy, "flip": flip, "body": body,
 		# hiệu ứng nối (nảy đòn): kéo sheet từ mục tiêu chính (from) tới mục tiêu phụ (to)
 		"link": bool(v.get("link", false)), "from": float(v.from), "fr": float(v.get("fr", 1.0)),
 	})
+	_stamp(items[items.size() - 1], v)
+
+
+## Tuyệt kĩ vẽ tay (tk2): cfg là một mục battle_view.TK2. Mục vào items với paint = true — skill_vfx không tự vẽ;
+## battle_view vẽ trong _draw của nó (lọc linear + mipmap, xếp theo độ sâu cùng nhân vật) qua draw_paint().
+func play_paint(v: Dictionary, cfg: Dictionary) -> bool:
+	var anchor := String(cfg.get("anchor", "center"))
+	var sh := tk2_sheet(String(v.kind), anchor)
+	if sh.is_empty():
+		return false
+	_trim()
+	var from_anchor: bool = cfg.get("from", false)
+	var enemy: bool = bool(cfg.get("enemy", v.get("on_enemy", false)))
+	var tint := Color.WHITE
+	if cfg.get("tint", false): # tranh xám: nhân màu hành người ra chiêu (sáng lên chút cho lõi khỏi tối)
+		tint = Color(VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE)).lerp(Color.WHITE, float(cfg.get("tint_w", 0.2)))
+	# glow: lớp quầng vẽ trước, bản sao nở ngang glow_k lần, màu hành đậm (sheet tô màu) hoặc glow_col (màu cố định)
+	var gcol: Color = VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE) if cfg.get("tint", false) else cfg.get("glow_col", Color.WHITE)
+	gcol = gcol.darkened(float(cfg.get("glow_dark", 0.0))) # quầng tối hơn: nét sáng nổi trên nền đất/trời sáng
+	var rate := float(cfg.get("rate", 1.0))
+	if cfg.get("fit", false) and float(v.get("max", 0.0)) > 0.0: # trải hết sheet suốt thời lượng vfx (tụ lực)
+		rate = float(sh.frames) / float(sh.fps) / float(v.max)
+	items.append({
+		"sh": sh, "paint": true, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
+		"f0": int(cfg.get("f0", 0)), "loop": cfg.get("loop", []), "rate": rate,
+		"until": String(cfg.get("until", "")),
+		"k": float(cfg.get("k", 0.5)), "ky": float(cfg.get("ky", 1.0)), "delay": float(cfg.get("delay", 0.0)),
+		"pos": float(v.from if from_anchor else v.to),
+		"row": float(v.get("fr", 1.0) if from_anchor else v.get("tr", 1.0)),
+		"enemy": enemy, "from_unit": bool(cfg.get("from_unit", false)),
+		"off": cfg.get("off", Vector2.ZERO), # lệch tâm neo (px ở sc = 1), vd hào quang sau đầu
+		"body": bool(cfg.get("body", false)), "esz": bool(cfg.get("esz", false)),
+		"link": anchor == "link", "from": float(v.from), "fr": float(v.get("fr", 1.0)),
+		"min_sx": float(cfg.get("min_sx", 0.0)),
+		"layer": String(cfg.get("layer", "front")), "z": float(cfg.get("z", 0.0)),
+		"tint": tint, "alpha": float(cfg.get("alpha", 1.0)),
+		"glow": float(cfg.get("glow", 0.0)), "glow_k": float(cfg.get("glow_k", 1.4)), "glow_col": gcol,
+		"boost": float(cfg.get("boost", 0.0)), # vẽ thêm một lượt với độ đục này (tranh trong suốt quá → đậm lên)
+	})
+	_stamp(items[items.size() - 1], v)
+	return true
+
+
+## Tuyệt kĩ: mục thuộc lần ra chiêu đang đứng hình (cast) chạy theo giờ thật; mục lặp (hold, không until) hết theo giờ
+## trận (end_sim) chứ không theo giờ phát — đứng hình không ăn bớt thời gian hiệu lực.
+func _stamp(it: Dictionary, v: Dictionary) -> void:
+	it.cast = int(v.get("cast", 0))
+	if float(it.hold) > 0.0 and String(it.until) == "" and view != null and view.battle != null:
+		it.end_sim = float(view.battle.t) + float(it.hold)
+
+
+## Giờ trận hiện tại (giữa hai bước).
+func _sim_now() -> float:
+	return float(view.battle.t) + float(view.acc) if view != null and view.battle != null else 0.0
+
+
+## Giây hiệu lực còn lại của mục lặp (hold).
+func _left(it: Dictionary) -> float:
+	if it.has("end_sim"):
+		return float(it.end_sim) - _sim_now()
+	return float(it.hold) - float(it.t)
+
+
+## Mục tk2 đang phát (đã qua delay) để battle_view xếp lớp và vẽ.
+func paint_items() -> Array:
+	return items.filter(func(it): return it.get("paint", false) and float(it.delay) <= 0.0)
+
+
+## Độ sâu (hàng) của mục tk2 — dùng để xếp lớp cùng nhân vật.
+func paint_row(it: Dictionary, alpha := 1.0) -> float:
+	var ent = it.get("ent")
+	if ent != null:
+		return lerpf(float(ent.get("prev_row", ent.row)), float(ent.row), alpha)
+	return float(it.row)
+
+
+## Vẽ một mục tk2 lên canvas của view (gọi trong view._draw; view._xf đặt phép phóng sân + rung).
+func draw_paint(it: Dictionary, alpha := 1.0) -> void:
+	var sh: Dictionary = it.sh
+	var f: int = mini(_frame(it), int(sh.frames) - 1)
+	var src: Rect2 = sh.rects[f]
+	var a := float(it.alpha) * _fade(it)
+	var hold := float(it.get("hold", 0.0))
+	if hold > 0.0 and String(it.get("until", "")) == "": # vùng/buff hết giờ: mờ dần thay vì tắt phụt
+		a *= clampf(_left(it) / UNTIL_FADE, 0.0, 1.0)
+	var mod := Color(it.tint, a)
+	if it.link:
+		var ya: float = view.uy(it.fr) if it.from_unit or not it.enemy else view.ey(it.fr)
+		var a0 := Vector2(view.ux(it.from), ya)
+		var b0 := Vector2(view.ex(it.pos), view.ey(it.row)) if it.enemy else Vector2(view.ux(it.pos), view.uy(it.row))
+		var d := b0 - a0
+		var s: float = view.sc((it.fr + it.row) / 2.0) * float(it.k)
+		var sx: float = maxf(maxf(d.length(), 8.0) / float(sh.fw), float(it.min_sx))
+		view._xf(a0, d.angle(), Vector2(sx, s))
+		view.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, Vector2(sh.fw, sh.fh)), src, mod)
+		view._xf(Vector2.ZERO)
+		return
+	var ent = it.get("ent")
+	var pos := float(it.pos)
+	var row := float(it.row)
+	if ent != null:
+		pos = lerpf(float(ent.get("prev_pos", ent.pos)), float(ent.pos), alpha)
+		row = paint_row(it, alpha)
+	var s: float = view.sc(row) * float(it.k)
+	if it.esz and ent != null and VK.ENEMY.has(String(ent.get("type", ""))): # bám yêu: theo cỡ loài (chuẩn 60 px)
+		s *= clampf(float(VK.ENEMY[ent.type].size) / 60.0, 0.8, 3.0)
+	var x: float = view.ex(pos) if it.enemy else view.ux(pos)
+	var at := Vector2(x, view.gy(row))
+	if it.body:
+		at.y = view.ey(row) if it.enemy else view.uy(row)
+	at += Vector2(it.off) * view.sc(row)
+	var r := Rect2(-sh.pivot, Vector2(sh.fw, sh.fh))
+	if float(it.glow) > 0.0:
+		view._xf(at, 0.0, Vector2(s * float(it.glow_k), s * float(it.ky)))
+		view.draw_texture_rect_region(sh.tex, r, src, Color(it.glow_col, a * float(it.glow)))
+	view._xf(at, 0.0, Vector2(s, s * float(it.ky)))
+	view.draw_texture_rect_region(sh.tex, r, src, mod)
+	if float(it.boost) > 0.0:
+		view.draw_texture_rect_region(sh.tex, r, src, Color(it.tint, a * float(it.boost)))
+	view._xf(Vector2.ZERO)
 
 
 ## Đòn xa: đạn fx.proj bay từ tay người ra đòn (đệ tử v.from, hàng v.fr) tới thân đích (yêu, hoặc đồng đội nếu
@@ -177,17 +348,45 @@ func clear_all() -> void:
 	queue_redraw()
 
 
+## Khung đang phát. Có hold: lặp cả sheet, hoặc nếu có loop [a, b] thì phát f0 → hết đoạn mở đầu (tới b nếu f0 ≤ b,
+## không thì tới khung cuối) một lần rồi chỉ lặp a..b — hiệu ứng bền (khiên) không chớp tắt theo vòng lặp gốc.
 func _frame(it: Dictionary) -> int:
-	var f := int(it.t * float(it.sh.fps) * float(it.sh.speed))
-	return posmod(f, int(it.sh.frames)) if float(it.get("hold", 0.0)) > 0.0 else f
+	var f0 := int(it.get("f0", 0))
+	var f := f0 + int(it.t * float(it.sh.fps) * float(it.sh.speed) * float(it.get("rate", 1.0)))
+	if float(it.get("hold", 0.0)) <= 0.0:
+		return f
+	var lp: Array = it.get("loop", [])
+	if lp.size() < 2:
+		return posmod(f, int(it.sh.frames))
+	var a := clampi(int(lp[0]), 0, int(it.sh.frames) - 1)
+	var b := clampi(int(lp[1]), a, int(it.sh.frames) - 1)
+	var end := b if f0 <= b else int(it.sh.frames) - 1
+	if f <= end:
+		return f
+	return a + (f - end - 1) % (b - a + 1)
 
 
 ## Còn phát: hiệu ứng lặp (hold) tới hết giờ và người được bám còn sống; còn lại tới khung cuối.
 func _alive(it: Dictionary) -> bool:
 	if float(it.get("hold", 0.0)) > 0.0:
 		var ent = it.get("ent")
-		return it.t < float(it.hold) and (ent == null or bool(ent.get("alive", true)))
+		if ent != null and String(it.get("until", "")) != "":
+			return float(ent.get(it.until, 0.0)) > 0.0 and bool(ent.get("alive", true)) and it.t < float(it.hold) * 4.0
+		return _left(it) > 0.0 and (ent == null or bool(ent.get("alive", true)))
 	return _frame(it) < int(it.sh.frames)
+
+
+## Độ đục của mục: mục có px_until mờ dần khi đồng hồ hiệu lực sắp hết.
+func _fade(it: Dictionary) -> float:
+	var ent = it.get("ent")
+	if ent == null or String(it.get("until", "")) == "":
+		return 1.0
+	return clampf(float(ent.get(it.until, 0.0)) / UNTIL_FADE, 0.0, 1.0)
+
+
+## Hệ số chậm của view (tuyệt kĩ đang được phóng: battle_view._slow < 1).
+func _slow() -> float:
+	return float(view._slow) if view != null and "_slow" in view else 1.0
 
 
 ## Tốc độ trận (1–2×) để đạn không trễ nhịp khi tua nhanh.
@@ -198,9 +397,17 @@ func _rate() -> float:
 func _process(delta: float) -> void:
 	if items.is_empty() and projs.is_empty():
 		return
-	var dt := minf(delta, 0.1)
+	var dt := minf(delta, 0.1) * _slow()
+	var live_cast := 0 # lần ra chiêu đang đứng hình: mục của nó chạy theo giờ thật
+	if view != null and "_tk_cur" in view and view._tk_cur != null:
+		live_cast = int(view._tk_cur.serial)
+	var rdt := minf(delta, 0.1) * _rate()
 	for it in items:
-		it.t += dt
+		var d := rdt if live_cast != 0 and int(it.get("cast", 0)) == live_cast else dt
+		if float(it.delay) > 0.0:
+			it.delay = float(it.delay) - d * _rate()
+			continue
+		it.t += d
 	items = items.filter(func(it): return _alive(it))
 	var keep: Array = []
 	var arrived: Array = []
@@ -234,6 +441,8 @@ func _draw() -> void:
 	if view == null:
 		return
 	for it in items:
+		if float(it.delay) > 0.0 or it.get("paint", false): # tk2: battle_view vẽ (draw_paint)
+			continue
 		var sh: Dictionary = it.sh
 		var f: int = mini(_frame(it), int(sh.frames) - 1)
 		var src := _src(sh, f)
@@ -247,17 +456,19 @@ func _draw() -> void:
 		var x: float = view.ex(it.pos) if it.enemy else view.ux(it.pos)
 		var foot := Vector2(x, view.gy(it.row))
 		var s: float = view.sc(it.row) * float(it.k)
-		var rect := Rect2(foot - sh.pivot * s, Vector2(sh.fw, sh.fh) * s)
+		var sv := Vector2(s, s * float(it.get("ky", 1.0)))
+		var rect := Rect2(foot - sh.pivot * sv, Vector2(sh.fw, sh.fh) * sv)
 		if it.get("body", false):
 			var mid := Vector2(x, view.ey(it.row) if it.enemy else view.uy(it.row))
-			rect.position = mid - Vector2(sh.fw, sh.fh) * s * 0.5
+			rect.position = mid - Vector2(sh.fw, sh.fh) * sv * 0.5
+		var mod := Color(1, 1, 1, _fade(it))
 		if it.flip:
 			# lật ngang quanh trục x = foot.x: x' = 2·foot.x − x
 			draw_set_transform(Vector2(2.0 * foot.x, 0.0), 0.0, Vector2(-1, 1))
-			draw_texture_rect_region(sh.tex, rect, src)
+			draw_texture_rect_region(sh.tex, rect, src, mod)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
-			draw_texture_rect_region(sh.tex, rect, src)
+			draw_texture_rect_region(sh.tex, rect, src, mod)
 	for pr in projs:
 		_draw_proj(pr)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
