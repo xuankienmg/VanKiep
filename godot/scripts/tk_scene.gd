@@ -1465,7 +1465,7 @@ func _s_ngu_loi() -> void:
 		if tg == null or float(e.hp) > float(tg.hp) + 1e-6:
 			tg = e
 	st.tg = tg
-	var sky: float = _sky(tg)
+	var sky: float = _sky(tg) - NGU_LOI_LIFT * k
 	if tg != null:
 		mark(tg, 0.3, 0.8, col)
 		at(0.32, func(): status(tg, "nhiều máu nhất", col.lerp(Color.WHITE, 0.3)))
@@ -1516,7 +1516,7 @@ func _strike(v: Dictionary) -> void:
 	st.tg = tg
 	var p := P(tg)
 	var kt: float = p.k
-	var sky: float = _sky(tg)
+	var sky: float = _sky(tg) - NGU_LOI_LIFT * kt
 	var colh: float = (p.g + 10.0 * kt) - sky
 	var scl: float = colh / 640.0 * 1.02
 	impact = t + 0.1 # số / phản ứng của thiên lôi hiện khi cột sét đã giáng
@@ -1741,6 +1741,9 @@ func _targets() -> Array:
 
 
 ## Độ cao "trời" cho mây / sao trên đích (mép trên sân bị cắt khi phóng khung: không lên cao quá).
+## Ngự Lôi: mây giông và gốc cột sét đặt cao hơn _sky chừng này (px × cỡ người).
+const NGU_LOI_LIFT := 50.0
+
 func _sky(e = null) -> float:
 	if e == null:
 		return 112.0
