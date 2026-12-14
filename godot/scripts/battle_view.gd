@@ -76,10 +76,11 @@ const ATTACK_FX := {
 }
 ## Tuyệt kĩ (Actives → battle.vfx kind "tk_<k>") → sheet assets/fx/tk_<k>_<hành> (tools/active_fx_config.json).
 ## from: neo tại người ra chiêu (v.from) thay vì đích; enemy: đích là yêu; body: tâm khung vào tâm thân;
-## ring/ring_sy: sheet trận đồ lặp có vòng ngoài bán kính ring px, dẹt ring_sy → phóng khớp v.floor_r (như Lôi Trận vẽ tay);
+## tran: trận đồ dưới đất vẽ bằng tranh assets/fx/tran/<tran>_ngoai|_trong.png (_draw_tran, khớp v.floor_r, xem TRAN);
+## tran_px: vẫn phát sheet pixelfx chồng lên trên (sét Lôi Trận);
 ## delay: giây chờ trước khi phát sheet; link: kéo giãn sheet từ from tới to; draw: vẽ tay chồng thêm trong _draw_vfx (sóng âm, kiếm rơi, trận đồ sét).
 ## Thiếu sheet thì _draw_vfx vẽ tay dự phòng (nếu có nhánh).
-const FLOOR_SQUASH := 0.4 # độ dẹt trận đồ dưới đất (vẽ tay Lôi Trận, vòng hồi chiêu)
+const FLOOR_SQUASH := 0.4 # độ dẹt trận đồ dưới đất (tranh trận đồ TRAN, vòng hồi chiêu)
 const LUU_TINH_LAND := 0.7 # Lưu Tinh: kiếm chạm đích ở tiến độ này của vfx
 const ACTIVE_FX := {
 	"tk_charge": {"from": true, "enemy": false, "body": true},
@@ -94,13 +95,13 @@ const ACTIVE_FX := {
 	"tk_khang_long_hit": {"from": false, "enemy": true},
 	# delay: sheet nổ (melee/thrust) chờ kiếm vẽ tay rơi chạm đích (p = LUU_TINH_LAND của 0,6 s)
 	"tk_luu_tinh": {"from": false, "enemy": true, "draw": true, "delay": 0.42},
-	"tk_dai_canh_tran": {"from": false, "enemy": true, "ring": 46.0, "ring_sy": 0.3},
+	"tk_dai_canh_tran": {"from": false, "enemy": true, "tran": "dai_canh"},
 	"tk_dai_canh_hit": {"from": false, "enemy": true},
 	"tk_luc_mach": {"from": false, "enemy": true, "link": true},
 	# f0: bỏ 23 khung đầu của lightning-strike (0–16 tia lấm tấm, 17–22 đĩa trời tối to trùm cả đám yêu);
 	# delay giữ nhịp cũ: 23 khung ở 30 fps × tốc phát ~3 (TK_MAX_DUR 1 s) ≈ 0,25 s — sét giáng đúng lúc như trước
 	"tk_tich_ta": {"from": false, "enemy": true, "f0": 23, "delay": 0.25},
-	"tk_loi_tran": {"from": false, "enemy": true, "draw": true},
+	"tk_loi_tran": {"from": false, "enemy": true, "tran": "loi_tran", "tran_px": true}, # sheet tesla-coil lặp = tia sét trên trận đồ
 	"tk_ngu_loi_tu": {"from": true, "enemy": false, "body": true},
 	# thiên lôi: lightning-strike phóng to (f0 23 bỏ đĩa trời tối như Tịch Tà), phát chậm hơn cho nặng; layers chồng
 	# thêm cùng lúc tại đích: tiếng sét nổ tung (thunderclap) + đất nứt, bụi đá (ground-slam) — xem ACTIVE_LAYERS
@@ -109,7 +110,7 @@ const ACTIVE_FX := {
 	"tk_dai_hoan_orb": {"from": false, "enemy": false, "body": true},
 	"tk_dai_hoan": {"from": false, "enemy": false, "body": true},
 	"tk_tu_linh_lap": {"from": false, "enemy": false},
-	"tk_tu_linh": {"from": false, "enemy": false, "ring": 46.0, "ring_sy": 0.3},
+	"tk_tu_linh": {"from": false, "enemy": false, "tran": "tu_linh"},
 	"tk_nhuyen_can_rac": {"from": false, "enemy": true},
 	"tk_nhuyen_can": {"from": false, "enemy": true, "body": true},
 }
@@ -118,6 +119,15 @@ const ACTIVE_FX := {
 const ACTIVE_LAYERS := {
 	"tk_ngu_loi_no": {"from": false, "enemy": true, "k": 1.25, "f0": 3, "rate": 0.7}, # f0 3: vào thẳng chớp + tia toả
 	"tk_ngu_loi_dat": {"from": false, "enemy": true, "k": 1.1, "rate": 0.8},
+}
+## Trận đồ dưới đất (ACTIVE_FX.tran): tranh 1024² tâm (512, 512), vòng ngoài bán kính TRAN_R px. _ngoai đứng yên,
+## _trong xoay chậm spin rad/s (dương = chiều kim đồng hồ trên màn). tint: nhuộm màu hành người ra chiêu (tranh trắng xám);
+## flick: độ chập chờn; zone: kind vùng trong battle.zones — sáng bừng mỗi nhịp (chém / hồi / giật sét) theo z.next.
+const TRAN_R := 480.0
+const TRAN := {
+	"dai_canh": {"spin": 0.9, "zone": "sword_array"},
+	"tu_linh": {"spin": 0.22, "zone": "heal_array"},
+	"loi_tran": {"spin": -0.5, "zone": "field", "tint": true, "flick": 0.18},
 }
 
 var game = null
@@ -455,6 +465,11 @@ func _play_active(v: Dictionary) -> void:
 		var lv: Dictionary = v.duplicate()
 		lv.kind = lk
 		_play_active(lv)
+	if a.has("tran"): # trận đồ dưới đất: vẽ ở lớp mặt đất (_draw_tran, dưới chân nhân vật)
+		v.tran = String(a.tran)
+		if not a.get("tran_px", false):
+			v.px = true
+			return
 	if SkillVfx.sheet(String(v.kind), String(v.get("el", "")), "tk").is_empty():
 		return
 	if a.has("k"):
@@ -471,11 +486,6 @@ func _play_active(v: Dictionary) -> void:
 		v.link = true
 	if a.has("f0"):
 		v.px_f0 = int(a.f0)
-	if a.has("ring"): # trận đồ lặp: vẽ ở lớp mặt đất (_draw_ring, dưới chân nhân vật), không qua skill_vfx
-		v.ring_sh = SkillVfx.sheet(String(v.kind), String(v.get("el", "")), "tk")
-		v.ring_k = float(v.get("floor_r", float(a.ring) * SkillVfx.ATK_SCALE / 76.0)) * 76.0 / float(a.ring)
-		v.ring_ky = FLOOR_SQUASH / float(a.ring_sy)
-		return
 	if a.has("delay"): # chờ kiếm rơi chạm đất mới nổ
 		v.px_delay = float(a.delay)
 	skill_vfx.play(v, "tk", a.from, a.enemy, false, a.get("body", false))
@@ -1612,8 +1622,8 @@ func _draw_battle() -> void:
 	for v in battle.vfx: # lớp mặt đất của Địa Chấn (vết nứt, sóng, cột quake) nằm dưới chân nhân vật
 		if v.kind == "dia_chan":
 			_draw_dia_chan_floor(v)
-		elif v.has("ring_sh"):
-			_draw_ring(v)
+		elif v.has("tran"):
+			_draw_tran(v)
 	var items: Array = []
 	for u in battle.units:
 		items.append([float(u.row), 0, u])
@@ -2392,18 +2402,6 @@ func _draw_vfx(v) -> void:
 			var c := Vector2(ux(v.from), uy(fr))
 			draw_circle(c, 20 + p * 260, Color(0.5, 0.95, 0.75, 0.12 * a))
 			draw_arc(c, 20 + p * 260, 0, TAU, 64, Color(0.6, 1.0, 0.8, 0.6 * a), 3.0, true)
-		"tk_loi_tran": # trận đồ sét dưới đất (vẽ tay, sheet tesla-coil lặp chồng lên)
-			var c := Vector2(ex(v.to), gy(tr))
-			var rr: float = float(v.get("floor_r", 1.2)) * 76.0 * sc(tr)
-			var fade: float = minf(1.0, v.life / 0.4) * minf(1.0, (v.max - v.life) / 0.2)
-			_xf(c, 0.0, Vector2(1.0, 0.4))
-			draw_circle(Vector2.ZERO, rr, Color(0.55, 0.7, 1.0, 0.12 * fade))
-			draw_arc(Vector2.ZERO, rr, 0, TAU, 56, Color(0.7, 0.85, 1.0, 0.8 * fade), 3.0, true)
-			draw_arc(Vector2.ZERO, rr * 0.7, clock * 2.0, clock * 2.0 + TAU * 0.8, 40, Color(0.8, 0.9, 1.0, 0.6 * fade), 2.0, true)
-			for i in 8:
-				var ang := clock * 1.5 + i * TAU / 8.0
-				draw_circle(Vector2(cos(ang), sin(ang)) * rr * 0.85, 3.0, Color(1, 1, 1, 0.8 * fade))
-			_xf(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Lưu Tinh: điểm trên đường rơi của kiếm ở tiến độ e (0 = trên cao, 1 = chạm thân đích). Đường cong bậc hai: lao
@@ -2472,21 +2470,74 @@ func _draw_luu_tinh(v, p: float, tr: float, col: Color) -> void:
 			draw_line(t + dv * r0, t + dv * r1, Color(1, 1, 1, 0.9 * (1.0 - lp)), 2.0 * s, true)
 
 
-## Trận đồ lặp (rune-circle của Tụ Linh / Đại Canh): vòng ngoài sheet (ACTIVE_FX.ring px, dẹt ring_sy) phóng bằng
-## bán kính vùng thật floor_r × 76 × sc — khớp Lôi Trận vẽ tay — dẹt theo FLOOR_SQUASH. Vẽ ở lớp mặt đất của sân
-## (lọc tuyến tính: phóng ~3–4× không vỡ ô pixel), hiện/tắt dần ở hai đầu.
-func _draw_ring(v) -> void:
-	var sh: Dictionary = v.ring_sh
+## Trận đồ dưới đất (Đại Canh / Tụ Linh / Lôi Trận): tranh TRAN — _ngoai đứng yên, _trong xoay — vòng ngoài TRAN_R px
+## phóng bằng bán kính vùng thật floor_r × 76 × sc, dẹt FLOOR_SQUASH; vẽ ở lớp mặt đất (dưới chân nhân vật), lọc
+## tuyến tính + mipmap. Nền đất sáng: lượt bóng đen to hơn chút làm viền, rồi lượt chính modulate > 1 cho sáng rõ.
+## Hiện dần + bật phóng nhẹ lúc mới ra, tắt dần ở cuối; sáng bừng mỗi nhịp của vùng (_tran_pulse).
+func _draw_tran(v) -> void:
+	var cfg: Dictionary = TRAN[v.tran]
+	var t_out := VK.tex("res://assets/fx/tran/%s_ngoai.png" % v.tran)
+	var t_in := VK.tex("res://assets/fx/tran/%s_trong.png" % v.tran)
+	if t_out == null or t_in == null:
+		return
 	var tt: float = float(v.max) - float(v.life)
-	var f: int = int(tt * float(sh.fps)) % int(sh.frames)
-	@warning_ignore("integer_division")
-	var src := Rect2((f % int(sh.cols)) * int(sh.fw), (f / int(sh.cols)) * int(sh.fh), int(sh.fw), int(sh.fh))
 	var tr: float = float(v.get("tr", 1.0))
-	var s: float = sc(tr) * float(v.ring_k)
-	var fade: float = minf(1.0, float(v.life) / 0.4) * minf(1.0, tt / 0.25)
-	_xf(Vector2(xp(float(v.to)), gy(tr)), 0.0, Vector2(s, s * float(v.ring_ky)))
-	draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, Vector2(sh.fw, sh.fh)), src, Color(1, 1, 1, 0.9 * fade))
+	var fade: float = minf(1.0, float(v.life) / 0.45) * minf(1.0, tt / 0.3)
+	var pop: float = 1.0
+	if tt < 0.4: # bật ra: 0,7 → vọt ~1,03 → 1
+		var e := tt / 0.4
+		pop = 0.7 + 0.3 * (1.0 + 2.7 * pow(e - 1.0, 3.0) + 1.7 * pow(e - 1.0, 2.0))
+	var pulse := _tran_pulse(v, cfg)
+	var flick: float = 1.0
+	if cfg.has("flick"): # Lôi Trận chập chờn như điện
+		flick = 1.0 - float(cfg.flick) * (0.5 + 0.5 * sin(tt * 37.0) * sin(tt * 11.3 + 1.7))
+	var k: float = float(v.get("floor_r", 1.2)) * 76.0 * sc(tr) / TRAN_R * pop
+	var c := Vector2(xp(float(v.to)), gy(tr)) + _shake_off
+	var col := Color.WHITE
+	if cfg.get("tint", false):
+		col = Color(VK.EL_COLOR.get(String(v.get("el", "")), Color.WHITE))
+	var rot: float = tt * float(cfg.spin)
+	var a: float = fade * flick
+	var sz := Vector2(TRAN_R * 2.0 + 64.0, TRAN_R * 2.0 + 64.0) # tranh 1024²: tâm (512, 512)
+	var rc := Rect2(-sz * 0.5, sz)
+	# lượt bóng: đen, to hơn ~5 %, mờ — viền tối cho trận đồ nổi trên cát sáng
+	var base := Transform2D(0.0, Vector2(k, k * FLOOR_SQUASH), 0.0, c)
+	var sh := Transform2D(0.0, Vector2(1.05, 1.05), 0.0, Vector2.ZERO)
+	draw_set_transform_matrix(_cam * base * sh)
+	draw_texture_rect(t_out, rc, false, Color(0, 0, 0, 0.4 * a))
+	draw_set_transform_matrix(_cam * base * sh * Transform2D(rot, Vector2.ZERO))
+	draw_texture_rect(t_in, rc, false, Color(0, 0, 0, 0.3 * a))
+	# lượt chính: modulate > 1 làm sáng; nhịp vùng sáng bừng thêm
+	var br: float = 1.25 + 0.55 * pulse
+	var mc := Color(col.r * br, col.g * br, col.b * br, minf(1.0, (0.85 + 0.15 * pulse) * a))
+	draw_set_transform_matrix(_cam * base)
+	draw_texture_rect(t_out, rc, false, mc)
+	var ki := 1.0 + 0.035 * pulse # vòng trong nhún nhẹ theo nhịp
+	draw_set_transform_matrix(_cam * base * Transform2D(rot, Vector2(ki, ki), 0.0, Vector2.ZERO))
+	draw_texture_rect(t_in, rc, false, mc)
+	if pulse > 0.02: # lượt chồng thứ hai lúc bừng sáng: dày nét, rõ hơn trong khoảnh khắc
+		draw_texture_rect(t_in, rc, false, Color(mc.r, mc.g, mc.b, 0.55 * pulse * a))
+		draw_set_transform_matrix(_cam * base)
+		draw_texture_rect(t_out, rc, false, Color(mc.r, mc.g, mc.b, 0.4 * pulse * a))
 	_xf(Vector2.ZERO)
+
+
+## Độ bừng sáng 1 → 0 sau mỗi nhịp của vùng ứng với trận đồ v (chém / hồi / giật sét): tìm vùng cùng kind + tâm trong
+## battle.zones, nhịp vừa rồi ở z.next − z.every. Vùng đã hết thì 0. Chỉ đọc sim.
+func _tran_pulse(v, cfg: Dictionary) -> float:
+	if battle == null:
+		return 0.0
+	var z = null
+	for o in battle.zones:
+		if String(o.kind) == String(cfg.zone) and absf(float(o.pos) - float(v.to)) < 0.001 and absf(float(o.row) - float(v.get("tr", 1.0))) < 0.001:
+			z = o
+			break
+	if z == null:
+		return 0.0
+	var age: float = battle.t + acc - (float(z.next) - float(z.every))
+	if age < 0.0:
+		return 0.0
+	return exp(-age * 5.0)
 
 
 ## Vòng hồi chiêu tuyệt kĩ dưới chân (đầy, sáng = sắp dùng). Chỉ vẽ.
