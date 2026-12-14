@@ -77,7 +77,7 @@ func do_spin() -> void:
 	# dừng lần lượt theo chiều kim đồng hồ từ cung Bắc, trung cung sau cùng
 	const STOP_ORDER := [1, 2, 5, 8, 7, 6, 3, 0, 4]
 	for i in 9:
-		roll_stop.append(0.45 + float(STOP_ORDER.find(i)) * 0.09)
+		roll_stop.append(0.6 + float(STOP_ORDER.find(i)) * 0.12)
 		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(i, "")
@@ -113,7 +113,7 @@ func do_reroll() -> void:
 	roll_stop = []
 	roll_done = []
 	for j in 9:
-		roll_stop.append(0.5)
+		roll_stop.append(0.65)
 		roll_done.append(j != i) # chỉ cung được chọn nhảy hình
 		cells[j].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(j, _cell_el(j))
@@ -141,7 +141,7 @@ func _roll_process(dt: float) -> void:
 	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
 	var syms := ["the", "kiem", "loi", "dan", "tap"]
-	var flip := roll_tick >= 0.055
+	var flip := roll_tick >= 0.075
 	if flip:
 		roll_tick = 0.0
 		sfx.play("wheel_tick", randf_range(1.0, 1.13))
