@@ -94,7 +94,9 @@ const ACTIVE_FX := {
 	"tk_dai_canh_tran": {"from": false, "enemy": true, "ring": 46.0, "ring_sy": 0.3},
 	"tk_dai_canh_hit": {"from": false, "enemy": true},
 	"tk_luc_mach": {"from": false, "enemy": true, "link": true},
-	"tk_tich_ta": {"from": false, "enemy": true},
+	# f0: bỏ 23 khung đầu của lightning-strike (0–16 tia lấm tấm, 17–22 đĩa trời tối to trùm cả đám yêu);
+	# delay giữ nhịp cũ: 23 khung ở 30 fps × tốc phát ~3 (TK_MAX_DUR 1 s) ≈ 0,25 s — sét giáng đúng lúc như trước
+	"tk_tich_ta": {"from": false, "enemy": true, "f0": 23, "delay": 0.25},
 	"tk_loi_tran": {"from": false, "enemy": true, "draw": true},
 	"tk_ngu_loi_tu": {"from": true, "enemy": false, "body": true},
 	"tk_ngu_loi": {"from": false, "enemy": true},
