@@ -31,6 +31,7 @@ godot --headless --path godot -s res://tests/tree_ablation.gd # cây đầy bỏ
 godot --headless --path godot -s res://tests/passive_power.gd -- 6 kiem. [dmg]  # sức mạnh bị động Lv1/3/5 (tu vi 6, lọc theo tiền tố id; "base" = đội không bị động; dmg = đo theo công yêu) — chậm, chạy song song theo môn
 godot --path godot -s res://tests/shot.gd                    # chụp các màn -> user://shot_*.png (cần cửa sổ, không headless)
 godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd   # -> user://ui_*.png
+godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd   # demo 12 tuyệt kĩ; VK_DEMO_CAPTURE=1 lưu khung
 godot --path godot                                           # chạy game
 ```
 
