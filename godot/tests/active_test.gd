@@ -30,6 +30,7 @@ func _init() -> void:
 	test_kiem()
 	test_the()
 	test_sua_loi()
+	test_bao_khi()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -138,7 +139,7 @@ func arena(specs: Array):
 	var g = Game.new(1)
 	for s in specs:
 		var u = g.make_unit(s[0])
-		u.skills = {}
+		u.skills = s[5] if s.size() > 5 else {}
 		u.el = "Thổ"
 		u.tk = s[1]
 		u.tk_lv = int(s[4]) if s.size() > 4 else 1
@@ -453,3 +454,38 @@ func test_sua_loi() -> void:
 	du.tk_lv = 1
 	Actives.cast(b5, du, [])
 	check(is_equal_approx(Actives.might(k), 0.54) and is_equal_approx(Actives.haste(k), 0.25 * 1.8), "Lv5 rồi Lv1: giữ buff mạnh hơn (%s)" % Actives.might(k))
+
+
+func test_bao_khi() -> void:
+	print("== Bạo Khí Đan Hương sau mọi tuyệt kĩ + bán kính trận")
+	var sk := {"dan.kim_dan": 5}
+	var b = arena([["dan", "dan.dai_hoan", 3.0, 1.0, 1, sk], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
+	var d = by_sect(b, "dan")
+	var kin = at(b, 3.0, 0.0)
+	var kout = at(b, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0)
+	check(Actives.cast(b, d, []), "Đại Hoàn Đan dùng được")
+	PassiveFx.tick(b, 0.1)
+	check(is_equal_approx(kin.lo_pow, 0.20), "Đại Hoàn Đan: đồng đội gần Đan sư +20% công (Bạo Khí Lv5)")
+	check(is_equal_approx(kout.lo_pow, 0.0), "Đại Hoàn Đan: ngoài bán kính 2,5 không nhận")
+	for i in 53:
+		PassiveFx.tick(b, 0.1)
+	check(is_equal_approx(kin.lo_pow, 0.0), "Sau 5 giây hương tan")
+	var b2 = arena([["dan", "dan.dai_hoan", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.0, 0.0]])
+	Actives.cast(b2, by_sect(b2, "dan"), [])
+	PassiveFx.tick(b2, 0.1)
+	check(is_equal_approx(by_sect(b2, "kiem").lo_pow, 0.0), "Đan sư không có Bạo Khí: không buff")
+	var b3 = arena([["dan", "dan.nhuyen_can", 3.0, 1.0, 1, sk], ["kiem", "kiem.luu_tinh", 3.0, 0.0]])
+	dummy(b3, 3.0, 1.0)
+	check(Actives.cast(b3, by_sect(b3, "dan"), []), "Nhuyễn Cân Tán dùng được")
+	PassiveFx.tick(b3, 0.1)
+	check(is_equal_approx(by_sect(b3, "kiem").lo_pow, 0.20), "Nhuyễn Cân Tán cũng kích hoạt Bạo Khí")
+	print("== floor_r trên vfx vùng")
+	var b4 = arena([["kiem", "kiem.dai_canh", 3.0, 1.0]])
+	dummy(b4, 3.0, 1.0)
+	Actives.cast(b4, by_sect(b4, "kiem"), [])
+	var vs: Array = b4.vfx.filter(func(v): return v.kind == "tk_dai_canh_tran")
+	check(vs.size() == 1 and is_equal_approx(float(vs[0].get("floor_r", -1.0)), float(VK.ACTIVES["kiem.dai_canh"].r)), "dai_canh_tran mang floor_r = bán kính trận")
+	var b5 = arena([["dan", "dan.tu_linh", 3.0, 1.0]])
+	Actives.cast(b5, by_sect(b5, "dan"), [])
+	var vt: Array = b5.vfx.filter(func(v): return v.kind == "tk_tu_linh")
+	check(vt.size() == 1 and is_equal_approx(float(vt[0].get("floor_r", -1.0)), float(VK.ACTIVES["dan.tu_linh"].r)), "tu_linh mang floor_r = bán kính trận")

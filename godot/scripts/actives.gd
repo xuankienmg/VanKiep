@@ -194,6 +194,10 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
+		if String(a.kind) != "heal_array": # Bạo Khí Đan Hương: mọi tuyệt kĩ đều tạo hương quanh người dùng (Tụ Linh Trận tự ghi quanh tâm trận)
+			u.lo_t = VK.BAO_KHI_DUR
+			u.lo_pos = float(u.pos)
+			u.lo_row = float(u.row)
 		_vfx(b, "charge", u, u, String(u.el), 0.3)
 		_callout(b, u, String(a.name))
 		u.atk_t = 0.28
@@ -369,7 +373,8 @@ static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		"left": float(a.dur), "next": float(b.t), "every": float(a.every), "i": 0,
 		"dmg": float(u.dmg) * float(a.mult) * pw, "slow": float(a.slow)}
 	b.zones.append(z)
-	_vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
+	var v: Dictionary = _vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
+	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
 	return true
 
 
@@ -472,7 +477,7 @@ static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 
 
 ## Tụ Linh Trận: trận bán kính r tại đồng đội có nhiều đồng đội quanh nhất (hoà: thứ tự), dur giây; hồi ở _pulse.
-## Ghi lo_t/lo_pos/lo_row cho Bạo Khí Đan Hương (PassiveFx.tick đọc như lò đan cũ, bán kính VK.DAN_LO_RADIUS = r).
+## Ghi lo_t/lo_pos/lo_row quanh tâm trận cho Bạo Khí Đan Hương (PassiveFx.tick đọc, bán kính VK.DAN_LO_RADIUS; cast() ghi quanh người dùng cho các chiêu khác).
 static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var best = null
 	var bn := -1
@@ -499,6 +504,7 @@ static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	v1.on_enemy = false
 	var v2: Dictionary = _vfx(b, "tu_linh", z, z, "Mộc", float(a.dur), true)
 	v2.on_enemy = false
+	v2["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
 	return true
 
 

@@ -248,7 +248,7 @@ static func fx_text(e: Dictionary) -> String:
 		"first_strike":
 			return "đòn đầu tiên lên mỗi yêu: +%d%% sát thương" % roundi(e.pct * 100.0)
 		"lo_power":
-			return "đồng đội đứng trong lò đan được +%d%% công (môn khác không có lò: không có tác dụng)" % roundi(e.pct * 100.0)
+			return "sau khi Đan sư dùng tuyệt kĩ, đồng đội quanh người đó (hoặc quanh Tụ Linh Trận nếu là chiêu ấy) được +%d%% công trong %s giây (môn khác không có tác dụng)" % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
 	return ""
 
 

@@ -29,11 +29,11 @@ static func setup(f, effects: Array) -> void:
 	f["buff_t"] = 0.0
 	f["aura_aspd"] = 0.0
 	f["aura_pow"] = 0.0
-	f["lo_pow"] = 0.0  # buff công khi đứng trong lò đan có Bạo Khí Đan Hương
-	f["lo_t"] = 0.0    # lò / Tụ Linh Trận của chính f còn bao lâu (đặt ở Actives._heal_array)
+	f["lo_pow"] = 0.0  # buff công khi đứng trong hương Bạo Khí Đan Hương (sau tuyệt kĩ của Đan sư)
+	f["lo_t"] = 0.0    # hương Bạo Khí / Tụ Linh Trận của chính f còn bao lâu (đặt ở Actives.cast, _heal_array)
 	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
 	f["dr_t"] = 0.0
-	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch, Thanh Mộc Đan Lô)
+	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch)
 	f["hot_t"] = 0.0
 	f["pulse_next"] = 5.0
 
@@ -371,7 +371,7 @@ static func tick(b, dt: float) -> void:
 		u.aura_aspd = 0.0
 		u.aura_pow = 0.0
 		u.lo_pow = 0.0
-	# lò đan (Bạo Khí Đan Hương): lò cháy hết thời hạn kể cả khi người lập lò đã ngã, như hồi dần của lò
+	# hương đan (Bạo Khí Đan Hương): hết thời hạn kể cả khi người dùng tuyệt kĩ đã ngã
 	for s in b.units:
 		if float(s.lo_t) <= 0.0:
 			continue
