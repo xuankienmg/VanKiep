@@ -59,6 +59,26 @@ const SECT := {
 		"ult": ["Cửu Chuyển Hoàn Hồn Đan", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP, miễn sát thương 1,5s"],
 	},
 }
+## ---- Tuyệt kĩ chủ động (spec docs/superpowers/specs/2026-12-14-tuyet-ky-chu-dong-design.md) ----
+## Mỗi đệ tử có 1 tuyệt kĩ (u.tk, cấp u.tk_lv 1..TK_MAX_LV) rút trong 3 chiêu của môn lúc chiêu mộ; trong trận tự dùng
+## lần đầu sau `first` giây rồi mỗi Actives.cd(id, lv) giây. Sát thương / hồi / giáp / % buff, debuff nhân Actives.power(lv).
+## Thứ tự khai báo = thứ tự kho (Actives.pool); chiêu đầu kho là mặc định cho đệ tử không có trường tk.
+## Tham số theo kind — xem actives.gd (_roar, _guard, ...). dmg = sát thương phẳng × hệ số tu vi; mult = × công.
+const TK_MAX_LV := 5
+const ACTIVES := {
+	"the.su_tu_hong": {"name": "Sư Tử Hống", "sect": "the", "kind": "roar", "cd": 7.0, "first": 3.0, "r": 2.0, "dmg": 10.0, "stun": 0.8, "push": 0.4},
+	"the.minh_vuong": {"name": "Bất Động Minh Vương", "sect": "the", "kind": "guard", "cd": 10.0, "first": 2.0, "dur": 4.0, "shield": 0.30, "dr": 0.30, "r": 2.0},
+	"the.khang_long": {"name": "Kháng Long Hữu Hối", "sect": "the", "kind": "dash", "cd": 9.0, "first": 3.0, "reach": 3.0, "mult": 2.5, "push": 0.8, "boss_push": 0.3, "pierce": 0.5, "pierce_r": 1.0},
+	"kiem.luu_tinh": {"name": "Lưu Tinh Nhất Kiếm", "sect": "kiem", "kind": "sky_strike", "cd": 6.0, "first": 2.0, "mult": 3.0},
+	"kiem.dai_canh": {"name": "Đại Canh Kiếm Trận", "sect": "kiem", "kind": "sword_array", "cd": 8.0, "first": 3.0, "r": 1.5, "dur": 3.0, "every": 0.3, "mult": 0.5, "slow": 0.3},
+	"kiem.luc_mach": {"name": "Lục Mạch Thần Kiếm", "sect": "kiem", "kind": "six_beams", "cd": 10.0, "first": 4.0, "n": 6, "every": 0.1, "mult": 0.6, "extra": 1.0, "pierce": 0.5, "pierce_r": 1.0},
+	"loi.tich_ta": {"name": "Tịch Tà Thần Lôi", "sect": "loi", "kind": "net", "cd": 7.0, "first": 3.0, "n": 3, "dmg": 12.0, "slow": 0.5, "slow_dur": 2.0, "ranged": 1.5},
+	"loi.loi_tran": {"name": "Lôi Trận", "sect": "loi", "kind": "field", "cd": 9.0, "first": 3.0, "r": 1.2, "dur": 4.0, "every": 0.5, "dmg": 3.0, "slow": 0.4, "slow_dur": 0.6},
+	"loi.ngu_loi": {"name": "Ngự Lôi Chân Quyết", "sect": "loi", "kind": "smite", "cd": 12.0, "first": 4.0, "windup": 0.5, "extra": 1.0, "mult": 4.0, "stun": 1.0, "splash": 0.5, "splash_r": 1.0},
+	"dan.dai_hoan": {"name": "Đại Hoàn Đan", "sect": "dan", "kind": "buff", "cd": 10.0, "first": 3.0, "n": 3, "r": 3.0, "dur": 5.0, "atk": 0.30, "aspd": 0.25},
+	"dan.tu_linh": {"name": "Tụ Linh Trận", "sect": "dan", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.5, "dur": 5.0, "every": 0.5, "hps": 3.0},
+	"dan.nhuyen_can": {"name": "Thập Hương Nhuyễn Cân Tán", "sect": "dan", "kind": "debuff", "cd": 9.0, "first": 3.0, "r": 1.5, "dur": 5.0, "amt": 0.30, "cap": 0.6},
+}
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 ## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
 const DAN_HEAL_BASE := 0.0
