@@ -247,7 +247,6 @@ var _slow := 1.0 # hệ số tốc trận hiện tại (0 = đứng, 1 = thườ
 var _alpha := 1.0 # nội suy giữa hai bước trận (cảnh đọc để đặt hiệu ứng theo người)
 var _tk_add: Control = null # lớp con hoà cộng sáng của cảnh
 var _tk_ui: Control = null # lớp con chữ trạng thái của cảnh
-static var _tk_names := {}
 static var _tk_kind_skill := {}
 
 func _ready() -> void:
@@ -917,14 +916,6 @@ func _draw_hl_name() -> void:
 	draw_set_transform(q[0], 0.0, Vector2(HL_NAME_K, HL_NAME_K))
 	_draw_callout(String(_hl.name), Vector2.ZERO, CALLOUT_LIFE - float(_hl.t), a)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Chữ nổi là tên tuyệt kĩ (Actives._callout) — ẩn, tên chỉ hiện lúc người đó được phóng (_draw_hl_name).
-func _is_tk_name(text: String) -> bool:
-	if _tk_names.is_empty():
-		for k in VK.ACTIVES:
-			_tk_names[String(VK.ACTIVES[k].name)] = true
-	return _tk_names.has(text)
 
 
 ## Đặt phép vẽ cho nét kế tiếp trên sân: phép phóng _cam × rung màn × (pos, rot, scl).
@@ -1997,11 +1988,8 @@ func _draw_battle() -> void:
 		var on_u: bool = f.get("on_unit", false)
 		var p := Vector2(xp(f.pos) + f.jx, (gy(r) - 96 * sc(r) if on_u else gy(r) - 64 * sc(r)) + f.dy)
 		var color := Color(f.col, clampf(f.life * 1.6, 0.0, 1.0))
-		if f.get("skill", false): # tên bị động vừa kích hoạt (passive_fx.callout)
-			if _is_tk_name(String(f.text)):
-				continue # tên tuyệt kĩ: hiện lúc phóng tới người ra chiêu (_draw_hl_name)
-			_draw_callout(f.text, p, float(f.life), color.a * lerpf(1.0, 0.3, _hl_env())) # đang phóng tuyệt kĩ: tên bị động lùi lại
-			continue
+		if f.get("skill", false): # tên chiêu nổi (passive_fx.callout / Actives._callout): không vẽ —
+			continue # bị động không hiện tên; tên tuyệt kĩ chỉ hiện lúc phóng tới người ra chiêu (_draw_hl_name)
 		if _uses_damage_font(f.text):
 			_draw_damage_number(f.text, p, color, float(f.life), DAMAGE_SIZE.get(f.get("kind", ""), 22))
 		else:
