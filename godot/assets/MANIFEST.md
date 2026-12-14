@@ -456,3 +456,19 @@ Sinh bằng `python tools/make_anim.py puppet tools/anim/<tên>_idle.json` từ 
 | enemies_chibi/yeu_vu.png | 192×192 | Yêu Vu — vu yêu mặt nạ quỷ gỗ, áo lông, trượng xương treo chuông, lửa xanh lục | `v2/masked-demon-shaman.png` |
 | anim/{hac_nha,bao_thi,yeu_vu}_walk.png | 16 khung, 12 fps, lưới 4×4 | `make_anim.py auto tools/anim/auto/<tên>_walk.json` (preset walk, facing left; Hắc Nha `legs` 0,12 vì bay) | từ ảnh chibi |
 | anim/{hac_nha,bao_thi,yeu_vu}_bite.png | 4 khung, 9 fps, lưới 2×2, không lặp | Người dùng cung cấp (2026-12-11). Hắc Nha dùng nguyên. Bạo Thi bản gốc vẽ nhân vật nhỏ (~100 px so với ~170 px ảnh tĩnh) nên phóng LANCZOS ×1,7, neo chân vào chân ảnh tĩnh. Yêu Vu bản 3 (`yeu_vu_bite_v3.png`, 384×384 đúng khung) chỉ nhích lên 3 px cho chân khớp ảnh tĩnh (bản 2 `yeu_vu_bite_v2.webp` không dùng). Gốc lưu ở `output/yeu-moi-src/bite-goc/` | người dùng |
+
+
+## fx/tran/* — trận đồ tuyệt kĩ
+
+Prompt P dùng chung cho cả sáu ô trong một lượt ImageGen, bật nền trong suốt.
+
+> Three by two regular atlas, landscape 3:2, six separate equal square cells, invisible grid, generous clear gutters. Each cell contains ONE complete perfectly centered circular design. Top row: 1 gold double annulus with eight inward straight jian swords and abstract sword runes; 2 jade green annulus of medicinal leaves curling vines and abstract alchemy marks; 3 pure grayscale double annulus with six lightning prongs and jagged talisman marks. Top row centers entirely EMPTY. Bottom row complementary rotating cores: 1 warm gold sharp hollow eight-point blade star with detached diamond sparks aligned to tips; 2 jade green swirling eight-petal open lotus with detached dewdrop sparks; 3 pure white gray six-point hexagonal thunder star with angular lightning linking vertices and detached pointed sparks. Keep core motifs relatively compact with isolated sparks further out. All motifs sparse open thick calligraphic strokes, soft luminous edges, transparent interiors. Top-down perfectly circular glowing magic formation sigil, chinese xianxia talisman runes, ink brush line art with soft light glow, transparent background, centered, symmetrical, no perspective, no text, no shadow. No frames, no labels, no scene, no dark outlines. Readable at small size.
+
+| File | Kích thước | Prompt đã dùng | Ghi chú |
+|---|---|---|---|
+| fx/tran/dai_canh_ngoai.png | 1024×1024 | P, trên trái | Vành kim, tám kiếm hướng tâm |
+| fx/tran/dai_canh_trong.png | 1024×1024 | P, dưới trái | Sao tám mũi kiếm, tâm rỗng |
+| fx/tran/tu_linh_ngoai.png | 1024×1024 | P, trên giữa | Dây lá, phù linh dược xanh Mộc |
+| fx/tran/tu_linh_trong.png | 1024×1024 | P, dưới giữa | Sen xoáy tám cánh và giọt linh khí |
+| fx/tran/loi_tran_ngoai.png | 1024×1024 | P, trên phải | Vành kép, sáu chấu sét, RGB trung tính |
+| fx/tran/loi_tran_trong.png | 1024×1024 | P, dưới phải | Sao sáu đỉnh gấp khúc, dùng modulate |
