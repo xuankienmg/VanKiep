@@ -60,6 +60,14 @@ const SCENES := [
 	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": SEG_T_ZONE,
 		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach"]],
 		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
+	# Chiêu ra trong lúc chiêu trước đang trình diễn (phần tử thứ 7 = giây trận ra chiêu): Ngự Lôi tụ lôi (trận chạy chậm)
+	# thì Sư Tử Hống ra tay; Lục Mạch đang bắn thì Lục Mạch thứ hai ra tay. Mỗi chiêu phải có đủ cảnh.
+	{"id": "loi.ngu_loi", "el": "Hỏa", "at": [1.6, 0.3], "extra": true, "t": 8.0,
+		"allies": [["the", "Thổ", 2.4, 1.7, 1.0, "the.su_tu_hong", 0.6]],
+		"enemies": [["quy", "Kim", 4.3, 0.3, 1.3], ["lang", "Mộc", 3.4, 1.7], ["lang", "Thủy", 3.5, 1.0]]},
+	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": 8.0,
+		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach", 0.5]],
+		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
 ]
 
 var main
@@ -187,7 +195,7 @@ func _start(i: int) -> void:
 	for al in sc.allies:
 		var o := _unit(G, String(al[0]), String(al[1]), String(al[5]) if al.size() > 5 else "", float(al[2]), float(al[3]))
 		if al.size() > 5:
-			twins[o.id] = true
+			twins[o.id] = float(al[6]) if al.size() > 6 else CAST_AT
 		else:
 			o.erase("tk")
 		G.units.append(o)
@@ -205,7 +213,7 @@ func _start(i: int) -> void:
 		e.dmg = ENEMY_DMG
 		e.sp = float(e.sp) * ENEMY_SP_K
 	for fu in b.units:
-		fu.act_next = CAST_AT if fu.u.id == caster.id or twins.has(fu.u.id) else 999.0 # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
+		fu.act_next = CAST_AT if fu.u.id == caster.id else float(twins.get(fu.u.id, 999.0)) # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
 		fu.hp = float(fu.max_hp) * float(hp_k.get(fu.u.id, 1.0))
 	main.bview.speed = demo_speed
 	main.bview.start(b)
