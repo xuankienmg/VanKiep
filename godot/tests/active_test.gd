@@ -25,6 +25,7 @@ func _init() -> void:
 	test_data()
 	test_game()
 	test_timing()
+	test_dan()
 	test_loi()
 	test_kiem()
 	test_the()
@@ -117,6 +118,21 @@ func test_game() -> void:
 
 
 ## Trận thử: specs = [[môn, id tuyệt kĩ, pos, row], ...]; hàng đợi yêu trống.
+## Battle xếp đệ tử theo hàng rồi vị trí (không theo thứ tự khai báo): tìm theo môn / toạ độ.
+func by_sect(b, sect: String):
+	for u in b.units:
+		if u.sect == sect:
+			return u
+	return null
+
+
+func at(b, pos: float, row: float):
+	for u in b.units:
+		if is_equal_approx(float(u.pos), pos) and is_equal_approx(float(u.row), row):
+			return u
+	return null
+
+
 func arena(specs: Array):
 	var g = Game.new(1)
 	for s in specs:
@@ -333,3 +349,48 @@ func test_loi() -> void:
 	b4.units[0].alive = false
 	ticks(b4, 5, ev4)
 	check(ev4.is_empty() and b4.zones.is_empty(), "Người ra chiêu gục khi đang tụ: mất chiêu")
+
+
+func test_dan() -> void:
+	print("== Đại Hoàn Đan")
+	var b = arena([["dan", "dan.dai_hoan", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.5, 1.0], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 3.0, 2.0], ["kiem", "kiem.luu_tinh", 8.0, 1.0]])
+	var e = dummy(b, 9.5)
+	var du = by_sect(b, "dan")
+	var k1 = at(b, 3.5, 1.0)
+	Actives.cast(b, du, [])
+	check(is_equal_approx(Actives.might(k1), 0.3) and is_equal_approx(Actives.haste(k1), 0.25), "3 đồng đội công cao nhất trong bán kính 3: +30% công, +25% tốc đánh")
+	check(is_equal_approx(Actives.might(du), 0.0) and is_equal_approx(Actives.might(at(b, 8.0, 1.0)), 0.0), "Đan sư công thấp và người ngoài bán kính không nhận")
+	check(is_equal_approx(PassiveFx.strike(b, k1, e, 10.0)[0], 13.0) and is_equal_approx(PassiveFx.power(k1), 1.0), "Đòn đánh 10 → 13; không đổi hệ số hồi máu")
+	ticks(b, 51, [])
+	check(is_equal_approx(Actives.haste(k1), 0.0), "Hết 5s mất buff")
+	print("== Tụ Linh Trận")
+	var b2 = arena([["dan", "dan.tu_linh", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 9.0, 1.0]])
+	var near = at(b2, 3.0, 0.0)
+	var far = at(b2, 9.0, 1.0)
+	var dan2 = by_sect(b2, "dan")
+	for o in [near, far]:
+		o.max_hp = 1000.0
+		o.hp = 100.0
+	var ev2: Array = []
+	Actives.cast(b2, dan2, ev2)
+	check(is_equal_approx(float(b2.zones[0].pos), 3.0) and is_equal_approx(float(dan2.lo_t), 5.0) and is_equal_approx(float(dan2.lo_pos), 3.0), "Trận đặt chỗ đông đồng đội; Bạo Khí Đan Hương đọc trận như lò")
+	ticks(b2, 50, ev2)
+	check(is_equal_approx(near.hp - 100.0, 15.0) and is_equal_approx(far.hp, 100.0), "10 nhịp × 1,5 = 15 máu trong trận; ngoài bán kính 2,5 không hồi")
+	print("== Thập Hương Nhuyễn Cân Tán")
+	var b3 = arena([["dan", "dan.nhuyen_can", 2.0, 1.0]])
+	var n1 = dummy(b3, 4.0)
+	var nb = dummy(b3, 4.2, 1.0, true)
+	var n2 = dummy(b3, 4.5)
+	var out = dummy(b3, 7.0)
+	var dn = by_sect(b3, "dan")
+	Actives.cast(b3, dn, [])
+	check(is_equal_approx(Actives.weak(n1), 0.3) and is_equal_approx(Actives.weak(n2), 0.3) and is_equal_approx(Actives.weak(nb), 0.15) and is_equal_approx(Actives.weak(out), 0.0), "Yêu trúng hương −30% (boss −15%), ngoài vùng không")
+	var hp0: float = dn.hp
+	b3.hit(n1, dn, 10.0)
+	check(is_equal_approx(hp0 - dn.hp, 7.0), "Yêu trúng hương đánh 10 chỉ còn 7")
+	ticks(b3, 51, [])
+	check(is_equal_approx(Actives.weak(n1), 0.0), "Hết 5s hết hương")
+	var b5 = arena([["dan", "dan.nhuyen_can", 2.0, 1.0, 5]])
+	var n5 = dummy(b5, 4.0)
+	Actives.cast(b5, by_sect(b5, "dan"), [])
+	check(is_equal_approx(Actives.weak(n5), 0.54), "Lv5: 30% × 1,8 = 54% (dưới trần 60%)")

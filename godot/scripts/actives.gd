@@ -456,16 +456,64 @@ static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 			v["link"] = true
 
 
+## Đại Hoàn Đan: n đồng đội có công cao nhất trong bán kính r (kể cả mình) được +% công, +% tốc đánh trong dur giây.
 static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var cand: Array = b.units.filter(func(o): return o.alive and float(b.dist(u, o)) <= float(a.r) + EPS)
+	cand.sort_custom(func(x, y): return float(x.dmg) > float(y.dmg) if absf(float(x.dmg) - float(y.dmg)) > EPS else x.ord < y.ord)
+	for i in mini(int(a.n), cand.size()):
+		var o = cand[i]
+		o.dh_t = float(a.dur)
+		o.dh_atk = float(a.atk) * pw
+		o.dh_aspd = float(a.aspd) * pw
+		_vfx(b, "dai_hoan_orb", o, o, "Kim", 0.5)
+		_vfx(b, "dai_hoan", o, o, "Kim", float(a.dur), true, o)
+	return true
 
 
+## Tụ Linh Trận: trận bán kính r tại đồng đội có nhiều đồng đội quanh nhất (hoà: thứ tự), dur giây; hồi ở _pulse.
+## Ghi lo_t/lo_pos/lo_row cho Bạo Khí Đan Hương (PassiveFx.tick đọc như lò đan cũ, bán kính VK.DAN_LO_RADIUS = r).
 static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var best = null
+	var bn := -1
+	for o in b.units:
+		if not o.alive:
+			continue
+		var n := 0
+		for p in b.units:
+			if p.alive and float(b.dist(p, o)) <= float(a.r) + EPS:
+				n += 1
+		if n > bn:
+			best = o
+			bn = n
+	if best == null:
+		return false
+	var z := {"kind": "heal_array", "src": u, "pos": float(best.pos), "row": float(best.row), "r": float(a.r),
+		"left": float(a.dur), "next": float(b.t), "every": float(a.every),
+		"heal": float(a.hps) * float(u.pm) * pw * float(a.every)}
+	b.zones.append(z)
+	u.lo_t = float(a.dur)
+	u.lo_pos = z.pos
+	u.lo_row = z.row
+	var v1: Dictionary = _vfx(b, "tu_linh_lap", z, z, "Mộc", 0.8)
+	v1.on_enemy = false
+	var v2: Dictionary = _vfx(b, "tu_linh", z, z, "Mộc", float(a.dur), true)
+	v2.on_enemy = false
+	return true
 
 
+## Thập Hương Nhuyễn Cân Tán: yêu trong bán kính r quanh yêu đông nhất trong tầm bị −amt×power (trần cap; boss nửa).
 static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var c = _crowd(b, u, float(u.range), float(a.r))
+	if c == null:
+		return false
+	var amt: float = minf(float(a.cap), float(a.amt) * pw)
+	_vfx(b, "nhuyen_can_rac", u, c, String(u.el), 0.6)
+	for e in b.enemies:
+		if e.alive and float(b.dist(e, c)) <= float(a.r) + EPS:
+			e.nc_amt = maxf(weak(e), amt * (0.5 if e.boss else 1.0))
+			e.nc_t = maxf(float(e.nc_t), float(a.dur))
+			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
+	return true
 
 
 ## Một nhịp của vùng z.
@@ -491,6 +539,12 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS:
 					ev.append([u, o, float(z.dmg)])
 					PassiveFx.apply_slow(o, float(z.slow), float(z.slow_dur))
+		"heal_array": # Tụ Linh Trận: đồng đội đứng trong trận hồi máu
+			for o in b.units:
+				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS and float(o.max_hp) - float(o.hp) > EPS:
+					var amt: float = minf(float(z.heal), float(o.max_hp) - float(o.hp))
+					o.hp = float(o.hp) + amt
+					b.add_num(o, amt, "heal", C_HEAL)
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).
