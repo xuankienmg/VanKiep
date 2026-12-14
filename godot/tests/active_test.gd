@@ -29,6 +29,7 @@ func _init() -> void:
 	test_loi()
 	test_kiem()
 	test_the()
+	test_sua_loi()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -394,3 +395,61 @@ func test_dan() -> void:
 	var n5 = dummy(b5, 4.0)
 	Actives.cast(b5, by_sect(b5, "dan"), [])
 	check(is_equal_approx(Actives.weak(n5), 0.54), "Lv5: 30% × 1,8 = 54% (dưới trần 60%)")
+
+
+func test_sua_loi() -> void:
+	print("== Sửa lỗi tuyệt kĩ")
+	# 1. Giáp Minh Vương hấp thụ trước: hết giờ không ăn mất giáp nơi khác
+	var b = arena([["the", "the.minh_vuong", 3.0, 1.0]])
+	var e = dummy(b, 4.0)
+	e.dmg = 10.0
+	var mv = b.units[0]
+	mv.shield = 20.0 # giáp từ nguồn khác
+	Actives.cast(b, mv, [])
+	mv.dr_pct = 0.0 # bỏ giảm sát thương để đo thẳng phần giáp
+	var part: float = 0.3 * float(mv.max_hp)
+	b.hit(e, mv, part)
+	check(is_equal_approx(float(mv.shield), 20.0) and is_equal_approx(float(mv.tk_sh), 0.0), "Giáp Minh Vương hấp thụ trước, tk_sh giảm theo: giáp %s / tk_sh %s" % [mv.shield, mv.tk_sh])
+	ticks(b, 41, [])
+	check(is_equal_approx(float(mv.shield), 20.0), "Hết pháp tướng: không ăn giáp nơi khác (còn %s)" % mv.shield)
+	# 2. Tầm khiêu khích trừ thân boss
+	var b2 = arena([["the", "the.minh_vuong", 3.0, 1.0]])
+	var bs = dummy(b2, 5.3, 1.0, true)
+	bs["body"] = 0.5
+	Actives.cast(b2, b2.units[0], [])
+	check(Actives.taunter(b2, bs, b2.units) == b2.units[0], "Boss có body 0,5 cách 2,3: khiêu khích tới (d - body <= 2)")
+	var bn = dummy(b2, 5.3, 1.0, true)
+	check(Actives.taunter(b2, bn, b2.units) == null, "Không có body cách 2,3: ngoài tầm")
+	# 3. Hẹn giờ không mất 0,1s ở bước thi triển (đo bằng step)
+	var b3 = arena([["loi", "loi.ngu_loi", 2.0, 1.0]])
+	var m = dummy(b3, 3.0)
+	b3.units[0].act_next = 0.5
+	var cast_n := -1
+	var hit_n := -1
+	for i in 40:
+		b3.step()
+		if cast_n < 0 and vfx_n(b3, "tk_charge") > 0:
+			cast_n = b3.n
+		if hit_n < 0 and float(m.stun_t) > 0.0:
+			hit_n = b3.n
+	check(cast_n > 0 and hit_n - cast_n == 5, "Ngự Lôi giáng đúng 5 bước (0,5s) sau bước thi triển: cast %d, hit %d" % [cast_n, hit_n])
+	var b4 = arena([["the", "the.minh_vuong", 3.0, 1.0]])
+	dummy(b4, 4.0)
+	b4.units[0].act_next = 0.3
+	var cnt := 0
+	var started := false
+	for i in 60:
+		b4.step()
+		if float(b4.units[0].taunt_t) > 0.0:
+			started = true
+		if started and float(b4.units[0].taunt_t) > 0.01:
+			cnt += 1
+	check(started and cnt == 40, "Khiêu khích kéo đủ 4,0s qua step (%d bước)" % cnt)
+	# 4. Đại Hoàn Đan yếu không đè mạnh
+	var b5 = arena([["dan", "dan.dai_hoan", 3.0, 1.0, 5], ["kiem", "kiem.luu_tinh", 3.5, 1.0]])
+	var du = by_sect(b5, "dan")
+	var k = by_sect(b5, "kiem")
+	Actives.cast(b5, du, [])
+	du.tk_lv = 1
+	Actives.cast(b5, du, [])
+	check(is_equal_approx(Actives.might(k), 0.54) and is_equal_approx(Actives.haste(k), 0.25 * 1.8), "Lv5 rồi Lv1: giữ buff mạnh hơn (%s)" % Actives.might(k))

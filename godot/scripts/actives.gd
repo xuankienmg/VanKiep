@@ -159,7 +159,7 @@ static func taunter(b, e, pool: Array):
 		if not u.alive or float(u.get("taunt_t", 0.0)) <= 0.0:
 			continue
 		var d: float = b.dist(u, e)
-		if d > float(u.taunt_r) + EPS:
+		if d - float(e.get("body", 0.0)) > float(u.taunt_r) + EPS: # trừ thân boss to như _roar
 			continue
 		if d < bd - EPS or (absf(d - bd) <= EPS and best != null and u.ord < best.ord):
 			best = u
@@ -462,9 +462,10 @@ static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	cand.sort_custom(func(x, y): return float(x.dmg) > float(y.dmg) if absf(float(x.dmg) - float(y.dmg)) > EPS else x.ord < y.ord)
 	for i in mini(int(a.n), cand.size()):
 		var o = cand[i]
-		o.dh_t = float(a.dur)
-		o.dh_atk = float(a.atk) * pw
-		o.dh_aspd = float(a.aspd) * pw
+		var fresh: bool = float(o.get("dh_t", 0.0)) <= 0.0 # đang có buff: giữ mức mạnh hơn, không để chiêu yếu đè
+		o.dh_t = float(a.dur) if fresh else maxf(float(o.dh_t), float(a.dur))
+		o.dh_atk = float(a.atk) * pw if fresh else maxf(float(o.get("dh_atk", 0.0)), float(a.atk) * pw)
+		o.dh_aspd = float(a.aspd) * pw if fresh else maxf(float(o.get("dh_aspd", 0.0)), float(a.aspd) * pw)
 		_vfx(b, "dai_hoan_orb", o, o, "Kim", 0.5)
 		_vfx(b, "dai_hoan", o, o, "Kim", float(a.dur), true, o)
 	return true

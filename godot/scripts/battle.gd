@@ -658,6 +658,8 @@ func step() -> void:
 
 	# đánh & thần thông
 	var ev: Array = []
+	if TK_ON: # đếm giờ tuyệt kĩ trước lượt thi triển: hiệu ứng mới tạo ở bước này không bị trừ 0,1s ngay
+		Actives.tick(self, ev, DT)
 	for u in alive_u:
 		# Đan sư: "cd" dành cho hồi máu, đánh thường dùng "acd" riêng
 		var ck := "acd" if u.sect == "dan" else "cd"
@@ -693,8 +695,6 @@ func step() -> void:
 				e0.stun_t = maxf(e0.stun_t, 0.75 if e0.boss else 1.5)
 				add_vfx("thien_loi", e0.pos, e0.pos, Color(1, 0.9, 0.5), 0.5, e0.row, e0.row, u.el)
 				add_fx(e0.pos, "Choáng!", C_YEL, -20.0, true, false, e0.row)
-	if TK_ON:
-		Actives.tick(self, ev, DT)
 	for e in alive_e:
 		if not e.alive or e.stun_t > 0.0:
 			continue

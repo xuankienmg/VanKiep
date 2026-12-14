@@ -269,6 +269,7 @@ static func incoming(b, src, tgt, d: float) -> Array:
 	if sh > 0.0 and d > 0.0:
 		var ab := minf(sh, d)
 		tgt["shield"] = sh - ab
+		tgt["tk_sh"] = maxf(0.0, float(tgt.get("tk_sh", 0.0)) - ab) # giáp Minh Vương hấp thụ trước
 		d -= ab
 		emit(b, "shield_start", tgt, tgt, 1.0)
 	return [d, pre]
