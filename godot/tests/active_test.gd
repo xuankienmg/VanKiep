@@ -24,6 +24,7 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	test_data()
 	test_game()
+	test_timing()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -110,3 +111,89 @@ func test_game() -> void:
 	var pre2: Dictionary = gm.merge_preview(t.id, u2.id)
 	check(pre2.tk_to == "kiem.dai_canh" and not "\n".join(Game.merge_preview_lines(pre2)).contains("Tuyệt kĩ"), "Khác chiêu cấp thấp hơn: giữ nguyên, không có dòng tuyệt kĩ")
 	check(not pre2.has("learn_active"), "Bỏ khoá learn_active")
+
+
+## Trận thử: specs = [[môn, id tuyệt kĩ, pos, row], ...]; hàng đợi yêu trống.
+func arena(specs: Array):
+	var g = Game.new(1)
+	for s in specs:
+		var u = g.make_unit(s[0])
+		u.skills = {}
+		u.el = "Thổ"
+		u.tk = s[1]
+		u.tk_lv = int(s[4]) if s.size() > 4 else 1
+		u.pos = float(s[2])
+		u.row = float(s[3])
+		g.units.append(u)
+	var b = g.begin_battle()
+	b.q.clear()
+	return b
+
+
+## Yêu đứng im, không đánh, máu khổng lồ (cùng hành Thổ với đệ tử: không khắc).
+func dummy(b, pos: float, row := 1.0, boss := false):
+	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
+	e.hp = 1e9
+	e.max_hp = 1e9
+	e.dmg = 0.0
+	e.sp = 0.0
+	e.boss = boss
+	return e
+
+
+## Áp các đòn trong ev như battle.step.
+func resolve(b, ev: Array) -> void:
+	for x in ev:
+		b.hit(x[0], x[1], x[2])
+	ev.clear()
+
+
+## Chạy riêng phần tuyệt kĩ n bước 0,1 s (yêu không đi, không đánh) — đo tác dụng vùng/hàng đợi.
+func ticks(b, n: int, ev: Array) -> void:
+	for i in n:
+		Actives.tick(b, ev, 0.1)
+		b.t = snappedf(b.t + 0.1, 0.001)
+
+
+func lost(e) -> float:
+	return 1e9 - float(e.hp)
+
+
+func vfx_n(b, kind: String) -> int:
+	return b.vfx.filter(func(v): return v.kind == kind).size()
+
+
+## Thời điểm (giây) các lần vfx kind xuất hiện khi chạy step() tới max_t.
+func cast_times(b, kind: String, max_t: float) -> Array:
+	var times := []
+	var seen := 0
+	while b.t < max_t and b.over == "":
+		var t0: float = b.t # step() đặt t = n/10 ở đầu bước và tăng lên bước sau ở cuối: lấy t trước khi chạy
+		b.step()
+		var c := vfx_n(b, kind)
+		if c > seen:
+			times.append(snappedf(t0, 0.01))
+			seen = c
+	return times
+
+
+func test_timing() -> void:
+	print("== Nhịp dùng tuyệt kĩ")
+	var b1 = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0]])
+	dummy(b1, 9.0)
+	var t1: Array = cast_times(b1, "tk_luu_tinh", 9.0)
+	check(t1.size() == 2 and is_equal_approx(t1[0], 2.0) and is_equal_approx(t1[1], 8.0), "Lv1: dùng ở giây 2 (first) rồi 8 (+CD 6): %s" % str(t1))
+	var b3 = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0, 3]])
+	dummy(b3, 9.0)
+	var t3: Array = cast_times(b3, "tk_luu_tinh", 8.0)
+	check(t3.size() == 2 and is_equal_approx(t3[1], 7.4), "Lv3: CD 5,4s → lần hai ở giây 7,4: %s" % str(t3))
+	Battle.TK_ON = false
+	var b0 = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0]])
+	dummy(b0, 9.0)
+	check(cast_times(b0, "tk_luu_tinh", 5.0).is_empty(), "Battle.TK_ON = false: không dùng tuyệt kĩ")
+	Battle.TK_ON = true
+	var bn = arena([["the", "the.su_tu_hong", 1.0, 1.0]])
+	dummy(bn, 9.0)
+	var ev: Array = []
+	check(not Actives.cast(bn, bn.units[0], ev) and ev.is_empty() and vfx_n(bn, "tk_su_tu_hong") == 0, "Không có yêu trong bán kính: bỏ lượt, không hình")
+	check(Actives.taunter(bn, bn.enemies[0], bn.units) == null and is_equal_approx(Actives.weak(bn.enemies[0]), 0.0) and is_equal_approx(Actives.haste(bn.units[0]), 0.0), "Trạng thái tuyệt kĩ mặc định rỗng")

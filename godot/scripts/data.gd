@@ -16,9 +16,7 @@ const A := "res://assets/"
 const DAN_HEAL_MULT := 0.7
 const DAN_ACTIVE_HEAL := 18.0 * DAN_HEAL_MULT # (cũ) Linh Đan Phổ Tế hồi tức thì cả đội, giữ để so sánh cân bằng
 ## Thanh Mộc Đan Lô (chủ động Đan sư, đặc tả 2026-12-04-dan-su-nu-ky-nang-design.md): hồi dần theo vùng quanh Đan sư.
-const DAN_LO_RADIUS := 2.5
-const DAN_LO_HPS := 3.5
-const DAN_LO_DUR := 4.0
+const DAN_LO_RADIUS := 2.5 # bán kính Bạo Khí Đan Hương quanh Tụ Linh Trận
 const DAN_REVIVE_INV := 1.5 # Cửu Chuyển Hoàn Hồn Đan: miễn sát thương sau khi hồi sinh
 ## Đặc tính bẩm sinh theo môn (static var để test/bot cân bằng chỉnh thử; spec 2026-12-07-vai-mon-phai-design.md).
 static var LOI_SPLASH_PCT := 0.40 # Lôi bạo: % sát thương đòn thường lan ra yêu quanh mục tiêu
@@ -37,25 +35,21 @@ const SECT := {
 	"the": {
 		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 3.5, "aspd": 1.25, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
-		"active": {"name": "Kim Cương Chấn", "desc": "Mỗi 7s: dậm đất, 10 sát thương mọi yêu trong bán kính 1,5 và choáng 0,8s", "cd": 7.0, "first": 3.0},
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
 		"name": "Kiếm tu", "short": "Kiếm", "hp": 22.0, "dmg": 9.0, "aspd": 0.8, "range": 4.0,
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
-		"active": {"name": "Ngự Kiếm Phi Hành", "desc": "Mỗi 6s: phi kiếm đánh yêu gần tông môn nhất trên toàn sân, 3× sát thương", "cd": 6.0, "first": 2.0},
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
 	"loi": {
 		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 3.5, "aspd": 1.5, "range": 3.0,
 		"sprite": A + "characters/loi_phu_su.png", "portrait": A + "characters/portrait_loi_phu_su.png",
-		"active": {"name": "Lôi Võng", "desc": "Mỗi 7s: tối đa 3 yêu trong tầm chịu 12 sát thương, chậm 50% trong 2s", "cd": 7.0, "first": 3.0},
 		"ult": ["Thiên Lôi Dẫn", "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"],
 	},
 	"dan": {
 		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 3.0, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
-		"active": {"name": "Thanh Mộc Đan Lô", "desc": "Mỗi 8s: lập lò đan tại chỗ, đồng môn trong bán kính 2,5 hồi %.1f HP/giây trong %ds" % [DAN_LO_HPS, int(DAN_LO_DUR)], "cd": 8.0, "first": 4.0},
 		"ult": ["Cửu Chuyển Hoàn Hồn Đan", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP, miễn sát thương 1,5s"],
 	},
 }

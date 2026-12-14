@@ -30,7 +30,7 @@ static func setup(f, effects: Array) -> void:
 	f["aura_aspd"] = 0.0
 	f["aura_pow"] = 0.0
 	f["lo_pow"] = 0.0  # buff công khi đứng trong lò đan có Bạo Khí Đan Hương
-	f["lo_t"] = 0.0    # lò đan của chính f còn cháy bao lâu (đặt ở battle._cast_active)
+	f["lo_t"] = 0.0    # lò / Tụ Linh Trận của chính f còn bao lâu (đặt ở Actives._heal_array)
 	f["dr_pct"] = 0.0  # giảm sát thương nhận tạm thời (từ Thanh Tâm Chú)
 	f["dr_t"] = 0.0
 	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch, Thanh Mộc Đan Lô)
@@ -154,7 +154,7 @@ static func splash_bonus(u, key: String) -> float:
 ## Sát thương một đòn của u lên tgt: base × (buff + aura + lò đan) × (bonus trạng thái, kết liễu) × (bạo kích).
 ## Trả [sát thương, có bạo kích không].
 static func strike(b, u, tgt, base: float) -> Array:
-	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)))
+	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)) + float(u.get("dh_atk", 0.0) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0)) # + Đại Hoàn Đan
 	var mul := 1.0
 	for e in fx(u, "bonus_vs_status"):
 		if tgt.stun_t > 0.0 or tgt.slow_t > 0.0:

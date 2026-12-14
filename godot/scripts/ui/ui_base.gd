@@ -26,6 +26,7 @@ const PlayUI = preload("res://scripts/play_ui.gd")
 
 const Shop = preload("res://scripts/shop.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Actives = preload("res://scripts/actives.gd")
 ## Tab của panel phải dock dưới (thứ tự hiển thị) và tên hiện
 const DOCK_TABS := ["roster", "shop", "bag", "stats"]
 const DOCK_TAB_NAMES := {"roster": "Đội hình", "shop": "Phường Thị", "bag": "Túi đan", "stats": "Thống kê"}

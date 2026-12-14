@@ -115,3 +115,263 @@ static func tooltip(id: String, lv: int) -> String:
 	for l in range(1, VK.TK_MAX_LV + 1):
 		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, text(id, l)])
 	return "\n".join(lines)
+
+
+# ======================================================================
+# Trong trận. b = Battle (RefCounted), u = đệ tử trong trận (dict), ev = [[nguồn, đích, sát thương], ...]
+# (battle.step áp qua hit(): ngũ hành, né, giáp, credit đều tính). Tất định: không dùng ngẫu nhiên.
+# ======================================================================
+
+## Gắn trạng thái tuyệt kĩ vào đệ tử f khi vào trận (battle._init).
+static func setup_unit(f, u) -> void:
+	f["tk"] = unit_tk(u)
+	f["tk_lv"] = unit_lv(u)
+	f["act_next"] = float(VK.ACTIVES[f.tk].first) # thời điểm dùng kế tiếp
+	f["taunt_t"] = 0.0  # Bất Động Minh Vương: khiêu khích còn bao lâu
+	f["taunt_r"] = 0.0
+	f["tk_sh"] = 0.0    # phần giáp do Minh Vương cấp (hết giờ thì mất phần còn lại)
+	f["tk_sh_t"] = 0.0
+	f["dh_t"] = 0.0     # Đại Hoàn Đan: buff công / tốc đánh
+	f["dh_atk"] = 0.0
+	f["dh_aspd"] = 0.0
+
+
+## Mức debuff Nhuyễn Cân đang có trên yêu e (0 nếu hết hạn).
+static func weak(e) -> float:
+	return float(e.get("nc_amt", 0.0)) if float(e.get("nc_t", 0.0)) > 0.0 else 0.0
+
+
+## % tốc đánh cộng thêm từ Đại Hoàn Đan.
+static func haste(u) -> float:
+	return float(u.get("dh_aspd", 0.0)) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0
+
+
+## % công cộng thêm từ Đại Hoàn Đan (PassiveFx.strike đọc).
+static func might(u) -> float:
+	return float(u.get("dh_atk", 0.0)) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0
+
+
+## Đệ tử đang khiêu khích yêu e (Minh Vương còn hạn, e trong bán kính), gần nhất; null nếu không có.
+static func taunter(b, e, pool: Array):
+	var best = null
+	var bd := INF
+	for u in pool:
+		if not u.alive or float(u.get("taunt_t", 0.0)) <= 0.0:
+			continue
+		var d: float = b.dist(u, e)
+		if d > float(u.taunt_r) + EPS:
+			continue
+		if d < bd - EPS or (absf(d - bd) <= EPS and best != null and u.ord < best.ord):
+			best = u
+			bd = d
+	return best
+
+
+## Tới lượt thì dùng tuyệt kĩ (battle.step gọi cho mỗi đệ tử còn sống, sau đòn thường). Không có mục tiêu: mất lượt.
+static func try_cast(b, u, ev: Array) -> void:
+	if b.t < float(u.act_next) - EPS:
+		return
+	u.act_next = float(u.act_next) + cd(String(u.tk), int(u.tk_lv))
+	cast(b, u, ev)
+
+
+## Thi triển tuyệt kĩ của u ngay. Trả false nếu không có mục tiêu (không hình, không tác dụng).
+static func cast(b, u, ev: Array) -> bool:
+	var a: Dictionary = VK.ACTIVES[String(u.tk)]
+	var pw: float = power(int(u.tk_lv))
+	var ok := false
+	match String(a.kind):
+		"roar": ok = _roar(b, u, a, pw, ev)
+		"guard": ok = _guard(b, u, a, pw, ev)
+		"dash": ok = _dash(b, u, a, pw, ev)
+		"sky_strike": ok = _sky_strike(b, u, a, pw, ev)
+		"sword_array": ok = _sword_array(b, u, a, pw, ev)
+		"six_beams": ok = _six_beams(b, u, a, pw, ev)
+		"net": ok = _net(b, u, a, pw, ev)
+		"field": ok = _field(b, u, a, pw, ev)
+		"smite": ok = _smite(b, u, a, pw, ev)
+		"buff": ok = _buff(b, u, a, pw, ev)
+		"heal_array": ok = _heal_array(b, u, a, pw, ev)
+		"debuff": ok = _debuff(b, u, a, pw, ev)
+	if ok:
+		_vfx(b, "charge", u, u, String(u.el), 0.3)
+		_callout(b, u, String(a.name))
+		u.atk_t = 0.28
+	return ok
+
+
+## Mỗi bước: đếm giờ trạng thái, chạy các vùng / hàng đợi trong b.zones (sát thương thêm vào ev).
+static func tick(b, ev: Array, dt: float) -> void:
+	for u in b.units:
+		u.taunt_t = maxf(0.0, float(u.get("taunt_t", 0.0)) - dt)
+		u.dh_t = maxf(0.0, float(u.get("dh_t", 0.0)) - dt)
+		if float(u.get("tk_sh_t", 0.0)) > 0.0:
+			u.tk_sh_t = maxf(0.0, float(u.tk_sh_t) - dt)
+			if u.tk_sh_t <= 0.0: # hết pháp tướng: mất phần giáp Minh Vương còn lại
+				u.shield = maxf(0.0, float(u.shield) - minf(float(u.tk_sh), float(u.shield)))
+				u.tk_sh = 0.0
+	for e in b.enemies:
+		e.nc_t = maxf(0.0, float(e.get("nc_t", 0.0)) - dt)
+	var keep: Array = []
+	for z in b.zones:
+		if _zone(b, z, ev, dt):
+			keep.append(z)
+	b.zones = keep
+
+
+## Một mục trong b.zones; trả true nếu còn giữ.
+static func _zone(b, z: Dictionary, ev: Array, dt: float) -> bool:
+	var u = z.src
+	match String(z.kind):
+		"beams": # Lục Mạch Thần Kiếm: mỗi `every` giây một đạo
+			if not u.alive:
+				return false
+			if b.t >= float(z.next) - EPS:
+				z.next = float(z.next) + float(z.every)
+				_beam_shot(b, z, ev)
+				z.shots = int(z.shots) - 1
+			return int(z.shots) > 0
+		"smite": # Ngự Lôi Chân Quyết: tụ lôi rồi giáng
+			z.left = float(z.left) - dt
+			if float(z.left) > EPS:
+				return true
+			if u.alive:
+				_smite_fire(b, u, z.a, float(z.pw), ev)
+			return false
+	# vùng có nhịp: Đại Canh Kiếm Trận, Lôi Trận, Tụ Linh Trận
+	if b.t >= float(z.next) - EPS:
+		z.next = float(z.next) + float(z.every)
+		_pulse(b, z, ev)
+	z.left = float(z.left) - dt
+	return float(z.left) > EPS
+
+
+## Yêu (trong tầm reach của u) có nhiều yêu còn sống trong bán kính r quanh nó nhất; hoà: gần u hơn. null nếu không có.
+static func _crowd(b, u, reach: float, r: float):
+	var best = null
+	var bn := -1
+	for e in b.in_range(u, b.enemies, reach):
+		var n := 0
+		for o in b.enemies:
+			if o.alive and b.dist(o, e) <= r + EPS:
+				n += 1
+		if n > bn:
+			best = e
+			bn = n
+	return best
+
+
+## Yêu cùng hàng (lệch độ sâu ≤ 0,5) ngay phía sau tg (xa tông môn hơn) trong khoảng r; null nếu không có.
+static func _behind(b, tg, r: float):
+	var best = null
+	for o in b.enemies:
+		if not o.alive or o == tg or absf(float(o.row) - float(tg.row)) > 0.5 + EPS:
+			continue
+		var dx: float = float(o.pos) - float(tg.pos)
+		if dx < -EPS or dx > r + EPS:
+			continue
+		if best == null or float(o.pos) < float(best.pos) - EPS or (absf(float(o.pos) - float(best.pos)) <= EPS and o.ord < best.ord):
+			best = o
+	return best
+
+
+static func _stun(e, s: float) -> void:
+	e.stun_t = maxf(float(e.stun_t), s * (0.5 if e.boss else 1.0))
+
+
+## Phát vfx "tk_<kind>" cho lớp hiển thị (from/to: người, yêu hoặc tâm vùng {pos,row}). hold: lặp suốt dur; ent: bám theo người này.
+static func _vfx(b, kind: String, from, to, el: String, dur: float, hold := false, ent = null) -> Dictionary:
+	b.add_vfx("tk_" + kind, float(from.pos), float(to.pos), VK.EL_COLOR.get(el, Color.WHITE), dur, float(from.row), float(to.row), el)
+	var v: Dictionary = b.vfx[b.vfx.size() - 1]
+	v["on_enemy"] = not bool(to.get("is_unit", false))
+	if hold:
+		v["hold"] = dur
+	if ent != null:
+		v["ent"] = ent
+	return v
+
+
+## Tên tuyệt kĩ nổi trên đầu người ra chiêu (nét bút như bị động: battle_view._draw_callout đọc f.skill).
+static func _callout(b, u, name: String) -> void:
+	b.add_fx(u.pos, name, VK.EL_COLOR[u.el], -6.0, true, true, u.row)
+	var f: Dictionary = b.fx[b.fx.size() - 1]
+	var n := 0 # trùng lúc với tên bị động: xếp tầng như PassiveFx.callout
+	for o in b.fx:
+		if not is_same(o, f) and o.get("skill", false) and o.life > 0.6 and absf(float(o.pos) - float(u.pos)) < 0.5 and absf(float(o.row) - float(u.row)) < 0.5:
+			n += 1
+	f.skill = true
+	f.life = 1.5
+	f.jx = 0.0
+	f.dy = -6.0 - 40.0 * n
+	f.dy0 = f.dy
+
+
+# ---- từng kiểu chiêu (Task 4–7 viết thân hàm) ----
+static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _six_beams(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
+	pass
+
+
+static func _net(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _field(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _smite(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
+	pass
+
+
+static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	return false
+
+
+static func _pulse(b, z: Dictionary, ev: Array) -> void:
+	pass
+
+
+## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).
+static func _sky_strike(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var tg = null
+	for e in b.enemies:
+		if e.alive and (tg == null or float(e.pos) < float(tg.pos) - EPS or (absf(float(e.pos) - float(tg.pos)) <= EPS and e.ord < tg.ord)):
+			tg = e
+	if tg == null:
+		return false
+	ev.append([u, tg, float(u.dmg) * float(a.mult) * pw])
+	var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
+	v["fall"] = true # lớp vẽ: kiếm rơi từ trên cao trước khi nổ
+	return true
