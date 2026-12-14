@@ -307,12 +307,36 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | loi | lightning/zap-hit | Lôi phù sư đánh thường |
 | heal | holy/heal | Đan sư hồi máu |
 | claw | melee/claw-swipe | yêu cào |
-| act_the | impacts/ground-slam | Kim Cương Chấn |
-| act_kiem | melee/heavy-cleave | Ngự Kiếm Phi Hành |
-| act_loi | lightning/lightning-strike | Lôi Võng |
-| act_dan | holy/blessing | Linh Đan Phổ Tế |
 | van_kiem | melee/dagger-flurry | Vạn Kiếm |
 | thien_loi | lightning/storm-cloud | Thiên Lôi |
+
+## fx/tk_* — hiệu ứng tuyệt kĩ chủ động (pixelfx, MIT)
+
+Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/active_fx_config.json --prefix tk`; mỗi kind xuất 5 màu theo linh căn thành `tk_<kind>_<hành>.png` + `.json`. Phát qua bảng `ACTIVE_FX` trong `battle_view.gd`. Nguồn và giấy phép: `fx/LICENSE-pixelfx.txt`.
+
+| kind | effect pixelfx | dùng cho |
+|---|---|---|
+| charge | arcane/spell-charge | tụ lực mọi tuyệt kĩ |
+| su_tu_hong | explosions/implosion | Sư Tử Hống (+ vòng sóng âm vẽ tay) |
+| minh_vuong_halo | holy/halo | Bất Động Minh Vương — hào quang |
+| minh_vuong_giap | scifi/force-field | Bất Động Minh Vương — khiên |
+| khang_long_dash | moves/dash-strike | Kháng Long Hữu Hối — lướt |
+| khang_long_hit | water/wave-crash | Kháng Long Hữu Hối — chưởng |
+| luu_tinh | melee/thrust | Lưu Tinh Nhất Kiếm (+ kiếm rơi vẽ tay) |
+| dai_canh_tran | arcane/rune-circle | Đại Canh Kiếm Trận — trận đồ |
+| dai_canh_hit | arcane/star-fall | Đại Canh Kiếm Trận — nhát chém |
+| luc_mach | arcane/arcane-beam | Lục Mạch Thần Kiếm |
+| tich_ta | lightning/lightning-strike | Tịch Tà Thần Lôi |
+| loi_tran | lightning/tesla-coil | Lôi Trận (+ trận đồ sét vẽ tay) |
+| ngu_loi_tu | lightning/charge-up | Ngự Lôi Chân Quyết — tụ lôi |
+| ngu_loi | holy/smite | Ngự Lôi Chân Quyết — thiên lôi |
+| ngu_loi_lan | lightning/spark-arc | Ngự Lôi Chân Quyết — sét lan |
+| dai_hoan_orb | arcane/arcane-orb | Đại Hoàn Đan — viên đan |
+| dai_hoan | status/rage | Đại Hoàn Đan — hào quang buff |
+| tu_linh_lap | arcane/magic-circle-cast | Tụ Linh Trận — lập trận |
+| tu_linh | arcane/rune-circle | Tụ Linh Trận — vòng trận |
+| nhuyen_can_rac | nature/spore-burst | Thập Hương Nhuyễn Cân Tán — rắc hương |
+| nhuyen_can | shadow/curse | Thập Hương Nhuyễn Cân Tán — khói mê bám yêu |
 
 ## enemies_chibi/ho_vuong_hu.png — Hồ Vương dáng hú
 
@@ -337,7 +361,7 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 |---|---|---|
 | arrow | projectiles/arrow (lặp, mũi ở trụ, quay phải) | dự phòng phi kiếm khi thiếu `proj_sword.png` |
 | missile | projectiles/magic-missile (one-shot: tụ → bay 112 px → nổ khung ~25) | `dan`, `heal` |
-| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi`, `act_loi` |
+| ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi` |
 
 ## fx/callout_brush.png — nét bút sau tên bị động
 

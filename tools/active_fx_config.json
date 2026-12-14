@@ -1,0 +1,23 @@
+{
+  "charge": "arcane/spell-charge",
+  "su_tu_hong": "explosions/implosion",
+  "minh_vuong_halo": "holy/halo",
+  "minh_vuong_giap": "scifi/force-field",
+  "khang_long_dash": "moves/dash-strike",
+  "khang_long_hit": "water/wave-crash",
+  "luu_tinh": "melee/thrust",
+  "dai_canh_tran": "arcane/rune-circle",
+  "dai_canh_hit": "arcane/star-fall",
+  "luc_mach": "arcane/arcane-beam",
+  "tich_ta": "lightning/lightning-strike",
+  "loi_tran": "lightning/tesla-coil",
+  "ngu_loi_tu": "lightning/charge-up",
+  "ngu_loi": "holy/smite",
+  "ngu_loi_lan": "lightning/spark-arc",
+  "dai_hoan_orb": "arcane/arcane-orb",
+  "dai_hoan": "status/rage",
+  "tu_linh_lap": "arcane/magic-circle-cast",
+  "tu_linh": "arcane/rune-circle",
+  "nhuyen_can_rac": "nature/spore-burst",
+  "nhuyen_can": "shadow/curse"
+}
