@@ -507,3 +507,39 @@ Prompt P dùng chung cho cả sáu ô trong một lượt ImageGen, bật nền 
 | fx/tk2/nhuyen_can_rac.json | 1280×1024 (ô 320×256) | 14 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Small torn folded incense powder sachet bursting in airy lilac pink fragrant smoke, pale jade accents and small flying petals. | màu cố định, tâm, không lặp |
 | fx/tk2/nhuyen_can.png | 640×768 (ô 160×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Thin pink lilac incense trails curl around invisible creature, a few horizontal orbiting dizziness rings at top, empty interior. No creature. | màu cố định, đáy giữa, lặp từ khung 1 |
 | fx/tk2/nhuyen_can.json | 640×768 (ô 160×192) | 16 | Isolated transparent cutout sprite for a 2D Chinese cultivation ink wash game. Crisp tapered brush contours, soft alpha luminous edges, no background, no readable writing, no shadow plate, fully framed. Thin pink lilac incense trails curl around invisible creature, a few horizontal orbiting dizziness rings at top, empty interior. No creature. | màu cố định, đáy giữa, lặp từ khung 1 |
+
+## fx/tk_art/* — tranh phụ tuyệt kĩ (demo v4)
+
+Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng trong `scripts/tk_scene.gd`. Mỗi prompt nối thêm phần chung:
+"Single static isolated game sprite on true transparent alpha, soft alpha glow, no background, no matte, no large black areas, no lettering. Chinese xianxia ink wash blended with smooth clean 2D game art, clear small silhouette, soft upper-left light. Entire silhouette inside canvas."
+
+| File | Kích thước | Prompt riêng | Dùng ở |
+|---|---|---|---|
+| fx/tk_art/kiem_sao_bang.png | 192×640 | Tall narrow meteor jian perfectly vertical, sharp point down near bottom, handle at 60 percent canvas height, thin dark blade rim bright white core. Long narrow luminous comet plume stretches from pommel to top tapering to a hairline with a few stars. Pure grayscale. | Lưu Tinh Nhất Kiếm (nhân màu hành pha trắng) |
+| fx/tk_art/phu_tich_ta.png | 128×224 | Single upright yellow #E8C860 paper exorcism talisman with abstract gestural vermilion #C9442F ink loops and jagged strokes, no actual characters. Lightly singed edge, faint pale yellow glow. | Tịch Tà Thần Lôi (3 lá bùa) |
+| fx/tk_art/may_loi.png | 768×288 | Very wide shallow elliptical storm cloud vortex seen from below, spiral cloud banks around central luminous eye, a few tiny lightning filaments within. Pure neutral grayscale darkest #404040 up to white. Dissolving transparent edges. | Ngự Lôi Chân Quyết (mây giông xám chì) |
+| fx/tk_art/ho_lo_dan.png | 160×200 | Single antique #B8863B bronze double-bellied medicine gourd, cinnabar red stopper slightly ajar and red cord tassel, pale gold vapor curls up from mouth. | Đại Hoàn Đan (dự phòng khi thiếu tư thế) |
+| fx/tk_art/chuong_an.png | 320×320 | One gigantic open palm of qi, five distinct fingers, front-facing angled slightly right. White glowing palm core, dragon scales on rim, elegant cloud curls. Grayscale only. | Kháng Long Hữu Hối (chưởng khí) |
+| fx/tk_art/huong_hoa.png | 256×256 | Exactly ten small separate individual loose petals, each clearly spaced with lots of empty space, scattered irregularly. Pink lilac #B57BD6 and pale mint #9FD8C8, two wispy incense smoke strands. No flowers or branches. | Thập Hương Nhuyễn Cân Tán (cánh hoa rắc) |
+
+## characters_pose/* — tư thế thi triển tuyệt kĩ (demo v4)
+
+256×256, chân ở y≈236 như ô idle `assets/anim/*_idle` (vẽ cùng cỡ, cùng chân với sprite trên sân). Codex chỉnh từ ảnh
+`characters_chibi/<nguồn>.png` (báo cáo `output/tuyet-ky-demo-v4/codex_pose_report.md`). Prompt = phần chung + câu riêng:
+"Edit the reference into one full-body transparent game sprite facing RIGHT. Preserve exact identity, face, hairstyle, clothing, gold ornamentation, proportions, ink and watercolor shading from attached reference. No backdrop, text, ground shadow or large magic effects. All limbs and props fully inside frame."
+Điểm tay (hiệu ứng phát ra) ghi trong `tk_scene.gd` (`POSE`).
+
+| File | Nguồn | Prompt riêng | Chiêu |
+|---|---|---|---|
+| characters_pose/the_gam.png | the_tu.png | Wide firm stance, chest raised, fists spread wide on either side, mouth wide open roaring, sash blowing backwards. | Sư Tử Hống |
+| characters_pose/the_an.png | the_tu.png | Standing straight, eyes closed, serene, palms pressed together before chest with joined index fingers upright in Buddhist mudra. | Bất Động Minh Vương |
+| characters_pose/the_chuong.png | the_tu.png | Deep rightward bow stance, front knee bent, leaning and thrusting one vertical open palm hard to the right, other hand drawn to hip. | Kháng Long Hữu Hối |
+| characters_pose/kiem_thien.png | kiem_tu.png | One hand raises a compact straight sword vertically to the sky, tip up, elbow bent so hilt is beside temple, other hand forms sword mudra before chest, billowing robes. | Lưu Tinh Nhất Kiếm |
+| characters_pose/kiem_chi.png | kiem_tu.png | Extend right arm horizontally to right pointing with index and middle fingers joined; sword sheathed at waist. | Lục Mạch Thần Kiếm |
+| characters_pose/kiem_ngu.png | kiem_tu.png | Sweep straight sword horizontally out to right with bent elbow, other hand lifted high commanding flying swords, windswept robes. Only one physical sword. | Đại Canh Kiếm Trận |
+| characters_pose/loi_dan.png | loi_phu_su.png | One open palm raised overhead to call lightning, other hand holds yellow talisman at chest, hair slightly lifting from static. | Ngự Lôi Chân Quyết |
+| characters_pose/loi_nem.png | loi_phu_su.png | Swing arm to throw to the right, three separate little yellow talismans fanning out just leaving fingertips. | Tịch Tà Thần Lôi |
+| characters_pose/loi_phu.png | loi_phu_su.png | Lean forward, index and middle fingers tracing a glyph in the air to the right, other hand holds a paper talisman. Invisible glyph. | Lôi Trận |
+| characters_pose/dan_holo.png | dan_su.png | Both hands lifting a small double-lobed medicine gourd just above head, clearly grasping it. | Đại Hoàn Đan |
+| characters_pose/dan_nem.png | dan_su.png | Twist torso and swing arm throwing a small fabric perfume sachet to right, sachet just leaving fingers. | Thập Hương Nhuyễn Cân Tán |
+| characters_pose/dan_an.png | dan_su.png | Stand grounded, hands cradling a tiny green spirit orb before abdomen, one palm above and one below, robes flutter gently. | Tụ Linh Trận |
