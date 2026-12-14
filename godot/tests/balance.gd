@@ -6,16 +6,16 @@ const Battle = preload("res://scripts/battle.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Bot = preload("res://tests/bot.gd")
 var full_mods := {}
-const N := 300
+var N := 300 # VK_N=100 để dò nhanh
 var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ phương án hợp thành, cây trống)
 
 const VARIANTS := [
 	# tên, HP yêu, sát thương yêu, thưởng gốc, thưởng mỗi đợt, cây đầy?, phẩm bật?
 	# (số yêu theo đợt dùng mặc định VK.COUNT_PER_WAVE). Nền = tắt phẩm (mọi đệ tử Ngoại môn).
-	["Nền (tắt phẩm), cây trống", 4.0, 1.2, 15, 4, false, false],
-	["Nền (tắt phẩm), cây đầy", 4.0, 1.2, 15, 4, true, false],
-	["Có phẩm, cây trống", 4.0, 1.2, 15, 4, false, true],
-	["Có phẩm, cây đầy", 4.0, 1.2, 15, 4, true, true],
+	["Nền (tắt phẩm), cây trống", 4.2, 1.26, 15, 4, false, false],
+	["Nền (tắt phẩm), cây đầy", 4.2, 1.26, 15, 4, true, false],
+	["Có phẩm, cây trống", 4.2, 1.26, 15, 4, false, true],
+	["Có phẩm, cây đầy", 4.2, 1.26, 15, 4, true, true],
 ]
 
 
@@ -34,7 +34,16 @@ func _init() -> void:
 	print("Battle.HEAL_CD = %s" % Battle.HEAL_CD)
 	print("%-36s %7s %8s %9s %9s %8s %9s" % ["Phương án", "Thắng", "Hợp/ván", "Tu vi max", "Kết Đan", "Đợt TB", "Thua/ván"])
 	var q_keep: Dictionary = Game.Q_WEIGHTS.duplicate(true)
-	for v in VARIANTS:
+	if OS.has_environment("VK_N"):
+		N = int(OS.get_environment("VK_N"))
+	var only_rows: Array = [] # VK_ROWS=2,3 → chỉ chạy các dòng VARIANTS này (đánh số từ 0)
+	if OS.has_environment("VK_ROWS"):
+		for x in OS.get_environment("VK_ROWS").split(","):
+			only_rows.append(int(x))
+	for vi in VARIANTS.size():
+		if not only_rows.is_empty() and not only_rows.has(vi):
+			continue
+		var v: Array = VARIANTS[vi]
 		Battle.ENEMY_HP_MULT = v[1]
 		Battle.ENEMY_DMG_MULT = v[2]
 		Game.WAVE_REWARD_BASE = v[3]

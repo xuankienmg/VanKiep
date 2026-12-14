@@ -339,6 +339,10 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 | missile | projectiles/magic-missile (one-shot: tụ → bay 112 px → nổ khung ~25) | `dan`, `heal` |
 | ball | lightning/ball-lightning (lặp; cầu đi vòng trong khung, dùng khung 98–112, tâm cầu theo công thức của pixelfx) | `loi`, `act_loi` |
 
+## fx/callout_brush.png — nét bút sau tên bị động
+
+520×132, sinh bằng code (không AI, không nguồn ngoài): `godot --headless --path godot -s res://tools/make_callout_brush.gd` (FastNoiseLite, seed cố định). Kiểu "mực viền kim" theo mẫu `design/demo-net-but.html` (C): nét mực mép xơ, vệt lông khô đậm dần về đuôi, viền vàng lệch dưới. `battle_view._draw_callout` kéo giãn theo bề rộng chữ và quét từ trái sang.
+
 ## Phi kiếm
 
 | File | Kích thước | Prompt đã dùng | Ghi chú |
@@ -414,3 +418,15 @@ Sinh bằng `python tools/make_anim.py puppet tools/anim/<tên>_idle.json` từ 
 |---|---|---|---|
 | anim/{the_tu,kiem_tu,loi_phu_su,dan_su}{,_truc_co,_ket_dan}_idle.png (12 sheet) | 24 × 256×256, 12 fps, lưới 5×5 | `make_anim.py auto tools/anim/auto/<tên>_idle.json` từ chính ảnh `characters_chibi/<tên>.png`, không cần ImageGen | biến dạng lưới preset `IDLE_AMP`: thở 2,4 px, ngực nở, đầu gật trễ, đung đưa 1,6 px, tóc/tà áo hai bên lượn 2,2 px nhịp đôi; chân khoá; chớp mắt khung 17–18 (mắt nhắm vẽ bằng code theo hộp `eyes`); kiếm bay của Kiếm tu nhấp nhô riêng. Bản lớp rời Codex vẽ cho Kiếm tu vẫn giữ ở `tools/anim/kiem_tu/` + `kiem_tu_idle_layers.json` (chạy `puppet` sẽ ghi đè bản auto) |
 | anim/{yeu_lang,phong_ho,thach_quy,lang_vuong,ho_vuong,huyen_quy,huyet_anh_ma_quan,huyet_anh_phan_than}_walk.png (8 sheet) | 16 khung, 12 fps, lưới 4×4, canvas = ảnh enemies_chibi | `make_anim.py auto tools/anim/auto/<tên>_walk.json` (preset walk, facing left) từ chính ảnh chibi | chân trước/sau so le (bước 6 px, nhấc 3 px), nhún 2 nhịp, đầu gật, đuôi/bờm lượn; tốc độ phát theo tốc độ yêu. Bản idle lớp rời của Yêu lang (Codex: `tools/anim/yeu_lang/` + `yeu_lang_idle.json`) không còn dùng — yêu luôn đi |
+
+## Yêu mới 2026-12-11 — Hắc Nha, Bạo Thi, Yêu Vu
+
+Ảnh chibi do người dùng cung cấp (bản 2, 1476×1476, alpha, đã quay trái), gốc lưu ở `output/yeu-moi-src/v2/`. Xử lý bằng Pillow: cắt sát nội dung, thu nhỏ LANCZOS cho vừa ~88% canvas vuông, chân ở 92% chiều cao. Mipmap bật như các ảnh chibi khác. Thiếu ảnh thì `VK.enemy_tex` mượn ảnh loài `"alt"` (Phong hồ / Yêu lang / Thạch quy). Bản 1 (pixel art, `output/yeu-moi-src/{1,2,3}.webp`) không dùng.
+
+| Tệp | Kích thước | Mô tả | Nguồn |
+|---|---|---|---|
+| enemies_chibi/hac_nha.png | 160×160 | Hắc Nha — quạ yêu đen cánh dang, hoa văn vàng trên đầu, mắt đỏ | `v2/demonic-crow-spirit.png` |
+| enemies_chibi/bao_thi.png | 192×192 | Bạo Thi — cương thi mũ quan, bùa vàng trên trán, vải liệm rách, bụng nứt phát sáng đỏ cam | `v2/jiangshi-corpse-demon.png` |
+| enemies_chibi/yeu_vu.png | 192×192 | Yêu Vu — vu yêu mặt nạ quỷ gỗ, áo lông, trượng xương treo chuông, lửa xanh lục | `v2/masked-demon-shaman.png` |
+| anim/{hac_nha,bao_thi,yeu_vu}_walk.png | 16 khung, 12 fps, lưới 4×4 | `make_anim.py auto tools/anim/auto/<tên>_walk.json` (preset walk, facing left; Hắc Nha `legs` 0,12 vì bay) | từ ảnh chibi |
+| anim/{hac_nha,bao_thi,yeu_vu}_bite.png | 4 khung, 9 fps, lưới 2×2, không lặp | Người dùng cung cấp (2026-12-11). Hắc Nha dùng nguyên. Bạo Thi bản gốc vẽ nhân vật nhỏ (~100 px so với ~170 px ảnh tĩnh) nên phóng LANCZOS ×1,7, neo chân vào chân ảnh tĩnh. Yêu Vu bản 3 (`yeu_vu_bite_v3.png`, 384×384 đúng khung) chỉ nhích lên 3 px cho chân khớp ảnh tĩnh (bản 2 `yeu_vu_bite_v2.webp` không dùng). Gốc lưu ở `output/yeu-moi-src/bite-goc/` | người dùng |

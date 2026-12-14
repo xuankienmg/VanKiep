@@ -129,7 +129,8 @@ func _build() -> void:
 		"ult": _mix([_note(0.5, 200, 800, "saw", 0.15), _note(0.4, 6000, 2000, "noise", 0.15)], [0.0, 0.1]),
 	}
 	# Âm chỉ có ở dạng file (không có bản tổng hợp dự phòng)
-	for k in ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear"]:
+	for k in ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+			"hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 		for ext in ["ogg", "wav"]:
 			var path := "res://assets/sfx/%s.%s" % [k, ext]
 			if ResourceLoader.exists(path):

@@ -10,6 +10,10 @@ Ngày 2026-12-04 đã đổi tên "Khai quẻ" thành "Chiêu mộ" trong game v
 - `godot/scripts/meta.gd` dòng ~165–166: "Khai quẻ đầu miễn phí", "Lần khai quẻ đầu mỗi đợt".
 - `cay-ky-nang-dac-ta.md`: 3 chỗ.
 
+## Nút Song Truyền vô dụng sau khi chỉ cho hợp cùng môn (cho ticket cây)
+
+Từ 2026-12-11 chỉ hợp được đệ tử cùng môn (`Game.can_merge`), nên nút `cp.hop_hai` Song Truyền (cờ `cross_merge_two`: hợp khác môn học 2 bị động) không còn tác dụng. Nhánh khác môn của `Game.merged_skills` vẫn giữ (có test hàm thuần) để ticket cây quyết: đổi hiệu ứng nút hoặc đánh dấu `coming_soon`, rồi xoá nhánh đó cùng màu viền "khác môn" trong `battle_view.gd`.
+
 ## Phần còn lại của việc định hình vai 4 môn (2026-12-07)
 
 Spec: `docs/superpowers/specs/2026-12-07-vai-mon-phai-design.md`.

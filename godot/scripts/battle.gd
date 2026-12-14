@@ -11,8 +11,8 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 4.0 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0)
-static var ENEMY_DMG_MULT := 1.2 # 2026-12-08: 1 → 1,1 → 1,2
+static var ENEMY_HP_MULT := 4.2 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2)
+static var ENEMY_DMG_MULT := 1.26 # 2026-12-08: 1 → 1,1 → 1,2; 2026-12-11: 1,2 → 1,26
 ## Hệ số riêng cho boss (nhân thêm sau ENEMY_*_MULT): boss không được nhân số lượng theo đợt nên tụt sau yêu thường.
 static var BOSS_HP_MULT := 2.2 # 2026-12-07: 1 → 2; 2026-12-08: 2 → 2,2
 static var BOSS_DMG_MULT := 1.65 # 2026-12-07: 1 → 1,5; 2026-12-08: 1,5 → 1,65
@@ -20,6 +20,8 @@ static var BOSS_DMG_MULT := 1.65 # 2026-12-07: 1 → 1,5; 2026-12-08: 1,5 → 1,
 ## 2026-12-07: 1 con/1 s → 3 con/1,5 s (2 con/giây mỗi nhóm, ra thành từng đợt dồn).
 static var SPAWN_PACK := 3
 static var SPAWN_EVERY := 1.5
+## Nhóm pha 1 trong VK.WAVES ra sau khi con cuối của pha 0 xuất hiện PHASE_GAP giây (2026-12-11).
+static var PHASE_GAP := 2.0
 ## Hồi chiêu nền giữa hai nhịp hồi máu của Đan sư (giây, ở tốc đánh 1,0). Tốc đánh / Hồi Xuân Đan / aura chia nhỏ mức này.
 ## 2026-12-07: trước là 1/tốc đánh (~1 s) → 2 s.
 static var HEAL_CD := 2.0
@@ -73,6 +75,8 @@ const SUMMON_EVERY := 6.0
 const HOWL_WINDUP := 0.7
 const HOWL_SHOW := 1.8 # lớp vẽ: dáng hú + sóng âm kéo dài ngần này giây
 const SUMMON_POS := 10.0
+## Hồ con = SUMMON_MULT × mọi chỉ số Phong Hồ thường cùng đợt (máu, công, tốc chạy, tốc đánh, tầm). 2026-12-11: 0,5 → 1,0.
+static var SUMMON_MULT := 1.0
 const SHELL_CUT := 0.6
 const SHELL_DUR := 4.0
 const SHELL_EVERY := 10.0
@@ -127,14 +131,22 @@ func _init(game) -> void:
 		PassiveFx.setup(f, Passives.effects(u))
 		units.append(f)
 		ord += 1
+	# pha 0 ra từ giây 0; pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + PHASE_GAP (tự giãn theo số yêu)
 	var idx := 0
-	for grp in VK.WAVES[g.wave - 1]:
-		var i := 0
-		for c in VK.group_count(grp, g.wave, g.surge):
-			var ts: float = 2.0 if VK.is_boss(grp[0]) else floorf(float(i) / SPAWN_PACK) * SPAWN_EVERY
-			q.append({"t": ts, "type": grp[0], "el": grp[1], "i": idx})
-			i += 1
-			idx += 1
+	var p0_end := 0.0
+	for ph in 2:
+		var base: float = 0.0 if ph == 0 else p0_end + PHASE_GAP
+		for grp in VK.WAVES[g.wave - 1]:
+			if VK.group_phase(grp) != ph:
+				continue
+			var i := 0
+			for c in VK.group_count(grp, g.wave, g.surge):
+				var ts: float = base + (2.0 if VK.is_boss(grp[0]) else floorf(float(i) / SPAWN_PACK) * SPAWN_EVERY)
+				q.append({"t": ts, "type": grp[0], "el": grp[1], "i": idx})
+				if ph == 0:
+					p0_end = maxf(p0_end, ts)
+				i += 1
+				idx += 1
 	q.sort_custom(func(a, b): return a.t < b.t if a.t != b.t else a.i < b.i)
 	# chia yêu đều 3 hàng theo thứ tự xuất hiện: giữa → trên → dưới; boss đi hàng giữa
 	for k in q.size():
@@ -179,12 +191,65 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"skill": String(d.get("skill", "")), "shell_t": 0.0, "s3_t": 0.0,
 		"s2": String(d.get("s2", "")), "s2_t": t + S2_FIRST, "s2_c": 0.0, "s2_tg": null, "s3_c": 0.0,
 		"beam": String(d.get("skill", "")) == "beam", "beam_c": 0.0, "beam_hold": 0.0,
+		"ai": String(d.get("ai", "")), "boom": bool(d.get("boom", false)),
+		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
 	}
 	ord += 1
 	enemies.append(e)
 	if e.boss:
 		queue_sfx("boss_appear")
 	return e
+
+
+## Đệ tử yêu e nhắm tới. Hắc Nha ("back"): người có máu tối đa thấp nhất (hàng sau, Đan sư); còn lại: gần nhất.
+func _enemy_target(e, pool: Array):
+	if e.ai != "back":
+		return nearest(e, pool)
+	var best = null
+	for u in pool:
+		if not u.alive:
+			continue
+		if best == null or u.max_hp < best.max_hp - EPS or (absf(u.max_hp - best.max_hp) <= EPS and u.ord < best.ord):
+			best = u
+	return best
+
+
+## Bạo Thi bị hạ: nổ, VK.THI_BOOM × công lên mọi đệ tử trong VK.THI_R (đi qua hit: né/giáp/miễn vẫn tính).
+func _thi_boom(e) -> void:
+	if not e.get("boom", false):
+		return
+	add_vfx("thi_boom", e.pos, e.pos, VK.EL_COLOR[e.el], 0.5, e.row, e.row, e.el)
+	add_fx(e.pos, "Nổ!", C_BAD, -18.0, true, false, e.row)
+	for u in units:
+		if u.alive and dist(e, u) <= VK.THI_R + EPS:
+			hit(e, u, e.dmg * VK.THI_BOOM)
+
+
+## Yêu Vu: mỗi VK.VU_EVERY giây hồi VK.VU_HEAL máu tối đa cho yêu còn sống trong VK.VU_R (kể cả chính nó).
+## Mỗi yêu chỉ nhận một lần hồi mỗi VU_EVERY giây (vu_cd) — nhiều Yêu Vu không cộng dồn lên cùng một con.
+func _vu_heal() -> void:
+	for o in enemies:
+		o.vu_cd = maxf(0.0, float(o.get("vu_cd", 0.0)) - DT)
+	for e in enemies:
+		if not e.alive or not e.get("vu", false) or e.stun_t > 0.0:
+			continue
+		e.vu_t -= DT
+		if e.vu_t > EPS:
+			continue
+		e.vu_t = VK.VU_EVERY
+		var any := false
+		for o in enemies:
+			if not o.alive or o.vu_cd > EPS or o.hp >= o.max_hp - EPS or dist(e, o) > VK.VU_R + EPS:
+				continue
+			var amt: float = minf(o.max_hp * VK.VU_HEAL, o.max_hp - o.hp)
+			o.hp += amt
+			o.vu_cd = VK.VU_EVERY - EPS
+			add_num(o, amt, "heal", C_HEAL)
+			any = true
+		if any:
+			e.bite_started = t
+			e.atk_t = 0.28
+			add_vfx("vu_heal", e.pos, e.pos, C_HEAL, 0.6, e.row, e.row, e.el)
 
 
 ## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT). Mọi nguồn gây sát thương lên yêu đi qua đây.
@@ -210,7 +275,7 @@ func _boss_skills() -> void:
 					var cub := spawn({"type": "ho", "el": e.el, "row": float(i % 3)}, SUMMON_POS)
 					cub.name = "Hồ con"
 					for stat in ["hp", "max_hp", "dmg", "sp", "aspd", "range"]:
-						cub[stat] *= 0.5
+						cub[stat] *= SUMMON_MULT
 				note("%s triệu 9 hồ con." % e.name)
 			continue
 		if not boss_low(e) or t < e.s3_t - EPS:
@@ -377,7 +442,7 @@ func approach_slot(e, tu, spd: float) -> void:
 	e.row = clampf(float(e.row) + v.y / d * stepv, 0.0, 2.0)
 
 
-## Khoảng giữ thật của yêu: gap nhưng không vượt 85% tầm đánh (hồ con tầm 0,4 vẫn với tới được).
+## Khoảng giữ thật của yêu: gap nhưng không vượt 85% tầm đánh (yêu tầm ngắn vẫn với tới được).
 static func eff_gap(e) -> float:
 	return minf(float(e.get("gap", UNIT_GAP)), float(e.range) * 0.85)
 
@@ -569,10 +634,13 @@ func step() -> void:
 	for e in alive_e:
 		if e.stun_t > 0.0 or beam_busy(e) or float(e.s2_c) > 0.0 or float(e.s3_c) > 0.0: # boss đang chiêu: đứng yên
 			continue
-		var tu = nearest(e, alive_u)
+		var tu = _enemy_target(e, alive_u)
 		if tu != null:
 			var factor: float = (1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0
-			approach_slot(e, tu, e.sp * factor)
+			if e.ai != "": # yêu đánh xa (Hắc Nha, Yêu Vu): đứng ở mép tầm, không áp sát
+				approach(e, tu, e.sp * factor, float(e.range) - 0.1)
+			else:
+				approach_slot(e, tu, e.sp * factor)
 	separate(alive_u)
 	separate(alive_e)
 	keep_gap(alive_u, alive_e)
@@ -625,15 +693,22 @@ func step() -> void:
 		if e.beam and _lang_beam(e, ev):
 			continue
 		e.cd = maxf(0.0, e.cd - DT)
-		var b = nearest(e, units)
+		var b = _enemy_target(e, units)
+		if b != null and dist(e, b) > e.range + EPS and e.ai == "back":
+			b = nearest(e, units) # mục tiêu hàng sau còn ngoài tầm: mổ người gần nhất trong lúc chờ
 		if b != null and dist(e, b) <= e.range + EPS and e.cd <= EPS:
 			e.cd = 1.0 / e.aspd
+			if e.type in ["nha", "thi", "vu"]:
+				e.bite_started = t
 			e.atk_t = 0.28
 			if s2_ready(e): # chiêu 2 boss thay lượt đánh thường
 				_boss_s2(e, b, ev)
 				continue
 			ev.append([e, b, e.dmg])
-			add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row, e.el)
+			if e.ai != "":
+				add_vfx("enemy_bolt", e.pos, b.pos, VK.EL_COLOR[e.el], 0.3, e.row, b.row, e.el)
+			else:
+				add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row, e.el)
 	for x in ev:
 		hit(x[0], x[1], x[2])
 	for u in units:
@@ -658,6 +733,7 @@ func step() -> void:
 			add_vfx("enemy_die", e.pos, e.pos, Color.WHITE, 0.3, e.row, e.row)
 			note("Diệt %s%s." % [e.name, " bằng đòn khắc" if e.last_khac else ""])
 			PassiveFx.on_kill(self)
+			_thi_boom(e)
 	# Phần Thiên: yêu bị hạ bằng đòn khắc nổ lan
 	if burst > 0.0:
 		for k in killed:
@@ -675,8 +751,10 @@ func step() -> void:
 						o.alive = false
 						react(o, "kill")
 						PassiveFx.on_kill(self)
+						_thi_boom(o)
 
 	_boss_skills()
+	_vu_heal()
 
 	# hồi máu
 	var low_mul: float = float(m.get("low_hp_heal_mult", 1.0))

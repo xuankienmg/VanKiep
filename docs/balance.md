@@ -43,7 +43,7 @@ Tất cả là `static var`, nên test và bot đổi được. Giá trị dư�
 | `Game.PTS_SOFT` | 11 | Từ tu vi này (Kết Đan) trở đi thì hãm hệ số tu vi |
 | `Game.PTS_SOFT_RATE` | 0,1 | Sau Kết Đan, mỗi tu vi chỉ cộng 10% của `PTS_BONUS` |
 | `Game.MAX_PASSIVES` | 5 | Số bị động tối đa mỗi đệ tử; dư thì hiện bảng giữ/thay |
-| `Game.MAX_UNITS_BASE` / `MAX_UNITS_EVERY` | 7 / 6 | Giới hạn đệ tử vào trận: 7 ở đợt 1, +1 mỗi 6 đợt (→ 11); vượt thì phải hợp/tán (bot: `fit_cap`). Thêm 2026-12-07, chưa đo lại |
+| `Game.MAX_UNITS_BASE` / `MAX_UNITS_CAP` | 7 / 10 | Giới hạn đệ tử vào trận: 7 cố định cả ván, + 3 nút cây (+1 mỗi nút) → tối đa 10; vượt thì phải hợp/tán (bot: `fit_cap`). Thêm 2026-12-07; bỏ +1 mỗi 6 đợt 2026-12-11, chưa đo lại |
 | `Game.TRUC_CO_PTS` / `KET_DAN_PTS` | 6 / 11 | Tu vi để lên Trúc Cơ / Kết Đan |
 | `Game.WAVE_REWARD_BASE` / `PER` | 15 / 4 | Thưởng đợt = 15 + 4 × đợt |
 | `Game.LOSS_STREAK_BONUS` | [0, 5, 10] | Phụ thu khi thua liên tiếp |
@@ -52,6 +52,9 @@ Tất cả là `static var`, nên test và bot đổi được. Giá trị dư�
 | `Battle.ENEMY_HP_MULT` / `DMG_MULT` | 3,25 / 1,0 | Hệ số máu / công yêu chung (trước 2026-12-05: 3,5) |
 | `Battle.BOSS_HP_MULT` / `BOSS_DMG_MULT` | 2,0 / 1,5 | Hệ số riêng cho boss, nhân thêm sau hệ số chung (`Battle.enemy_stats`). Thêm 2026-12-07 vì boss không được nhân số lượng nên đợt boss nhẹ hơn đợt liền trước (đợt 20: 3 440 máu tổng vs đợt 19: 5 519). Chưa đo lại |
 | `VK.HP_PER_WAVE` / `DMG_PER_WAVE` | 0,08 / 0,05 | Máu / công yêu tăng mỗi đợt (`VK.wave_scale`) |
+| `VK.LATE_WAVE` / `LATE_HP` / `LATE_DMG` | 15 / 0,06 / 0,03 | **Tăng thêm cuối ván** (2026-12-11): sau đợt 15, mỗi đợt cộng thêm vào hệ số máu / công (đợt 30: máu ×4,22 thay ×3,32). Cây trống ít khi tới đợt 15 → núm đánh chủ yếu vào cây đầy. 0 = tắt |
+| `VK.THI_BOOM` / `VK.VU_HEAL` | 2,0 / 0,12 | Loài mới (2026-12-11): Bạo Thi chết nổ 200% công (bán kính `THI_R` 1); Yêu Vu mỗi `VU_EVERY` 4 s hồi 12% máu tối đa cho yêu trong `VU_R` 2,5, không cộng dồn. Hắc Nha tầm 2,6 nhắm đệ tử ít máu tối đa nhất. Xuất hiện từ đợt 8 (Nha) / 13 (Thi) / 16 (Vu), thay một phần yêu cũ trong `VK.WAVES` |
+| `Game.REWARD_SURGE_K` / `REWARD_MULT_MIN` / `MAX` | 1,0 / 0,7 / 1,15 | **Kinh tế co giãn** (2026-12-11): thưởng gốc (15 + 4 × đợt) × (1 − K × (surge − 1)), kẹp [0,7; 1,15], tính theo yêu triều lúc vào trận. Đội thắng dễ (surge 1,3) nhận ×0,7; đội chật vật (0,85) ×1,15. Cộng thêm từ Phường Thị / cây không bị co. K = 0 là tắt |
 | `VK.COUNT_PER_WAVE` | 0,15 | Số yêu mỗi nhóm thường × (`COUNT_MULT` + 0,15 × (đợt − 1)), làm tròn; boss giữ 1 (`VK.group_count`). Đợt 10 ×2,35, đợt 30 ×5,35 (trước 2026-12-07: 0,12) |
 | `Game.SURGE_STEP` / `SURGE_MIN` / `SURGE_MAX` | 0,05 / 0,85 / 1,3 | **Yêu triều cảm ứng** (`Game.surge`, thêm 2026-12-07): nhân số yêu thường (`VK.group_count`) và máu/công boss (`Battle.enemy_stats`). Sau mỗi đợt (`Game.update_surge`): thắng mà đội còn ≥ `SURGE_EASY` (0,7) máu → +1 nấc; thắng sát (< `SURGE_HARD` 0,3) → −1 nấc; thua → −2 nấc. `SURGE_STEP = 0` là tắt. Làm tỉ lệ thắng co về giữa — phải đo lại |
 | `Battle.SPAWN_PACK` / `SPAWN_EVERY` | 3 / 1,5 s | Nhịp ra yêu: mỗi nhóm thả 3 con cùng lúc mỗi 1,5 s (trước 2026-12-07: 1 con mỗi 1 s) |
@@ -84,6 +87,8 @@ Ví dụ: Kiếm tu có Nhất Kiếm Phá, cấp bị động = min(5, tu vi).
 | 40 | ×4,2 | 118 / 127 | 1120 / 1200 |
 
 Ở Luyện Khí đệ tử vẫn mạnh lên khá nhanh, chủ yếu vì **hợp cùng môn nâng mọi bị động lên +1 cấp**. Đến tu vi 5, bị động gốc đã Lv5. Nếu sau khi chơi thử vẫn thấy quá mạnh, núm kế tiếp nên xét là chỉ số bị động cộng mỗi cấp (`VK.PASSIVES[*].stats`).
+
+Từ 2026-12-11 (spec `docs/superpowers/specs/2026-12-11-hop-thanh-binh-canh-design.md`): hợp cùng môn chỉ nâng bị động **cả hai cùng có** (max cấp + 1), kết quả giữ phẩm/linh căn cao hơn, và có bình cảnh (`Game.MERGE_MIN_TRUC_CO` = 3, `MERGE_MIN_KET_DAN` = 6). Bị động lên cấp chậm hơn → tỉ lệ thắng bot dự kiến giảm; **chưa đo lại**.
 
 ## 5. Bị động (Lv5)
 
@@ -170,6 +175,14 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 | 2026-12-07 | Yêu đông hơn: `COUNT_PER_WAVE` 0,12 → 0,15 (đợt 10/20/30: 15 / 24 / 54 yêu, đợt 29: 89); ra theo bầy 3 con mỗi 1,5 s thay 1 con mỗi giây. Chưa đo | – | – |
 | 2026-12-07 | Yêu triều cảm ứng (`Game.surge` ×0,85–×1,3, ±0,05 theo kết quả đợt trước; nhân số yêu thường và sức boss). Đo gộp 3 thay đổi trên (boss ×2/×1,5, số yêu +15%/đợt + ra theo bầy, cảm ứng), N = 300, có phẩm. Tắt phẩm: 6,0% / 33,3%. Lưu ý: đo trên cây làm việc lúc 16:44, trong khi một nhánh khác đang sửa chỉ số môn phái/bị động chưa commit | 14,7% | 56,7% |
 | 2026-12-07 | Hồi máu Đan sư: hồi chiêu nền `Battle.HEAL_CD` 1 s → 2 s. Đo HEAL_CD 1 và 2 (`VK_HEAL_CD=1.0`), N = 300: **trùng khít từng số** (tắt phẩm 14,0% / 49,0%; có phẩm 32,7% / 66,0%) — bot dồn đội về ~1 đệ tử nên Đan sư không có đồng đội để hồi (chỉ lò đan chạy). Bot không đo được thay đổi hồi máu | 32,7% | 66,0% |
+| 2026-12-11 | **Hợp thành:** bị động cùng môn chỉ lên cấp khi trùng, giữ phẩm/linh căn cao hơn, bình cảnh Trúc Cơ ≥ 3 / Kết Đan ≥ 6 (`MERGE_MIN_*`). Chưa đo | – | – |
+| 2026-12-11 | **Bảng đợt mới + pha ra trận:** nhóm có pha 0/1 (pha 1 ra sau khi pha 0 ra hết + `Battle.PHASE_GAP` 2 s); 3 chương dạy loài mới sớm hơn (Hắc Nha 6, Bạo Thi 12, Yêu Vu 14), đợt đơn hành 9 Kim / 15 Hỏa / 24 Thủy, hộ vệ boss đổi (đợt 10: 3 lang + 3 hồ thay 6 lang; Yêu Vu không đi cùng boss). Tổng số yêu gốc mỗi đợt lệch ±1–2. Dò N = 100, có phẩm, **gộp chung với thay đổi hợp thành ở dòng trên** (chưa tách): hợp/ván 34,9 / 128,1 (trước 53,3 / 143,8), đợt TB 11,4 / 25,0, thua/ván 1,97 / 0,64 | 10,0% | 47,0% |
+| 2026-12-11 | Yêu mạnh hơn nhẹ: `ENEMY_HP_MULT` 4,0 → 4,2, `ENEMY_DMG_MULT` 1,2 → 1,26 (+5%) theo yêu cầu, trên mốc 10,0% / 47,0% ở dòng trên. Chưa đo | – | – |
+| 2026-12-11 | Máu gốc yêu thường: Yêu lang 14 → 16 (+14%), Phong hồ 10 → 13 (+30%, kéo theo hồ con của Hồ Vương), Thạch quy 30 → 32 (+7%). Chưa đo | – | – |
+| 2026-12-11 | Cửu Vĩ Hiệu Lệnh: hồ con từ 50% lên **100%** chỉ số Phong Hồ cùng đợt (`Battle.SUMMON_MULT` 0,5 → 1,0; cả tốc chạy, tốc đánh, tầm). Chưa đo | – | – |
+| 2026-12-11 | Dò N = 100, có phẩm, sau 3 lần tăng yêu ở trên (×4,2/×1,26, máu gốc lang/hồ/quy, hồ con 100%). **Giữa hai lần dò, một nhánh làm song song đổi `game.gd`** (giới hạn đệ tử cố định 7, tối đa 10, bỏ +1 mỗi 6 đợt; `fit_cap_plan` theo bình cảnh) và thêm nút `tm.khai_son_3` → không so được với 10,0% / 47,0%. Hợp/ván 71,8 / 148,3, tu vi max 28,9 / 59,1, đợt TB 20,9 / 30,0, thua/ván 1,69 / 0,00. Cây đầy bão hoà | 66,0% | 100% |
+| 2026-12-11 | **Mốc N = 300, cả 4 dòng** (cùng trạng thái dòng trên, trước khi `passive_fx.gd` của nhánh song song đổi lúc 16:06). Nền tắt phẩm: 49,3% / 100% (hợp/ván 57,6 / 149,4, Kết Đan 50,7% / 100%). Có phẩm: hợp/ván 71,0 / 149,4, đợt TB 20,5 / 30,0, thua/ván 1,57 / 0,00, Kết Đan 64,3% / 100%. Cây trống: mọi bị động Trúc Cơ đều thắng ~100% → hễ có Trúc Cơ là thắng ván; chỉ đầu ván còn lọc. Chỉ Ngoại/Nội môn đợt 1–5: 40,6% | 64,3% | 100% |
+| 2026-12-11 | **Chỉ hợp cùng môn**; giới hạn đệ tử 7 cố định (bỏ +1 mỗi 6 đợt), cây thêm nút thứ 3 Thiên Môn Vạn Đệ (+1, 12 Đạo Vận) → tối đa 10 (`MAX_UNITS_CAP`). Chưa đo | – | – |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
@@ -265,4 +278,62 @@ Nhánh `feat/hop-thanh-trang-thai-yeu` đổi luật trận: mỗi boss 3 chiêu
 
 Số "sau" gộp cả đổi luật boss lẫn 4 núm nên không tách được phần của từng thứ. N = 100 sai số ~±5 điểm; chưa đo N = 300 nên chưa cập nhật dòng trạng thái trong `CLAUDE.md`. Có phẩm vẫn trên mục tiêu ~20% / ~60%; khoảng cách cây trống–đầy 38 điểm (đúng ~40).
 
-Bước 2 (người dùng: tăng tiếp): `ENEMY_HP_MULT` 3,6 → 4,0, `ENEMY_DMG_MULT` 1,1 → 1,2 (boss giữ ×2,2 / ×1,65). Đang dò N = 100 hai dòng có phẩm — chưa có số.
+Bước 2 (người dùng: tăng tiếp): `ENEMY_HP_MULT` 3,6 → 4,0, `ENEMY_DMG_MULT` 1,1 → 1,2 (boss giữ ×2,2 / ×1,65). Dò N = 100 hai dòng có phẩm:
+
+| Phương án | Bước 1 (3,6 / 1,1) | Bước 2 (4,0 / 1,2) | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|
+| Có phẩm, cây trống | 28,0% | **22,0%** | 57,3 | 13,8 | 1,77 |
+| Có phẩm, cây đầy | 66,0% | **66,0%** | 171,9 | 27,0 | 0,33 |
+
+Cây trống về gần mục tiêu ~20%; cây đầy đứng yên 66% dù yêu mạnh thêm (đội cây đầy luôn lên Kết Đan, đợt TB ~27) → khoảng cách 44 điểm, lệch quá ~40: theo quy trình phải giảm cây kĩ năng, nhưng cây do ticket khác phụ trách nên chưa đụng. Theo phẩm cao nhất đợt 1–5 (cây trống): Thiên kiêu 57,1%, Chân truyền 28,0%, chỉ Ngoại/Nội môn 11,5%.
+
+### Hướng 1 + 2 + 3: cuối ván, kinh tế co giãn, loài yêu mới (2026-12-11, dò N = 100 — chưa chốt)
+
+Trên mốc bước 2 (yêu ×4,0 / ×1,2, boss ×2,2 / ×1,65), gộp cả ba thay đổi (mục 3: `LATE_*`, `THI_BOOM`/`VU_HEAL`, `REWARD_SURGE_K`). Hắc Nha / Bạo Thi / Yêu Vu thay một phần yêu cũ trong các đợt 8–30 (tổng số con mỗi đợt gần như giữ nguyên). `balance.gd` nhận thêm `VK_N=100` và `VK_ROWS=2,3` để dò nhanh.
+
+| Phương án | Bước 2 | Sau (N = 100) | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|
+| Có phẩm, cây trống | 22,0% | **20,0%** | 54,4 | 14,9 | 1,81 |
+| Có phẩm, cây đầy | 66,0% | **63,0%** | 148,7 | 27,2 | 0,45 |
+
+Cả hai về trong khoảng chấp nhận (15–25% / 55–65%), khoảng cách 43 điểm. Số gộp ba thay đổi nên chưa tách được phần của từng cái; sai số N = 100 ~±5 điểm. Theo phẩm (cây trống): Thiên kiêu 46,2%, Chân truyền 25,9%, chỉ Ngoại/Nội môn 11,7%. Chưa đo dòng tắt phẩm, chưa chốt bằng N = 300.
+
+**Chốt N = 300 (2026-12-11)**, `balance.gd` cả 4 dòng:
+
+| Phương án | Thắng | Hợp/ván | Kết Đan | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 1,3% | 34,4 | 52,3% | 10,9 | 2,01 |
+| Nền (tắt phẩm), cây đầy | 11,7% | 126,2 | 100% | 23,7 | 1,21 |
+| **Có phẩm, cây trống** | **20,7%** | 53,3 | 63,7% | 14,9 | 1,70 |
+| **Có phẩm, cây đầy** | **59,3%** | 143,8 | 100% | 26,8 | 0,45 |
+
+Có phẩm (luật hiện hành) đạt mục tiêu ~20% / ~60%, khoảng cách 39 điểm. Theo phẩm cao nhất đợt 1–5: cây trống Thiên kiêu 47,9% / Chân truyền 26,9% / chỉ Ngoại–Nội môn 10,3%; cây đầy 70,1% / 53,4% / 58,7%. Dòng tắt phẩm (chỉ để so sánh) rơi rất thấp (mốc main 14,0% / 49,0%): toàn Ngoại môn giờ gần như không thể thắng — nếu sau này giảm tỉ lệ phẩm thì phải giảm sức yêu theo.
+
+### Dò làm khó hơn (2026-12-11, sau mốc 64,3% / 100%)
+
+- **Bước 0 — bảng đợt cũ** (N = 100, có phẩm): 62,0% / 100% ≈ bảng mới 66,0% / 100% → bảng đợt mới không phải nguyên nhân game dễ.
+- **Kết quả chia hai cực:** ván thua đều thua ở đợt 3–5; ván qua được thì thắng trọn 30 đợt với dư sức lớn. `LATE_WAVE` 10 / `LATE_HP` 0,10 / `LATE_DMG` 0,05 cho số **trùng khít** mốc (không ván nào đổi kết cục).
+- Dò nhanh 40 seed (`LATE_DMG` = ½ `LATE_HP`, `LATE_WAVE` = 10), có phẩm, cây trống / cây đầy:
+
+| LATE_HP | SURGE_MAX (bước) | Cây trống | Cây đầy |
+|---|---|---|---|
+| 0,25 | 1,3 (0,05) | 63% | 100% |
+| 0,50 | 1,3 (0,05) | 33% | 98% |
+| 0,80 | 1,3 (0,05) | 0% | 75% |
+| 0,30 | 1,6 (0,08) | 40% | 100% |
+| 0,40 | 1,6 (0,08) | 15% | 95% |
+| 0,30 | 2,0 (0,08) | 10% | 93% |
+| 0,40 | 2,0 (0,08) | 10% | 80% |
+
+Tăng yêu cuối ván và yêu triều đều kéo cây trống xuống nhanh hơn cây đầy: khoảng cách giãn lên 70–85 điểm (mục tiêu ~40). Không tổ hợp núm yêu nào đạt cùng lúc ~20% / ~60% → khoảng cách là việc của cây kĩ năng (ticket khác) hoặc sức đội giữa ván, không phải sức yêu. Chưa chỉnh `SURGE_*`; `LATE_*` đang để 10 / 0,10 / 0,05 (không đổi tỉ lệ thắng).
+
+**Chốt N = 300 (2026-12-11)** với `LATE_WAVE` 10 / `LATE_HP` 0,4 / `LATE_DMG` 0,2, `SURGE_MAX` 1,6 / `SURGE_STEP` 0,08:
+
+| Phương án | Thắng | Hợp/ván | Tu vi max | Kết Đan | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|---|
+| Nền (tắt phẩm), cây trống | 0,0% | 37,5 | 16,3 | 51,7% | 13,5 | 1,88 |
+| Nền (tắt phẩm), cây đầy | 24,7% | 144,0 | 56,4 | 100% | 29,4 | 0,01 |
+| **Có phẩm, cây trống** | **21,7%** | 65,1 | 26,4 | 65,7% | 19,7 | 1,61 |
+| **Có phẩm, cây đầy** | **97,3%** | 148,2 | 57,6 | 100% | 30,0 | 0,00 |
+
+Cây trống đạt mục tiêu (~20%); cây đầy vẫn quá dễ (mục tiêu ~60%), khoảng cách 76 điểm — việc của cây kĩ năng. Theo phẩm cao nhất đợt 1–5 (cây trống): Thiên kiêu 41,3% / Chân truyền 28,6% / chỉ Ngoại–Nội môn 12,3%.

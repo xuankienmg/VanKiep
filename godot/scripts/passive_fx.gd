@@ -88,6 +88,7 @@ static func power(f) -> float:
 ## cd > 0: mỗi cặp nguồn-đích chỉ phát lại sau cd giây. Trong một bước, cùng kind lên cùng mục tiêu chỉ phát một lần.
 ## origin (tuỳ chọn): điểm xuất phát của hiệu ứng nối (nảy đòn / sét lan đi từ mục tiêu chính tới mục tiêu phụ).
 static func emit(b, type: String, src, tgt, cd := 0.0, origin = null) -> void:
+	callout(b, type, src)
 	var kind: String = VK.FX_VFX.get(type, "")
 	if kind == "" or b.vfx.size() >= VFX_MAX:
 		return
@@ -107,6 +108,32 @@ static func emit(b, type: String, src, tgt, cd := 0.0, origin = null) -> void:
 	v["on_enemy"] = not tgt.is_unit
 	if origin != null:
 		v["link"] = true # vẽ nối từ v.from (mục tiêu chính) tới v.to
+
+
+## Tên chiêu nổi trên đầu đệ tử khi bị động kiểu type của src kích hoạt (chỉ hiển thị, sim không đọc).
+## Mỗi skill của mỗi đệ tử hiện lại sau CALLOUT_CD giây để đòn dồn dập không phủ kín sân.
+const CALLOUT_CD := 3.0
+static func callout(b, type: String, src) -> void:
+	var es: Array = fx(src, type)
+	if es.is_empty() or not es[0].has("src"):
+		return
+	var sid: String = es[0].src
+	var key := "nm:%d:%s" % [int(src.ord), sid]
+	if b.t < float(b.fxlast.get(key, -999.0)) + CALLOUT_CD:
+		return
+	b.fxlast[key] = b.t
+	b.add_fx(src.pos, VK.PASSIVES[sid].name, VK.EL_COLOR[src.el], -6.0, true, src.is_unit, src.row)
+	var f: Dictionary = b.fx[b.fx.size() - 1]
+	# nhiều bị động cùng lúc trên một đệ tử: xếp tầng theo chiều cao nét bút (battle_view._draw_callout), không so le
+	var n := 0
+	for o in b.fx:
+		if not is_same(o, f) and o.get("skill", false) and o.life > 0.6 and absf(float(o.pos) - float(src.pos)) < 0.5 and absf(float(o.row) - float(src.row)) < 0.5:
+			n += 1
+	f.skill = true
+	f.life = 1.5
+	f.jx = 0.0
+	f.dy = -6.0 - 40.0 * n
+	f.dy0 = f.dy
 
 
 ## Làm chậm khi đánh của Lôi phù sư: mặc định 25% (Passives.BASE_SLOW), Định Thân Phù tăng dần theo cấp → lấy giá trị cao nhất.

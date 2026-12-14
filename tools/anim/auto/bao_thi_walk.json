@@ -1,0 +1,9 @@
+{
+ "name": "bao_thi_walk",
+ "src": "godot/assets/enemies_chibi/bao_thi.png",
+ "preset": "walk",
+ "facing": "left",
+ "legs": 0.3,
+ "frames": 16,
+ "fps": 12
+}

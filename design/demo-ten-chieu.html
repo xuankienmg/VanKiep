@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu chữ tên chiêu khi bị động kích hoạt</title>
+<style>
+@font-face { font-family: "NotoSerif"; src: url("../godot/assets/fonts/NotoSerif-Variable.ttf"); font-weight: 100 900; }
+@font-face { font-family: "BVP"; src: url("../godot/assets/fonts/BeVietnamPro-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Hand"; src: url("../godot/assets/fonts/PatrickHand-Regular.ttf"); }
+:root { --tho: #e0a050; --ink: #1a0f08; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; background: #15100c; color: #e8dcc8; font-family: "Hand", sans-serif; }
+h1 { font-family: "NotoSerif"; font-weight: 700; color: #e8c46a; font-size: 24px; margin: 0 0 4px; }
+.sub { color: #a89880; margin-bottom: 22px; font-size: 17px; }
+.grid { display: grid; grid-template-columns: repeat(3, 400px); gap: 22px 26px; }
+.card { width: 400px; }
+.stage { position: relative; width: 400px; height: 270px; background: url("demo-ten-chieu-bg.png"); border: 1px solid #4a3a2a; border-radius: 8px; overflow: hidden; }
+.cap { margin-top: 8px; font-size: 19px; color: #e8c46a; }
+.cap b { color: #fff; font-weight: normal; }
+.desc { font-size: 15px; color: #b0a08a; line-height: 1.35; margin-top: 2px; }
+/* điểm neo: trên đầu Thể tu */
+.anchor { position: absolute; left: 165px; top: 112px; width: 0; height: 0; }
+.c { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; animation-duration: 2.6s; animation-iteration-count: infinite; }
+
+/* 1. Kim tự thư pháp */
+.v1 { font-family: "NotoSerif"; font-weight: 800; font-size: 25px; letter-spacing: 1px;
+  background: linear-gradient(#fff6c8 10%, #f2c44a 50%, #b87818 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0; filter: drop-shadow(0 0 1px #2a1406) drop-shadow(0 0 1px #2a1406) drop-shadow(0 2px 2px rgba(0,0,0,.6));
+  animation-name: pop-rise; }
+@keyframes pop-rise {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(1.6); }
+  8% { opacity: 1; transform: translate(-50%, -100%) scale(0.95); }
+  14% { transform: translate(-50%, -100%) scale(1); }
+  70% { opacity: 1; transform: translate(-50%, calc(-100% - 18px)); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 30px)); }
+}
+
+/* 2. Ấn triện */
+.v2 { display: flex; align-items: center; gap: 7px; animation-name: stamp; }
+.v2 .seal { width: 26px; height: 26px; background: #b5281c; color: #fbe9d0; font-family: "NotoSerif"; font-weight: 800; font-size: 15px;
+  display: grid; place-items: center; border-radius: 3px; box-shadow: inset 0 0 0 2px #b5281c, inset 0 0 0 3px #f3c9b0; transform: rotate(-6deg); }
+.v2 .t { font-family: "NotoSerif"; font-weight: 700; font-size: 20px; color: #2a1608;
+  text-shadow: 0 0 3px #f5ead2, 0 0 6px #f5ead2, 0 0 10px rgba(245,234,210,.8); }
+@keyframes stamp {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(2.2); }
+  7% { opacity: 1; transform: translate(-50%, -100%) scale(0.92); }
+  12% { transform: translate(-50%, -100%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 16px)); }
+}
+
+/* 3. Linh quang theo hành */
+.v3 { font-family: "NotoSerif"; font-weight: 700; font-size: 22px; color: #fffaf0;
+  text-shadow: 0 0 2px var(--tho), 0 0 6px var(--tho), 0 0 14px var(--tho), 0 0 22px var(--tho), 0 1px 1px #000;
+  animation-name: glow; }
+@keyframes glow {
+  0% { opacity: 0; filter: blur(6px); letter-spacing: 8px; }
+  14% { opacity: 1; filter: blur(0); letter-spacing: 1px; }
+  70% { opacity: 1; transform: translate(-50%, calc(-100% - 14px)); }
+  100% { opacity: 0; filter: blur(3px); transform: translate(-50%, calc(-100% - 24px)); }
+}
+
+/* 4. Nét mực quét */
+.v4 { padding: 5px 26px 6px; animation-name: fade-rise; }
+.v4::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><path d='M4 22 C 20 8, 60 6, 110 9 S 185 6, 196 16 C 199 26, 180 33, 120 32 S 30 36, 10 31 C 2 29, 1 25, 4 22 Z' fill='%231a0f08' fill-opacity='0.82'/><path d='M150 30 L 196 34 L 158 35 Z' fill='%231a0f08' fill-opacity='0.5'/></svg>") center / 100% 100% no-repeat;
+  animation: wipe 2.6s infinite; transform-origin: left center; }
+.v4 { font-family: "NotoSerif"; font-weight: 700; font-size: 19px; color: #f2d58a; letter-spacing: .5px; }
+@keyframes wipe { 0% { clip-path: inset(0 100% 0 0); } 12% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes fade-rise {
+  0% { opacity: 0; } 6% { opacity: 1; }
+  75% { opacity: 1; transform: translate(-50%, calc(-100% - 8px)); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 14px)); }
+}
+
+/* 5. Chữ dọc thư pháp */
+.v5 { display: flex; flex-direction: column; align-items: center; font-family: "NotoSerif"; font-weight: 800; font-size: 19px; line-height: 1.15;
+  color: #f4cf6a; text-shadow: 0 0 2px #2a1406, 0 0 2px #2a1406, 0 0 4px #2a1406;
+  left: -78px; top: 22px; transform: none; animation-name: reveal-down;
+  border-left: 2px solid rgba(180, 40, 28, .85); border-right: 2px solid rgba(180, 40, 28, .85); padding: 2px 6px; }
+@keyframes reveal-down {
+  0% { opacity: 1; clip-path: inset(0 0 100% 0); }
+  22% { clip-path: inset(0 0 0 0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+
+/* 6. Gọn kiểu game */
+.v6 { font-family: "BVP"; font-weight: 700; font-size: 15px; color: #fff; text-transform: uppercase; letter-spacing: 1.5px;
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation-name: slide; }
+.v6 i { font-style: normal; color: var(--tho); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; margin-right: 5px; }
+@keyframes slide {
+  0% { opacity: 0; transform: translate(-50%, calc(-100% + 10px)); }
+  10% { opacity: 1; transform: translate(-50%, -100%); }
+  75% { opacity: 1; transform: translate(-50%, calc(-100% - 6px)); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 10px)); }
+}
+</style>
+</head>
+<body>
+<h1>Tên chiêu khi bị động kích hoạt: 6 hướng</h1>
+<div class="sub">Nền cắt từ trận thật (Thể tu hành Thổ). Mỗi mẫu lặp 2,6 s: hiện → bay lên → mờ.</div>
+<div class="grid">
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v1">Thiết Bố Sam</div></div></div>
+    <div class="cap">1. <b>Kim tự</b></div><div class="desc">Serif đậm, chữ vàng chuyển sắc, viền mực. Bật to rồi thu lại. Hợp khung vàng của giao diện.</div></div>
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v2"><span class="seal">技</span><span class="t">Thiết Bố Sam</span></div></div></div>
+    <div class="cap">2. <b>Ấn triện</b></div><div class="desc">Con dấu đỏ đóng "cộp" + tên chữ mực với quầng giấy. Đậm chất tu tiên.</div></div>
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v3">Thiết Bố Sam</div></div></div>
+    <div class="cap">3. <b>Linh quang</b></div><div class="desc">Chữ trắng phát sáng theo màu hành (Thổ cam, Thủy lam…). Tụ từ mờ ra rõ, cho biết hành đệ tử.</div></div>
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v4">Thiết Bố Sam</div></div></div>
+    <div class="cap">4. <b>Nét mực quét</b></div><div class="desc">Một vệt bút lông mực quét ngang, chữ vàng trên vệt. Có nền nhưng là nét mực, không phải hộp.</div></div>
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v5"><span class="w">Thiết</span><span class="w">Bố</span><span class="w">Sam</span></div></div></div>
+    <div class="cap">5. <b>Chữ dọc</b></div><div class="desc">Viết dọc cạnh đệ tử như câu đối, hiện từ trên xuống. Không che sân, nhưng tên dài sẽ cao.</div></div>
+  <div class="card"><div class="stage"><div class="anchor"><div class="c v6"><i>◆</i>Thiết Bố Sam</div></div></div>
+    <div class="cap">6. <b>Gọn kiểu game</b></div><div class="desc">Chữ in hoa đậm, viền tối dày, chấm màu hành. Nhỏ, dễ đọc nhất khi đánh nhanh 4×.</div></div>
+</div>
+</body>
+</html>

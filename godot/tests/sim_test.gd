@@ -287,7 +287,8 @@ func test_30_dot_boss() -> void:
 	var foxes2: Array = b.enemies.filter(func(x): return x.type == "ho")
 	check(foxes2.all(func(x): return x.el == "Hỏa") and [0.0, 1.0, 2.0].all(func(row): return new_rows.count(row) == 9), "Hồ con cùng hành boss, chia đều ba hàng")
 	var normal: Vector2 = Battle.enemy_stats("ho", b.g.wave, b.g.surge)
-	check(foxes2.all(func(x): return is_equal_approx(x.max_hp, normal.x * 0.5) and is_equal_approx(x.dmg, normal.y * 0.5) and is_equal_approx(x.sp, VK.ENEMY.ho.sp * 0.5) and is_equal_approx(x.aspd, VK.ENEMY.ho.aspd * 0.5) and is_equal_approx(x.range, VK.ENEMY.ho.range * 0.5)), "Hồ con có nửa chỉ số Phong Hồ cùng đợt")
+	var sm: float = Battle.SUMMON_MULT
+	check(foxes2.all(func(x): return is_equal_approx(x.max_hp, normal.x * sm) and is_equal_approx(x.dmg, normal.y * sm) and is_equal_approx(x.sp, VK.ENEMY.ho.sp * sm) and is_equal_approx(x.aspd, VK.ENEMY.ho.aspd * sm) and is_equal_approx(x.range, VK.ENEMY.ho.range * sm)), "Hồ con có SUMMON_MULT (×%.2f) chỉ số Phong Hồ cùng đợt" % sm)
 	var alive_fox: int = foxes2.filter(func(x): return x.alive).size()
 	b._lose()
 	check(b.veins_lost == VK.BOSS_LOSS + alive_fox, "Thua trận: boss 5 máu, mỗi hồ được triệu còn sống 1 máu")
@@ -405,11 +406,10 @@ func _init() -> void:
 	ids_sorted.sort()
 	check(over_ids == ids_sorted.slice(ids_sorted.size() - g.over_cap()), "over_cap_ids = những người vào sau cùng")
 	var gcw = Game.new(5)
-	gcw.wave = 1 + Game.MAX_UNITS_EVERY
-	check(gcw.unit_cap() == Game.MAX_UNITS_BASE + 1, "Sau MAX_UNITS_EVERY đợt: giới hạn +1")
 	gcw.wave = Game.WAVE_COUNT
-	check(gcw.unit_cap() == Game.MAX_UNITS_BASE + (Game.WAVE_COUNT - 1) / Game.MAX_UNITS_EVERY, "Đợt cuối: giới hạn theo công thức")
+	check(Game.MAX_UNITS_BASE == 7 and Game.MAX_UNITS_CAP == 10 and gcw.unit_cap() == Game.MAX_UNITS_BASE, "Giới hạn gốc 7 cố định cả ván (không tăng theo đợt)")
 	check(Game.new(5, {"unit_cap_add": 2}).unit_cap() == Game.MAX_UNITS_BASE + 2, "unit_cap_add cộng thêm chỗ")
+	check(Game.new(5, {"unit_cap_add": 5}).unit_cap() == Game.MAX_UNITS_CAP, "Giới hạn không vượt MAX_UNITS_CAP (10)")
 	# Tự sắp xếp: hợp cùng môn trước, hết cặp thì tán công người yếu nhất
 	var gcf = Game.new(77)
 	gcf.units.clear()
@@ -599,8 +599,8 @@ func _init() -> void:
 	gl1.units.clear() # trận không có đệ tử
 	var bl1 = gl1.begin_battle()
 	bl1.run_to_end()
-	var n_lang10: int = VK.group_count(["lang", "Mộc", 6], 10) # 6 yêu lang × hệ số số yêu đợt 10
-	check(bl1.veins_lost == VK.BOSS_LOSS + n_lang10, "Boss (Lang Vương) tính 5 máu, %d yêu lang mỗi con 1" % n_lang10)
+	var n_lang10: int = VK.group_count(["lang", "Mộc", 3], 10) + VK.group_count(["ho", "Mộc", 3], 10) # 3 lang + 3 hồ × hệ số số yêu đợt 10
+	check(bl1.veins_lost == VK.BOSS_LOSS + n_lang10, "Boss (Lang Vương) tính 5 máu, %d yêu thường mỗi con 1" % n_lang10)
 	gl1.finish_wave("lose")
 	check(gl1.phase == "end" and gl1.result == "lose", "Thua đợt boss mà hết máu là thua ván")
 	var gl2 = Game.new(36, {"block_first_leak": true})
@@ -890,8 +890,8 @@ func _init() -> void:
 	xa.skills = {"kiem.a": 1}
 	xc.skills = {"the.b": 1}
 	hx.units.append_array([xa, xc])
-	check(hx.merge_preview(xa.id, xc.id).get("cross", false), "Xem trước: khác môn được đánh dấu")
-	check(hx.merge(xa.id, xc.id) and xa.sect == "kiem" and xa.pts == 2 and xa.skills == {"kiem.a": 1, "the.b": 1} and hx.get_unit(xc.id) == null, "Khác môn hợp được: giữ môn, cộng tu vi, học 1 bị động của người bị hợp")
+	check(hx.merge_preview(xa.id, xc.id).is_empty(), "Xem trước: khác môn không có kết quả")
+	check(not hx.merge(xa.id, xc.id) and xa.pts == 1 and hx.get_unit(xc.id) != null, "Khác môn không hợp được (luật 2026-12-11)")
 	var hp1: float = h.u_max_hp(a)
 	check(h.merge(a.id, b.id) and a.pts == 2 and h.get_unit(b.id) == null, "Hợp thành: cộng tu vi, người kia biến mất")
 	check(a.realm == 0 and Game.realm_name(a) == "Luyện Khí tầng 2", "Hợp 1 lần: vẫn Luyện Khí, lên tầng 2")
@@ -923,7 +923,7 @@ func _init() -> void:
 			seen_dan[k] = true
 	check(seen_dan.size() == 3 and seen_dan.has("dan.a") and seen_dan.has("dan.doc_dan") and seen_dan.has("dan.bo_de"), "Đan sư mới rút 1 trong 3 bị động Luyện Khí (không còn cố định Hồi Xuân Đan)")
 	h.merge(lk1.id, lk2.id)
-	check(lk1.realm == 0 and lk1.skills.get("loi.a", 0) == 2 and lk1.skills.get("loi.b", 0) == 1, "Luyện Khí thừa kế bị động khi hợp thành (bị động cũ lên cấp)")
+	check(lk1.realm == 0 and lk1.skills.get("loi.a", 0) == 1 and lk1.skills.get("loi.b", 0) == 1, "Luyện Khí thừa kế bị động khi hợp thành (bị động không trùng giữ cấp)")
 
 	print("== Xem trước hợp thành")
 	var pv = Game.new(12)
@@ -931,14 +931,13 @@ func _init() -> void:
 	var p2 = pv.make_unit("kiem")
 	var p3 = pv.make_unit("the")
 	p1.skills = {"kiem.a": 1}
-	p2.skills = {"kiem.b": 1}
+	p2.skills = {"kiem.a": 1, "kiem.b": 1} # trùng kiem.a → Lv2; kiem.b học mới
 	p3.skills = {"the.a": 1}
 	p2.pts = 4
 	p2.pos = 3.0
 	pv.units.append_array([p1, p2, p3])
 	var pre_x: Dictionary = pv.merge_preview(p1.id, p3.id)
-	check(not pre_x.is_empty() and pre_x.learned == [["the.a", 1]] and pre_x.leveled.is_empty() and pre_x.d_hp == 0, "Xem trước: khác môn → học Bất Hoại Thể Lv1 (kế thừa: không cộng máu)")
-	check(Game.merge_preview_lines(pre_x).has("Học Bất Hoại Thể Lv1 (kế thừa: không cộng chỉ số)"), "Xem trước khác môn: dòng 'Học … Lv1 (kế thừa…)'")
+	check(pre_x.is_empty() and Game.merge_preview_lines(pre_x).is_empty(), "Xem trước: khác môn không hợp được → rỗng")
 	var pre: Dictionary = pv.merge_preview(p1.id, p2.id)
 	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 1, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, còn 1 lần")
 	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 5 and pre.move_to_field and pre.learn_active == "", "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
@@ -970,31 +969,31 @@ func _init() -> void:
 				one_passive = false
 	check(one_passive, "Đệ tử mới: đúng 1 bị động môn mình, cấp 1")
 	check(VK.pool("dan", "luyen_khi").has(gsk.make_unit("dan").skills.keys()[0]), "Đan sư mới có 1 bị động Luyện Khí của Đan")
-	# cùng môn: mọi bị động người nhận +1 cấp, bị động chỉ người bị hợp có thì học ở cấp của người đó
+	# cùng môn: bị động trùng → max(cấp hai bên)+1; chỉ người nhận có → giữ; chỉ người bị hợp có → học ở cấp của họ
 	var sa = gsk.make_unit("the")
 	var sb = gsk.make_unit("the")
 	sa.skills = {"the.a": 2, "loi.a": 1}
 	sb.skills = {"the.a": 1, "the.b": 3}
 	gsk.units.append_array([sa, sb])
 	gsk.merge(sa.id, sb.id)
-	check(sa.skills == {"the.a": 3, "loi.a": 2, "the.b": 3}, "Cùng môn: bị động người nhận +1 cấp, học bị động người bị hợp ở cấp của họ")
-	# khác môn: học bị động môn người bị hợp có cấp cao nhất (hòa → a), giữ môn
+	check(sa.skills == {"the.a": 3, "loi.a": 1, "the.b": 3}, "Cùng môn: trùng lên cấp, không trùng giữ nguyên, học bị động người bị hợp ở cấp của họ")
+	# khác môn (game chặn; nhánh merged_skills giữ cho Song Truyền — kiểm tra hàm thuần): học bị động cấp cao nhất (hòa → a)
 	var ca = gsk.make_unit("the")
 	ca.skills = {"the.a": 1}
 	var cd1 = gsk.make_unit("loi")
 	cd1.skills = {"loi.a": 1, "loi.b": 1}
 	gsk.units.append_array([ca, cd1])
-	gsk.merge(ca.id, cd1.id)
+	ca.skills = Game.merged_skills(ca, cd1)
 	check(ca.sect == "the" and ca.skills == {"the.a": 1, "loi.a": 1}, "Khác môn: học Định Thân Phù Lv1 (hòa cấp → a), giữ môn Thể")
 	var cd2 = gsk.make_unit("loi")
 	cd2.skills = {"loi.a": 1}
 	gsk.units.append(cd2)
-	gsk.merge(ca.id, cd2.id)
+	ca.skills = Game.merged_skills(ca, cd2)
 	check(ca.skills.get("loi.a", 0) == 2 and ca.skills.get("the.a", 0) == 1, "Khác môn lần 2 cùng loại → Định Thân Phù Lv2")
 	var cd3 = gsk.make_unit("kiem")
 	cd3.skills = {"kiem.a": 1, "kiem.b": 2}
 	gsk.units.append(cd3)
-	gsk.merge(ca.id, cd3.id)
+	ca.skills = Game.merged_skills(ca, cd3)
 	check(ca.skills.get("kiem.b", 0) == 1 and not ca.skills.has("kiem.a"), "Khác môn: chọn bị động cấp cao nhất của người bị hợp")
 	# công thức chỉ số
 	var st_t = gsk.make_unit("the")
@@ -1023,7 +1022,7 @@ func _init() -> void:
 	var tcu = gt.make_unit("kiem")
 	tcu.skills = {"kiem.a": 3, "the.a": 1}
 	tcu.pts = 5
-	var tcd = gt.make_unit("loi")
+	var tcd = gt.make_unit("kiem") # cùng môn (chỉ hợp cùng môn); bị động loi.b chỉ người bị hợp có → học Lv1
 	tcd.skills = {"loi.b": 1}
 	gt.units.append_array([tcu, tcd])
 	gt.merge(tcu.id, tcd.id)
@@ -1036,7 +1035,7 @@ func _init() -> void:
 	var cap5 = gcap.make_unit("kiem")
 	cap5.skills = {"kiem.a": 2, "kiem.b": 1, "the.a": 1, "loi.a": 1, "dan.a": 1}
 	var cap5d = gcap.make_unit("kiem")
-	cap5d.skills = {"kiem.doc_co": 3, "kiem.a": 1}
+	cap5d.skills = {"kiem.doc_co": 3, "kiem.a": 1, "kiem.b": 1} # trùng kiem.a, kiem.b → cả hai lên cấp
 	gcap.units.append_array([cap5, cap5d])
 	var cappre: Dictionary = gcap.merge_preview(cap5.id, cap5d.id)
 	check(cappre.over == [["kiem.doc_co", 3]] and cappre.learned.is_empty(), "Xem trước: đủ 5 → bị động mới vào hàng chờ, không tự học")
@@ -1229,6 +1228,37 @@ func _init() -> void:
 	check(t0.size() == 2 * Battle.SPAWN_PACK, "Đầu trận mỗi nhóm thả một bầy %d con cùng lúc" % Battle.SPAWN_PACK)
 	check(b3.units.size() == 1 and is_equal_approx(b3.units[0].pos, 5.0) and b3.units[0].row == 1, "Trận dùng vị trí & hàng của đệ tử")
 
+	print("== Pha ra trận")
+	check(VK.group_phase(["lang", "Mộc", 3]) == 0 and VK.group_phase(["lang", "Mộc", 3, 1]) == 1, "group_phase: mặc định 0, phần tử thứ 4 là pha")
+	var dup_ok := true
+	var ph_ok := true
+	for w in VK.WAVES:
+		var seen := {}
+		var has0 := false
+		for grp in w:
+			var k: String = grp[0] + "|" + grp[1]
+			dup_ok = dup_ok and not seen.has(k)
+			seen[k] = true
+			has0 = has0 or VK.group_phase(grp) == 0
+			ph_ok = ph_ok and VK.group_phase(grp) in [0, 1]
+		ph_ok = ph_ok and has0
+	check(dup_ok, "Không đợt nào có hai nhóm cùng loại + hành")
+	check(ph_ok, "Pha chỉ 0/1 và đợt nào cũng có nhóm pha 0")
+	var g_ph = Game.new(3)
+	g_ph.wave = 6 # lang Thủy 5 (pha 0) → nha Kim 2 (pha 1)
+	var bp = g_ph.begin_battle()
+	var ph0: Array = bp.q.filter(func(s): return s.type == "lang")
+	var ph1: Array = bp.q.filter(func(s): return s.type == "nha")
+	var ph_last0: float = ph0.map(func(s): return s.t).max()
+	var ph_first1: float = ph1.map(func(s): return s.t).min()
+	check(ph1.size() > 0 and is_equal_approx(ph_first1, ph_last0 + Battle.PHASE_GAP), "Nhóm pha 1 ra sau con cuối pha 0 đúng PHASE_GAP (%.1f → %.1f)" % [ph_last0, ph_first1])
+	var g_ph10 = Game.new(3)
+	g_ph10.wave = 10
+	var b_ph10 = g_ph10.begin_battle()
+	var boss_t: float = b_ph10.q.filter(func(s): return s.type == "lang_vuong")[0].t
+	var ho_t: float = b_ph10.q.filter(func(s): return s.type == "ho").map(func(s): return s.t).min()
+	check(is_equal_approx(boss_t, 2.0) and ho_t > boss_t, "Đợt boss: boss vẫn ra ở giây 2, hộ vệ pha 1 ra sau")
+
 	print("== Yêu triều cảm ứng")
 	var g_surge = Game.new(5)
 	check(is_equal_approx(g_surge.surge, 1.0), "Bắt đầu ván ×1")
@@ -1239,7 +1269,7 @@ func _init() -> void:
 	g_surge.update_surge("win", 0.1)
 	check(is_equal_approx(g_surge.surge, 1.0), "Thắng sát: giảm một nấc")
 	g_surge.update_surge("lose", -1.0)
-	check(is_equal_approx(g_surge.surge, 1.0 - 2.0 * Game.SURGE_STEP), "Thua: giảm hai nấc")
+	check(is_equal_approx(g_surge.surge, maxf(Game.SURGE_MIN, 1.0 - 2.0 * Game.SURGE_STEP)), "Thua: giảm hai nấc (kẹp SURGE_MIN)")
 	for k in 10:
 		g_surge.update_surge("lose", -1.0)
 	check(is_equal_approx(g_surge.surge, Game.SURGE_MIN), "Kẹp dưới SURGE_MIN")
@@ -1248,8 +1278,8 @@ func _init() -> void:
 	check(is_equal_approx(g_surge.surge, Game.SURGE_MAX), "Kẹp trên SURGE_MAX")
 	g_surge.wave = 10
 	var b_surge = g_surge.begin_battle()
-	var n_l: int = VK.group_count(["lang", "Mộc", 6], 10, Game.SURGE_MAX)
-	check(n_l > VK.group_count(["lang", "Mộc", 6], 10) and b_surge.q.size() == 1 + n_l, "Cảm ứng nhân số yêu thường, boss vẫn 1 con")
+	var n_l: int = VK.group_count(["lang", "Mộc", 3], 10, Game.SURGE_MAX) + VK.group_count(["ho", "Mộc", 3], 10, Game.SURGE_MAX)
+	check(n_l > VK.group_count(["lang", "Mộc", 3], 10) + VK.group_count(["ho", "Mộc", 3], 10) and b_surge.q.size() == 1 + n_l, "Cảm ứng nhân số yêu thường, boss vẫn 1 con")
 	check(is_equal_approx(Battle.enemy_stats("lang_vuong", 10, Game.SURGE_MAX).x, Battle.enemy_stats("lang_vuong", 10).x * Game.SURGE_MAX) and is_equal_approx(Battle.enemy_stats("lang", 10, Game.SURGE_MAX).x, Battle.enemy_stats("lang", 10).x), "Cảm ứng nhân máu boss, không nhân máu yêu thường")
 	check(is_equal_approx(b_surge.team_hp_ratio(), 1.0), "Đầu trận đội đủ máu")
 
@@ -1548,6 +1578,8 @@ func _init() -> void:
 	test_tree_board_choice()
 	test_tree_unit_choice()
 	test_pham_chat()
+	test_yeu_moi()
+	test_hop_thanh_binh_canh()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -1575,8 +1607,14 @@ func test_tree_v3_data() -> void:
 		else:
 			buy += 1
 			cost += int(n.cost)
-	check(buy == 81 and soon == 9, "81 nút mua được + 9 Sắp có (%d / %d)" % [buy, soon])
-	check(cost == 399, "Tổng giá 399 Đạo Vận (%d)" % cost)
+	check(buy == 82 and soon == 9, "82 nút mua được + 9 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 411, "Tổng giá 411 Đạo Vận (%d)" % cost)
+	var cap_nodes := 0
+	for n in mt.tree.nodes:
+		for e in n.get("effects", []):
+			if e.type == "unit.cap" and not n.get("coming_soon", false):
+				cap_nodes += int(e.add)
+	check(cap_nodes == 3 and Game.MAX_UNITS_BASE + cap_nodes == Game.MAX_UNITS_CAP, "Cây có 3 nút +1 giới hạn đệ tử: 7 → tối đa 10")
 	check(mt.regions.size() == 8, "Gốc + 7 nhánh")
 	var ids := {}
 	var dup := false
@@ -1601,8 +1639,8 @@ func test_tree_v3_data() -> void:
 		for n in full.tree.nodes:
 			if full.unlock(n.id):
 				changed = true
-	check(full.owned.size() == 82, "Mở hết được 81 nút + gốc (%d)" % full.owned.size())
-	check(full.spent() == 399, "spent() = 399")
+	check(full.owned.size() == 83, "Mở hết được 82 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 411, "spent() = 411")
 	check(full.state("kn.kiep_1") == "soon" and not full.can_unlock("kn.kiep_1") and full.is_soon("kn.kiep_1"), "Nút Sắp có: trạng thái soon, không mua được")
 	# hồ sơ v2 (không có paid): nút đổi yêu cầu / Sắp có được hoàn Đạo Vận
 	var p := "user://test_profile_v2.json"
@@ -2086,12 +2124,160 @@ func test_pham_chat() -> void:
 	check(all_pham, "Đệ tử khởi đầu và Thu Đồ là Ngoại môn")
 	var bought: Dictionary = gs.recruit("the", 3, "Thổ")
 	check(int(bought.q) == 0, "recruit không truyền q (Phường Thị) → Ngoại môn")
-	# hợp thành: người nhận giữ phẩm, preview khớp
+	# hợp thành: lấy phẩm cao hơn, preview khớp
 	var gm = Game.new(96)
 	gm.units.clear()
 	var t: Dictionary = gm.recruit("kiem", 2, "Kim", null, "", 1)
 	var d: Dictionary = gm.recruit("kiem", 2, "Kim", null, "", 3)
 	var pv: Dictionary = gm.merge_preview(t.id, d.id)
 	gm.merge(t.id, d.id)
-	check(int(t.q) == 1, "Hợp thành: người nhận giữ phẩm của mình (Linh, không lấy Thiên)")
+	check(int(t.q) == 3, "Hợp thành: người nhận lấy phẩm cao hơn (Thiên kiêu từ người bị hợp)")
 	check(is_equal_approx(pv.atk_to, gm.u_dmg(t)) and int(pv.hp_to) == ceili(gm.u_max_hp(t)), "merge_preview tính cả hệ số phẩm")
+
+
+## Loài yêu mới (Hắc Nha / Bạo Thi / Yêu Vu), tăng sức cuối ván, thưởng đợt co theo yêu triều.
+func test_yeu_moi() -> void:
+	print("== Yêu mới, cuối ván, kinh tế co giãn")
+	for t in ["nha", "thi", "vu"]:
+		check(VK.ENEMY.has(t) and VK.ENEMY.has(VK.ENEMY[t].get("alt", "")), "%s có loài ảnh dự phòng" % t)
+		check(VK.tex(VK.enemy_tex(t)) != null, "%s có ảnh (riêng hoặc dự phòng)" % t)
+	var used := {}
+	for w in VK.WAVES:
+		for grp in w:
+			used[grp[0]] = true
+	check(used.has("nha") and used.has("thi") and used.has("vu"), "Cả 3 loài mới có trong các đợt")
+	# cuối ván
+	var ws14: Vector2 = VK.wave_scale(VK.LATE_WAVE)
+	check(is_equal_approx(ws14.x, 1.0 + VK.HP_PER_WAVE * (VK.LATE_WAVE - 1)), "Trước LATE_WAVE không cộng thêm")
+	var ws30: Vector2 = VK.wave_scale(30)
+	check(is_equal_approx(ws30.x, 1.0 + VK.HP_PER_WAVE * 29 + VK.LATE_HP * (30 - VK.LATE_WAVE)), "Cuối ván cộng LATE_HP mỗi đợt")
+	# kinh tế co giãn
+	var ge = Game.new(71)
+	ge.wave = 5
+	var r0: int = ge.wave_reward()
+	ge.surge = 1.3
+	check(ge.wave_reward() < r0 and is_equal_approx(ge.reward_mult(), Game.REWARD_MULT_MIN), "Yêu triều cao: thưởng ít hơn, kẹp dưới")
+	ge.surge = 0.85
+	check(ge.wave_reward() > r0 and is_equal_approx(ge.reward_mult(), Game.REWARD_MULT_MAX), "Yêu triều thấp: thưởng bù, kẹp trên")
+	ge.surge = 1.2
+	var paid: int = ge.wave_end_reward("win")
+	var st0: int = ge.stones
+	ge.finish_wave("win")
+	check(ge.stones - st0 >= paid, "Trả thưởng theo yêu triều lúc vào trận (khớp số xem trước)")
+	# trận
+	var g = Game.new(72)
+	g.wave = 16
+	var b = g.begin_battle()
+	b.q.clear()
+	var u0 = b.units[0]
+	var u1: Dictionary = u0.duplicate()
+	u1.max_hp = u0.max_hp * 0.5
+	u1.hp = u1.max_hp
+	u1.ord = 99
+	u1.pos = u0.pos - 1.0
+	b.units.append(u1)
+	var nha = b.spawn({"type": "nha", "el": "Kim", "row": u0.row}, 9.0)
+	check(b._enemy_target(nha, b.units) == u1, "Hắc Nha nhắm đệ tử ít máu tối đa nhất")
+	check(b._enemy_target(b.spawn({"type": "lang", "el": "Kim", "row": u0.row}, 9.0), b.units) == u0, "Yêu thường nhắm người gần nhất")
+	var thi = b.spawn({"type": "thi", "el": "Kim", "row": u0.row}, u0.pos + 0.5)
+	var hp0: float = u0.hp
+	u0.inv_t = 0.0
+	b._thi_boom(thi)
+	check(u0.hp < hp0, "Bạo Thi nổ trúng đệ tử trong bán kính")
+	var hp1: float = u1.hp
+	check(is_equal_approx(u1.hp, hp1) and absf(u1.pos - thi.pos) > VK.THI_R, "Đệ tử ngoài bán kính không trúng nổ")
+	var vu = b.spawn({"type": "vu", "el": "Mộc", "row": 1.0}, 8.0)
+	var vu2 = b.spawn({"type": "vu", "el": "Mộc", "row": 1.0}, 8.2)
+	var hurt = b.spawn({"type": "lang", "el": "Mộc", "row": 1.0}, 8.5)
+	hurt.hp = hurt.max_hp * 0.5
+	vu.vu_t = 0.0
+	vu2.vu_t = 0.0
+	b._vu_heal()
+	check(is_equal_approx(hurt.hp, hurt.max_hp * (0.5 + VK.VU_HEAL)), "Yêu Vu hồi máu bầy, hai Yêu Vu không cộng dồn")
+
+
+## Hợp thành: bình cảnh, giữ phẩm/linh căn, bị động lên cấp khi trùng (spec 2026-12-11).
+func test_hop_thanh_binh_canh() -> void:
+	print("== Hợp thành: bình cảnh")
+	check(Game.MERGE_MIN_TRUC_CO == 3 and Game.MERGE_MIN_KET_DAN == 6, "Ngưỡng bình cảnh mặc định 3 / 6")
+	check(Game.merge_min_pts(5) == 0 and Game.merge_min_pts(6) == 3 and Game.merge_min_pts(11) == 6, "Ngưỡng theo cảnh giới của người tu vi cao hơn")
+	check(Game.merge_ok(5, 1) and Game.merge_ok(1, 5), "Luyện Khí: hợp tự do")
+	var g = Game.new(201)
+	g.units.clear()
+	var tc = g.make_unit("kiem"); tc.pts = 6
+	var y2 = g.make_unit("kiem"); y2.pts = 2
+	var y3 = g.make_unit("kiem"); y3.pts = 3
+	var kd = g.make_unit("kiem"); kd.pts = 11
+	var y5 = g.make_unit("kiem"); y5.pts = 5
+	var y6 = g.make_unit("kiem"); y6.pts = 6
+	var tan = g.make_unit("kiem") # tân binh tu vi 1
+	g.units.append_array([tc, y2, y3, kd, y5, y6, tan])
+	check(not g.can_merge(tc.id, y2.id) and g.can_merge(tc.id, y3.id), "Trúc Cơ: tu vi 2 bị chặn, tu vi 3 hợp được")
+	check(not g.can_merge(kd.id, y5.id) and g.can_merge(kd.id, y6.id), "Kết Đan: tu vi 5 bị chặn, tu vi 6 hợp được")
+	check(not g.can_merge(tan.id, kd.id), "Chiều ngược: tân binh làm người nhận, Kết Đan làm người bị hợp → vẫn chặn")
+	check(g.merge_block_reason(kd.id, y5.id) == "Kết Đan chỉ hợp với người tu vi ≥ 6", "Lý do chặn: Kết Đan")
+	check(g.merge_block_reason(tan.id, tc.id) == "Trúc Cơ chỉ hợp với người tu vi ≥ 3", "Lý do chặn chiều ngược: Trúc Cơ")
+	check(g.merge_block_reason(tc.id, y3.id) == "" and g.merge_block_reason(tc.id, tc.id) == "", "Hợp được / cùng người → lý do rỗng")
+	check(g.merge_preview(kd.id, y5.id).is_empty() and not g.merge(kd.id, y5.id) and g.get_unit(y5.id) != null, "Bị chặn: không xem trước, không hợp")
+	var old_tc: int = Game.MERGE_MIN_TRUC_CO
+	var old_kd: int = Game.MERGE_MIN_KET_DAN
+	Game.MERGE_MIN_TRUC_CO = 0
+	Game.MERGE_MIN_KET_DAN = 0
+	check(g.can_merge(kd.id, tan.id) and g.can_merge(tc.id, y2.id), "Ngưỡng 0 = tắt bình cảnh")
+	Game.MERGE_MIN_TRUC_CO = old_tc
+	Game.MERGE_MIN_KET_DAN = old_kd
+	# Tự sắp xếp không sinh bước hợp vi phạm bình cảnh: chỉ có cặp Trúc Cơ + tân binh → tán công
+	var base0: int = Game.MAX_UNITS_BASE
+	Game.MAX_UNITS_BASE = 1
+	var gf = Game.new(202)
+	gf.units.clear()
+	var ftc = gf.make_unit("the"); ftc.pts = 6; ftc.pos = 1.0
+	var ft1 = gf.make_unit("the"); ft1.pos = 1.0
+	gf.units.append_array([ftc, ft1])
+	var plan: Array = gf.fit_cap_plan()
+	check(plan.size() == 1 and plan[0].op == "tan" and plan[0].id == ft1.id, "Tự sắp xếp: cặp vi phạm bình cảnh → tán công thay vì hợp")
+	# Giả lập tính cả Ngộ Tính (+1 tu vi lần hợp đầu): 4 + 1 (+1) = 6 → Trúc Cơ, bước sau không được hợp người tu vi 2
+	var gn = Game.new(204, {"merge_bonus_first": 1})
+	gn.units.clear()
+	var na = gn.make_unit("the"); na.pts = 2; na.pos = 1.0
+	var nb = gn.make_unit("the"); nb.pts = 4; nb.pos = 1.0
+	var nc = gn.make_unit("the"); nc.pos = 1.0
+	gn.units.append_array([na, nb, nc])
+	var nplan: Array = gn.fit_cap_plan()
+	check(nplan.size() == 2 and nplan[0].op == "merge" and nplan[0].d == nc.id and nplan[1].op == "tan" and nplan[1].id == na.id, "Tự sắp xếp: giả lập tính Ngộ Tính, không lập bước hợp vi phạm bình cảnh")
+	gn.fit_cap()
+	check(gn.over_cap() == 0 and int(nb.pts) == 6, "Tự sắp xếp có Ngộ Tính: về đúng giới hạn")
+	Game.MAX_UNITS_BASE = base0
+	print("== Hợp thành: giữ phẩm và linh căn")
+	var gq = Game.new(203)
+	gq.units.clear()
+	var qt = gq.make_unit("kiem"); qt.q = 0; qt.el = "Kim"
+	var qd = gq.make_unit("kiem"); qd.q = 3; qd.el = "Hỏa"
+	gq.units.append_array([qt, qd])
+	var qpv: Dictionary = gq.merge_preview(qt.id, qd.id)
+	check(qpv.q_from == 0 and qpv.q_to == 3 and qpv.el_from == "Kim" and qpv.el_to == "Hỏa", "Xem trước: phẩm 0→3, linh căn Kim→Hỏa")
+	check(Game.merge_preview_lines(qpv).has("Phẩm %s · linh căn Hỏa" % VK.QUALITY[3].name), "Dòng xem trước báo phẩm và linh căn mới")
+	gq.merge(qt.id, qd.id)
+	check(int(qt.q) == 3 and qt.el == "Hỏa" and qt.sect == "kiem", "Hợp vào người phẩm thấp: lấy phẩm và linh căn người phẩm cao, giữ môn")
+	check(is_equal_approx(qpv.atk_to, gq.u_dmg(qt)) and int(qpv.hp_to) == ceili(gq.u_max_hp(qt)), "Xem trước tính chỉ số với phẩm mới")
+	var qe = gq.make_unit("kiem"); qe.q = 3; qe.el = "Thủy"
+	gq.units.append(qe)
+	var qepv: Dictionary = gq.merge_preview(qt.id, qe.id)
+	check(not Game.merge_preview_lines(qepv).any(func(l): return String(l).begins_with("Phẩm ")), "Phẩm và linh căn không đổi → không có dòng phẩm")
+	gq.merge(qt.id, qe.id)
+	check(int(qt.q) == 3 and qt.el == "Hỏa", "Cùng phẩm: giữ linh căn người nhận")
+	var qx = gq.make_unit("loi"); qx.q = 2; qx.el = "Thổ"
+	var qy = gq.make_unit("loi"); qy.q = 1; qy.el = "Mộc"
+	gq.units.append_array([qx, qy])
+	gq.merge(qy.id, qx.id)
+	check(qy.sect == "loi" and int(qy.q) == 2 and qy.el == "Thổ", "Lôi phù sư phẩm thấp nhận người phẩm cao: lấy phẩm/linh căn cao hơn")
+	print("== Hợp thành: bị động lên cấp khi trùng")
+	var t1 := {"sect": "the", "skills": {"the.a": 2, "the.b": 1}}
+	var d1 := {"sect": "the", "skills": {"the.a": 1, "the.thiet_bo": 1}}
+	check(Game.merged_skills(t1, d1) == {"the.a": 3, "the.b": 1, "the.thiet_bo": 1}, "Trùng: max+1; chỉ người nhận có: giữ; chỉ người bị hợp có: học ở cấp của họ")
+	var t2 := {"sect": "the", "skills": {"the.a": 1}}
+	var d2 := {"sect": "the", "skills": {"the.a": 4}}
+	check(Game.merged_skills(t2, d2) == {"the.a": 5}, "Trùng: lấy cấp cao hơn của hai bên rồi +1")
+	var t3 := {"sect": "the", "skills": {"the.a": 5}}
+	check(Game.merged_skills(t3, {"sect": "the", "skills": {"the.a": 5}}) == {"the.a": 5}, "Trùng cả hai Lv5: giữ Lv5")
+	check(Game.merged_skills({"sect": "the", "skills": {"the.a": 2}}, {"sect": "the", "skills": {}}) == {"the.a": 2}, "Người bị hợp không có bị động: không lên cấp")

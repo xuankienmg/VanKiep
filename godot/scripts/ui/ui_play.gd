@@ -741,12 +741,8 @@ func _render_wave_strip() -> void:
 		row.add_theme_constant_override("separation", 6)
 		row.add_child(label("%s %s" % [cnt, d.n], 15))
 		row.add_child(el_pill(grp.el, 12))
-		var cp := el_pill(VK.counter_of(grp.el), 12) # hành khắc chế nhóm yêu: chỉ pill, rê chuột xem chú thích
-		cp.tooltip_text = "Hành khắc chế: %s" % VK.counter_of(grp.el)
-		cp.mouse_filter = MOUSE_FILTER_PASS
-		row.add_child(cp)
-		var pc := _strip_card(VK.enemy_tex(grp.type), "☠ Boss đợt này" if grp.boss else "Yêu triều đợt này", row, border, 2 if (mark != 0 or grp.boss) else 1)
-		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(st.x), float(d.sp), int(st.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")]
+		var pc := _strip_card(VK.enemy_tex(grp.type), "☠ Boss đợt này" if grp.boss else ("▸ Theo sau" if grp.phase == 1 else "Yêu triều đợt này"), row, border, 2 if (mark != 0 or grp.boss) else 1)
+		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(st.x), float(d.sp), int(st.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")] + ("\n▸ Theo sau: ra trận khi các nhóm đầu đã ra hết." if grp.phase == 1 else "")
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
 	# yêu triều cảm ứng: chỉ hiện khi lệch khỏi ×1
