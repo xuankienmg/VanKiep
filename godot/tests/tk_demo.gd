@@ -52,6 +52,14 @@ const SCENES := [
 		"enemies": [["lang", "Hỏa", 5.3, 1.0], ["ho", "Kim", 5.7, 0.4], ["lang", "Thổ", 5.7, 1.6]]},
 	{"id": "dan.nhuyen_can", "el": "Mộc", "at": [2.0, 1.0], "allies": [], "t": SEG_T_ZONE,
 		"enemies": [["lang", "Thủy", 4.0, 1.0], ["lang", "Kim", 4.6, 1.0], ["ho", "Hỏa", 4.3, 0.4], ["ho", "Thổ", 4.3, 1.6], ["quy", "Mộc", 4.9, 0.8]]},
+	# Cảnh phụ (chỉ chạy khi VK_DEMO_ONLY gọi tới): hai đệ tử cùng chiêu ra tay cùng lúc — mỗi người phải có cảnh riêng.
+	# Đồng đội có phần tử thứ 6 = id tuyệt kĩ thì cũng dùng chiêu đó ngay lúc CAST_AT.
+	{"id": "the.su_tu_hong", "el": "Hỏa", "at": [2.0, 0.3], "extra": true, "t": SEG_T_ZONE,
+		"allies": [["the", "Thủy", 2.0, 1.7, 1.0, "the.su_tu_hong"]],
+		"enemies": [["lang", "Mộc", 3.1, 0.2], ["lang", "Kim", 3.1, 1.8], ["ho", "Mộc", 3.6, 1.0]]},
+	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": SEG_T_ZONE,
+		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach"]],
+		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
 ]
 
 var main
@@ -75,7 +83,9 @@ func _initialize() -> void:
 		if t.strip_edges().is_valid_int() and int(t) >= 1 and int(t) <= SCENES.size():
 			order.append(int(t) - 1)
 	if order.is_empty():
-		order = range(SCENES.size())
+		for i in SCENES.size():
+			if not SCENES[i].get("extra", false):
+				order.append(i)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	layer = CanvasLayer.new()
@@ -173,9 +183,13 @@ func _start(i: int) -> void:
 	var caster := _unit(G, String(a.sect), String(sc.el), id, float(sc.at[0]), float(sc.at[1]))
 	G.units.append(caster)
 	var hp_k := {}
+	var twins := {}
 	for al in sc.allies:
-		var o := _unit(G, String(al[0]), String(al[1]), "", float(al[2]), float(al[3]))
-		o.erase("tk")
+		var o := _unit(G, String(al[0]), String(al[1]), String(al[5]) if al.size() > 5 else "", float(al[2]), float(al[3]))
+		if al.size() > 5:
+			twins[o.id] = true
+		else:
+			o.erase("tk")
 		G.units.append(o)
 		hp_k[o.id] = float(al[4])
 	G.sel = -1
@@ -191,7 +205,7 @@ func _start(i: int) -> void:
 		e.dmg = ENEMY_DMG
 		e.sp = float(e.sp) * ENEMY_SP_K
 	for fu in b.units:
-		fu.act_next = CAST_AT if fu.u.id == caster.id else 999.0 # chỉ người ra chiêu dùng tuyệt kĩ
+		fu.act_next = CAST_AT if fu.u.id == caster.id or twins.has(fu.u.id) else 999.0 # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
 		fu.hp = float(fu.max_hp) * float(hp_k.get(fu.u.id, 1.0))
 	main.bview.speed = demo_speed
 	main.bview.start(b)

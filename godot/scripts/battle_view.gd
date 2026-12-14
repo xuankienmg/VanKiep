@@ -580,7 +580,7 @@ func _tk_after_step() -> bool:
 		stop = true
 	for v in battle.vfx:
 		if v.new and not v.has("cast") and TK_FOLLOW.has(String(v.kind)):
-			var rec = _tk_rec_for(String(v.kind))
+			var rec = _tk_rec_for(v)
 			if rec == null:
 				continue
 			v.cast = rec.serial
@@ -598,18 +598,28 @@ func _tk_after_step() -> bool:
 	return stop
 
 
-## Bản ghi mới nhất của tuyệt kĩ ứng với kind (cảnh đang đứng → cảnh còn vẽ → hàng đợi).
-func _tk_rec_for(kind: String):
-	var sk := _tk_skill_of(kind)
-	if _tk_cur != null and _tk_cur.id == sk:
-		return _tk_cur.rec
+## Bản ghi của lần ra chiêu sinh ra vfx v (cảnh đang đứng → hàng đợi → cảnh còn vẽ). Ghép theo người ra chiêu
+## (v.src = ord, Actives._vfx) để hai đệ tử cùng chiêu không giành cảnh của nhau; vfx không có src thì theo chiêu.
+func _tk_rec_for(v: Dictionary):
+	var sk := _tk_skill_of(String(v.kind))
+	var recs: Array = []
+	if _tk_cur != null:
+		recs.append(_tk_cur.rec)
 	for i in range(_tk_q.size() - 1, -1, -1):
-		if String(_tk_q[i].skill) == sk:
-			return _tk_q[i]
+		recs.append(_tk_q[i])
 	for i in range(_tk_live.size() - 1, -1, -1):
-		if _tk_live[i].id == sk:
-			return _tk_live[i].rec
+		recs.append(_tk_live[i].rec)
+	for rec in recs:
+		if String(rec.skill) == sk and _tk_same_caster(rec, v):
+			return rec
 	return null
+
+
+## v thuộc lần ra chiêu rec: cùng người ra chiêu (khi cả hai có mã), hoặc không phân biệt được thì nhận.
+func _tk_same_caster(rec: Dictionary, v: Dictionary) -> bool:
+	if not v.has("src") or rec.u == null:
+		return true
+	return int(v.src) == int(rec.u.ord)
 
 
 ## Ghi một lần ra chiêu (vfx tk_charge, from/fr = chỗ người ra chiêu): giữ vfx của chiêu (tk_wait), số sát thương mới,
@@ -619,6 +629,11 @@ func _tk_record(ch: Dictionary) -> void:
 	var best := 1.0
 	for u in battle.units:
 		if not u.has("tk"):
+			continue
+		if ch.has("src"): # mã người ra chiêu do Actives._vfx gắn
+			if int(u.ord) == int(ch.src):
+				cu = u
+				break
 			continue
 		var d: float = absf(float(u.pos) - float(ch.from)) + absf(float(u.row) - float(ch.get("fr", 1.0)))
 		if d < best:
@@ -630,7 +645,7 @@ func _tk_record(ch: Dictionary) -> void:
 	ch.cast = _tk_serial
 	ch.tk_wait = true
 	for v in battle.vfx:
-		if v.new and not v.has("cast") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == rec.skill:
+		if v.new and not v.has("cast") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == rec.skill and _tk_same_caster(rec, v):
 			v.cast = _tk_serial
 			v.tk_wait = true
 			rec.vfx.append(v)

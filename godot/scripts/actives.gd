@@ -8,6 +8,9 @@ const EPS := 1e-6
 const C_HEAL := Color(0.45, 1.0, 0.6) # = Battle.C_HEAL
 
 
+## Người đang thi triển / chủ vùng đang chạy (chỉ để _vfx gắn v.src cho lớp hiển thị).
+static var _caster = null
+
 ## Id tuyệt kĩ của môn, đúng thứ tự khai báo trong VK.ACTIVES.
 static func pool(sect: String) -> Array:
 	var out: Array = []
@@ -180,6 +183,7 @@ static func cast(b, u, ev: Array) -> bool:
 	var a: Dictionary = VK.ACTIVES[String(u.tk)]
 	var pw: float = power(int(u.tk_lv))
 	var ok := false
+	_caster = u
 	match String(a.kind):
 		"roar": ok = _roar(b, u, a, pw, ev)
 		"guard": ok = _guard(b, u, a, pw, ev)
@@ -201,6 +205,7 @@ static func cast(b, u, ev: Array) -> bool:
 		_vfx(b, "charge", u, u, String(u.el), 0.3)
 		_callout(b, u, String(a.name))
 		u.atk_t = 0.28
+	_caster = null
 	return ok
 
 
@@ -226,6 +231,13 @@ static func tick(b, ev: Array, dt: float) -> void:
 ## Một mục trong b.zones; trả true nếu còn giữ.
 static func _zone(b, z: Dictionary, ev: Array, dt: float) -> bool:
 	var u = z.src
+	_caster = u
+	var keep := _zone_step(b, z, ev, dt, u)
+	_caster = null
+	return keep
+
+
+static func _zone_step(b, z: Dictionary, ev: Array, dt: float, u) -> bool:
 	match String(z.kind):
 		"beams": # Lục Mạch Thần Kiếm: mỗi `every` giây một đạo
 			if not u.alive:
@@ -287,6 +299,8 @@ static func _stun(e, s: float) -> void:
 static func _vfx(b, kind: String, from, to, el: String, dur: float, hold := false, ent = null) -> Dictionary:
 	b.add_vfx("tk_" + kind, float(from.pos), float(to.pos), VK.EL_COLOR.get(el, Color.WHITE), dur, float(from.row), float(to.row), el)
 	var v: Dictionary = b.vfx[b.vfx.size() - 1]
+	if _caster != null: # chỉ cho lớp hiển thị: ghép vfx đúng người ra chiêu khi hai đệ tử cùng chiêu (luật không đọc)
+		v["src"] = int(_caster.ord)
 	v["on_enemy"] = not bool(to.get("is_unit", false))
 	if hold:
 		v["hold"] = dur
