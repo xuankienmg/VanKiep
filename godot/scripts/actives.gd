@@ -360,16 +360,43 @@ static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	return true
 
 
+## Đại Canh Kiếm Trận: trận bán kính r tại yêu đông nhất trong tầm, dur giây; nhịp chém ở _pulse.
 static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var c = _crowd(b, u, float(u.range), float(a.r))
+	if c == null:
+		return false
+	var z := {"kind": "sword_array", "src": u, "pos": float(c.pos), "row": float(c.row), "r": float(a.r),
+		"left": float(a.dur), "next": float(b.t), "every": float(a.every), "i": 0,
+		"dmg": float(u.dmg) * float(a.mult) * pw, "slow": float(a.slow)}
+	b.zones.append(z)
+	_vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
+	return true
 
 
+## Lục Mạch Thần Kiếm: xếp n đạo vào hàng đợi (mỗi every giây), đạo đầu ngay bước này.
 static func _six_beams(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var reach: float = float(u.range) + float(a.extra)
+	if b.in_range(u, b.enemies, reach).is_empty():
+		return false
+	b.zones.append({"kind": "beams", "src": u, "shots": int(a.n), "next": float(b.t), "every": float(a.every), "i": 0,
+		"reach": reach, "dmg": float(u.dmg) * float(a.mult) * pw, "pierce": float(a.pierce), "pierce_r": float(a.pierce_r)})
+	return true
 
 
+## Một đạo kiếm khí: xoay vòng yêu trong tầm (gần trước), xuyên sang yêu cùng hàng ngay phía sau.
 static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
-	pass
+	var u = z.src
+	var tgs: Array = b.in_range(u, b.enemies, float(z.reach))
+	if tgs.is_empty():
+		return
+	var tg = tgs[int(z.i) % tgs.size()]
+	z.i = int(z.i) + 1
+	ev.append([u, tg, float(z.dmg)])
+	var bh = _behind(b, tg, float(z.pierce_r))
+	if bh != null:
+		ev.append([u, bh, float(z.dmg) * float(z.pierce)])
+	var v: Dictionary = _vfx(b, "luc_mach", u, tg, String(u.el), 0.15)
+	v["link"] = true # kéo giãn tia từ tay tới đích
 
 
 static func _net(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
@@ -400,8 +427,24 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	return false
 
 
+## Một nhịp của vùng z.
 static func _pulse(b, z: Dictionary, ev: Array) -> void:
-	pass
+	var u = z.src
+	match String(z.kind):
+		"sword_array": # một tơ kiếm chém 1 yêu trong trận (gần tâm trước, xoay vòng); cả trận bị vây chậm
+			var ins: Array = b.enemies.filter(func(o): return o.alive and float(b.dist(o, z)) <= float(z.r) + EPS)
+			if ins.is_empty():
+				return
+			ins.sort_custom(func(x, y):
+				var dx: float = b.dist(x, z)
+				var dy: float = b.dist(y, z)
+				return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
+			var tg = ins[int(z.i) % ins.size()]
+			z.i = int(z.i) + 1
+			ev.append([u, tg, float(z.dmg)])
+			for o in ins:
+				PassiveFx.apply_slow(o, float(z.slow), float(z.every) + 0.1)
+			_vfx(b, "dai_canh_hit", tg, tg, "Kim", 0.4)
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).

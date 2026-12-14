@@ -25,6 +25,7 @@ func _init() -> void:
 	test_data()
 	test_game()
 	test_timing()
+	test_kiem()
 	test_the()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
@@ -240,3 +241,42 @@ func test_the() -> void:
 	var b4 = arena([["the", "the.khang_long", 1.0, 1.0]])
 	dummy(b4, 5.0)
 	check(not Actives.cast(b4, b4.units[0], []) and is_equal_approx(float(b4.units[0].pos), 1.0), "Không có yêu trong 3 ô: đứng yên, mất lượt")
+
+
+func test_kiem() -> void:
+	print("== Lưu Tinh Nhất Kiếm")
+	var b = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0]])
+	var far = dummy(b, 8.0)
+	var near = dummy(b, 6.0, 2.0)
+	var ku = b.units[0]
+	var ev: Array = []
+	Actives.cast(b, ku, ev)
+	resolve(b, ev)
+	check(is_equal_approx(lost(near), 3.0 * float(ku.dmg)) and is_equal_approx(lost(far), 0.0), "Trúng yêu gần tông môn nhất toàn sân, 3× công")
+	check(is_equal_approx(float(b.dmg_by[ku.u.id]), 3.0 * float(ku.dmg)), "Sát thương tuyệt kĩ ghi vào thống kê (credit)")
+	check(b.vfx.any(func(v): return v.kind == "tk_luu_tinh" and v.get("fall", false)), "Hình kiếm rơi từ trời")
+	print("== Đại Canh Kiếm Trận")
+	var b2 = arena([["kiem", "kiem.dai_canh", 2.0, 1.0]])
+	var lone = dummy(b2, 3.0, 0.0)
+	var c1 = dummy(b2, 5.0)
+	var c2 = dummy(b2, 5.6)
+	var k2 = b2.units[0]
+	var ev2: Array = []
+	check(Actives.cast(b2, k2, ev2) and b2.zones.size() == 1 and is_equal_approx(float(b2.zones[0].pos), 5.0), "Bày trận tại chỗ yêu đông nhất trong tầm")
+	ticks(b2, 30, ev2)
+	resolve(b2, ev2)
+	check(b2.zones.is_empty(), "Trận hết sau 3s")
+	check(is_equal_approx(lost(c1), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(c2), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(lone), 0.0), "10 nhát (mỗi 0,3s) xoay vòng, mỗi nhát 0,5× công")
+	check(c1.slow_t > 0.0 and is_equal_approx(float(c1.slow_amt), 0.3), "Yêu trong trận chậm 30%")
+	print("== Lục Mạch Thần Kiếm")
+	var b3 = arena([["kiem", "kiem.luc_mach", 2.0, 1.0]])
+	var f1 = dummy(b3, 4.0)
+	var f2 = dummy(b3, 4.8)
+	var k3 = b3.units[0]
+	var ev3: Array = []
+	Actives.cast(b3, k3, ev3)
+	ticks(b3, 6, ev3)
+	resolve(b3, ev3)
+	var d3: float = float(k3.dmg)
+	check(is_equal_approx(lost(f1), 3 * 0.6 * d3) and is_equal_approx(lost(f2), 3 * 0.6 * d3 + 3 * 0.3 * d3), "6 đạo xoay vòng 2 yêu, đạo vào yêu trước xuyên sang yêu sau 50%")
+	check(b3.zones.is_empty() and vfx_n(b3, "tk_luc_mach") == 6, "Đủ 6 đạo rồi hết")
