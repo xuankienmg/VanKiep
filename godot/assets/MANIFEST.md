@@ -318,8 +318,8 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/active_
 |---|---|---|
 | charge | arcane/spell-charge | tụ lực mọi tuyệt kĩ |
 | su_tu_hong | explosions/implosion | Sư Tử Hống (+ vòng sóng âm vẽ tay) |
-| minh_vuong_halo | holy/halo | Bất Động Minh Vương — hào quang |
-| minh_vuong_giap | scifi/force-field | Bất Động Minh Vương — khiên |
+| minh_vuong_halo | holy/halo | Bất Động Minh Vương — hào quang (bám người tới khi hết giáp `tk_sh_t`) |
+| minh_vuong_giap | scifi/force-field | Bất Động Minh Vương — vòm khiên: phát từ khung 13 (bật khiên) rồi chỉ lặp khung 0–12 (`loop`), không chớp |
 | khang_long_dash | moves/dash-strike | Kháng Long Hữu Hối — lướt |
 | khang_long_hit | water/wave-crash | Kháng Long Hữu Hối — chưởng |
 | luu_tinh | melee/thrust | Lưu Tinh Nhất Kiếm (+ kiếm rơi vẽ tay) |
@@ -329,7 +329,9 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/active_
 | tich_ta | lightning/lightning-strike | Tịch Tà Thần Lôi |
 | loi_tran | lightning/tesla-coil | Lôi Trận (+ trận đồ sét vẽ tay) |
 | ngu_loi_tu | lightning/charge-up | Ngự Lôi Chân Quyết — tụ lôi |
-| ngu_loi | holy/smite | Ngự Lôi Chân Quyết — thiên lôi |
+| ngu_loi | lightning/lightning-strike | Ngự Lôi Chân Quyết — thiên lôi (phóng ×1,45, bỏ 23 khung đầu, phát chậm) |
+| ngu_loi_no | lightning/thunderclap | Ngự Lôi Chân Quyết — sét nổ toả + vòng xung kích tại đích (lớp chồng `ACTIVE_LAYERS`) |
+| ngu_loi_dat | impacts/ground-slam | Ngự Lôi Chân Quyết — đất nứt, bụi đá tại đích (lớp chồng `ACTIVE_LAYERS`) |
 | ngu_loi_lan | lightning/spark-arc | Ngự Lôi Chân Quyết — sét lan |
 | dai_hoan_orb | arcane/arcane-orb | Đại Hoàn Đan — viên đan |
 | dai_hoan | status/rage | Đại Hoàn Đan — hào quang buff |

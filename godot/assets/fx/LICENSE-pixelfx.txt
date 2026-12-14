@@ -4,7 +4,7 @@ Hiệu ứng trong thư mục này xuất từ pixelfx (https://github.com/patch
 - atk_*: impacts/blunt-hit, melee/sword-slash, arcane/mana-burst, lightning/zap-hit, holy/heal, melee/claw-swipe, melee/dagger-flurry, lightning/storm-cloud
 - proj_*: projectiles/arrow, projectiles/magic-missile, lightning/ball-lightning
 - boss_*: melee/double-slash, melee/spin-slash, nature/quake, holy/divine-shield
-- tk_*: arcane/spell-charge, explosions/implosion, holy/halo, scifi/force-field, moves/dash-strike, water/wave-crash, melee/thrust, arcane/rune-circle, arcane/star-fall, arcane/arcane-beam, lightning/lightning-strike, lightning/tesla-coil, lightning/charge-up, holy/smite, lightning/spark-arc, arcane/arcane-orb, status/rage, arcane/magic-circle-cast, arcane/rune-circle, nature/spore-burst, shadow/curse
+- tk_*: arcane/spell-charge, explosions/implosion, holy/halo, scifi/force-field, moves/dash-strike, water/wave-crash, melee/thrust, arcane/rune-circle, arcane/star-fall, arcane/arcane-beam, lightning/lightning-strike, lightning/tesla-coil, lightning/charge-up, lightning/lightning-strike, lightning/thunderclap, impacts/ground-slam, lightning/spark-arc, arcane/arcane-orb, status/rage, arcane/magic-circle-cast, arcane/rune-circle, nature/spore-burst, shadow/curse
 
 MIT License
 

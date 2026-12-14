@@ -4,6 +4,7 @@ extends SceneTree
 ## cho chiêu trúng rõ. Chỉ là cảnh trình diễn: yêu rất trâu, gần như không gây sát thương, đi chậm — không đổi luật game.
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
 ## (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\tk_demo\).
+## VK_DEMO_ONLY=9,2: chỉ diễn các cảnh này (số thứ tự 1-based trong SCENES), theo thứ tự đã cho.
 
 const VK = preload("res://scripts/data.gd")
 const Battle = preload("res://scripts/battle.gd")
@@ -60,10 +61,17 @@ var cap_t := 0.0
 var cap_n := 0
 var capture := OS.get_environment("VK_DEMO_CAPTURE") == "1"
 var title: Label
+var order: Array = [] # chỉ số cảnh sẽ diễn (VK_DEMO_ONLY), mặc định mọi cảnh
+var oi := 0
 var layer: CanvasLayer
 
 
 func _initialize() -> void:
+	for t in OS.get_environment("VK_DEMO_ONLY").split(",", false):
+		if t.strip_edges().is_valid_int() and int(t) >= 1 and int(t) <= SCENES.size():
+			order.append(int(t) - 1)
+	if order.is_empty():
+		order = range(SCENES.size())
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	layer = CanvasLayer.new()
@@ -88,7 +96,7 @@ func _process(delta: float) -> bool:
 	if f < 15:
 		return false
 	if idx < 0:
-		_start(0)
+		_start(order[0])
 		return false
 	seg_t += delta
 	main.field_btns.visible = false # nút tốc độ / Vào trận che sân
@@ -103,10 +111,11 @@ func _process(delta: float) -> bool:
 		if capture: # thời gian thật của cảnh: dựng GIF đúng nhịp dù máy chụp chậm hơn CAP_EVERY
 			var fi := FileAccess.open("%s/info.txt" % _dir(idx), FileAccess.WRITE)
 			fi.store_string("%.3f %d\n" % [seg_t, cap_n])
-		if idx + 1 >= SCENES.size():
-			print("tk_demo: xong %d chiêu" % SCENES.size())
+		oi += 1
+		if oi >= order.size():
+			print("tk_demo: xong %d chiêu" % order.size())
 			return true
-		_start(idx + 1)
+		_start(order[oi])
 	return false
 
 

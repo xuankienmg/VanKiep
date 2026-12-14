@@ -14,6 +14,7 @@ const ACT_MAX_DUR := 1.0 # Vạn Kiếm, Thiên Lôi
 const TK_MAX_DUR := 1.0 # tuyệt kĩ tk_* (vùng/buff phát lặp theo v.hold, không bị giới hạn này)
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
 const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
+const UNTIL_FADE := 0.4 # giây hiệu lực (sim) cuối cùng: hiệu ứng px_until mờ dần
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
@@ -127,7 +128,14 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 	items.append({
 		"sh": sh, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
 		"f0": int(v.get("px_f0", 0)), # v.px_f0: bắt đầu từ khung này (bỏ đoạn đầu sheet)
+		# v.px_loop [a, b]: (với hold) phát mở đầu một lần rồi chỉ lặp đoạn khung a..b (đoạn "đứng yên" của sheet)
+		"loop": v.get("px_loop", []),
+		"rate": float(v.get("px_rate", 1.0)), # v.px_rate: nhân tốc phát (< 1 = chậm hơn, nặng hơn)
+		# v.px_until: (với hold + ent) còn phát khi ent[px_until] > 0 (đồng hồ hiệu lực trong sim, vd tk_sh_t) thay vì
+		# đếm giờ thật — khớp đúng thời gian hiệu lực ở mọi tốc độ trận, mờ dần ở UNTIL_FADE giây cuối
+		"until": String(v.get("px_until", "")),
 		"k": float(v.get("px_k", SCALE if prefix == "skill" else ATK_SCALE)),
+		"ky": float(v.get("px_ky", 1.0)), # v.px_ky: kéo giãn dọc thêm (vòm khiên dẹt → trùm hết người)
 		"delay": float(v.get("px_delay", 0.0)), # v.px_delay: chờ ngần ấy giây (theo nhịp vfx của trận) rồi mới phát
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
@@ -182,17 +190,40 @@ func clear_all() -> void:
 	queue_redraw()
 
 
+## Khung đang phát. Có hold: lặp cả sheet, hoặc nếu có loop [a, b] thì phát f0 → hết đoạn mở đầu (tới b nếu f0 ≤ b,
+## không thì tới khung cuối) một lần rồi chỉ lặp a..b — hiệu ứng bền (khiên) không chớp tắt theo vòng lặp gốc.
 func _frame(it: Dictionary) -> int:
-	var f := int(it.get("f0", 0)) + int(it.t * float(it.sh.fps) * float(it.sh.speed))
-	return posmod(f, int(it.sh.frames)) if float(it.get("hold", 0.0)) > 0.0 else f
+	var f0 := int(it.get("f0", 0))
+	var f := f0 + int(it.t * float(it.sh.fps) * float(it.sh.speed) * float(it.get("rate", 1.0)))
+	if float(it.get("hold", 0.0)) <= 0.0:
+		return f
+	var lp: Array = it.get("loop", [])
+	if lp.size() < 2:
+		return posmod(f, int(it.sh.frames))
+	var a := clampi(int(lp[0]), 0, int(it.sh.frames) - 1)
+	var b := clampi(int(lp[1]), a, int(it.sh.frames) - 1)
+	var end := b if f0 <= b else int(it.sh.frames) - 1
+	if f <= end:
+		return f
+	return a + (f - end - 1) % (b - a + 1)
 
 
 ## Còn phát: hiệu ứng lặp (hold) tới hết giờ và người được bám còn sống; còn lại tới khung cuối.
 func _alive(it: Dictionary) -> bool:
 	if float(it.get("hold", 0.0)) > 0.0:
 		var ent = it.get("ent")
+		if ent != null and String(it.get("until", "")) != "":
+			return float(ent.get(it.until, 0.0)) > 0.0 and bool(ent.get("alive", true)) and it.t < float(it.hold) * 4.0
 		return it.t < float(it.hold) and (ent == null or bool(ent.get("alive", true)))
 	return _frame(it) < int(it.sh.frames)
+
+
+## Độ đục của mục: mục có px_until mờ dần khi đồng hồ hiệu lực sắp hết.
+func _fade(it: Dictionary) -> float:
+	var ent = it.get("ent")
+	if ent == null or String(it.get("until", "")) == "":
+		return 1.0
+	return clampf(float(ent.get(it.until, 0.0)) / UNTIL_FADE, 0.0, 1.0)
 
 
 ## Hệ số chậm của view (tuyệt kĩ đang được phóng: battle_view._slow < 1).
@@ -262,17 +293,19 @@ func _draw() -> void:
 		var x: float = view.ex(it.pos) if it.enemy else view.ux(it.pos)
 		var foot := Vector2(x, view.gy(it.row))
 		var s: float = view.sc(it.row) * float(it.k)
-		var rect := Rect2(foot - sh.pivot * s, Vector2(sh.fw, sh.fh) * s)
+		var sv := Vector2(s, s * float(it.get("ky", 1.0)))
+		var rect := Rect2(foot - sh.pivot * sv, Vector2(sh.fw, sh.fh) * sv)
 		if it.get("body", false):
 			var mid := Vector2(x, view.ey(it.row) if it.enemy else view.uy(it.row))
-			rect.position = mid - Vector2(sh.fw, sh.fh) * s * 0.5
+			rect.position = mid - Vector2(sh.fw, sh.fh) * sv * 0.5
+		var mod := Color(1, 1, 1, _fade(it))
 		if it.flip:
 			# lật ngang quanh trục x = foot.x: x' = 2·foot.x − x
 			draw_set_transform(Vector2(2.0 * foot.x, 0.0), 0.0, Vector2(-1, 1))
-			draw_texture_rect_region(sh.tex, rect, src)
+			draw_texture_rect_region(sh.tex, rect, src, mod)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
-			draw_texture_rect_region(sh.tex, rect, src)
+			draw_texture_rect_region(sh.tex, rect, src, mod)
 	for pr in projs:
 		_draw_proj(pr)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

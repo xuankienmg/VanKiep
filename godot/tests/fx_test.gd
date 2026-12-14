@@ -144,6 +144,11 @@ func _init() -> void:
 		for el in SkillVfx.EL_KEY:
 			var sht: Dictionary = SkillVfx.sheet(kind, el, "tk")
 			check(not sht.is_empty() and int(sht.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	for kind in View.ACTIVE_LAYERS: # lớp pixelfx chồng (ACTIVE_FX.layers): đủ sheet 5 hành, được tham chiếu
+		check(View.ACTIVE_FX.values().any(func(a): return kind in a.get("layers", [])), "Lớp %s được ACTIVE_FX tham chiếu" % kind)
+		for el in SkillVfx.EL_KEY:
+			var shl: Dictionary = SkillVfx.sheet(kind, el, "tk")
+			check(not shl.is_empty() and int(shl.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	check(not View.ATTACK_FX.has("act_the") and not View.ATTACK_FX.has("act_dan"), "Bỏ thần thông cũ act_* khỏi ATTACK_FX")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
