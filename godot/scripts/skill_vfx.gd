@@ -1,6 +1,6 @@
 extends Control
-## Lớp phát hiệu ứng pixelfx trên sân: vfx bị động `sk_*` (assets/fx/skill_*) và đòn đánh trong ATTACK_FX
-## của battle_view.gd (assets/fx/atk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
+## Lớp phát hiệu ứng pixelfx trên sân: vfx bị động `sk_*` (assets/fx/skill_*), đòn đánh trong ATTACK_FX
+## của battle_view.gd (assets/fx/atk_*) và tuyệt kĩ trong ACTIVE_FX (assets/fx/tk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
 ## tất định giữ nguyên. Thiếu sprite sheet thì bỏ qua lặng lẽ.
 ## Sprite sheet: assets/fx/<prefix>_<kind bỏ sk_>_<hành>.png/.json do tools/export_skill_fx.mjs sinh ra.
 ## Đạn bay (play_proj, assets/fx/proj_*): đòn xa bay từ tay người ra đòn tới đích rồi mới phát hiệu ứng nổ atk_*.
@@ -10,7 +10,8 @@ const MIN_SPEED := 1.6 # hiệu ứng ngắn vẫn phát nhanh 1,6× cho kịp n
 ## Thời lượng thực tối đa một lần phát (giây): sheet dài hơn được tăng tốc thêm.
 const MAX_DUR := 1.2 # bị động skill_*
 const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
-const ACT_MAX_DUR := 1.0 # thần thông act_*, Vạn Kiếm, Thiên Lôi
+const ACT_MAX_DUR := 1.0 # Vạn Kiếm, Thiên Lôi
+const TK_MAX_DUR := 1.0 # tuyệt kĩ tk_* (vùng/buff phát lặp theo v.hold, không bị giới hạn này)
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
 const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
 const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
@@ -59,7 +60,7 @@ func _ready() -> void:
 ## Sprite sheet của (prefix, kind, linh căn): {tex, fw, fh, cols, frames, fps, pivot, loop, speed}; rỗng nếu chưa xuất.
 ## speed = tốc độ phát: max(MIN_SPEED, thời lượng gốc / max_dur(kind, prefix)) — cache theo key nên đã tính riêng từng loại đòn.
 static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
-	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_"), EL_KEY.get(el, "kim")]
+	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_").trim_prefix("tk_"), EL_KEY.get(el, "kim")]
 	if _sheets.has(key):
 		return _sheets[key]
 	var base := "res://assets/fx/%s" % key
@@ -100,7 +101,9 @@ static func max_dur(kind: String, prefix := "skill") -> float:
 		return MAX_DUR
 	if prefix == "boss":
 		return float(BOSS_MAX_DUR.get(kind, ACT_MAX_DUR))
-	if kind.begins_with("act_") or kind == "van_kiem" or kind == "thien_loi":
+	if prefix == "tk":
+		return TK_MAX_DUR
+	if kind == "van_kiem" or kind == "thien_loi":
 		return ACT_MAX_DUR
 	return ATK_MAX_DUR
 

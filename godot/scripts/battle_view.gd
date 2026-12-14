@@ -12,6 +12,7 @@ const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Actives = preload("res://scripts/actives.gd")
 const DAMAGE_FONT = preload("res://assets/fonts/LilitaOne-Regular.ttf")
 var _shake_off := Vector2.ZERO # độ rung màn của khung đang vẽ (số sát thương đặt transform riêng rồi trả về)
 const GOLD := Color(0.85, 0.70, 0.37)
@@ -70,12 +71,35 @@ const ATTACK_FX := {
 	"loi": {"from": false, "enemy": true, "flip": false, "proj": "ball"},
 	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
 	"claw": {"from": false, "enemy": false, "flip": true, "body": true},
-	"act_the": {"from": true, "enemy": false, "flip": false},
-	"act_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
-	"act_loi": {"from": false, "enemy": true, "flip": false, "proj": "ball", "proj_scale": 1.25},
-	"act_dan": {"from": true, "enemy": false, "flip": false},
 	"van_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
 	"thien_loi": {"from": false, "enemy": true, "flip": false},
+}
+## Tuyệt kĩ (Actives → battle.vfx kind "tk_<k>") → sheet assets/fx/tk_<k>_<hành> (tools/active_fx_config.json).
+## from: neo tại người ra chiêu (v.from) thay vì đích; enemy: đích là yêu; body: tâm khung vào tâm thân;
+## link: kéo giãn sheet từ from tới to; draw: vẽ tay chồng thêm trong _draw_vfx (sóng âm, kiếm rơi, trận đồ sét).
+## Thiếu sheet thì _draw_vfx vẽ tay dự phòng (nếu có nhánh).
+const ACTIVE_FX := {
+	"tk_charge": {"from": true, "enemy": false, "body": true},
+	"tk_su_tu_hong": {"from": true, "enemy": false, "draw": true},
+	"tk_minh_vuong_halo": {"from": true, "enemy": false, "body": true},
+	"tk_minh_vuong_giap": {"from": true, "enemy": false, "body": true},
+	"tk_khang_long_dash": {"from": false, "enemy": false},
+	"tk_khang_long_hit": {"from": false, "enemy": true},
+	"tk_luu_tinh": {"from": false, "enemy": true, "draw": true},
+	"tk_dai_canh_tran": {"from": false, "enemy": true},
+	"tk_dai_canh_hit": {"from": false, "enemy": true},
+	"tk_luc_mach": {"from": false, "enemy": true, "link": true},
+	"tk_tich_ta": {"from": false, "enemy": true},
+	"tk_loi_tran": {"from": false, "enemy": true, "draw": true},
+	"tk_ngu_loi_tu": {"from": true, "enemy": false, "body": true},
+	"tk_ngu_loi": {"from": false, "enemy": true},
+	"tk_ngu_loi_lan": {"from": false, "enemy": true, "link": true},
+	"tk_dai_hoan_orb": {"from": false, "enemy": false, "body": true},
+	"tk_dai_hoan": {"from": false, "enemy": false, "body": true},
+	"tk_tu_linh_lap": {"from": false, "enemy": false},
+	"tk_tu_linh": {"from": false, "enemy": false},
+	"tk_nhuyen_can_rac": {"from": false, "enemy": true},
+	"tk_nhuyen_can": {"from": false, "enemy": true, "body": true},
 }
 
 var game = null
@@ -254,6 +278,8 @@ func _process(delta: float) -> void:
 				_vfx_sound(v)
 				if String(v.kind).begins_with("sk_"):
 					skill_vfx.play(v)
+				elif ACTIVE_FX.has(v.kind):
+					_play_active(v)
 				elif ATTACK_FX.has(v.kind) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
 					var a: Dictionary = ATTACK_FX[v.kind]
 					if a.has("proj"):
@@ -336,12 +362,38 @@ func _vfx_sound(v) -> void:
 		"leak":
 			snd("leak")
 			shake = 1.0
-		"act_the":
+		"tk_su_tu_hong":
 			snd("ult_the")
-			shake = 0.5
-		"act_kiem": snd("ult_kiem")
-		"act_loi": snd("ult_loi")
-		"act_dan": snd("ult_dan")
+			shake = maxf(shake, 0.5)
+		"tk_minh_vuong_giap": snd("ult_the", 0.8)
+		"tk_khang_long_hit":
+			snd("punch", 0.8)
+			shake = maxf(shake, 0.4)
+		"tk_luu_tinh": snd("ult_kiem")
+		"tk_dai_canh_tran": snd("ult_kiem", 0.85)
+		"tk_dai_canh_hit": snd("sword", randf_range(1.1, 1.3), -6.0)
+		"tk_luc_mach": snd("sword", 1.4, -6.0)
+		"tk_tich_ta": snd("ult_loi")
+		"tk_loi_tran": snd("ult_loi", 0.8)
+		"tk_ngu_loi":
+			snd("ult_loi", 0.7)
+			shake = maxf(shake, 0.6)
+		"tk_dai_hoan": snd("ult_dan", 1.2, -4.0)
+		"tk_tu_linh_lap": snd("ult_dan")
+		"tk_nhuyen_can_rac": snd("ult_dan", 0.8)
+
+
+## Tuyệt kĩ: phát sheet tk_* (v.hold = lặp suốt hiệu lực, v.ent = bám theo người). Có sheet và không cần vẽ tay
+## chồng thêm thì đánh dấu v.px để _draw_vfx bỏ nét dự phòng.
+func _play_active(v: Dictionary) -> void:
+	var a: Dictionary = ACTIVE_FX[v.kind]
+	if SkillVfx.sheet(String(v.kind), String(v.get("el", "")), "tk").is_empty():
+		return
+	if a.get("link", false):
+		v.link = true
+	skill_vfx.play(v, "tk", a.from, a.enemy, false, a.get("body", false))
+	if not a.get("draw", false):
+		v.px = true
 
 
 # ---------------- phản ứng nhận đòn ----------------
@@ -1380,6 +1432,7 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		cx -= sin(dodge_p * PI) * 16.0 * s
 	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, u.hp / u.max_hp, Color(0.44, 0.81, 0.54), 5.0, st.gh)
 	q_ring(u.u, Vector2(cx, g), s, a)
+	_draw_tk_cd(u, Vector2(cx, g), s, a)
 	if u.hp < u.max_hp * 0.3: # máu thấp: quầng đỏ nhịp tim dưới chân
 		var pu := 0.5 + 0.5 * sin(clock * 6.0)
 		foot(Vector2(cx, g), (56.0 + 8.0 * pu) * s, Color(1.0, 0.24, 0.16, 0.4 + 0.4 * pu))
@@ -2077,7 +2130,7 @@ func _draw_vfx(v) -> void:
 				draw_circle(t + Vector2(cos(ang), sin(ang) - 0.6) * (8 + p * 26), 7.0 * (1.0 - p) + 1.0, Color(0.6, 0.6, 0.6, 0.5 * a))
 		"leak":
 			draw_rect(Rect2(0, gy(tr) - 60, 150, 70), Color(col, 0.45 * a))
-		"act_the":
+		"tk_su_tu_hong": # vòng sóng âm, luôn vẽ chồng sheet
 			var c := Vector2(ux(v.from), gy(fr))
 			draw_set_transform(c, 0.0, Vector2(1.0, 0.45))
 			for k in 2:
@@ -2088,7 +2141,7 @@ func _draw_vfx(v) -> void:
 				var ang := -PI + i * PI / 7.0
 				var rd := 20.0 + p * 70.0
 				draw_circle(c + Vector2(cos(ang) * rd, sin(ang) * rd * 0.5 - p * 20.0), 4.0 * (1.0 - p) + 1.0, Color(0.6, 0.5, 0.35, a))
-		"act_kiem":
+		"tk_luu_tinh": # kiếm rơi theo đường cong từ trên cao
 			var t := Vector2(ex(v.to), ey(tr))
 			var fp := clampf(p / 0.7, 0.0, 1.0)
 			var start := Vector2(ux(v.from), uy(fr) - 80)
@@ -2101,7 +2154,7 @@ func _draw_vfx(v) -> void:
 			if p > 0.7:
 				var sp := (p - 0.7) / 0.3
 				draw_arc(t, 14 + sp * 30, 0, TAU, 32, Color(1, 1, 1, a), 4.0 * (1.0 - sp) + 1.0, true)
-		"act_loi":
+		"tk_tich_ta", "tk_ngu_loi": # dự phòng khi thiếu sheet
 			var t := Vector2(ex(v.to), ey(tr))
 			if p < 0.6:
 				var pts := PackedVector2Array([Vector2(t.x + randf_range(-30, 30), 0)])
@@ -2111,7 +2164,33 @@ func _draw_vfx(v) -> void:
 				draw_polyline(pts, Color(0.6, 0.8, 1.0, 0.5 * a), 9.0, true)
 				draw_polyline(pts, Color(1, 1, 1, a), 2.5, true)
 			draw_arc(t, 12 + p * 22, 0, TAU, 24, Color(0.6, 0.85, 1.0, a), 3.0, true)
-		"act_dan":
+		"tk_tu_linh_lap": # dự phòng khi thiếu sheet
 			var c := Vector2(ux(v.from), uy(fr))
 			draw_circle(c, 20 + p * 260, Color(0.5, 0.95, 0.75, 0.12 * a))
 			draw_arc(c, 20 + p * 260, 0, TAU, 64, Color(0.6, 1.0, 0.8, 0.6 * a), 3.0, true)
+		"tk_loi_tran": # trận đồ sét dưới đất (vẽ tay, sheet tesla-coil lặp chồng lên)
+			var c := Vector2(ex(v.to), gy(tr))
+			var rr: float = float(v.get("floor_r", 1.2)) * 76.0 * sc(tr)
+			var fade: float = minf(1.0, v.life / 0.4) * minf(1.0, (v.max - v.life) / 0.2)
+			draw_set_transform(c, 0.0, Vector2(1.0, 0.4))
+			draw_circle(Vector2.ZERO, rr, Color(0.55, 0.7, 1.0, 0.12 * fade))
+			draw_arc(Vector2.ZERO, rr, 0, TAU, 56, Color(0.7, 0.85, 1.0, 0.8 * fade), 3.0, true)
+			draw_arc(Vector2.ZERO, rr * 0.7, clock * 2.0, clock * 2.0 + TAU * 0.8, 40, Color(0.8, 0.9, 1.0, 0.6 * fade), 2.0, true)
+			for i in 8:
+				var ang := clock * 1.5 + i * TAU / 8.0
+				draw_circle(Vector2(cos(ang), sin(ang)) * rr * 0.85, 3.0, Color(1, 1, 1, 0.8 * fade))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Vòng hồi chiêu tuyệt kĩ dưới chân (đầy, sáng = sắp dùng). Chỉ vẽ.
+func _draw_tk_cd(u, c: Vector2, s: float, a: float) -> void:
+	if battle == null or not u.has("tk") or not Battle.TK_ON:
+		return
+	var cdv: float = Actives.cd(String(u.tk), int(u.tk_lv))
+	var left: float = maxf(0.0, float(u.act_next) - battle.t)
+	var fill: float = clampf(1.0 - left / cdv, 0.0, 1.0)
+	draw_set_transform(c, 0.0, Vector2(1.0, 0.4))
+	draw_arc(Vector2.ZERO, 34.0 * s, -PI / 2.0, -PI / 2.0 + TAU, 40, Color(0, 0, 0, 0.35 * a), 3.0 * s, true)
+	if fill > 0.0:
+		draw_arc(Vector2.ZERO, 34.0 * s, -PI / 2.0, -PI / 2.0 + TAU * fill, 40, Color(VK.EL_COLOR[u.el], (0.95 if fill >= 0.98 else 0.6) * a), 3.0 * s, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

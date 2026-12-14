@@ -6,6 +6,8 @@ const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const Battle = preload("res://scripts/battle.gd")
 const View = preload("res://scripts/battle_view.gd")
 const VK = preload("res://scripts/data.gd")
+const Game = preload("res://scripts/game.gd")
+const Actives = preload("res://scripts/actives.gd")
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -43,7 +45,7 @@ func _init() -> void:
 			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	check(SkillVfx.sheet("huyen_giap", "Thổ", "boss").loop and View.BOSS_FX.huyen_giap.get("hold", false), "Huyền Giáp: sheet lặp, phát suốt thời gian giáp")
 	print("== Sprite sheet đòn đánh")
-	check(View.ATTACK_FX.size() == 12, "Bảng ATTACK_FX có 12 đòn")
+	check(View.ATTACK_FX.size() == 8, "Bảng ATTACK_FX có 8 đòn (thần thông cũ chuyển sang ACTIVE_FX)")
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
@@ -56,16 +58,16 @@ func _init() -> void:
 			if sh.is_empty():
 				continue
 			var d := float(sh.frames) / (float(sh.fps) * float(sh.speed))
-			if String(kind).begins_with("act_") or kind == "van_kiem" or kind == "thien_loi":
+			if kind == "van_kiem" or kind == "thien_loi":
 				worst_act = maxf(worst_act, d)
 			else:
 				worst_atk = maxf(worst_atk, d)
 	check(worst_atk <= 0.45 + 1e-6, "Đánh thường phát không quá 0,45 s (dài nhất %.2f s)" % worst_atk)
-	check(worst_act <= 1.0 + 1e-6, "Thần thông / Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
+	check(worst_act <= 1.0 + 1e-6, "Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
 	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
 	print("== Đạn bay (proj_*)")
-	var with_proj := ["kiem", "act_kiem", "van_kiem", "dan", "heal", "loi", "act_loi"]
+	var with_proj := ["kiem", "van_kiem", "dan", "heal", "loi"]
 	for kind in View.ATTACK_FX:
 		var has: bool = View.ATTACK_FX[kind].has("proj")
 		check(has == (kind in with_proj), "%s %s đạn bay" % [kind, "có" if kind in with_proj else "không có"])
@@ -112,5 +114,36 @@ func _init() -> void:
 		if f.ends_with(".png"):
 			var tx: Texture2D = load("res://assets/anim/" + f)
 			check(tx != null and tx.get_image().has_mipmaps(), "%s: có mipmap (khỏi nhấp nháy khi thu nhỏ)" % f)
+	print("== Tuyệt kĩ (tk_*)")
+	var tk_kinds := {}
+	for id in VK.ACTIVES:
+		var g = Game.new(1)
+		var u = g.make_unit(VK.ACTIVES[id].sect)
+		u.tk = id
+		u.pos = 2.0
+		u.row = 1.0
+		g.units.append(u)
+		var b = g.begin_battle()
+		b.q.clear()
+		for p in [3.0, 3.6, 4.2]:
+			var e = b.spawn({"type": "quy", "el": "Thổ", "row": 1.0}, p)
+			e.hp = 1e9
+			e.max_hp = 1e9
+			e.dmg = 0.0
+			e.sp = 0.0
+		var ev: Array = []
+		Actives.cast(b, b.units[0], ev)
+		for i in 60:
+			b.t = 0.1 * (i + 1)
+			Actives.tick(b, ev, 0.1)
+		for v in b.vfx:
+			if String(v.kind).begins_with("tk_"):
+				tk_kinds[v.kind] = true
+	check(tk_kinds.size() == View.ACTIVE_FX.size() and tk_kinds.keys().all(func(k): return View.ACTIVE_FX.has(k)), "Mọi vfx tuyệt kĩ có mục ACTIVE_FX và ngược lại (%s)" % str(tk_kinds.keys()))
+	for kind in View.ACTIVE_FX:
+		for el in SkillVfx.EL_KEY:
+			var sht: Dictionary = SkillVfx.sheet(kind, el, "tk")
+			check(not sht.is_empty() and int(sht.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	check(not View.ATTACK_FX.has("act_the") and not View.ATTACK_FX.has("act_dan"), "Bỏ thần thông cũ act_* khỏi ATTACK_FX")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
