@@ -128,7 +128,7 @@ const ACTIVE_LAYERS := {
 ## body: neo tâm thân; off: lệch neo (px ở sc 1); esz: theo cỡ loài yêu; fit: trải hết sheet suốt thời lượng vfx;
 ## layers: vẫn phát các lớp pixelfx ACTIVE_LAYERS kèm theo; draw: vẫn vẽ tay chồng thêm (_draw_vfx).
 const TK2 := {
-	"tk_su_tu_hong": {"from": true, "enemy": false, "anchor": "center", "k": 0.8, "off": Vector2(64, -30), "rate": 0.6, "boost": 0.45}, # vòng sóng (y 160/256) ở chân, đầu sư tử ngang ngực
+	"tk_su_tu_hong": {"from": true, "enemy": false, "anchor": "center", "k": 0.46, "off": Vector2(70, -26), "rate": 0.6, "alpha": 0.85}, # tranh mới đầu sư tử đặc: thu nhỏ, đặt trước mặt Thể tu để không che người
 	# pháp tướng đứng sau lưng Thể tu, cao hơn hẳn; hào quang sau đầu pháp tướng
 	"tk_minh_vuong_giap": {"from": true, "enemy": false, "anchor": "bottom", "k": 0.48, "off": Vector2(-4, 4),
 		"loop": [6, 19], "until": "tk_sh_t", "layer": "back", "z": 0.0, "boost": 0.5},
@@ -142,8 +142,8 @@ const TK2 := {
 	# cột sét từ trên cao giáng xuống chân đích
 	"tk_tich_ta": {"enemy": true, "anchor": "bottom", "k": 0.7, "off": Vector2(0, 6), "glow": 0.35, "glow_k": 1.6, "glow_col": Color(1.0, 0.85, 0.4)},
 	"tk_ngu_loi_tu": {"from": true, "enemy": false, "anchor": "center", "k": 0.5, "tint": true, "body": true, "fit": true},
-	"tk_ngu_loi": {"enemy": true, "anchor": "bottom", "k": 0.95, "tint": true, "tint_w": 0.75, "glow": 0.7, "glow_k": 1.15, "glow_dark": 0.35,
-		"off": Vector2(0, 10), "layers": ["tk_ngu_loi_dat"]}, # lõi gần trắng + quầng màu hành; giữ lớp pixelfx đất nứt, bụi đá
+	"tk_ngu_loi": {"enemy": true, "anchor": "bottom", "k": 0.62, "tint": true, "tint_w": 0.3, "glow": 0.6, "glow_k": 1.2, "boost": 0.5,
+		"off": Vector2(0, 10)}, # tranh mới: sét gãy khúc + vầng nổ đáy riêng; bỏ lớp pixelfx đất nứt (khói tối làm bẩn hình)
 	"tk_ngu_loi_lan": {"enemy": true, "anchor": "link", "k": 0.45, "tint": true},
 	"tk_dai_hoan_orb": {"enemy": false, "anchor": "center", "k": 0.32, "off": Vector2(0, -96)},
 	"tk_dai_hoan": {"enemy": false, "anchor": "bottom", "k": 0.42, "off": Vector2(0, 6), "alpha": 0.9},
