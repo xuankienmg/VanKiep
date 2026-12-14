@@ -233,6 +233,10 @@ func _play_cascade() -> void:
 		for s in order:
 			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
+		if st.recruit_ids.size() == 1: # một đệ tử mới: kèm tên tuyệt kĩ
+			var ru1 = run_g.get_unit(int(st.recruit_ids[0]))
+			if ru1 != null:
+				txt += " · " + Actives.tk_name(Actives.unit_tk(ru1))
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
