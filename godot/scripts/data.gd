@@ -15,7 +15,7 @@ const KHAC := {"Kim": "Mộc", "Mộc": "Thổ", "Thổ": "Thủy", "Thủy": "H
 const A := "res://assets/"
 const DAN_HEAL_MULT := 0.7
 const DAN_ACTIVE_HEAL := 18.0 * DAN_HEAL_MULT # (cũ) Linh Đan Phổ Tế hồi tức thì cả đội, giữ để so sánh cân bằng
-## Thanh Mộc Đan Lô (chủ động Đan sư, đặc tả 2026-12-04-dan-su-nu-ky-nang-design.md): hồi dần theo vùng quanh Đan sư.
+## Bán kính Bạo Khí Đan Hương (lo_power) quanh Tụ Linh Trận của Đan sư (Actives._heal_array ghi lo_t/lo_pos/lo_row).
 const DAN_LO_RADIUS := 2.5 # bán kính Bạo Khí Đan Hương quanh Tụ Linh Trận
 const DAN_REVIVE_INV := 1.5 # Cửu Chuyển Hoàn Hồn Đan: miễn sát thương sau khi hồi sinh
 ## Đặc tính bẩm sinh theo môn (static var để test/bot cân bằng chỉnh thử; spec 2026-12-07-vai-mon-phai-design.md).
