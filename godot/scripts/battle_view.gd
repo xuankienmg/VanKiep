@@ -80,7 +80,8 @@ const ATTACK_FX := {
 ## Thiếu sheet thì _draw_vfx vẽ tay dự phòng (nếu có nhánh).
 const ACTIVE_FX := {
 	"tk_charge": {"from": true, "enemy": false, "body": true},
-	"tk_su_tu_hong": {"from": true, "enemy": false, "draw": true},
+	# f0: bỏ 30 khung đầu của implosion (đĩa xám tụ vào — trông như khối đen trùm người), chỉ giữ chớp nổ + sóng lan
+	"tk_su_tu_hong": {"from": true, "enemy": false, "draw": true, "f0": 30},
 	"tk_minh_vuong_halo": {"from": true, "enemy": false, "body": true},
 	"tk_minh_vuong_giap": {"from": true, "enemy": false, "body": true},
 	"tk_khang_long_dash": {"from": false, "enemy": false},
@@ -391,6 +392,8 @@ func _play_active(v: Dictionary) -> void:
 		return
 	if a.get("link", false):
 		v.link = true
+	if a.has("f0"):
+		v.px_f0 = int(a.f0)
 	skill_vfx.play(v, "tk", a.from, a.enemy, false, a.get("body", false))
 	if not a.get("draw", false):
 		v.px = true

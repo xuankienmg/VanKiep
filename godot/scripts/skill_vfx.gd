@@ -126,6 +126,7 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 	# v.px_k: cỡ riêng (chiêu boss vùng rộng); v.hold: phát lặp trong ngần ấy giây; v.ent: bám theo người này (dict yêu/đệ tử)
 	items.append({
 		"sh": sh, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
+		"f0": int(v.get("px_f0", 0)), # v.px_f0: bắt đầu từ khung này (bỏ đoạn đầu sheet)
 		"k": float(v.get("px_k", SCALE if prefix == "skill" else ATK_SCALE)),
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
@@ -181,7 +182,7 @@ func clear_all() -> void:
 
 
 func _frame(it: Dictionary) -> int:
-	var f := int(it.t * float(it.sh.fps) * float(it.sh.speed))
+	var f := int(it.get("f0", 0)) + int(it.t * float(it.sh.fps) * float(it.sh.speed))
 	return posmod(f, int(it.sh.frames)) if float(it.get("hold", 0.0)) > 0.0 else f
 
 
