@@ -8,6 +8,7 @@ const View = preload("res://scripts/battle_view.gd")
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Actives = preload("res://scripts/actives.gd")
+const TkScene = preload("res://scripts/tk_scene.gd")
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -170,5 +171,25 @@ func _init() -> void:
 		var lp: Array = c.get("loop", [])
 		check(lp.is_empty() or (int(lp[0]) >= 0 and int(lp[1]) < int(sh.frames) and int(lp[0]) <= int(lp[1])), "TK2 %s: đoạn lặp trong số khung" % kind)
 	check(not View.ATTACK_FX.has("act_the") and not View.ATTACK_FX.has("act_dan"), "Bỏ thần thông cũ act_* khỏi ATTACK_FX")
+	print("== Cảnh tuyệt kĩ (tk_scene: tư thế + tranh phụ demo v4)")
+	for id in VK.ACTIVES:
+		check(TkScene.TIMING.has(id), "%s có nhịp đóng băng (TkScene.TIMING)" % id)
+		check(TkScene.POSE.has(id), "%s có tư thế thi triển" % id)
+	for id in TkScene.POSE:
+		var q: Array = TkScene.POSE[id]
+		var pp := TkScene.POSE_DIR % q[0]
+		check(ResourceLoader.exists(pp), "characters_pose/%s.png có (%s)" % [q[0], id])
+		if ResourceLoader.exists(pp):
+			var pt: Texture2D = load(pp)
+			check(pt.get_width() == 256 and pt.get_height() == 256, "characters_pose/%s.png là ô 256²" % q[0])
+			check(pt.get_image().has_mipmaps(), "characters_pose/%s.png có mipmap" % q[0])
+	for nm in TkScene.ARTS:
+		var ap := TkScene.ART % nm
+		check(ResourceLoader.exists(ap), "fx/tk_art/%s.png có" % nm)
+		if ResourceLoader.exists(ap):
+			check((load(ap) as Texture2D).get_image().has_mipmaps(), "fx/tk_art/%s.png có mipmap" % nm)
+	var src := FileAccess.get_file_as_string("res://scripts/tk_scene.gd")
+	for id in VK.ACTIVES:
+		check(src.contains("func _s_%s()" % String(id).get_slice(".", 1)), "tk_scene có kịch bản %s" % id)
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

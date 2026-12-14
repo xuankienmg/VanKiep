@@ -5,14 +5,15 @@ extends SceneTree
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
 ## (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\tk_demo\).
 ## VK_DEMO_ONLY=9,2: chỉ diễn các cảnh này (số thứ tự 1-based trong SCENES), theo thứ tự đã cho.
+## VK_DEMO_SPEED=4: tốc trận (mặc định 1). Mỗi cảnh in thời gian trận đứng hình (giây thật) và thời gian chạy chậm chờ đòn.
 
 const VK = preload("res://scripts/data.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Actives = preload("res://scripts/actives.gd")
 
 const CAST_AT := 0.3 # giây trận: người ra chiêu dùng tuyệt kĩ ngay sau khi vào trận
-const SEG_T := 4.0 # giây thật mỗi chiêu
-const SEG_T_ZONE := 4.6 # chiêu có vùng / hiệu ứng kéo dài
+const SEG_T := 5.0 # giây thật mỗi chiêu (gồm ~1,5–2 s trận đứng hình lúc trình diễn tuyệt kĩ)
+const SEG_T_ZONE := 6.0 # chiêu có vùng / hiệu ứng kéo dài
 const CAP_EVERY := 0.1
 const ENEMY_HP := 5000.0
 const ENEMY_DMG := 0.3
@@ -64,6 +65,9 @@ var title: Label
 var order: Array = [] # chỉ số cảnh sẽ diễn (VK_DEMO_ONLY), mặc định mọi cảnh
 var oi := 0
 var layer: CanvasLayer
+var demo_speed := float(OS.get_environment("VK_DEMO_SPEED")) if OS.get_environment("VK_DEMO_SPEED").is_valid_float() else 1.0
+var frz_t := 0.0 # giây thật trận đứng hình (bview._slow = 0) trong cảnh
+var slow_t := 0.0 # giây thật trận chạy chậm chờ đòn (0 < _slow < 1)
 
 
 func _initialize() -> void:
@@ -99,6 +103,10 @@ func _process(delta: float) -> bool:
 		_start(order[0])
 		return false
 	seg_t += delta
+	if main.bview._slow <= 0.0:
+		frz_t += delta
+	elif main.bview._slow < 1.0:
+		slow_t += delta
 	main.field_btns.visible = false # nút tốc độ / Vào trận che sân
 	var fr := _crop_rect()
 	title.position = fr.position + Vector2(16, 10)
@@ -107,7 +115,8 @@ func _process(delta: float) -> bool:
 		if cap_t >= CAP_EVERY:
 			cap_t = fmod(cap_t, CAP_EVERY)
 			_snap(fr)
-	if seg_t >= float(SCENES[idx].get("t", SEG_T)):
+	if seg_t >= float(SCENES[idx].get("t", SEG_T)) * maxf(0.55, 1.0 / sqrt(demo_speed)):
+		print("tk_demo:   đứng hình %.2fs · chạy chậm chờ đòn %.2fs (tốc %s×)" % [frz_t, slow_t, demo_speed])
 		if capture: # thời gian thật của cảnh: dựng GIF đúng nhịp dù máy chụp chậm hơn CAP_EVERY
 			var fi := FileAccess.open("%s/info.txt" % _dir(idx), FileAccess.WRITE)
 			fi.store_string("%.3f %d\n" % [seg_t, cap_n])
@@ -152,6 +161,8 @@ func _unit(G, sect: String, el: String, tk: String, pos: float, row: float) -> D
 func _start(i: int) -> void:
 	idx = i
 	seg_t = 0.0
+	frz_t = 0.0
+	slow_t = 0.0
 	cap_t = 0.0
 	cap_n = 0
 	var sc: Dictionary = SCENES[i]
@@ -182,7 +193,7 @@ func _start(i: int) -> void:
 	for fu in b.units:
 		fu.act_next = CAST_AT if fu.u.id == caster.id else 999.0 # chỉ người ra chiêu dùng tuyệt kĩ
 		fu.hp = float(fu.max_hp) * float(hp_k.get(fu.u.id, 1.0))
-	main.bview.speed = 1.0
+	main.bview.speed = demo_speed
 	main.bview.start(b)
 	main.bview.banner_t = 0.0 # bỏ biểu ngữ "ĐỢT N"
 	main.render_play()
