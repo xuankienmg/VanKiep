@@ -889,7 +889,7 @@ func _s_su_tu_hong() -> void:
 	at(0.5, func(): shake(2.0))
 	at(1.1, func():
 		var p := P(u)
-		sheet("tk2:su_tu_hong", {"x": p.x + 78.0 * k, "y": p.y - 40.0 * k, "scale": 0.56 * k, "alpha": 0.9})
+		sheet("tk2:su_tu_hong", {"x": p.x + 104.0 * k, "y": p.y - 58.0 * k, "scale": 0.9 * k, "alpha": 0.92}) # đầu sư tử to ngang người
 		for i in 3:
 			var ii := i
 			at(1.1 + i * 0.09, func(): ring({"x": p.x, "y": p.g, "r0": 20.0 * k, "r1": r_x * 1.05, "life": 0.55, "w": 5.0 - ii, "col": KIM, "ry_k": r_y / r_x, "core": true}))
