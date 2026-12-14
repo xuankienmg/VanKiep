@@ -77,7 +77,7 @@ const ATTACK_FX := {
 ## Tuyệt kĩ (Actives → battle.vfx kind "tk_<k>") → sheet assets/fx/tk_<k>_<hành> (tools/active_fx_config.json).
 ## from: neo tại người ra chiêu (v.from) thay vì đích; enemy: đích là yêu; body: tâm khung vào tâm thân;
 ## tran: trận đồ dưới đất vẽ bằng tranh assets/fx/tran/<tran>_ngoai|_trong.png (_draw_tran, khớp v.floor_r, xem TRAN);
-## tran_px: vẫn phát sheet pixelfx chồng lên trên (sét Lôi Trận);
+## tran_px: vẫn phát sheet pixelfx chồng lên trên trận đồ (hiện không chiêu nào dùng);
 ## delay: giây chờ trước khi phát sheet; link: kéo giãn sheet từ from tới to; draw: vẽ tay chồng thêm trong _draw_vfx (sóng âm, kiếm rơi, trận đồ sét).
 ## Thiếu sheet thì _draw_vfx vẽ tay dự phòng (nếu có nhánh).
 const FLOOR_SQUASH := 0.4 # độ dẹt trận đồ dưới đất (tranh trận đồ TRAN, vòng hồi chiêu)
@@ -101,7 +101,7 @@ const ACTIVE_FX := {
 	# f0: bỏ 23 khung đầu của lightning-strike (0–16 tia lấm tấm, 17–22 đĩa trời tối to trùm cả đám yêu);
 	# delay giữ nhịp cũ: 23 khung ở 30 fps × tốc phát ~3 (TK_MAX_DUR 1 s) ≈ 0,25 s — sét giáng đúng lúc như trước
 	"tk_tich_ta": {"from": false, "enemy": true, "f0": 23, "delay": 0.25},
-	"tk_loi_tran": {"from": false, "enemy": true, "tran": "loi_tran", "tran_px": true}, # sheet tesla-coil lặp = tia sét trên trận đồ
+	"tk_loi_tran": {"from": false, "enemy": true, "tran": "loi_tran"}, # chỉ trận đồ dưới đất — bỏ cột sét tesla-coil pixelfx giữa trận
 	"tk_ngu_loi_tu": {"from": true, "enemy": false, "body": true},
 	# thiên lôi: lightning-strike phóng to (f0 23 bỏ đĩa trời tối như Tịch Tà), phát chậm hơn cho nặng; layers chồng
 	# thêm cùng lúc tại đích: tiếng sét nổ tung (thunderclap) + đất nứt, bụi đá (ground-slam) — xem ACTIVE_LAYERS
