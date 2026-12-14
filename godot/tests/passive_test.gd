@@ -60,6 +60,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Battle.TK_ON = false # tuyệt kĩ có bài riêng (active_test.gd); tắt để số đo bị động không lệch
 	test_data()
 	test_passives()
 	test_game_stats()
@@ -834,25 +835,6 @@ func test_fx_heal() -> void:
 	th.hp = 100.0
 	ahot[0].step()
 	check(is_equal_approx(th.hot, 1.4) and is_equal_approx(th.hot_t, 3.0), "Người được hồi có hồi dần +1,4/giây trong 3s")
-	var active := heal_arena({})
-	var active_target = active[3]
-	active_target.max_hp = 100.0
-	active_target.hp = 50.0
-	var far_target = active[5] # ở (2,5; 2,0): cách Đan sư (3,0; 1,0) ≈ 1,1 → trong bán kính 2,5
-	var lo_far = active[0].spawn({"type": "quy", "el": "Thổ", "row": 1.0}, 9.0) # chỉ để có thêm mục tiêu xa
-	lo_far.dmg = 0.0
-	active[0]._cast_active(active[2], [])
-	check(is_equal_approx(active_target.hot, VK.DAN_LO_HPS) and is_equal_approx(active_target.hot_t, VK.DAN_LO_DUR), "Thanh Mộc Đan Lô: đồng môn gần được hồi dần 3,5/giây trong 4s")
-	check(is_equal_approx(active[2].hot, VK.DAN_LO_HPS), "Đan Lô hồi cả chính Đan sư")
-	check(is_equal_approx(far_target.hot_t, VK.DAN_LO_DUR), "Trong bán kính 2,5 đều được hồi")
-	var lo_hp: float = active_target.hp
-	for i in 40:
-		PassiveFx.tick(active[0], 0.1)
-	check(is_equal_approx(active_target.hp - lo_hp, 14.0), "4s × 3,5 = 14 HP (thực tế %.2f)" % (active_target.hp - lo_hp))
-	var lo2 := arena([["dan", {}, 1.0, 1.0], ["kiem", {}, 4.0, 1.0]])
-	var lo2_k = at(lo2[0], "kiem", 4.0, 1.0)
-	lo2[0]._cast_active(at(lo2[0], "dan", 1.0, 1.0), [])
-	check(float(lo2_k.hot_t) == 0.0, "Ngoài bán kính 2,5 (cách 3): không được hồi")
 	var adr := heal_arena({"dan.hoa_huong": 3}) # có chỉ số hồi máu để Đan hồi theo nhịp; hiệu ứng bị setup dưới ghi đè
 	PassiveFx.setup(adr[2], [{"type": "heal_dr", "pct": 0.15, "dur": 3.0, "src": "t"}])
 	var td = adr[3]
@@ -1101,8 +1083,13 @@ func test_innate() -> void:
 	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan đổi thành Bạo Khí Đan Hương")
 	var al := arena([["dan", {"dan.kim_dan": 5}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
 	var ld = at(al[0], "dan", 3.0, 1.0)
-	ld.act = true # bật thần thông (bình thường cần Trúc Cơ), lập lò ngay bước đầu
+	Battle.TK_ON = true
+	ld.tk = "dan.tu_linh" # lập Tụ Linh Trận ngay bước đầu (Bạo Khí đọc trận như lò)
+	ld.tk_lv = 1
 	ld.act_next = 0.0
+	for o in al[0].units:
+		if o != ld:
+			o.act_next = 999.0 # đồng đội không dùng tuyệt kĩ trong bài này
 	var kin = at(al[0], "kiem", 3.0, 0.0)
 	var kout = at(al[0], "kiem", 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0)
 	al[0].step() # lập lò ở bước này
@@ -1115,16 +1102,18 @@ func test_innate() -> void:
 	al[0].step()
 	check(is_equal_approx(kin.lo_pow, 0.20), "Người lập lò ngã: lò vẫn buff tới hết hạn")
 	ld.alive = true
-	for i in int(VK.DAN_LO_DUR / 0.1) + 2: # ~4,4s: lò hết hạn, lò kế tiếp mới lập ở giây 8 (cd)
+	for i in int(float(VK.ACTIVES["dan.tu_linh"].dur) / 0.1) + 2: # ~5,2s: trận hết hạn, trận kế tiếp ở giây 9 (cd)
 		al[0].step()
 	check(is_equal_approx(kin.lo_pow, 0.0), "Hết lò thì mất buff")
 	var al0 := arena([["dan", {}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0]])
 	var ld0 = at(al0[0], "dan", 3.0, 1.0)
-	ld0.act = true
+	ld0.tk = "dan.tu_linh"
 	ld0.act_next = 0.0
+	at(al0[0], "kiem", 3.0, 0.0).act_next = 999.0
 	al0[0].step()
 	al0[0].step()
 	check(is_equal_approx(at(al0[0], "kiem", 3.0, 0.0).lo_pow, 0.0), "Lò đan không có Bạo Khí Đan Hương: không buff công")
+	Battle.TK_ON = false
 	check(Passives.icon("dan.kim_dan") != null, "Bạo Khí Đan Hương có icon")
 
 	print("== Bị động đổi vai: Lôi Hỏa, Lôi Ngục, Vạn Hoa")

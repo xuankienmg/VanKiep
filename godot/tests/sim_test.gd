@@ -955,13 +955,10 @@ func _init() -> void:
 	var pre2: Dictionary = pv.merge_preview(p1.id, p4.id)
 	check(pre2.realm_to == 1 and Game.merge_preview_lines(pre2)[1].begins_with("Đột phá Trúc Cơ"), "Xem trước báo đột phá Trúc Cơ")
 	var g6 = Game.new(21)
-	var tu = g6.units[0]
-	tu.pts = 6
-	tu.realm = 1
 	g6.wave = 1
 	var bt6 = g6.begin_battle()
 	bt6.run_to_end()
-	check(bt6.units[0].act and bt6.vfx.any(func(v): return v.kind == "act_the"), "Trúc Cơ thi triển kĩ năng chủ động trong trận")
+	check(bt6.vfx.any(func(v): return String(v.kind).begins_with("tk_")), "Đệ tử Luyện Khí đã thi triển tuyệt kĩ trong trận")
 
 	print("== Cấp kĩ năng")
 	var gsk = Game.new(31)
