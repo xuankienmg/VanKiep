@@ -149,6 +149,26 @@ func _init() -> void:
 		for el in SkillVfx.EL_KEY:
 			var shl: Dictionary = SkillVfx.sheet(kind, el, "tk")
 			check(not shl.is_empty() and int(shl.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+	print("== Tuyệt kĩ vẽ tay (fx/tk2)")
+	for kind in View.TK2:
+		var c: Dictionary = View.TK2[kind]
+		var nm := String(kind).trim_prefix("tk_")
+		check(View.ACTIVE_FX.has(kind), "TK2 %s là một vfx tuyệt kĩ trong ACTIVE_FX" % kind)
+		var png := "res://assets/fx/tk2/%s.png" % nm
+		var js := "res://assets/fx/tk2/%s.json" % nm
+		check(ResourceLoader.exists(png) and FileAccess.file_exists(js), "fx/tk2/%s có png + json" % nm)
+		var sh: Dictionary = SkillVfx.tk2_sheet(kind, String(c.get("anchor", "center")))
+		check(not sh.is_empty() and int(sh.frames) > 0, "fx/tk2/%s đọc được sheet" % nm)
+		if sh.is_empty():
+			continue
+		var tx: Texture2D = sh.tex
+		var full := Rect2(0, 0, tx.get_width(), tx.get_height())
+		check(sh.rects.all(func(r): return full.encloses(r) and r.size == Vector2(sh.fw, sh.fh)), "fx/tk2/%s: mọi khung JSON cùng cỡ và nằm trong ảnh %dx%d" % [nm, tx.get_width(), tx.get_height()])
+		check(tx.get_image().has_mipmaps(), "fx/tk2/%s: có mipmap (tranh thu nhỏ nhiều trên sân)" % nm)
+		for lk in c.get("layers", []):
+			check(View.ACTIVE_LAYERS.has(lk), "TK2 %s: lớp %s có trong ACTIVE_LAYERS" % [kind, lk])
+		var lp: Array = c.get("loop", [])
+		check(lp.is_empty() or (int(lp[0]) >= 0 and int(lp[1]) < int(sh.frames) and int(lp[0]) <= int(lp[1])), "TK2 %s: đoạn lặp trong số khung" % kind)
 	check(not View.ATTACK_FX.has("act_the") and not View.ATTACK_FX.has("act_dan"), "Bỏ thần thông cũ act_* khỏi ATTACK_FX")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

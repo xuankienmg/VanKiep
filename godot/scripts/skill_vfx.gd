@@ -3,6 +3,8 @@ extends Control
 ## của battle_view.gd (assets/fx/atk_*) và tuyệt kĩ trong ACTIVE_FX (assets/fx/tk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
 ## tất định giữ nguyên. Thiếu sprite sheet thì bỏ qua lặng lẽ.
 ## Sprite sheet: assets/fx/<prefix>_<kind bỏ sk_>_<hành>.png/.json do tools/export_skill_fx.mjs sinh ra.
+## Tuyệt kĩ vẽ tay (play_paint, assets/fx/tk2/<kind>, bảng battle_view.TK2): giữ nhịp ở đây nhưng battle_view tự vẽ
+## (draw_paint, lọc linear + mipmap, xếp lớp theo độ sâu cùng nhân vật).
 ## Đạn bay (play_proj, assets/fx/proj_*): đòn xa bay từ tay người ra đòn tới đích rồi mới phát hiệu ứng nổ atk_*.
 
 const MAX_ITEMS := 40 # số hiệu ứng (nổ + đạn) hiện cùng lúc; vượt thì bỏ cái cũ nhất
@@ -82,6 +84,42 @@ static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
 	return info
 
 
+## Sheet tuyệt kĩ vẽ tay (assets/fx/tk2/<kind>.png/.json — một sheet mỗi kind, không chia hành; JSON kiểu
+## Aseprite: mảng frames {frame{x,y,w,h}, duration ms}). Rỗng nếu thiếu. pivot theo anchor: "center" = tâm ô,
+## "bottom" = đáy giữa, "link" = trái giữa (sheet kéo giãn từ nguồn tới đích). speed 1: tranh vẽ theo nhịp gốc.
+static func tk2_sheet(kind: String, anchor := "center") -> Dictionary:
+	var name := kind.trim_prefix("tk_")
+	var key := "tk2_%s_%s" % [name, anchor]
+	if _sheets.has(key):
+		return _sheets[key]
+	var base := "res://assets/fx/tk2/%s" % name
+	var info := {}
+	if ResourceLoader.exists(base + ".png") and FileAccess.file_exists(base + ".json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+		if typeof(j) == TYPE_DICTIONARY and j.get("frames") is Array and not j.frames.is_empty():
+			var rects: Array = []
+			var ms := 0.0
+			for fr in j.frames:
+				var r: Dictionary = fr.frame
+				rects.append(Rect2(float(r.x), float(r.y), float(r.w), float(r.h)))
+				ms += float(fr.get("duration", 40))
+			var fw: float = rects[0].size.x
+			var fh: float = rects[0].size.y
+			var pv := Vector2(fw * 0.5, fh * 0.5)
+			if anchor == "bottom":
+				pv = Vector2(fw * 0.5, fh)
+			elif anchor == "link":
+				pv = Vector2(0.0, fh * 0.5)
+			info = {
+				"tex": load(base + ".png"), "fw": int(fw), "fh": int(fh), "rects": rects,
+				"cols": maxi(1, int(float(j.get("meta", {}).get("size", {}).get("w", fw)) / fw)),
+				"frames": rects.size(), "fps": 1000.0 * rects.size() / maxf(ms, 1.0),
+				"pivot": pv, "loop": false, "speed": 1.0, "paint": true,
+			}
+	_sheets[key] = info
+	return info
+
+
 ## Sheet của loại đạn trong ATTACK_FX.proj: "sword" dùng sheet proj_arrow làm dự phòng khi chưa có ảnh kiếm.
 static func proj_sheet(proj: String, el: String) -> Dictionary:
 	return sheet("arrow" if proj == "sword" else proj, el, "proj")
@@ -143,6 +181,104 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		# hiệu ứng nối (nảy đòn): kéo sheet từ mục tiêu chính (from) tới mục tiêu phụ (to)
 		"link": bool(v.get("link", false)), "from": float(v.from), "fr": float(v.get("fr", 1.0)),
 	})
+
+
+## Tuyệt kĩ vẽ tay (tk2): cfg là một mục battle_view.TK2. Mục vào items với paint = true — skill_vfx không tự vẽ;
+## battle_view vẽ trong _draw của nó (lọc linear + mipmap, xếp theo độ sâu cùng nhân vật) qua draw_paint().
+func play_paint(v: Dictionary, cfg: Dictionary) -> bool:
+	var anchor := String(cfg.get("anchor", "center"))
+	var sh := tk2_sheet(String(v.kind), anchor)
+	if sh.is_empty():
+		return false
+	_trim()
+	var from_anchor: bool = cfg.get("from", false)
+	var enemy: bool = bool(cfg.get("enemy", v.get("on_enemy", false)))
+	var tint := Color.WHITE
+	if cfg.get("tint", false): # tranh xám: nhân màu hành người ra chiêu (sáng lên chút cho lõi khỏi tối)
+		tint = Color(VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE)).lerp(Color.WHITE, float(cfg.get("tint_w", 0.2)))
+	# glow: lớp quầng vẽ trước, bản sao nở ngang glow_k lần, màu hành đậm (sheet tô màu) hoặc glow_col (màu cố định)
+	var gcol: Color = VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE) if cfg.get("tint", false) else cfg.get("glow_col", Color.WHITE)
+	gcol = gcol.darkened(float(cfg.get("glow_dark", 0.0))) # quầng tối hơn: nét sáng nổi trên nền đất/trời sáng
+	var rate := float(cfg.get("rate", 1.0))
+	if cfg.get("fit", false) and float(v.get("max", 0.0)) > 0.0: # trải hết sheet suốt thời lượng vfx (tụ lực)
+		rate = float(sh.frames) / float(sh.fps) / float(v.max)
+	items.append({
+		"sh": sh, "paint": true, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
+		"f0": int(cfg.get("f0", 0)), "loop": cfg.get("loop", []), "rate": rate,
+		"until": String(cfg.get("until", "")),
+		"k": float(cfg.get("k", 0.5)), "ky": float(cfg.get("ky", 1.0)), "delay": float(cfg.get("delay", 0.0)),
+		"pos": float(v.from if from_anchor else v.to),
+		"row": float(v.get("fr", 1.0) if from_anchor else v.get("tr", 1.0)),
+		"enemy": enemy, "from_unit": bool(cfg.get("from_unit", false)),
+		"off": cfg.get("off", Vector2.ZERO), # lệch tâm neo (px ở sc = 1), vd hào quang sau đầu
+		"body": bool(cfg.get("body", false)), "esz": bool(cfg.get("esz", false)),
+		"link": anchor == "link", "from": float(v.from), "fr": float(v.get("fr", 1.0)),
+		"min_sx": float(cfg.get("min_sx", 0.0)),
+		"layer": String(cfg.get("layer", "front")), "z": float(cfg.get("z", 0.0)),
+		"tint": tint, "alpha": float(cfg.get("alpha", 1.0)),
+		"glow": float(cfg.get("glow", 0.0)), "glow_k": float(cfg.get("glow_k", 1.4)), "glow_col": gcol,
+		"boost": float(cfg.get("boost", 0.0)), # vẽ thêm một lượt với độ đục này (tranh trong suốt quá → đậm lên)
+	})
+	return true
+
+
+## Mục tk2 đang phát (đã qua delay) để battle_view xếp lớp và vẽ.
+func paint_items() -> Array:
+	return items.filter(func(it): return it.get("paint", false) and float(it.delay) <= 0.0)
+
+
+## Độ sâu (hàng) của mục tk2 — dùng để xếp lớp cùng nhân vật.
+func paint_row(it: Dictionary, alpha := 1.0) -> float:
+	var ent = it.get("ent")
+	if ent != null:
+		return lerpf(float(ent.get("prev_row", ent.row)), float(ent.row), alpha)
+	return float(it.row)
+
+
+## Vẽ một mục tk2 lên canvas của view (gọi trong view._draw; view._xf đặt phép phóng sân + rung).
+func draw_paint(it: Dictionary, alpha := 1.0) -> void:
+	var sh: Dictionary = it.sh
+	var f: int = mini(_frame(it), int(sh.frames) - 1)
+	var src: Rect2 = sh.rects[f]
+	var a := float(it.alpha) * _fade(it)
+	var hold := float(it.get("hold", 0.0))
+	if hold > 0.0 and String(it.get("until", "")) == "": # vùng/buff hết giờ: mờ dần thay vì tắt phụt
+		a *= clampf((hold - float(it.t)) / UNTIL_FADE, 0.0, 1.0)
+	var mod := Color(it.tint, a)
+	if it.link:
+		var ya: float = view.uy(it.fr) if it.from_unit or not it.enemy else view.ey(it.fr)
+		var a0 := Vector2(view.ux(it.from), ya)
+		var b0 := Vector2(view.ex(it.pos), view.ey(it.row)) if it.enemy else Vector2(view.ux(it.pos), view.uy(it.row))
+		var d := b0 - a0
+		var s: float = view.sc((it.fr + it.row) / 2.0) * float(it.k)
+		var sx: float = maxf(maxf(d.length(), 8.0) / float(sh.fw), float(it.min_sx))
+		view._xf(a0, d.angle(), Vector2(sx, s))
+		view.draw_texture_rect_region(sh.tex, Rect2(-sh.pivot, Vector2(sh.fw, sh.fh)), src, mod)
+		view._xf(Vector2.ZERO)
+		return
+	var ent = it.get("ent")
+	var pos := float(it.pos)
+	var row := float(it.row)
+	if ent != null:
+		pos = lerpf(float(ent.get("prev_pos", ent.pos)), float(ent.pos), alpha)
+		row = paint_row(it, alpha)
+	var s: float = view.sc(row) * float(it.k)
+	if it.esz and ent != null and VK.ENEMY.has(String(ent.get("type", ""))): # bám yêu: theo cỡ loài (chuẩn 60 px)
+		s *= clampf(float(VK.ENEMY[ent.type].size) / 60.0, 0.8, 3.0)
+	var x: float = view.ex(pos) if it.enemy else view.ux(pos)
+	var at := Vector2(x, view.gy(row))
+	if it.body:
+		at.y = view.ey(row) if it.enemy else view.uy(row)
+	at += Vector2(it.off) * view.sc(row)
+	var r := Rect2(-sh.pivot, Vector2(sh.fw, sh.fh))
+	if float(it.glow) > 0.0:
+		view._xf(at, 0.0, Vector2(s * float(it.glow_k), s * float(it.ky)))
+		view.draw_texture_rect_region(sh.tex, r, src, Color(it.glow_col, a * float(it.glow)))
+	view._xf(at, 0.0, Vector2(s, s * float(it.ky)))
+	view.draw_texture_rect_region(sh.tex, r, src, mod)
+	if float(it.boost) > 0.0:
+		view.draw_texture_rect_region(sh.tex, r, src, Color(it.tint, a * float(it.boost)))
+	view._xf(Vector2.ZERO)
 
 
 ## Đòn xa: đạn fx.proj bay từ tay người ra đòn (đệ tử v.from, hàng v.fr) tới thân đích (yêu, hoặc đồng đội nếu
@@ -278,7 +414,7 @@ func _draw() -> void:
 	if view == null:
 		return
 	for it in items:
-		if float(it.delay) > 0.0:
+		if float(it.delay) > 0.0 or it.get("paint", false): # tk2: battle_view vẽ (draw_paint)
 			continue
 		var sh: Dictionary = it.sh
 		var f: int = mini(_frame(it), int(sh.frames) - 1)

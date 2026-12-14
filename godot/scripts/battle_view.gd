@@ -120,6 +120,36 @@ const ACTIVE_LAYERS := {
 	"tk_ngu_loi_no": {"from": false, "enemy": true, "k": 1.25, "f0": 3, "rate": 0.7}, # f0 3: vào thẳng chớp + tia toả
 	"tk_ngu_loi_dat": {"from": false, "enemy": true, "k": 1.1, "rate": 0.8},
 }
+## Tuyệt kĩ vẽ tay (tranh Codex, assets/fx/tk2/<kind>.png/.json — MANIFEST "fx/tk2/*"): có sheet thì phát thay
+## pixelfx tk_* (thiếu thì về ACTIVE_FX như cũ). battle_view tự vẽ (lọc linear + mipmap), xếp theo độ sâu cùng nhân vật.
+## anchor: center (tâm ô) | bottom (đáy giữa — đặt vào chân) | link (trái giữa, kéo giãn từ from tới to);
+## k: cỡ so với sc(hàng); tint: tranh xám nhân màu hành; loop [a, b] (0-based): với hold, mở đầu một lần rồi lặp a..b;
+## layer back: vẽ ngay trước người cùng hàng (sau lưng), front: ngay sau; z: thứ tự giữa các mục back cùng hàng;
+## body: neo tâm thân; off: lệch neo (px ở sc 1); esz: theo cỡ loài yêu; fit: trải hết sheet suốt thời lượng vfx;
+## layers: vẫn phát các lớp pixelfx ACTIVE_LAYERS kèm theo; draw: vẫn vẽ tay chồng thêm (_draw_vfx).
+const TK2 := {
+	"tk_su_tu_hong": {"from": true, "enemy": false, "anchor": "center", "k": 0.8, "off": Vector2(64, -30), "rate": 0.6, "boost": 0.45}, # vòng sóng (y 160/256) ở chân, đầu sư tử ngang ngực
+	# pháp tướng đứng sau lưng Thể tu, cao hơn hẳn; hào quang sau đầu pháp tướng
+	"tk_minh_vuong_giap": {"from": true, "enemy": false, "anchor": "bottom", "k": 0.48, "off": Vector2(-4, 4),
+		"loop": [6, 19], "until": "tk_sh_t", "layer": "back", "z": 0.0, "boost": 0.5},
+	"tk_minh_vuong_halo": {"from": true, "enemy": false, "anchor": "center", "k": 0.42, "off": Vector2(-4, -150),
+		"until": "tk_sh_t", "layer": "back", "z": -1.0},
+	"tk_khang_long_dash": {"enemy": false, "anchor": "link", "k": 0.5, "tint": true, "min_sx": 0.3},
+	"tk_khang_long_hit": {"enemy": true, "anchor": "center", "k": 0.42, "tint": true, "body": true},
+	# vụ nổ chờ kiếm vẽ tay rơi chạm đích (p = LUU_TINH_LAND của 0,6 s)
+	"tk_luu_tinh": {"enemy": true, "anchor": "center", "k": 0.78, "tint": true, "tint_w": 0.45, "off": Vector2(0, -24), "delay": 0.42, "draw": true},
+	"tk_luc_mach": {"enemy": true, "anchor": "link", "k": 0.5, "tint": true, "from_unit": true},
+	# cột sét từ trên cao giáng xuống chân đích
+	"tk_tich_ta": {"enemy": true, "anchor": "bottom", "k": 0.7, "off": Vector2(0, 6), "glow": 0.35, "glow_k": 1.6, "glow_col": Color(1.0, 0.85, 0.4)},
+	"tk_ngu_loi_tu": {"from": true, "enemy": false, "anchor": "center", "k": 0.5, "tint": true, "body": true, "fit": true},
+	"tk_ngu_loi": {"enemy": true, "anchor": "bottom", "k": 0.95, "tint": true, "tint_w": 0.75, "glow": 0.7, "glow_k": 1.15, "glow_dark": 0.35,
+		"off": Vector2(0, 10), "layers": ["tk_ngu_loi_dat"]}, # lõi gần trắng + quầng màu hành; giữ lớp pixelfx đất nứt, bụi đá
+	"tk_ngu_loi_lan": {"enemy": true, "anchor": "link", "k": 0.45, "tint": true},
+	"tk_dai_hoan_orb": {"enemy": false, "anchor": "center", "k": 0.32, "off": Vector2(0, -96)},
+	"tk_dai_hoan": {"enemy": false, "anchor": "bottom", "k": 0.42, "off": Vector2(0, 6), "alpha": 0.9},
+	"tk_nhuyen_can_rac": {"enemy": true, "anchor": "center", "k": 0.55, "off": Vector2(0, -30)},
+	"tk_nhuyen_can": {"enemy": true, "anchor": "bottom", "k": 0.42, "off": Vector2(0, 4), "esz": true, "alpha": 0.9},
+}
 ## Trận đồ dưới đất (ACTIVE_FX.tran): tranh 1024² tâm (512, 512), vòng ngoài bán kính TRAN_R px. _ngoai đứng yên,
 ## _trong xoay chậm spin rad/s (dương = chiều kim đồng hồ trên màn). tint: nhuộm màu hành người ra chiêu (tranh trắng xám);
 ## flick: độ chập chờn; zone: kind vùng trong battle.zones — sáng bừng mỗi nhịp (chém / hồi / giật sét) theo z.next.
@@ -460,6 +490,16 @@ func _vfx_sound(v) -> void:
 ## Tuyệt kĩ: phát sheet tk_* (v.hold = lặp suốt hiệu lực, v.ent = bám theo người). Có sheet và không cần vẽ tay
 ## chồng thêm thì đánh dấu v.px để _draw_vfx bỏ nét dự phòng.
 func _play_active(v: Dictionary) -> void:
+	if TK2.has(v.kind) and not SkillVfx.tk2_sheet(String(v.kind), String(TK2[v.kind].get("anchor", "center"))).is_empty():
+		var c: Dictionary = TK2[v.kind]
+		for lk in c.get("layers", []): # lớp pixelfx giữ lại bên dưới tranh
+			var lv: Dictionary = v.duplicate()
+			lv.kind = lk
+			_play_active(lv)
+		skill_vfx.play_paint(v, c)
+		if not c.get("draw", false):
+			v.px = true
+		return
 	var a: Dictionary = ACTIVE_FX.get(v.kind, ACTIVE_LAYERS.get(v.kind, {}))
 	for lk in a.get("layers", []): # lớp chồng: bản sao sự kiện với kind khác (vẽ dưới lớp chính: phát trước)
 		var lv: Dictionary = v.duplicate()
@@ -1631,12 +1671,25 @@ func _draw_battle() -> void:
 		if not e.alive and e.death_t <= 0.0:
 			continue
 		items.append([_enemy_depth(e, alpha), 1, e])
+	# tuyệt kĩ vẽ tay (TK2): back ngay trước người cùng hàng, front ngay sau; tia kéo giãn (link) vẽ trên cùng
+	var tops: Array = []
+	for pa in skill_vfx.paint_items():
+		if pa.link:
+			tops.append(pa)
+		elif pa.layer == "back":
+			items.append([skill_vfx.paint_row(pa, alpha), -1.0 + 0.01 * float(pa.z), pa])
+		else:
+			items.append([skill_vfx.paint_row(pa, alpha), 2.0 + 0.01 * float(pa.z), pa])
 	items.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	for it in items:
 		if it[1] == 0:
 			_draw_battle_unit(it[2], alpha)
-		else:
+		elif it[1] == 1:
 			_draw_enemy(it[2], alpha)
+		else:
+			skill_vfx.draw_paint(it[2], alpha)
+	for pa in tops:
+		skill_vfx.draw_paint(pa, alpha)
 	for v in battle.vfx:
 		_draw_vfx(v)
 	_draw_sparks()
