@@ -307,16 +307,57 @@ static func _callout(b, u, name: String) -> void:
 
 
 # ---- từng kiểu chiêu (Task 4–7 viết thân hàm) ----
+## Sư Tử Hống: yêu trong bán kính r (tới mép thân) chịu dmg × tu vi, choáng (boss nửa), yêu thường bị đẩy lùi.
 static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var hit: Array = []
+	for e in b.enemies:
+		if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= float(a.r) + EPS:
+			hit.append(e)
+	if hit.is_empty():
+		return false
+	for e in hit:
+		ev.append([u, e, float(a.dmg) * float(u.pm) * pw])
+		_stun(e, float(a.stun))
+		if not e.boss:
+			e.pos = minf(10.0, float(e.pos) + float(a.push))
+	_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7)
+	return true
 
 
+## Bất Động Minh Vương: giáp + giảm sát thương nhận + khiêu khích trong dur giây.
 static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var sh: float = float(a.shield) * float(u.max_hp) * pw
+	u.shield = float(u.shield) + sh
+	u.tk_sh = float(u.tk_sh) + sh
+	u.tk_sh_t = float(a.dur)
+	u.taunt_t = float(a.dur)
+	u.taunt_r = float(a.r)
+	var cur: float = float(u.dr_pct) if float(u.dr_t) > 0.0 else 0.0
+	u.dr_pct = maxf(cur, float(a.dr))
+	u.dr_t = maxf(float(u.dr_t), float(a.dur))
+	_vfx(b, "minh_vuong_halo", u, u, String(u.el), float(a.dur), true, u)
+	_vfx(b, "minh_vuong_giap", u, u, String(u.el), float(a.dur), true, u)
+	return true
 
 
+## Kháng Long Hữu Hối: lao tới yêu gần nhất trong reach, mult × công, đẩy lùi; yêu cùng hàng ngay sau chịu pierce.
 static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var cand: Array = b.in_range(u, b.enemies, float(a.reach))
+	if cand.is_empty():
+		return false
+	var tg = cand[0]
+	var bh = _behind(b, tg, float(a.pierce_r))
+	var from := {"pos": float(u.pos), "row": float(u.row), "is_unit": true}
+	u.pos = clampf(float(tg.pos) - 0.6 - float(tg.get("body", 0.0)), 0.0, 10.0)
+	u.row = float(tg.row)
+	var d: float = float(u.dmg) * float(a.mult) * pw
+	ev.append([u, tg, d])
+	if bh != null:
+		ev.append([u, bh, d * float(a.pierce)])
+	tg.pos = minf(10.0, float(tg.pos) + float(a.boss_push if tg.boss else a.push))
+	_vfx(b, "khang_long_dash", from, u, String(u.el), 0.35)
+	_vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6)
+	return true
 
 
 static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:

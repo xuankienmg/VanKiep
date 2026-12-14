@@ -25,6 +25,7 @@ func _init() -> void:
 	test_data()
 	test_game()
 	test_timing()
+	test_the()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -197,3 +198,45 @@ func test_timing() -> void:
 	var ev: Array = []
 	check(not Actives.cast(bn, bn.units[0], ev) and ev.is_empty() and vfx_n(bn, "tk_su_tu_hong") == 0, "Không có yêu trong bán kính: bỏ lượt, không hình")
 	check(Actives.taunter(bn, bn.enemies[0], bn.units) == null and is_equal_approx(Actives.weak(bn.enemies[0]), 0.0) and is_equal_approx(Actives.haste(bn.units[0]), 0.0), "Trạng thái tuyệt kĩ mặc định rỗng")
+
+
+func test_the() -> void:
+	print("== Sư Tử Hống")
+	var b = arena([["the", "the.su_tu_hong", 3.0, 1.0]])
+	var near = dummy(b, 4.0)
+	var boss = dummy(b, 4.5, 1.0, true)
+	var far = dummy(b, 6.0)
+	var ev: Array = []
+	check(Actives.cast(b, b.units[0], ev), "Có yêu trong bán kính 2: thi triển")
+	check(is_equal_approx(float(near.stun_t), 0.8) and is_equal_approx(float(near.pos), 4.4), "Yêu thường: choáng 0,8s, đẩy lùi 0,4")
+	check(is_equal_approx(float(boss.stun_t), 0.4) and is_equal_approx(float(boss.pos), 4.5), "Boss: choáng nửa, không bị đẩy")
+	resolve(b, ev)
+	check(is_equal_approx(lost(near), 10.0) and is_equal_approx(lost(boss), 10.0) and is_equal_approx(lost(far), 0.0), "10 sát thương (× tu vi 1) trong bán kính 2, ngoài không trúng")
+	check(vfx_n(b, "tk_su_tu_hong") == 1 and vfx_n(b, "tk_charge") == 1, "Có hình gầm + tụ lực")
+	print("== Bất Động Minh Vương")
+	var b2 = arena([["the", "the.minh_vuong", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.8, 1.0]])
+	var e2 = dummy(b2, 4.3)
+	var mv = b2.units[0]
+	check(b2._enemy_target(e2, b2.units) == b2.units[1], "Trước chiêu: yêu nhắm Kiếm tu gần hơn")
+	Actives.cast(b2, mv, [])
+	check(is_equal_approx(float(mv.shield), 0.3 * float(mv.max_hp)), "Giáp 30% máu tối đa")
+	check(is_equal_approx(float(mv.dr_pct), 0.3) and is_equal_approx(float(mv.dr_t), 4.0), "Giảm 30% sát thương nhận trong 4s")
+	check(b2._enemy_target(e2, b2.units) == mv, "Khiêu khích: yêu trong bán kính 2 đổi sang đánh Thể tu")
+	ticks(b2, 41, [])
+	check(is_equal_approx(float(mv.taunt_t), 0.0) and is_equal_approx(float(mv.shield), 0.0) and b2._enemy_target(e2, b2.units) == b2.units[1], "Hết 4s: mất khiêu khích và phần giáp còn lại")
+	check(vfx_n(b2, "tk_minh_vuong_halo") == 1 and vfx_n(b2, "tk_minh_vuong_giap") == 1, "Hình pháp tướng: hào quang + khiên")
+	print("== Kháng Long Hữu Hối")
+	var b3 = arena([["the", "the.khang_long", 1.0, 1.0]])
+	var ta = dummy(b3, 3.5, 0.0)
+	var tb = dummy(b3, 4.2, 0.0)
+	var ku = b3.units[0]
+	var dmg: float = float(ku.dmg)
+	var ev3: Array = []
+	check(Actives.cast(b3, ku, ev3), "Yêu trong 3 ô: lao tới")
+	check(is_equal_approx(float(ku.pos), 2.9) and is_equal_approx(float(ku.row), 0.0), "Đứng trước mặt mục tiêu (cách 0,6, cùng hàng)")
+	check(is_equal_approx(float(ta.pos), 4.3), "Mục tiêu bị đẩy lùi 0,8")
+	resolve(b3, ev3)
+	check(is_equal_approx(lost(ta), 2.5 * dmg) and is_equal_approx(lost(tb), 1.25 * dmg), "2,5× công; yêu phía sau cùng hàng chịu 50%")
+	var b4 = arena([["the", "the.khang_long", 1.0, 1.0]])
+	dummy(b4, 5.0)
+	check(not Actives.cast(b4, b4.units[0], []) and is_equal_approx(float(b4.units[0].pos), 1.0), "Không có yêu trong 3 ô: đứng yên, mất lượt")
