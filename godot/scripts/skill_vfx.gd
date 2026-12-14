@@ -181,6 +181,7 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		# hiệu ứng nối (nảy đòn): kéo sheet từ mục tiêu chính (from) tới mục tiêu phụ (to)
 		"link": bool(v.get("link", false)), "from": float(v.from), "fr": float(v.get("fr", 1.0)),
 	})
+	_stamp(items[items.size() - 1], v)
 
 
 ## Tuyệt kĩ vẽ tay (tk2): cfg là một mục battle_view.TK2. Mục vào items với paint = true — skill_vfx không tự vẽ;
@@ -219,7 +220,28 @@ func play_paint(v: Dictionary, cfg: Dictionary) -> bool:
 		"glow": float(cfg.get("glow", 0.0)), "glow_k": float(cfg.get("glow_k", 1.4)), "glow_col": gcol,
 		"boost": float(cfg.get("boost", 0.0)), # vẽ thêm một lượt với độ đục này (tranh trong suốt quá → đậm lên)
 	})
+	_stamp(items[items.size() - 1], v)
 	return true
+
+
+## Tuyệt kĩ: mục thuộc lần ra chiêu đang đứng hình (cast) chạy theo giờ thật; mục lặp (hold, không until) hết theo giờ
+## trận (end_sim) chứ không theo giờ phát — đứng hình không ăn bớt thời gian hiệu lực.
+func _stamp(it: Dictionary, v: Dictionary) -> void:
+	it.cast = int(v.get("cast", 0))
+	if float(it.hold) > 0.0 and String(it.until) == "" and view != null and view.battle != null:
+		it.end_sim = float(view.battle.t) + float(it.hold)
+
+
+## Giờ trận hiện tại (giữa hai bước).
+func _sim_now() -> float:
+	return float(view.battle.t) + float(view.acc) if view != null and view.battle != null else 0.0
+
+
+## Giây hiệu lực còn lại của mục lặp (hold).
+func _left(it: Dictionary) -> float:
+	if it.has("end_sim"):
+		return float(it.end_sim) - _sim_now()
+	return float(it.hold) - float(it.t)
 
 
 ## Mục tk2 đang phát (đã qua delay) để battle_view xếp lớp và vẽ.
@@ -243,7 +265,7 @@ func draw_paint(it: Dictionary, alpha := 1.0) -> void:
 	var a := float(it.alpha) * _fade(it)
 	var hold := float(it.get("hold", 0.0))
 	if hold > 0.0 and String(it.get("until", "")) == "": # vùng/buff hết giờ: mờ dần thay vì tắt phụt
-		a *= clampf((hold - float(it.t)) / UNTIL_FADE, 0.0, 1.0)
+		a *= clampf(_left(it) / UNTIL_FADE, 0.0, 1.0)
 	var mod := Color(it.tint, a)
 	if it.link:
 		var ya: float = view.uy(it.fr) if it.from_unit or not it.enemy else view.ey(it.fr)
@@ -350,7 +372,7 @@ func _alive(it: Dictionary) -> bool:
 		var ent = it.get("ent")
 		if ent != null and String(it.get("until", "")) != "":
 			return float(ent.get(it.until, 0.0)) > 0.0 and bool(ent.get("alive", true)) and it.t < float(it.hold) * 4.0
-		return it.t < float(it.hold) and (ent == null or bool(ent.get("alive", true)))
+		return _left(it) > 0.0 and (ent == null or bool(ent.get("alive", true)))
 	return _frame(it) < int(it.sh.frames)
 
 
@@ -376,11 +398,16 @@ func _process(delta: float) -> void:
 	if items.is_empty() and projs.is_empty():
 		return
 	var dt := minf(delta, 0.1) * _slow()
+	var live_cast := 0 # lần ra chiêu đang đứng hình: mục của nó chạy theo giờ thật
+	if view != null and "_tk_cur" in view and view._tk_cur != null:
+		live_cast = int(view._tk_cur.serial)
+	var rdt := minf(delta, 0.1) * _rate()
 	for it in items:
+		var d := rdt if live_cast != 0 and int(it.get("cast", 0)) == live_cast else dt
 		if float(it.delay) > 0.0:
-			it.delay = float(it.delay) - dt * _rate()
+			it.delay = float(it.delay) - d * _rate()
 			continue
-		it.t += dt
+		it.t += d
 	items = items.filter(func(it): return _alive(it))
 	var keep: Array = []
 	var arrived: Array = []
