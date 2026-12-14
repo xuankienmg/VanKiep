@@ -944,7 +944,7 @@ func _init() -> void:
 	check(pre_x.is_empty() and Game.merge_preview_lines(pre_x).is_empty(), "Xem trước: khác môn không hợp được → rỗng")
 	var pre: Dictionary = pv.merge_preview(p1.id, p2.id)
 	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 1, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, còn 1 lần")
-	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 0 and pre.move_to_field and pre.learn_active == "", "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
+	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 0 and pre.move_to_field, "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
 	check(Game.merge_preview_lines(pre).has("Nhất Kiếm Phá → Lv2"), "Xem trước: dòng 'Nhất Kiếm Phá → Lv2' (bị động không chỉ số: không ghi ngoặc)")
 	check(not "\n".join(Game.merge_preview_lines(pre_x)).contains("không thừa kế"), "Không còn dòng 'không thừa kế bị động'")
 	check(p1.pts == 1 and pv.get_unit(p2.id) != null and not pv.first_merge_used, "Xem trước không đổi trạng thái")
@@ -953,7 +953,7 @@ func _init() -> void:
 	var p4 = pv.make_unit("kiem")
 	pv.units.append(p4)
 	var pre2: Dictionary = pv.merge_preview(p1.id, p4.id)
-	check(pre2.realm_to == 1 and pre2.learn_active != "" and Game.merge_preview_lines(pre2)[1].begins_with("Đột phá Trúc Cơ"), "Xem trước báo đột phá Trúc Cơ và chủ động mới")
+	check(pre2.realm_to == 1 and Game.merge_preview_lines(pre2)[1].begins_with("Đột phá Trúc Cơ"), "Xem trước báo đột phá Trúc Cơ")
 	var g6 = Game.new(21)
 	var tu = g6.units[0]
 	tu.pts = 6

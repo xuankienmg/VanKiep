@@ -359,8 +359,7 @@ func _on_merge(target_id: int, donor_id: int) -> void:
 	render_play()
 	if t.realm > old_realm:
 		sfx.play("tam_tai")
-		var extra_txt: String = " · " + VK.SECT[t.sect].active.name if t.realm == 1 else ""
-		_field_banner("%s đột phá %s!%s" % [VK.SECT[t.sect].name, VK.REALMS[t.realm], extra_txt], Color(1, 0.85, 0.45))
+		_field_banner("%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]], Color(1, 0.85, 0.45))
 	else:
 		sfx.play("unlock")
 		_field_banner("Hợp thành! %s %s" % [VK.SECT[t.sect].name, Game.realm_name(t)], Color(0.94, 0.79, 0.42))

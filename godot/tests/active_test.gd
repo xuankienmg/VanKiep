@@ -23,6 +23,7 @@ func check(cond: bool, name: String) -> void:
 
 func _init() -> void:
 	test_data()
+	test_game()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -61,3 +62,51 @@ func test_data() -> void:
 	check(Actives.text("kiem.luu_tinh", 3).begins_with("CD 5,4s"), "Chữ CD dùng dấu phẩy thập phân")
 	var tip: String = Actives.tooltip("loi.loi_tran", 2)
 	check(tip.contains("▸ Lv2") and tip.contains("Lv5") and tip.begins_with("Lôi Trận"), "Tooltip: tên + Lv1–5, đánh dấu cấp hiện tại")
+
+
+func test_game() -> void:
+	print("== Chiêu mộ có tuyệt kĩ")
+	var g0 = Game.new(77)
+	var st0 = g0.rng.state
+	var u0 = g0.make_unit("kiem")
+	var r := RandomNumberGenerator.new()
+	r.state = st0
+	r.randi_range(0, 4) # linh căn
+	r.randi_range(0, VK.pool("kiem", "luyen_khi").size() - 1) # bị động
+	check(g0.rng.state == r.state, "Rút tuyệt kĩ không làm lệch luồng ngẫu nhiên của bàn quay")
+	check(Actives.pool("kiem").has(u0.tk) and u0.tk_lv == 1, "Đệ tử mới có tuyệt kĩ Lv1 thuộc kho môn")
+	var ga = Game.new(5)
+	var gb = Game.new(5)
+	var same := true
+	var seen := {}
+	for i in 30:
+		var ua = ga.make_unit("loi")
+		var ub = gb.make_unit("loi")
+		same = same and ua.tk == ub.tk
+		seen[ua.tk] = true
+	check(same, "Cùng seed → cùng chuỗi tuyệt kĩ")
+	check(seen.size() == 3, "30 lần rút ra đủ 3 tuyệt kĩ của môn")
+	print("== Hợp thành tuyệt kĩ")
+	var gm = Game.new(3)
+	var t = gm.make_unit("kiem")
+	var d = gm.make_unit("kiem")
+	t.tk = "kiem.dai_canh"
+	t.tk_lv = 1
+	d.tk = "kiem.dai_canh"
+	d.tk_lv = 2
+	t.pos = 3.0
+	d.pos = 4.0
+	gm.units.append_array([t, d])
+	var pre: Dictionary = gm.merge_preview(t.id, d.id)
+	check(pre.tk_to == "kiem.dai_canh" and int(pre.tk_lv_to) == 3, "Xem trước: Đại Canh Kiếm Trận lên Lv3")
+	check(Game.merge_preview_lines(pre).has("Tuyệt kĩ Đại Canh Kiếm Trận → Lv3"), "Xem trước có dòng tuyệt kĩ lên cấp")
+	gm.merge(t.id, d.id)
+	check(t.tk == "kiem.dai_canh" and int(t.tk_lv) == 3, "Hợp thành thật: tuyệt kĩ Lv3")
+	var u2 = gm.make_unit("kiem")
+	u2.tk = "kiem.luc_mach"
+	u2.tk_lv = 1
+	u2.pos = 5.0
+	gm.units.append(u2)
+	var pre2: Dictionary = gm.merge_preview(t.id, u2.id)
+	check(pre2.tk_to == "kiem.dai_canh" and not "\n".join(Game.merge_preview_lines(pre2)).contains("Tuyệt kĩ"), "Khác chiêu cấp thấp hơn: giữ nguyên, không có dòng tuyệt kĩ")
+	check(not pre2.has("learn_active"), "Bỏ khoá learn_active")
