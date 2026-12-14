@@ -577,10 +577,14 @@ func _init() -> void:
 	var b9 = g9.begin_battle()
 	var u_k = b9.units.filter(func(x): return x.sect == "kiem")[0]
 	var u_t = b9.units.filter(func(x): return x.sect == "the")[0]
+	var hold_pos := -1.0 # vị trí Kiếm tu lúc yêu gần nhất vừa vào tầm
 	for i in 60:
 		b9.step()
-	var e9 = b9.nearest(u_k, b9.enemies)
-	check(e9 == null or b9.dist(u_k, e9) >= u_k.range - 0.2, "Kiếm tu đánh xa: dừng lại ở tầm đánh, không lao sát")
+		var e9 = b9.nearest(u_k, b9.enemies)
+		if hold_pos < 0.0 and e9 != null and b9.dist(u_k, e9) <= u_k.range:
+			hold_pos = u_k.pos
+	# yêu có thể tự đi lại gần (dồn vào Thể tu đứng trước) — điều cần kiểm là Kiếm tu không tiến thêm khi đã có yêu trong tầm
+	check(hold_pos > 0.0 and absf(u_k.pos - hold_pos) < 0.1, "Kiếm tu đánh xa: dừng lại ở tầm đánh, không lao sát")
 	Battle.ENEMY_HP_MULT = hp_mult_saved
 	check(u_t.pos > u_k.pos, "Thể tu cận chiến xông lên trước Kiếm tu")
 	var gl0 = Game.new(34)
@@ -940,8 +944,8 @@ func _init() -> void:
 	check(pre_x.is_empty() and Game.merge_preview_lines(pre_x).is_empty(), "Xem trước: khác môn không hợp được → rỗng")
 	var pre: Dictionary = pv.merge_preview(p1.id, p2.id)
 	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 1, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, còn 1 lần")
-	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 5 and pre.move_to_field and pre.learn_active == "", "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
-	check(Game.merge_preview_lines(pre).has("Nhất Kiếm Phá → Lv2 (+4 công)"), "Xem trước: dòng 'Nhất Kiếm Phá → Lv2 (+4 công)'")
+	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 0 and pre.move_to_field and pre.learn_active == "", "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
+	check(Game.merge_preview_lines(pre).has("Nhất Kiếm Phá → Lv2"), "Xem trước: dòng 'Nhất Kiếm Phá → Lv2' (bị động không chỉ số: không ghi ngoặc)")
 	check(not "\n".join(Game.merge_preview_lines(pre_x)).contains("không thừa kế"), "Không còn dòng 'không thừa kế bị động'")
 	check(p1.pts == 1 and pv.get_unit(p2.id) != null and not pv.first_merge_used, "Xem trước không đổi trạng thái")
 	pv.merge(p1.id, p2.id)
@@ -999,17 +1003,18 @@ func _init() -> void:
 	var st_t = gsk.make_unit("the")
 	st_t.skills = {"the.a": 2}
 	st_t.pts = 3
-	check(is_equal_approx(gsk.u_max_hp(st_t), (48.0 + 48.0) * gsk.pts_mult(st_t)), "Máu = (48 + 24×2) × hệ số tu vi")
+	check(is_equal_approx(gsk.u_max_hp(st_t), 48.0 * gsk.pts_mult(st_t)), "Máu = 48 × hệ số tu vi (bị động không cộng máu phẳng)")
 	var st_k = gsk.make_unit("kiem")
 	st_k.skills = {"kiem.a": 1}
 	st_k.pts = 2
-	check(is_equal_approx(gsk.u_dmg(st_k), (VK.SECT.kiem.dmg + 4.0) * gsk.pts_mult(st_k)), "Công = (công môn + 4) × hệ số tu vi")
-	st_k.skills = {"kiem.a": 1, "the.b": 2, "loi.a": 1, "dan.b": 1}
-	check(is_equal_approx(gsk.u_max_hp(st_k), VK.SECT.kiem.hp * gsk.pts_mult(st_k)) and is_equal_approx(gsk.u_dmg(st_k), (VK.SECT.kiem.dmg + 4.0) * gsk.pts_mult(st_k)), "Bị động kế thừa từ môn khác không cộng máu/công; bị động môn mình vẫn cộng")
+	check(is_equal_approx(gsk.u_dmg(st_k), VK.SECT.kiem.dmg * gsk.pts_mult(st_k)), "Công = công môn × hệ số tu vi (bị động không cộng công phẳng)")
+	st_k.skills = {"kiem.doc_co": 1, "loi.tu_tieu": 2, "dan.b": 1}
+	check(Game.skill_bonus(st_k, "aspd_pct") == 5 and Game.skill_bonus(st_k, "heal") == 0, "Bị động kế thừa từ môn khác không cộng chỉ số; bị động môn mình vẫn cộng")
+	st_k.skills = {"kiem.a": 1}
 	check(is_equal_approx(gsk.u_aspd(st_k), VK.SECT.kiem.aspd) and is_equal_approx(gsk.u_range(st_k), VK.SECT.kiem.range), "Có tốc đánh và tầm đánh")
 	var st_d = gsk.make_unit("dan")
 	st_d.skills = {"dan.a": 2}
-	check(is_equal_approx(gsk.u_heal(st_d), (VK.DAN_HEAL_BASE + 8.0) * VK.DAN_HEAL_MULT) and is_equal_approx(gsk.u_max_hp(st_d), 54.0), "Hồi Xuân Đan Lv2: hồi (4×2) × 70% và máu +24")
+	check(is_equal_approx(gsk.u_heal(st_d), (VK.DAN_HEAL_BASE + 8.0) * VK.DAN_HEAL_MULT) and is_equal_approx(gsk.u_max_hp(st_d), 30.0), "Hồi Xuân Đan Lv2: hồi (4×2) × 70%, máu không cộng")
 	# bị động kế thừa từ môn khác: có hiệu ứng, không cộng chỉ số (luật 2026-12-05)
 	var ft = gsk.make_unit("the")
 	ft.skills = {"loi.a": 3}

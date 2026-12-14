@@ -150,7 +150,7 @@ func _render_overlay() -> void:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
 		var tag: String = "Ngũ hành " + String(p.element) if p.tier == "truc_co_hanh" else "Môn " + String(VK.SECT[u.sect].short)
-		var label := "%s  [%s]\n%s" % [p.name, tag, Passives.stat_text(skill_id, 1)]
+		var label := "%s  [%s]\n%s" % [p.name, tag, Passives.summary(skill_id, 1, true)]
 		var b := btn(label, func():
 			G.choose_passive(uid, skill_id)
 			sfx.play("unlock")
@@ -172,7 +172,7 @@ func _render_overlay() -> void:
 
 ## Nút một bị động trong bảng chọn (icon, tên, cấp, chỉ số).
 func _passive_btn(id: String, lv: int, title: String, cb: Callable) -> Button:
-	var b := btn("%s\n%s Lv%d · %s" % [title, Game.skill_name(id), lv, Passives.stat_text(id, lv)], cb)
+	var b := btn("%s\n%s Lv%d · %s" % [title, Game.skill_name(id), lv, Passives.summary(id, lv, true)], cb)
 	b.icon = Passives.icon(id)
 	b.tooltip_text = Passives.tooltip(id, lv)
 	b.add_theme_constant_override("icon_max_width", 38)
