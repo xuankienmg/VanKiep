@@ -399,20 +399,61 @@ static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
 	v["link"] = true # kéo giãn tia từ tay tới đích
 
 
+## Tịch Tà Thần Lôi: tối đa n yêu trong tầm, dmg × tu vi (yêu đánh xa × ranged), chậm.
 static func _net(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var in_r: Array = b.in_range(u, b.enemies, float(u.range))
+	if in_r.is_empty():
+		return false
+	for i in mini(int(a.n), in_r.size()):
+		var e = in_r[i]
+		var mul: float = float(a.ranged) if String(e.get("ai", "")) != "" else 1.0
+		ev.append([u, e, float(a.dmg) * float(u.pm) * pw * mul])
+		PassiveFx.apply_slow(e, float(a.slow), float(a.slow_dur))
+		_vfx(b, "tich_ta", u, e, "Kim", 0.6) # kim lôi trừ tà: luôn sắc Kim
+	return true
 
 
+## Lôi Trận: trận sét bán kính r tại yêu đông nhất trong tầm; nhịp ở _pulse.
 static func _field(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	var c = _crowd(b, u, float(u.range), float(a.r))
+	if c == null:
+		return false
+	var z := {"kind": "field", "src": u, "pos": float(c.pos), "row": float(c.row), "r": float(a.r),
+		"left": float(a.dur), "next": float(b.t), "every": float(a.every),
+		"dmg": float(a.dmg) * float(u.pm) * pw, "slow": float(a.slow), "slow_dur": float(a.slow_dur)}
+	b.zones.append(z)
+	var v: Dictionary = _vfx(b, "loi_tran", z, z, String(u.el), float(a.dur), true)
+	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ sét dưới đất
+	return true
 
 
+## Ngự Lôi Chân Quyết: tụ lôi windup giây (hàng đợi "smite") rồi _smite_fire.
 static func _smite(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
-	return false
+	if b.in_range(u, b.enemies, float(u.range) + float(a.extra)).is_empty():
+		return false
+	b.zones.append({"kind": "smite", "src": u, "left": float(a.windup), "a": a, "pw": pw})
+	_vfx(b, "ngu_loi_tu", u, u, String(u.el), float(a.windup))
+	return true
 
 
+## Thiên lôi giáng yêu nhiều máu nhất trong tầm + extra (hoà: gần hơn), choáng, lan sang yêu trong splash_r.
 static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
-	pass
+	var cands: Array = b.in_range(u, b.enemies, float(u.range) + float(a.extra))
+	if cands.is_empty():
+		return
+	var tg = cands[0]
+	for e in cands:
+		if float(e.hp) > float(tg.hp) + EPS:
+			tg = e
+	var d: float = float(u.dmg) * float(a.mult) * pw
+	ev.append([u, tg, d])
+	_stun(tg, float(a.stun))
+	_vfx(b, "ngu_loi", u, tg, String(u.el), 0.7)
+	for o in b.enemies:
+		if o.alive and o != tg and float(b.dist(o, tg)) <= float(a.splash_r) + EPS:
+			ev.append([u, o, d * float(a.splash)])
+			var v: Dictionary = _vfx(b, "ngu_loi_lan", tg, o, String(u.el), 0.4)
+			v["link"] = true
 
 
 static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
@@ -445,6 +486,11 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 			for o in ins:
 				PassiveFx.apply_slow(o, float(z.slow), float(z.every) + 0.1)
 			_vfx(b, "dai_canh_hit", tg, tg, "Kim", 0.4)
+		"field": # Lôi Trận: mọi yêu trong trận
+			for o in b.enemies:
+				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS:
+					ev.append([u, o, float(z.dmg)])
+					PassiveFx.apply_slow(o, float(z.slow), float(z.slow_dur))
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).

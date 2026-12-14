@@ -25,6 +25,7 @@ func _init() -> void:
 	test_data()
 	test_game()
 	test_timing()
+	test_loi()
 	test_kiem()
 	test_the()
 	print("== Kết quả: %d FAIL" % fails)
@@ -280,3 +281,55 @@ func test_kiem() -> void:
 	var d3: float = float(k3.dmg)
 	check(is_equal_approx(lost(f1), 3 * 0.6 * d3) and is_equal_approx(lost(f2), 3 * 0.6 * d3 + 3 * 0.3 * d3), "6 đạo xoay vòng 2 yêu, đạo vào yêu trước xuyên sang yêu sau 50%")
 	check(b3.zones.is_empty() and vfx_n(b3, "tk_luc_mach") == 6, "Đủ 6 đạo rồi hết")
+
+
+func test_loi() -> void:
+	print("== Tịch Tà Thần Lôi")
+	var b = arena([["loi", "loi.tich_ta", 2.0, 1.0]])
+	var e1 = dummy(b, 3.0)
+	e1.ai = "back" # yêu đánh xa
+	var e2 = dummy(b, 3.5)
+	var e3 = dummy(b, 4.0)
+	var e4 = dummy(b, 4.5)
+	var ev: Array = []
+	Actives.cast(b, b.units[0], ev)
+	resolve(b, ev)
+	check(is_equal_approx(lost(e1), 18.0) and is_equal_approx(lost(e2), 12.0) and is_equal_approx(lost(e3), 12.0) and is_equal_approx(lost(e4), 0.0), "3 yêu gần nhất 12 sát thương, yêu đánh xa ×1,5")
+	check(is_equal_approx(float(e2.slow_amt), 0.5) and is_equal_approx(float(e2.slow_t), 2.0), "Chậm 50% trong 2s")
+	check(b.vfx.filter(func(v): return v.kind == "tk_tich_ta").all(func(v): return v.el == "Kim"), "Sét tịch tà luôn sắc Kim")
+	print("== Lôi Trận")
+	var b2 = arena([["loi", "loi.loi_tran", 2.0, 1.0]])
+	var side = dummy(b2, 2.6, 2.0)
+	var t1 = dummy(b2, 4.0)
+	var t2 = dummy(b2, 4.6)
+	var ev2: Array = []
+	check(Actives.cast(b2, b2.units[0], ev2) and is_equal_approx(float(b2.zones[0].pos), 4.0), "Trận đặt tại yêu có nhiều yêu quanh nhất")
+	ticks(b2, 40, ev2)
+	resolve(b2, ev2)
+	check(is_equal_approx(lost(t1), 24.0) and is_equal_approx(lost(t2), 24.0) and is_equal_approx(lost(side), 0.0), "8 nhịp × 3 sát thương cho yêu trong bán kính 1,2")
+	check(b2.zones.is_empty() and b2.vfx.any(func(v): return v.kind == "tk_loi_tran" and is_equal_approx(float(v.get("floor_r", 0.0)), 1.2)), "Hết sau 4s; hình có bán kính trận đồ")
+	print("== Ngự Lôi Chân Quyết")
+	var b3 = arena([["loi", "loi.ngu_loi", 2.0, 1.0]])
+	var m1 = dummy(b3, 3.0)
+	var m2 = dummy(b3, 4.5)
+	var m3 = dummy(b3, 5.2)
+	m1.hp = 500.0
+	m2.hp = 800.0
+	m3.hp = 100.0
+	var lu = b3.units[0]
+	var ev3: Array = []
+	Actives.cast(b3, lu, ev3)
+	ticks(b3, 4, ev3)
+	check(ev3.is_empty(), "Đang tụ lôi 0,5s: chưa giáng")
+	ticks(b3, 1, ev3)
+	resolve(b3, ev3)
+	var d: float = float(lu.dmg)
+	check(is_equal_approx(800.0 - m2.hp, 4.0 * d) and is_equal_approx(100.0 - m3.hp, 2.0 * d) and is_equal_approx(500.0 - m1.hp, 0.0), "Giáng yêu nhiều máu nhất trong tầm + 1: 4× công, lan 50% trong bán kính 1")
+	check(is_equal_approx(float(m2.stun_t), 1.0), "Choáng 1s")
+	var b4 = arena([["loi", "loi.ngu_loi", 2.0, 1.0]])
+	dummy(b4, 3.0)
+	var ev4: Array = []
+	Actives.cast(b4, b4.units[0], ev4)
+	b4.units[0].alive = false
+	ticks(b4, 5, ev4)
+	check(ev4.is_empty() and b4.zones.is_empty(), "Người ra chiêu gục khi đang tụ: mất chiêu")
