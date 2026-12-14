@@ -128,6 +128,7 @@ func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = nul
 		"sh": sh, "t": 0.0, "hold": float(v.get("hold", 0.0)), "ent": v.get("ent"),
 		"f0": int(v.get("px_f0", 0)), # v.px_f0: bắt đầu từ khung này (bỏ đoạn đầu sheet)
 		"k": float(v.get("px_k", SCALE if prefix == "skill" else ATK_SCALE)),
+		"delay": float(v.get("px_delay", 0.0)), # v.px_delay: chờ ngần ấy giây (theo nhịp vfx của trận) rồi mới phát
 		"pos": float(v.from if anchor_from else v.to),
 		"row": float(v.get("fr", 1.0) if anchor_from else v.get("tr", 1.0)),
 		"enemy": enemy, "flip": flip, "body": body,
@@ -194,6 +195,11 @@ func _alive(it: Dictionary) -> bool:
 	return _frame(it) < int(it.sh.frames)
 
 
+## Hệ số chậm của view (tuyệt kĩ đang được phóng: battle_view._slow < 1).
+func _slow() -> float:
+	return float(view._slow) if view != null and "_slow" in view else 1.0
+
+
 ## Tốc độ trận (1–2×) để đạn không trễ nhịp khi tua nhanh.
 func _rate() -> float:
 	return clampf(float(view.speed), 1.0, 2.0) if view != null and "speed" in view else 1.0
@@ -202,8 +208,11 @@ func _rate() -> float:
 func _process(delta: float) -> void:
 	if items.is_empty() and projs.is_empty():
 		return
-	var dt := minf(delta, 0.1)
+	var dt := minf(delta, 0.1) * _slow()
 	for it in items:
+		if float(it.delay) > 0.0:
+			it.delay = float(it.delay) - dt * _rate()
+			continue
 		it.t += dt
 	items = items.filter(func(it): return _alive(it))
 	var keep: Array = []
@@ -238,6 +247,8 @@ func _draw() -> void:
 	if view == null:
 		return
 	for it in items:
+		if float(it.delay) > 0.0:
+			continue
 		var sh: Dictionary = it.sh
 		var f: int = mini(_frame(it), int(sh.frames) - 1)
 		var src := _src(sh, f)
