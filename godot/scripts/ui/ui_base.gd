@@ -1,6 +1,6 @@
 extends Control
 ## Nền giao diện: hằng, trạng thái dùng chung, theme, hàm dựng control, chuyển màn.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
 
 
 const VK = preload("res://scripts/data.gd")

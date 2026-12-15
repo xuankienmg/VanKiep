@@ -12,3 +12,5 @@ desktop.ini
 .vscode/
 .claude/settings.local.json
 .env
+# Báo cáo/gói asset/video giao cho Codex — không đưa vào git
+output/

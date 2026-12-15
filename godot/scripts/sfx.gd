@@ -11,6 +11,32 @@ var last_played := {}
 var muted := false
 var volume_db := -6.0
 
+# ---------------- trộn âm khi đông người ----------------
+## Mỗi âm thuộc một nhóm; nhóm có trần số tiếng cùng lúc (CAP) và mức âm (VOL_DB). Tổng tiếng trong trận ≤ TOTAL.
+## "big" (ult, boss, đệ tử ngã) luôn phát và nén các nhóm khác DUCK_DB trong DUCK_SEC giây — tiếng chiêu không bị hit đè.
+## Nhóm hit / enemy / accent / die: nhiều tiếng trong COALESCE_MS gộp làm một (tiếng đầu to thêm chút theo số lần).
+## "ui" (bàn chiêu mộ, nút, thắng/thua) không bị giới hạn. Âm không có trong CAT coi là "fx".
+const CAT := {
+	"ult": "big", "ult_the": "big", "ult_kiem": "big", "ult_loi": "big", "ult_dan": "big", "boss_appear": "big", "unit_die": "big", "leak": "big",
+	"hit_the": "hit", "hit_kiem": "hit", "hit_loi": "hit", "hit_dan": "hit",
+	"claw": "enemy",
+	"khac_kim": "accent", "khac_moc": "accent", "khac_thuy": "accent", "khac_hoa": "accent", "khac_tho": "accent",
+	"enemy_die": "die", "heal": "heal",
+	"click": "ui", "tick": "ui", "stop": "ui", "tam_tai": "ui", "miss": "ui", "recruit": "ui", "unlock": "ui", "drop": "ui", "pop": "ui",
+	"wheel_tick": "ui", "wheel_stop": "ui", "wheel_final": "ui", "win": "ui", "lose": "ui", "wave_start": "ui",
+}
+const CAP := {"big": 3, "fx": 3, "hit": 2, "enemy": 1, "accent": 1, "die": 2, "heal": 1}
+const VOL_DB := {"big": 0.0, "fx": -1.5, "hit": -3.0, "enemy": -5.0, "accent": -2.0, "die": -2.5, "heal": -3.0, "ui": 0.0}
+const DUCK_DB := {"fx": -5.0, "hit": -9.0, "enemy": -10.0, "accent": -6.0, "die": -6.0, "heal": -6.0}
+const TOTAL := 9
+const DUCK_SEC := 0.45
+const COALESCE_MS := 60
+const COALESCE := ["hit", "enemy", "accent", "die"]
+var voices: Array = [] # [{p, cat, end (ms)}] tiếng đang kêu (trừ ui)
+var duck_until := 0
+var _co := {} # nhóm → {t, n, p, db}: tiếng đầu của loạt gộp
+var dropped := 0 # số tiếng bị bỏ (test đọc)
+
 
 func _ready() -> void:
 	for i in 12:
@@ -21,19 +47,86 @@ func _ready() -> void:
 	_build()
 
 
+static func cat_of(name: String) -> String:
+	return String(CAT.get(name, "fx"))
+
+
+func _prune(now: int) -> void:
+	voices = voices.filter(func(v): return int(v.end) > now and (v.p as AudioStreamPlayer).playing)
+
+
+func count(cat: String) -> int:
+	_prune(Time.get_ticks_msec())
+	return voices.filter(func(v): return v.cat == cat).size()
+
+
+## Player rảnh; hết thì cướp tiếng ưu tiên thấp / cũ nhất (không cướp "big" nếu còn lựa chọn).
+func _take_player() -> AudioStreamPlayer:
+	for i in players.size():
+		var p: AudioStreamPlayer = players[(next_player + i) % players.size()]
+		if not p.playing:
+			next_player = (players.find(p) + 1) % players.size()
+			return p
+	var order := ["ui", "enemy", "accent", "hit", "die", "heal", "fx", "big"]
+	var best = null
+	for v in voices:
+		if best == null or order.find(v.cat) < order.find(best.cat) or (v.cat == best.cat and int(v.end) < int(best.end)):
+			best = v
+	if best != null:
+		voices.erase(best)
+		return best.p
+	var p0: AudioStreamPlayer = players[next_player]
+	next_player = (next_player + 1) % players.size()
+	return p0
+
+
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	if muted or not streams.has(name):
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_played.get(name, -1000)) < 45: # tránh dồn tiếng khi tua nhanh
 		return
+	var cat := cat_of(name)
+	var db := volume_db + vol_db + float(VOL_DB.get(cat, 0.0))
+	if cat != "ui":
+		_prune(now)
+		if COALESCE.has(cat) and _co.has(cat) and now - int(_co[cat].t) < COALESCE_MS:
+			var c: Dictionary = _co[cat]
+			c.n = int(c.n) + 1
+			var pc: AudioStreamPlayer = c.p
+			if pc.playing:
+				pc.volume_db = float(c.db) + minf(4.0, 1.5 * log(float(c.n)) / log(2.0))
+			dropped += 1
+			return
+		var n_cat := voices.filter(func(v): return v.cat == cat).size()
+		if cat == "big":
+			if n_cat >= int(CAP.big): # chiêu lớn chồng nhau: thay tiếng lớn cũ nhất
+				for v in voices:
+					if v.cat == "big":
+						(v.p as AudioStreamPlayer).stop()
+						voices.erase(v)
+						break
+		elif n_cat >= int(CAP.get(cat, 3)) or voices.size() >= TOTAL:
+			dropped += 1
+			return
+		if cat == "big":
+			duck_until = now + int(DUCK_SEC * 1000.0)
+			for v in voices:
+				if v.cat != "big":
+					(v.p as AudioStreamPlayer).volume_db += float(DUCK_DB.get(v.cat, -5.0))
+		elif now < duck_until:
+			db += float(DUCK_DB.get(cat, -5.0))
 	last_played[name] = now
-	var p: AudioStreamPlayer = players[next_player]
-	next_player = (next_player + 1) % players.size()
+	var p := _take_player()
 	p.stream = streams[name]
 	p.pitch_scale = pitch
-	p.volume_db = volume_db + vol_db
+	p.volume_db = db
 	p.play()
+	if cat != "ui":
+		var len_s: float = p.stream.get_length() / maxf(pitch, 0.1) if p.stream != null else 0.5
+		voices.append({"p": p, "cat": cat, "end": now + int(minf(len_s, 1.5) * 1000.0)})
+		if COALESCE.has(cat):
+			_co[cat] = {"t": now, "n": 1, "p": p, "db": db}
 
 
 # ---------------- tổng hợp ----------------

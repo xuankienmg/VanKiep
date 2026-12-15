@@ -34,8 +34,10 @@ const C_BAD := Color(0.95, 0.45, 0.4)
 const C_YEL := Color(1.0, 0.84, 0.42)
 const C_BLUE := Color(0.5, 0.83, 1.0)
 const C_LEAK := Color(1.0, 0.5, 0.38)
-const C_HURT := Color(1.0, 0.38, 0.3)
 const C_HEAL := Color(0.45, 1.0, 0.6)
+# Màu số nổi thống nhất theo loại: sát thương trắng (C_DMG), hồi máu xanh lá (C_HEAL), bạo kích đỏ (C_CRIT).
+const C_DMG := Color(1.0, 1.0, 1.0)
+const C_CRIT := Color(1.0, 0.27, 0.22)
 
 var g # game
 var m: Dictionary
@@ -555,7 +557,7 @@ func credit(f, e, d: float) -> void:
 	dmg_by[id] = float(dmg_by.get(id, 0.0)) + real
 
 
-func hit(src, tgt, base: float) -> void:
+func hit(src, tgt, base: float, crit := false) -> void:
 	var mul: float = VK.mult(src.el, tgt.el)
 	if src.is_unit and mul > 1.0:
 		mul = minf(1.6, mul + float(m.get("khac_add", 0.0)))
@@ -571,7 +573,6 @@ func hit(src, tgt, base: float) -> void:
 			g.stats.bi += 1
 		else:
 			g.stats.neu += 1
-	var col: Color = C_GOOD if mul > 1.0 else (C_BAD if mul < 1.0 else Color.WHITE)
 	tgt.hit_t = 0.15
 	if tgt.is_unit:
 		if tgt.inv_t > 0.0:
@@ -603,10 +604,13 @@ func hit(src, tgt, base: float) -> void:
 		tgt.hp -= d
 		tgt.last_khac = src.is_unit and mul > 1.0
 		react(tgt, "hit", src.el, tgt.last_khac)
-	if tgt.is_unit:
-		add_num(tgt, d, "hurt", C_HURT) # đệ tử mất máu: luôn đỏ cam, không dùng màu khắc (xanh trên đệ tử dễ hiểu nhầm)
+	# màu theo loại số: sát thương trắng, bạo kích đỏ; khắc/bị khắc chỉ đổi cỡ chữ, không đổi màu
+	if crit:
+		add_num(tgt, d, "crit", C_CRIT)
+	elif tgt.is_unit:
+		add_num(tgt, d, "hurt", C_DMG)
 	else:
-		add_num(tgt, d, "khac" if mul > 1.0 else ("bi" if mul < 1.0 else ""), col)
+		add_num(tgt, d, "khac" if mul > 1.0 else ("bi" if mul < 1.0 else ""), C_DMG)
 
 
 ## Chữ số sát thương nổi: số nguyên (làm tròn), dưới 1 thì một chữ số thập phân.
@@ -667,7 +671,7 @@ func step() -> void:
 		var in_r := in_range(u, enemies, u.range)
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
-			ev.append([u, in_r[0], s0[0]])
+			ev.append([u, in_r[0], s0[0], s0[1]]) # phần tử 4 = bạo kích (số nổi màu đỏ)
 			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd) + Actives.haste(u)))
 			u.atk_t = 0.28
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
@@ -721,8 +725,9 @@ func step() -> void:
 				add_vfx("enemy_bolt", e.pos, b.pos, VK.EL_COLOR[e.el], 0.3, e.row, b.row, e.el)
 			else:
 				add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row, e.el)
+			vfx[vfx.size() - 1].ent = e # lớp vẽ: đòn đánh thường theo loài (yeu_fx.gd)
 	for x in ev:
-		hit(x[0], x[1], x[2])
+		hit(x[0], x[1], x[2], x.size() > 3 and bool(x[3]))
 	for u in units:
 		u.inv_t = maxf(0.0, u.inv_t - DT)
 	var died: Array = []
@@ -757,7 +762,7 @@ func step() -> void:
 					var bd: float = enemy_dmg(o, burst)
 					credit(k.get("last_src"), o, bd)
 					o.hp -= bd
-					add_fx(o.pos, str(int(bd)), C_BAD, 0.0, false, false, o.row)
+					add_fx(o.pos, dmg_text(bd), C_DMG, 0.0, false, false, o.row)
 					react(o, "hit", "Hỏa")
 					if o.hp <= 0.0:
 						o.alive = false
@@ -862,7 +867,7 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 	var any := false
 	for o in enemies:
 		if o.alive and o != tg and dist(o, tg) <= r + EPS:
-			ev.append([u, o, PassiveFx.strike(self, u, o, u.dmg * pct)[0]])
+			ev.append(PassiveFx.strike_ev(self, u, o, u.dmg * pct))
 			PassiveFx.apply_slow(o, slow_amt, 1.0) # không hạ cấp chậm mạnh/lâu hơn đang có (Lôi Võng, Quý Thủy…)
 			any = true
 	if any:

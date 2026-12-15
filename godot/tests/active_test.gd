@@ -245,7 +245,7 @@ func test_the() -> void:
 	ticks(b2, 41, [])
 	check(is_equal_approx(float(mv.taunt_t), 0.0) and is_equal_approx(float(mv.shield), 0.0) and b2._enemy_target(e2, b2.units) == b2.units[1], "Hết 4s: mất khiêu khích và phần giáp còn lại")
 	check(vfx_n(b2, "tk_minh_vuong_halo") == 1 and vfx_n(b2, "tk_minh_vuong_giap") == 1, "Hình pháp tướng: hào quang + khiên")
-	print("== Kháng Long Hữu Hối")
+	print("== Long Trảo")
 	var b3 = arena([["the", "the.khang_long", 1.0, 1.0]])
 	var ta = dummy(b3, 3.5, 0.0)
 	var tb = dummy(b3, 4.2, 0.0)

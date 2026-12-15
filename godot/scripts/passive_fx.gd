@@ -10,7 +10,7 @@ const C_YEL := Color(1.0, 0.84, 0.42)
 const C_BLUE := Color(0.5, 0.83, 1.0)
 const C_GOOD := Color(0.37, 0.78, 0.48)
 const C_HEAL := Color(0.45, 1.0, 0.6) # = Battle.C_HEAL
-const C_POISON := Color(0.55, 0.9, 0.35)
+const C_DMG := Color(1.0, 1.0, 1.0) # = Battle.C_DMG (số sát thương trắng)
 
 
 ## Gắn trạng thái hiệu ứng vào một đệ tử trong trận. effects = Passives.effects(u).
@@ -118,6 +118,8 @@ static func callout(b, type: String, src) -> void:
 	if es.is_empty() or not es[0].has("src"):
 		return
 	var sid: String = es[0].src
+	if not VK.PASSIVES.has(sid): # hiệu ứng gắn tay (test) không có bị động thật: không có tên để hiện
+		return
 	var key := "nm:%d:%s" % [int(src.ord), sid]
 	if b.t < float(b.fxlast.get(key, -999.0)) + CALLOUT_CD:
 		return
@@ -153,6 +155,12 @@ static func splash_bonus(u, key: String) -> float:
 
 ## Sát thương một đòn của u lên tgt: base × (buff + aura + lò đan) × (bonus trạng thái, kết liễu) × (bạo kích).
 ## Trả [sát thương, có bạo kích không].
+## Đòn [u, tgt, sát thương, bạo kích] để đẩy vào ev (hit() tô số đỏ khi bạo kích).
+static func strike_ev(b, u, tgt, base: float) -> Array:
+	var s: Array = strike(b, u, tgt, base)
+	return [u, tgt, s[0], s[1]]
+
+
 static func strike(b, u, tgt, base: float) -> Array:
 	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)) + float(u.get("dh_atk", 0.0) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0)) # + Đại Hoàn Đan
 	var mul := 1.0
@@ -195,12 +203,12 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 	var base: float = u.dmg
 	for e in fx(u, "extra_strike"):
 		if proc(u, e.src + ":extra", eff_rate(u, e)):
-			ev.append([u, tg, strike(b, u, tg, base * float(e.dmg_pct))[0]])
+			ev.append(strike_ev(b, u, tg, base * float(e.dmg_pct)))
 			emit(b, "extra_strike", u, tg)
 	for e in fx(u, "bounce"):
 		for i in mini(int(e.n), in_r.size() - 1):
 			var o = in_r[i + 1]
-			ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+			ev.append(strike_ev(b, u, o, base * float(e.dmg_pct)))
 			emit(b, "bounce", u, o, 0.0, tg)
 	for e in fx(u, "chain"):
 		var near: Array = b.enemies.filter(func(o): return o.alive and o != tg and b.dist(o, tg) <= float(e.radius) + EPS)
@@ -209,19 +217,19 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 			var dy: float = b.dist(y, tg)
 			return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
 		for i in mini(int(e.n), near.size()):
-			ev.append([u, near[i], strike(b, u, near[i], base * float(e.dmg_pct))[0]])
+			ev.append(strike_ev(b, u, near[i], base * float(e.dmg_pct)))
 			emit(b, "chain", u, near[i], 0.0, tg)
 	for e in fx(u, "pierce"):
 		if count(u, e.src + ":pierce", int(e.every)):
 			for o in in_r:
 				if o != tg and absf(float(o.row) - float(tg.row)) <= 0.45:
-					ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+					ev.append(strike_ev(b, u, o, base * float(e.dmg_pct)))
 					emit(b, "pierce", u, o)
 	for e in fx(u, "blast"):
 		if count(u, e.src + ":blast", int(e.every)):
 			for o in b.enemies:
 				if o.alive and b.dist(o, tg) <= float(e.radius) + EPS:
-					ev.append([u, o, strike(b, u, o, base * float(e.dmg_pct))[0]])
+					ev.append(strike_ev(b, u, o, base * float(e.dmg_pct)))
 			emit(b, "blast", u, tg)
 	for e in fx(u, "stun_on_hit"):
 		if proc(u, e.src + ":stun", eff_rate(u, e)):
@@ -291,7 +299,7 @@ static func on_hit_taken(b, src, tgt, d: float) -> void:
 			var dmg: float = b.enemy_dmg(src, float(e.pct) * d if e.has("pct") else float(e.flat)) # Huyền Giáp
 			b.credit(tgt, src, dmg)
 			src.hp -= dmg
-			b.add_fx(src.pos, str(snappedf(dmg, 0.1)), C_GOOD, 0.0, false, false, src.row)
+			b.add_fx(src.pos, b.dmg_text(dmg), C_DMG, 0.0, false, false, src.row)
 			if e.has("slow"):
 				apply_slow(src, float(e.slow), float(e.get("dur", 1.0)))
 			emit(b, "thorns", tgt, src, 0.5)
@@ -323,7 +331,7 @@ static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
 	tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), dur)
 
 
-## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ xanh lá).
+## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ trắng như mọi sát thương).
 ## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
 static func tick_poison(b, dt: float) -> void:
 	for en in b.enemies:
@@ -337,7 +345,7 @@ static func tick_poison(b, dt: float) -> void:
 		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + dmg
 		en["psn_show"] = float(en.get("psn_show", 0.0)) + dt
 		if float(en.psn_show) >= 1.0 - EPS or float(en.psn_t) <= 0.0:
-			b.add_fx(en.pos, b.dmg_text(float(en.psn_acc)), C_POISON, 0.0, false, false, en.row)
+			b.add_fx(en.pos, b.dmg_text(float(en.psn_acc)), C_DMG, 0.0, false, false, en.row)
 			en["psn_acc"] = 0.0
 			en["psn_show"] = 0.0
 
