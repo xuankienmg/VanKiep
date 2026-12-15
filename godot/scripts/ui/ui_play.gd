@@ -935,7 +935,7 @@ func _battle_hint(b) -> String:
 	if b.over == "":
 		return "máu cập nhật theo trận"
 	var lose: bool = b.over == "lose"
-	var msg: String = ("Thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d linh mạch." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+	var msg: String = ("Thất thủ!" if G.veins <= 0 else "Đội hình gục ngã, −%d linh mạch — khiêu chiến lại đợt %d." % [b.veins_lost, G.wave]) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 	var gain: int = G.wave_end_reward(b.over)
 	if gain > 0:
 		msg += "  +%d linh thạch" % gain

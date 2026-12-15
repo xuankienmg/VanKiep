@@ -342,7 +342,7 @@ func test_30_dot_boss() -> void:
 	gl10.wave = 10
 	gl10.veins = 4
 	gl10.finish_wave("lose")
-	check(gl10.phase == "prep" and gl10.wave == 11, "Thua đợt 10 còn máu → sang đợt 11")
+	check(gl10.phase == "prep" and gl10.wave == 10, "Thua đợt 10 còn máu → đánh lại đợt 10")
 	check(gl10.stats.bosses.is_empty(), "Thua đợt boss: không tính đã hạ boss")
 
 	# Đạo Vận
@@ -596,7 +596,7 @@ func _init() -> void:
 	var st0: int = gl0.stones
 	var rw0: int = gl0.wave_reward()
 	gl0.finish_wave("lose")
-	check(gl0.phase != "end" and gl0.wave == 3, "Thua trận còn máu thì sang đợt kế")
+	check(gl0.phase != "end" and gl0.wave == 2, "Thua trận còn máu thì khiêu chiến lại đợt đó")
 	check(rw0 > 0 and gl0.stones == st0 + rw0, "Thua trận còn máu vẫn nhận thưởng linh thạch như thắng")
 	var gl1 = Game.new(35)
 	gl1.wave = 10
@@ -695,13 +695,17 @@ func _init() -> void:
 	gls.finish_wave("win")
 	check(gls.loss_streak == 0 and gls.stones == b0 + rw, "Thắng: chuỗi thua về 0, chỉ nhận thưởng đợt")
 	check(gls.stats.lost_waves == 3, "Đếm số đợt thua còn máu")
+	check(gls.wave == 2, "Thua còn máu: khiêu chiến lại đợt đó, chỉ thắng mới sang đợt kế")
 	# ván kết thúc: không thưởng
 	var gend = Game.new(54)
 	gend.wave = Game.WAVE_COUNT
 	var be: int = gend.stones
-	check(gend.wave_end_reward("lose") == 0 and gend.wave_end_reward("win") == 0, "Đợt cuối: wave_end_reward = 0")
+	check(gend.wave_end_reward("win") == 0 and gend.wave_end_reward("lose") > 0, "Đợt cuối: thắng = hết ván (0), thua còn máu vẫn nhận thưởng")
 	gend.finish_wave("lose")
-	check(gend.phase == "end" and gend.stones == be, "Thua đợt cuối (Huyền Quy): hết ván, không cộng linh thạch")
+	check(gend.phase == "prep" and gend.wave == Game.WAVE_COUNT and gend.stones > be, "Thua đợt cuối còn máu: đánh lại Huyền Quy")
+	be = gend.stones
+	gend.finish_wave("win")
+	check(gend.phase == "end" and gend.result == "win" and gend.stones == be, "Thắng đợt cuối: hết ván, không cộng linh thạch")
 	var gdead = Game.new(55)
 	gdead.wave = 2
 	gdead.veins = 0
@@ -1801,7 +1805,7 @@ func test_tree_econ() -> void:
 	gl.leak_block_used = true
 	gl.wave = 10
 	gl.veins = 99
-	gl.finish_wave("lose")
+	gl.finish_wave("win")
 	check(gl.wave == 11 and not gl.leak_block_used, "Sang đợt 11: Hộ Sơn Trận dùng lại được")
 	gl.leak_block_used = true
 	gl.wave = 12

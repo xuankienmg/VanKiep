@@ -836,7 +836,7 @@ func loss_streak_bonus(k: int) -> int:
 
 ## Ván có kết thúc sau đợt hiện tại với kết quả res không.
 func run_ends(res: String) -> bool:
-	return wave == WAVE_COUNT or (res == "lose" and veins <= 0)
+	return (res == "win" and wave == WAVE_COUNT) or (res == "lose" and veins <= 0)
 
 
 ## Linh thạch nhận khi kết thúc đợt hiện tại với kết quả res (gọi TRƯỚC finish_wave). Hết ván thì 0.
@@ -1328,8 +1328,8 @@ func begin_battle():
 	return b
 
 
-## Thua trận mất máu (đã trừ trong trận); còn máu thì sang đợt kế, nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế).
-## Hết máu, hoặc kết thúc đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
+## Thua trận mất máu (đã trừ trong trận); còn máu thì nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế) rồi
+## khiêu chiến lại chính đợt đó (không sang đợt kế). Hết máu, hoặc thắng đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
 ## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
 ## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), +dao_van_per_run (Đạo Tâm).
 func finish_wave(res: String) -> void:
@@ -1371,7 +1371,7 @@ func finish_wave(res: String) -> void:
 	if boss_heal:
 		veins = mini(vein_max, veins + int(mods.boss_veins))
 	var every := int(mods.get("leak_block_every", 0))
-	if every > 0 and wave % every == 0:
+	if res == "win" and every > 0 and wave % every == 0:
 		leak_block_used = false
 	if res == "win":
 		loss_streak = 0
@@ -1380,7 +1380,7 @@ func finish_wave(res: String) -> void:
 		loss_streak += 1
 		stats.lost_waves += 1
 		var bonus := loss_streak_bonus(loss_streak)
-		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
+		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s — khiêu chiến lại." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
 	if interest > 0:
 		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
 	if boss_heal:
@@ -1391,12 +1391,13 @@ func finish_wave(res: String) -> void:
 	favored = ""
 	wave_spins = 0
 	element_changed = false
-	wave += 1
+	if res == "win":
+		wave += 1 # thua thì giữ nguyên đợt: khiêu chiến lại
 	grid = []
 	hits = []
 	hit_cells = []
 	qi = false
-	shop.wave = wave # wave đã +1: hàng mới phục vụ đợt tới
-	shop.boss_bonus = bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1)
+	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
+	shop.boss_bonus = res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1)
 	shop.on_wave_end()
 	phase = "prep"
