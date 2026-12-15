@@ -12,6 +12,7 @@ const SummonFx = preload("res://scripts/summon_fx.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Battle = preload("res://scripts/battle.gd")
+const YeuFx = preload("res://scripts/yeu_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
 const DAMAGE_FONT = preload("res://assets/fonts/LilitaOne-Regular.ttf")
 var _shake_off := Vector2.ZERO # độ rung màn của khung đang vẽ (số sát thương đặt transform riêng rồi trả về)
@@ -59,18 +60,19 @@ const BG_FULL_MAX_ASPECT := 3.0
 ## draw = vẫn vẽ tay chồng lên (Địa Chấn: sheet quake mỏng sát đất, thêm vòng sóng/vết nứt cho rõ vùng trúng).
 ## custom = vẽ tay trong _draw_vfx theo demo (sheet chỉ làm vân/cột phun), không phát qua skill_vfx.
 const BOSS_FX := {
-	"huyet_trao": {"custom": true}, # dải chém chữ X theo demo v4 (_draw_huyet_trao), vân boss_huyet_trao_hoa
-	"vi_phong": {"custom": true}, # dải gió nửa elip theo demo v4 (_draw_vi_phong), vân boss_vi_phong_<hành>
-	"dia_chan": {"custom": true}, # vẽ riêng theo demo v2 (_draw_dia_chan_floor/_air), sheet boss_dia_chan_tho cho cột quake
-	"huyen_giap": {"from": true, "enemy": true, "k": 4.2, "hold": true},
+	# cả bốn vẽ tay theo output/Yeu-Thu-v3 (yeu_fx.gd: hồn khí spirit + dải khí qi); sheet boss_* không còn phát
+	"huyet_trao": {"custom": true},
+	"vi_phong": {"custom": true},
+	"dia_chan": {"custom": true},
+	"huyen_giap": {"custom": true},
 }
 const ATTACK_FX := {
-	"the": {"from": false, "enemy": true, "flip": false},
-	"kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword"},
-	"dan": {"from": false, "enemy": true, "flip": false, "proj": "missile", "hit": false},
-	"loi": {"from": false, "enemy": true, "flip": false, "proj": "ball"},
+	"the": {"from": false, "enemy": true, "flip": false, "custom": true}, # quyền cam (Tam-Tu-Thuong: _tam_update + _draw_tam)
+	"kiem": {"from": false, "enemy": true, "flip": false, "custom": true}, # cận chiến: chém ngang theo demo Chem-Ngang-v4 (_chem_update + _draw_vfx), không pixelfx
+	"dan": {"from": false, "enemy": true, "flip": false, "custom": true}, # đan xoắn lục (Tam-Tu-Thuong)
+	"loi": {"from": false, "enemy": true, "flip": false, "custom": true}, # sét tím (Tam-Tu-Thuong)
 	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
-	"claw": {"from": false, "enemy": false, "flip": true, "body": true},
+	"claw": {"from": false, "enemy": false, "flip": true, "body": true, "custom": true}, # đánh thường yêu: vệt trúng + dải khí theo loài (yeu_fx.gd, Yêu Thú V2/V3)
 	"van_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
 	"thien_loi": {"from": false, "enemy": true, "flip": false},
 }
@@ -163,7 +165,12 @@ const TRAN := {
 var game = null
 var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên sân với lọc nearest
 var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
-var battle = null
+var battle = null:
+	set(v):
+		if v == null and battle != null: # hết trận / bỏ ván (UI gán thẳng null): dọn cảnh tuyệt kĩ, node shader của cảnh
+			battle = null
+			_hl_reset()
+		battle = v
 ## Đồng hồ bước của từng yêu (khoá = e.ord): chỉ chạy khi yêu đang di chuyển, theo tốc độ trận × tốc độ yêu.
 var _walk_t := {}
 const WALK_REF_SP := 1.5 # yêu tốc độ này phát sheet walk đúng fps gốc
@@ -227,7 +234,7 @@ const TK_FREEZE_MAX := 2.2 # trần một lần đứng hình (giây thật)
 const TK_FREEZE_MAX_FAST := 1.2 # trần ở 4×
 const TK_FREEZE_MIN := 0.6
 ## vfx tới sau lúc ra chiêu mà cảnh vẽ thay (đạo Lục Mạch, thiên lôi giáng, tia lan).
-const TK_FOLLOW := ["tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan"]
+const TK_FOLLOW := ["tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_canh_hit"]
 const STRIKE_FLASH_T := 0.3 # giây thật: chớp sáng cả sân tắt dần
 var _flash := 0.0 # 1 → 0: chớp sáng cả sân (tuyệt kĩ trúng)
 var _flash_col := Color.WHITE
@@ -247,6 +254,10 @@ var _slow := 1.0 # hệ số tốc trận hiện tại (0 = đứng, 1 = thườ
 var _alpha := 1.0 # nội suy giữa hai bước trận (cảnh đọc để đặt hiệu ứng theo người)
 var _tk_add: Control = null # lớp con hoà cộng sáng của cảnh
 var _tk_ui: Control = null # lớp con chữ trạng thái của cảnh
+var _yeu = null # lớp con (trong _atk_sh): kĩ năng yêu thú — hồn khí + dải khí theo output/Yeu-Thu-v3 (yeu_fx.gd)
+var _atk_sh: Node2D = null # lớp con: vòng chém shader của đánh thường Kiếm tu (_chem_update)
+var _chem: Array = [] # ColorRect dùng lại cho vòng chém
+var _tk_sh: Node2D = null # lớp con chứa node shader của cảnh (Sư Tử Hống: sư tử linh hồn, sóng âm), dưới _tk_add
 static var _tk_kind_skill := {}
 
 func _ready() -> void:
@@ -266,6 +277,14 @@ func _ready() -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_tk_add.material = mat
 	_tk_ui = Control.new()
+	_atk_sh = Node2D.new()
+	add_child(_atk_sh)
+	_yeu = YeuFx.new()
+	_yeu.setup(self)
+	_atk_sh.add_child(_yeu)
+	_tk_sh = Node2D.new()
+	_tk_sh.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_tk_sh)
 	for c in [_tk_add, _tk_ui]:
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 		c.size = Vector2(W, H)
@@ -327,6 +346,9 @@ func start(b) -> void:
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	_walk_t.clear()
+	for k in _boss_vp: # boss trận trước: bỏ SubViewport chuyển động
+		_boss_vp[k][0].queue_free()
+	_boss_vp.clear()
 	_react.clear()
 	_sparks.clear()
 	_stop = 0.0
@@ -404,7 +426,17 @@ func _process(delta: float) -> void:
 					skill_vfx.play(v)
 				elif ACTIVE_FX.has(v.kind):
 					_play_active(v)
-				elif ATTACK_FX.has(v.kind) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
+				elif v.kind == "kiem" or TAM.has(v.kind): # chém ngang / đòn 3 môn tự vẽ: kéo dài cho đủ nhịp demo (0,45 s), chỉ hình ảnh
+					v.life = CHEM_DUR
+					v.max = CHEM_DUR
+				elif YeuFx.EXT_LIFE.has(v.kind): # Tự Bạo / Hồi Phục / đánh thường yêu / Địa Chấn: kéo dài cho đủ nhịp demo Yêu Thú v3, chỉ hình ảnh
+					v.life = float(YeuFx.EXT_LIFE[v.kind])
+					v.max = v.life
+				elif v.kind == "lang_charge": # tụ khí Huyết Lang Quang: đệm tới lúc vfx phun tới (không hở khung)
+					v.pad = YeuFx.CHARGE_PAD
+					v.life += v.pad
+					v.max += v.pad
+				elif ATTACK_FX.has(v.kind) and not ATTACK_FX[v.kind].get("custom", false) and not SkillVfx.sheet(v.kind, String(v.get("el", "")), "atk").is_empty():
 					var a: Dictionary = ATTACK_FX[v.kind]
 					if a.has("proj"):
 						skill_vfx.play_proj(v, a) # đạn bay tới đích rồi mới nổ
@@ -430,13 +462,14 @@ func _process(delta: float) -> void:
 		var gone: Array = _tk_live.filter(func(s): return not s.alive())
 		for s in gone:
 			_tk_flush(s.rec)
+			s.dispose()
 		_tk_live = _tk_live.filter(func(s): return s.alive())
 		for s in battle.sfx_q:
 			if s == "boss_appear":
 				snd(s)
 				for e in battle.enemies:
 					if e.boss and e.alive:
-						show_banner("☠ %s" % String(e.name).to_upper(), Color(1, 0.4, 0.35), 2.0)
+						show_banner(String(e.name).to_upper(), Color(1, 0.4, 0.35), 2.0)
 						break
 			elif s != "":
 				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ khắc hệ: nhỏ hơn đòn chính
@@ -853,7 +886,9 @@ func _tk_look(e) -> Dictionary:
 	for s in _tk_scenes():
 		out.merge(s.look(e), true)
 		mine = mine or is_same(s.u, e)
-	if not mine and not out.has("pose") and e.get("is_unit", false) and String(e.get("tk", "")) == "the.minh_vuong" and float(e.get("tk_sh_t", 0.0)) > 0.0:
+	# Giữ tư thế chắp tay khi còn giáp mà cảnh đã xong — trừ khi Thể tu đứng yên 2.5D: tư thế 2.5D tan cùng chuông
+	# (như demo), về thế đứng yên 2.5D thay vì ảnh tư thế phẳng.
+	if not mine and not out.has("pose") and e.get("is_unit", false) and String(e.get("tk", "")) == "the.minh_vuong" and float(e.get("tk_sh_t", 0.0)) > 0.0 and _d25_idle(unit_sprite(e)).is_empty():
 		var tex: Texture2D = TkScene._load(TkScene.POSE_DIR % "the_an")
 		if tex != null:
 			out.pose = {"tex": tex, "k": clampf(float(e.tk_sh_t) / 0.3, 0.0, 1.0), "lean": 0.0, "hop": 0.0}
@@ -875,13 +910,15 @@ func _tk_draw_layer(c: CanvasItem, pass_name: String) -> void:
 
 func _set_cam(t: Transform2D) -> void:
 	_cam = t
-	for c in [skill_vfx, summon_fx, _tk_add, _tk_ui]:
+	for c in [skill_vfx, summon_fx, _atk_sh, _tk_sh, _tk_add, _tk_ui]:
 		if c != null:
 			c.position = t.origin
 			c.scale = t.get_scale()
 
 
 func _hl_reset() -> void:
+	for s in _tk_scenes():
+		s.dispose()
 	_hl = null
 	_tk_q.clear()
 	_tk_cur = null
@@ -1332,7 +1369,7 @@ func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
 
 ## Số sát thương (Lilita One): viền tối dày + bóng đổ để nổi trên nền cỏ/sprite; mới bật ra thì phóng to rồi thu về (life 0,9 → 0,75).
 ## Cỡ số theo loại (battle.add_num): khắc to nhất, bị khắc nhỏ, đệ tử bị đánh / hồi máu nhỏ hơn số đánh yêu.
-const DAMAGE_SIZE := {"khac": 28, "": 22, "bi": 18, "hurt": 19, "heal": 19}
+const DAMAGE_SIZE := {"crit": 30, "khac": 28, "": 22, "bi": 18, "hurt": 19, "heal": 19}
 
 
 func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0, size := 22) -> void:
@@ -1358,7 +1395,6 @@ func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0, ghost := 
 	if ghost > f:
 		draw_rect(Rect2(x, y, w * clampf(ghost, 0.0, 1.0), h), Color(1.0, 0.95, 0.85, 0.9))
 	draw_rect(Rect2(x, y, w * clampf(f, 0.0, 1.0), h), col)
-
 
 
 func foot(c: Vector2, w: float, col: Color) -> void:
@@ -1426,12 +1462,372 @@ func _draw_sel_aura(u, c: Vector2, s: float, alpha: float, front: bool) -> void:
 ## kind: "idle" chạy theo đồng hồ chung + phase; "walk" chạy theo `at` (đồng hồ bước riêng của yêu), thiếu sheet walk thì
 ## lùi về idle rồi ảnh tĩnh.
 ## rim_sil: viền màu phẳng theo bóng sprite (bậc đệ tử) thay cho viền tối.
+## Đứng yên 2.5D (gói The-Tu-Godot-v2): ảnh tĩnh + relief qua shader, thay sheet idle. Khoá = tên file sprite môn.
+## [relief, shader, charge nền] — Lôi tu cầm bùa: ánh lửa bùa luôn sáng nhẹ (charge 0,35 như demo Loi-Tu-2.5D).
+const D25_IDLE := {"the_tu.png": ["res://assets/characters_pose/relief/the_tu.png", "res://assets/fx/shader/the_motion.gdshader", 0.0],
+	"loi_phu_su.png": ["res://assets/characters_pose/relief/loi_phu_su.png", "res://assets/fx/shader/loi_motion.gdshader", 0.35],
+	"kiem_tu.png": ["res://assets/characters_pose/relief/kiem_tu.png", "res://assets/fx/shader/kiem_motion.gdshader", 0.0],
+	"dan_su.png": ["res://assets/characters_pose/relief/dan_su.png", "res://assets/fx/shader/dan_motion.gdshader", 0.25],
+	"kiem_chi.png": ["res://assets/characters_pose/relief/kiem_chi.png", "res://assets/fx/shader/kiem_motion.gdshader", 0.0], # tư thế chém ngang đánh thường
+	"dan_ket_an.png": ["res://assets/characters_pose/relief/dan_ket_an.png", "res://assets/fx/shader/dan_motion.gdshader", 0.25]} # Đan sư ra đòn thường
+var _d25_vp := {} # tên file → [ViewportTexture, ảnh gốc] (SubViewport render ảnh có shader mỗi khung)
+
+
+## Ảnh đứng yên 2.5D của path: [ảnh đã tô shader, ảnh gốc] hoặc [] nếu môn này không có. Chỉ hình ảnh.
+func _d25_idle(path: String) -> Array:
+	var f := path.get_file()
+	if not D25_IDLE.has(f):
+		return []
+	if _d25_vp.has(f):
+		return _d25_vp[f]
+	var out: Array = []
+	var base: Texture2D = VK.tex(path)
+	var rel: Texture2D = load(D25_IDLE[f][0]) if ResourceLoader.exists(D25_IDLE[f][0]) else null
+	var src: Shader = load(D25_IDLE[f][1]) if ResourceLoader.exists(D25_IDLE[f][1]) else null
+	if base != null and rel != null and src != null:
+		var sh := Shader.new() # render vào nền trong suốt: tắt blend để màu không bị nhân alpha hai lần (viền tối)
+		sh.code = src.code.replace("render_mode unshaded;", "render_mode unshaded,blend_disabled;")
+		var vp := SubViewport.new()
+		vp.size = Vector2i(base.get_width(), base.get_height())
+		vp.transparent_bg = true
+		vp.disable_3d = true
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var sp := Sprite2D.new()
+		sp.texture = base
+		sp.centered = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var mt := ShaderMaterial.new()
+		mt.shader = sh
+		mt.set_shader_parameter("relief", rel)
+		mt.set_shader_parameter("wind", 1.0)
+		mt.set_shader_parameter("lighting", 1.0)
+		mt.set_shader_parameter("cast_pose", 0.0)
+		mt.set_shader_parameter("charge", float(D25_IDLE[f][2]))
+		sp.material = mt
+		vp.add_child(sp)
+		add_child(vp)
+		out = [vp.get_texture(), base, mt]
+	_d25_vp[f] = out
+	return out
+
+
+## ---- Đánh thường Kiếm tu: chém ngang (port output/Chem-Ngang-Godot-v4) — chỉ hình ảnh ----
+## Nhịp demo: tư thế chỉ kiếm (kiem_chi, shader kiem_motion) từ 0,022 tới 0,33 s, người lao tới 0,25 thân; vòng chém lam
+## (kiem_chem.gdshader) 0,05–0,45 s giữa người và đích; tia toé + sao loé ở đích từ 0,12 s. Demo vẽ ở thân 256×1,25 = 320 px.
+## Bỏ lớp bloom toàn màn của demo (light.gdshader) — làm sáng cả sân.
+const CHEM_DUR := 0.45
+const CHEM_POSE := "res://assets/characters_pose/kiem_chi.png"
+
+
+## [tuổi nhát chém (giây demo, 0 = chưa đánh), độ lao 0..1] theo atk_t (0,28 → 0) của đệ tử.
+func _chem_strike(u) -> Array:
+	if u.sect != "kiem" or float(u.atk_t) <= 0.0:
+		return [0.0, 0.0]
+	var age := (1.0 - float(u.atk_t) / 0.28) * 0.42
+	return [age, smoothstep(0.01, 0.127, age) * (1.0 - smoothstep(0.185, 0.45, age))]
+
+
+## Tư thế chỉ kiếm qua shader chuyển động (SubViewport chung với bảng D25_IDLE, mục kiem_chi.png).
+func _chem_pose(strike: float) -> Dictionary:
+	var dz := _d25_idle(CHEM_POSE)
+	if dz.is_empty():
+		var tx: Texture2D = VK.tex(CHEM_POSE)
+		return {} if tx == null else {"tex": tx, "k": 1.0, "lean": 0.0, "hop": 0.0}
+	dz[2].set_shader_parameter("t", clock)
+	dz[2].set_shader_parameter("impact", strike)
+	return {"tex": dz[0], "rim": dz[1], "k": 1.0, "lean": 0.0, "hop": 0.0}
+
+
+## Đặt ColorRect vòng chém cho mỗi vfx "kiem" đang chạy (gọi đầu _draw_battle).
+func _chem_update() -> void:
+	var live: Array = []
+	if battle != null:
+		for v in battle.vfx:
+			if v.kind == "kiem" and float(v.max) >= CHEM_DUR - 0.001:
+				live.append(v)
+	while _chem.size() < live.size():
+		var sh: Shader = _chem[0].material.shader if not _chem.is_empty() else load("res://assets/fx/shader/kiem_chem.gdshader")
+		if sh == null:
+			return
+		var cr := ColorRect.new()
+		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mt := ShaderMaterial.new()
+		mt.shader = sh
+		cr.material = mt
+		_atk_sh.add_child(cr)
+		_chem.append(cr)
+	for i in _chem.size():
+		var cr: ColorRect = _chem[i]
+		if i >= live.size():
+			cr.visible = false
+			continue
+		var v = live[i]
+		var age: float = (1.0 - float(v.life) / float(v.max)) * CHEM_DUR
+		var fr: float = float(v.get("fr", 1.0))
+		var k := 88.0 * sc(fr) / 320.0
+		var h := Vector2(ux(v.from), gy(fr) - 160.0 * k) # tâm thân người đánh (demo: thân 320, tâm ảnh)
+		var tg := Vector2(ex(v.to), ey(float(v.get("tr", 1.0))))
+		var dist := clampf(tg.x - h.x, 150.0 * k, 440.0 * k)
+		var r := Vector2(dist * 0.606, 98.0 * k) # demo: người 442, đích 782 → tâm 593, bán trục 206×98
+		var c := Vector2(h.x + dist * 0.444, h.y + 4.0 * k) # demo: tâm vòng ngang ngực người đánh
+		var half := r + Vector2(48.0, 48.0) * k
+		cr.visible = age > 0.0 and age < CHEM_DUR
+		cr.position = c - half
+		cr.size = half * 2.0
+		var mt: ShaderMaterial = cr.material
+		mt.set_shader_parameter("age", age)
+		mt.set_shader_parameter("r", r)
+		mt.set_shader_parameter("rsize", cr.size)
+
+
+## Tia toé + sao loé ở đích (demo _draw), k = tỉ lệ so với thân demo 320 px.
+func _draw_chem_hit(t: Vector2, age: float, k: float) -> void:
+	var p := (age - 0.12) / 0.32
+	if p <= 0.0 or p >= 1.0:
+		return
+	var a := pow(1.0 - p, 2.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 614
+	var cols := [Color.WHITE, Color("65dbff"), Color("c2faff")]
+	for i in 17:
+		var axis := Vector2.from_angle(rng.randf_range(-1.45, 1.25) + (PI if i % 3 == 0 else 0.0))
+		var tip := t + axis * rng.randf_range(68.0, 172.0) * k * (1.0 - pow(1.0 - p, 4.0))
+		var base := tip - axis * (8.0 + rng.randf() * 64.0) * k * a
+		var w := axis.orthogonal() * rng.randf_range(1.0, 5.0) * maxf(k, 0.45) * sqrt(a)
+		if a > 0.01:
+			_tri(base + w, tip, base - w, Color(cols[i % 3], sqrt(a)))
+	if p < 0.4:
+		for i in 12:
+			draw_circle(t, (103.0 - 8.0 * i) * k * a, Color(0.15, 0.66, 1.0, 0.054 * a))
+		for i in 4:
+			var v := Vector2.from_angle(0.66 + i * PI * 0.5)
+			var w := v.orthogonal() * 10.0 * k * a
+			_tri(t - w, t + v * (171.0 - i * 22.0) * k * a, t + w, Color(0.68, 0.96, 1.0, a))
+
+
+## ---- Đánh thường Thể tu / Lôi tu / Đan sư (port output/Tam-Tu-Thuong-Godot) — chỉ hình ảnh ----
+## Demo (thân 256×1,25 = 320 px, tâm ảnh = hero.position): age 0→0,45 s. Thể tu lao 112 px rồi quyền cam chạm 0,15 s;
+## Lôi tu phóng sét tím chạm 0,108 s; Đan sư đổi tư thế kết ấn (0–0,38 s), đan xoắn lục chạm 0,255 s. Sau chạm: sóng + tia
+## toé ở đích. Lớp bloom toàn màn (light.gdshader) bỏ như chém ngang. Lôi tu theo Loi-Tu-Combo-v2: loé vàng ở tay, sét
+## từ trời giáng thẳng xuống chân yêu (mọc dần 0,03–0,12 s), cột sáng + quầng ở chân (_draw_loi_sky), không ColorRect.
+## [mode shader, màu, độ lao (px demo), tay = điểm phát so tâm ảnh (px demo), chạm (s)]
+const TAM := {
+	"the": [0, Color("ffab24"), 112.0, Vector2(104, -41), 0.15],
+	"loi": [1, Color("7962ff"), 16.0, Vector2(87, -94), 0.108], # Loi-Tu-Combo-v2: sét giáng từ trời, không dùng shader
+	"dan": [2, Color("56f6ac"), 15.0, Vector2(120, -71), 0.255],
+}
+const TAM_POSE := "res://assets/characters_pose/dan_ket_an.png"
+var _tam: Array = [] # ColorRect dùng lại cho đòn đánh thường 3 môn
+
+
+## [tuổi đòn (giây demo, 0 = chưa đánh), độ lao 0..1] theo atk_t (0,28 → 0).
+func _tam_strike(u) -> Array:
+	if not TAM.has(u.sect) or float(u.atk_t) <= 0.0:
+		return [0.0, 0.0]
+	var age := (1.0 - float(u.atk_t) / 0.28) * 0.42
+	return [age, smoothstep(0.0, 0.122, age) * (1.0 - smoothstep(0.172, 0.426, age))]
+
+
+## Đan sư lúc ra đòn: tư thế kết ấn qua shader chuyển động.
+func _tam_pose() -> Dictionary:
+	var dz := _d25_idle(TAM_POSE)
+	if dz.is_empty():
+		var tx: Texture2D = VK.tex(TAM_POSE)
+		return {} if tx == null else {"tex": tx, "k": 1.0, "lean": 0.0, "hop": 0.0}
+	dz[2].set_shader_parameter("t", clock)
+	return {"tex": dz[0], "rim": dz[1], "k": 1.0, "lean": 0.0, "hop": 0.0}
+
+
+## Điểm phát (tay) và đích của một vfx đòn đánh, k = tỉ lệ so thân demo 320 px.
+func _tam_ends(v) -> Array:
+	var t: Array = TAM[v.kind]
+	var fr: float = float(v.get("fr", 1.0))
+	var k := 88.0 * sc(fr) / 320.0
+	var age: float = (1.0 - float(v.life) / float(v.max)) * 0.45
+	var strike := smoothstep(0.0, 0.122, age) * (1.0 - smoothstep(0.172, 0.426, age))
+	var o := Vector2(ux(v.from) + float(t[2]) * strike * k, gy(fr) - 160.0 * k) + (t[3] as Vector2) * k
+	var tg := Vector2(ex(v.to) - 40.0 * k, ey(float(v.get("tr", 1.0))) - 6.0 * k)
+	return [o, tg, k, age]
+
+
+## Đầu _draw_battle: gió/lực của sprite đứng yên theo đệ tử mạnh tay nhất mỗi môn, rồi đặt ColorRect cho mỗi đòn.
+func _tam_update() -> void:
+	if battle == null:
+		return
+	var pw := {}
+	for u in battle.units:
+		if u.alive and TAM.has(u.sect):
+			pw[u.sect] = maxf(float(pw.get(u.sect, 0.0)), float(_tam_strike(u)[1]))
+	for sect in pw:
+		for path in [VK.SECT[sect].sprite, TAM_POSE if sect == "dan" else ""]:
+			var dz: Array = _d25_idle(path) if path != "" else []
+			if not dz.is_empty():
+				dz[2].set_shader_parameter("impact", pw[sect])
+				dz[2].set_shader_parameter("charge", maxf(pw[sect], float(D25_IDLE[path.get_file()][2])))
+	var live: Array = []
+	for v in battle.vfx:
+		if TAM.has(v.kind) and v.kind != "loi" and float(v.max) >= CHEM_DUR - 0.001:
+			live.append(v)
+	while _tam.size() < live.size():
+		var sh: Shader = _tam[0].material.shader if not _tam.is_empty() else load("res://assets/fx/shader/tam_attack.gdshader")
+		if sh == null:
+			return
+		var cr := ColorRect.new()
+		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mt := ShaderMaterial.new()
+		mt.shader = sh
+		cr.material = mt
+		_atk_sh.add_child(cr)
+		_tam.append(cr)
+	for i in _tam.size():
+		var cr: ColorRect = _tam[i]
+		if i >= live.size():
+			cr.visible = false
+			continue
+		var v = live[i]
+		var e := _tam_ends(v)
+		var o: Vector2 = e[0]
+		var tg: Vector2 = e[1]
+		var k: float = e[2]
+		var age: float = e[3]
+		var pad := 150.0 * k
+		var r := Rect2(Vector2(minf(o.x, tg.x), minf(o.y, tg.y)) - Vector2(pad, pad), (o - tg).abs() + Vector2(pad, pad) * 2.0)
+		cr.visible = age > 0.0 and age < CHEM_DUR
+		cr.position = r.position
+		cr.size = r.size
+		var t: Array = TAM[v.kind]
+		var mt: ShaderMaterial = cr.material
+		mt.set_shader_parameter("mode", int(t[0]))
+		mt.set_shader_parameter("hue", t[1])
+		mt.set_shader_parameter("contact", float(t[4]))
+		mt.set_shader_parameter("age", age)
+		mt.set_shader_parameter("origin", o / k)
+		mt.set_shader_parameter("target", tg / k)
+		mt.set_shader_parameter("rpos", r.position / k)
+		mt.set_shader_parameter("rsize", r.size / k)
+
+
+## Nét vẽ tay của đòn (demo _draw): sét Lôi tu, tia toé + sao loé ở đích theo màu môn.
+func _draw_tam(v) -> void:
+	var e := _tam_ends(v)
+	var o: Vector2 = e[0]
+	var tg: Vector2 = e[1]
+	var k: float = e[2]
+	var age: float = e[3]
+	if age <= 0.0 or age >= CHEM_DUR:
+		return
+	var t: Array = TAM[v.kind]
+	var hue: Color = t[1]
+	var contact: float = t[4]
+	if v.kind == "loi":
+		tg = _draw_loi_sky(v, o, k, age)
+	var p := (age - contact) / (CHEM_DUR - contact)
+	if p <= 0.0 or p >= 1.0:
+		return
+	var a := pow(1.0 - p, 2.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 614
+	var cols := [Color.WHITE, hue, hue.lerp(Color.WHITE, 0.47)]
+	for i in 17:
+		var axis := Vector2.from_angle(rng.randf_range(-1.45, 1.25) + (PI if i % 3 == 0 else 0.0))
+		var tip := tg + axis * rng.randf_range(68.0, 172.0) * k * (1.0 - pow(1.0 - p, 4.0))
+		var base := tip - axis * (8.0 + rng.randf() * 64.0) * k * a
+		var w := axis.orthogonal() * rng.randf_range(1.0, 5.0) * maxf(k, 0.45) * sqrt(a)
+		if a > 0.01:
+			_tri(base + w, tip, base - w, Color(cols[i % 3], sqrt(a)))
+	if p < 0.4:
+		for i in 12:
+			draw_circle(tg, (103.0 - 8.0 * i) * k * a, Color(hue, 0.044 * a))
+		for i in 4:
+			var d := Vector2.from_angle(0.66 + i * PI * 0.5)
+			var w := d.orthogonal() * 10.0 * k * a
+			_tri(tg - w, tg + d * (121.0 - i * 15.0) * k * a, tg + w, Color(hue.lerp(Color.WHITE, 0.56), a))
+
+
+## Tam giác bỏ qua khi gần suy biến (tia toé lúc mờ hết co về 0 → draw_colored_polygon báo lỗi tam giác hoá).
+func _tri(p0: Vector2, p1: Vector2, p2: Vector2, col: Color) -> void:
+	if absf((p1 - p0).cross(p2 - p0)) < 0.2:
+		return
+	draw_colored_polygon(PackedVector2Array([p0, p1, p2]), col)
+
+
+## Đánh thường Lôi tu (demo Loi-Tu-Combo-v2 mode 3, thân demo 256 px): loé vàng ở tay, sét từ trời xuống chân yêu, cột
+## sáng + quầng ở chân lúc chạm. Trả về điểm ngực yêu (chỗ tia toé).
+func _draw_loi_sky(v, hand: Vector2, k: float, age: float) -> Vector2:
+	var kd := k * 320.0 / 256.0
+	var tr: float = float(v.get("tr", 1.0))
+	var ft := Vector2(ex(v.to), gy(tr))
+	var hue: Color = TAM.loi[1]
+	var top := ft - Vector2(0.0, 447.0 * kd)
+	var hl := smoothstep(0.0, 0.078, age) * (1.0 - smoothstep(0.094, 0.186, age))
+	_loi_light(hand, Color("ffbe39"), hl, 42.0 * kd)
+	var h := smoothstep(0.108, 0.127, age) * (1.0 - smoothstep(0.136, 0.24, age))
+	if h > 0.005: # cột sáng mờ dọc đường sét (storm.gdshader shaft)
+		for i in 6:
+			var w := (64.0 - 9.0 * i) * kd
+			draw_rect(Rect2(ft.x - w * 0.5, top.y + 40.0 * kd, w, ft.y - top.y - 40.0 * kd), Color(hue, 0.035 * h))
+	var en := smoothstep(0.03, 0.092, age) * (1.0 - smoothstep(0.145, 0.224, age)) * (0.65 + 0.35 * cos((age - 0.109) * 101.0))
+	_loi_bolt(top, top.lerp(ft, smoothstep(0.029, 0.116, age)), en, 6.0 * kd, 137, 7, hue)
+	_loi_light(ft, hue, exp(-absf(age - 0.122) * 32.0), 85.0 * kd)
+	return ft - Vector2(0.0, 60.0 * kd)
+
+
+func _loi_light(p: Vector2, col: Color, kk: float, r: float) -> void:
+	if kk < 0.002:
+		return
+	for j in 9:
+		draw_circle(p, r * (1.0 - 0.105 * j), Color(col, 0.012 * kk * (j + 1)))
+	draw_circle(p, r * 0.093, Color(Color.WHITE, kk))
+
+
+## Sét gấp khúc như demo bolt(): đổi hình 42 lần/giây, nhọn hai đầu; width px sân.
+func _loi_bolt(p: Vector2, q: Vector2, kk: float, width: float, key: int, branches: int, col: Color) -> void:
+	if kk < 0.01 or p.distance_to(q) < 3.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 10213 * key + int(clock * 42.0) * 353
+	var axis := q - p
+	var length := axis.length()
+	var side := axis.normalized().orthogonal()
+	var n := clampi(int(length / maxf(width * 1.2, 3.0)), 5, 65)
+	var pts := PackedVector2Array([p])
+	var bias := 0.046 * sin(clock * 19.0 + key)
+	for i in range(1, n):
+		var u := float(i) / n
+		var bend := sin(PI * u)
+		var off := length * (bias + 0.047 * sin(key + u * 11.0 + clock * 29.0) + 0.024 * sin(32.0 * u - clock * 44.0)) * bend
+		off += rng.randf_range(-1.0, 1.0) * minf(length * 0.051, width * 1.4) * bend
+		pts.append(p + axis * (u + rng.randf_range(-0.52, 0.52) / n) + side * off)
+	pts.append(q)
+	_loi_wire(pts, col, width, kk)
+	for j in branches:
+		var idx := rng.randi_range(1, n - 1)
+		var b := axis.rotated(rng.randf_range(0.42, 1.18) * (-1.0 if j % 2 == 0 else 1.0)) * rng.randf_range(0.065, 0.31)
+		var small := PackedVector2Array([pts[idx]])
+		for i in range(1, 7):
+			small.append(pts[idx] + b * i / 6.0 + side * rng.randf_range(-0.14, 0.14) * b.length())
+		_loi_wire(small, col, width * 0.32, kk * 0.76)
+
+
+func _loi_wire(pts: PackedVector2Array, col: Color, width: float, alpha: float) -> void:
+	if alpha <= 0.002 or pts.size() < 2:
+		return
+	draw_polyline(pts, Color(col, alpha * 0.069), width * 6.0, true)
+	draw_polyline(pts, Color(col, alpha * 0.25), width * 2.7, true)
+	draw_polyline(pts, Color(col, alpha * 0.75), width * 1.36, true)
+	draw_polyline(pts, Color(col.lerp(Color.WHITE, 0.87), alpha), maxf(0.7, width * 0.49), true)
+
+
 func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHITE, rim_col := REALM_RIM[0], rim_w := SPRITE_RIM, phase := 0.0, kind := "idle", at := -1.0, rim_sil := false) -> void:
-	var anim: Dictionary = VK.anim(path, kind)
-	if anim.is_empty() and kind != "idle":
+	var dz: Array = _d25_idle(path) if kind == "idle" and at < 0.0 else []
+	var anim: Dictionary = {} if not dz.is_empty() else VK.anim(path, kind)
+	if anim.is_empty() and kind != "idle" and dz.is_empty():
 		anim = VK.anim(path, "idle")
 		at = -1.0
 	var t: Texture2D = anim.tex if not anim.is_empty() else VK.tex(path)
+	if not dz.is_empty():
+		t = dz[0]
+		dz[2].set_shader_parameter("t", clock)
 	if t == null:
 		return
 	var src := Rect2()
@@ -1449,9 +1845,10 @@ func sprite(path: String, center_bottom: Vector2, size: float, mod := Color.WHIT
 		var rim := Color(rim_col, rim_col.a * mod.a)
 		# viền màu (bậc đệ tử): vẽ bóng phẳng (silhouette) 8 hướng → viền liền, sắc, không lộ chi tiết sprite (bị mờ/bóng ma);
 		# viền tối thường vẫn là sprite tô tối 4 hướng như cũ
-		var sil: Texture2D = _silhouette(t) if rim_sil else null
+		var rt: Texture2D = dz[1] if not dz.is_empty() else t # 2.5D: viền lấy theo ảnh gốc (ảnh viewport đổi mỗi khung)
+		var sil: Texture2D = _silhouette(rt) if rim_sil else null
 		for o in (RIM_DIRS8 if sil != null else RIM_DIRS4):
-			_tex_draw(sil if sil != null else t, Rect2(r.position + o * rim_w, r.size), src, rim)
+			_tex_draw(sil if sil != null else rt, Rect2(r.position + o * rim_w, r.size), src, rim)
 	_tex_draw(t, r, src, mod)
 	if xf:
 		_xf(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -1471,10 +1868,13 @@ func _silhouette(t: Texture2D) -> Texture2D:
 		if img.is_compressed():
 			img.decompress()
 		img.convert(Image.FORMAT_RGBA8)
-		var white := Image.create_empty(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
-		white.fill(Color.WHITE)
-		var res := Image.create_empty(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
-		res.blit_rect_mask(white, img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO) # trắng ở mọi điểm có alpha
+		var res := img.duplicate() as Image
+		if res.has_mipmaps():
+			res.clear_mipmaps()
+		# RGB → trắng, GIỮ alpha gốc (mép khử răng cưa): độ sáng 0 → mọi kênh 0, tương phản −1 → (0 − 0,5)·(−1) + 0,5 = 1.
+		# Trước đây blit_rect_mask biến mọi điểm alpha > 0 thành đặc → viền răng cưa.
+		res.adjust_bcs(0.0, -1.0, 1.0)
+		res.generate_mipmaps() # sprite 1536² thu còn ~88 px: không mipmap thì lọc LINEAR_WITH_MIPMAPS vẫn bị răng cưa
 		out = ImageTexture.create_from_image(res)
 	_sil_cache[t] = out
 	return out
@@ -1534,14 +1934,16 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
 		cb = Vector2.ZERO
 	var r := Rect2(cb.x - size / 2.0, cb.y - size, size, size)
 	var pm := Color(mod, mod.a * pk)
-	if SPRITE_RIM > 0.0 and pm.a > 0.05 and pk >= 0.999:
-		var sil: Texture2D = _silhouette(tex) if q > 0 else null
+	if SPRITE_RIM > 0.0 and pm.a > 0.05 and pk >= 0.999 and not _pose.has("d25"): # 2.5D: gió lay ảnh lệch khỏi viền → bỏ viền
+		var sil: Texture2D = _silhouette(_pose.get("rim", tex)) if q > 0 else null # tư thế qua shader: viền theo ảnh gốc
 		for o in (RIM_DIRS8 if sil != null else RIM_DIRS4):
-			draw_texture_rect(sil if sil != null else tex, Rect2(r.position + o * rim_w, r.size), false, Color(rim_col, rim_col.a * pm.a))
-	draw_texture_rect(tex, r, false, pm)
+			draw_texture_rect(sil if sil != null else _pose.get("rim", tex), Rect2(r.position + o * rim_w, r.size), false, Color(rim_col, rim_col.a * pm.a))
+	if _pose.has("d25"): # tư thế 2.5D: cảnh tuyệt kĩ vẽ ảnh qua shader (tk_scene._d25) — chỉ ghi chỗ vẽ
+		_pose.d25.v = [Vector2(x, g), size, _rot, _sq, pm]
+	else:
+		draw_texture_rect(tex, r, false, pm)
 	if tf:
 		_xf(Vector2.ZERO)
-
 
 
 # ---------------- draw ----------------
@@ -1939,6 +2341,9 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 
 
 func _draw_battle() -> void:
+	_chem_update()
+	_tam_update()
+	_yeu.update()
 	var alpha := clampf(acc / 0.1, 0.0, 1.0) if battle.over == "" else 1.0
 	# Sát thương cận chiến và hiệu ứng dùng vị trí ở bước vừa xử lý.
 	if battle.n == claw_tick:
@@ -1953,13 +2358,12 @@ func _draw_battle() -> void:
 		draw_rect(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.06, dim))
 		_xf(Vector2.ZERO)
 	# vẽ theo độ sâu (xa → gần) để có chiều sâu
-	for v in battle.vfx: # lớp mặt đất của Địa Chấn (vết nứt, sóng, cột quake) nằm dưới chân nhân vật
-		if v.kind == "dia_chan":
-			_draw_dia_chan_floor(v)
-		elif v.has("tran") and v.has("rt"):
+	for v in battle.vfx: # trận đồ dưới chân nhân vật
+		if v.has("tran") and v.has("rt"):
 			_draw_tran(v)
 	for sc_ in scenes:
 		sc_.draw_pass(self, "floor")
+	_yeu.draw_floor(self) # Huyết Trảo quầng đỏ, Địa Chấn đất nứt + đá nhô (Huyet-Trao-v3 / Dia-Chan-v3, yeu_fx.gd)
 	_xf(Vector2.ZERO)
 	var items: Array = []
 	for u in battle.units:
@@ -1994,6 +2398,7 @@ func _draw_battle() -> void:
 		skill_vfx.draw_paint(pa, alpha)
 	for v in battle.vfx:
 		_draw_vfx(v)
+	_yeu.draw_rubble(self) # đá văng Tự Bạo / Địa Chấn (kĩ năng yêu thú, yeu_fx.gd)
 	for sc_ in scenes:
 		sc_.draw_pass(self, "top")
 	_xf(Vector2.ZERO)
@@ -2022,12 +2427,18 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var a := 1.0 if u.alive else 0.35
 	var base_x := xp(pl.x)
 	var lk := _tk_look(u) # tuyệt kĩ: tư thế thi triển, nén, ngả, nhún, bóng lướt
-	var melee: bool = u.sect == "the"
+	var melee: bool = u.sect == "the" or u.sect == "kiem"
 	var st := _rst(u)
 	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 2)]
 	var body := 88.0 * s * rs
-	var cx := base_x + _lunge(u.atk_t, 1.0, 18.0 if melee else -5.0) - _recoil(st) * s + float(lk.get("ox", 0.0))
+	var chem := _chem_strike(u) # Kiếm tu đánh thường: [tuổi nhát chém, độ lao] (demo Chem-Ngang-v4)
+	var tam := _tam_strike(u) # Thể/Lôi/Đan đánh thường: [tuổi đòn, độ lao] (demo Tam-Tu-Thuong)
+	var lunge: float = 0.25 * body * float(chem[1]) if u.sect == "kiem" else (float(TAM[u.sect][2]) / 320.0 * body * float(tam[1]) if TAM.has(u.sect) else _lunge(u.atk_t, 1.0, 18.0 if melee else -5.0))
+	var cx := base_x + lunge - _recoil(st) * s + float(lk.get("ox", 0.0))
 	var by := g + (sin(clock * 2.4 + u.ord) * 1.5 if u.alive else 6.0)
+	var qk: Vector2 = _yeu.unit_kick(base_x) # Địa Chấn: sóng nứt hất đệ tử (chỉ hình ảnh)
+	cx += qk.x
+	by += qk.y
 	if lk.has("pose"):
 		by -= float(lk.pose.hop) * 0.52 * s
 	var dodge_p: float = 1.0 - st.dg / DODGE_T if st.dg > 0.0 else 1.0
@@ -2035,8 +2446,8 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		sprite(unit_sprite(u.u), Vector2(cx, by), body, Color(0.75, 0.9, 1.0, 0.35 * (1.0 - dodge_p)), Color.TRANSPARENT, 0.0)
 		cx -= sin(dodge_p * PI) * 16.0 * s
 	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, _disp_hp(u) / u.max_hp, Color(0.44, 0.81, 0.54), 5.0, st.gh)
+	_draw_tk_bar(u, base_x - 26 * s, g - 98 * s * rs + 6.0, 52 * s, a)
 	q_ring(u.u, Vector2(cx, g), s, a)
-	_draw_tk_cd(u, Vector2(cx, g), s, a)
 	if u.hp < u.max_hp * 0.3: # máu thấp: quầng đỏ nhịp tim dưới chân
 		var pu := 0.5 + 0.5 * sin(clock * 6.0)
 		foot(Vector2(cx, g), (56.0 + 8.0 * pu) * s, Color(1.0, 0.24, 0.16, 0.4 + 0.4 * pu))
@@ -2059,6 +2470,10 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		_sq *= Vector2(1.0 + sq * 0.6, 1.0 - sq)
 	_rot = -0.1 * sin((1.0 - st.ln / LEAN_T) * PI) if st.ln > 0.0 else 0.0 # ngả ra sau, xoay quanh chân
 	_pose = lk.get("pose", {})
+	if _pose.is_empty() and float(chem[0]) > 0.022 and float(chem[0]) < 0.33:
+		_pose = _chem_pose(float(chem[1]))
+	if _pose.is_empty() and u.sect == "dan" and float(tam[0]) > 0.0 and float(tam[0]) < 0.38:
+		_pose = _tam_pose()
 	if not _pose.is_empty():
 		_rot += float(_pose.lean) * float(_pose.k)
 	draw_unit_body(u.u, cx, by, s, haze(d, mod))
@@ -2101,8 +2516,6 @@ func _draw_enemy(e, alpha: float) -> void:
 	var cx := ex(pos) + _lunge(e.atk_t, -1.0, 14.0) + _recoil(st) * s
 	var by := gy(depth)
 	var path := VK.enemy_tex(e.type)
-	if e.alive and e.boss:
-		cx -= _huyet_trao_lunge(e, _boss_k(path, sz)) # Huyết Trảo: lao tới
 	var kind := "walk"
 	var at := _walk_at(e)
 	if e.type in ["nha", "thi", "vu"]:
@@ -2126,12 +2539,17 @@ func _draw_enemy(e, alpha: float) -> void:
 		else:
 			kind = "idle"
 			at = -1.0
-	var beaming: bool = e.alive and e.get("beam", false) and Battle.beam_busy(e)
-	if beaming: # Huyết Lang Quang: khung 1 tụ khí, khung 2 phun, khung 3 thu miệng
-		var bite2 := VK.anim(path, "bite")
-		if not bite2.is_empty():
+	var bp: Array = _yeu_pose(e) if e.alive and e.boss else [0.0, 0.0, 0.0, -1, 0.0] # Huyết Trảo lao, Lang Quang, Vĩ Phong lắc, Địa Chấn nhấc…
+	if int(bp[3]) >= 0:
+		var bite3 := VK.anim(path, "bite")
+		if not bite3.is_empty():
 			kind = "bite"
-			at = (_beam_pose(e) + 0.5) / float(bite2.fps)
+			at = (float(bp[3]) + 0.5) / float(bite3.fps)
+	var kb := sz / float(YeuFx.DEMO_W.get(String(e.type), 260.0)) # px sân / px demo Yêu Thú v3
+	var bm: Dictionary = _boss_motion(e, kind, at, bp, kb) if BOSS_SP.has(String(e.type)) and _boss_shader() != null else {}
+	if not bm.is_empty():
+		bp = [float(bp[0]) + float(bm.dx), float(bp[1]) + float(bm.lift), float(bp[2]) + float(bm.rot), bp[3], bp[4]]
+	cx += float(bp[0]) * kb
 	if _enemy_moving(e) and VK.anim(path, kind).is_empty():
 		by -= absf(sin(clock * 7.0 + e.ord)) * 2.5
 	var mod := Color.WHITE
@@ -2149,21 +2567,19 @@ func _draw_enemy(e, alpha: float) -> void:
 	if st.fl > 0.0: # chớp trắng (cả lúc vừa bị hạ)
 		mod = Color(FLASH_MOD, mod.a)
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], minf(mod.a, 1.0)))
-	if e.get("shell_t", 0.0) > 0.0 and SkillVfx.sheet("huyen_giap", String(e.el), "boss").is_empty(): # Huyền Giáp vẽ tay khi thiếu sheet
-		draw_arc(Vector2(cx, by - sz * 0.45), sz * 0.5 + sin(clock * 8.0) * 3.0, 0, TAU, 48, Color(0.5, 0.83, 1.0, 0.8), 4.0)
 	_sq = _squash(st)
-	var lift := _dia_chan_lift(e, sz)
-	_rot = deg_to_rad(lift * 0.32 / maxf(sz * 0.85 / 225.0, 0.01)) # nhấc phần đầu (trái) lên, như demo
-	if e.alive and e.boss:
-		_rot += _vi_phong_rot(e) # Vĩ Phong Quét: lắc mình
+	var lift: float = float(bp[1]) * kb
+	_rot = float(bp[2])
 	var howl = _ent_fx(e, "ho_hieu_lenh") if e.alive and e.boss else null
-	if howl == null or _fx_f(howl) >= 53.0 or not _draw_howl(cx, by, sz, path, haze(depth, mod)):
-		sprite(path, Vector2(cx, by - lift * 0.25), sz, haze(depth, mod), REALM_RIM[0], SPRITE_RIM, float(e.get("ord", 0)) * 0.53,
+	if not bm.is_empty():
+		if bm.walking:
+			_boss_dust(Vector2(cx, by), kb, float(bm.stride), minf(mod.a, 1.0))
+		_boss_sprite(e, bm, Vector2(cx, by - lift), sz, kb, haze(depth, mod))
+	elif howl == null or _fx_f(howl) >= 53.0 or not _draw_howl(cx, by, sz, path, haze(depth, mod)):
+		sprite(path, Vector2(cx, by - lift), sz, haze(depth, mod), REALM_RIM[0], SPRITE_RIM, float(e.get("ord", 0)) * 0.53,
 			kind, at)
 	_sq = Vector2.ONE
 	_rot = 0.0
-	if beaming:
-		_draw_beam_charge(e, cx, by, sz)
 	if vis:
 		var top_y := by - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
 		bar(cx - sz * 0.3, top_y - 5, sz * 0.6, _disp_hp(e) / e.max_hp, Color(0.94, 0.48, 0.42), 4.0, st.gh)
@@ -2175,6 +2591,170 @@ func _draw_enemy(e, alpha: float) -> void:
 			for k in 3:
 				var ang := clock * 5.0 + k * TAU / 3.0
 				draw_circle(Vector2(cx + cos(ang) * 14.0, top_y - 16 + sin(ang) * 4.0), 3.0, Color(1, 0.84, 0.42))
+
+
+## ── Chuyển động boss (port output/Boss-Motion-v2.zip boss.gd + boss.gdshader) — chỉ hình ảnh ──
+## Mỗi boss một SubViewport render đúng ô sheet đang cần (idle 4×4, walk/bite 2×2, ảnh hú 1×1, Huyền Quy 4 tư thế snap 2×2)
+## qua shader boss_motion (bờm/đuôi/cổ lay theo vùng thân, effort khi ra đòn, vá mõm sói); rồi vẽ lại như sprite() để giữ thứ tự sâu.
+## Đi: nhịp bước theo đồng hồ bước _walk_at (4 khung / bước), nhún + lắc thân, bụi chân. Đánh thường: khung bite theo u = giây so lúc
+## trúng (đòn sim ghi lúc ra đòn, vệt trúng yeu_fx ở 0,1 s), hết đòn về đứng chờ. Chiêu: YeuFx.body_pose (bp[3] khung, bp[4] effort).
+const BOSS_SP := {"lang_vuong": 0, "ho_vuong": 1, "huyen_quy": 2}
+const BOSS_SHADER := "res://assets/fx/shader/boss_motion.gdshader"
+const BOSS_SNAP := "res://assets/anim/huyen_quy_snap.png"
+const BOSS_BOB := [10.0, 13.0, 3.0] # nhún khi bước (px demo)
+const BOSS_SWAY := [0.042, 0.046, 0.018] # lắc thân khi bước (rad)
+var _boss_vp := {} # _rkey(boss) → [SubViewport, Sprite2D, ShaderMaterial]
+var _boss_sh: Shader = null
+
+
+func _boss_shader() -> Shader:
+	if _boss_sh == null and ResourceLoader.exists(BOSS_SHADER):
+		var src: Shader = load(BOSS_SHADER)
+		_boss_sh = Shader.new() # render vào nền trong suốt: tắt blend để màu không bị nhân alpha hai lần (như _d25_idle)
+		_boss_sh.code = src.code.replace("render_mode unshaded;", "render_mode unshaded,blend_disabled;")
+	return _boss_sh
+
+
+## {action idle|walk|bite|hu, idx, effort, stride, walking, dx, lift, rot} theo trạng thái boss (thêm vào tư thế chiêu bp).
+func _boss_motion(e, kind: String, at: float, bp: Array, kb: float) -> Dictionary:
+	var i: int = BOSS_SP[String(e.type)]
+	var r := {"action": "idle", "idx": posmod(int(floor((clock + float(e.get("ord", 0)) * 0.53) * 8.0)), 16), "effort": float(bp[4]) if bp.size() > 4 else 0.0,
+		"stride": 0.0, "walking": false, "dx": 0.0, "lift": 0.0, "rot": 0.0}
+	var howl = _ent_fx(e, "ho_hieu_lenh") if e.alive else null
+	var hu := YeuFx.u_of(howl) if howl != null else NAN
+	if not is_nan(hu) and hu > -0.61 and hu < 1.01:
+		r.action = "hu"
+		r.idx = 0
+	elif int(bp[3]) >= 0:
+		r.action = "bite"
+		r.idx = int(bp[3])
+	elif _enemy_moving(e):
+		var wt := _walk_at(e) * 10.0 # sheet walk 10 khung/s, 4 khung một bước
+		var gait := wt / 4.0 * TAU
+		r.action = "walk"
+		r.idx = posmod(int(floor(wt)), 4)
+		r.stride = gait
+		r.walking = true
+		r.lift = absf(sin(gait)) * BOSS_BOB[i]
+		r.rot = sin(gait) * BOSS_SWAY[i]
+	elif e.alive and e.stun_t <= 0.0 and e.cd > 0.0:
+		var cd0 := 1.0 / (float(e.aspd) * (1.0 - Actives.weak(e)))
+		var u := cd0 - float(e.cd) + acc - 0.1
+		if u > -0.31 and u < 0.39:
+			r.action = "bite"
+			r.idx = 0 if u < -0.15 else (1 if u < -0.065 else (2 if u < 0.091 else 3))
+			r.rot = sin(PI * smoothstep(-0.21, 0.18, u)) * (-0.022 if i == 2 else -0.046)
+			r.effort = maxf(float(r.effort), exp(-u * u * 20.0))
+	return r
+
+
+## Ô sheet đang vẽ của boss qua shader (SubViewport riêng mỗi boss, render lại mỗi khung vẽ). Trả ViewportTexture.
+func _boss_tex(e, tex: Texture2D, grid: int, idx: int, bm: Dictionary) -> Texture2D:
+	var key := _rkey(e)
+	var vb: Array = _boss_vp.get(key, [])
+	if vb.is_empty():
+		var vp := SubViewport.new()
+		vp.transparent_bg = true
+		vp.disable_3d = true
+		var sp := Sprite2D.new()
+		sp.centered = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var mt := ShaderMaterial.new()
+		mt.shader = _boss_shader()
+		sp.material = mt
+		vp.add_child(sp)
+		add_child(vp)
+		vb = [vp, sp, mt]
+		_boss_vp[key] = vb
+	var cs := Vector2(tex.get_width(), tex.get_height()) / float(grid)
+	var m := minf(1.0, 512.0 / maxf(cs.x, cs.y))
+	vb[0].size = Vector2i(ceili(cs.x * m), ceili(cs.y * m))
+	var sp: Sprite2D = vb[1]
+	sp.texture = tex
+	sp.frame = 0
+	sp.hframes = grid
+	sp.vframes = grid
+	sp.frame = clampi(idx, 0, grid * grid - 1)
+	sp.scale = Vector2(m, m)
+	var mt: ShaderMaterial = vb[2]
+	mt.set_shader_parameter("walking", bm.walking)
+	mt.set_shader_parameter("grid", float(grid))
+	mt.set_shader_parameter("cell", Vector2(sp.frame % grid, sp.frame / grid))
+	mt.set_shader_parameter("species", BOSS_SP[String(e.type)])
+	mt.set_shader_parameter("phase", clock)
+	mt.set_shader_parameter("effort", float(bm.effort))
+	mt.set_shader_parameter("stride", float(bm.stride))
+	vb[0].render_target_update_mode = SubViewport.UPDATE_ONCE
+	return vb[0].get_texture()
+
+
+## Vẽ boss: foot = điểm chân (đã trừ nhấc), sz = cỡ ô sheet thường trên sân. Huyền Quy dùng 4 tư thế snap (ô 768×512, demo rộng 305
+## so với 268 của ô thường, chân cao hơn đáy ô 0,14 / 0,10 ô thay vì 0,085). Xoay/nén quanh điểm chân như sprite().
+func _boss_sprite(e, bm: Dictionary, foot: Vector2, sz: float, kb: float, mod: Color) -> void:
+	var i: int = BOSS_SP[String(e.type)]
+	var path := VK.enemy_tex(e.type)
+	var tex: Texture2D = null
+	var grid := 2
+	var idx: int = bm.idx
+	var w := sz
+	var h := sz
+	var bottom := foot.y
+	if i == 2:
+		tex = VK.tex(BOSS_SNAP)
+		match String(bm.action):
+			"walk": idx = 1 if idx == 1 or idx == 2 else 0
+			"bite": idx = 2 if idx == 1 else (3 if idx == 2 else 0)
+			_: idx = 0
+		w = 305.0 * kb
+		h = w * 512.0 / 768.0
+		bottom = foot.y - 0.085 * sz + (0.14 if idx < 2 else 0.1) * h
+	elif bm.action == "hu":
+		tex = VK.tex(HOWL_PATH)
+		grid = 1
+	else:
+		var an: Dictionary = VK.anim(path, String(bm.action))
+		if not an.is_empty():
+			tex = an.tex
+			grid = int(an.cols)
+	if tex == null:
+		sprite(path, foot, sz, mod, REALM_RIM[0], SPRITE_RIM, 0.0, "idle")
+		return
+	var t := _boss_tex(e, tex, grid, idx, bm)
+	var c := Vector2(foot.x, bottom)
+	var xf := _sq != Vector2.ONE or _rot != 0.0
+	if xf:
+		_xf(c, _rot, _sq)
+		c = Vector2.ZERO
+	var r := Rect2(c.x - w / 2.0, c.y - h, w, h)
+	if SPRITE_RIM > 0.0 and mod.a > 0.05:
+		var rim := Color(REALM_RIM[0], REALM_RIM[0].a * mod.a)
+		for o in RIM_DIRS4:
+			draw_texture_rect(t, Rect2(r.position + o * SPRITE_RIM, r.size), false, rim)
+	draw_texture_rect(t, r, false, mod)
+	if xf:
+		_xf(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Bụi chân khi boss bước (demo shadow): 14 hạt quanh chân, theo pha bước.
+func _boss_dust(base: Vector2, kb: float, gait: float, a: float) -> void:
+	for j in 14:
+		var f := fposmod(gait / PI + j * 0.137, 1.0)
+		var q := base + Vector2((1.0 if j % 2 else -1.0) * 56.0 + f * 47.0, 2.0 - f * (9.0 + (j % 5) * 4.0)) * kb
+		draw_circle(q, (2.0 + 4.0 * f) * kb, Color(0.81, 0.65, 0.43, 0.24 * sin(f * PI) * a))
+
+
+## Tư thế thân boss khi dùng chiêu (YeuFx.body_pose, Boss-Motion-v2): Huyết Trảo, Huyết Lang Quang, Vĩ Phong Quét, Cửu Vĩ
+## Hiệu Lệnh, Địa Chấn (cả lúc tụ lực s2_c), Huyền Giáp. [dx, nhấc, xoay, khung bite | −1, effort].
+func _yeu_pose(e) -> Array:
+	if String(e.get("s2", "")) == "dia_chan" and float(e.get("s2_c", 0.0)) > 0.0:
+		return YeuFx.body_pose("dia_chan", -float(e.s2_c))
+	if e.get("beam", false) and Battle.beam_busy(e):
+		return YeuFx.body_pose("lang_beam", _beam_u(e))
+	for kind in ["huyet_trao", "vi_phong", "dia_chan", "ho_hieu_lenh", "huyen_giap"]:
+		var v = _ent_fx(e, kind)
+		if v != null:
+			return YeuFx.body_pose(kind, YeuFx.u_of(v))
+	return [0.0, 0.0, 0.0, -1, 0.0]
 
 
 ## Phần trống phía trên hình trong khung sprite (0..1 theo chiều cao khung), đo một lần theo kênh alpha của khung
@@ -2243,17 +2823,19 @@ func _sprite_bot(path: String) -> float:
 	return bot
 
 
-
-## ── Huyết Lang Quang (Lang Vương) ── theo demo output/lang-vuong-chum-sang-demo-v3 (render.py).
+## ── Huyết Lang Quang (Lang Vương) ── khung bite theo pha (_beam_pose); khí tụ + chùm phun vẽ ở yeu_fx.gd (Yêu Thú v3).
 ## Miệng sói trong khung bite (toạ độ trên khung 288 px, gốc trái-trên) theo khung 0..3; khung 2 lệch phải 4 px.
 const LANG_JAW := [Vector2(61, 263), Vector2(67, 262), Vector2(47, 254), Vector2(60, 265)]
-const BEAM_COLS := [Color8(213, 20, 59), Color8(255, 90, 102), Color8(255, 245, 206)]
+
+
+## Giây demo Boss-Motion (0 = lúc phun) của Huyết Lang Quang: tụ khí −1,4..0, phun 0..BEAM_HOLD.
+func _beam_u(e) -> float:
+	return -float(e.beam_c) if float(e.beam_c) > 0.0 else Battle.BEAM_HOLD - float(e.beam_hold)
 
 
 func _beam_pose(e) -> int:
-	if e.beam_c > 0.0:
-		return 1
-	return 2 if e.beam_hold > Battle.BEAM_HOLD - 0.65 else 3
+	var idx: int = int(YeuFx.body_pose("lang_beam", _beam_u(e))[3])
+	return idx if idx >= 0 else 3
 
 
 ## Toạ độ màn hình của miệng sói khi boss (tâm chân cx, by, cỡ sz) ở khung pose.
@@ -2262,81 +2844,9 @@ func _lang_mouth(cx: float, by: float, sz: float, pose: int) -> Vector2:
 	return Vector2(cx - sz * 0.5 + j.x * sz, by - sz + j.y * sz)
 
 
-static func _ease(v: float) -> float:
-	v = clampf(v, 0.0, 1.0)
-	return v * v * (3.0 - 2.0 * v)
-
-
-## Quả cầu huyết quang tụ ở miệng: lớn dần khi tụ khí, tắt nhanh sau khi phun. Hạt sáng xoáy hút vào tâm.
-func _draw_beam_charge(e, cx: float, by: float, sz: float) -> void:
-	var pose := _beam_pose(e)
-	var ch: float
-	if pose == 1:
-		ch = _ease(1.0 - e.beam_c / Battle.BEAM_CHARGE)
-	else:
-		ch = 1.0 - _ease((Battle.BEAM_HOLD - e.beam_hold) / 0.45)
-	if ch <= 0.01:
-		return
-	var k := sz / 288.0
-	var c := _lang_mouth(cx, by, sz, pose)
-	var r := (3.0 + 12.0 * ch) * k * (1.0 + 0.045 * sin(clock * 33.0))
-	draw_circle(c, r * 2.6, Color(1.0, 0.06, 0.26, 0.18 * ch))
-	draw_circle(c, r * 1.85, Color(1.0, 0.06, 0.26, 0.35 * ch))
-	if pose == 1:
-		for i in 24:
-			var a0 := float(i) * 2.399
-			var q := fposmod(float(i) * 0.137 - clock * 0.93 * (0.7 + 0.02 * i), 1.0)
-			if q >= ch:
-				continue
-			var dd := r + q * 44.0 * k
-			var ang := a0 + q * 0.65
-			draw_circle(c + Vector2(cos(ang) * dd, sin(ang) * dd * 0.75), (0.65 + 1.1 * (1.0 - q)) * k * 1.4, Color8(255, 155, 104, 205))
-	for l in [[1.0, Color8(217, 24, 63)], [0.8, Color8(255, 93, 84)], [0.53, Color8(255, 197, 122)], [0.29, Color8(255, 249, 221)]]:
-		draw_circle(c, r * l[0], Color(l[1], ch))
-	for kk in 2:
-		var a := clock * 5.8 + PI * kk
-		_xf(c, 0.0, Vector2(1.0, 0.8))
-		draw_arc(Vector2.ZERO, r + 3.0 * k, a, a + 2.0, 12, Color8(255, 194, 133, roundi(245 * ch)), 2.0, true)
-		_xf(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Chùm sáng: vươn tới cổng trong 1/3 thời gian, giữ, rồi mảnh dần và tắt. Lõi răng cưa nhấp nháy theo clock.
-func _draw_lang_beam(v, p: float) -> void:
-	var depth: float = float(v.get("fr", 1.0))
-	var sz: float = float(VK.ENEMY.lang_vuong.size) * sc(depth)
-	var k := sz / 288.0
-	var m := _lang_mouth(ex(v.from), gy(depth), sz, 2)
-	var reach := _ease(p / 0.33)
-	var power := reach * (1.0 - _ease((p - 0.68) / 0.3))
-	if power <= 0.01:
-		return
-	var length := maxf(0.0, m.x - (xp(0.0) - 60.0)) * reach
-	for gl in [[30.0, 0.07], [23.0, 0.09], [16.0, 0.12], [10.0, 0.16]]: # quầng mềm: chồng nhiều lớp mỏng thay cho blur
-		var gc := Color(1.0, 0.05, 0.27, gl[1] * power)
-		draw_line(m, m + Vector2(-length, -4.0 * k * reach), gc, maxf(1.0, 2.0 * gl[0] * power * k))
-		draw_circle(m, gl[0] * power * k * 1.2, gc)
-	var amps := [10.0, 6.0, 2.7]
-	for ai in 3:
-		var up := PackedVector2Array()
-		var lo := PackedVector2Array()
-		for s in 40:
-			var u := float(s) / 39.0
-			var half: float = 2.0 * amps[ai] * k * power * (0.48 + 0.65 * sin(u * PI * 0.6)) * (1.0 + 0.16 * sin(u * 39.0 - clock * 29.0))
-			var cy := m.y - 4.0 * k * u * reach + 1.2 * k * sin(u * 18.0 - clock * 24.0) * u
-			up.append(Vector2(m.x - length * u, cy - half))
-			lo.append(Vector2(m.x - length * u, cy + half))
-		lo.reverse()
-		draw_colored_polygon(up + lo, BEAM_COLS[ai])
-	if p < 0.25:
-		draw_rect(Rect2(0, 0, W, H), Color(1.0, 0.2, 0.3, 0.1 * (1.0 - p / 0.25)))
-
-## ── Chiêu boss theo demo output/tuyet-ky-boss-phoi-hop-v4 (render.py, 30 khung/giây) ──
-## Toạ độ demo tính bằng px với boss cao 148 px, đệ tử 64 px: nhân kb = chiều cao hình thật của boss / 148.
-## Huyết Trảo: Lang Vương lao tới, hai dải chém chéo chữ X trên mục tiêu. Vĩ Phong Quét: Hồ Vương lắc mình, dải gió quét
-## nửa elip phía trước. Cửu Vĩ Hiệu Lệnh: Hồ Vương đổi dáng hú (HOWL_PATH) + ba cung sóng âm; hồ con do battle.gd thả ở cuối sân.
-## Dải dùng khung pixelfx boss_huyet_trao_hoa / boss_vi_phong_<hành> làm vân như demo.
+## ── Chiêu boss: hiệu ứng ở yeu_fx.gd (output/Yeu-Thu-v3); ở đây chỉ còn thân: dáng hú Hồ Vương (HOWL_PATH) khi Cửu Vĩ
+## Hiệu Lệnh, tư thế lao/lắc/nhấc qua _yeu_pose. Hồ con do battle.gd thả ở cuối sân.
 const HOWL_PATH := "res://assets/enemies_chibi/ho_vuong_hu.png"
-const HT_KU := 1.7 # Huyết Trảo: đệ tử demo 64 px → trên sân ~92·sc, phóng thêm cho to rõ
 
 
 ## Khung demo (0 = lúc vfx bắt đầu) của một vfx chiêu boss.
@@ -2352,108 +2862,6 @@ func _ent_fx(e, kind: String):
 		if v.kind == kind and is_same(v.get("ent"), e):
 			return v
 	return null
-
-
-## Chiều cao hình thật của boss (bỏ khoảng trống khung) chia 148 px của demo.
-func _boss_k(path: String, sz: float) -> float:
-	return sz * (_sprite_bot(path) - _sprite_top(path)) / 148.0
-
-
-## Dải lụa như ribbon() trong render.py: nền màu edge, phủ khung pixelfx (kéo theo khung bao) làm vân, lõi sáng ở giữa.
-func _ribbon(pts: PackedVector2Array, widths: PackedFloat32Array, edge: Color, core: Color, alpha: float, sh: Dictionary, fi: int, core_w := 2.0) -> void:
-	var n := pts.size()
-	if n < 2 or alpha <= 0.0:
-		return
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for k in n:
-		var d := pts[mini(n - 1, k + 1)] - pts[maxi(0, k - 1)]
-		var nr := Vector2(-d.y, d.x) / maxf(0.001, d.length())
-		left.append(pts[k] + nr * widths[k])
-		right.append(pts[k] - nr * widths[k])
-	right.reverse()
-	var poly := left + right
-	draw_colored_polygon(poly, Color(edge, edge.a * alpha))
-	if not sh.is_empty():
-		var bb := Rect2(poly[0], Vector2.ZERO)
-		for q in poly:
-			bb = bb.expand(q)
-		if bb.size.x > 1.0 and bb.size.y > 1.0:
-			var f := clampi(fi, 0, int(sh.frames) - 1)
-			@warning_ignore("integer_division")
-			var src := Rect2((f % int(sh.cols)) * int(sh.fw), (f / int(sh.cols)) * int(sh.fh), int(sh.fw), int(sh.fh))
-			var ts: Vector2 = sh.tex.get_size()
-			var uvs := PackedVector2Array()
-			for q in poly:
-				uvs.append((src.position + (q - bb.position) / bb.size * src.size) / ts)
-			draw_colored_polygon(poly, Color(1, 1, 1, alpha), uvs, sh.tex)
-	draw_polyline(pts, Color(core, core.a * alpha), core_w, true)
-
-
-## Huyết Trảo: hai dải chém chéo (khung 3–10 và 8–15), tắt dần từ khung 22 tới 34; vân double-slash màu máu.
-func _draw_huyet_trao(v) -> void:
-	var f := _fx_f(v)
-	var alpha := clampf((34.0 - f) / 12.0, 0.0, 1.0)
-	if alpha <= 0.0:
-		return
-	var tr: float = float(v.get("tr", 1.0))
-	var ku := HT_KU * sc(tr)
-	var o := Vector2(ux(v.to), gy(tr))
-	var sh := SkillVfx.sheet("huyet_trao", "Hỏa", "boss")
-	var fi := roundi(clampf((f - 1.0) / 38.0, 0.0, 1.0) * (int(sh.get("frames", 1)) - 1))
-	for s in 2:
-		var end := clampf((f - 3.0 - 5.0 * s) / 7.0, 0.0, 1.0)
-		if end < 0.05:
-			continue
-		var pts := PackedVector2Array()
-		var ws := PackedFloat32Array()
-		for k in 49:
-			var u := end * k / 48.0
-			var x := (-44.0 + 90.0 * u) if s == 0 else (46.0 - 90.0 * u)
-			pts.append(o + Vector2(x, -87.0 + 83.0 * u) * ku)
-			ws.append((1.0 + 4.5 * pow(sin(PI * u), 0.8)) * ku)
-		_ribbon(pts, ws, Color8(178, 23, 48), Color8(255, 206, 167), alpha, sh, fi, 2.0 * ku)
-
-
-## Vĩ Phong Quét: dải gió màu hành chạy nửa elip trước mặt boss (dưới → trước → trên) trong 18 khung, tắt từ khung 24 tới 37.
-func _draw_vi_phong(v) -> void:
-	var f := _fx_f(v)
-	var head := clampf((f - 1.0) / 18.0, 0.0, 1.0)
-	var alpha := clampf((37.0 - f) / 13.0, 0.0, 1.0)
-	if head < 0.03 or alpha <= 0.0:
-		return
-	var e = v.get("ent")
-	var type: String = String(e.type) if e != null else "ho_vuong"
-	var pos: float = float(e.pos) if e != null else float(v.from)
-	var row: float = float(e.row) if e != null else float(v.get("fr", 1.0))
-	var path := VK.enemy_tex(type)
-	var sz: float = float(VK.ENEMY[type].size) * sc(row)
-	var kb := _boss_k(path, sz)
-	var c := Vector2(ex(pos), gy(row) - sz * (1.0 - _sprite_bot(path))) + Vector2(-6.0, -24.0) * kb
-	var pts := PackedVector2Array()
-	var ws := PackedFloat32Array()
-	for k in 81:
-		var u := head * k / 80.0
-		var th := PI * 0.5 + PI * u
-		pts.append(c + Vector2(153.0 * cos(th), 58.0 * sin(th)) * kb)
-		ws.append((0.6 + 8.0 * pow(sin(PI * u), 0.85)) * kb)
-	var el := String(v.get("el", "Mộc"))
-	var col: Color = VK.EL_COLOR.get(el, Color(0.22, 0.7, 0.57))
-	var sh := SkillVfx.sheet("vi_phong", el, "boss")
-	var fi := roundi(clampf((f - 1.0) / 38.0, 0.0, 1.0) * (int(sh.get("frames", 1)) - 1))
-	_ribbon(pts, ws, col.darkened(0.25), col.lightened(0.75), alpha, sh, fi, 2.0 * kb)
-
-
-## Góc lắc mình (rad) của boss khi Vĩ Phong Quét: ±8° trong 35 khung đầu.
-func _vi_phong_rot(e) -> float:
-	var v = _ent_fx(e, "vi_phong")
-	return 0.0 if v == null else deg_to_rad(8.0 * sin(TAU * clampf(_fx_f(v) / 35.0, 0.0, 1.0)))
-
-
-## Độ lao tới (px, về phía trái) của Lang Vương khi Huyết Trảo: 26 px demo trong 27 khung.
-func _huyet_trao_lunge(e, kb: float) -> float:
-	var v = _ent_fx(e, "huyet_trao")
-	return 0.0 if v == null else 26.0 * kb * sin(PI * clampf(_fx_f(v) / 27.0, 0.0, 1.0))
 
 
 ## Vẽ Hồ Vương dáng hú (khung bao ảnh HOWL_PATH, cao bằng hình thật của boss, chân đặt đúng chân boss). false nếu thiếu ảnh.
@@ -2478,150 +2886,6 @@ func _draw_howl(cx: float, by: float, sz: float, path: String, mod: Color) -> bo
 	var bottom := by - sz * (1.0 - bot)
 	draw_texture_rect_region(tex, Rect2(cx - w * 0.5, bottom - h, w, h), _howl_bb, mod)
 	return true
-
-
-## Cửu Vĩ Hiệu Lệnh: ba cung sóng âm toả lên-trái từ miệng hú (khung 2–21, 10–29, 18–37).
-func _draw_hieu_lenh(v) -> void:
-	var e = v.get("ent")
-	if e == null or not e.alive:
-		return
-	var f := _fx_f(v)
-	var row: float = float(e.row)
-	var path := VK.enemy_tex(String(e.type))
-	var sz: float = float(VK.ENEMY[e.type].size) * sc(row)
-	var kb := _boss_k(path, sz)
-	var m := Vector2(ex(float(e.pos)), gy(row) - sz * (1.0 - _sprite_bot(path))) + Vector2(-59.0, -109.0) * kb
-	for p in 3:
-		var q := (f - 2.0 - 8.0 * p) / 19.0
-		if q > 0.0 and q < 1.0:
-			draw_arc(m, (9.0 + 56.0 * q) * kb, deg_to_rad(190.0), deg_to_rad(252.0), 20, Color8(159, 253, 216, roundi(206 * sin(PI * q))), 2.5 * kb, true)
-
-
-## ── Địa Chấn (Huyền Quy) ── port từ output/huyen-quy-dia-chan-pixelfx-v2/render.py (30 khung/giây, đòn ra ở khung 20).
-## Tụ lực (s2_c > 0): boss nhấc phần đầu lên rồi dậm. Đòn ra (vfx dia_chan, sống 2,6 s): 11 vết nứt rẽ nhánh toả về
-## phía trước (trái) từ chân trước boss, vệt nóng chạy theo, hai cung sóng chấn, ba cột nature/quake phun lần lượt dọc
-## vết nứt, đá vụn văng và bụi bốc. Toạ độ demo (px, boss rộng 225 px) nhân k = cỡ boss trên sân / 225.
-const DC_ERUPT := [[20, -8.0, 1.0, 42], [32, -188.0, 3.0, 36], [44, -368.0, 12.0, 36]] # [khung bắt đầu, dx, dy, số khung]
-
-
-## Độ nhấc (px) của boss khi tụ lực Địa Chấn; 0 nếu không tụ.
-func _dia_chan_lift(e, sz: float) -> float:
-	var c: float = float(e.get("s2_c", 0.0))
-	if c <= 0.0 or String(e.get("s2", "")) != "dia_chan" or not e.alive:
-		return 0.0
-	var w: float = float(Battle.S2.dia_chan.windup)
-	var i := (1.0 - c / w) * 20.0 # khung demo 0..20
-	return sin(PI * clampf((i - 4.0) / 16.0, 0.0, 1.0)) * 10.0 * sz * 0.85 / 225.0
-
-
-## Dựng (một lần) vết nứt, đá vụn, bụi theo hạt giống cố định như demo; lưu vào v.
-func _dc_build(v) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1984
-	var paths: Array = []
-	var chips: Array = []
-	var dust: Array = []
-	for j in 11:
-		var ang := (0.56 + j * 0.086) * PI
-		var pts: Array = [Vector2.ZERO]
-		for k in range(1, 15):
-			ang += rng.randf_range(-0.21, 0.21)
-			var pv: Vector2 = pts[pts.size() - 1]
-			pts.append(Vector2(pv.x + cos(ang) * rng.randf_range(31.0, 43.0), pv.y + 0.31 * sin(ang) * 36.0 + rng.randf_range(-5.0, 5.0)))
-		paths.append([pts, 0])
-		for k in [4, 8, 10]:
-			var x: float = pts[k].x
-			var y: float = pts[k].y
-			var twig: Array = [Vector2(x, y)]
-			var sg := -1.0 if rng.randf() < 0.5 else 1.0
-			for _n in 3:
-				x -= rng.randf_range(8.0, 24.0)
-				y += sg * rng.randf_range(4.0, 9.0)
-				twig.append(Vector2(x, y))
-			paths.append([twig, k])
-		for k in [1, 4, 7, 10, 13]:
-			chips.append([pts[k], 22 + k * 2 + rng.randi_range(0, 3), rng.randf_range(-20.0, 12.0), rng.randf_range(10.0, 32.0), rng.randf_range(2.0, 6.0)])
-			dust.append([pts[k], 21 + k * 2, rng.randf_range(9.0, 22.0), rng.randf_range(-9.0, 9.0)])
-	v.dc = {"paths": paths, "chips": chips, "dust": dust}
-
-
-## Gốc (chân trước boss), hệ số k và khung demo hiện tại của một vfx Địa Chấn.
-func _dc_frame(v) -> Array:
-	if not v.has("dc"):
-		_dc_build(v)
-	var depth: float = float(v.get("fr", 1.0))
-	var sz: float = float(VK.ENEMY.huyen_quy.size) * sc(depth)
-	var k := sz * 0.85 / 225.0
-	var o := Vector2(ex(v.from) - 73.0 * k, gy(depth))
-	var i := 20.0 + (float(v.max) - float(v.life)) * 30.0
-	return [o, k, i]
-
-
-## Lớp mặt đất: vết nứt + vệt nóng, cung sóng chấn, cột quake (vẽ trước nhân vật).
-func _draw_dia_chan_floor(v) -> void:
-	var fr: Array = _dc_frame(v)
-	var o: Vector2 = fr[0]
-	var k: float = fr[1]
-	var i: float = fr[2]
-	var fade := clampf((85.0 - i) / 26.0, 0.0, 1.0)
-	for pe in v.dc.paths:
-		var pts: Array = pe[0]
-		var start: int = pe[1]
-		var progress := maxf(0.0, (i - 21.0) / 2.0 - start)
-		for s in pts.size() - 1:
-			var u := clampf(progress - s, 0.0, 1.0)
-			if u <= 0.0:
-				break
-			var a: Vector2 = o + pts[s] * k
-			var b: Vector2 = o + (pts[s] + (pts[s + 1] - pts[s]) * u) * k
-			var wd := maxf(2.0, roundf(7.0 - (start + s) * 0.35)) * k
-			draw_line(a, b, Color8(40, 29, 25, roundi(235 * fade)), wd)
-			var heat := exp(-maxf(0.0, progress - s - 1.0) / 6.0) * fade
-			draw_line(a + Vector2(0, 2 * k), b + Vector2(0, 2 * k), Color8(255, 190, 74, roundi(240 * heat)), 2.0 * k)
-	for off in [0.0, 6.0]:
-		var t: float = (i - 20.0 - off) / 36.0
-		if t > 0.0 and t < 1.0:
-			_xf(o, 0.0, Vector2(1.0, 0.28))
-			draw_arc(Vector2.ZERO, 520.0 * t * k, deg_to_rad(126.0), deg_to_rad(234.0), 32, Color8(255, 219, 150, roundi(195 * (1.0 - t))), 3.0 * k)
-			_xf(Vector2.ZERO, 0.0, Vector2.ONE)
-	var sh := SkillVfx.sheet("dia_chan", "Thổ", "boss")
-	if not sh.is_empty():
-		for er in DC_ERUPT:
-			var el := i - float(er[0])
-			if el < 0.0 or el >= float(er[3]):
-				continue
-			var idx := roundi(el * (int(sh.frames) - 1) / (float(er[3]) - 1.0))
-			var src := Rect2((idx % int(sh.cols)) * int(sh.fw), (idx / int(sh.cols)) * int(sh.fh), int(sh.fw), int(sh.fh))
-			var base := o + Vector2(er[1], er[2]) * k
-			var size := Vector2(sh.fw, sh.fh) * k
-			draw_texture_rect_region(sh.tex, Rect2(base - Vector2(size.x * 0.5, size.y), size), src)
-
-
-## Lớp trên không: đá vụn văng, bụi bốc (vẽ sau nhân vật).
-func _draw_dia_chan_air(v) -> void:
-	var fr: Array = _dc_frame(v)
-	var o: Vector2 = fr[0]
-	var k: float = fr[1]
-	var i: float = fr[2]
-	for d in v.dc.dust:
-		var t: float = (i - float(d[1])) / 27.0
-		if t > 0.0 and t < 1.0:
-			var rr: float = float(d[2]) * (0.4 + t) * k
-			var c: Vector2 = o + (d[0] + Vector2(t * float(d[3]), -t * 20.0)) * k
-			_xf(c, 0.0, Vector2(1.0, 0.5))
-			var al := 108.0 * sin(PI * t) * (1.0 - t)
-			draw_circle(Vector2.ZERO, rr * 1.3, Color8(211, 182, 143, roundi(al * 0.5)))
-			draw_circle(Vector2.ZERO, rr, Color8(211, 182, 143, roundi(al)))
-			_xf(Vector2.ZERO, 0.0, Vector2.ONE)
-	for ch in v.dc.chips:
-		var t: float = (i - float(ch[1])) / 19.0
-		if t > 0.0 and t < 1.0:
-			var p: Vector2 = o + Vector2(ch[0].x + float(ch[2]) * t, ch[0].y - 4.0 * float(ch[3]) * t * (1.0 - t)) * k
-			var r: float = float(ch[4]) * k
-			var al := roundi(255 * clampf((1.0 - t) * 4.0, 0.0, 1.0))
-			var poly := PackedVector2Array([p + Vector2(-r, 0), p + Vector2(-k, -r), p + Vector2(r, -k), p + Vector2(k, r * 0.75)])
-			draw_colored_polygon(poly, Color8(105, 78, 56, al))
-			draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2]]), Color8(231, 195, 135, al), 1.0)
 
 
 ## Màu thân yêu theo trạng thái (thay cho vfx đồng hồ cũ): chậm = ngả lam băng, độc = ngả xanh lá, nhấp nháy nhẹ;
@@ -2651,36 +2915,10 @@ func _draw_vfx(v) -> void:
 	var fr: float = float(v.get("fr", 1.0))
 	var tr: float = float(v.get("tr", 1.0))
 	match v.kind:
-		"kiem", "dan":
-			var s := Vector2(ux(v.from) + 18, uy(fr) - 10)
-			var t := Vector2(ex(v.to) - 10, ey(tr))
-			var hp: float = clampf(p / 0.6, 0.0, 1.0)
-			var head := s.lerp(t, hp)
-			var tail := s.lerp(t, maxf(0.0, hp - 0.35))
-			draw_line(tail, head, Color(col, 0.35 * a), 9.0, true)
-			draw_line(tail, head, Color(1, 1, 1, a), 2.5, true)
-			if p > 0.55:
-				var sp := (p - 0.55) / 0.45
-				draw_arc(t, 18 + sp * 10, -2.4, -0.2, 16, Color(1, 1, 1, a), 3.0, true)
-		"loi":
-			if p < 0.7:
-				var s := Vector2(ux(v.from) + 10, uy(fr) - 30)
-				var t := Vector2(ex(v.to), ey(tr))
-				var pts := PackedVector2Array([s])
-				for i in range(1, 6):
-					pts.append(s.lerp(t, float(i) / 6) + Vector2(randf_range(-6, 6), randf_range(-12, 12)))
-				pts.append(t)
-				draw_polyline(pts, Color(col, 0.5 * a), 7.0, true)
-				draw_polyline(pts, Color(1, 1, 0.85, a), 2.0, true)
-				draw_circle(t, 10 * (1.0 - p), Color(1, 1, 0.8, 0.6 * a))
-		"the":
-			if p > 0.35:
-				var t := Vector2(ex(v.to) - 14, ey(tr))
-				var rp := (p - 0.35) / 0.65
-				draw_arc(t, 8 + rp * 22, 0, TAU, 24, Color(1, 0.9, 0.6, a), 4.0 * (1.0 - rp) + 1.0, true)
-				for i in 6:
-					var ang := i * TAU / 6.0 + 0.3
-					draw_line(t + Vector2(cos(ang), sin(ang)) * (10 + rp * 10), t + Vector2(cos(ang), sin(ang)) * (16 + rp * 18), Color(1, 0.95, 0.7, a), 2.0, true)
+		"kiem": # chém ngang (demo Chem-Ngang-v4): tia toé + loé sao ở đích; vòng chém là shader (_chem_update)
+			_draw_chem_hit(Vector2(ex(v.to), ey(tr)), p * CHEM_DUR, 88.0 * sc(fr) / 320.0)
+		"the", "loi", "dan": # đánh thường 3 môn (demo Tam-Tu-Thuong): sét, tia toé ở đích; vệt quyền/đan/sóng là shader
+			_draw_tam(v)
 		"heal":
 			var t := Vector2(ux(v.to), uy(tr))
 			for i in 5:
@@ -2690,30 +2928,6 @@ func _draw_vfx(v) -> void:
 				draw_line(Vector2(x - 4, y), Vector2(x + 4, y), Color(1, 1, 1, a), 1.5)
 				draw_line(Vector2(x, y - 4), Vector2(x, y + 4), Color(1, 1, 1, a), 1.5)
 			draw_line(Vector2(ux(v.from), uy(fr) - 10), t + Vector2(0, -10), Color(col, 0.25 * a), 3.0, true)
-		"claw":
-			var t := Vector2(ux(v.to) + 16, uy(tr))
-			var ln := 26.0 * clampf(p * 2.5, 0.0, 1.0)
-			for i in 3:
-				var o := Vector2(i * 7.0 - 7.0, i * -3.0)
-				draw_line(t + o + Vector2(10, -14), t + o + Vector2(10 - ln * 0.5, -14 + ln), Color(1, 0.35, 0.3, a), 3.0, true)
-		"enemy_bolt": # Hắc Nha / Yêu Vu bắn từ xa: viên khí bay từ yêu tới đệ tử
-			var s := Vector2(ex(v.from) - 10, ey(fr) - 6)
-			var t := Vector2(ux(v.to) + 10, uy(tr))
-			var hp: float = clampf(p / 0.7, 0.0, 1.0)
-			var head := s.lerp(t, hp)
-			draw_line(s.lerp(t, maxf(0.0, hp - 0.25)), head, Color(col, 0.45 * a), 6.0, true)
-			draw_circle(head, 5.0, Color(col, a))
-			draw_circle(head, 2.5, Color(1, 1, 1, a))
-		"thi_boom": # Bạo Thi nổ: vòng lửa lan bán kính THI_R
-			var t := Vector2(ex(v.to), ey(tr))
-			var r := absf(xp(v.to + VK.THI_R) - xp(v.to)) * (0.35 + 0.65 * p)
-			draw_circle(t, r, Color(col.lerp(Color(1, 0.5, 0.2), 0.5), 0.35 * a))
-			draw_arc(t, r, 0, TAU, 32, Color(1, 0.85, 0.5, a), 3.0, true)
-		"vu_heal": # Yêu Vu: vòng xanh lan bán kính VU_R
-			var t := Vector2(ex(v.to), gy(tr))
-			var r := absf(xp(v.to + VK.VU_R) - xp(v.to)) * p
-			draw_arc(t, r, 0, TAU, 40, Color(col, 0.7 * a), 2.5, true)
-			draw_arc(t, r * 0.6, 0, TAU, 32, Color(col, 0.35 * a), 1.5, true)
 		"van_kiem":
 			var t := Vector2(ex(v.to), ey(tr))
 			for i in 4:
@@ -2732,16 +2946,6 @@ func _draw_vfx(v) -> void:
 				draw_polyline(pts, Color(1, 0.95, 0.6, 0.5 * a), 10.0, true)
 				draw_polyline(pts, Color(1, 1, 1, a), 3.0, true)
 				draw_rect(Rect2(0, 0, W, H), Color(1, 1, 0.9, 0.12 * (1.0 - p * 2.0)))
-		"lang_beam":
-			_draw_lang_beam(v, p)
-		"huyet_trao":
-			_draw_huyet_trao(v)
-		"vi_phong":
-			_draw_vi_phong(v)
-		"ho_hieu_lenh":
-			_draw_hieu_lenh(v)
-		"dia_chan":
-			_draw_dia_chan_air(v)
 		"enemy_die":
 			var t := Vector2(ex(v.to), ey(tr))
 			draw_arc(t, 6 + p * 34, 0, TAU, 28, Color(0.95, 0.85, 0.7, a * 0.8), 3.0 * (1.0 - p) + 0.5, true)
@@ -3008,15 +3212,29 @@ func _tran_pulse(v, cfg: Dictionary) -> float:
 	return exp(-age * 5.0)
 
 
-## Vòng hồi chiêu tuyệt kĩ dưới chân (đầy, sáng = sắp dùng). Chỉ vẽ.
-func _draw_tk_cd(u, c: Vector2, s: float, a: float) -> void:
+## Phần hồi chiêu tuyệt kĩ đã đầy 0 → 1 (-1 = không có tuyệt kĩ / tắt).
+func _tk_fill(u) -> float:
 	if battle == null or not u.has("tk") or not Battle.TK_ON:
+		return -1.0
+	var nxt: float = float(u.act_next)
+	# chưa dùng lần nào: thanh chạy từ đầu trận tới lần đầu (VK.ACTIVES.first), không theo hồi chiêu
+	var t0: float = 0.0 if absf(nxt - float(VK.ACTIVES[u.tk].first)) < 1e-4 else nxt - Actives.cd(String(u.tk), int(u.tk_lv))
+	return clampf((battle.t - t0) / maxf(nxt - t0, 0.001), 0.0, 1.0)
+
+
+## Thanh hồi chiêu tuyệt kĩ mảnh ngay dưới thanh máu (màu hành; đầy thì nhấp nháy sáng). Chỉ vẽ.
+func _draw_tk_bar(u, x: float, y: float, w: float, a: float) -> void:
+	var fill := _tk_fill(u)
+	if fill < 0.0:
 		return
-	var cdv: float = Actives.cd(String(u.tk), int(u.tk_lv))
-	var left: float = maxf(0.0, float(u.act_next) - battle.t)
-	var fill: float = clampf(1.0 - left / cdv, 0.0, 1.0)
-	_xf(c, 0.0, Vector2(1.0, 0.4))
-	draw_arc(Vector2.ZERO, 34.0 * s, -PI / 2.0, -PI / 2.0 + TAU, 40, Color(0, 0, 0, 0.35 * a), 3.0 * s, true)
-	if fill > 0.0:
-		draw_arc(Vector2.ZERO, 34.0 * s, -PI / 2.0, -PI / 2.0 + TAU * fill, 40, Color(VK.EL_COLOR[u.el], (0.95 if fill >= 0.98 else 0.6) * a), 3.0 * s, true)
-	_xf(Vector2.ZERO, 0.0, Vector2.ONE)
+	var h := 3.0
+	draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.6 * a))
+	var col: Color = VK.EL_COLOR[u.el]
+	if fill >= 0.999:
+		var pu := 0.5 + 0.5 * sin(clock * 10.0)
+		draw_rect(Rect2(x, y, w, h), Color(col.lerp(Color.WHITE, 0.35 + 0.35 * pu), a))
+		draw_rect(Rect2(x - 1.0, y - 1.0, w + 2.0, h + 2.0), Color(col, 0.35 * pu * a), false, 1.0)
+	elif fill > 0.0:
+		draw_rect(Rect2(x, y, w * fill, h), Color(col, 0.85 * a))
+
+

@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_board.gd"
 ## Màn hình game: thanh trên, sân, thanh đệ tử, Phường Thị, vào trận / hết đợt.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
 
 
 # ================= MÀN HÌNH GAME =================
@@ -935,7 +935,7 @@ func _battle_hint(b) -> String:
 	if b.over == "":
 		return "máu cập nhật theo trận"
 	var lose: bool = b.over == "lose"
-	var msg: String = ("Thất thủ!" if G.veins <= 0 or G.wave == Game.WAVE_COUNT else "Đội hình gục ngã, −%d linh mạch." % b.veins_lost) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+	var msg: String = ("Thất thủ!" if G.veins <= 0 else "Đội hình gục ngã, −%d linh mạch — khiêu chiến lại đợt %d." % [b.veins_lost, G.wave]) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
 	var gain: int = G.wave_end_reward(b.over)
 	if gain > 0:
 		msg += "  +%d linh thạch" % gain
@@ -1137,14 +1137,13 @@ func _render_char() -> void:
 	name_row.add_child(nm)
 	name_row.add_child(el_pill(u.el, 11))
 	var uq := int(u.get("q", 0)) # luôn ghi phẩm chất, kể cả Ngoại môn (thấp nhất)
-	var qn := rich("[color=#%s]%s[/color]" % [VK.QUALITY[uq].color.to_html(false), VK.QUALITY[uq].name], 12)
+	var qn := _quality_label(uq, 12)
 	qn.size_flags_vertical = SIZE_SHRINK_CENTER
 	if uq > 0:
 		qn.tooltip_text = PlayUI.quality_bonus_text(uq)
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
-	var where := "" if u.pos < 0.0 else " · vị trí %.2f" % u.pos
-	lv.add_child(rich("[color=%s]%s · tu vi %d%s[/color]" % [MUTED, Game.realm_name(u), u.pts, where], 12))
+	lv.add_child(rich("[color=%s]%s · tu vi %d[/color]" % [MUTED, Game.realm_name(u), u.pts], 12))
 	if u.realm < 2:
 		lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
@@ -1178,6 +1177,45 @@ const STAT_ICON := {
 	"range": ["➶", "#4fd6c0"], # tầm: ngọc
 	"heal": ["✚", "#7ee07e"], # hồi máu: lục
 }
+
+
+const QUALITY_FX = preload("res://scripts/ui/quality_fx.gd")
+const QUALITY_SPARKLE = preload("res://scripts/ui/quality_sparkle.gd")
+# Tham số [qfx] theo phẩm (chữ đứng yên, chỉ đổi màu/sáng): Nội môn vệt sáng lướt nhẹ; Chân truyền
+# vệt sáng + lấp lánh + viền tím phát sáng thở; Thiên kiêu thêm màu trôi vàng ↔ cam, chữ đậm,
+# và lớp `quality_sparkle.gd` (đốm linh khí bay lên, tia sao loé).
+const QUALITY_FX_ARGS := [
+	"",
+	"sweep=0.45 speed=5",
+	"sweep=0.65 speed=6 spark=0.45 glow=0.8",
+	"sweep=0.6 speed=6 spark=0.4 glow=0.6 hue=-0.025",
+]
+
+
+# Nhãn tên phẩm chất có hiệu ứng chữ (RichTextLabel đã cài hiệu ứng `qfx`).
+func _quality_label(q: int, fs := 12) -> RichTextLabel:
+	var r := rich(_quality_bb(q), fs)
+	r.install_effect(QUALITY_FX.new())
+	if q >= 3:
+		r.clip_contents = false # đốm/sao được tràn ra ngoài khung chữ
+		var sp: Control = QUALITY_SPARKLE.new()
+		sp.col = VK.QUALITY[q].color
+		r.add_child(sp)
+	return r
+
+
+func _quality_bb(q: int) -> String:
+	var col: Color = VK.QUALITY[q].color
+	var c := col.to_html(false)
+	var nm: String = VK.QUALITY[q].name
+	if q <= 0:
+		return "[color=#%s]%s[/color]" % [c, nm]
+	if q >= 3:
+		nm = "[b]%s[/b]" % nm
+	var txt := "[qfx %s len=%d][color=#%s]%s[/color][/qfx]" % [QUALITY_FX_ARGS[q], VK.QUALITY[q].name.length(), c, nm]
+	if q >= 2: # viền sáng màu phẩm, độ đục do `glow` trong qfx làm thở
+		txt = "[outline_size=%d][outline_color=#%s]%s[/outline_color][/outline_size]" % [4 if q >= 3 else 3, col.lightened(0.15).to_html(false), txt]
+	return txt
 
 
 func _stat_icon(key: String) -> String:

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/thien_tran/heaven.gd" id="1"]
+[ext_resource type="Shader" path="res://scripts/thien_tran/sky.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Sky"]
+shader = ExtResource("2")
+
+[node name="Heaven" type="Node2D"]
+script = ExtResource("1")
+looping = true
+
+[node name="Sky" type="ColorRect" parent="."]
+z_index = -1
+material = SubResource("Sky")
+offset_right = 1440.0
+offset_bottom = 810.0

@@ -358,7 +358,7 @@ static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	return true
 
 
-## Kháng Long Hữu Hối: lao tới yêu gần nhất trong reach, mult × công, đẩy lùi; yêu cùng hàng ngay sau chịu pierce.
+## Long Trảo (id the.khang_long): lao tới yêu gần nhất trong reach, mult × công, đẩy lùi; yêu cùng hàng ngay sau chịu pierce.
 static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var cand: Array = b.in_range(u, b.enemies, float(a.reach))
 	if cand.is_empty():

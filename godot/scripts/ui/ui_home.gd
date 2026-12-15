@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_base.gd"
 ## Màn hình chính.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
 
 
 # ================= MÀN HÌNH CHÍNH =================

@@ -1,4 +1,4 @@
-extends "res://scripts/ui/ui_play.gd"
+extends "res://scripts/ui/ui_admin.gd"
 ## Giao diện Vận Kiếp: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
 ## Mã từng màn nằm ở scripts/ui/ (chuỗi kế thừa, cùng chung trạng thái); file này chỉ khởi động và nhịp khung.
 
@@ -19,6 +19,7 @@ func _ready() -> void:
 	_build_play()
 	_build_result()
 	_build_overlay()
+	_build_admin() # bảng Admin (F1)
 	bview.sfx = sfx
 	show_screen("home")
 

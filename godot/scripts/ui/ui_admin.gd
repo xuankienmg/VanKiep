@@ -1,0 +1,420 @@
+extends "res://scripts/ui/ui_play.gd"
+## Bảng Admin (F1 hoặc menu ⚙): công cụ thử mọi chức năng — chỉ là lối tắt sửa trạng thái, không thêm luật.
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → … → ui_play → ui_admin → main).
+
+var adm: PanelContainer # khung bảng admin (ẩn mặc định)
+var adm_status: Label # dòng báo thao tác gần nhất
+var adm_unit_lbl: RichTextLabel # thông tin đệ tử đang chọn
+var adm_wave: SpinBox
+var adm_sect: OptionButton
+var adm_el: OptionButton
+var adm_q: OptionButton
+var adm_tk: OptionButton
+var adm_pts: SpinBox
+var adm_tklv: SpinBox
+var adm_item: OptionButton
+var adm_item_ids: Array = []
+var adm_passive: OptionButton
+var adm_passive_ids: Array = []
+var adm_god := false # bất tử: đệ tử được hồi đầy máu mỗi khung (chỉ lớp hiển thị chỉnh trận đang chạy)
+
+
+func _build_admin() -> void:
+	adm = PanelContainer.new()
+	adm.add_theme_stylebox_override("panel", box(Color(0.06, 0.05, 0.04, 0.96), C_GOLD, 2, 10, 12))
+	adm.anchor_left = 1.0
+	adm.anchor_right = 1.0
+	adm.anchor_bottom = 1.0
+	adm.offset_left = -440
+	adm.offset_right = -12
+	adm.offset_top = 70
+	adm.offset_bottom = -12
+	adm.visible = false
+	add_child(adm)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 6)
+	adm.add_child(root)
+	var top := HBoxContainer.new()
+	var ttl := heading("BẢNG ADMIN  (F1)", 16)
+	ttl.size_flags_horizontal = SIZE_EXPAND_FILL
+	top.add_child(ttl)
+	top.add_child(btn("✕", func(): _admin_toggle()))
+	root.add_child(top)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	sc.add_child(v)
+	adm_status = label("", 12, Color(0.5, 0.86, 0.6))
+	adm_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(adm_status)
+
+	# ---------- Truyền thừa (meta) ----------
+	_adm_head(v, "Truyền thừa")
+	_adm_row(v, [
+		["+50 Đạo Vận", func(): meta.add_dao_van(50); return "+50 Đạo Vận (còn %d)." % meta.dao_van],
+		["Mở cả cây", _adm_unlock_tree],
+		["Đặt lại cây", func(): meta.reset_tree(); return "Đã đặt lại cây, hoàn Đạo Vận."],
+	])
+	_adm_row(v, [["Ván mới (theo cây hiện tại)", func(): start_run(); return "Bắt đầu ván mới."]])
+
+	# ---------- Ván ----------
+	_adm_head(v, "Ván")
+	_adm_row(v, [
+		["+100 linh thạch", func(): return _adm_game(func(): G.stones += 100; return "+100 linh thạch (có %d)." % G.stones)],
+		["Đầy linh mạch", func(): return _adm_game(func(): G.veins = G.vein_max; return "Linh mạch %d/%d." % [G.veins, G.vein_max])],
+	])
+	var wr := HBoxContainer.new()
+	wr.add_child(label("Nhảy tới đợt", 13))
+	adm_wave = _adm_spin(1, Game.WAVE_COUNT, 1)
+	wr.add_child(adm_wave)
+	wr.add_child(btn("Đi", func(): _adm_do(_adm_jump.bind(int(adm_wave.value)))))
+	for bw in VK.boss_waves():
+		wr.add_child(btn("Boss %d" % bw, func(): _adm_do(_adm_jump.bind(int(bw)))))
+	v.add_child(wr)
+
+	# ---------- Thêm đệ tử ----------
+	_adm_head(v, "Thêm đệ tử (pha chuẩn bị)")
+	var g1 := GridContainer.new()
+	g1.columns = 2
+	v.add_child(g1)
+	adm_sect = OptionButton.new()
+	for s in VK.SECT_KEYS:
+		adm_sect.add_item(VK.SECT[s].name)
+	adm_sect.item_selected.connect(func(_i): _adm_fill_tk())
+	_adm_field(g1, "Môn", adm_sect)
+	adm_el = OptionButton.new()
+	for e in VK.ELS:
+		adm_el.add_item(e)
+	_adm_field(g1, "Linh căn", adm_el)
+	adm_q = OptionButton.new()
+	for qd in VK.QUALITY:
+		adm_q.add_item(qd.name)
+	_adm_field(g1, "Phẩm", adm_q)
+	adm_pts = _adm_spin(1, 20, 1)
+	_adm_field(g1, "Tu vi", adm_pts)
+	adm_tk = OptionButton.new()
+	_adm_field(g1, "Tuyệt kĩ", adm_tk)
+	adm_tklv = _adm_spin(1, VK.TK_MAX_LV, 1)
+	_adm_field(g1, "Cấp tuyệt kĩ", adm_tklv)
+	_adm_fill_tk()
+	_adm_row(v, [["Thêm đệ tử", _adm_add_unit], ["Đủ 4 môn (mỗi môn 1)", _adm_add_team]])
+
+	# ---------- Đệ tử đang chọn ----------
+	_adm_head(v, "Đệ tử đang chọn (bấm thẻ/sân để chọn)")
+	adm_unit_lbl = rich("", 12)
+	v.add_child(adm_unit_lbl)
+	_adm_row(v, [
+		["Tu vi −1", _adm_unit_op.bind("pts", -1)],
+		["Tu vi +1", _adm_unit_op.bind("pts", 1)],
+		["→ Kết Đan", _adm_unit_op.bind("ket_dan", 0)],
+	])
+	_adm_row(v, [
+		["TK cấp −1", _adm_unit_op.bind("tk_lv", -1)],
+		["TK cấp +1", _adm_unit_op.bind("tk_lv", 1)],
+		["Đổi tuyệt kĩ", _adm_unit_op.bind("tk_next", 0)],
+	])
+	_adm_row(v, [
+		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
+		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
+		["Bị động max cấp", _adm_unit_op.bind("passive_max", 0)],
+	])
+	var pr := HBoxContainer.new()
+	adm_passive = OptionButton.new()
+	adm_passive.size_flags_horizontal = SIZE_EXPAND_FILL
+	adm_passive.clip_text = true
+	for id in VK.PASSIVES:
+		adm_passive_ids.append(id)
+		var ps: String = String(VK.PASSIVES[id].get("sect", ""))
+		adm_passive.add_item("%s · %s" % [VK.SECT[ps].name if VK.SECT.has(ps) else "Chung", VK.PASSIVES[id].name])
+	pr.add_child(adm_passive)
+	pr.add_child(btn("Thêm / +1 cấp", func(): _adm_do(_adm_unit_op.bind("passive_add", 0))))
+	v.add_child(pr)
+	_adm_row(v, [["Xoá đệ tử", _adm_unit_op.bind("remove", 0)]])
+
+	# ---------- Phường Thị ----------
+	_adm_head(v, "Phường Thị")
+	var ir := HBoxContainer.new()
+	adm_item = OptionButton.new()
+	adm_item.size_flags_horizontal = SIZE_EXPAND_FILL
+	adm_item.clip_text = true
+	for id in Shop.items():
+		var it: Dictionary = Shop.item(id)
+		if it.kind == "de_tu":
+			continue
+		adm_item_ids.append(id)
+		adm_item.add_item("%s (%s)" % [it.name, it.kind])
+	ir.add_child(adm_item)
+	ir.add_child(btn("Cấp món", func(): _adm_do(_adm_grant_item)))
+	v.add_child(ir)
+	_adm_row(v, [["Làm mới hàng (miễn phí)", func(): return _adm_game(func(): G.shop.restock(); return "Đã làm mới Phường Thị.")]])
+
+	# ---------- Trận ----------
+	_adm_head(v, "Trận (đang giao chiến)")
+	_adm_row(v, [
+		["Giết hết yêu", _adm_battle_op.bind("win")],
+		["Thua ngay", _adm_battle_op.bind("lose")],
+		["Tuyệt kĩ sẵn sàng", _adm_battle_op.bind("tk")],
+	])
+	var god := CheckBox.new()
+	god.text = "Bất tử (đệ tử luôn đầy máu)"
+	god.toggled.connect(func(on): adm_god = on; _adm_say("Bất tử: %s." % ("bật" if on else "tắt")))
+	v.add_child(god)
+	var tk_on := CheckBox.new()
+	tk_on.text = "Bật tuyệt kĩ chủ động (Battle.TK_ON, áp dụng từ trận sau)"
+	tk_on.button_pressed = Battle.TK_ON
+	tk_on.toggled.connect(func(on): Battle.TK_ON = on; _adm_say("Tuyệt kĩ chủ động: %s." % ("bật" if on else "tắt")))
+	v.add_child(tk_on)
+
+	if gear != null:
+		var pm := gear.get_popup()
+		pm.add_item("Bảng Admin (F1)", 90)
+		pm.id_pressed.connect(func(id): if id == 90: _admin_toggle())
+	get_tree().process_frame.connect(_adm_frame)
+
+
+# ---------- dựng control ----------
+func _adm_head(v: VBoxContainer, s: String) -> void:
+	var l := heading(s, 14)
+	l.add_theme_color_override("font_color", C_GOLD)
+	v.add_child(l)
+
+
+## items: [[chữ, Callable trả về chuỗi báo (hoặc "" nếu không làm được)], ...]
+func _adm_row(v: VBoxContainer, items: Array) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	for it in items:
+		var b := btn(String(it[0]), func(): _adm_do(it[1]))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		h.add_child(b)
+	v.add_child(h)
+
+
+func _adm_field(g: GridContainer, name: String, c: Control) -> void:
+	g.add_child(label(name, 13))
+	c.size_flags_horizontal = SIZE_EXPAND_FILL
+	g.add_child(c)
+
+
+func _adm_spin(lo: int, hi: int, val: int) -> SpinBox:
+	var s := SpinBox.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.value = val
+	s.rounded = true
+	return s
+
+
+func _adm_fill_tk() -> void:
+	adm_tk.clear()
+	for id in Actives.pool(VK.SECT_KEYS[adm_sect.selected]):
+		adm_tk.add_item(VK.ACTIVES[id].name)
+		adm_tk.set_item_metadata(adm_tk.item_count - 1, id)
+
+
+# ---------- bật/tắt, làm mới ----------
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F1:
+		_admin_toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _admin_toggle() -> void:
+	adm.visible = not adm.visible
+	if adm.visible:
+		move_child(adm, get_child_count() - 1)
+		if G != null:
+			adm_wave.value = G.wave
+		_adm_render_unit()
+
+
+func _adm_say(s: String) -> void:
+	adm_status.text = s
+
+
+## Chạy thao tác f (trả chuỗi báo; "" = không làm được, chuỗi bắt đầu "!" = lỗi) rồi vẽ lại màn hiện tại.
+func _adm_do(f: Callable) -> void:
+	var msg = f.call()
+	_adm_say(String(msg) if msg != null else "")
+	match screen:
+		"play":
+			if G != null:
+				strip_key = ""
+				track_key = ""
+				render_play()
+				_render_overlay()
+		"home":
+			render_home()
+		"tree":
+			render_tree()
+	_adm_render_unit()
+
+
+func _adm_game(f: Callable) -> String:
+	if G == null:
+		return "! Chưa có ván — bấm \"Ván mới\"."
+	return f.call()
+
+
+func _adm_prep() -> String:
+	if G == null:
+		return "! Chưa có ván — bấm \"Ván mới\"."
+	if G.phase != "prep":
+		return "! Chỉ dùng được ở pha chuẩn bị."
+	return ""
+
+
+# ---------- thao tác ----------
+func _adm_unlock_tree() -> String:
+	var n := 0
+	for id in meta.nodes:
+		if not meta.owned.has(id) and not meta.is_soon(id):
+			meta.owned.append(id)
+			meta.paid[id] = 0
+			n += 1
+	meta.save_profile()
+	return "Mở thêm %d nút (miễn phí). Áp dụng từ ván mới." % n
+
+
+func _adm_jump(w: int) -> String:
+	var err := _adm_prep()
+	if err != "":
+		return err
+	w = clampi(w, 1, Game.WAVE_COUNT)
+	G.wave = w
+	G.grid = []
+	G.hits = []
+	G.hit_cells = []
+	G.shop.wave = w
+	G.shop.restock()
+	adm_wave.value = w
+	return "Chuyển tới đợt %d." % w
+
+
+func _adm_add_unit() -> String:
+	var err := _adm_prep()
+	if err != "":
+		return err
+	var sect: String = VK.SECT_KEYS[adm_sect.selected]
+	var u: Dictionary = G.recruit(sect, int(adm_pts.value), VK.ELS[adm_el.selected], null, "", adm_q.selected)
+	if adm_tk.selected >= 0:
+		u.tk = String(adm_tk.get_item_metadata(adm_tk.selected))
+	u.tk_lv = int(adm_tklv.value)
+	return "Thêm %s tu vi %d, %s cấp %d." % [VK.SECT[sect].name, int(u.pts), VK.ACTIVES[u.tk].name, int(u.tk_lv)]
+
+
+func _adm_add_team() -> String:
+	var err := _adm_prep()
+	if err != "":
+		return err
+	for s in VK.SECT_KEYS:
+		G.recruit(s, int(adm_pts.value), "", null, "", adm_q.selected)
+	return "Thêm 4 đệ tử (mỗi môn 1), tu vi %d." % int(adm_pts.value)
+
+
+func _adm_grant_item() -> String:
+	var err := _adm_game(func(): return "")
+	if err != "":
+		return err
+	if adm_item.selected < 0:
+		return "! Chưa chọn món."
+	var id: String = adm_item_ids[adm_item.selected]
+	var it: Dictionary = Shop.item(id)
+	if it.kind == "dan":
+		G.shop.bag.append({"id": id})
+		return "Thêm %s vào túi đan." % it.name
+	var sect: String = VK.SECT_KEYS[adm_sect.selected]
+	G.shop.grant(id, sect)
+	return "Cấp %s (môn %s)." % [it.name, VK.SECT[sect].name]
+
+
+func _adm_unit_op(op: String, d: int) -> String:
+	var err := _adm_prep()
+	if err != "":
+		return err
+	var u = G.get_unit(G.sel)
+	if u == null:
+		return "! Chưa chọn đệ tử."
+	match op:
+		"pts":
+			G.set_pts(u, maxi(1, int(u.pts) + d))
+		"ket_dan":
+			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS))
+		"tk_lv":
+			u.tk_lv = clampi(int(u.get("tk_lv", 1)) + d, 1, VK.TK_MAX_LV)
+		"tk_next":
+			var pool: Array = Actives.pool(u.sect)
+			u.tk = pool[(pool.find(Actives.unit_tk(u)) + 1) % pool.size()]
+		"el_next":
+			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
+		"q_next":
+			u.q = (int(u.q) + 1) % VK.QUALITY.size()
+		"passive_max":
+			for id in u.skills:
+				u.skills[id] = VK.MAX_LV
+		"passive_add":
+			var id: String = adm_passive_ids[adm_passive.selected]
+			if not u.skills.has(id) and u.skills.size() >= Game.MAX_PASSIVES:
+				return "! Đã đủ %d bị động — tăng cấp hoặc chọn bị động đã có." % Game.MAX_PASSIVES
+			u.skills[id] = mini(VK.MAX_LV, int(u.skills.get(id, 0)) + 1)
+		"remove":
+			G.remove_unit(u.id)
+			return "Đã xoá đệ tử."
+	return "Đã chỉnh đệ tử #%d." % int(u.id)
+
+
+func _adm_battle_op(op: String) -> String:
+	var b = bview.battle if bview != null else null
+	if b == null or b.over != "":
+		return "! Không có trận đang giao chiến."
+	match op:
+		"win":
+			b.q.clear()
+			for e in b.enemies:
+				e.alive = false
+				e.hp = 0.0
+			return "Đã giết hết yêu."
+		"lose":
+			for f in b.units:
+				f.alive = false
+				f.hp = 0.0
+			return "Đội đã gục."
+		"tk":
+			for f in b.units:
+				if f.has("act_next"):
+					f.act_next = b.t
+			return "Mọi tuyệt kĩ sẵn sàng."
+	return ""
+
+
+func _adm_render_unit() -> void:
+	if adm == null or not adm.visible:
+		return
+	var u = G.get_unit(G.sel) if G != null else null
+	if u == null:
+		adm_unit_lbl.text = "[color=%s]Chưa chọn đệ tử.[/color]" % MUTED
+		return
+	var ps: Array = []
+	for id in u.skills:
+		ps.append("%s %d" % [VK.PASSIVES[id].name, int(u.skills[id])])
+	var tk := Actives.unit_tk(u)
+	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nTuyệt kĩ: %s cấp %d\nBị động: %s" % [
+		int(u.id), VK.SECT[u.sect].name, u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.QUALITY[int(u.q)].name,
+		VK.ACTIVES[tk].name, Actives.unit_lv(u), ", ".join(ps)]
+
+
+var _adm_sel_last := -2
+
+
+func _adm_frame() -> void:
+	if adm_god and bview != null and bview.battle != null:
+		for f in bview.battle.units:
+			if f.alive:
+				f.hp = f.max_hp
+	if adm.visible and G != null and G.sel != _adm_sel_last:
+		_adm_sel_last = G.sel
+		_adm_render_unit()

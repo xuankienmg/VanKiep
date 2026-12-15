@@ -30,6 +30,21 @@ func _process(_d: float) -> bool:
 			if sfx.streams.has(k):
 				check(sfx.streams[k].resource_path.begins_with("res://assets/sfx/"), "âm %s không nạp từ file" % k)
 		check(sfx.get_child_count() == sfx.players.size(), "SFX có player ngoài bộ phát hiệu ứng")
+		# trộn âm: 4 đòn trúng cùng lúc (4 môn) gộp làm 1 tiếng
+		var d0: int = sfx.dropped
+		for k in ["hit_the", "hit_kiem", "hit_loi", "hit_dan"]:
+			sfx.play(k)
+		check(sfx.dropped - d0 == 3, "4 đòn trúng cùng lúc phải gộp còn 1 tiếng (bỏ %d)" % (sfx.dropped - d0))
+		# nhóm fx có trần CAP: phát dồn 6 âm fx khác nhau → tối đa CAP.fx tiếng
+		for k in ["sword", "zap", "punch", "hit_row", "heal", "drop"]:
+			sfx.play(k)
+		check(sfx.count("fx") <= int(sfx.CAP.fx), "nhóm fx vượt trần: %d" % sfx.count("fx"))
+		check(sfx.voices.size() <= sfx.TOTAL, "tổng tiếng vượt trần")
+		# big luôn phát và nén nhóm khác
+		sfx.play("ult_kiem")
+		check(sfx.count("big") >= 1 or sfx.duck_until > Time.get_ticks_msec(), "ult phải được phát và bật nén")
+		check(sfx.duck_until > Time.get_ticks_msec(), "ult không bật nén tiếng khác")
+		print("Trộn âm: bỏ/gộp %d tiếng, fx đang kêu %d, tổng %d" % [sfx.dropped, sfx.count("fx"), sfx.voices.size()])
 		main.start_run()
 	if f == 60:
 		main.start_battle()
