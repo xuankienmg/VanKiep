@@ -275,7 +275,7 @@ func test_kiem() -> void:
 	check(is_equal_approx(float(b.dmg_by[ku.u.id]), 3.0 * float(ku.dmg)), "Sát thương tuyệt kĩ ghi vào thống kê (credit)")
 	check(b.vfx.any(func(v): return v.kind == "tk_luu_tinh" and v.get("fall", false)), "Hình kiếm rơi từ trời")
 	print("== Đại Canh Kiếm Trận")
-	var b2 = arena([["kiem", "kiem.dai_canh", 2.0, 1.0]])
+	var b2 = arena([["kiem", "kiem.dai_canh", 3.6, 1.0]]) # Kiếm tu cận chiến (tầm 1,6): c1 trong tầm, c2 ngoài tầm
 	var lone = dummy(b2, 3.0, 0.0)
 	var c1 = dummy(b2, 5.0)
 	var c2 = dummy(b2, 5.6)
@@ -288,7 +288,7 @@ func test_kiem() -> void:
 	check(is_equal_approx(lost(c1), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(c2), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(lone), 0.0), "10 nhát (mỗi 0,3s) xoay vòng, mỗi nhát 0,5× công")
 	check(c1.slow_t > 0.0 and is_equal_approx(float(c1.slow_amt), 0.3), "Yêu trong trận chậm 30%")
 	print("== Lục Mạch Thần Kiếm")
-	var b3 = arena([["kiem", "kiem.luc_mach", 2.0, 1.0]])
+	var b3 = arena([["kiem", "kiem.luc_mach", 2.6, 1.0]]) # tầm 1,6 + extra 1 = 2,6: cả hai yêu trong tầm
 	var f1 = dummy(b3, 4.0)
 	var f2 = dummy(b3, 4.8)
 	var k3 = b3.units[0]
