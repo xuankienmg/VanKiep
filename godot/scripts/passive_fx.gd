@@ -36,6 +36,9 @@ static func setup(f, effects: Array) -> void:
 	f["hot"] = 0.0     # hồi dần mỗi giây (Cam Lộ Ngọc Dịch)
 	f["hot_t"] = 0.0
 	f["pulse_next"] = 5.0
+	f["lt_st"] = 0      # Chưởng Tâm Lôi: lôi ấn đang nạp
+	f["hurt_acc"] = 0.0 # Hộ Pháp Kim Thân: máu thực đã mất chưa đủ một nấc
+	f["tk_mul"] = 1.0   # hệ số sát thương của lần tuyệt kĩ hiện tại (lôi ấn), Battle._tag_tk nhân
 
 
 ## Danh sách hiệu ứng kiểu type của f (rỗng nếu không có).
@@ -177,6 +180,12 @@ static func strike(b, u, tgt, base: float) -> Array:
 			first_hit = true
 			for e in fx(u, "first_strike"):
 				mul += float(e.pct)
+	for e in fx(u, "kin_bond"):
+		if e.has("atk"):
+			var kn := kin_count(b, u, e)
+			mul += float(e.atk) * kn
+			if kn > 0:
+				emit(b, "kin_bond", u, u, 3.0)
 	var executed := false
 	for e in fx(u, "execute"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -192,13 +201,48 @@ static func strike(b, u, tgt, base: float) -> Array:
 		if not crit and proc(u, e.src + ":crit", eff_rate(u, e)):
 			d *= float(e.mult)
 			crit = true
+	for e in fx(u, "kin_bond"): # Vạn Hoa Kiếm Trận: bạo kích theo số đồng môn quanh mình
+		if not crit and e.has("crit"):
+			var n := kin_count(b, u, e)
+			if n > 0 and proc(u, e.src + ":kcrit", minf(float(VK.FX_CAPS.crit), float(e.crit) * n)):
+				d *= float(e.mult)
+				crit = true
 	return [d, crit]
+
+
+## Số đồng môn khác (cùng môn với u) còn sống trong bán kính e.r quanh u, tối đa e.max.
+static func kin_count(b, u, e) -> int:
+	var n := 0
+	for o in b.units:
+		if o != u and o.alive and o.sect == u.sect and b.dist(o, u) <= float(e.r) + EPS:
+			n += 1
+	return mini(n, int(e.max))
+
+
+## Lăng Ba Vi Bộ: u không có đồng đội còn sống nào trong bán kính r.
+static func is_alone(b, u, r: float) -> bool:
+	for o in b.units:
+		if o != u and o.alive and b.dist(o, u) <= r + EPS:
+			return false
+	return true
+
+
+## % tốc đánh cộng thêm từ công pháp theo vị trí (Lăng Ba Vi Bộ khi đứng một mình).
+static func aspd_bonus(b, u) -> float:
+	var a := 0.0
+	for e in fx(u, "alone_bonus"):
+		if is_alone(b, u, float(e.r)):
+			a += float(e.aspd)
+			emit(b, "alone_bonus", u, u, 4.0)
+	return a
 
 
 ## Gọi ngay sau đòn thường của u lên in_r[0] (đòn chính đã được thêm vào ev). in_r: yêu trong tầm, gần nhất trước.
 ## Các đòn phụ được thêm vào ev để battle.gd áp dụng bằng hit() (chịu ngũ hành như đòn thường).
 static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 	u.atks += 1
+	for e in fx(u, "tk_charge_stacks"):
+		u.lt_st = mini(int(e.max), int(u.get("lt_st", 0)) + 1)
 	var tg = in_r[0]
 	var base: float = u.dmg
 	for e in fx(u, "extra_strike"):
@@ -245,7 +289,10 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		psn += float(e.per_sec)
 		pdur = maxf(pdur, float(e.dur))
 	if psn > 0.0:
-		apply_poison(tg, u, psn * float(u.pm), pdur)
+		if String(u.get("ult", "")) == "doc_kinh":
+			apply_dk(tg, u, psn * float(u.pm), pdur)
+		else:
+			apply_poison(tg, u, psn * float(u.pm), pdur)
 		emit(b, "poison_on_hit", u, tg, 1.0)
 	for e in fx(u, "on_hit_heal"):
 		var amt := minf(float(e.flat), u.max_hp - u.hp)
@@ -257,13 +304,29 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 ## Sát thương unit tgt nhận từ src: né → 0; giảm theo máu thấp / buff Thanh Tâm Chú (tổng giảm ≤ FX_CAPS.dr);
 ## rồi giáp hấp thụ trước máu. Trả [sát thương còn trừ vào máu, sát thương sau giảm nhưng trước giáp];
 ## mảng rỗng nghĩa là đòn bị né.
-static func incoming(b, src, tgt, d: float) -> Array:
-	for e in fx(tgt, "dodge"):
-		if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
-			b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
-			emit(b, "dodge", tgt, tgt, 1.0)
-			return []
+## transfer = phần sát thương Hộ Giáo chuyển sang (không né được, spec v2 §5.4).
+static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
+	if not transfer:
+		for e in fx(tgt, "dodge"):
+			if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
+				b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+				emit(b, "dodge", tgt, tgt, 1.0)
+				return []
+		for e in fx(tgt, "alone_bonus"):
+			if is_alone(b, tgt, float(e.r)) and proc(tgt, e.src + ":alone", minf(float(VK.FX_CAPS.dodge), float(e.dodge))):
+				b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+				emit(b, "alone_bonus", tgt, tgt, 1.0)
+				return []
 	var dr := 0.0
+	for e in fx(tgt, "kin_bond"):
+		if e.has("dr"):
+			dr += float(e.dr) * kin_count(b, tgt, e)
+	var gdr := guard_dr(b, tgt)
+	if gdr > 0.0:
+		dr += gdr
+		b.show_fx("sk_guard", tgt, tgt, 1.0) # hình tạm Long Tượng: đòn vào người được che
+	if String(tgt.get("ult", "")) == "ho_giao":
+		dr += float(VK.ULTS.ho_giao.dr)
 	dr += float(tgt.get("dr_base", 0.0)) # giảm sát thương thường trực từ cây (Kim Cốt)
 	for e in fx(tgt, "low_hp_dr"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -281,6 +344,117 @@ static func incoming(b, src, tgt, d: float) -> Array:
 		d -= ab
 		emit(b, "shield_start", tgt, tgt, 1.0)
 	return [d, pre]
+
+
+## Long Tượng Bát Nhã Công: giảm sát thương cho tgt từ đồng đội đứng trước (pos lớn hơn, lệch hàng ≤ depth, trong r).
+## Nhiều người che: lấy mức cao nhất.
+static func guard_dr(b, tgt) -> float:
+	var g := 0.0
+	for s in b.units:
+		if s == tgt or not s.alive or float(s.pos) <= float(tgt.pos) + EPS:
+			continue
+		for e in fx(s, "guard_behind"):
+			if absf(float(s.row) - float(tgt.row)) <= float(e.depth) + EPS and b.dist(s, tgt) <= float(e.r) + EPS:
+				g = maxf(g, float(e.pct))
+	return g
+
+
+## Sau khi unit u mất `lost` máu thực: Hộ Pháp Kim Thân — mỗi đủ `step` máu tối đa giảm hồi chiêu tuyệt kĩ, giữ phần dư.
+static func on_hurt(b, u, lost: float) -> void:
+	var es: Array = fx(u, "tk_charge_on_hurt")
+	if es.is_empty() or lost <= 0.0:
+		return
+	var e: Dictionary = es[0]
+	var stepv: float = float(e.step) * float(u.max_hp)
+	u.hurt_acc = float(u.get("hurt_acc", 0.0)) + lost
+	while stepv > 0.0 and float(u.hurt_acc) >= stepv - EPS:
+		u.hurt_acc = float(u.hurt_acc) - stepv
+		for x in es:
+			b.tk_cdr(u, float(x.secs))
+		emit(b, "tk_charge_on_hurt", u, u, 2.0)
+
+
+## Ngay sau khi u ra tuyệt kĩ thành công (Actives.cast): Dịch Cân Kinh hồi + giáp, Bạo Khí Đan Hương giảm hồi chiêu
+## đồng đội quanh mình, Chưởng Tâm Lôi dùng hết lôi ấn cho lần này.
+static func on_tk_cast(b, u) -> void:
+	for e in fx(u, "tk_cast_heal"):
+		var amt: float = float(u.max_hp) * float(e.pct)
+		u.hp = minf(float(u.max_hp), float(u.hp) + amt)
+		u.shield = float(u.shield) + amt
+		b.add_num(u, amt, "heal", C_HEAL, -12.0)
+		emit(b, "tk_cast_heal", u, u)
+	for e in fx(u, "tk_ally_cdr"):
+		for o in b.units:
+			if o != u and o.alive and b.dist(o, u) <= float(e.r) + EPS:
+				b.tk_cdr(o, float(e.secs))
+				emit(b, "tk_ally_cdr", u, o, 1.0)
+	var mul := 1.0
+	for e in fx(u, "tk_charge_stacks"):
+		mul += float(e.pct) * int(u.get("lt_st", 0))
+	if mul > 1.0:
+		emit(b, "tk_charge_stacks", u, u)
+		b.add_fx(u.pos, "Lôi ấn ×%d" % int(u.get("lt_st", 0)), C_YEL, -30.0, true, true, u.row)
+	u.lt_st = 0
+	u.tk_mul = mul
+
+
+## Cửu Thiên Lôi Ngục: mỗi nhịp, sét nối giữa từng cặp Lôi phù sư (ít nhất một đầu có kin_link, cách ≤ r).
+## Cặp xếp theo khoảng cách rồi cặp ord tăng dần; mỗi người tối đa 2 liên kết. Mỗi cặp đánh một lần mọi yêu cách
+## đoạn nối ≤ w, sát thương theo đầu có công tính được cao hơn (hoà: ord nhỏ). Ghi b.links cho lớp hiển thị.
+static func links(b, ev: Array) -> void:
+	if b.t < float(b.link_next) - EPS:
+		return
+	b.link_next = float(b.link_next) + 1.0
+	var lo: Array = b.units.filter(func(o): return o.alive and o.sect == "loi")
+	var pairs: Array = []
+	for i in lo.size():
+		for j in range(i + 1, lo.size()):
+			var a = lo[i]
+			var c = lo[j]
+			var r := -1.0
+			for e in fx(a, "kin_link") + fx(c, "kin_link"):
+				r = maxf(r, float(e.r))
+			var d: float = b.dist(a, c)
+			if r >= 0.0 and d <= r + EPS:
+				pairs.append([d, mini(a.ord, c.ord), maxi(a.ord, c.ord), a, c])
+	pairs.sort_custom(func(x, y):
+		if absf(float(x[0]) - float(y[0])) > EPS:
+			return x[0] < y[0]
+		return x[1] < y[1] if x[1] != y[1] else x[2] < y[2])
+	var deg := {}
+	for p in pairs:
+		var a = p[3]
+		var c = p[4]
+		if int(deg.get(a.ord, 0)) >= 2 or int(deg.get(c.ord, 0)) >= 2:
+			continue
+		deg[a.ord] = int(deg.get(a.ord, 0)) + 1
+		deg[c.ord] = int(deg.get(c.ord, 0)) + 1
+		var src = null
+		var best := -1.0
+		var w := 0.0
+		for o in [a, c] if a.ord < c.ord else [c, a]:
+			for e in fx(o, "kin_link"):
+				var v: float = float(o.dmg) * float(e.pct)
+				if v > best + EPS:
+					best = v
+					src = o
+					w = float(e.w)
+		var other = c if src == a else a
+		for e in b.enemies:
+			if e.alive and seg_dist(e, a, c) <= w + EPS:
+				ev.append(strike_ev(b, src, e, best))
+		emit(b, "kin_link", src, other, 0.0, src)
+
+
+## Khoảng cách từ điểm e tới đoạn a–c trên mặt sân (pos, row) — cùng thước với Battle.dist.
+static func seg_dist(e, a, c) -> float:
+	var p := Vector2(float(e.pos), float(e.row))
+	var pa := Vector2(float(a.pos), float(a.row))
+	var pc := Vector2(float(c.pos), float(c.row))
+	var ab := pc - pa
+	var l2 := ab.length_squared()
+	var k := 0.0 if l2 < EPS else clampf((p - pa).dot(ab) / l2, 0.0, 1.0)
+	return p.distance_to(pa + ab * k)
 
 
 ## Gây chậm amt trong dur giây lên yêu src: hết chậm thì đặt mới (không giữ mức cũ đã hết hạn), đang chậm thì lấy mức mạnh hơn; luôn ≤ FX_CAPS.slow.
@@ -324,6 +498,8 @@ static func weaken_mult(b, src) -> float:
 ## Gây độc per_sec/giây trong dur giây lên yêu tg: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn.
 ## Độc mạnh hơn (hoặc bằng) thì ghi công cho src (thống kê sát thương).
 static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
+	if tg.get("dk", []).size() >= int(VK.ULTS.doc_kinh.layers) and float(tg.get("psn_t", 0.0)) <= 0.0:
+		return # đã đủ lớp Độc Kinh: độc thường mới không chen vào
 	var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
 	if per_sec >= cur:
 		tg["psn_src"] = src
@@ -331,20 +507,64 @@ static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
 	tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), dur)
 
 
+## Độc Kinh (thần thông Đan sư): thêm một lớp {src, ps, t} lên yêu tg. Trần lớp tính cả lớp độc thường đang có.
+## Đầy thì giữ các lớp mạnh nhất (hoà: còn lâu hơn, rồi ord nguồn nhỏ hơn) — lớp mới chỉ thay lớp Độc Kinh yếu nhất.
+static func apply_dk(tg, src, per_sec: float, dur: float) -> void:
+	var dk: Array = tg.get("dk", [])
+	tg["dk"] = dk
+	var cap: int = int(VK.ULTS.doc_kinh.layers) - (1 if float(tg.get("psn_t", 0.0)) > 0.0 else 0)
+	var nl := {"src": src, "ps": per_sec, "t": dur}
+	if dk.size() < cap:
+		dk.append(nl)
+		return
+	if dk.is_empty():
+		return
+	var wi := 0
+	for i in range(1, dk.size()):
+		if _dk_weaker(dk[i], dk[wi]):
+			wi = i
+	if _dk_weaker(dk[wi], nl):
+		dk[wi] = nl
+
+
+## Lớp x yếu hơn lớp y: sát thương/giây thấp hơn, hoà thì còn ít thời gian hơn, hoà nữa thì ord nguồn lớn hơn.
+static func _dk_weaker(x, y) -> bool:
+	if absf(float(x.ps) - float(y.ps)) > EPS:
+		return float(x.ps) < float(y.ps)
+	if absf(float(x.t) - float(y.t)) > EPS:
+		return float(x.t) < float(y.t)
+	return int(x.src.ord) > int(y.src.ord)
+
+
 ## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ trắng như mọi sát thương).
 ## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
 static func tick_poison(b, dt: float) -> void:
 	for en in b.enemies:
-		if not en.alive or float(en.get("psn_t", 0.0)) <= 0.0:
+		var dk: Array = en.get("dk", [])
+		if not en.alive or (float(en.get("psn_t", 0.0)) <= 0.0 and dk.is_empty()):
 			continue
-		var step: float = minf(dt, float(en.psn_t))
-		var dmg: float = b.enemy_dmg(en, float(en.psn) * step)
-		b.credit(en.get("psn_src"), en, dmg)
-		en.hp -= dmg
-		en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
-		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + dmg
+		var acc := 0.0
+		if float(en.get("psn_t", 0.0)) > 0.0:
+			var step: float = minf(dt, float(en.psn_t))
+			var dmg: float = b.enemy_dmg(en, float(en.psn) * step)
+			b.credit(en.get("psn_src"), en, dmg)
+			en.hp -= dmg
+			acc += dmg
+			en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
+		var keep: Array = []
+		for l in dk: # lớp Độc Kinh: mỗi lớp ghi công cho nguồn của nó
+			var st: float = minf(dt, float(l.t))
+			var dl: float = b.enemy_dmg(en, float(l.ps) * st)
+			b.credit(l.src, en, dl)
+			en.hp -= dl
+			acc += dl
+			l.t = float(l.t) - dt
+			if float(l.t) > EPS:
+				keep.append(l)
+		en["dk"] = keep
+		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + acc
 		en["psn_show"] = float(en.get("psn_show", 0.0)) + dt
-		if float(en.psn_show) >= 1.0 - EPS or float(en.psn_t) <= 0.0:
+		if float(en.psn_show) >= 1.0 - EPS or (float(en.get("psn_t", 0.0)) <= 0.0 and keep.is_empty()):
 			b.add_fx(en.pos, b.dmg_text(float(en.psn_acc)), C_DMG, 0.0, false, false, en.row)
 			en["psn_acc"] = 0.0
 			en["psn_show"] = 0.0

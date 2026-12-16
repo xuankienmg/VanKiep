@@ -209,9 +209,7 @@ static func offer_tk(u, r: RandomNumberGenerator) -> Array:
 	for b in VK.TK_BUFFS:
 		if own.has(b) or not buff_ok(tk, b, lv):
 			continue
-		if b != "lv" and own.size() >= VK.TK_BUFF_SLOTS:
-			continue
-		cand.append(b)
+		cand.append(b) # đủ ô buff vẫn rút được: chọn thì thay một buff cũ (Game.pick_boon replace)
 	var cards: Array = []
 	for i in 2:
 		if i == 1 and not is_hoa(u):
@@ -273,6 +271,8 @@ static func card_text(card: String, u) -> Array:
 		var title := "Tăng lực · %s" % buff_name(b)
 		if b == "lv":
 			return [title, "%s Lv%d → Lv%d" % [unit_tk_name(u), lv, lv + 1]]
+		if unit_buffs(u).size() >= VK.TK_BUFF_SLOTS:
+			return [title, buff_text(b, tk) + " · đã đủ %d buff: chọn buff cũ để thay" % VK.TK_BUFF_SLOTS]
 		return [title, buff_text(b, tk)]
 	if card.begins_with("tks:"):
 		var rest := card.substr(4)
@@ -374,6 +374,10 @@ static func setup_unit(f, u) -> void:
 	f["dh_rt"] = 0.0
 	f["mv_burst_r"] = 0.0 # Minh Vương Phản Chấn: nổ khi giáp vỡ / hết hạn (0 = không)
 	f["mv_burst_k"] = 0.0
+	f["tk_cid"] = 0      # số thứ tự lần thi triển (gắn vào sát thương tuyệt kĩ: Battle._tag_tk)
+	f["tk_last"] = -1e9  # giờ trận của lần thi triển gần nhất (sàn giảm hồi chiêu VK.TK_CD_FLOOR)
+	f["tk_cdv"] = 0.0    # hồi chiêu đã tính cấp + buff của lần đó (Tru Tiên hoàn theo phần trăm của số này)
+	f["tk_ref"] = 0.0    # đã hoàn bao nhiêu giây cho lần đó (trần VK.TK_REFUND_CAP)
 
 
 ## Nhuyễn Cân Thực Cốt: yêu e nhận thêm bao nhiêu phần sát thương (0 nếu hết hạn). Battle.enemy_dmg áp, trần VK.AMP_CAP.
@@ -416,8 +420,35 @@ static func taunter(b, e, pool: Array):
 static func try_cast(b, u, ev: Array) -> void:
 	if b.t < float(u.act_next) - EPS:
 		return
-	u.act_next = float(u.act_next) + cd(String(u.tk), int(u.tk_lv)) * (VK.TKB_CD if u.get("tkb", []).has("cd") else 1.0)
+	var cdv: float = cd(String(u.tk), int(u.tk_lv)) * (VK.TKB_CD if u.get("tkb", []).has("cd") else 1.0)
+	u.act_next = float(u.act_next) + cdv
+	u.tk_cid = int(u.get("tk_cid", 0)) + 1
+	u.tk_last = b.t
+	u.tk_cdv = cdv
+	u.tk_ref = 0.0
 	cast(b, u, ev)
+
+
+## Giảm hồi chiêu tuyệt kĩ của u secs giây (Hộ Pháp, Bạo Khí, Tru Tiên). Không đưa lần kế về trước lần thi triển
+## gần nhất + VK.TK_CD_FLOOR; không tích phần dư bị cắt.
+static func cdr(b, u, secs: float) -> void:
+	if not u.has("act_next") or secs <= 0.0:
+		return
+	var nx: float = maxf(float(u.act_next) - secs, float(u.get("tk_last", -1e9)) + VK.TK_CD_FLOOR)
+	if nx < float(u.act_next):
+		u.act_next = nx
+
+
+## Tru Tiên Kiếm Ý: hoàn frac × hồi chiêu của lần thi triển cid, cộng dồn tối đa VK.TK_REFUND_CAP mỗi lần.
+static func refund(b, u, cid: int, frac: float) -> void:
+	if cid != int(u.get("tk_cid", -1)):
+		return # lần thi triển cũ: hồi chiêu đã chạy sang lần mới
+	var room: float = VK.TK_REFUND_CAP * float(u.tk_cdv) - float(u.tk_ref)
+	var amt: float = minf(room, frac * float(u.tk_cdv))
+	if amt <= 0.0:
+		return
+	u.tk_ref = float(u.tk_ref) + amt
+	cdr(b, u, amt)
 
 
 ## Tham số chiêu sau Quảng Vực (bản sao nếu có đổi).
@@ -467,6 +498,8 @@ static func cast(b, u, ev: Array) -> bool:
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
 		u.tk_n = int(u.get("tk_n", 0)) + 1
+		if u.has("fxt"):
+			PassiveFx.on_tk_cast(b, u) # công pháp nhóm tuyệt kĩ (Dịch Cân, Bạo Khí, Chưởng Tâm Lôi)
 		if String(a.kind) != "heal_array": # Bạo Khí Đan Hương: mọi tuyệt kĩ đều tạo hương quanh người dùng (Tụ Linh Trận tự ghi quanh tâm trận)
 			u.lo_t = VK.BAO_KHI_DUR
 			u.lo_pos = float(u.pos)
@@ -842,6 +875,7 @@ static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
 		tg = z.focus
 		if int(z.shots) == 1 and bool(z.all):
 			dmg *= float(z.last_k)
+			b.show_fx("sk_crit_hit", u, tg, 0.0) # hình tạm Lục Mạch Quy Nhất: đạo cuối
 	else:
 		var tgs: Array = b.in_range(u, b.enemies, float(z.reach))
 		if tgs.is_empty():
@@ -1003,6 +1037,7 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 			e.nc_t = maxf(float(e.nc_t), float(a.dur))
 			if a.has("amp"): # Nhuyễn Cân Thực Cốt
 				e.nc_amp = maxf(amp(e), float(a.amp))
+				b.show_fx("sk_exec_spark", u, e, 0.0) # hình tạm: dấu dễ vỡ
 			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
 	return true
 
@@ -1037,6 +1072,7 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 							var mv: Vector2 = to_c.normalized() * step
 							o.pos = float(o.pos) + mv.x
 							o.row = float(o.row) + mv.y
+							b.show_fx("sk_chain_bolt", u, o, 0.9) # hình tạm Lôi Trận Hấp Dẫn: tia kéo
 		"heal_array": # Tụ Linh Trận: đồng đội đứng trong trận hồi máu
 			for o in b.units:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS and float(o.max_hp) - float(o.hp) > EPS:
@@ -1047,6 +1083,7 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 				for e in b.enemies:
 					if e.alive and float(b.dist(e, z)) <= float(z.r) + EPS:
 						ev.append([u, e, float(z.drain)])
+						b.show_fx("sk_bloom", u, e, 0.9) # hình tạm Tụ Linh hút máu
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).

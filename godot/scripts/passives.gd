@@ -62,9 +62,12 @@ const PRIMARY := {
 	"team_shield_pulse": ["amt"], "wave_buff": ["pct"], "on_kill_heal": ["pct"], "hit_slow_attacker": ["amt"],
 	"aura_power": ["pct"], "low_hp_dr": ["pct"], "heal_crit": ["rate"], "heal_dr": ["pct"],
 	"splash_up": ["r", "pct"], "lo_power": ["pct"], "first_strike": ["pct"],
+	"guard_behind": ["pct"], "tk_cast_heal": ["pct"], "kin_bond": ["atk", "dr", "crit"], "tk_charge_on_hurt": ["secs"],
+	"alone_bonus": ["dodge", "aspd"], "tk_execute": ["threshold", "refund"], "tk_charge_stacks": ["pct"],
+	"kin_link": ["pct"], "tk_ally_cdr": ["secs"],
 }
 ## Trường số nguyên (số mục tiêu, nhịp đòn): không nội suy, đổi thẳng ở Lv5.
-const INT_KEYS := ["n", "every"]
+const INT_KEYS := ["n", "every", "max"]
 ## Làm chậm gốc của Lôi phù sư (PassiveFx.slow_amount): Định Thân Phù Lv1–2 nội suy từ mức này lên Lv3.
 const BASE_SLOW := 0.25
 
@@ -104,14 +107,72 @@ static func fx_at(id: String, lv: int) -> Array:
 static var Q_SKILL := [1.0, 1.0, 1.2, 1.4]
 
 
+## Bình cảnh cấp bị động (spec v2 §5.3) theo cảnh giới [Luyện Khí, Trúc Cơ, Kết Đan]: cấp lưu trong u.skills vẫn tăng
+## khi hợp thành, nhưng cấp có hiệu lực = min(cấp, LV_CAP[realm]). Mặc định [5, 5, 5] = tắt; nhóm thử nghiệm [3, 5, 5].
+## (Spec đặt tên Game.PASSIVE_LV_CAP; đặt ở đây để trận, UI, xem trước và Game.skill_bonus dùng chung một hàm.)
+static var LV_CAP := [5, 5, 5]
+## Trường không nhân khi Đại Thành dù nằm trong PRIMARY (ngưỡng kích hoạt giữ nguyên, §5.4).
+const DAI_THANH_SKIP := ["threshold"]
+
+
+## Cấp có hiệu lực của bị động id trên u (0 nếu không có).
+static func eff_lv(u, id: String) -> int:
+	var lv: int = mini(VK.MAX_LV, int(u.get("skills", {}).get(id, 0)))
+	return mini(lv, int(LV_CAP[clampi(int(u.get("realm", 0)), 0, LV_CAP.size() - 1)]))
+
+
+## Bị động id của u đang Đại Thành: u đã Kết Đan và cấp hiệu lực = Lv5.
+static func is_dai_thanh(u, id: String) -> bool:
+	return int(u.get("realm", 0)) >= 2 and eff_lv(u, id) >= VK.MAX_LV
+
+
+## Hiệu ứng ở cấp lv, có Đại Thành (dt) nếu lv = 5: trường chính × VK.DAI_THANH_K (trừ DAI_THANH_SKIP, trường số nguyên),
+## hoặc giá trị "dai_thanh" khai báo riêng trong fx5. Xác suất ≤ 100%, làm chậm ≤ 90% (trần cộng dồn áp lúc dùng).
+static func fx_dt(id: String, lv: int, dt: bool) -> Array:
+	var out: Array = fx_at(id, lv)
+	var raw: Array = VK.PASSIVES[id].fx5
+	for i in out.size():
+		var c: Dictionary = out[i]
+		var over: Dictionary = c.get("dai_thanh", {})
+		c.erase("dai_thanh")
+		if not dt or lv < VK.MAX_LV:
+			continue
+		if over.is_empty() and i < raw.size():
+			over = raw[i].get("dai_thanh", {})
+		dt_apply(c, over)
+	return out
+
+
+## Áp Đại Thành lên một hiệu ứng c (Lv5): over không rỗng thì đè giá trị khai báo, rỗng thì nhân trường chính.
+static func dt_apply(c: Dictionary, over: Dictionary) -> void:
+	if not over.is_empty():
+		for k in over:
+			c[k] = over[k]
+		return
+	var keys: Array = PRIMARY.get(c.type, [])
+	if c.type == "thorns":
+		keys = ["pct", "flat"]
+	elif c.type == "slow_override":
+		keys = ["amt"]
+	for k in keys:
+		if c.has(k) and not INT_KEYS.has(k) and not DAI_THANH_SKIP.has(k):
+			c[k] = float(c[k]) * VK.DAI_THANH_K
+	if c.has("rate"):
+		c.rate = minf(float(c.rate), 1.0)
+	if c.type in ["slow_override", "hit_slow_attacker"] and c.has("amt"):
+		c.amt = minf(float(c.amt), 0.9)
+
+
 static func effects(u) -> Array:
 	var out: Array = []
 	var qm := float(Q_SKILL[clampi(int(u.get("q", 0)), 0, Q_SKILL.size() - 1)])
 	for id in u.skills:
 		if not effect_active(u, id):
 			continue
-		var lv: int = mini(VK.MAX_LV, int(u.skills[id]))
-		for e in fx_at(id, lv):
+		var lv: int = eff_lv(u, id)
+		if lv <= 0:
+			continue
+		for e in fx_dt(id, lv, is_dai_thanh(u, id)):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
 			if qm != 1.0:
@@ -149,6 +210,13 @@ static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 
 	if hid != "" and not u.skills.has(hid):
 		picks.append(hid)
 	return picks
+
+
+## Bảng chọn lượt bị động Kết Đan (thẻ đột phá): 3 thần thông của môn, thẻ "ult:<id>". Rỗng nếu đã có thần thông.
+static func offer_ult(u) -> Array:
+	if String(u.get("ult", "")) != "":
+		return []
+	return VK.SECT_ULTS.get(String(u.sect), []).map(func(id): return "ult:" + id)
 
 
 ## Chữ số gọn: 3.0 → "3", 0.25 → "0.25".
@@ -247,6 +315,26 @@ static func fx_text(e: Dictionary) -> String:
 			return "đòn nổ lan của Lôi phù sư rộng thêm %s ô, +%d%% sát thương lan (môn khác không có tác dụng)" % [num(e.r), roundi(e.pct * 100.0)]
 		"first_strike":
 			return "đòn đầu tiên lên mỗi yêu: +%d%% sát thương" % roundi(e.pct * 100.0)
+		"guard_behind":
+			return "đồng đội đứng sau lưng (trong %s ô, lệch hàng ≤ %s) giảm %d%% sát thương nhận" % [num(e.r), num(e.depth), roundi(e.pct * 100.0)]
+		"tk_cast_heal":
+			return "ra tuyệt kĩ thì hồi %d%% máu tối đa và nhận giáp cùng lượng" % roundi(e.pct * 100.0)
+		"kin_bond":
+			if e.has("crit"):
+				return "mỗi đồng môn khác trong %s ô: +%s%% tỉ lệ bạo kích (×%s), tối đa %d người" % [num(e.r), num(e.crit * 100.0), num(e.mult), int(e.max)]
+			return "mỗi đồng môn khác trong %s ô: +%d%% công và giảm %d%% sát thương nhận, tối đa %d người" % [num(e.r), roundi(e.atk * 100.0), roundi(e.dr * 100.0), int(e.max)]
+		"tk_charge_on_hurt":
+			return "mỗi lần mất %d%% máu tối đa: hồi chiêu tuyệt kĩ giảm %ss" % [roundi(e.step * 100.0), num(e.secs)]
+		"alone_bonus":
+			return "không có đồng đội trong %s ô: +%d%% né và +%d%% tốc đánh" % [num(e.r), roundi(e.dodge * 100.0), roundi(e.aspd * 100.0)]
+		"tk_execute":
+			return "tuyệt kĩ hạ ngay yêu thường dưới %d%% máu; mỗi yêu bị tuyệt kĩ hạ hoàn %d%% hồi chiêu (tối đa %d%% mỗi lần)" % [roundi(e.threshold * 100.0), roundi(e.refund * 100.0), roundi(VK.TK_REFUND_CAP * 100.0)]
+		"tk_charge_stacks":
+			return "mỗi đòn thường nạp 1 lôi ấn (tối đa %d); tuyệt kĩ dùng hết ấn, mỗi ấn +%s%% sát thương tuyệt kĩ" % [int(e.max), num(e.pct * 100.0)]
+		"kin_link":
+			return "cùng Lôi phù sư khác cách ≤ %s ô: mỗi %ss sét nối giữa hai người, %d%% công cho mọi yêu trên đường nối" % [num(e.r), num(e.every), roundi(e.pct * 100.0)]
+		"tk_ally_cdr":
+			return "ra tuyệt kĩ thì đồng đội trong %s ô giảm %ss hồi chiêu tuyệt kĩ" % [num(e.r), num(e.secs)]
 		"lo_power":
 			return "sau khi Đan sư dùng tuyệt kĩ, đồng đội quanh người đó (hoặc quanh Tụ Linh Trận nếu là chiêu ấy) được +%d%% công trong %s giây (môn khác không có tác dụng)" % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
 	return ""
@@ -254,13 +342,14 @@ static func fx_text(e: Dictionary) -> String:
 
 ## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng đang có
 ## ở cấp lv (fx_at). own = Passives.stat_active(u, id).
-static func summary(id: String, lv: int, own: bool) -> String:
+## dt = đang Đại Thành (is_dai_thanh): mô tả theo giá trị thật sau khi nhân.
+static func summary(id: String, lv: int, own: bool, dt := false) -> String:
 	var parts := []
 	var st := stat_note(id, lv, own)
 	if st != "":
 		parts.append(st)
 	var texts := []
-	for e in fx_at(id, lv):
+	for e in fx_dt(id, lv, dt):
 		texts.append(fx_text(e))
 	parts.append("; ".join(texts))
 	return " · ".join(parts)
@@ -276,6 +365,10 @@ static func tooltip(id: String, lv: int) -> String:
 		for e in fx_at(id, l):
 			texts.append(fx_text(e))
 		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, "; ".join(texts)])
+	var dtt := []
+	for e in fx_dt(id, VK.MAX_LV, true):
+		dtt.append(fx_text(e))
+	lines.append("%s Đại Thành (Lv5 khi Kết Đan): %s" % ["▸" if lv > VK.MAX_LV else "  ", "; ".join(dtt)])
 	if p.tier != "truc_co_hanh" and per != "":
 		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
 	return "\n".join(lines)

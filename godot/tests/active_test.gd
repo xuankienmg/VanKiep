@@ -7,6 +7,7 @@ const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Actives = preload("res://scripts/actives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
+const Passives = preload("res://scripts/passives.gd")
 const Bot = preload("res://tests/bot.gd")
 
 var fails := 0
@@ -34,6 +35,8 @@ func _init() -> void:
 	test_bao_khi()
 	test_boons()
 	test_hoa()
+	test_gd3()
+	test_gd4()
 	print("== Kết quả: %d FAIL" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -459,11 +462,17 @@ func test_sua_loi() -> void:
 	check(is_equal_approx(Actives.might(k), 0.54) and is_equal_approx(Actives.haste(k), 0.25 * 1.8), "Lv5 rồi Lv1: giữ buff mạnh hơn (%s)" % Actives.might(k))
 
 
+## Kiểu lò đan cũ của Bạo Khí Đan Hương (nay là tk_ally_cdr): gắn tay để giữ kiểm thử mã lò.
+func _inject_lo(u) -> void:
+	PassiveFx.setup(u, [{"type": "lo_power", "pct": 0.20, "src": "test.lo"}])
+
+
 func test_bao_khi() -> void:
-	print("== Bạo Khí Đan Hương sau mọi tuyệt kĩ + bán kính trận")
-	var sk := {"dan.kim_dan": 5}
+	print("== Lò đan (lo_power gắn tay) sau mọi tuyệt kĩ + bán kính trận")
+	var sk := {}
 	var b = arena([["dan", "dan.dai_hoan", 3.0, 1.0, 1, sk], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
 	var d = by_sect(b, "dan")
+	_inject_lo(d)
 	var kin = at(b, 3.0, 0.0)
 	var kout = at(b, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0)
 	check(Actives.cast(b, d, []), "Đại Hoàn Đan dùng được")
@@ -479,6 +488,7 @@ func test_bao_khi() -> void:
 	check(is_equal_approx(by_sect(b2, "kiem").lo_pow, 0.0), "Đan sư không có Bạo Khí: không buff")
 	var b3 = arena([["dan", "dan.nhuyen_can", 3.0, 1.0, 1, sk], ["kiem", "kiem.luu_tinh", 3.0, 0.0]])
 	dummy(b3, 3.0, 1.0)
+	_inject_lo(by_sect(b3, "dan"))
 	check(Actives.cast(b3, by_sect(b3, "dan"), []), "Nhuyễn Cân Tán dùng được")
 	PassiveFx.tick(b3, 0.1)
 	check(is_equal_approx(by_sect(b3, "kiem").lo_pow, 0.20), "Nhuyễn Cân Tán cũng kích hoạt Bạo Khí")
@@ -537,14 +547,15 @@ func test_boons() -> void:
 	check(u.boons.size() == 1 and u.boons[0].kind == "pas" and u.choice.size() > 0 and VK.PASSIVES.has(String(u.choice[0])), "Sang lượt bị động: thẻ là công pháp Trúc Cơ")
 	check(not g.pick_boon(u.id, u.choice[0]), "Lượt bị động: pick_boon từ chối")
 	check(g.choose_passive(u.id, u.choice[0]) and u.boons.is_empty() and u.choice.is_empty() and g.pending_choice_ids().is_empty(), "Chọn bị động xong: hết lượt")
-	# ---- Admin/test lên thẳng Kết Đan: tk1, pas1, tk2 (giai đoạn 1: Kết Đan không có lượt bị động) ----
+	# ---- Admin/test lên thẳng Kết Đan: tk1, pas1, tk2, pas2 (giai đoạn 3: lượt bị động Kết Đan = thần thông) ----
 	var g2 = Game.new(22)
 	var w = g2.make_unit("loi")
 	g2.units.append(w)
 	g2.set_pts(w, Game.KET_DAN_PTS, true)
 	var seq: Array = w.boons.map(func(e): return "%s%d" % [e.kind, int(e.realm)])
-	check(w.realm == 2 and seq == ["tk1", "pas1", "tk2"], "Nhảy thẳng Kết Đan: lượt tk1, pas1, tk2")
+	check(w.realm == 2 and seq == ["tk1", "pas1", "tk2", "pas2"], "Nhảy thẳng Kết Đan: lượt tk1, pas1, tk2, pas2")
 	g2.auto_choose_all()
+	check(String(w.ult) == String(VK.SECT_ULTS.loi[0]) and g2.stats.ket_dan == [VK.ult_name(w.ult)], "Lượt pas2: chọn thần thông đầu, ghi thống kê lúc chọn")
 	check(w.boons.is_empty() and w.choice.is_empty() and Actives.unit_buffs(w).size() + int(w.tk_lv) - 1 == 2, "auto_choose_all đi hết các lượt (chọn thẻ đầu: 2 Tăng lực)")
 	# ---- Đổi chiêu ----
 	var g3 = Game.new(23)
@@ -569,7 +580,7 @@ func test_boons() -> void:
 	check(mc.any(func(c): return String(c).begins_with("tks:") and String(c).contains("+")), "Đổi chiêu khi đã tối đa cấp và còn ô: tặng buff")
 	var full = {"sect": "the", "tk": "the.su_tu_hong", "tk_lv": 2, "tk_buffs": [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 2}]}
 	var fc: Array = Actives.offer_tk(full, r)
-	check(fc.has("tkb:lv") and fc.filter(func(c): return String(c).begins_with("tkb:")).size() == 1 and fc.size() == 3, "Hết ô buff: Tăng lực chỉ còn Thăng Cấp (+ Hoá + Đổi chiêu)")
+	check(fc.size() == 3 and fc.filter(func(c): return String(c).begins_with("tkb:")).size() == 1 and not fc.has("tkb:cd") and not fc.has("tkb:pow"), "Hết ô buff: vẫn 1 thẻ Tăng lực (buff chưa có → thay buff cũ) + Hoá + Đổi chiêu")
 	# ---- hợp thành cách (a) ----
 	var g4 = Game.new(24)
 	var lo = g4.make_unit("the")
@@ -906,3 +917,444 @@ func test_hoa() -> void:
 	check(bg.phase == "end" and bg.pending_choice_ids().is_empty(), "Bot ưu tiên Hoá chơi hết ván, không kẹt lượt")
 	if VERBOSE: print("  (bot Hoá: %d đệ tử đã Hoá, đợt %d)" % [bg.units.filter(func(x): return Actives.is_hoa(x)).size(), bg.wave])
 	Game.BOON_ON = was
+
+
+## Giai đoạn 3 (spec 2026-12-16 v2 §4–5): công pháp Trúc Cơ làm lại, thần thông Kết Đan, tương tác §5.4.
+func test_gd3() -> void:
+	print("== GĐ3: dữ liệu công pháp / thần thông")
+	var tc_types := {}
+	var lk_ok := true
+	for id in VK.PASSIVES:
+		var p: Dictionary = VK.PASSIVES[id]
+		for e in p.fx3:
+			if p.tier == "truc_co_mon":
+				tc_types[e.type] = true
+			elif p.tier == "luyen_khi" and not VK.LK_TYPES.has(e.type):
+				lk_ok = false
+	check(lk_ok, "Mọi bị động Luyện Khí chỉ dùng kiểu trong VK.LK_TYPES")
+	check(VK.LK_TYPES.all(func(t): return not tc_types.has(t)), "Kiểu Luyện Khí và công pháp Trúc Cơ môn rời nhau")
+	var all_txt := true
+	for id in VK.PASSIVES:
+		for lv in range(1, 6):
+			for e in Passives.fx_at(id, lv):
+				all_txt = all_txt and Passives.fx_text(e) != ""
+	check(all_txt, "Mọi bị động có mô tả ở mọi cấp")
+	check(VK.PASSIVES["the.dich_can"].stats == {} and VK.PASSIVES["kiem.lang_ba"].stats == {"aspd_pct": 10}, "Công pháp làm lại giữ chỉ số cũ")
+	var ult_ok := true
+	for sect in VK.SECT_KEYS:
+		var ids: Array = VK.SECT_ULTS[sect]
+		ult_ok = ult_ok and ids.size() == 3
+		for id in ids:
+			ult_ok = ult_ok and VK.ULTS.has(id) and String(VK.ULTS[id].sect) == sect and VK.ult_name(id) != "" and String(VK.ULTS[id].desc) != ""
+	check(ult_ok, "Mỗi môn 3 thần thông đủ tên/mô tả, đúng môn")
+	check(Game.unit_ult({"sect": "kiem", "realm": 2}) == "van_kiem" and Game.unit_ult({"sect": "kiem", "realm": 1}) == "" and Game.unit_ult({"sect": "kiem", "realm": 2, "ult": "kiem_vuc"}) == "kiem_vuc", "unit_ult: mặc định khi Kết Đan chưa chọn, rỗng dưới Kết Đan")
+	check(Game.unit_ult({"sect": "kiem", "realm": 2, "ult": "loi_bao"}) == "van_kiem", "unit_ult: thần thông khác môn không có hiệu lực")
+
+	print("== GĐ3: lượt thần thông Kết Đan + hợp thành")
+	var g = Game.new(31)
+	var w = g.make_unit("the")
+	g.units.append(w)
+	g.set_pts(w, Game.KET_DAN_PTS, true)
+	var guard := 0
+	while not w.boons.is_empty() and int(Game.boon_head(w).realm) < 2 and guard < 10:
+		guard += 1
+		if String(Game.boon_head(w).kind) == "tk":
+			g.pick_boon(w.id, w.choice[0])
+		else:
+			g.choose_passive(w.id, w.choice[0])
+		while not w.get("swap", []).is_empty():
+			g.resolve_swap(w.id, "")
+	g.pick_boon(w.id, w.choice[0]) # lượt tk Kết Đan
+	check(w.choice == ["ult:kim_than", "ult:ban_thach", "ult:ho_giao"], "Lượt bị động Kết Đan: 3 thần thông của môn")
+	check(not g.can_begin_battle() or not g.pending_choice_ids().is_empty(), "Còn lượt thần thông: chưa vào trận")
+	check(g.choose_passive(w.id, "ult:ho_giao") and w.ult == "ho_giao" and w.boons.is_empty() and g.stats.ket_dan == ["Hộ Giáo Pháp Tướng"], "Chọn Hộ Giáo: lưu u.ult, ghi thống kê")
+	check(Game.merged_ult({"sect": "the", "realm": 2, "ult": "kim_than"}, {"sect": "the", "ult": "ho_giao"}) == "kim_than", "Hợp thành: đích có thần thông thì giữ")
+	check(Game.merged_ult({"sect": "the", "realm": 2, "ult": ""}, {"sect": "the", "ult": "ho_giao"}) == "ho_giao", "Đích Kết Đan chưa có: lấy của nguồn")
+	check(Game.merged_ult({"sect": "the", "realm": 1, "ult": ""}, {"sect": "the", "ult": "ho_giao"}) == "", "Đích dưới Kết Đan: bỏ thần thông nguồn (cách (a))")
+	var gm = Game.new(32)
+	var t1 = gm.make_unit("the")
+	var d1 = gm.make_unit("the")
+	t1.pos = 3.0
+	d1.pos = 4.0
+	t1.realm = 1
+	d1.realm = 2
+	d1.ult = "ban_thach"
+	gm.units.append_array([t1, d1])
+	var pv: Dictionary = gm.merge_preview(t1.id, d1.id)
+	check(String(pv.ult_lost) == "Bàn Thạch Trấn Địa" and "\n".join(Game.merge_preview_lines(pv)).contains("Mất:"), "Xem trước: ghi Mất thần thông của nguồn")
+
+	print("== GĐ3: Long Tượng (guard_behind)")
+	var b = arena([["the", "the.su_tu_hong", 3.5, 1.0, 1, {"the.long_tuong": 5}], ["kiem", "kiem.luu_tinh", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 4.5, 1.0]])
+	var e = dummy(b, 6.0)
+	var back = at(b, 3.0, 1.0)
+	var front = at(b, 4.5, 1.0)
+	check(is_equal_approx(PassiveFx.guard_dr(b, back), 0.25) and is_equal_approx(PassiveFx.guard_dr(b, front), 0.0), "Lv5: người đứng sau giảm 25%, người đứng trước không")
+	back.max_hp = 1000.0
+	back.hp = 1000.0
+	b.hit(e, back, 10.0)
+	check(is_equal_approx(1000.0 - back.hp, 7.5), "Đòn 10 vào người sau lưng → 7,5")
+	back.row = 0.2
+	check(is_equal_approx(PassiveFx.guard_dr(b, back), 0.0), "Lệch hàng > 0,6: không được che")
+
+	print("== GĐ3: Dịch Cân (tk_cast_heal) + Bạo Khí (tk_ally_cdr)")
+	var b2 = arena([["the", "the.su_tu_hong", 3.0, 1.0, 1, {"the.dich_can": 5}]])
+	dummy(b2, 3.5)
+	var th = b2.units[0]
+	th.hp = th.max_hp * 0.5
+	var sh0: float = th.shield
+	check(Actives.cast(b2, th, []), "Sư Tử Hống dùng được")
+	check(is_equal_approx(th.hp, th.max_hp * 0.68) and is_equal_approx(th.shield - sh0, th.max_hp * 0.18), "Lv5: hồi 18% máu và nhận giáp cùng lượng")
+	var b3 = arena([["dan", "dan.dai_hoan", 3.0, 1.0, 1, {"dan.kim_dan": 5}], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 6.0, 1.0]])
+	var near = at(b3, 3.0, 0.0)
+	var far = at(b3, 6.0, 1.0)
+	for o in [near, far]:
+		o.act_next = 10.0
+		o.tk_last = 0.0
+	Actives.cast(b3, by_sect(b3, "dan"), [])
+	check(is_equal_approx(near.act_next, 8.2) and is_equal_approx(far.act_next, 10.0), "Bạo Khí Lv5: đồng đội trong 2,0 giảm 1,8s hồi chiêu")
+
+	print("== GĐ3: Kim Cang Phục Ma / Vạn Hoa (kin_bond)")
+	var b4 = arena([["the", "the.su_tu_hong", 3.0, 1.0, 1, {"the.phuc_ma": 5}], ["the", "the.su_tu_hong", 3.0, 0.0], ["the", "the.su_tu_hong", 4.0, 1.0], ["the", "the.su_tu_hong", 5.0, 1.0]])
+	var e4 = dummy(b4, 3.5)
+	var pm = at(b4, 3.0, 1.0)
+	check(PassiveFx.kin_count(b4, pm, Passives.fx_at("the.phuc_ma", 5)[0]) == 2, "2 Thể tu trong 1,5 (người ở 5,0 ngoài tầm)")
+	check(is_equal_approx(PassiveFx.strike(b4, pm, e4, 10.0)[0], 12.0), "Lv5: +10% công mỗi người → 12")
+	pm.max_hp = 1000.0
+	pm.hp = 1000.0
+	b4.hit(e4, pm, 10.0)
+	check(is_equal_approx(1000.0 - pm.hp, 8.0), "Lv5: giảm 10% sát thương mỗi người → 8")
+	var b5 = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0, 1, {"kiem.van_hoa": 5}], ["kiem", "kiem.luu_tinh", 3.0, 0.0], ["kiem", "kiem.luu_tinh", 4.0, 2.0]])
+	var e5 = dummy(b5, 3.5)
+	var vh = at(b5, 3.0, 1.0)
+	var tot := 0.0
+	for i in 7:
+		tot += PassiveFx.strike(b5, vh, e5, 10.0)[0]
+	check(is_equal_approx(tot, 6 * 10.0 + 25.0), "Vạn Hoa Lv5 với 2 đồng môn: 16% → đòn thứ 7 bạo ×2,5")
+
+	print("== GĐ3: Hộ Pháp Kim Thân (tk_charge_on_hurt) + sàn hồi chiêu")
+	var b6 = arena([["the", "the.su_tu_hong", 3.0, 1.0, 1, {"the.ho_phap": 5}]])
+	var e6 = dummy(b6, 6.0)
+	var hp6 = b6.units[0]
+	hp6.max_hp = 100.0
+	hp6.hp = 100.0
+	hp6.act_next = 10.0
+	hp6.tk_last = 0.0
+	b6.hit(e6, hp6, 10.0)
+	check(is_equal_approx(hp6.act_next, 9.3), "Mất 10% máu: hồi chiêu −0,7s")
+	b6.hit(e6, hp6, 25.0)
+	check(is_equal_approx(hp6.act_next, 7.9) and is_equal_approx(hp6.hurt_acc, 5.0), "Mất 25%: −1,4s, giữ phần dư 5%")
+	hp6.tk_last = 9.0
+	hp6.act_next = 10.6
+	b6.hit(e6, hp6, 20.0)
+	check(is_equal_approx(hp6.act_next, 10.5), "Không về trước lần thi triển + 1,5s")
+
+	print("== GĐ3: Lăng Ba Vi Bộ (alone_bonus)")
+	var b7 = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0, 1, {"kiem.lang_ba": 5}], ["the", "the.su_tu_hong", 1.0, 1.0]])
+	var e7 = dummy(b7, 6.0)
+	var lb = by_sect(b7, "kiem")
+	check(is_equal_approx(PassiveFx.aspd_bonus(b7, lb), 0.25), "Một mình: +25% tốc đánh")
+	lb.max_hp = 1000.0
+	lb.hp = 1000.0
+	for i in 10:
+		b7.hit(e7, lb, 1.0)
+	check(is_equal_approx(1000.0 - lb.hp, 6.0), "Lv5: né 40% → 10 đòn chỉ trúng 6")
+	by_sect(b7, "the").pos = 3.5
+	check(is_equal_approx(PassiveFx.aspd_bonus(b7, lb), 0.0), "Có đồng đội trong 1,0: mất thưởng")
+
+	print("== GĐ3: Tru Tiên Kiếm Ý (tk_execute)")
+	var b8 = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0, 1, {"kiem.tru_tien": 5}]])
+	var tt = b8.units[0]
+	var e8 = dummy(b8, 3.5)
+	e8.max_hp = 100.0
+	e8.hp = 40.0
+	b8.hit(tt, e8, 5.0)
+	check(is_equal_approx(e8.hp, 35.0), "Đòn thường không kết liễu")
+	b8.hit(tt, e8, 6.0, false, 1)
+	check(e8.hp <= 0.0 and e8.has("tk_kill"), "Đòn tuyệt kĩ đưa yêu dưới 30% → kết liễu, ghi người hạ")
+	var eb = dummy(b8, 3.5, 1.0, true)
+	eb.max_hp = 100.0
+	eb.hp = 35.0
+	b8.hit(tt, eb, 6.0, false, 1)
+	check(is_equal_approx(eb.hp, 29.0), "Boss không bị kết liễu")
+	tt.tk_cid = 1
+	tt.tk_cdv = 6.0
+	tt.tk_ref = 0.0
+	tt.tk_last = 0.0
+	tt.act_next = 6.0
+	var ks: Array = []
+	for i in 3:
+		var ek = dummy(b8, 3.5)
+		ek["tk_kill"] = [tt, 1]
+		b8._enemy_dead(ek)
+		ks.append(snappedf(float(tt.act_next), 0.001))
+	check(ks == [4.5, 3.0, 3.0], "Mỗi yêu hoàn 25%%, trần 50%% mỗi lần thi triển (%s)" % str(ks))
+	var eo = dummy(b8, 3.5)
+	eo["tk_kill"] = [tt, 0]
+	tt.tk_ref = 0.0
+	b8._enemy_dead(eo)
+	check(is_equal_approx(tt.act_next, 3.0), "Yêu hạ bởi lần thi triển cũ: không hoàn")
+
+	print("== GĐ3: Chưởng Tâm Lôi (tk_charge_stacks) + nhãn tuyệt kĩ")
+	var b9 = arena([["loi", "loi.tich_ta", 3.0, 1.0, 1, {"loi.ho_the": 5}]])
+	var e9 = dummy(b9, 3.5)
+	var ct = b9.units[0]
+	for i in 12:
+		PassiveFx.after_attack(b9, ct, [e9], [])
+	check(int(ct.lt_st) == 10, "Mỗi đòn thường 1 lôi ấn, tối đa 10")
+	PassiveFx.on_tk_cast(b9, ct)
+	check(is_equal_approx(ct.tk_mul, 1.8) and int(ct.lt_st) == 0, "Ra tuyệt kĩ: dùng hết 10 ấn → ×1,8")
+	ct.tk_cid = 4
+	var ev9: Array = [[ct, e9, 10.0], [e9, ct, 3.0]]
+	b9._tag_tk(ev9, 0)
+	check(is_equal_approx(ev9[0][2], 18.0) and int(ev9[0][4]) == 4 and ev9[1].size() == 3, "Nhãn tuyệt kĩ: nhân hệ số, gắn số lần thi triển; bỏ qua đòn của yêu")
+
+	print("== GĐ3: Cửu Thiên Lôi Ngục (kin_link)")
+	var b10 = arena([["loi", "loi.tich_ta", 3.0, 0.0, 1, {"loi.loi_nguc": 5}], ["loi", "loi.tich_ta", 3.0, 2.0]])
+	var on = dummy(b10, 3.0, 1.0)
+	var off = dummy(b10, 4.0, 1.0)
+	b10.t = 1.0
+	var ev10: Array = []
+	PassiveFx.links(b10, ev10)
+	var src = at(b10, 3.0, 0.0)
+	check(ev10.size() == 1 and ev10[0][1] == on and is_equal_approx(ev10[0][2], src.dmg * 0.5), "Sét nối trúng yêu trên đường nối, 50% công đầu có công pháp")
+	check(is_equal_approx(b10.link_next, 2.0), "Nhịp kế sau 1s")
+	var ev10b: Array = []
+	PassiveFx.links(b10, ev10b)
+	check(ev10b.is_empty(), "Chưa tới nhịp: không đánh")
+	check(off != null and is_equal_approx(PassiveFx.seg_dist(off, src, at(b10, 3.0, 2.0)), 1.0), "Khoảng cách tới đoạn nối")
+
+	print("== GĐ3: thần thông trong trận")
+	var b11 = arena([["the", "the.su_tu_hong", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.5, 1.0], ["kiem", "kiem.luu_tinh", 5.0, 1.0]])
+	var hg = by_sect(b11, "the")
+	hg.ult = "ho_giao"
+	var e11 = dummy(b11, 6.0)
+	var kn = at(b11, 3.5, 1.0)
+	var kf = at(b11, 5.0, 1.0)
+	for o in [hg, kn, kf]:
+		o.max_hp = 1000.0
+		o.hp = 1000.0
+	b11.hit(e11, kn, 10.0)
+	check(is_equal_approx(1000.0 - kn.hp, 7.5) and is_equal_approx(1000.0 - hg.hp, 1.75), "Hộ Giáo: đồng đội gần chịu 75%, Thể tu chịu 25% × (1 − 30%)")
+	b11.hit(e11, kf, 10.0)
+	check(is_equal_approx(1000.0 - kf.hp, 10.0), "Đồng đội ngoài 1,5: không chuyển")
+	hg.hp = 1000.0
+	b11.hit(e11, hg, 10.0)
+	check(is_equal_approx(1000.0 - hg.hp, 7.0), "Thể tu Hộ Giáo tự giảm 30%")
+	var b12 = arena([["the", "the.su_tu_hong", 3.0, 1.0]])
+	var bt = b12.units[0]
+	bt.ult = "ban_thach"
+	var en = dummy(b12, 4.0)
+	var ef = dummy(b12, 5.0)
+	var ebs = dummy(b12, 3.5, 1.0, true)
+	var ev12: Array = []
+	b12._ult_tick(bt, [], ev12)
+	check(is_equal_approx(en.stun_t, 1.0) and is_equal_approx(ebs.stun_t, 0.5) and is_equal_approx(ef.stun_t, 0.0), "Bàn Thạch: choáng 1s trong 1,2 (boss 0,5s)")
+	check(ev12.size() == 2 and is_equal_approx(ev12[0][2], bt.max_hp * 0.08), "Bàn Thạch: sát thương 8% máu tối đa")
+	var b13 = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0]])
+	var dh = b13.units[0]
+	dh.ult = "doan_hon"
+	var e1 = dummy(b13, 3.5)
+	var e2 = dummy(b13, 4.0)
+	e1.hp = 100.0
+	e2.hp = 200.0
+	var ev13: Array = []
+	b13._ult_tick(dh, [e1, e2], ev13)
+	check(ev13.size() == 1 and ev13[0][1] == e2 and is_equal_approx(ev13[0][2], dh.dmg * 4.0), "Đoạn Hồn: chém yêu nhiều máu nhất ×4")
+	dh.ult = "kiem_vuc"
+	b13.step()
+	check(is_equal_approx(e1.kv, 0.2), "Kiếm Vực: yêu trong tầm +20%")
+	var ek0 := {"kv": 0.2}
+	check(is_equal_approx(b13.enemy_dmg(ek0, 10.0), 12.0), "Kiếm Vực: 10 → 12")
+	var ek1 := {"kv": 0.2, "nc_amp": 0.3, "nc_t": 1.0}
+	check(is_equal_approx(b13.enemy_dmg(ek1, 10.0), 13.5), "Kiếm Vực + Nhuyễn Cân: trần chung +35%")
+	var b14 = arena([["loi", "loi.tich_ta", 3.0, 1.0]])
+	var lk = b14.units[0]
+	lk.ult = "loi_kiep"
+	var hs: Array = []
+	for i in 4:
+		var x = dummy(b14, 4.0 + i * 0.3)
+		x.hp = 10.0 * (i + 1)
+		hs.append(x)
+	var ev14: Array = []
+	b14._ult_tick(lk, [], ev14)
+	check(ev14.size() == 3 and ev14[0][1] == hs[3] and ev14[2][1] == hs[1] and is_equal_approx(ev14[0][2], 15.0 * lk.pm), "Lôi Kiếp: 3 yêu nhiều máu nhất, 15 × hệ số tu vi")
+	var gl = Game.new(33)
+	var ul = gl.make_unit("loi")
+	ul.realm = 2
+	var a0: float = gl.u_aspd(ul)
+	ul.ult = "loi_bao"
+	check(is_equal_approx(gl.u_aspd(ul), a0 * 1.4), "Lôi Bạo Thể: +40% tốc đánh")
+	var b15 = arena([["loi", "loi.tich_ta", 3.0, 1.0]])
+	var lb2 = b15.units[0]
+	var tg15 = dummy(b15, 4.0)
+	var far15 = dummy(b15, 4.0 + VK.LOI_SPLASH_R * 1.5)
+	var ev15: Array = []
+	b15._loi_splash(lb2, tg15, 0.25, ev15)
+	var n_off := ev15.size()
+	lb2.ult = "loi_bao"
+	ev15.clear()
+	b15._loi_splash(lb2, tg15, 0.25, ev15)
+	check(n_off == 0 and ev15.size() == 1 and ev15[0][1] == far15, "Lôi Bạo Thể: nổ lan rộng gấp đôi")
+	var b16 = arena([["dan", "dan.dai_hoan", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 6.0, 1.0]])
+	var vl = by_sect(b16, "dan")
+	vl.ult = "van_linh"
+	for o in b16.units:
+		o.hp = o.max_hp * 0.5
+	b16._ult_tick(vl, [], [])
+	check(b16.units.all(func(o): return is_equal_approx(o.hp, o.max_hp * 0.7)), "Vạn Linh: cả đội +20% máu tối đa")
+
+	print("== GĐ3: Độc Kinh")
+	var b17 = arena([["dan", "dan.dai_hoan", 3.0, 1.0], ["kiem", "kiem.luu_tinh", 3.5, 1.0], ["kiem", "kiem.luu_tinh", 6.0, 1.0]])
+	var dk = by_sect(b17, "dan")
+	dk.ult = "doc_kinh"
+	var e17 = dummy(b17, 3.6)
+	for i in 4:
+		PassiveFx.after_attack(b17, dk, [e17], [])
+	check(e17.get("dk", []).size() == 3 and float(e17.get("psn_t", 0.0)) <= 0.0, "Độc Kinh: tối đa 3 lớp, không dùng ô độc thường")
+	PassiveFx.apply_poison(e17, dk, 99.0, 3.0)
+	check(float(e17.get("psn_t", 0.0)) <= 0.0, "Đủ 3 lớp: độc thường mới không chen vào")
+	var w0: float = float(e17.dk[0].ps)
+	PassiveFx.apply_dk(e17, dk, w0 * 2.0, 1.0)
+	check(e17.dk.size() == 3 and e17.dk.any(func(l): return is_equal_approx(float(l.ps), w0 * 2.0)), "Lớp mạnh hơn thay lớp yếu nhất")
+	var hp0: float = e17.hp
+	var sum := 0.0
+	for l in e17.dk:
+		sum += float(l.ps) * 0.1
+	PassiveFx.tick_poison(b17, 0.1)
+	check(absf((hp0 - e17.hp) - sum) < 1e-6, "Mỗi lớp trừ máu riêng")
+	var nk = at(b17, 3.5, 1.0)
+	var fk = at(b17, 6.0, 1.0)
+	nk.hp = nk.max_hp * 0.5
+	fk.hp = fk.max_hp * 0.5
+	dk.hp = dk.max_hp * 0.5
+	b17._enemy_dead(e17)
+	check(is_equal_approx(nk.hp, nk.max_hp * 0.53) and is_equal_approx(fk.hp, fk.max_hp * 0.5) and e17.dk.is_empty(), "Yêu chết còn Độc Kinh: đồng đội trong 1,5 hồi 3% (một lần)")
+	var b18 = arena([["the", "the.su_tu_hong", 3.0, 1.0]])
+	var kt = b18.units[0]
+	kt.ult = "kim_than"
+	b18.hit(dummy(b18, 6.0), kt, kt.max_hp * 2.0)
+	check(is_equal_approx(kt.hp, 1.0) and kt.kt_used, "Kim Thân vẫn giữ 1 máu (ult là id)")
+	print("== GĐ3: bot chọn thần thông mới đi trọn ván")
+	var was := Game.BOON_ON
+	Game.BOON_ON = true
+	for k in [1, 2]:
+		Bot.ULT_PICK = k
+		var bg = Bot.play(40 + k, {})
+		var picked: Array = bg.units.filter(func(x): return String(x.get("ult", "")) != "").map(func(x): return String(x.ult))
+		check(bg.phase == "end" and bg.pending_choice_ids().is_empty() and picked.all(func(id): return VK.SECT_ULTS[VK.ULTS[id].sect][k] == id), "Bot chọn thần thông thứ %d chơi hết ván (%s, đợt %d)" % [k + 1, ", ".join(picked), bg.wave])
+	Bot.ULT_PICK = 0
+	Game.BOON_ON = was
+
+
+## Id bị động đầu tiên có hiệu ứng kiểu t (Lv5).
+func _pid(t: String) -> String:
+	for id in VK.PASSIVES:
+		if VK.PASSIVES[id].fx5.any(func(e): return e.type == t):
+			return id
+	return ""
+
+
+func test_gd4() -> void:
+	print("== GĐ4: Đại Thành")
+	var es := _pid("extra_strike")
+	var r5: float = float(Passives.fx_at(es, 5)[0].rate)
+	var u := {"sect": String(VK.PASSIVES[es].get("sect", "the")), "realm": 2, "q": 0, "skills": {es: 5}}
+	check(Passives.is_dai_thanh(u, es), "Kết Đan + Lv5: Đại Thành")
+	var eff: Array = Passives.effects(u).filter(func(e): return e.src == es)
+	check(is_equal_approx(float(eff[0].rate), minf(1.0, r5 * VK.DAI_THANH_K)), "Đại Thành nhân trường chính ×DAI_THANH_K")
+	check(is_equal_approx(float(eff[0].dmg_pct), float(Passives.fx_at(es, 5)[0].dmg_pct)), "Trường phụ giữ nguyên")
+	u.realm = 1
+	check(not Passives.is_dai_thanh(u, es) and is_equal_approx(float(Passives.effects(u).filter(func(e): return e.src == es)[0].rate), r5), "Trúc Cơ: không Đại Thành")
+	u.realm = 2
+	u.skills[es] = 4
+	check(not Passives.is_dai_thanh(u, es), "Lv4: không Đại Thành")
+	var th := _pid("thorns")
+	var dt: Array = Passives.fx_dt(th, 5, true)
+	check(float(dt[0].rate) <= 1.0 + 1e-9, "Đại Thành: xác suất tối đa 100%")
+	var ex := _pid("tk_execute")
+	var dte: Dictionary = Passives.fx_dt(ex, 5, true)[0]
+	check(is_equal_approx(float(dte.threshold), float(Passives.fx_at(ex, 5)[0].threshold)) and is_equal_approx(float(dte.refund), float(Passives.fx_at(ex, 5)[0].refund) * VK.DAI_THANH_K), "Ngưỡng kết liễu không nhân, phần hoàn nhân")
+	var kb := _pid("kin_bond")
+	check(int(Passives.fx_dt(kb, 5, true)[0].max) == int(Passives.fx_at(kb, 5)[0].max), "Trường số nguyên (max) không nhân")
+	var ov: Dictionary = Passives.fx_at(es, 5)[0].duplicate()
+	Passives.dt_apply(ov, {"rate": 0.9})
+	check(is_equal_approx(float(ov.rate), 0.9) and is_equal_approx(float(ov.dmg_pct), float(Passives.fx_at(es, 5)[0].dmg_pct)), "Khai báo dai_thanh riêng thay cho phép nhân")
+	check(Passives.tooltip(es, 6).contains("▸ Đại Thành") and Passives.tooltip(es, 5).contains("Đại Thành"), "Tooltip có dòng Đại Thành, đánh dấu khi đang Đại Thành")
+
+	print("== GĐ4: bình cảnh cấp bị động")
+	var st := ""
+	for id in VK.PASSIVES:
+		if int(VK.PASSIVES[id].stats.get("aspd_pct", 0)) > 0 and VK.PASSIVES[id].has("sect"):
+			st = id
+			break
+	var w := {"sect": String(VK.PASSIVES[st].get("sect", "")), "realm": 0, "q": 0, "skills": {st: 5}}
+	if w.sect == "":
+		w.sect = "the"
+	check(Passives.eff_lv(w, st) == 5, "Mặc định [5,5,5]: cấp hiệu lực = cấp")
+	var hp5 := Game.skill_bonus(w, "aspd_pct")
+	Passives.LV_CAP = [3, 5, 5]
+	check(Passives.eff_lv(w, st) == 3 and int(w.skills[st]) == 5, "Luyện Khí giới hạn Lv3, cấp lưu vẫn 5")
+	check(hp5 > 0 and Game.skill_bonus(w, "aspd_pct") * 5 == hp5 * 3, "Chỉ số bị động theo cấp hiệu lực")
+	w.realm = 1
+	check(Passives.eff_lv(w, st) == 5, "Trúc Cơ: hết giới hạn")
+	w.realm = 0
+	var lim := Passives.effects(w).filter(func(e): return e.src == st)
+	var ref := Passives.fx_at(st, 3)
+	var same := lim.size() == ref.size()
+	for i in mini(lim.size(), ref.size()):
+		for key in ref[i]:
+			same = same and str(lim[i].get(key)) == str(ref[i][key])
+	check(same and not ref.is_empty(), "Hiệu ứng trong trận theo cấp hiệu lực")
+	Passives.LV_CAP = [5, 5, 5]
+
+	print("== GĐ4: thay buff khi đủ ô")
+	var g = Game.new(41)
+	var k = g.make_unit("kiem")
+	g.units.append(k)
+	k.tk = "kiem.dai_canh"
+	k.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}]
+	k.boons = [{"realm": 2, "kind": "tk"}]
+	var free := ""
+	for b in VK.TK_BUFFS:
+		if b != "lv" and not ["cd", "pow"].has(b) and Actives.buff_ok("kiem.dai_canh", b, 1):
+			free = b
+			break
+	var card := "tkb:" + free
+	k.choice = [card, "tkb:lv", "tks:kiem.luu_tinh"]
+	check(Game.needs_replace(k, card) and not Game.needs_replace(k, "tkb:lv"), "Đủ 2 buff: Tăng lực mới cần thay, Thăng Cấp thì không")
+	check(Actives.card_text(card, k)[1].contains("thay"), "Chữ thẻ báo phải thay buff cũ")
+	check(not g.pick_boon(k.id, card) and k.choice.size() == 3, "Không nêu buff bị thay: từ chối, không tiêu lượt")
+	var ver := Game.choice_ver(k)
+	check(not g.pick_boon(k.id, card, "pow", ver + 1) and k.choice.size() == 3, "Sai phiên bản bảng: từ chối")
+	check(g.pick_boon(k.id, card, "pow", ver), "Thay Uy Lực bằng buff mới")
+	var ids: Array = Actives.unit_buffs(k)
+	check(ids == ["cd", free] and int(k.tk_buffs[1].realm) == 2, "Buff mới vào chỗ buff cũ, mốc nhận = cảnh giới lượt")
+	check(not g.pick_boon(k.id, card, "cd", ver), "Nhấn kép sau khi đã chọn: từ chối")
+	var hits := 0
+	var r := RandomNumberGenerator.new()
+	for i in 30:
+		r.seed = i
+		if Actives.offer_tk(k, r).any(func(c): return String(c).begins_with("tkb:") and c != "tkb:lv"):
+			hits += 1
+	check(hits > 0, "Đủ ô buff vẫn có thể rút Tăng lực (thay buff)")
+
+	print("== GĐ4: Tái Ngộ ở bảng thần thông cố định")
+	var g2 = Game.new(42, {"offer_reroll": true})
+	var t = g2.make_unit("the")
+	g2.units.append(t)
+	t.realm = 2
+	t.boons = [{"realm": 2, "kind": "pas"}]
+	t.choice = Passives.offer_ult(t)
+	check(not g2.can_reroll_offer(t.id) and not g2.offer_reroll_used, "Bảng thần thông: không Tái Ngộ, không tiêu lượt")
+
+	print("== GĐ4: bot 4 chiến lược")
+	var keep_p: String = Bot.BOON_PICK
+	var keep_b := Game.BOON_ON
+	Game.BOON_ON = true
+	for mode in ["first", "hoa", "random", "synergy"]:
+		Bot.BOON_PICK = mode
+		var ga = Bot.play(7, {})
+		var gb = Bot.play(7, {})
+		check(ga.phase == "end" and ga.wave == gb.wave and ga.stones == gb.stones and ga.units.size() == gb.units.size(), "Bot %s chơi hết ván, cùng seed cùng kết quả" % mode)
+	Bot.BOON_PICK = keep_p
+	Game.BOON_ON = keep_b

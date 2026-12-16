@@ -37,6 +37,14 @@ func arena(specs: Array) -> Array:
 	return [b, add_dummy(b, 3.5, 1.0)]
 
 
+## Gắn tay hiệu ứng effs cho đệ tử u trong trận (kiểu cũ không còn bị động nào dùng sau khi làm lại công pháp,
+## spec 2026-12-16 v2 §4.2 — vẫn giữ mã và kiểm thử).
+func inject(u, effs: Array) -> void:
+	for e in effs:
+		e["src"] = "test." + String(e.type)
+	PassiveFx.setup(u, effs)
+
+
 ## Thêm một yêu đứng im, không đánh, máu khổng lồ.
 func add_dummy(b, pos: float, row: float):
 	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
@@ -465,8 +473,9 @@ func test_fx_attack() -> void:
 	a2b[0].step()
 	check(absf((1e9 - e2c.hp) - 0.55 * a2b[0].units[0].dmg) < 0.01 and absf((1e9 - e2d.hp) - 0.55 * a2b[0].units[0].dmg) < 0.01, "Lv5: nảy ×2, mỗi đòn nảy 55%")
 
-	print("== Hiệu ứng: bạo kích (Vạn Hoa Kiếm Trận Lv3)")
-	var a3 := arena([["kiem", {"kiem.van_hoa": 3}, 3.0, 1.0]])
+	print("== Hiệu ứng: bạo kích (gắn tay 10%)")
+	var a3 := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a3[0].units[0], [{"type": "crit", "rate": 0.10, "mult": 2.5}])
 	run_attacks(a3[0], a3[0].units[0], 10)
 	check(vfx_count(a3[0], "sk_crit_hit") == 1 and absf((1e9 - a3[1].hp) - 11.5 * a3[0].units[0].dmg) < 0.01, "10 đòn: đúng 1 lần bạo kích (đòn 10), ×2,5 → 9d + 2,5d")
 
@@ -526,26 +535,31 @@ func test_fx_attack() -> void:
 		check(is_equal_approx(a8[1].slow_amt, pair[1]), "Định Thân Phù Lv%d: chậm %d%%" % [pair[0], int(pair[1] * 100)])
 
 	print("== Hiệu ứng: sát thương theo trạng thái mục tiêu")
-	var a9 := arena([["the", {"the.phuc_ma": 3}, 3.0, 1.0]])
+	var a9 := arena([["the", {}, 3.0, 1.0]])
 	var u9 = a9[0].units[0]
+	inject(u9, [{"type": "bonus_vs_status", "pct": 0.30}])
 	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 10.0), "Phục Ma: yêu bình thường → 10")
 	a9[1].stun_t = 1.0
 	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 13.0), "Phục Ma Lv3: yêu đang choáng +30% → 13")
-	var a9b := arena([["the", {"the.phuc_ma": 5}, 3.0, 1.0]])
+	var a9b := arena([["the", {}, 3.0, 1.0]])
+	inject(a9b[0].units[0], [{"type": "bonus_vs_status", "pct": 0.60}])
 	a9b[1].slow_t = 1.0
 	check(is_equal_approx(PassiveFx.strike(a9b[0], a9b[0].units[0], a9b[1], 10.0)[0], 16.0), "Phục Ma Lv5: yêu đang chậm +60% → 16")
-	var a10 := arena([["kiem", {"kiem.tru_tien": 3}, 3.0, 1.0]])
+	var a10 := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a10[0].units[0], [{"type": "execute", "pct": 0.50, "threshold": 0.30}])
 	a10[1].hp = a10[1].max_hp * 0.2
 	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 15.0), "Tru Tiên Lv3: yêu dưới 30% máu +50% → 15")
 	a10[1].hp = a10[1].max_hp * 0.35
 	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 10.0), "Tru Tiên Lv3: 35% máu chưa tới ngưỡng 30%")
-	var a10b := arena([["kiem", {"kiem.tru_tien": 5}, 3.0, 1.0]])
+	var a10b := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a10b[0].units[0], [{"type": "execute", "pct": 1.00, "threshold": 0.40}])
 	a10b[1].hp = a10b[1].max_hp * 0.35
 	check(is_equal_approx(PassiveFx.strike(a10b[0], a10b[0].units[0], a10b[1], 10.0)[0], 20.0), "Tru Tiên Lv5: ngưỡng 40%, +100% → 20")
 
-	print("== Hiệu ứng: hồi máu khi đánh (Dịch Cân Kinh Lv3)")
-	var a11 := arena([["the", {"the.dich_can": 3}, 3.0, 1.0]])
+	print("== Hiệu ứng: hồi máu khi đánh (gắn tay 3 máu)")
+	var a11 := arena([["the", {}, 3.0, 1.0]])
 	var u11 = a11[0].units[0]
+	inject(u11, [{"type": "on_hit_heal", "flat": 3.0}])
 	u11.hp = u11.max_hp - 10.0
 	a11[0].step()
 	check(is_equal_approx(u11.hp, u11.max_hp - 7.0), "Mỗi đòn đánh hồi 3 máu")
@@ -915,7 +929,7 @@ func test_fx_heal() -> void:
 	print("== Đan sư: Cửu Chuyển Hoàn Hồn Đan")
 	var ar := arena([["dan", {}, 2.0, 1.0], ["kiem", {}, 3.0, 1.0]])
 	var rd = at(ar[0], "dan", 2.0, 1.0)
-	rd.ult = true
+	rd.ult = "cuu_chuyen"
 	var rk = at(ar[0], "kiem", 3.0, 1.0)
 	rk.hp = -1.0
 	ar[0].step()
@@ -1075,23 +1089,21 @@ func test_innate() -> void:
 	PassiveFx.after_attack(ak0[0], ak0[0].units[0], [ak0[1]], [])
 	check(float(ak0[1].get("psn_t", 0.0)) == 0.0, "Kiếm không bị động: không gây độc")
 
-	print("== Chưởng Tâm Lôi (splash_up)")
-	check(VK.PASSIVES["loi.ho_the"].name == "Chưởng Tâm Lôi", "loi.ho_the đổi thành Chưởng Tâm Lôi")
-	var fx5: Dictionary = Passives.fx_at("loi.ho_the", 5)[0]
-	check(fx5.type == "splash_up" and is_equal_approx(fx5.r, 0.6) and is_equal_approx(fx5.pct, 0.30), "Lv5: +0,6 bán kính, +30%")
-	var fx1: Dictionary = Passives.fx_at("loi.ho_the", 1)[0]
-	check(is_equal_approx(fx1.pct, 0.05) and is_equal_approx(fx1.r, 0.1), "Lv1: 1/3 của Lv3")
-	var ac := arena([["loi", {"loi.ho_the": 5}, 3.0, 1.0]])
+	print("== Nổ lan cộng thêm (splash_up, gắn tay)")
+	check(VK.PASSIVES["loi.ho_the"].name == "Chưởng Tâm Lôi", "loi.ho_the vẫn tên Chưởng Tâm Lôi")
+	var ac := arena([["loi", {}, 3.0, 1.0]])
+	inject(ac[0].units[0], [{"type": "splash_up", "r": 0.6, "pct": 0.30}])
 	var cf = add_dummy(ac[0], 4.8, 1.0) # cách mục tiêu 1,3: ngoài 0,8 nhưng trong 0,8 + 0,6
 	ac[0].step()
-	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "Lv5: yêu cách 1,3 trúng lan 70%")
-	check(Passives.fx_text(fx5) != "", "splash_up có mô tả")
+	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 70%")
+	check(Passives.fx_text({"type": "splash_up", "r": 0.6, "pct": 0.3}) != "", "splash_up có mô tả")
 	check(Passives.icon("loi.ho_the") != null, "Chưởng Tâm Lôi có icon")
 
-	print("== Bạo Khí Đan Hương (lo_power)")
-	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan đổi thành Bạo Khí Đan Hương")
-	var al := arena([["dan", {"dan.kim_dan": 5}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
+	print("== Lò đan (lo_power, gắn tay)")
+	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan vẫn tên Bạo Khí Đan Hương")
+	var al := arena([["dan", {}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
 	var ld = at(al[0], "dan", 3.0, 1.0)
+	inject(ld, [{"type": "lo_power", "pct": 0.20}]) # kiểu cũ của Bạo Khí (nay là tk_ally_cdr): gắn tay
 	Battle.TK_ON = true
 	ld.tk = "dan.tu_linh" # lập Tụ Linh Trận ngay bước đầu (Bạo Khí đọc trận như lò)
 	ld.tk_lv = 1
@@ -1129,12 +1141,9 @@ func test_innate() -> void:
 	var lh: Array = Passives.fx_at("loi.loi_hoa", 5)
 	check(lh[0].type == "bonus_vs_status" and is_equal_approx(lh[0].pct, 0.50), "Lôi Hỏa Phù Lv5: +50% lên yêu chậm/choáng")
 	check(VK.PASSIVES["loi.loi_hoa"].stats == {"aspd_pct": 5}, "Lôi Hỏa Phù: +5% tốc mỗi cấp")
-	var ln: Array = Passives.fx_at("loi.loi_nguc", 5)
-	check(ln[0].type == "stun_on_hit" and is_equal_approx(ln[0].rate, 0.15) and is_equal_approx(ln[0].dur, 1.2) and is_equal_approx(ln[0].boss_dur, 0.6), "Lôi Ngục Lv5: 15% choáng 1,2s (boss 0,6s)")
-	var vh: Array = Passives.fx_at("kiem.van_hoa", 5)
-	check(vh[0].type == "crit" and is_equal_approx(vh[0].rate, 0.20) and is_equal_approx(vh[0].mult, 2.5), "Vạn Hoa Lv5: 20% bạo kích ×2,5")
-	var av := arena([["kiem", {"kiem.van_hoa": 5}, 3.0, 1.0]])
+	var av := arena([["kiem", {}, 3.0, 1.0]])
 	var vu = av[0].units[0]
+	inject(vu, [{"type": "crit", "rate": 0.20, "mult": 2.5}])
 	var tot := 0.0
 	for i in 5:
 		tot += PassiveFx.strike(av[0], vu, av[1], 10.0)[0]

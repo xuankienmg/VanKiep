@@ -1304,9 +1304,13 @@ func _skill_line(parent: Control, title: String, desc: String, tip: String, icon
 
 
 func _tab_skill(body: Control, u) -> void:
-	var s = VK.SECT[u.sect]
-	if u.realm == 2: # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
-		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1], s.ult[1])
+	var ult: String = Game.unit_ult(u)
+	var ult_wait: bool = String(u.get("ult", "")) == "" and u.get("boons", []).any(func(e): return String(e.kind) == "pas" and int(e.realm) >= 2)
+	if ult_wait: # còn lượt chọn thần thông: chưa hiện thần thông mặc định
+		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [i]chưa chọn[/i]", "Chọn 1 trong 3 thần thông ở lượt đột phá Kết Đan.", "")
+	elif ult != "": # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
+		var ud: Dictionary = VK.ULTS[ult]
+		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % ud.name, ud.desc, ud.desc)
 	var tk: String = Actives.unit_tk(u)
 	var tk_lv: int = Actives.unit_lv(u)
 	var hoa := Actives.is_hoa(u)
@@ -1324,10 +1328,13 @@ func _tab_skill(body: Control, u) -> void:
 		var oy: bool = Passives.stat_active(u, y)
 		return ox if ox != oy else order.find(x) < order.find(y))
 	for id in ids:
-		var lvl: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var raw: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var lvl: int = Passives.eff_lv(u, id)
 		var own: bool = Passives.stat_active(u, id)
-		_skill_line(body, "[b]%s[/b] [color=#f0c96a]Lv%d/%d[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV],
-			Passives.summary(id, lvl, own), Passives.tooltip(id, lvl), Passives.icon(id))
+		var dt: bool = Passives.is_dai_thanh(u, id)
+		var lv_txt := "Lv%d/%d" % [raw, VK.MAX_LV] + (" (hiệu lực Lv%d)" % lvl if lvl < raw else "")
+		_skill_line(body, "[b]%s[/b] [color=#f0c96a]%s[/color]%s" % [Game.skill_name(id), lv_txt, " [color=#ffd76a][b]✦ Đại Thành[/b][/color]" if dt else ""],
+			Passives.summary(id, lvl, own, dt), Passives.tooltip(id, VK.MAX_LV + 1 if dt else lvl), Passives.icon(id))
 
 
 func start_run() -> void:

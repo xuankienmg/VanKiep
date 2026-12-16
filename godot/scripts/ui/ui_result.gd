@@ -153,14 +153,18 @@ func _render_overlay() -> void:
 		_render_tk_boon(u, head)
 		return
 	var step := " · bước 2/2" if not head.is_empty() else ""
+	if int(head.get("realm", 1)) >= 2:
+		_render_ult_boon(u, step)
+		return
 	modal_box.add_child(heading("%s %s đột phá Trúc Cơ%s: chọn 1 bị động" % [VK.SECT[u.sect].name, u.el, step], 18))
 	for sid in u.choice:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
 		var tag: String = "Ngũ hành " + String(p.element) if p.tier == "truc_co_hanh" else "Môn " + String(VK.SECT[u.sect].short)
 		var label := "%s  [%s]\n%s" % [p.name, tag, Passives.summary(skill_id, 1, true)]
+		var pv: int = Game.choice_ver(u)
 		var b := btn(label, func():
-			G.choose_passive(uid, skill_id)
+			G.choose_passive(uid, skill_id, pv)
 			sfx.play("unlock")
 			render_play()) # render_play tự gọi _render_overlay: đóng hộp thoại hoặc sang đệ tử kế
 		b.icon = Passives.icon(skill_id)
@@ -178,12 +182,32 @@ func _render_overlay() -> void:
 		modal_box.add_child(rr)
 
 
+## Lượt bị động Kết Đan: chọn 1 trong 3 thần thông của môn (thẻ "ult:<id>", spec v2 §5.1).
+func _render_ult_boon(u, step: String) -> void:
+	var uid: int = int(u.id)
+	modal_box.add_child(heading("%s %s đột phá Kết Đan%s: chọn 1 thần thông" % [VK.SECT[u.sect].name, u.el, step], 18))
+	for card in u.choice:
+		var cid: String = card
+		var d: Dictionary = VK.ULTS[cid.substr(4)]
+		var uv: int = Game.choice_ver(u)
+		var b := btn("◆ %s\n%s" % [d.name, d.desc], func():
+			G.choose_passive(uid, cid, uv)
+			sfx.play("unlock")
+			render_play())
+		b.add_theme_color_override("font_color", C_GOLD)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = SIZE_FILL
+		b.custom_minimum_size.y = 56
+		b.tooltip_text = String(d.desc)
+		modal_box.add_child(b)
+
+
 ## Lượt tuyệt kĩ của thẻ đột phá: Tăng lực / Đổi chiêu (spec 2026-12-16-bi-dong-ba-canh-gioi-v2, giai đoạn 1).
 func _render_tk_boon(u, head: Dictionary) -> void:
 	var uid: int = u.id
 	var realm := int(head.realm)
-	var steps := 2 if realm == 1 else 1 # giai đoạn 1: Kết Đan chỉ có lượt tuyệt kĩ (thần thông tự có)
-	modal_box.add_child(heading("%s %s đột phá %s · bước 1/%d: tuyệt kĩ" % [VK.SECT[u.sect].name, u.el, VK.REALMS[realm], steps], 18))
+	modal_box.add_child(heading("%s %s đột phá %s · bước 1/2: tuyệt kĩ" % [VK.SECT[u.sect].name, u.el, VK.REALMS[realm]], 18))
+	var ver: int = Game.choice_ver(u) # gửi kèm khi chọn: bảng đã đổi (nhấn kép, thẻ cũ) thì Game từ chối
 	var tk := Actives.unit_tk(u)
 	var own: Array = Actives.unit_buffs(u)
 	var cur := "Hiện tại: %s%s Lv%d" % [Actives.unit_tk_name(u), " (Hoá)" if Actives.is_hoa(u) else "", Actives.unit_lv(u)]
@@ -197,8 +221,11 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 		var b := btn("%s\n%s" % [tx[0], tx[1]], func():
 			if picked[0]:
 				return
+			if Game.needs_replace(u, card): # đủ ô buff: chọn buff cũ để thay trước
+				_render_buff_replace(u, card, ver)
+				return
 			picked[0] = true
-			G.pick_boon(uid, card)
+			G.pick_boon(uid, card, "", ver)
 			sfx.play("unlock")
 			render_play())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -218,6 +245,34 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 			render_play())
 		rr.add_theme_color_override("font_color", C_GOLD)
 		modal_box.add_child(rr)
+
+
+## Thẻ Tăng lực khi đã đủ ô buff: chọn buff cũ để thay (hoặc quay lại bảng thẻ).
+func _render_buff_replace(u, card: String, ver: int) -> void:
+	clear(modal_box)
+	var uid: int = int(u.id)
+	var nb := card.substr(4)
+	var tk := Actives.unit_tk(u)
+	modal_box.add_child(heading("Nhận %s: chọn buff cũ để thay" % Actives.buff_name(nb), 18))
+	modal_box.add_child(label(Actives.buff_text(nb, tk), 13, Color(0.75, 0.7, 0.62)))
+	var picked := [false]
+	for ob in Actives.unit_buffs(u):
+		var old: String = ob
+		var b := btn("Thay %s\n%s" % [Actives.buff_name(old), Actives.buff_text(old, tk)], func():
+			if picked[0]:
+				return
+			picked[0] = true
+			G.pick_boon(uid, card, old, ver)
+			sfx.play("unlock")
+			render_play())
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = SIZE_FILL
+		b.custom_minimum_size.y = 56
+		modal_box.add_child(b)
+	var back := btn("← Quay lại bảng thẻ", func(): _render_overlay())
+	back.add_theme_color_override("font_color", C_GOLD)
+	modal_box.add_child(back)
 
 
 ## Nút một bị động trong bảng chọn (icon, tên, cấp, chỉ số).
