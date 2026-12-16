@@ -588,7 +588,7 @@ func test_fx_defense() -> void:
 	for i in 20:
 		a2[0].hit(a2[1], u2, 5.0)
 	check(is_equal_approx(1000.0 - u2.hp, 16.0 * 5.0), "20 đòn, né 20%: đúng 4 đòn bị né (5, 10, 15, 20)")
-	check(vfx_count(a2[0], "sk_dodge") >= 1, "Phát vfx né")
+	check(vfx_count(a2[0], "lang_ba") >= 1, "Phát vfx né (Lăng Ba Vi Bộ: lang_ba)")
 
 	print("== Phòng thủ: giảm sát thương khi máu thấp (Hậu Thổ Lv3 / Lv5)")
 	var a3 := arena([["the", {"hanh.tho": 3}, 3.0, 1.0]])

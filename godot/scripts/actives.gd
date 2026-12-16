@@ -875,7 +875,8 @@ static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
 		tg = z.focus
 		if int(z.shots) == 1 and bool(z.all):
 			dmg *= float(z.last_k)
-			b.show_fx("sk_crit_hit", u, tg, 0.0) # hình tạm Lục Mạch Quy Nhất: đạo cuối
+			if b.show_fx("luc_mach_crit", u, tg, 0.0): # chỉ hình (battle_view._lmc_update): nổ chí mạng ở đích đạo cuối
+				b.vfx[b.vfx.size() - 1].ent = tg
 	else:
 		var tgs: Array = b.in_range(u, b.enemies, float(z.reach))
 		if tgs.is_empty():
@@ -1037,7 +1038,8 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 			e.nc_t = maxf(float(e.nc_t), float(a.dur))
 			if a.has("amp"): # Nhuyễn Cân Thực Cốt
 				e.nc_amp = maxf(amp(e), float(a.amp))
-				b.show_fx("sk_exec_spark", u, e, 0.0) # hình tạm: dấu dễ vỡ
+				if b.show_fx("nhuyen_can_mark", u, e, 0.0, float(e.nc_t)): # chỉ hình (battle_view._ncm_update): dấu dễ vỡ bám theo yêu
+					b.vfx[b.vfx.size() - 1].ent = e
 			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
 	return true
 
@@ -1072,7 +1074,10 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 							var mv: Vector2 = to_c.normalized() * step
 							o.pos = float(o.pos) + mv.x
 							o.row = float(o.row) + mv.y
-							b.show_fx("sk_chain_bolt", u, o, 0.9) # hình tạm Lôi Trận Hấp Dẫn: tia kéo
+							if b.show_fx("loi_tran_pull", u, o, 0.9, 0.43): # chỉ hình (battle_view._ltp_update): tia sét kéo, bám hai đầu
+								var pv: Dictionary = b.vfx[b.vfx.size() - 1]
+								pv.ent = u
+								pv.tgt = o
 		"heal_array": # Tụ Linh Trận: đồng đội đứng trong trận hồi máu
 			for o in b.units:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS and float(o.max_hp) - float(o.hp) > EPS:
@@ -1083,7 +1088,8 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 				for e in b.enemies:
 					if e.alive and float(b.dist(e, z)) <= float(z.r) + EPS:
 						ev.append([u, e, float(z.drain)])
-						b.show_fx("sk_bloom", u, e, 0.9) # hình tạm Tụ Linh hút máu
+						if b.show_fx("tu_linh_drain", u, e, 0.9, 0.77): # chỉ hình (battle_view._tld_update): hoa máu xoáy vào yêu, bám theo yêu
+							b.vfx[b.vfx.size() - 1].ent = e
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).

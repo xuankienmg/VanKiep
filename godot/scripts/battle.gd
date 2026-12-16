@@ -565,13 +565,14 @@ func credit(f, e, d: float) -> void:
 
 ## Hình tạm (dùng lại sprite bị động sk_*) cho cơ chế chưa có hình riêng (docs/hieu-ung-chua-co.md); mỗi cặp
 ## nguồn–đích phát lại sau cd giây. Chỉ hiển thị, mô phỏng không đọc.
-func show_fx(kind: String, src, tgt, cd := 1.0) -> void:
+func show_fx(kind: String, src, tgt, cd := 1.0, dur := 0.8) -> bool:
 	var key := "show:%s:%d:%d" % [kind, int(src.get("ord", 0)), int(tgt.get("ord", 0))]
 	if t < float(fxlast.get(key, -999.0)) + cd or vfx.size() >= PassiveFx.VFX_MAX:
-		return
+		return false
 	fxlast[key] = t
-	add_vfx(kind, src.pos, tgt.pos, VK.EL_COLOR[src.el], 0.8, src.row, tgt.row, src.el)
+	add_vfx(kind, src.pos, tgt.pos, VK.EL_COLOR[src.el], dur, src.row, tgt.row, src.el)
 	vfx[vfx.size() - 1]["on_enemy"] = not tgt.get("is_unit", false)
+	return true
 
 
 ## Giảm hồi chiêu tuyệt kĩ (PassiveFx gọi qua đây để khỏi preload vòng actives ↔ passive_fx).
@@ -663,7 +664,8 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 			if gd != null:
 				var tr: float = d * float(VK.ULTS.ho_giao.share)
 				d -= tr
-				show_fx("sk_guard", gd, tgt, 1.0) # hình tạm Hộ Giáo: khiên trên người được che
+				if show_fx("ho_giao", gd, tgt, 1.0): # chỉ hình: khiên trên người được che + luồng về người Hộ Giáo (battle_view._hg_update)
+					vfx[-1].ent = gd # pháp tướng + vòng trận của người này loé (_hg_aura)
 				var dg := _unit_take(src, gd, tr, true)
 				if dg >= 0.0:
 					add_num(gd, dg, "hurt", C_DMG)
@@ -699,7 +701,9 @@ func _tk_hit_enemy(src, tgt, cid: int) -> void:
 				credit(src, tgt, tgt.hp)
 				add_fx(tgt.pos, "Tru!", C_BAD, -20.0, true, false, tgt.row)
 				tgt.hp = 0.0
-				PassiveFx.emit(self, "tk_execute", src, tgt)
+				PassiveFx.callout(self, "tk_execute", src)
+				if show_fx("tru_tien_cut", src, tgt, 0.0, 1.0): # chỉ hình (battle_view._tt_update): kiếm đỏ cắm xuống yêu bị kết liễu
+					vfx[-1].ent = tgt
 				break
 	if tgt.hp <= 0.0 and not tgt.has("tk_kill"):
 		tgt["tk_kill"] = [src, cid]
@@ -713,10 +717,12 @@ func _enemy_dead(e) -> void:
 		var k: Array = e.tk_kill
 		for x in PassiveFx.fx(k[0], "tk_execute"):
 			Actives.refund(self, k[0], int(k[1]), float(x.refund))
-			show_fx("sk_aura", k[0], k[0], 1.0) # hình tạm: hoàn hồi chiêu
+			if show_fx("tru_tien", k[0], k[0], 1.0): # chỉ hình (battle_view._tt_update): hoàn hồi chiêu, bám theo Kiếm tu
+				vfx[vfx.size() - 1].ent = k[0]
 	if not e.get("dk", []).is_empty():
 		var dk: Dictionary = VK.ULTS.doc_kinh
-		show_fx("sk_bloom", e, e, 0.0) # hình tạm Độc Kinh: bùng độc lúc yêu chết
+		if show_fx("doc_kinh", e, e, 0.0, 1.92): # chỉ hình (battle_view._dk_update): vòng hồi + khói độc ở chỗ yêu gục
+			vfx[vfx.size() - 1].r = float(dk.r)
 		for o in units:
 			if o.alive and dist(o, e) <= float(dk.r) + EPS:
 				var amt: float = minf(float(o.max_hp) * float(dk.heal), float(o.max_hp) - float(o.hp))
@@ -780,8 +786,8 @@ func step() -> void:
 			var inr: Array = in_range(u, enemies, u.range)
 			for e in inr:
 				e.kv = maxf(float(e.kv), float(VK.ULTS.kiem_vuc.amp))
-			if not inr.is_empty():
-				show_fx("sk_aura", u, u, 3.0) # hình tạm Kiếm Vực
+			if not inr.is_empty() and show_fx("kiem_vuc", u, u, 3.0, 1.62): # chỉ hình (battle_view._kv_update), bám theo Kiếm tu
+				vfx[vfx.size() - 1].ent = u
 
 	# đánh & thần thông
 	var ev: Array = []
@@ -976,7 +982,12 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 	var r: float = minf(float(VK.FX_CAPS.splash_r), VK.LOI_SPLASH_R + PassiveFx.splash_bonus(u, "r"))
 	if String(u.get("ult", "")) == "loi_bao": # Lôi Bạo Thể: rộng gấp đôi (sau trần)
 		r *= float(VK.ULTS.loi_bao.r_k)
-		show_fx("sk_aura", u, u, 4.0) # hình tạm Lôi Bạo Thể
+		if show_fx("loi_bao", u, u, 4.0, 1.32): # chỉ hình: nhịp bùng hào quang thường trực của Lôi tu (battle_view._lb_aura)
+			vfx[vfx.size() - 1].ent = u
+		if show_fx("loi_bao_hit", u, tg, 0.0, 0.46): # chỉ hình (battle_view._lb_update): vòng nổ lan ở mục tiêu, đúng bán kính
+			var lv: Dictionary = vfx[vfx.size() - 1]
+			lv.ent = u
+			lv.r = r
 	var pct: float = minf(float(VK.FX_CAPS.splash_pct), VK.LOI_SPLASH_PCT + PassiveFx.splash_bonus(u, "pct"))
 	if pct <= 0.0:
 		return
@@ -986,7 +997,7 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 			ev.append(PassiveFx.strike_ev(self, u, o, u.dmg * pct))
 			PassiveFx.apply_slow(o, slow_amt, 1.0) # không hạ cấp chậm mạnh/lâu hơn đang có (Lôi Võng, Quý Thủy…)
 			any = true
-	if any:
+	if any and String(u.get("ult", "")) != "loi_bao": # Lôi Bạo Thể đã có vòng nổ riêng (loi_bao_hit)
 		PassiveFx.emit(self, "blast", u, tg, 0.5)
 
 ## Thần thông theo nhịp của u (đã tới u.next_ult). Kim Thân / Hộ Giáo / Kiếm Vực / Lôi Bạo / Cửu Chuyển / Độc Kinh
@@ -1018,7 +1029,9 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 					ev.append([u, e, float(u.max_hp) * float(d.hp_k)])
 					any = true
 			if any:
-				add_vfx("sk_guard", u.pos, u.pos, VK.EL_COLOR[u.el], 0.8, u.row, u.row, u.el)
+				if show_fx("ban_thach", u, u, 0.0, 2.6): # chỉ hình (battle_view._bt_*): đất nứt + bụi + đá văng
+					vfx[-1].ent = u
+					vfx[-1].r = float(d.r)
 				add_fx(u.pos, "Trấn Địa!", C_YEL, -20.0, true, true, u.row)
 		"doan_hon":
 			u.next_ult += float(d.every)
@@ -1028,19 +1041,26 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 					tg = e
 			if tg != null:
 				ev.append(PassiveFx.strike_ev(self, u, tg, u.dmg * float(d.mult)))
-				add_vfx("van_kiem", u.pos, tg.pos, VK.EL_COLOR[u.el], 0.6, u.row, tg.row, u.el)
+				if show_fx("doan_hon", u, tg, 0.0, 0.76): # chỉ hình (battle_view._dh_update): nhát chém cong trên yêu, bám theo yêu
+					vfx[-1].ent = tg
 				add_fx(u.pos, "Đoạn Hồn!", C_YEL, -20.0, true, true, u.row)
 		"loi_kiep":
 			u.next_ult += float(d.every)
 			var pool: Array = enemies.filter(func(e): return e.alive)
 			pool.sort_custom(func(a, b): return a.hp > b.hp if absf(a.hp - b.hp) > EPS else a.ord < b.ord)
+			var j := 0
 			for e in pool.slice(0, int(d.n)):
 				ev.append([u, e, float(d.dmg) * float(u.pm)])
-				add_vfx("thien_loi", e.pos, e.pos, Color(1, 0.9, 0.5), 0.5, e.row, e.row, u.el)
+				if show_fx("loi_kiep", u, e, 0.0, 1.42): # chỉ hình (battle_view._lk_*): mây giông + sét giáng xuống yêu
+					vfx[-1].ent = e
+					vfx[-1].seed = float(j * 19 + 3)
+				j += 1
 			if not pool.is_empty():
 				add_fx(u.pos, "Lôi Kiếp!", C_YEL, -20.0, true, true, u.row)
 		"van_linh":
 			u.next_ult += float(d.every)
+			if show_fx("van_linh", u, u, 0.0, 2.1): # chỉ hình (battle_view._vl_update): sóng ngọc lan từ chân Đan sư
+				vfx[-1].ent = u
 			for o in units:
 				if not o.alive:
 					continue
@@ -1048,7 +1068,8 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 				o.hp += amt
 				if amt >= 0.5:
 					add_num(o, amt, "heal", C_HEAL, -12.0)
-					add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.el)
+					if show_fx("van_linh_heal", u, o, 0.0, 1.75): # chỉ hình: vòng ngọc + đốm sáng trên người được hồi
+						vfx[-1].ent = o
 			add_fx(u.pos, "Vạn Linh!", C_HEAL, -20.0, true, true, u.row)
 		_:
 			u.next_ult = INF # thần thông không theo nhịp

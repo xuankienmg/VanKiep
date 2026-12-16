@@ -184,8 +184,12 @@ static func strike(b, u, tgt, base: float) -> Array:
 		if e.has("atk"):
 			var kn := kin_count(b, u, e)
 			mul += float(e.atk) * kn
-			if kn > 0:
-				emit(b, "kin_bond", u, u, 3.0)
+			if kn > 0: # Phục Ma: tên chiêu + hình riêng (battle_view._pm_update, bám theo Thể tu; đồng môn tính lúc vẽ)
+				callout(b, "kin_bond", u)
+				if b.show_fx("phuc_ma", u, u, 3.0, 1.62):
+					var pv: Dictionary = b.vfx[b.vfx.size() - 1]
+					pv.ent = u
+					pv.r = float(e.r)
 	var executed := false
 	for e in fx(u, "execute"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -227,13 +231,21 @@ static func is_alone(b, u, r: float) -> bool:
 	return true
 
 
+## Lăng Ba Vi Bộ kích hoạt (đứng một mình / né): tên chiêu + hình riêng vfx "lang_ba" (battle_view._lv_update, bám theo u).
+static func lang_ba(b, u, cd: float, dodge := false) -> void:
+	callout(b, "alone_bonus", u)
+	if b.show_fx("lang_ba", u, u, cd, 1.52):
+		b.vfx[b.vfx.size() - 1].ent = u
+		b.vfx[b.vfx.size() - 1].dodge = dodge # né: bóng mờ lướt xa hơn (battle_view._lv_update)
+
+
 ## % tốc đánh cộng thêm từ công pháp theo vị trí (Lăng Ba Vi Bộ khi đứng một mình).
 static func aspd_bonus(b, u) -> float:
 	var a := 0.0
 	for e in fx(u, "alone_bonus"):
 		if is_alone(b, u, float(e.r)):
 			a += float(e.aspd)
-			emit(b, "alone_bonus", u, u, 4.0)
+			lang_ba(b, u, 4.0)
 	return a
 
 
@@ -315,7 +327,7 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 		for e in fx(tgt, "alone_bonus"):
 			if is_alone(b, tgt, float(e.r)) and proc(tgt, e.src + ":alone", minf(float(VK.FX_CAPS.dodge), float(e.dodge))):
 				b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
-				emit(b, "alone_bonus", tgt, tgt, 1.0)
+				lang_ba(b, tgt, 1.0, true)
 				return []
 	var dr := 0.0
 	for e in fx(tgt, "kin_bond"):
@@ -324,7 +336,8 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 	var gdr := guard_dr(b, tgt)
 	if gdr > 0.0:
 		dr += gdr
-		b.show_fx("sk_guard", tgt, tgt, 1.0) # hình tạm Long Tượng: đòn vào người được che
+		if b.show_fx("long_tuong", tgt, tgt, 1.0): # chỉ hình (battle_view._lt_update): khiên trên người được che, bám theo người
+			b.vfx[b.vfx.size() - 1].ent = tgt
 	if String(tgt.get("ult", "")) == "ho_giao":
 		dr += float(VK.ULTS.ho_giao.dr)
 	dr += float(tgt.get("dr_base", 0.0)) # giảm sát thương thường trực từ cây (Kim Cốt)
@@ -382,18 +395,30 @@ static func on_tk_cast(b, u) -> void:
 		u.hp = minf(float(u.max_hp), float(u.hp) + amt)
 		u.shield = float(u.shield) + amt
 		b.add_num(u, amt, "heal", C_HEAL, -12.0)
-		emit(b, "tk_cast_heal", u, u)
+		callout(b, "tk_cast_heal", u)
+		if b.show_fx("dich_can", u, u, 0.0, 1.75): # chỉ hình (battle_view._dc_update): vòng hồi + giáp vàng tới khi giáp hết
+			b.vfx[b.vfx.size() - 1].ent = u
+			b.vfx[b.vfx.size() - 1].amt = amt
 	for e in fx(u, "tk_ally_cdr"):
+		var got := false
 		for o in b.units:
 			if o != u and o.alive and b.dist(o, u) <= float(e.r) + EPS:
 				b.tk_cdr(o, float(e.secs))
-				emit(b, "tk_ally_cdr", u, o, 1.0)
+				b.add_fx(o.pos, "−%s giây hồi chiêu" % str(float(e.secs)).trim_suffix(".0").replace(".", ","), Color("acffdd"), -8.0, false, true, o.row)
+				got = true
+		if got: # chỉ hình (battle_view._bk_update): hương đan toả quanh Đan sư
+			callout(b, "tk_ally_cdr", u)
+			if b.show_fx("bao_khi", u, u, 0.0, 2.82):
+				b.vfx[b.vfx.size() - 1].ent = u
 	var mul := 1.0
 	for e in fx(u, "tk_charge_stacks"):
 		mul += float(e.pct) * int(u.get("lt_st", 0))
-	if mul > 1.0:
-		emit(b, "tk_charge_stacks", u, u)
-		b.add_fx(u.pos, "Lôi ấn ×%d" % int(u.get("lt_st", 0)), C_YEL, -30.0, true, true, u.row)
+	if mul > 1.0: # tên chiêu + chữ "Lôi ấn ×N" kèm cánh sét (battle_view._ct_update, bám theo u)
+		callout(b, "tk_charge_stacks", u)
+		if b.show_fx("chuong_tam_loi", u, u, 0.0, 1.4):
+			var cv: Dictionary = b.vfx[b.vfx.size() - 1]
+			cv.ent = u
+			cv.n = int(u.get("lt_st", 0))
 	u.lt_st = 0
 	u.tk_mul = mul
 
@@ -440,10 +465,17 @@ static func links(b, ev: Array) -> void:
 					src = o
 					w = float(e.w)
 		var other = c if src == a else a
+		var hit: Array = []
 		for e in b.enemies:
 			if e.alive and seg_dist(e, a, c) <= w + EPS:
 				ev.append(strike_ev(b, src, e, best))
-		emit(b, "kin_link", src, other, 0.0, src)
+				hit.append(e)
+		callout(b, "kin_link", src)
+		if b.show_fx("loi_nguc", src, other, 0.0, 0.68): # chỉ hình (battle_view._ln_update): ấn sét ở hai đầu, sét giáng yêu bị đánh — không vẽ dây nối
+			var lv: Dictionary = b.vfx[b.vfx.size() - 1]
+			lv.ent = src
+			lv.ent2 = other
+			lv.hits = hit
 
 
 ## Khoảng cách từ điểm e tới đoạn a–c trên mặt sân (pos, row) — cùng thước với Battle.dist.
