@@ -25,6 +25,7 @@ func _ready() -> void:
 
 
 func _process(_d: float) -> void:
+	sfx.combat = screen == "play" and bview.battle != null and bview.battle.over == ""
 	if screen == "play" and btn_go != null and btn_go.visible:
 		var dragging := get_viewport().gui_is_dragging()
 		btn_go.modulate.a = 0.0 if dragging else 1.0

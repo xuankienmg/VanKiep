@@ -187,6 +187,8 @@ var drop_at := Vector2(-9999, -9999) # điểm thả đang xét gần nhất (to
 var press_id := -1
 var shake := 0.0
 var banner_text := ""
+var banner_detail := ""
+var _enemy_bars: Array[Rect2] = []
 var banner_col := GOLD
 var banner_t := 0.0
 var banner_max := 1.0
@@ -231,7 +233,7 @@ const HL_STALE := 1.5 # giây trận (×2 ở 4×): lần ra chiêu đã cũ hơ
 const HL_MAX_Q := 3 # hàng đợi dài hơn thì lần cũ nhất phát ngay không đóng băng
 const HL_NAME_K := 1.35 # cỡ tên chiêu so với tên bị động
 const TK_FREEZE_MAX := 2.2 # trần một lần đứng hình (giây thật)
-const TK_FREEZE_MAX_FAST := 1.2 # trần ở 4×
+const TK_FREEZE_MAX_FAST := 0.85 # trần ở 4×
 const TK_FREEZE_MIN := 0.6
 ## vfx tới sau lúc ra chiêu mà cảnh vẽ thay (đạo Lục Mạch, thiên lôi giáng, tia lan).
 const TK_FOLLOW := ["tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_canh_hit"]
@@ -336,6 +338,7 @@ func snd(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 
 
 func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
+	banner_detail = ""
 	banner_text = text
 	banner_col = col
 	banner_t = dur
@@ -498,6 +501,10 @@ func _process(delta: float) -> void:
 				snd("win")
 			else:
 				show_banner("THẤT THỦ",Color(1, 0.4, 0.35), 2.2)
+				var timeout: bool = battle.t >= battle.TIME_LIMIT
+				banner_detail = "%s   ·   −%d linh mạch   ·   %s" % [
+					"Hết giờ" if timeout else "Đội hình bị hạ", battle.veins_lost,
+					"Ưu tiên tăng sát thương" if timeout else "Thử đưa Thể tu lên trước"]
 				snd("lose")
 			finished.emit()
 	queue_redraw()
@@ -535,7 +542,7 @@ func _vfx_sound(v) -> void:
 		"leak":
 			snd("leak")
 			shake = 1.0
-		"tk_dai_canh_hit": snd("sword", randf_range(1.1, 1.3), -6.0)
+		"tk_dai_canh_hit": snd("blade", randf_range(1.1, 1.3), -6.0)
 
 
 ## Tuyệt kĩ: phát sheet tk_* (v.hold = lặp suốt hiệu lực, v.ent = bám theo người). Có sheet và không cần vẽ tay
@@ -1049,7 +1056,13 @@ func _spark(f, el: String, heavy: bool) -> void:
 		p = Vector2(ex(f.pos) - sz * 0.18, gy(r) - sz * 0.5)
 	var col: Color = VK.EL_COLOR.get(el, Color.WHITE)
 	_sparks.append({"p": p, "v": Vector2.ZERO, "col": col, "life": 0.14, "max": 0.14, "star": true, "big": heavy})
-	for i in (10 if heavy else 6):
+	var quality: int = sfx.quality if sfx != null else 2
+	var count := 10 if heavy else 6
+	if quality == 0:
+		count = 2 if heavy else 0
+	elif quality == 1:
+		count = 5 if heavy else 3
+	for i in count:
 		var a := randf_range(-1.1, 1.1) + (0.0 if dir > 0.0 else PI)
 		var spd := randf_range(140.0, 340.0) * (1.25 if heavy else 1.0)
 		_sparks.append({"p": p, "v": Vector2(cos(a), sin(a)) * spd + Vector2(0, -60), "col": col,
@@ -2042,7 +2055,7 @@ func _draw_forest_mist(texture: Texture2D, size: Vector2, y: float, period: floa
 
 func _draw() -> void:
 	var off := Vector2.ZERO
-	if shake > 0.0:
+	if shake > 0.0 and (sfx == null or sfx.allow_shake):
 		off = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * shake
 	_shake_off = off
 	_xf(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -2097,7 +2110,7 @@ func _draw() -> void:
 		else:
 			_draw_battle()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _flash > 0.0: # chớp sáng cả sân (thiên lôi giáng): sáng gắt rồi tắt nhanh
+	if _flash > 0.0 and (sfx == null or not sfx.low_flash): # chớp sáng cả sân (thiên lôi giáng): sáng gắt rồi tắt nhanh
 		draw_rect(Rect2(0, 0, W, H), Color(_flash_col, 0.45 * _flash * _flash))
 	_draw_hl_name()
 	_draw_banner()
@@ -2185,10 +2198,14 @@ func _draw_banner() -> void:
 	var p := 1.0 - banner_t / banner_max
 	var a := clampf(minf(p * 6.0, banner_t * 3.0), 0.0, 1.0)
 	var s := 1.0 + (1.0 - clampf(p * 5.0, 0.0, 1.0)) * 0.6
-	draw_rect(Rect2(0, H / 2.0 - 46, W, 80), Color(0, 0, 0, 0.45 * a))
+	draw_rect(Rect2(0, H / 2.0 - 46, W, 106 if banner_detail != "" else 80), Color(0.06, 0.035, 0.025, (0.85 if banner_detail != "" else 0.45) * a))
 	draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2(s, s))
 	draw_string_outline(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, 10, Color(0, 0, 0, 0.8 * a))
 	draw_string(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, Color(banner_col, a))
+	if banner_detail != "":
+		draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2.ONE)
+		draw_string_outline(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, 5, Color(0, 0, 0, a))
+		draw_string(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, Color(1, 0.92, 0.78, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -2210,7 +2227,9 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 	if selected:
 		_draw_sel_aura(u, Vector2(x, g), s, alpha, true)
 	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u)
-	if int(u.realm) == 0 and int(u.pts) > 1:
+	if Game.bottleneck(u):
+		ctext("Viên Mãn", Vector2(x, g - 90 * s), 10, Color(1, 0.84, 0.42, alpha))
+	elif int(u.realm) == 0 and int(u.pts) > 1:
 		ctext("tầng %d" % int(u.pts), Vector2(x, g - 90 * s), 10, Color(0.93, 0.88, 0.8, alpha))
 	if u.pending:
 		ctext("!", Vector2(x + 24 * s, g - 78 * s), 20, Color(1, 0.85, 0.4, alpha))
@@ -2350,6 +2369,7 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 
 
 func _draw_battle() -> void:
+	_enemy_bars.clear()
 	_chem_update()
 	_tam_update()
 	_yeu.update()
@@ -2591,7 +2611,20 @@ func _draw_enemy(e, alpha: float) -> void:
 	_rot = 0.0
 	if vis:
 		var top_y := by - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
-		bar(cx - sz * 0.3, top_y - 5, sz * 0.6, _disp_hp(e) / e.max_hp, Color(0.94, 0.48, 0.42), 4.0, st.gh)
+		var track := Rect2(cx - sz * 0.3, top_y - 5, sz * 0.6, 6 if e.boss else 4)
+		for lane in 5:
+			var occupied := false
+			for other in _enemy_bars:
+				if track.grow(1).intersects(other):
+					occupied = true
+					break
+			if not occupied or track.position.y < 12:
+				break
+			track.position.y -= 8
+		_enemy_bars.append(track)
+		draw_rect(track.grow(1), Color("#311b19"))
+		bar(track.position.x, track.position.y, track.size.x, _disp_hp(e) / e.max_hp,
+			Color("#ffbc48") if e.boss else Color("#ff7560"), track.size.y, st.gh)
 		if float(e.get("nc_t", 0.0)) > 0.0 and not _tk_hp0.has(_rkey(e)): # Nhuyễn Cân: vòng choáng váng tím
 			_xf(Vector2(cx, top_y - 12), 0.0, Vector2(1.0, 0.35))
 			draw_arc(Vector2.ZERO, 13.0 * s, clock * 4.0, clock * 4.0 + 4.4, 20, Color(0.85, 0.66, 0.94, 0.8), 2.0, true)
@@ -2746,7 +2779,8 @@ func _boss_sprite(e, bm: Dictionary, foot: Vector2, sz: float, kb: float, mod: C
 
 ## Bụi chân khi boss bước (demo shadow): 14 hạt quanh chân, theo pha bước.
 func _boss_dust(base: Vector2, kb: float, gait: float, a: float) -> void:
-	for j in 14:
+	var dust_count: int = [0, 7, 14][sfx.quality] if sfx != null else 14
+	for j in dust_count:
 		var f := fposmod(gait / PI + j * 0.137, 1.0)
 		var q := base + Vector2((1.0 if j % 2 else -1.0) * 56.0 + f * 47.0, 2.0 - f * (9.0 + (j % 5) * 4.0)) * kb
 		draw_circle(q, (2.0 + 4.0 * f) * kb, Color(0.81, 0.65, 0.43, 0.24 * sin(f * PI) * a))

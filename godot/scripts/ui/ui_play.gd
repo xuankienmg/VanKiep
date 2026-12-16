@@ -120,10 +120,13 @@ func _build_play() -> void:
 	gear.size_flags_vertical = SIZE_SHRINK_CENTER
 	var pm := gear.get_popup()
 	pm.add_item(_mute_text(), 0)
+	pm.add_item("Âm thanh và hiệu ứng", 2)
 	pm.add_item("Về màn chính (bỏ ván)", 1)
 	pm.id_pressed.connect(func(id):
 		if id == 0:
 			_toggle_mute()
+		elif id == 2:
+			presentation_options()
 		elif id == 1:
 			_abandon_run())
 	hdr.add_child(gear)
@@ -979,7 +982,10 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	var extra: bool = f == null and G.over_cap_ids().has(uid) # người vượt giới hạn đệ tử (vào sau cùng)
 	var border: Color = C_GOLD if selected else (Color(0.95, 0.42, 0.36) if extra else (qcol if uq > 0 else C_LINE))
 	pc.add_theme_stylebox_override("panel", box(C_PANEL2, border, 3 if selected else (2 if uq > 0 or extra else 1), 10, 0))
-	if extra:
+	if bview.battle == null and G.sel >= 0 and G.can_merge(G.sel, uid):
+		pc.add_theme_stylebox_override("panel", box(C_PANEL2, Color("#68edc4"), 3, 10, 0))
+		pc.tooltip_text = "Hợp vào đệ tử đang chọn\n" + "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid)))
+	elif extra:
 		pc.tooltip_text = "Thừa người: vượt giới hạn %d đệ tử — hợp thành hoặc giải tán trước khi vào trận." % G.unit_cap()
 	var t := TextureRect.new()
 	t.texture = VK.tex(VK.SECT[u.sect].portrait)
@@ -1114,10 +1120,28 @@ func _render_char() -> void:
 	var u = G.get_unit(G.sel) if G.sel >= 0 else null
 	char_discard.visible = u != null and not in_battle
 	if u == null:
-		var hint := label("Chọn một đệ tử để xem chi tiết.", 13, Color(0.66, 0.6, 0.54))
-		hint.size_flags_vertical = SIZE_EXPAND_FILL
-		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		char_box.add_child(hint)
+		var title := "Sẵn sàng vào trận"
+		var tip := "Chọn đệ tử để xem chỉ số. Viền xanh ngọc đánh dấu người có thể hợp với đệ tử đang chọn."
+		if in_battle:
+			title = "Đang giao chiến"
+			tip = "Chọn thẻ đệ tử để xem kỹ năng hoặc mở Thống kê để so sánh sát thương."
+		elif G.units.is_empty():
+			title = "Chiêu mộ đệ tử đầu tiên"
+			tip = "Bấm Chiêu mộ dưới vòng Bát Quái. Sau đó kéo thẻ đệ tử vào nửa sân bên trái."
+		elif G.over_cap() > 0:
+			title = "Đội hình vượt giới hạn"
+			tip = "Chọn đệ tử rồi kéo thẻ có viền xanh ngọc vào người đã chọn để hợp thành, hoặc giải tán người dư."
+		elif G.on_field().is_empty():
+			title = "Bố trí đội hình"
+			tip = "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trước để che chắn cho đồng đội."
+		var guide := VBoxContainer.new()
+		guide.size_flags_vertical = SIZE_SHRINK_CENTER
+		guide.add_theme_constant_override("separation", 10)
+		char_box.add_child(guide)
+		guide.add_child(label(title, 19, Color("#f3cd86")))
+		var hint := label(tip, 16, Color("#ecdfc7"))
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		guide.add_child(hint)
 		return
 	char_discard.text = "Giải tán +%d ◆" % G.discard_gain(u)
 	var s = VK.SECT[u.sect]
@@ -1313,6 +1337,7 @@ func start_run() -> void:
 	G = Game.new(randi() % 1000000, m)
 	bview.game = G
 	bview.battle = null
+	bview.banner_t = 0.0
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
 	strip_key = ""
 	track_key = ""
@@ -1349,6 +1374,7 @@ func _on_battle_finished() -> void:
 
 
 func _continue_after_battle() -> void:
+	bview.banner_t = 0.0
 	var b = bview.battle
 	if G == null or b == null:
 		return # đã tự chuyển rồi
@@ -1546,7 +1572,7 @@ func _render_shop() -> void:
 		art.size_flags_vertical = SIZE_SHRINK_CENTER
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		details.add_child(art)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 13)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 14)
 		desc.mouse_filter = MOUSE_FILTER_PASS
 		desc.size_flags_horizontal = SIZE_EXPAND_FILL
 		desc.clip_contents = true

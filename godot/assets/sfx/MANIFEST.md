@@ -36,3 +36,5 @@ Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** t�
 | `../music/battle_loop.wav` | 15.36 s (lặp) |
 
 Bộ Bát Quái (`tick`, `stop`, `hit_row`, `tam_tai`, `miss`, `recruit`): tái tạo bằng `node tools/sfx/build_bat_quai.mjs` sau lệnh build chung. Ngọc, khánh đồng và đàn tranh ngũ cung; WAV mono 16-bit 44,1 kHz. Không dùng mẫu âm bên ngoài.
+
+Âm chiến đấu · Chạy `node tools/sfx/build_combat.mjs` sau khi tạo mẫu chung. Dùng lại sword, punch, drop và wave_start kết hợp âm tổng hợp. WAV stereo PCM 16-bit 44,1 kHz. Các môn the, kiem, loi, dan có hit_* (0,54 s) và ult_* (1,60 s). Ba lớp bổ sung blade, arc và dew dài 0,54 s. Bản nghe thử ở output/combat-preview.wav.
