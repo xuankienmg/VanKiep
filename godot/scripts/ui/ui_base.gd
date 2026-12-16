@@ -335,7 +335,8 @@ var tree_row: HBoxContainer # hàng nút ◇ dưới vòng Bát Quái (Định Q
 var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
 
 
-var favored_box: HBoxContainer # ◇ Chủ Môn: 4 nút chọn môn ưu tiên của đợt
+var favored_pick: OptionButton
+var favored_box: HBoxContainer
 var favored_lbl: Label # nhãn đầu favored_box ("Môn ưu tiên:" / "Đã khoá:")
 
 
@@ -440,6 +441,15 @@ func _build_theme() -> void:
 	th.set_color("font_color", "Button", C_TEXT)
 	th.set_color("font_hover_color", "Button", Color.WHITE)
 	th.set_color("font_disabled_color", "Button", Color(C_TEXT, 0.35))
+	# Tooltip: nền đặc (mặc định hơi trong, chữ lẫn với thẻ phía sau), chữ sáng cỡ lớn hơn, viền vàng
+	var tp := box(Color(C_BG.r, C_BG.g, C_BG.b, 0.98), C_GOLD, 1, 6, 12)
+	tp.shadow_color = Color(0, 0, 0, 0.55)
+	tp.shadow_size = 6
+	th.set_stylebox("panel", "TooltipPanel", tp)
+	th.set_color("font_color", "TooltipLabel", Color.WHITE)
+	th.set_color("font_outline_color", "TooltipLabel", Color(0, 0, 0, 0.9))
+	th.set_constant("outline_size", "TooltipLabel", 3)
+	th.set_font_size("font_size", "TooltipLabel", 17)
 	theme = th
 
 

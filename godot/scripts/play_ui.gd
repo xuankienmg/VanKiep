@@ -70,7 +70,9 @@ static func team_summary(game) -> String:
 ## "còn N tu vi → Viên Mãn" / "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ" / "đã tới trần tu vi". u chỉ cần realm và pts.
 static func next_realm_text(u) -> String:
 	if not Game.bottleneck(u):
-		return "còn %d tu vi → Viên Mãn" % (Game.realm_cap(int(u.realm)) - int(u.pts))
+		return "còn %d tu vi → Viên Mãn" % (Game.unit_threshold(u) - int(u.pts))
+	if u.get("no_pills",false) and u.realm < 2:
+		return "Đột phá miễn đan"
 	var pill := Game.break_pill(u)
 	if pill == "":
 		return "đã tới trần tu vi"
@@ -133,7 +135,7 @@ static func roll_odds(w: Dictionary) -> Dictionary:
 	for k in w:
 		total += float(w[k])
 	var out := {}
-	for k in VK.SECT_KEYS + ["tap"]:
+	for k in w:
 		out[k] = float(w.get(k, 0)) / total
 	return out
 

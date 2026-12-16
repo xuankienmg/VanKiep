@@ -171,6 +171,7 @@ var battle = null:
 		if v == null and battle != null: # hết trận / bỏ ván (UI gán thẳng null): dọn cảnh tuyệt kĩ, node shader của cảnh
 			battle = null
 			_hl_reset()
+			_fx_hide_all()
 		battle = v
 ## Đồng hồ bước của từng yêu (khoá = e.ord): chỉ chạy khi yêu đang di chuyển, theo tốc độ trận × tốc độ yêu.
 var _walk_t := {}
@@ -965,6 +966,21 @@ func _set_cam(t: Transform2D) -> void:
 		if c != null:
 			c.position = t.origin
 			c.scale = t.get_scale()
+
+
+## Hết trận: các node shader dùng lại (pool ColorRect ở _atk_sh/_tk_sh) chỉ được cập nhật trong _draw_battle nên giữ nguyên
+## khung cuối (vòng sáng, trận ấn…) — ẩn hết, đợt sau _xx_update tự bật lại cái cần; xoá cả pixelfx đang phát.
+func _fx_hide_all() -> void:
+	for layer in [_atk_sh, _tk_sh]:
+		if layer == null:
+			continue
+		for n in layer.get_children():
+			if n != _yeu and n is CanvasItem:
+				n.visible = false
+	if _yeu != null and _yeu.has_method("hide_all"):
+		_yeu.hide_all()
+	if skill_vfx != null:
+		skill_vfx.clear_all()
 
 
 func _hl_reset() -> void:
@@ -3682,6 +3698,37 @@ func _draw_prep() -> void:
 		draw_dashed_line(Vector2(z.end.x, z.position.y), Vector2(z.end.x, z.end.y), Color(GOLD, 0.8), 2.0, 8.0)
 		ctext("giữa sân", Vector2(z.end.x, z.position.y - 4), 10, Color(GOLD, 0.9))
 	var f: Array = game.on_field()
+	if game.mods.get("line",false):
+		var groups := preload("res://scripts/formations.gd").detect(f,game.mods)
+		var links := {}
+		for key in groups:
+			for pair in groups[key].links:
+				links[pair] = links.get(pair,false) or key == game.formation_focus
+		for pair in links:
+			var first = game.get_unit(pair.x)
+			var second = game.get_unit(pair.y)
+			var start := Vector2(xp(first.pos),gy(first.row))
+			var finish := Vector2(xp(second.pos),gy(second.row))
+			draw_line(start,finish,Color(0.03,0.14,0.18,0.68),5,true)
+			var color := GOLD if links[pair] else Color("#66ffdc")
+			draw_line(start,finish,color,2,true)
+			for point in [start,finish]:
+				draw_circle(point,5,Color("#143033"))
+				draw_circle(point,3,color)
+			draw_circle(start.lerp(finish,fmod(clock * 0.6,1.0)),2.5,Color.WHITE)
+		if not groups.is_empty():
+			var names := PackedStringArray()
+			for key in groups:
+				var text: String = preload("res://scripts/formations.gd").NAMES[key]
+				names.append(text + (" +50%" if key == game.formation_focus else ""))
+			var tag := "  ·  ".join(names.slice(0,2))
+			if names.size() > 2:
+				tag += "  +%d" % (names.size()-2)
+			ctext(tag,Vector2(z.get_center().x,106),13,Color("#b7ffdc"))
+	if game.heir_id >= 0:
+		var heir = game.get_unit(game.heir_id)
+		if heir != null and heir.pos >= 0:
+			ctext("Chân Truyền", Vector2(xp(heir.pos),gy(heir.row)+22),12,GOLD)
 	if f.is_empty() and not dragging:
 		var stroke := VK.tex("res://assets/ui/brush_stroke.png")
 		if stroke != null:
@@ -3814,9 +3861,11 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 ## Hệ số chung đặt vào biến shader toàn cục vk_fx_k (project.godot [shader_globals]); đổi mượt FX_DIM_RATE/giây.
 const FX_CAP := {"ho_giao": 3, "loi_kiep": 4, "van_linh": 2, "van_linh_heal": 5, "doan_hon": 3, "ban_thach": 2, "chuong_tam_loi": 2, "tru_tien": 2, "tru_tien_cut": 3, "bao_khi": 2, "phuc_ma": 3, "doc_kinh": 3, "loi_bao_hit": 3, "kiem_vuc": 3}
 static var FX_GUARD := true # tắt = hành vi cũ (chụp so sánh trước/sau)
-const FX_DIM_N := 5
-const FX_DIM_MIN := 0.55
-const FX_TK_K := 0.35
+const FX_DIM_N := 4
+const FX_DIM_MIN := 0.4
+const FX_TK_K := 0.3
+const FX_LAYER_A := 0.6 # độ đục tối thiểu của lớp shader hiệu ứng (_atk_sh/_tk_sh) khi hình dày — để thấy đệ tử và yêu
+const FX_TK_LAYER_A := 0.78
 const FX_DIM_RATE := 3.0
 const FX_BURST := ["ho_giao", "kiem_vuc", "loi_bao", "loi_bao_hit", "doc_kinh", "long_tuong", "phuc_ma", "lang_ba", "tru_tien", "tru_tien_cut", "chuong_tam_loi", "ban_thach", "doan_hon", "loi_kiep", "van_linh", "van_linh_heal", "dich_can", "loi_nguc", "bao_khi"]
 var _fx_k := 1.0
@@ -3851,9 +3900,20 @@ func _fx_dim() -> void:
 	_fx_clk = clock
 	_fx_k = move_toward(_fx_k, want, dt * FX_DIM_RATE) if battle != null and FX_GUARD else 1.0
 	RenderingServer.global_shader_parameter_set("vk_fx_k", _fx_k)
+	var ka := FX_LAYER_A + (1.0 - FX_LAYER_A) * _fx_k if FX_GUARD else 1.0
+	_atk_sh.modulate.a = ka
+	_tk_sh.modulate.a = minf(ka, FX_TK_LAYER_A) if FX_GUARD and _tk_cur != null else ka
 
 
 func _draw_battle() -> void:
+	if not battle.lightning.is_empty():
+		var mark: Dictionary = battle.lightning
+		var origin := Vector2(xp(mark.pos),gy(mark.row))
+		_xf(origin,0,Vector2(xp(1)-xp(0),gy(1)-gy(0)))
+		draw_circle(Vector2.ZERO,1.2,Color(0.65,0.25,1,0.22))
+		draw_arc(Vector2.ZERO,1.2,0,TAU,64,Color("#efbaff"),0.04,true)
+		_xf(Vector2.ZERO,0,Vector2.ONE)
+		ctext("Thiên Lôi",origin-Vector2(0,70),14,Color("#f3bcff"))
 	_enemy_bars.clear()
 	_fx_mark()
 	_fx_dim()
@@ -3910,7 +3970,19 @@ func _draw_battle() -> void:
 	_xf(Vector2.ZERO)
 	var items: Array = []
 	for u in battle.units:
+		if u.alive and u.sect == "tran":
+			var center := Vector2(xp(u.pos),gy(u.row))
+			_xf(center,0,Vector2(xp(2)-xp(0),gy(2)-gy(0)))
+			draw_circle(Vector2.ZERO,1.0,Color(0.1,0.85,0.73,0.055))
+			draw_arc(Vector2.ZERO,1.0,0,TAU,64,Color(0.3,1,0.85,0.6),0.012,true)
+			for j in 8:
+				var angle := TAU*j/8 + clock*0.15
+				draw_line(Vector2.from_angle(angle)*0.87,Vector2.from_angle(angle+PI/2)*0.87,Color(0.9,0.8,0.4,0.44),0.009,true)
+			_xf(Vector2.ZERO)
 		items.append([float(u.row), 0, u])
+	for pet in battle.companions:
+		if pet.alive and pet.owner.alive:
+			items.append([float(pet.row),4,pet])
 	for e in battle.enemies:
 		if not e.alive and e.death_t <= 0.0:
 			continue
@@ -3931,6 +4003,8 @@ func _draw_battle() -> void:
 	for it in items:
 		if it[1] == 0:
 			_draw_battle_unit(it[2], alpha)
+		elif it[1] == 4:
+			_draw_companion(it[2])
 		elif it[1] == 1:
 			_draw_enemy(it[2], alpha)
 		elif it[1] is float and it[1] == 3.0:
@@ -3960,6 +4034,19 @@ func _draw_battle() -> void:
 			_draw_damage_number(f.text, p, color, float(f.life), DAMAGE_SIZE.get(f.get("kind", ""), 22))
 		else:
 			ctext(f.text, p, 16 if f.big else 13, color)
+
+
+func _draw_companion(p) -> void:
+	var foot := Vector2(xp(p.pos),gy(p.row))
+	var height := (72.0 if p.power_until > battle.t else 49.0) * sc(p.row)
+	var path := "res://assets/characters/linh_ho.png" if p.fox else "res://assets/characters/moc_ngau.png"
+	var tint := Color("#83ffd5") if p.fox else Color("#ffd284")
+	if not p.fox:
+		draw_line(foot-Vector2(0,height*0.8),Vector2(xp(p.owner.pos),gy(p.owner.row)-53),Color(tint,0.48),1.0,true)
+	var rect := Rect2(foot-Vector2(height*0.5,height),Vector2.ONE*height)
+	draw_texture_rect(VK.tex(path),rect,false)
+	draw_rect(Rect2(foot+Vector2(-15,2),Vector2(30,4)),Color("#241e1e"))
+	draw_rect(Rect2(foot+Vector2(-14,3),Vector2(28*p.hp/p.max_hp,2)),tint)
 
 
 func _draw_battle_unit(u, alpha := 1.0) -> void:
@@ -4476,6 +4563,13 @@ func _draw_vfx(v) -> void:
 	var fr: float = float(v.get("fr", 1.0))
 	var tr: float = float(v.get("tr", 1.0))
 	match v.kind:
+		"thu","tran","khoi":
+			var start := Vector2(ux(v.from),uy(fr))
+			var tip := Vector2(ex(v.to),ey(tr))
+			var tint := Color({"thu":"81ffb7","tran":"72e9ff","khoi":"ffb454"}[v.kind])
+			var point := start.lerp(tip,p)
+			draw_line(start.lerp(tip,maxf(0,p-0.28)),point,Color(tint,a),3.0,true)
+			draw_circle(point,4.0,tint)
 		"kiem": # chém ngang (demo Chem-Ngang-v4): tia toé + loé sao ở đích; vòng chém là shader (_chem_update)
 			_draw_chem_hit(Vector2(ex(v.to), ey(tr)), p * CHEM_DUR, 88.0 * sc(fr) / 320.0)
 		"the", "loi", "dan": # đánh thường 3 môn (demo Tam-Tu-Thuong): sét, tia toé ở đích; vệt quyền/đan/sóng là shader

@@ -27,6 +27,15 @@ const POSE_DIR := "res://assets/characters_pose/%s.png"
 const ARTS := ["chuong_an", "kiem_sao_bang", "phu_tich_ta", "may_loi", "huong_hoa"]
 ## Tư thế thi triển: [ảnh, t0, t1 (giây demo), điểm tay trong ô 256 (null = tay mặc định), ngả, nhún].
 const POSE := {
+	"thu.thu_hong": ["../characters/ngu_thu", 0.4, 1.75, null, 0.04, 6.0],
+	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.ho_anh": ["../characters/ngu_thu", 0.28, 1.45, Vector2(127, 10), 0.04, 4.0],
+	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
+	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
+	"tran.huyen_mon": ["../characters/tran_su", 0.38, 1.0, Vector2(224, 70), 0.0, 0.0],
+	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
+	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(213, 82), 0.04, 0.0],
+	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(170, 36), 0.04, 0.0],
 	"the.su_tu_hong": ["the_gam", 0.4, 1.75, null, 0.04, 6.0],
 	"the.minh_vuong": ["the_an", 0.5, 5.0, null, 0.04, 0.0],
 	"the.khang_long": ["the_chuong", 0.9, 1.9, Vector2(240, 82), 0.06, 0.0],
@@ -45,6 +54,15 @@ const POSE := {
 ## (từ giây demo sim_from trận chạy chậm wait_k — trước đó đứng hẳn): "strike" = thiên lôi giáng (vfx tk_ngu_loi, sim tụ
 ## lôi 0,5 s), "beams" = hết 6 đạo Lục Mạch (mỗi đạo 0,1 s trận). Hết chờ thì đóng băng thêm after giây.
 const TIMING := {
+	"thu.thu_hong": {"impact": 1.22, "end": 1.9},
+	"thu.linh_khe": {"impact": 1.28, "end": 1.65},
+	"thu.ho_anh": {"impact": 1.32, "end": 1.95},
+	"tran.phong_an": {"impact": 0.9, "end": 1.5},
+	"tran.cam_lo": {"impact": 1.02, "end": 1.5},
+	"tran.huyen_mon": {"impact": 1.05, "end": 1.5},
+	"khoi.thien_ti": {"impact": 1.18, "end": 1.75},
+	"khoi.lien_no": {"impact": 1.0, "end": 1.0, "wait": "beams", "wait_at": 1.0, "sim_from": 1.0, "wait_k": 0.8, "after": 0.4},
+	"khoi.co_quan": {"impact": 0.95, "end": 1.5},
 	"the.su_tu_hong": {"impact": 1.22, "end": 1.9},
 	"the.minh_vuong": {"impact": 0.95, "end": 1.6},
 	"the.khang_long": {"impact": 1.12, "end": 1.8},
@@ -1753,7 +1771,13 @@ func _s_luc_mach() -> void:
 			var last := -1.0
 			for fi in fired:
 				last = maxf(last, float(fired[fi].t))
-			if (fired.size() >= int(a.n) and clk > last + 0.3) or clk > 8.0 or (not u.alive and wait == ""):
+			# sim ngừng bắn sớm (hết yêu trong tầm, đạo cuối không có đích): không còn hàng đợi beams của người này thì tan sau đạo cuối
+			var more := false
+			for z in view.battle.zones:
+				if String(z.get("kind", "")) == "beams" and is_same(z.get("src"), u):
+					more = true
+					break
+			if (fired.size() >= int(a.n) and clk > last + 0.3) or (not more and not st.get("pend", []).size() and clk > maxf(last, 0.6) + 0.3) or clk > 8.0 or (not u.alive and wait == ""):
 				st.kt_done = true
 				dispose()
 				return
@@ -2780,3 +2804,39 @@ func _num(x: float) -> String:
 
 func _pct(x: float) -> String:
 	return "%d%%" % roundi(x * 100.0)
+
+
+func _s_thu_hong() -> void:
+	_s_su_tu_hong()
+
+
+func _s_linh_khe() -> void:
+	_s_dai_hoan()
+
+
+func _s_ho_anh() -> void:
+	_s_luu_tinh()
+
+
+func _s_phong_an() -> void:
+	_s_loi_tran()
+
+
+func _s_cam_lo() -> void:
+	_s_tu_linh()
+
+
+func _s_huyen_mon() -> void:
+	_s_nhuyen_can()
+
+
+func _s_thien_ti() -> void:
+	_s_tich_ta()
+
+
+func _s_lien_no() -> void:
+	_s_luc_mach()
+
+
+func _s_co_quan() -> void:
+	_s_dai_canh()

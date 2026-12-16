@@ -175,8 +175,9 @@ static func effects(u) -> Array:
 		for e in fx_dt(id, lv, is_dai_thanh(u, id)):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
-			if qm != 1.0:
-				_q_scale(c, qm)
+			var factor := qm * (1.25 if u.get("evolved","") == id else 1.0)
+			if factor != 1.0:
+				_q_scale(c, factor)
 			out.append(c)
 	return out
 
@@ -343,13 +344,15 @@ static func fx_text(e: Dictionary) -> String:
 ## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng đang có
 ## ở cấp lv (fx_at). own = Passives.stat_active(u, id).
 ## dt = đang Đại Thành (is_dai_thanh): mô tả theo giá trị thật sau khi nhân.
-static func summary(id: String, lv: int, own: bool, dt := false) -> String:
+static func summary(id: String, lv: int, own: bool, dt := false, evolved := false) -> String:
 	var parts := []
 	var st := stat_note(id, lv, own)
 	if st != "":
 		parts.append(st)
 	var texts := []
 	for e in fx_dt(id, lv, dt):
+		if evolved:
+			_q_scale(e, 1.25)
 		texts.append(fx_text(e))
 	parts.append("; ".join(texts))
 	return " · ".join(parts)

@@ -1,5 +1,5 @@
 extends Control
-## Cây kĩ năng Tông Môn Truyền Thừa: 1 nút gốc giữa, 7 nhánh. Kéo để di chuyển, cuộn để phóng to.
+## Cây kĩ năng Tông Môn Truyền Thừa: 1 nút gốc giữa, 8 hướng. Kéo để di chuyển, cuộn để phóng to.
 
 signal node_selected(id: String)
 
@@ -8,7 +8,16 @@ const CAPTION_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
 const CENTER := Vector2(440, 340) # tâm trong toạ độ dữ liệu JSON
 
 var meta = null
-var selected := "moc.ngo_tinh"
+var selected := "goc"
+var route_edges: Dictionary = {}
+var matches_filter: Dictionary = {}
+var filtering := false
+var flash := 0.0
+var flash_id := ""
+var clock := 0.0
+var branch_boxes := {}
+const GOLD := Color("#ffda83")
+const INK := Color("#101b24")
 var offset := Vector2.ZERO
 var zoom := 1.0
 var dragging := false
@@ -55,7 +64,7 @@ func node_pos(n) -> Vector2:
 func node_size(n) -> float:
 	if n.id == "goc":
 		return 96.0
-	return 72.0 if n.tier == "dai" else 60.0
+	return 68.0 if n.tier == "dai" else (56.0 if n.tier == "trung" else 48.0)
 
 
 func color_of(n) -> Color:
@@ -66,7 +75,7 @@ func max_radius() -> float:
 	var r := 0.0
 	for n in meta.tree.nodes:
 		r = maxf(r, CENTER.distance_to(node_pos(n)))
-	return r + 60.0
+	return r + 98.0
 
 
 ## Đưa về giữa và thu phóng cho vừa cả cây; khung chưa có kích thước thì hoãn tới khi có.
@@ -84,12 +93,19 @@ func zoom_by(f: float) -> void:
 	zoom = clampf(zoom * f, 0.35, 2.0)
 
 
+func _zoom_at(at: Vector2, factor: float) -> void:
+	var before := at - to_screen(CENTER)
+	var previous := zoom
+	zoom_by(factor)
+	offset = at - size / 2.0 - before * (zoom / previous)
+
+
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
-			zoom_by(1.1)
+			_zoom_at(ev.position, 1.1)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
-			zoom_by(1.0 / 1.1)
+			_zoom_at(ev.position, 1.0 / 1.1)
 		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed:
 				dragging = true
@@ -103,7 +119,16 @@ func _gui_input(ev: InputEvent) -> void:
 		drag_moved += ev.relative.length()
 
 
+func focus_point(point: Vector2, scale_factor := 1.1) -> void:
+	zoom = scale_factor
+	offset = (CENTER - point) * zoom
+
+
 func _pick(p: Vector2) -> void:
+	for key in branch_boxes:
+		if branch_boxes[key].has_point(p):
+			focus_point(layout_pos(meta.regions[key].angle, 3.6, 0.0), 1.0)
+			return
 	for n in meta.tree.nodes:
 		if to_screen(node_pos(n)).distance_to(p) <= node_size(n) * zoom / 2.0:
 			selected = n.id
@@ -111,13 +136,20 @@ func _pick(p: Vector2) -> void:
 			return
 
 
-func _process(_d: float) -> void:
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	clock += delta
+	flash = maxf(0.0, flash - delta)
 	if fit_pending and meta != null and size.x > 0.0 and size.y > 0.0:
 		reset_view()
 	queue_redraw()
 
 
 func _get_tooltip(at_position: Vector2) -> String:
+	for key in branch_boxes:
+		if branch_boxes[key].has_point(at_position):
+			return meta.regions[key].desc + " · Nhấn để phóng to"
 	if meta == null:
 		return ""
 	for n in meta.tree.nodes:
@@ -135,7 +167,8 @@ func _layout_captions() -> Array:
 	_caption_layout = []
 	if zoom < 0.75:
 		return _caption_layout
-	var occupied: Array[Rect2] = [Rect2(0, 0, 220, 204)] # chú thích các nhánh
+	var occupied: Array[Rect2] = []
+	occupied.assign(branch_boxes.values())
 	var nodes: Array = meta.tree.nodes.duplicate()
 	# Ưu tiên tên nút đang chọn khi khoảng trống hạn chế.
 	nodes.sort_custom(func(a, b): return a.id == selected and b.id != selected)
@@ -143,7 +176,7 @@ func _layout_captions() -> Array:
 		if n.id == "goc":
 			continue
 		var p := to_screen(node_pos(n))
-		var radius := node_size(n) * zoom / 2.0 + 4.0 + 2 * zoom
+		var radius := node_size(n) * zoom / 2.0 + 6.0 + 2 * zoom
 		var paragraph := TextParagraph.new()
 		paragraph.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		paragraph.width = (LANE_PX - 4) * zoom
@@ -177,74 +210,139 @@ func _layout_captions() -> Array:
 	return _caption_layout
 
 
-func _draw() -> void:
-	if meta == null:
-		return
-	var f := get_theme_default_font()
-	var c := to_screen(CENTER)
-	draw_circle(c, 260 * zoom, Color(0.83, 0.65, 0.29, 0.035))
-	for i in range(1, 8):
-		draw_arc(c, (RING0 + (i - 1) * RING_STEP) * zoom, 0, TAU, 128, Color(0.16, 0.13, 0.11), 1.0)
-	# cạnh
-	for n in meta.tree.nodes:
-		var req: Dictionary = n.requires
-		var srcs: Array = req.get("all", req.get("any", []))
-		for s in srcs:
-			var sn = meta.nodes[s]
-			var so: bool = meta.is_owned(s)
-			var to: bool = meta.is_owned(n.id)
-			var col := Color(0.23, 0.18, 0.15)
-			if so and to:
-				col = color_of(n)
-			elif so:
-				col = Color(color_of(n), 0.45)
-			if meta.is_soon(n.id):
-				draw_dashed_line(to_screen(node_pos(sn)), to_screen(node_pos(n)), Color(0.35, 0.3, 0.26, 0.6), 2.0 * zoom, 6.0)
-			else:
-				draw_line(to_screen(node_pos(sn)), to_screen(node_pos(n)), col, 3.0 * zoom, true)
-	# nút
-	for n in meta.tree.nodes:
-		var st: String = meta.state(n.id)
-		var soon := st == "soon"
-		var al := 0.4 if soon else 1.0
-		var p := to_screen(node_pos(n))
-		var sz := node_size(n) * zoom
-		var col := color_of(n)
-		if st == "owned":
-			draw_circle(p, sz / 2.0 + 3 * zoom, Color(col, 0.12))
-		# Ảnh mới chỉ chứa chủ thể; nền và viền thuộc giao diện để không lặp khung.
-		if n.id != "goc":
-			draw_circle(p, sz / 2.0, Color(0.075, 0.065, 0.055))
-		var t: Texture2D = null
-		if String(n.icon) != "":
-			t = VK.tex("res://assets/skills/%s%s.png" % [n.icon, "_locked" if st == "locked" or soon else ""])
-		if t != null:
-			draw_texture_rect(t, Rect2(p - Vector2(sz, sz) / 2.0, Vector2(sz, sz)), false, Color(1, 1, 1, 0.8 if st == "avail" else al))
-		else:
-			draw_circle(p, sz / 2.0, Color(Color(0.08, 0.065, 0.055) if st == "locked" or soon else Color(0.11, 0.09, 0.07), al))
-			var gcol := Color(0.35, 0.3, 0.26) if st == "locked" or soon else col
-			draw_string(f, Vector2(p.x - sz / 2.0, p.y + sz * 0.17), n.glyph, HORIZONTAL_ALIGNMENT_CENTER, sz, int(sz * 0.5), Color(gcol, al))
-		var ring := col if st != "locked" and not soon else Color(0.23, 0.18, 0.15)
-		draw_arc(p, sz / 2.0, 0, TAU, 48, Color(ring, al), (3.0 if st == "owned" else 2.0) * zoom, true)
-		if n.get("kind", "") == "choice":
-			draw_string(f, p + Vector2(sz * 0.32, -sz * 0.32), "◇", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * zoom), Color(col, al))
-		if n.id == selected:
-			draw_arc(p, sz / 2.0 + 6 * zoom, 0, TAU, 48, Color(0.95, 0.91, 0.85), 2.0, true)
-	# Tên vẽ sau các hình; nếu không đủ chỗ thì đọc qua tooltip hoặc bảng chi tiết.
-	for caption in _layout_captions():
-		var st: String = meta.state(caption.id)
-		var al := 0.4 if st == "soon" else 1.0
-		var nc := Color(0.66, 0.6, 0.54) if st == "locked" or st == "soon" else Color(0.95, 0.91, 0.85)
-		caption.paragraph.draw_outline(get_canvas_item(), caption.origin, 3, Color(0, 0, 0, 0.8 * al))
-		caption.paragraph.draw(get_canvas_item(), caption.origin, Color(nc, al))
-	# chú thích các nhánh
-	var y := 14.0
+func _polygon(p: Vector2, radius: float, count: int, angle := 0.0) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in count + 1:
+		points.append(p + Vector2.from_angle(angle + TAU * i / count) * radius)
+	return points
+
+
+func _dial(c: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.045, 0.085, 0.72))
+	var rim := 704.0 * zoom
+	for radius in [68, 115, 205, 295, 385, 475, 565, 655, 687, 704, 711]:
+		draw_arc(c, radius * zoom, 0, TAU, 180, Color(GOLD, 0.34 if radius >= 687 else 0.11), 1, true)
+	for i in 128:
+		var v := Vector2.from_angle(TAU * i / 128)
+		draw_line(c + v * rim, c + v * (rim - (14 if i % 4 == 0 else 6) * zoom), Color(GOLD, 0.5), 1, true)
+	branch_boxes.clear()
 	for reg in meta.tree.regions:
 		if not reg.has("angle"):
 			continue
-		var txt: String = "%s · %s" % [String(reg.name).to_upper(), String(reg.desc)]
-		var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 16
-		draw_rect(Rect2(10, y, w, 20), Color(0.067, 0.055, 0.047, 0.9))
-		draw_rect(Rect2(10, y, w, 20), Color(Color(reg.color), 0.6), false, 1.0)
-		draw_string(f, Vector2(18, y + 14), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(reg.color))
-		y += 26
+		var a := deg_to_rad(reg.angle)
+		var v := Vector2.from_angle(a)
+		var edge := Vector2.from_angle(a + PI / 8)
+		var tint := Color(reg.color)
+		var wedge := PackedVector2Array([c])
+		for i in 17:
+			wedge.append(c + Vector2.from_angle(a - PI / 8 + i * PI / 64) * rim)
+		draw_colored_polygon(wedge, Color(tint, 0.075 if meta.nodes[selected].region == reg.id else 0.027))
+		draw_line(c + edge * 65 * zoom, c + edge * rim, Color(GOLD, 0.2), 1, true)
+		draw_polyline(_polygon(c + edge * rim, 6 * zoom, 4), Color(GOLD, 0.8), 1, true)
+		# Quẻ trên vành ngoài.
+		var tangent := v.orthogonal()
+		for j in 3:
+			var q := c + v * (642 + j * 10) * zoom
+			if int(reg.angle / 45 + 2) & (1 << j):
+				draw_line(q - tangent * 21 * zoom, q + tangent * 21 * zoom, tint, 5 * zoom, true)
+			else:
+				for signum in [-1, 1]:
+					draw_line(q + tangent * 4 * zoom * signum, q + tangent * 21 * zoom * signum, tint, 5 * zoom, true)
+		var center := c + v * (rim + (24 if absf(v.x) > 0.99 else 0))
+		var width := CAPTION_FONT.get_string_size(reg.name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 26
+		branch_boxes[reg.id] = Rect2(center - Vector2(width / 2, 13), Vector2(width, 26))
+	var level := preload("res://scripts/paths.gd").RANKS.keys().find(preload("res://scripts/paths.gd").rank(meta.peak))
+	if meta.peak >= 109:
+		for j in 16:
+			var theta := j*TAU/16.0 + clock*0.12
+			var ray := Vector2.from_angle(theta)
+			draw_line(c+ray*48*zoom,c+ray*(70+6*sin(clock*2+j))*zoom,Color(GOLD,0.6),1.5,true)
+		draw_arc(c,54*zoom,0,TAU,80,GOLD,2,true)
+	for i in level:
+		var point := c + Vector2.from_angle(-PI/2 + i*PI/4) * 77 * zoom
+		draw_circle(point, 5*zoom, Color(GOLD,0.35))
+		draw_circle(point, 3*zoom, GOLD)
+	for i in 2:
+		draw_polyline(_polygon(c, (63 + 6 * i) * zoom, 8, i * PI / 8), Color(GOLD, 0.65), 1, true)
+
+
+func _draw() -> void:
+	if meta == null:
+		return
+	_dial(to_screen(CENTER))
+	for n in meta.tree.nodes:
+		var p := to_screen(node_pos(n))
+		for src in n.requires.get("all", n.requires.get("any", [])):
+			var q := to_screen(node_pos(meta.nodes[src]))
+			var active: bool = src in route_edges.get(n.id, [])
+			var tint := color_of(n)
+			if String(n.id).begins_with("ch.") and not active:
+				draw_dashed_line(q, p, Color(GOLD, 0.5 if meta.is_owned(n.id) else 0.15), 1.3, 5)
+			elif meta.is_soon(n.id):
+				draw_dashed_line(q, p, Color(tint, 0.37), 1.3, 5)
+			elif active:
+				draw_line(q, p, Color(GOLD, 0.16), 8 * zoom, true)
+				draw_line(q, p, GOLD, 2.2, true)
+			else:
+				var strength := 0.92 if meta.is_owned(n.id) and meta.is_owned(src) else (0.56 if meta.is_owned(src) else 0.29)
+				draw_line(q, p, Color(tint, strength), maxf(1.2, 3 * zoom), true)
+	for n in meta.tree.nodes:
+		_draw_skill(n)
+	for caption in _layout_captions():
+		var alpha := 0.35 if meta.is_soon(caption.id) or (filtering and not matches_filter.has(caption.id)) else 1.0
+		caption.paragraph.draw_outline(get_canvas_item(), caption.origin, 3, Color(0, 0, 0, alpha))
+		caption.paragraph.draw(get_canvas_item(), caption.origin, Color(0.95, 0.91, 0.85, alpha))
+	for key in branch_boxes:
+		var rect: Rect2 = branch_boxes[key]
+		var reg = meta.regions[key]
+		var tint := Color(reg.color).lightened(0.22)
+		draw_rect(rect, INK)
+		draw_rect(rect, Color(tint, 0.75), false, 1)
+		draw_string(CAPTION_FONT, rect.position + Vector2(0, 18), reg.name.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, tint)
+
+
+func _draw_skill(n: Dictionary) -> void:
+	var p := to_screen(node_pos(n))
+	if not Rect2(Vector2.ZERO, size).grow(145).has_point(p):
+		return
+	var st: String = meta.state(n.id)
+	var ready: bool = meta.can_unlock(n.id)
+	var missing: bool = st == "avail" and not ready
+	var muted: bool = filtering and not matches_filter.has(n.id) and n.id != "goc"
+	var alpha := 0.19 if muted else (0.46 if st == "soon" else 1.0)
+	var r := node_size(n) * zoom / 2
+	var tint := color_of(n)
+	var edge := Color("#697782") if st == "locked" or st == "soon" else (GOLD if ready else tint)
+	if n.id in route_edges and n.id != "goc":
+		edge = GOLD
+	var diamond: bool = n.tier == "dai" and n.id != "goc"
+	if not muted and (ready or st == "owned"):
+		draw_circle(p, r + 5 * zoom, Color(edge, alpha * (0.17 + 0.07 * sin(clock * 3) if ready else 0.14)))
+	var thickness := maxf(1.1, zoom * (3 if st == "owned" else 2))
+	if diamond:
+		var shape := _polygon(p, r, 4)
+		draw_colored_polygon(shape.slice(0, 4), INK)
+		draw_polyline(shape, Color(edge, alpha), thickness, true)
+	else:
+		draw_circle(p, r, INK)
+		draw_arc(p, r, 0, TAU, 48, Color(edge, alpha), thickness, true)
+	if String(n.id).begins_with("ch."):
+		draw_arc(p, r * 0.82, 0, TAU, 40, Color(GOLD, alpha * 0.7), 1, true)
+	if n.tier == "trung":
+		draw_arc(p, r - 4 * zoom, 0, TAU, 40, Color(edge, alpha * 0.7), 1, true)
+	var icon: Texture2D = VK.tex("res://assets/skills/%s%s.png" % [n.icon, "_locked" if st in ["locked", "soon"] else ""])
+	var half := r * (0.68 if diamond else 0.91)
+	if icon != null:
+		draw_texture_rect(icon, Rect2(p - Vector2.ONE * half, Vector2.ONE * half * 2), false, Color(1, 1, 1, alpha * (0.55 if missing else 1.0)))
+	if (missing or ready) and not muted:
+		var badge := p + Vector2(0.78, 0.68) * r
+		draw_circle(badge, 8, Color(INK, alpha))
+		draw_string(CAPTION_FONT, badge - Vector2(10, -4), str(int(n.cost)), HORIZONTAL_ALIGNMENT_CENTER, 20, 11, Color(GOLD if ready else Color("#ff9484"), alpha))
+	if n.id == selected and not muted:
+		for i in 4:
+			var angle := clock * 0.42 + i * PI / 2
+			draw_arc(p, r + 5 * zoom, angle, angle + 1.12, 20, Color.WHITE, 1.8, true)
+	if n.id == meta.target:
+		draw_colored_polygon(_polygon(p - Vector2(0, r + 9), 5, 4).slice(0, -1), GOLD)
+	if n.id == flash_id and flash > 0:
+		draw_arc(p, r + (1 - flash) * 58 * zoom, 0, TAU, 64, Color(GOLD, flash), 3 * flash, true)

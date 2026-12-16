@@ -88,11 +88,11 @@ func _init() -> void:
 
 func test_data() -> void:
 	print("== Dữ liệu bị động")
-	check(VK.PASSIVES.size() == 37, "Có 37 skill (29 + 8 mở bằng cây)")
+	check(VK.PASSIVES.size() == 55, "Có 55 skill (47 + 8 mở bằng cây)")
 	var tiers := {"luyen_khi": 0, "truc_co_mon": 0, "truc_co_hanh": 0}
 	for id in VK.PASSIVES:
 		tiers[VK.PASSIVES[id].tier] += 1
-	check(tiers.luyen_khi == 16 and tiers.truc_co_mon == 16 and tiers.truc_co_hanh == 5, "16 Luyện Khí + 16 Trúc Cơ theo môn + 5 ngũ hành")
+	check(tiers.luyen_khi == 25 and tiers.truc_co_mon == 25 and tiers.truc_co_hanh == 5, "25 Luyện Khí + 25 Trúc Cơ theo môn + 5 ngũ hành")
 	for sect in VK.SECT_KEYS:
 		check(VK.pool(sect, "luyen_khi").size() == 3, "%s: 3 skill Luyện Khí" % sect)
 		check(VK.pool(sect, "truc_co_mon").size() == 3, "%s: 3 skill Trúc Cơ theo môn" % sect)

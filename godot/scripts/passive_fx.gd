@@ -340,6 +340,8 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 			b.vfx[b.vfx.size() - 1].ent = tgt
 	if String(tgt.get("ult", "")) == "ho_giao":
 		dr += float(VK.ULTS.ho_giao.dr)
+	if b.m.get("low_guard",false) and tgt.sect == "the" and tgt.hp < tgt.max_hp * 0.3:
+		dr += 0.1
 	dr += float(tgt.get("dr_base", 0.0)) # giảm sát thương thường trực từ cây (Kim Cốt)
 	for e in fx(tgt, "low_hp_dr"):
 		if tgt.hp < tgt.max_hp * float(e.threshold):
@@ -700,6 +702,8 @@ static func heal_round(b, u, c: Array, low_mul: float) -> void:
 				break
 		var amt: float = minf(base, o.max_hp - o.hp)
 		o.hp += amt
+		if b.m.get("overheal",false) and base > amt:
+			o.shield += minf(base - amt, maxf(0.0,0.15 * o.max_hp - o.shield))
 		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.el)
 		if amt >= 0.5:
 			b.add_num(o, amt, "heal", C_HEAL, -12.0)

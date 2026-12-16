@@ -43,7 +43,7 @@ func _init() -> void:
 
 func test_data() -> void:
 	print("== Dữ liệu tuyệt kĩ")
-	check(VK.ACTIVES.size() == 12, "12 tuyệt kĩ")
+	check(VK.ACTIVES.size() == 21, "21 tuyệt kĩ")
 	var kinds := {}
 	for sect in VK.SECT_KEYS:
 		check(Actives.pool(sect).size() == 3, "Môn %s có 3 tuyệt kĩ" % sect)
@@ -672,7 +672,7 @@ func test_hoa() -> void:
 	print("== Hoá tuyệt kĩ — giai đoạn 2")
 	var was: bool = Game.BOON_ON
 	Game.BOON_ON = true
-	check(VK.TK_HOA.size() == 12 and VK.TK_HOA.keys().all(func(id): return VK.ACTIVES.has(id)), "Đủ 12 bản Hoá, mỗi tuyệt kĩ một bản")
+	check(VK.TK_HOA.size() == 21 and VK.TK_HOA.keys().all(func(id): return VK.ACTIVES.has(id)), "Đủ 21 bản Hoá, mỗi tuyệt kĩ một bản")
 	var all_txt := true
 	for id in VK.TK_HOA:
 		if Actives.hoa_text(id, 1) == "":

@@ -125,7 +125,12 @@ var log_lines: Array = []
 func _init(game) -> void:
 	g = game
 	m = game.mods
-	for u in g.on_field():
+	var field: Array = g.on_field()
+	var bonuses := preload("res://scripts/formations.gd").bonuses(field,m,g.heir_id,g.formation_focus)
+	var sects := {}
+	for u in field:
+		sects[u.sect] = true
+	for u in field:
 		var mh: float = g.u_max_hp(u)
 		var f := {
 			"is_unit": true, "u": u, "sect": u.sect, "el": u.el, "pos": float(u.pos), "row": float(u.row),
@@ -139,8 +144,23 @@ func _init(game) -> void:
 		f["next_ult"] = float(VK.ULTS.get(String(f.ult), {}).get("first", 5.0 if u.sect == "kiem" else 3.0))
 		PassiveFx.setup(f, Passives.effects(u))
 		Actives.setup_unit(f, u)
+		var buffs: Dictionary = bonuses[u.id]
+		f["formation"] = buffs
+		if buffs.get("outside",false):
+			f.dmg *= 0.85
+		f["sword_next"] = 4.0
+		f["sword_hits"] = 0
+		f["sword_target"] = -1
+		f["counter_hits"] = 0
+		f.aspd *= 1.0 + 0.1 * float(buffs.get("line",0))
+		f.dr_base += 0.1 * float(buffs.get("triangle",0)) + 0.2 * float(buffs.get("heart",0))
+		f.shield += mh * (float(buffs.get("fortress",0)) + 0.12 * float(buffs.get("square",0)) + (0.05 if m.get("start_shield",false) else 0.0))
+		f.dmg *= 1.0 + 0.12 * float(buffs.get("elements",0)) + (0.02 * mini(4,sects.size()) if m.get("diversity",false) else 0.0)
 		units.append(f)
 		ord += 1
+	for owner in units:
+		if owner.sect in ["thu","khoi"]:
+			_summon(owner)
 	# pha 0 ra từ giây 0; pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + PHASE_GAP (tự giãn theo số yêu)
 	var idx := 0
 	var p0_end := 0.0
@@ -190,6 +210,10 @@ func team_hp_ratio() -> float:
 func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	var d = VK.ENEMY[sp.type]
 	var st := enemy_stats(sp.type, g.wave, g.surge)
+	if g.trial("blood"):
+		st.x *= 1.25
+	if g.trial("wrath"):
+		st.y *= 1.2
 	var hp: float = st.x
 	var e := {
 		"is_unit": false, "type": sp.type, "el": sp.el, "pos": pos,
@@ -208,6 +232,11 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	}
 	ord += 1
 	enemies.append(e)
+	if e.boss and g.trial("boss"):
+		var variant := VK.boss_waves().find(g.wave)
+		e["ki_next"] = t + 4.0
+		e.name = ["Cuồng Nộ · ","Hấp Huyết · ","Thiên Phạt · "][clampi(variant,0,2)] + e.name
+		e["ki_variant"] = variant
 	if e.boss:
 		queue_sfx("boss_appear")
 	return e
@@ -219,6 +248,8 @@ func _enemy_target(e, pool: Array):
 	if tn != null:
 		return tn
 	if e.ai != "back":
+		if not companions.is_empty() and not e.boss and e.ai == "":
+			return nearest(e, pool + companions)
 		return nearest(e, pool)
 	var best = null
 	for u in pool:
@@ -637,6 +668,11 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 		add_fx(tgt.pos, "Kim Thân!", C_YEL, -18.0, true, true, tgt.row)
 	if not transfer:
 		PassiveFx.on_hit_taken(self, src, tgt, inc[1])
+		if m.get("counter",false) and tgt.sect == "the" and tgt.hp > 0 and src.get("alive",false) and not src.is_unit:
+			tgt.counter_hits += 1
+			if tgt.counter_hits % 5 == 0:
+				hit(tgt,src,tgt.dmg)
+				add_fx(tgt.pos,"Thiết Quyền",C_YEL,-16,true,true,tgt.row)
 	return d
 
 
@@ -646,6 +682,17 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 	if src.is_unit and mul > 1.0:
 		mul = minf(1.6, mul + float(m.get("khac_add", 0.0)))
 	var d: float = base * mul
+	if tgt.get("pet",false):
+		if not tgt.alive:
+			return
+		tgt.hp -= d * PassiveFx.weaken_mult(self,src) * (1.0-Actives.weak(src))
+		if tgt.hp <= 0:
+			tgt.alive = false
+			tgt.respawn = t+5.0
+			add_fx(tgt.pos,"Tán linh",C_YEL,-12,false,true,tgt.row)
+		return
+	if m.get("storm",false) and src.is_unit and src.sect == "loi" and tgt.get("slow_t",0.0) > 0:
+		d *= 1.1
 	if not src.is_unit and tgt.is_unit:
 		d *= PassiveFx.weaken_mult(self, src) # Bách Hoa Mê Hương
 		d *= 1.0 - Actives.weak(src) # Thập Hương Nhuyễn Cân Tán
@@ -711,6 +758,13 @@ func _tk_hit_enemy(src, tgt, cid: int) -> void:
 
 ## Một yêu vừa gục: Ất Mộc hồi máu, Bạo Thi nổ, Tru Tiên hoàn hồi chiêu, Độc Kinh hồi quanh chỗ chết.
 func _enemy_dead(e) -> void:
+	if m.get("sword_leech",false) and e.has("last_src"):
+		var killer = e.last_src
+		if killer.sect == "kiem" and killer.alive and killer.hp > 0:
+			var heal := minf(killer.max_hp * 0.03, killer.max_hp - killer.hp)
+			killer.hp += heal
+			if heal > 0:
+				add_num(killer,heal,"heal",C_HEAL)
 	PassiveFx.on_kill(self)
 	_thi_boom(e)
 	if e.has("tk_kill"):
@@ -739,6 +793,49 @@ static func dmg_text(d: float) -> String:
 	return str(roundi(d))
 
 
+var lightning := {}
+var strike_at := 6.0
+
+
+func _trial_tick(allies: Array, foes: Array) -> void:
+	if allies.is_empty() or foes.is_empty():
+		return
+	if g.trial("storm"):
+		if lightning.is_empty() and t >= strike_at - 1.0:
+			var mark = allies[int(strike_at / 6.0 - 1) % allies.size()]
+			lightning = {"pos":mark.pos,"row":mark.row}
+		if t >= strike_at:
+			for u in allies:
+				if dist(u,lightning) <= 1.2 and u.inv_t <= 0.0:
+					var damage: float = u.max_hp * 0.12
+					var absorb := minf(damage,u.shield)
+					u.shield -= absorb
+					u.hp -= damage - absorb
+					add_num(u,damage-absorb,"hurt",C_DMG)
+			add_fx(lightning.pos,"Thiên Lôi",C_YEL,-16,true,true,lightning.row)
+			lightning = {}
+			strike_at += 6.0
+	if g.trial("boss"):
+		for foe in foes:
+			if not foe.has("ki_next") or t < foe.ki_next:
+				continue
+			foe.ki_next += 6.0
+			var target = nearest(foe,allies)
+			match int(foe.ki_variant):
+				0:
+					foe.aspd = minf(float(VK.ENEMY[foe.type].aspd)*1.6,foe.aspd*1.15)
+					add_fx(foe.pos,"Cuồng Nộ",C_YEL,-18,true,false,foe.row)
+				1:
+					var before: float = target.hp
+					hit(foe,target,foe.dmg * 0.8)
+					foe.hp = minf(foe.max_hp,foe.hp + maxf(0.0,before-maxf(0,target.hp)))
+					add_fx(foe.pos,"Hấp Huyết",C_YEL,-18,true,false,foe.row)
+				_:
+					for u in allies:
+						hit(foe,u,foe.dmg * 0.4)
+					add_fx(foe.pos,"Thiên Phạt",C_YEL,-18,true,false,foe.row)
+
+
 func step() -> void:
 	if over != "":
 		return
@@ -759,6 +856,8 @@ func step() -> void:
 		PassiveFx.wave_start(self)
 	PassiveFx.tick(self, DT)
 	PassiveFx.tick_poison(self, DT)
+	if not companions.is_empty():
+		_tick_companions(alive_e)
 
 	# di chuyển: hai bên lao vào nhau
 	for u in alive_u:
@@ -778,6 +877,11 @@ func step() -> void:
 	separate(alive_u)
 	separate(alive_e)
 	keep_gap(alive_u, alive_e)
+	for caster in alive_u:
+		if caster.sect == "tran":
+			for ally in alive_u:
+				if dist(caster,ally) <= 2.0:
+					ally.aura_aspd = maxf(ally.aura_aspd,0.18 if caster.u.get("evolved","") != "" else 0.12)
 	# Kiếm Vực: yêu trong tầm của Kiếm tu có thần thông này nhận thêm sát thương (nhiều nguồn: lấy mức cao nhất)
 	for e in alive_e:
 		e.kv = 0.0
@@ -800,16 +904,25 @@ func step() -> void:
 		var ck := "acd" if u.sect == "dan" else "cd"
 		u[ck] = maxf(0.0, float(u[ck]) - DT)
 		var in_r := in_range(u, enemies, u.range)
+		if u.formation.has("swords") and t + EPS >= u.sword_next:
+			var foe = nearest(u,alive_e)
+			if foe != null:
+				u.sword_next = t + 4.0
+				ev.append([u,foe,u.dmg * 0.6 * u.formation.swords,false])
+				add_vfx("kiem",u.pos,foe.pos,C_YEL,0.32,u.row,foe.row,u.el)
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
 			ev.append([u, in_r[0], s0[0], s0[1]]) # phần tử 4 = bạo kích (số nổi màu đỏ)
-			u[ck] = 1.0 / (u.aspd * (1.0 + float(u.aura_aspd) + Actives.haste(u) + PassiveFx.aspd_bonus(self, u)))
+			if m.get("sword_speed",false) and u.sect == "kiem":
+				u.sword_hits = mini(4,u.sword_hits + 1) if u.sword_target == in_r[0].ord else 0
+				u.sword_target = in_r[0].ord
+			u[ck] = 1.0 / (u.aspd * (1.0 + 0.03 * u.sword_hits + float(u.aura_aspd) + Actives.haste(u) + PassiveFx.aspd_bonus(self, u)))
 			u.atk_t = 0.28
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
-				var sa: float = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow"))
+				var sa: float = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow") + 0.1 * float(u.formation.get("wind",0)) + (0.1 if u.u.get("evolved","") != "" else 0.0))
 				in_r[0].slow_t = 1.0
 				in_r[0].slow_amt = sa
 				_loi_splash(u, in_r[0], sa, ev)
@@ -847,6 +960,8 @@ func step() -> void:
 			else:
 				add_vfx("claw", e.pos, b.pos, VK.EL_COLOR[e.el], 0.25, e.row, b.row, e.el)
 			vfx[vfx.size() - 1].ent = e # lớp vẽ: đòn đánh thường theo loài (yeu_fx.gd)
+	if not g.trials.is_empty():
+		_trial_tick(alive_u,alive_e)
 	for x in ev:
 		hit(x[0], x[1], x[2], x.size() > 3 and bool(x[3]), int(x[4]) if x.size() > 4 else -1)
 	for u in units:
@@ -1002,9 +1117,136 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 
 ## Thần thông theo nhịp của u (đã tới u.next_ult). Kim Thân / Hộ Giáo / Kiếm Vực / Lôi Bạo / Cửu Chuyển / Độc Kinh
 ## không theo nhịp: móc ở hit, step, _loi_splash, hồi sinh, PassiveFx.
+## Linh thú và mộc ngẫu nằm ngoài danh sách đệ tử, không chiếm chỗ,
+## không nhận thẻ, không giữ trận sau khi chủ bị hạ.
+var companions: Array = []
+
+
+func _summon(owner, temporary := false) -> void:
+	var fox: bool = owner.sect == "thu"
+	var hp: float = owner.max_hp * (0.65 if fox else 0.45)
+	var p := {"owner":owner, "pet":true, "is_unit":true, "alive":true, "ord":ord,
+		"el":owner.el, "pos":owner.pos, "row":clampf(owner.row + (0.45 if temporary else -0.35),0,2),
+		"hp":hp, "max_hp":hp, "until":t + 5.0 if temporary else INF, "respawn":INF,
+		"cd":0.0, "power_until":0.0, "fox":fox, "range":0.85 if fox else 3.5}
+	ord += 1
+	companions.append(p)
+
+
+func _companion_strike(p, foe, multiplier: float, ev: Array) -> void:
+	var owner = p.owner
+	var power := 1.25 if owner.u.get("evolved","") != "" else 1.0
+	if p.power_until > t:
+		power *= 2.0
+	ev.append([owner,foe,owner.dmg * multiplier * power,false])
+	add_vfx(owner.sect,p.pos,foe.pos,VK.EL_COLOR[owner.el],0.26,p.row,foe.row,owner.el)
+
+
+func _tick_companions(foes: Array) -> void:
+	var ev := []
+	for i in range(companions.size()-1,-1,-1):
+		var p = companions[i]
+		var owner = p.owner
+		if p.until <= t:
+			companions.remove_at(i)
+			continue
+		if not owner.alive:
+			p.alive = false
+			p.respawn = t + 1.0
+			continue
+		if not p.alive:
+			if t < p.respawn:
+				continue
+			p.pos = owner.pos
+			p.row = owner.row
+			p.hp = p.max_hp
+			p.alive = true
+		var foe = nearest(p,foes)
+		if foe == null:
+			continue
+		approach(p,foe,2.6 if p.fox else 1.6,p.range)
+		if t >= p.cd and dist(p,foe) <= p.range + EPS:
+			p.cd = t + (1.1 if p.fox else 1.4)
+			_companion_strike(p,foe,0.78 if p.fox else 0.9,ev)
+	for event in ev:
+		hit(event[0],event[1],event[2])
+
+
+func school_cast(u, ev: Array) -> void:
+	match u.sect:
+		"thu":
+			for p in companions:
+				if p.owner.ord == u.ord and p.until < INF:
+					p.until = t + 5.0
+					p.alive = true
+					p.hp = p.max_hp
+					return
+			_summon(u,true)
+		"tran":
+			for ally in units:
+				if ally.alive and dist(u,ally) <= 2.0:
+					ally.shield += ally.max_hp * 0.06
+		"khoi":
+			for p in companions:
+				if p.owner.ord == u.ord and p.alive:
+					var target = nearest(p,enemies)
+					if target != null:
+						for i in 3:
+							_companion_strike(p,target,0.6,ev)
+
+
+func _school_ult(u, data: Dictionary, ev: Array) -> void:
+	u.next_ult += data.every
+	add_fx(u.pos,data.name,C_YEL,-22,true,true,u.row)
+	if u.sect == "tran":
+		if u.ult == "dia_phuc":
+			for foe in in_range(u,enemies,u.range):
+				foe.stun_t = maxf(foe.stun_t,0.4 if foe.boss else 1.0)
+		else:
+			for ally in units:
+				if ally.alive and dist(u,ally) <= 2.0:
+					if u.ult == "thien_can":
+						ally.shield += ally.max_hp * 0.12
+					else:
+						ally.hp = minf(ally.max_hp,ally.hp+ally.max_hp*0.1)
+		return
+	if u.ult == "bach_ho":
+		u.hp = minf(u.max_hp,u.hp+u.max_hp*0.08)
+	for p in companions:
+		if not p.alive or p.owner.ord != u.ord:
+			continue
+		var target = nearest(p,enemies)
+		match u.ult:
+			"than_thu": p.power_until = t + 8.0
+			"bach_ho": p.hp = minf(p.max_hp,p.hp+p.max_hp*0.25)
+			"da_liep":
+				for foe in enemies:
+					if foe.alive and foe.hp < target.hp:
+						target = foe
+				if target != null:
+					_companion_strike(p,target,2.5,ev)
+			"thien_co_no":
+				if target != null:
+					for i in 4:
+						_companion_strike(p,target,0.8,ev)
+			"dong_giap":
+				var weak = u
+				for ally in units:
+					if ally.alive and ally.hp/ally.max_hp < weak.hp/weak.max_hp:
+						weak = ally
+				weak.shield += weak.max_hp * 0.22
+			"pha_quan":
+				if target != null:
+					for foe in in_range(target,enemies,1.5):
+						_companion_strike(p,foe,1.8,ev)
+
+
 func _ult_tick(u, in_r: Array, ev: Array) -> void:
 	var id: String = String(u.ult)
 	var d: Dictionary = VK.ULTS.get(id, {})
+	if u.sect in ["thu","tran","khoi"] and not d.is_empty():
+		_school_ult(u,d,ev)
+		return
 	match id:
 		"van_kiem":
 			u.next_ult += 5.0

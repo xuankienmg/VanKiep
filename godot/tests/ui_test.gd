@@ -174,5 +174,24 @@ func _init() -> void:
 				pair = "%s ~ %s" % [pts[i][0], pts[j][0]]
 	check(min_d >= 64.0, "Không hai nút nào cách nhau < 64 px (gần nhất %.1f: %s)" % [min_d, pair])
 
+	check(mt.route("cc.kiem_toc").cost == 12, "Lộ trình gồm cả nút đích")
+	check(mt.route("pt.mo_phap_bao").cost == -1, "Không tính giá nút sắp có")
+	check(mt.route("kim.dai_dien").cost == 13, "Chỉ mua một trong hai điều kiện")
+	var plan: Dictionary = mt.route("hs.dao_van")
+	var plan_cost := 0
+	for key in plan.edges:
+		plan_cost += int(mt.nodes[key].cost)
+	check(plan.cost == plan_cost and plan.edges.has("kim.tu_bao"), "Điều kiện chung chỉ tính một lần")
+	mt.dao_van = 30
+	check(mt.unlock("kim.thien_co") and mt.unlock("tc.tap_hoan") and mt.unlock("kim.dai_dien"), "Mở lộ trình")
+	check(not mt.refund_node("tc.tap_hoan"), "Giữ tiền đề duy nhất")
+	mt.store_preset("1")
+	check(mt.unlock("tc.tam_tai") and mt.refund_node("tc.tap_hoan"), "Hoàn khi có điều kiện thay thế")
+	mt.reset_tree()
+	check(mt.apply_preset("1") and mt.dao_van == 17 and mt.is_owned("tc.tap_hoan"), "Khôi phục bộ và số dư")
+	mt.presets["2"] = ["goc", "kim.dai_dien"]
+	check(not mt.apply_preset("2") and mt.dao_van == 17 and mt.is_owned("tc.tap_hoan"), "Không áp dụng bộ thiếu tiền đề")
+	mt.reset_tree()
+	check(mt.dao_van == 30, "Bảo toàn Đạo Vận")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

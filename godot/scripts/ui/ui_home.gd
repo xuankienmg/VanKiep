@@ -4,6 +4,16 @@ extends "res://scripts/ui/ui_base.gd"
 
 
 # ================= MÀN HÌNH CHÍNH =================
+const Paths = preload("res://scripts/paths.gd")
+var paths_button: Button
+var paths_layer: ColorRect
+var paths_body: VBoxContainer
+var draft_way := ""
+var draft_trials := []
+var draft_variant := false
+var draft_ultimate := false
+
+
 func _build_home() -> void:
 	home = full(Control.new())
 	add_child(home)
@@ -52,6 +62,20 @@ func _build_home() -> void:
 	go.custom_minimum_size = Vector2(430, 60)
 	go.add_theme_font_size_override("font_size", 19)
 	v.add_child(go)
+	paths_button = btn("", _open_paths)
+	paths_button.custom_minimum_size.y = 44
+	v.add_child(paths_button)
+	paths_layer = full(ColorRect.new())
+	paths_layer.color = Color(0.02,0.035,0.055,0.9)
+	paths_layer.visible = false
+	paths_layer.theme = Theme.new()
+	paths_layer.theme.default_font = TreeView.CAPTION_FONT
+	paths_layer.theme.default_font_size = 14
+	home.add_child(paths_layer)
+	var center := full(CenterContainer.new())
+	paths_layer.add_child(center)
+	paths_body = panel(center,"")
+	paths_body.custom_minimum_size.x = 1120
 	home_tree_btn = btn("", func(): show_screen("tree"))
 	home_tree_btn.custom_minimum_size.y = 52
 	home_tree_btn.icon = VK.tex(VK.ICON_DAO_VAN)
@@ -73,7 +97,7 @@ func _build_home() -> void:
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))
 	v.add_child(quit)
-	var foot := label("Bản thử · %d đợt · 3 boss ·" % Game.WAVE_COUNT + " 1 sơn môn · 4 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
+	var foot := label("Bản thử · %d đợt · 3 boss ·" % Game.WAVE_COUNT + " 1 sơn môn · 7 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
 	foot.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	foot.position += Vector2(24, -30)
 	foot.add_theme_constant_override("outline_size", 5)
@@ -82,6 +106,8 @@ func _build_home() -> void:
 
 
 func render_home() -> void:
+	var path_name: String = Paths.WAYS[meta.way][0] if Paths.WAYS.has(meta.way) else "Đại Đạo"
+	paths_button.text = "%s · %s · %d Kiếp (+%d%%)" % [Paths.RANKS[Paths.rank(meta.peak)],path_name,meta.trials.size(),meta.run_mods().trial_bonus]
 	home_tree_btn.text = "  Tông Môn Truyền Thừa  ·  %d Đạo Vận" % meta.dao_van
 	_render_home_sects()
 	if not meta.refund_notes.is_empty():
@@ -103,13 +129,16 @@ func _render_home_sects() -> void:
 	clear(home_sect_row)
 	if not home_sect_row.visible:
 		return
+	var sects := VK.available_sects(meta.mods())
+	if not sects.has(starter_sect):
+		starter_sect = ""
 	var cur: String = starter_sect if starter_sect != "" else "the"
 	var lb := label("Truyền nhân:", 15, Color(0.94, 0.88, 0.78))
 	lb.add_theme_constant_override("outline_size", 5)
 	lb.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lb.size_flags_vertical = SIZE_SHRINK_CENTER
 	home_sect_row.add_child(lb)
-	for k in VK.SECT_KEYS:
+	for k in sects:
 		var key: String = k
 		var b := btn(VK.SECT[key].short, func():
 			starter_sect = key
@@ -119,3 +148,107 @@ func _render_home_sects() -> void:
 		if key == cur:
 			primary(b)
 		home_sect_row.add_child(b)
+
+
+func _open_paths() -> void:
+	draft_variant = meta.variant
+	draft_ultimate = meta.ultimate
+	draft_way = meta.way
+	draft_trials = meta.trials.duplicate()
+	paths_layer.visible = true
+	_render_paths()
+
+
+func _select_path(key: String) -> void:
+	draft_variant = false
+	draft_way = "" if draft_way == key else key
+	_render_paths()
+
+
+func _toggle_trial(id: String) -> void:
+	if draft_trials.has(id):
+		draft_ultimate = false
+		draft_trials.erase(id)
+	else:
+		draft_trials.append(id)
+	_render_paths()
+
+
+func _path_card(parent: Control, title: String, desc: String, active: bool, enabled: bool, callback: Callable) -> void:
+	var card := btn("",callback,enabled)
+	card.custom_minimum_size.y = 54
+	card.add_theme_stylebox_override("normal",box(Color("#183738") if active else Color("#182128"),C_GOLD if active else C_LINE,1,6,4))
+	card.add_theme_stylebox_override("disabled",box(Color("#16191c"),C_LINE,1,6,4))
+	parent.add_child(card)
+	var content := full(VBoxContainer.new())
+	content.offset_left = 12
+	content.mouse_filter = MOUSE_FILTER_IGNORE
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(content)
+	var name_line := label(("●  " if active else "○  ")+title,13,C_GOLD if enabled else Color("#aeaba3"))
+	content.add_child(name_line)
+	var info := label(desc,11,Color("#e2e5e6") if enabled else Color("#adaaa4"))
+	info.clip_text = true
+	content.add_child(info)
+	card.tooltip_text = title + "\n" + desc
+
+
+func _render_paths() -> void:
+	clear(paths_body)
+	paths_body.add_child(heading("Thiên Đạo · " + Paths.progress(meta.peak),23))
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation",18)
+	paths_body.add_child(columns)
+	var left := VBoxContainer.new()
+	var right := VBoxContainer.new()
+	for col in [left,right]:
+		col.size_flags_horizontal = SIZE_EXPAND_FILL
+		columns.add_child(col)
+	left.add_child(label("ĐẠI ĐẠO   /   " + ("Chọn một, bấm lại để bỏ" if meta.peak >= 50 else "Mở ở Nguyên Anh · 50 nút"),14,C_GOLD))
+	right.add_child(label("KIẾP NẠN   /   Lĩnh ngộ trên Thiên Bàn để bật",14,C_GOLD))
+	for key in Paths.WAYS:
+		var entry: Array = Paths.WAYS[key]
+		_path_card(left,entry[0],entry[1],draft_way == key,meta.peak >= 50,_select_path.bind(key))
+	for skill in meta.tree.nodes:
+		if not skill.has("trial"):
+			continue
+		var enabled: bool = meta.is_owned(skill.id) and (skill.id != "kn.boss" or meta.peak >= 70)
+		var title := "%s   +%d%%" % [skill.name,skill.trial]
+		if not enabled:
+			title += "   ·   Khóa"
+		_path_card(right,title,skill.desc.split(" · ")[0],draft_trials.has(skill.id),enabled,_toggle_trial.bind(skill.id))
+	if meta.peak >= 90:
+		var subtitle := "Chọn Đại Đạo để dùng biến thể"
+		if draft_way != "":
+			subtitle = ("● " if draft_variant else "○ ") + "−10 linh thạch đầu ván · " + Paths.VARIANTS[draft_way]
+		var variation := btn(subtitle,func():
+			draft_variant = not draft_variant
+			_render_paths(), draft_way != "")
+		variation.add_theme_font_size_override("font_size",13)
+		left.add_child(variation)
+		if meta.peak >= 100:
+			var toggle := btn(("● " if draft_ultimate else "○ ") + "Nhất Mạch · Bật đủ 8 Kiếp, tối đa 1 linh mạch",func():
+				draft_ultimate = not draft_ultimate
+				_render_paths(),draft_trials.size()==8)
+			toggle.add_theme_font_size_override("font_size",13)
+			right.add_child(toggle)
+	var footer := HBoxContainer.new()
+	paths_body.add_child(footer)
+	var rules := Paths.configure(meta,draft_way,draft_trials)
+	footer.add_child(label("Đạo Vận +%d%% · Tối đa 150%%, tính sau khi vượt ít nhất 3 đợt" % rules.trial_bonus,13,C_GOLD))
+	footer.add_spacer(false)
+	footer.add_child(btn("Bỏ chọn",func():
+		draft_way = ""
+		draft_variant = false
+		draft_ultimate = false
+		draft_trials.clear()
+		_render_paths()))
+	footer.add_child(btn("Hủy",func(): paths_layer.hide()))
+	footer.add_child(primary(btn("Áp dụng",func():
+		meta.variant = draft_variant
+		meta.ultimate = draft_ultimate
+		meta.way = draft_way
+		meta.trials = draft_trials.duplicate()
+		meta.save_profile()
+		paths_layer.hide()
+		render_home())))
