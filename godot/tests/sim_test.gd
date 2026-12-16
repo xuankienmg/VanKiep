@@ -368,6 +368,7 @@ func test_30_dot_boss() -> void:
 
 
 func _init() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
@@ -445,7 +446,7 @@ func _init() -> void:
 	Game.MAX_UNITS_BASE = 3
 	var gct = Game.new(78)
 	gct.units.clear()
-	for i in VK.SECT_KEYS.size():
+	for i in VK.BASE_SECTS.size():
 		var ctu = gct.make_unit(VK.SECT_KEYS[i])
 		ctu.pts = 1 if i == 1 else 5
 		ctu.pos = 1.0
@@ -1080,7 +1081,7 @@ func _init() -> void:
 	var g5 = Game.new(13)
 	var st5: int = g5.stones
 	check(not g5.has_method("chuyen_linh_can"), "Không còn Chuyển linh căn")
-	print("== Chỉ còn máu (không còn lá chắn)")
+	print("== Máu và khiên theo cây")
 	var gk = Game.new(16)
 	gk.units[0].skills = {"the.b": 1} # Kim Chung Tráo
 	var bk = gk.begin_battle()
@@ -1107,7 +1108,10 @@ func _init() -> void:
 		if x.sect != "dan" and x.hp > x.max_hp * 0.5 + 0.01:
 			healed += 1
 	check(healed == 2, "Hộ Tâm Đan Lv3: một lần hồi cho 2 người")
-	check(not FileAccess.get_file_as_string("res://data/skill_tree.json").contains("shield"), "Cây kĩ năng không còn lá chắn")
+	check(bk.units[0].shield == 0.0, "Không mặc định thêm khiên")
+	var protected_game := Game.new(16, {"start_shield":true})
+	var protected_unit = Battle.new(protected_game).units[0]
+	check(is_equal_approx(protected_unit.shield,protected_unit.max_hp*0.05), "Tông Môn Hộ Thể thêm khiên 5%")
 	var gcc = Game.new(14, {"choose_starter_el": true})
 	check(VK.KHAC[gcc.units[0].el] == VK.wave_els(1)[0], "Căn Cốt: Thể tu khởi đầu khắc yêu đợt 1 (khi bật STARTER_UNIT)")
 	check(not g5.has_method("boi_linh_mach") and g5.stones == st5, "Không còn Bồi linh mạch")
@@ -1216,14 +1220,14 @@ func _init() -> void:
 				var s: String = st.grid[Game.LINES[li][0]]
 				per_sect[s] = int(per_sect.get(s, 0)) + 1
 			n_hits += st.hits.size()
-		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != int(x.q) + 1):
+		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != 1):
 			per_line_ok = false
 		for s in per_sect:
 			if int(per_sect[s]) >= 2:
 				multi_seen = true
 			if gm.units.filter(func(x): return x.sect == s).size() != int(per_sect[s]):
 				per_line_ok = false
-	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử (tu vi = phẩm + 1) của môn đó")
+	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử (tu vi 1) của môn đó")
 	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường (→ ≥2 đệ tử)")
 
 	print("== Một sơn môn")
@@ -1333,7 +1337,7 @@ func _init() -> void:
 	Game.STARTER_UNIT = su_bak
 
 	print("== Cây kĩ năng: hoàn Đạo Vận khi cây đổi phiên bản")
-	var rp := "user://_test_profile_refund.json"
+	var rp := ProjectSettings.globalize_path("res://../output/test-refund-%d.json" % Time.get_ticks_usec())
 	var c_tb := int(mt.nodes["kim.tu_bao"].cost)
 	var c_lk := int(mt.nodes["kim.linh_kho"].cost)
 	var c_dm := int(mt.nodes["moc.ngo_tinh"].cost)
@@ -1579,6 +1583,9 @@ func _init() -> void:
 	check(not tkgm.dmg_run.has(tkta.id) and not tkgm.dmg_wave.has(tkta.id), "Phế bỏ: xoá số của đệ tử")
 	test_tree_effects()
 	test_tree_v3_data()
+	test_formations()
+	test_paths()
+	test_schools()
 	test_tree_board()
 	test_tree_econ()
 	test_tree_starters()
@@ -1615,15 +1622,15 @@ func test_tree_v3_data() -> void:
 		else:
 			buy += 1
 			cost += int(n.cost)
-	check(buy == 82 and soon == 9, "82 nút mua được + 9 Sắp có (%d / %d)" % [buy, soon])
-	check(cost == 411, "Tổng giá 411 Đạo Vận (%d)" % cost)
+	check(buy == 112 and soon == 3, "112 nút mua được + 3 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 606, "Tổng giá 606 Đạo Vận (%d)" % cost)
 	var cap_nodes := 0
 	for n in mt.tree.nodes:
 		for e in n.get("effects", []):
 			if e.type == "unit.cap" and not n.get("coming_soon", false):
 				cap_nodes += int(e.add)
 	check(cap_nodes == 3 and Game.MAX_UNITS_BASE + cap_nodes == Game.MAX_UNITS_CAP, "Cây có 3 nút +1 giới hạn đệ tử: 7 → tối đa 10")
-	check(mt.regions.size() == 8, "Gốc + 7 nhánh")
+	check(mt.regions.size() == 9, "Gốc + 8 hướng")
 	var ids := {}
 	var dup := false
 	var req_ok := true
@@ -1647,17 +1654,17 @@ func test_tree_v3_data() -> void:
 		for n in full.tree.nodes:
 			if full.unlock(n.id):
 				changed = true
-	check(full.owned.size() == 83, "Mở hết được 82 nút + gốc (%d)" % full.owned.size())
-	check(full.spent() == 411, "spent() = 411")
-	check(full.state("kn.kiep_1") == "soon" and not full.can_unlock("kn.kiep_1") and full.is_soon("kn.kiep_1"), "Nút Sắp có: trạng thái soon, không mua được")
+	check(full.owned.size() == 113, "Mở hết được 112 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 606, "spent() = 606")
+	check(full.state("pt.mo_phap_bao") == "soon" and not full.can_unlock("pt.mo_phap_bao") and full.is_soon("pt.mo_phap_bao"), "Nút Sắp có: trạng thái soon, không mua được")
 	# hồ sơ v2 (không có paid): nút đổi yêu cầu / Sắp có được hoàn Đạo Vận
-	var p := "user://test_profile_v2.json"
+	var p := ProjectSettings.globalize_path("res://../output/test-v2-%d.json" % Time.get_ticks_usec())
 	var f := FileAccess.open(p, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"dao_van": 5, "owned": ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh", "hoa.phong_nhan", "kn.kiep_1"]}))
+	f.store_string(JSON.stringify({"dao_van": 5, "owned": ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh", "hoa.phong_nhan", "pt.mo_phap_bao"]}))
 	f.close()
 	var old = Meta.new(p)
 	check(old.owned == ["goc", "kim.tu_bao", "kim.linh_kho", "moc.ngo_tinh"], "Hồ sơ v2: giữ nút còn hợp lệ, gỡ nút mất điều kiện / Sắp có")
-	check(old.dao_van == 5 + int(old.nodes["hoa.phong_nhan"].cost) + int(old.nodes["kn.kiep_1"].cost), "Hồ sơ v2: hoàn Đạo Vận cho nút bị gỡ (%d)" % old.dao_van)
+	check(old.dao_van == 5 + int(old.nodes["hoa.phong_nhan"].cost) + int(old.nodes["pt.mo_phap_bao"].cost), "Hồ sơ v2: hoàn Đạo Vận cho nút bị gỡ (%d)" % old.dao_van)
 	check(old.refund_notes.size() == 2, "Hồ sơ v2: báo 2 nút được hoàn")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	# nút ◇ đánh dấu kind = choice
@@ -2213,7 +2220,7 @@ func test_hop_thanh_binh_canh() -> void:
 	g.units.clear()
 	for q in 4:
 		var rq = g.recruit("kiem", 1, "", null, "", q)
-		check(int(rq.pts) == q + 1 and int(rq.realm) == 0, "Chiêu mộ phẩm %d → tu vi %d" % [q, q + 1])
+		check(int(rq.pts) == 1 and int(rq.realm) == 0, "Chiêu mộ phẩm %d → tu vi 1" % q)
 	g.units.clear()
 	var a = g.make_unit("kiem"); a.pts = 4
 	var b = g.make_unit("kiem"); b.pts = 3
@@ -2313,3 +2320,284 @@ func test_hop_thanh_binh_canh() -> void:
 	var t3 := {"sect": "the", "skills": {"the.a": 5}}
 	check(Game.merged_skills(t3, {"sect": "the", "skills": {"the.a": 5}}) == {"the.a": 5}, "Trùng cả hai Lv5: giữ Lv5")
 	check(Game.merged_skills({"sect": "the", "skills": {"the.a": 2}}, {"sect": "the", "skills": {}}) == {"the.a": 2}, "Người bị hợp không có bị động: không lên cấp")
+
+
+func test_formations() -> void:
+	print("== Trận pháp và cộng hưởng")
+	var mt := Meta.new("")
+	var m := TreeEffects.mods(mt.tree,mt.nodes.keys())
+	var g := Game.new(19,m)
+	g.units.clear()
+	for i in 5:
+		var u := g.make_unit(["kiem","kiem","kiem","the","loi"][i])
+		u.pos = [1.0,2.0,3.0,2.0,1.0][i]
+		u.row = [1.0,1.0,1.0,0.0,0.0][i]
+		u.el = VK.ELS[i]
+		g.units.append(u)
+	var groups := Game.Formations.detect(g.on_field(),m)
+	for key in ["line","triangle","square","swords","elements","wind"]:
+		check(groups.has(key),"Kích hoạt " + key)
+	check(not groups.has("heart"),"Thiếu một hướng")
+	var middle = g.units[1]
+	var hp := g.u_max_hp(middle)
+	check(g.choose_heir(middle.id) and g.u_max_hp(middle) > hp,"Chân Truyền")
+	g.formation_focus = "line"
+	var b := Battle.new(g)
+	var fighter = b.units.filter(func(f): return f.u == middle)[0]
+	check(is_equal_approx(fighter.aspd,g.u_aspd(middle)*1.17),"Trường Xà + Bát Quái + Chân Truyền")
+	check(fighter.shield >= fighter.max_hp * 0.25,"Khiên đầu trận")
+	var bottom := g.make_unit("dan")
+	bottom.pos = 2.0
+	bottom.row = 2.0
+	g.units.append(bottom)
+	check(Game.Formations.detect(g.on_field(),m).has("heart"),"Hộ Tâm đủ bốn hướng")
+	var six := g.u_dmg(middle)
+	var extra := g.make_unit("dan")
+	extra.pos = 4.0
+	g.units.append(extra)
+	check(g.u_dmg(middle) < six,"Bảy người mất Tinh Nhuệ")
+	g.remove_unit(extra.id)
+	g.remove_unit(middle.id)
+	check(g.heir_id == -1 and not Game.Formations.detect(g.on_field(),m).has("line"),"Gỡ Chân Truyền và trận khi mất người")
+	b.run_to_end()
+	check(b.over != "", "Hoàn tất trận với cộng hưởng")
+	var fresh := Game.new(34,m)
+	fresh.veins = 0
+	fresh.finish_wave("lose")
+	check(fresh.dao_van_earned == 0,"Đạo Tâm không thưởng thua sớm")
+	var boss := Game.new(35,m)
+	boss.wave = VK.boss_waves()[0]
+	var cap: int = boss.vein_max
+	boss.finish_wave("win")
+	check(boss.vein_max == cap + 1 and boss.boss_reroll,"Thưởng boss cộng hưởng")
+	check(m.wave_reward_add == 2 and m.interest.max == 2,"Kinh tế tối đa +4 mỗi đợt")
+
+	boss.wave = VK.boss_waves()[1]
+	boss.finish_wave("win")
+	boss.wave = Game.WAVE_COUNT
+	boss.finish_wave("win")
+	check(boss.dao_van_breakdown.has(["Đạo Tâm",4]),"Đạo Tâm cộng đủ 4 khi thắng")
+	var squad := Game.new(89,TreeEffects.mods(mt.tree,["tho.ban_thach","cc.the_cong","cc.kiem_hp","thuy.ngoc_dich"]))
+	squad.units.clear()
+	for sect in ["the","dan","kiem"]:
+		var pupil := squad.make_unit(sect)
+		pupil.skills = {}
+		pupil.pos = squad.units.size()+1.0
+		squad.units.append(pupil)
+	var battle := Battle.new(squad)
+	var tank = battle.units[0]
+	var enemy := battle.spawn(battle.q[0],4.0)
+	enemy.el = tank.el
+	enemy.hp = 1000.0
+	for i in 5:
+		battle.hit(enemy,tank,1.0)
+	check(enemy.hp < 1000.0, "Thể tu phản kích sau 5 đòn")
+	tank.hp = tank.max_hp*0.2
+	var before: float = tank.hp
+	battle.hit(enemy,tank,1.0)
+	check(is_equal_approx(before-tank.hp,0.9),"Bàn Thạch dưới 30% máu")
+	tank.hp = tank.max_hp-0.1
+	PassiveFx.heal_round(battle,battle.units[1],[tank],1.0)
+	check(tank.shield > 0 and tank.shield <= 0.15*tank.max_hp,"Ngọc Dịch hồi dư có trần")
+	var blade = battle.units[2]
+	blade.hp = blade.max_hp*0.5
+	enemy.last_src = blade
+	battle._enemy_dead(enemy)
+	check(is_equal_approx(blade.hp,blade.max_hp*0.53),"Kiếm Cốt hồi máu khi hạ yêu")
+
+
+func test_paths() -> void:
+	print("== Thiên Đạo · Kiếp Nạn và Đại Đạo")
+	var profile := ProjectSettings.globalize_path("res://../output/test-paths-%d.json" % Time.get_ticks_usec())
+	var mt := Meta.new(profile)
+	assert(mt.save_path == profile and mt.save_path != Meta.SAVE_PATH)
+	mt.dao_van = 2000
+	var paths := preload("res://scripts/paths.gd")
+	check(paths.configure(mt,"war",["kn.blood"]).way == "" and paths.configure(mt,"",["kn.blood"]).trial_bonus == 0,"Chặn lựa chọn chưa mở")
+	for i in 8:
+		for node in mt.tree.nodes:
+			mt.unlock(node.id)
+	check(mt.peak == 112 and paths.rank(mt.peak) == 109,"Phi Thăng")
+	var choices := mt.owned.filter(func(id): return id.begins_with("kn."))
+	for name in paths.WAYS:
+		var variant := paths.configure(mt,name,choices,true,true)
+		var challenge := Game.new(89,variant)
+		check(challenge.vein_max==1 and challenge.veins==1 and challenge.stones==46,"Nhất Mạch và biến thể " + name)
+	var m := paths.configure(mt,"one",choices)
+	check(m.trials.size() == 8 and m.trial_bonus == 150,"Trần thưởng Kiếp Nạn")
+	var hard := Game.new(11,m)
+	var plain := Game.new(11,mt.mods())
+	check(hard.unit_cap() == 5 and hard.vein_max < plain.vein_max and hard.wave_reward() < plain.wave_reward(),"Cô Đạo, Tán Linh, Bần Kiếp")
+	var bh := Battle.new(hard)
+	var bp := Battle.new(plain)
+	var foe := bh.spawn(bh.q[0],4.0)
+	var base := bp.spawn(bp.q[0],4.0)
+	check(is_equal_approx(foe.hp,base.hp*1.25) and is_equal_approx(foe.dmg,base.dmg*1.2),"Huyết Kiếp và Sát Kiếp")
+	bh.t = 5.1
+	bh._trial_tick(bh.units,bh.enemies)
+	check(not bh.lightning.is_empty(),"Thiên Lôi báo vùng trước")
+	var victim = bh.units[0]
+	var health: float = victim.hp+victim.shield
+	bh.t = 6.0
+	bh._trial_tick(bh.units,bh.enemies)
+	check(victim.hp+victim.shield < health and bh.lightning.is_empty(),"Thiên Lôi gây sát thương")
+	for wave in VK.boss_waves():
+		hard.wave = wave
+		var boss_test := Battle.new(hard)
+		var spawn_data = boss_test.q.filter(func(entry):return VK.is_boss(entry.type))[0]
+		var boss := boss_test.spawn(spawn_data,5.0)
+		boss_test.t = 5.0
+		boss_test._trial_tick(boss_test.units,boss_test.enemies)
+		check(boss.ki_next > 5.0,"Vạn Kiếp · boss %d" % wave)
+	hard.wave = 10
+	hard.veins = 0
+	hard.finish_wave("lose")
+	check(hard.dao_van_earned == 8,"3 điểm nền + 150% làm tròn")
+	var normal := Game.new(1)
+	for way in paths.WAYS:
+		var game := Game.new(1,{"way":way})
+		var unit = game.units[0]
+		var basic = normal.units[0]
+		match way:
+			"fate": check(game.reroll_max()==3 and game.spin_cost()>normal.spin_cost(),"Thiên Cơ")
+			"trade": check(game.wave_reward()<normal.wave_reward() and game.shop.price(0)<=normal.shop.price(0),"Thương Đạo")
+			"body": check(game.u_max_hp(unit)>normal.u_max_hp(basic) and game.u_aspd(unit)<normal.u_aspd(basic),"Bá Thể")
+			"arts":
+				game.set_pts(unit,5)
+				check(not Game.bottleneck(unit) and unit.skills.size()==2,"Vạn Pháp")
+				game.set_pts(unit,6)
+				check(Game.bottleneck(unit),"Mốc tu vi tăng")
+			"one": check(game.heir_id==unit.id and game.unit_cap()==5 and game.u_max_hp(unit)>normal.u_max_hp(basic)*1.9,"Độc Tôn")
+			"array":
+				var setup := Game.new(1,paths.configure(mt,way,[]))
+				setup.units = [setup.units[0]]
+				check(Battle.new(setup).units[0].dmg < setup.u_dmg(setup.units[0]),"Trận Đạo phạt ngoài trận")
+			"life":
+				game.veins = 5
+				game.finish_wave("win")
+				check(game.veins==6,"Trường Sinh")
+			"war":
+				game.veins = 5
+				game.mods.boss_veins = 2
+				game.wave = VK.boss_waves()[0]
+				game.finish_wave("win")
+				check(game.veins==5 and game.u_dmg(unit)>normal.u_dmg(basic),"Tu La")
+	var disciple = hard.units[0]
+	disciple.pts = 5
+	hard.phase = "prep"
+	hard.shop.bag = [{"id":Game.BREAK_PILL[0]}]
+	check(not hard.shop.use_pill(hard,0,disciple.id) and hard.breakthrough(disciple),"Vô Đan vẫn đột phá")
+	var skill = disciple.skills.keys()[0]
+	disciple.skills[skill] = 3
+	check(hard.evolve_passive(disciple.id,skill) and not hard.evolve_passive(disciple.id,skill),"Tiến hóa một lần")
+	mt.way = "war"
+	mt.trials = choices
+	mt.reset_tree()
+	check(mt.peak==112 and mt.trials.is_empty() and mt.way=="war","Tẩy Tủy giữ cảnh giới, bỏ Kiếp mất điều kiện")
+	DirAccess.remove_absolute(profile)
+
+
+func test_schools() -> void:
+	print("== Ngự Thú · Trận Đạo · Khôi Lỗi")
+	var meta := Meta.new("")
+	var locks := ["tm.mon_ngu_thu","tm.mon_tran","tm.mon_khoi_loi"]
+	meta.dao_van = 100
+	for id in locks:
+		check(not meta.unlock(id), "Khóa khi thiếu Song Môn Khai Sơn")
+	var route: Dictionary = meta.route("tm.song_khoi").edges
+	for pass_index in route.size():
+		if meta.is_owned("tm.song_khoi"):
+			break
+		for id in route:
+			if meta.can_unlock(id):
+				check(meta.unlock(id), "Mở tiền đề " + id)
+	check(meta.is_owned("tm.song_khoi"), "Đủ tiền đề Song Môn Khai Sơn")
+	var base := Game.new(764)
+	check(base.sects==VK.BASE_SECTS and not base.set_favored("thu"),"Không rò môn khóa")
+	for i in 3:
+		var key: String = ["thu","tran","khoi"][i]
+		var before := meta.dao_van
+		check(meta.unlock(locks[i]) and meta.dao_van == before - 12 and not meta.unlock(locks[i]), "Mua đúng một lần " + key)
+		check(VK.available_sects(meta.mods()) == VK.BASE_SECTS + [key], "Mở đúng môn " + key)
+		check(meta.refund_node(locks[i]) and meta.dao_van == before and VK.available_sects(meta.mods()) == VK.BASE_SECTS, "Hoàn nút " + key)
+		var m := TreeEffects.mods(meta.tree,[locks[i]])
+		m.favored_sect = true
+		m.choose_starter_sect = true
+		m.starter_sect = key
+		m.start_unit = 1
+		var g := Game.new(231,m)
+		check(g.sects==VK.BASE_SECTS+[key] and g.units[-1].sect==key,"Truyền nhân đúng môn " + key)
+		check(g.shop._free_sects("nhat_mon_phu").has(key) and g.set_favored(key),"Cửa hàng và Chủ Môn " + key)
+		var seen := {}
+		for k in 256:
+			seen[g.roll_sym()] = true
+		check(seen.size()==6 and seen.has(key),"Bàn có đúng 5 môn và Tạp khí")
+		var pupil = g.recruit(key)
+		var donor = g.recruit(key)
+		check(g.can_merge(pupil.id,donor.id),"Hợp thành trong môn " + key)
+		for j in 3:
+			var arena := Game.new(700+j,m)
+			arena.units.clear()
+			var owner = arena.recruit(key)
+			owner.tk = preload("res://scripts/actives.gd").pool(key)[j]
+			owner.tk_hoa = true
+			owner.ult = VK.SECT_ULTS[key][j]
+			owner.realm = 2
+			owner.pts = 10
+			arena.wave = 10
+			_check_school_bonus(Battle.new(arena))
+			var b := Battle.new(arena)
+			check(b.companions.size()==(0 if key=="tran" else 1),"Đồng hành không tốn chỗ")
+			var target := b.spawn(b.q[0],4.0)
+			target.hp = 500
+			target.max_hp = 500
+			if key != "tran":
+				var pet = b.companions[0]
+				pet.pos = 3.3
+				b._tick_companions([target])
+				check(b.dmg_by.get(owner.id,0)>0,"Sát thương đồng hành tính cho chủ")
+				b.hit(target,pet,99999.0)
+				check(not pet.alive and b.units.size()==1,"Đồng hành gục riêng")
+				b.t = 5.1
+				b._tick_companions([target])
+				check(pet.alive,"Đồng hành trở lại")
+				b.t = 0
+			b.run_to_end()
+			check(b.over != "" and b.units[0].tk_n > 0,"Thi triển và hoàn tất trận " + owner.tk)
+
+
+func _check_school_bonus(b) -> void:
+	var u = b.units[0]
+	var foe = b.spawn(b.q[0], u.pos + 0.3)
+	foe.row = u.row
+	u.hp = u.max_hp * 0.5
+	var shield: float = u.shield
+	var ev := []
+	b._ult_tick(u, [foe], ev)
+	var ok := false
+	match u.ult:
+		"than_thu": ok = b.companions[0].power_until == b.t + 8.0
+		"bach_ho": ok = is_equal_approx(u.hp, u.max_hp * 0.58)
+		"da_liep": ok = ev.size() == 1 and ev[0][1] == foe
+		"thien_can": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.12)
+		"dia_phuc": ok = foe.stun_t > 0.0
+		"sinh_mon": ok = is_equal_approx(u.hp, u.max_hp * 0.6)
+		"thien_co_no": ok = ev.size() == 4
+		"dong_giap": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.22)
+		"pha_quan": ok = ev.size() == 1 and ev[0][1] == foe
+	check(ok, "Hiệu ứng thần thông " + u.ult)
+	shield = u.shield
+	ev.clear()
+	b.school_cast(u, ev)
+	match u.sect:
+		"thu":
+			check(b.companions.size() == 2 and b.companions[1].until == b.t + 5.0, "Hồ ly thứ hai trong 5 giây")
+			b.t += 5.0
+			b._tick_companions([foe])
+			check(b.companions.size() == 1, "Hồ ly phụ hết hạn")
+		"tran":
+			check(is_equal_approx(u.shield - shield, u.max_hp * 0.06), "Khiên Trận Đạo")
+			b.step()
+			check(is_equal_approx(u.aura_aspd, 0.12), "Tốc đánh Trận Đạo")
+		"khoi":
+			check(ev.size() == 3, "Mộc ngẫu bắn ba phát")

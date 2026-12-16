@@ -15,7 +15,40 @@ var tk_rng := RandomNumberGenerator.new() # luồng riêng rút tuyệt kĩ khi 
 var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt kĩ khi đột phá: không làm lệch tk_rng (chiêu mộ)
 ## Thẻ đột phá (Boon, spec 2026-12-16-bi-dong-ba-canh-gioi-v2): false = hành vi cũ (chỉ bảng chọn Trúc Cơ), dùng làm đối chứng khi đo.
 static var BOON_ON := true
+const Formations = preload("res://scripts/formations.gd")
+var heir_id := -1
+var formation_focus := ""
+var pill_stacks := 0
+var boss_reroll := false
+var sects: Array = []
 var mods: Dictionary = {}
+var way := ""
+var trials := {}
+
+
+func trial(key: String) -> bool:
+	return trials.has("kn." + key)
+
+
+func evolve_passive(uid: int, key: String) -> bool:
+	var u = get_unit(uid)
+	if phase != "prep" or not mods.get("evolve",false) or u == null or u.realm < 1:
+		return false
+	if not u.get("evolved","").is_empty() or not VK.PASSIVES.has(key) or Passives.eff_lv(u,key) < 3:
+		return false
+	u.evolved = key
+	add_log("Tiến hóa công pháp · " + skill_name(key))
+	return true
+
+
+func _income(value: int, reward: bool) -> int:
+	var factor := 0.8 if trial("poverty") else 1.0
+	if way == "life":
+		factor *= 0.75
+	if reward and way == "trade":
+		factor *= 0.8
+	return roundi(value * factor)
+
 var stones := 50
 ## Số lần chiêu mộ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
 var paid_spins := 0
@@ -85,7 +118,7 @@ const EPS := 0.001 # bù sai số dấu phẩy động (2,0 − 1,6 = 0,3999…)
 const SPOT_POS := [2.0, 1.5, 1.0, 0.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 const SPOT_DEPTH := [1.0, 0.4, 1.6, 0.0, 2.0]
 const MIN_GAP := 0.5
-## Hợp thành (luật 2026-12-16): đệ tử chiêu mộ có tu vi = phẩm + 1 (Ngoại môn 1 … Thiên kiêu 4); hợp thành cộng tu vi người bị hợp.
+## Hợp thành (luật 2026-12-16): đệ tử chiêu mộ có tu vi mặc định 1 (mọi phẩm); hợp thành cộng tu vi người bị hợp.
 ## Mốc tuyệt đối: Luyện Khí đủ TRUC_CO_PTS, Trúc Cơ đủ KET_DAN_PTS, Kết Đan đủ VIEN_MAN_PTS (trần) → "Viên Mãn" (bình cảnh):
 ## không nhận hợp thành nữa; phải dùng đan đột phá (BREAK_PILL, mua ở Phường Thị) mới lên cảnh giới kế. Kết Đan Viên Mãn là trần.
 ## (static var để bộ cân bằng chỉnh thử được; giá trị mặc định là luật hiện hành)
@@ -132,11 +165,20 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	tk_rng.seed = s ^ 0x7C1D
 	boon_rng.seed = s ^ 0xB00E
 	mods = m
+	sects = VK.available_sects(mods)
+	way = m.get("way","")
+	trials = m.get("trials",{})
 	shop = Shop.new(s, mods)
 	stones += int(mods.get("start_stones", 0))
 	stone_cap += int(mods.get("cap_stones", 0))
 	veins += int(mods.get("start_veins", 0))
 	vein_max += int(mods.get("cap_veins", 0))
+	if trial("veins"):
+		vein_max = maxi(1, floori(vein_max * 0.7))
+		veins = mini(vein_max,maxi(1,floori(veins * 0.7)))
+	if mods.get("ultimate",false):
+		veins = 1
+		vein_max = 1
 	if STARTER_UNIT:
 		var u := make_unit("the")
 		u.starter = true
@@ -148,8 +190,8 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	else:
 		add_log("Ván mới. Tông môn chưa có đệ tử nào.")
 	for i in int(mods.get("start_unit", 0)):
-		var sect: String = VK.SECT_KEYS[rng.randi_range(0, 3)] # luôn rút để không lệch luồng ngẫu nhiên
-		if i == 0 and bool(mods.get("choose_starter_sect", false)) and VK.SECT_KEYS.has(String(mods.get("starter_sect", ""))):
+		var sect: String = sects[rng.randi_range(0, sects.size()-1)] # luôn rút để không lệch luồng ngẫu nhiên
+		if i == 0 and bool(mods.get("choose_starter_sect", false)) and sects.has(String(mods.get("starter_sect", ""))):
 			sect = String(mods.starter_sect)
 		var extra := make_unit(sect)
 		extra.starter = true
@@ -160,6 +202,8 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		extra.row = sp.y
 		units.append(extra)
 		add_log("Thu Đồ: thêm %s linh căn %s, tu vi %d." % [VK.SECT[extra.sect].name, extra.el, int(extra.pts)])
+	if way == "one" and not units.is_empty():
+		heir_id = units[0].id
 	for id in mods.get("start_items", []):
 		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
 		if shop.bag.size() < shop.bag_max():
@@ -191,6 +235,19 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	# ult: thần thông Kết Đan đã chọn (id VK.ULTS, rỗng = chưa chọn; Kết Đan chưa chọn dùng mặc định — unit_ult).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
 		"tk": Actives.roll(sect, tk_rng), "tk_lv": 1, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0, "ult": ""}
+	u["arts"] = way == "arts"
+	u["no_pills"] = trial("pills")
+	if u.arts and pool.size() > 1:
+		u.skills[pool[(pool.find(passive)+1) % pool.size()]] = 1
+	if mods.get("inherit", false) and nid % 3 == 0:
+		for mentor in units:
+			if mentor.sect == sect:
+				for key in mentor.skills:
+					if not u.skills.has(key):
+						u.skills[key] = 1
+						break
+			if u.skills.size() > (2 if u.arts else 1):
+				break
 	nid += 1
 	return u
 
@@ -214,7 +271,16 @@ func on_field() -> Array:
 	return f
 
 
+func choose_heir(id: int) -> bool:
+	if phase != "prep" or not mods.get("heir", false) or get_unit(id) == null:
+		return false
+	heir_id = -1 if heir_id == id else id
+	return true
+
+
 func remove_unit(id: int) -> void:
+	if heir_id == id:
+		heir_id = -1
 	units = units.filter(func(u): return u.id != id)
 	if sel == id:
 		sel = -1
@@ -333,24 +399,42 @@ func pts_mult(u) -> float:
 	return 1.0 + PTS_BONUS * p
 
 
+func _team_bonus(u) -> float:
+	var bonus := 0.15 if heir_id >= 0 and u.get("id",-1) == heir_id else 0.0
+	if mods.get("elite", false) and int(u.get("preview_count", on_field().size())) <= 6:
+		bonus += 0.2
+	if way == "one" and heir_id >= 0 and u.get("id",-1) == heir_id:
+		bonus += 1.25 if mods.get("variant",false) else 1.0
+	return bonus
+
+
 func u_max_hp(u) -> float:
 	var h: float = VK.SECT[u.sect].hp + float(skill_bonus(u, "hp")) + sect_stat(u, "hp") + all_stat("hp")
 	h *= pts_mult(u) * q_mult(u)
 	if u.realm >= 2:
 		h *= 1.25
+	if way == "body":
+		h *= 1.4
+	if u.get("evolved","") != "" and u.sect == "the":
+		h *= 1.12
+	h *= 1.0 + _team_bonus(u) + pill_stacks * 0.01 + (u.skills.size() * 0.03 if mods.get("body",false) else 0.0)
 	return h * (1.0 + shop.eff("hp_pct", u.sect) / 100.0) * (1.0 + all_stat("hp_pct") / 100.0)
 
 
 func u_dmg(u) -> float:
 	var d: float = VK.SECT[u.sect].dmg + float(skill_bonus(u, "atk")) + sect_stat(u, "atk")
-	return d * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0) * (1.0 + all_stat("atk_pct") / 100.0)
+	if way == "war":
+		d *= 1.4
+	if u.get("evolved","") != "" and u.sect == "kiem":
+		d *= 1.12
+	return d * (1.0 + _team_bonus(u)) * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0) * (1.0 + all_stat("atk_pct") / 100.0)
 
 
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
 func u_aspd(u) -> float:
 	var ua: float = float(VK.ULTS.loi_bao.aspd_pct) if unit_ult(u) == "loi_bao" else 0.0 # Lôi Bạo Thể
 	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct") + ua)
-	return float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
+	return (0.85 if way == "body" else 1.0) * float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
 
 
 ## Tầm đánh (ô trên sân, đo theo khoảng cách thẳng cả ngang lẫn độ sâu).
@@ -364,7 +448,7 @@ func _q(u) -> int:
 
 func u_heal(u) -> float:
 	var raw_heal := VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + sect_stat(u, "heal")
-	return raw_heal * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0) * VK.DAN_HEAL_MULT
+	return (1.15 if u.get("evolved","") != "" and u.sect == "dan" else 1.0) * raw_heal * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0) * VK.DAN_HEAL_MULT
 
 
 func lane_els() -> Array:
@@ -386,7 +470,7 @@ func spin_cost() -> int:
 	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
 	if paid_spins == 0: # Đại Diễn: lần quay trả phí đầu tiên của mỗi đợt (paid_spins reset mỗi đợt)
 		k *= 1.0 - float(mods.get("wave_first_spin_discount_pct", 0)) / 100.0
-	return maxi(1, roundi(base * k)) + hold
+	return maxi(1, roundi(base * k * (1.2 if way == "fate" else 1.0))) + hold
 
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).
@@ -397,7 +481,7 @@ const TAP_WEIGHT := 24 # trước 12; tăng để chiêu mộ khó trúng hơn
 ## Trọng số rút mỗi ô: môn phái SECT_WEIGHT (× bùa Nhất Môn), Tạp khí TAP_WEIGHT + cây kĩ năng (× bùa Tụ Khí).
 func sym_weights() -> Dictionary:
 	var w := {}
-	for k in VK.SECT_KEYS:
+	for k in sects:
 		var mul := 1.3 if k == favored else 1.0 # Chủ Môn
 		w[k] = maxi(0, roundi(SECT_WEIGHT * (1.0 + shop.eff("sect_weight_pct", k) / 100.0) * mul))
 	var tap := maxi(0, TAP_WEIGHT + int(mods.get("tap_weight", 0)))
@@ -412,7 +496,7 @@ func roll_sym() -> String:
 	for k in w:
 		total += int(w[k])
 	var r := rng.randi_range(0, total - 1)
-	for k in VK.SECT_KEYS + ["tap"]:
+	for k in sects + ["tap"]:
 		if r < int(w[k]):
 			return k
 		r -= int(w[k])
@@ -456,7 +540,7 @@ func _draw_grid() -> Dictionary:
 	for i in 9:
 		e.append(VK.ELS[rng.randi_range(0, 4)])
 	if miss >= qi_need():
-		var s: String = gr[CENTER] if keep else VK.SECT_KEYS[rng.randi_range(0, 3)] # không giữ được Tạp khí (toggle_hold_center)
+		var s: String = gr[CENTER] if keep else sects[rng.randi_range(0, sects.size()-1)] # không giữ được Tạp khí (toggle_hold_center)
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
@@ -485,7 +569,7 @@ func toggle_hold_center() -> bool:
 
 ## Chủ Môn: chọn môn ưu tiên (trọng số ×1,3) trước lần chiêu mộ đầu của đợt.
 func set_favored(sect: String) -> bool:
-	if not bool(mods.get("favored_sect", false)) or phase != "prep" or wave_spins > 0 or not VK.SECT_KEYS.has(sect):
+	if not bool(mods.get("favored_sect", false)) or phase != "prep" or wave_spins > 0 or not sects.has(sect):
 		return false
 	favored = sect
 	return true
@@ -511,6 +595,8 @@ func spin() -> void:
 	var any_hit := _resolve(gr)
 	if not any_hit:
 		miss += 1
+		if mods.get("trade",false):
+			shop.miss_discount = mini(3, shop.miss_discount + 1)
 		var rf := mini(int(mods.get("miss_refund", 0)), cost)
 		if rf > 0:
 			stones += rf
@@ -524,7 +610,7 @@ func spin() -> void:
 
 ## Số lượt rút lại 1 cung mỗi đợt: 1 + cây (Tái Chuyển, mods respin_add).
 func reroll_max() -> int:
-	return 1 + int(mods.get("respin_add", 0))
+	return 1 + int(mods.get("respin_add", 0)) + int(boss_reroll) + (2 if way == "fate" else 0)
 
 
 ## Số lần rơi tối đa mỗi lần chiêu mộ: MAX_COMBO + cây (Liên Hoàn).
@@ -649,13 +735,12 @@ static func line_cells(line_ids: Array) -> Array:
 	return out
 
 
-## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. Tu vi khởi đầu = max(pts, phẩm + 1) (pts > 1: cửa hàng).
+## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. Tu vi khởi đầu mặc định 1, không phụ thuộc phẩm (pts > 1: cửa hàng).
 ## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit.
 ## board_el: linh căn theo viền vòng Bát Quái (chiêu mộ); Căn Cốt vẫn ghi đè nếu đang có hiệu lực. Trả về đệ tử đó.
 func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, board_el := "", q := 0) -> Dictionary:
 	var u := make_unit(sect, r)
 	u.q = q
-	pts = maxi(pts, q + 1)
 	if el != "":
 		u.el = el
 	else:
@@ -671,6 +756,8 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, 
 	u.pos = sp.x
 	u.row = sp.y
 	units.append(u)
+	if way == "one" and heir_id == -1:
+		heir_id = u.id
 	sel = u.id
 	var qn: String = (VK.QUALITY[q].name + " ") if q > 0 else ""
 	add_log("Chiêu mộ %s%s linh căn %s (%s) → ra sân." % [qn, VK.SECT[sect].name, u.el, realm_name(u)])
@@ -699,7 +786,7 @@ func _apply_can_cot(u: Dictionary) -> void:
 func set_pts(u: Dictionary, pts: int, auto_realm := false) -> void:
 	u.pts = clampi(pts, 1, VIEN_MAN_PTS)
 	if auto_realm:
-		_raise_realm(u, maxi(int(u.realm), realm_for(int(u.pts))))
+		_raise_realm(u, maxi(int(u.realm), realm_for(int(u.pts) - int(u.get("arts",false)))))
 
 
 ## Lên cảnh giới r (> hiện tại): lần đầu qua Trúc Cơ mở bảng chọn bị động; lần đầu tới Kết Đan ghi thống kê.
@@ -847,14 +934,14 @@ func interest_gain() -> int:
 	var per := int(it.get("per", 0))
 	if it.is_empty() or per <= 0:
 		return 0
-	return mini(int(it.get("max", 0)), stones / per)
+	return _income(mini(int(it.get("max", 0)), stones / per),false)
 
 
 ## Thưởng vượt đợt hiện tại. Phần gốc (BASE + PER × đợt) nhân reward_mult() — co theo sức đội; cộng thêm từ
 ## Phường Thị / cây kĩ năng giữ nguyên.
 func wave_reward() -> int:
 	var base := roundi(float(WAVE_REWARD_BASE + WAVE_REWARD_PER * wave) * reward_mult())
-	return base + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0))
+	return _income(base + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0)),true)
 
 
 ## Kinh tế co giãn (2026-12-11): tính lại mỗi đợt theo yêu triều cảm ứng (surge — đo sức đội qua kết quả các đợt
@@ -887,7 +974,7 @@ func wave_end_reward(res: String) -> int:
 		return 0
 	if res == "win":
 		return wave_reward()
-	return wave_reward() + loss_streak_bonus(loss_streak + 1)
+	return wave_reward() + _income(loss_streak_bonus(loss_streak + 1),true)
 
 
 # ---------- hợp thành & cảnh giới ----------
@@ -911,8 +998,12 @@ static func realm_floor(realm: int) -> int:
 
 
 ## Đang Viên Mãn (đủ mốc cảnh giới hiện tại): không nhận hợp thành tới khi đột phá.
+static func unit_threshold(u) -> int:
+	return realm_cap(int(u.realm)) + (1 if u.get("arts",false) and u.realm < 2 else 0)
+
+
 static func bottleneck(u) -> bool:
-	return int(u.pts) >= realm_cap(int(u.realm))
+	return int(u.pts) >= unit_threshold(u)
 
 
 ## Đan cần để đột phá (id trong items.json); rỗng nếu chưa Viên Mãn hoặc đã Kết Đan (trần).
@@ -924,6 +1015,8 @@ static func break_pill(u) -> String:
 
 ## Các đan đột phá đang có người cần (Phường Thị đảm bảo bày bán).
 func needed_pills() -> Array:
+	if trial("pills"):
+		return []
 	var out := []
 	for u in units:
 		var p := break_pill(u)
@@ -955,7 +1048,7 @@ func merge_block_reason(target_id: int, donor_id: int) -> String:
 		return "Chỉ hợp được đệ tử cùng môn"
 	if BOON_ON and (has_pending(t) or has_pending(d)): # BOON_ON = false: giữ luật cũ (hợp được khi còn bảng chọn)
 		return "Còn lựa chọn đột phá chưa xong"
-	if merge_ok(int(t.pts), int(t.realm)):
+	if not bottleneck(t):
 		return ""
 	if int(t.realm) >= BREAK_PILL.size():
 		return "%s: đã tới trần tu vi" % realm_name(t)
@@ -1050,8 +1143,8 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		if before_lv >= VK.MAX_LV and t.sect == d.sect and d.skills.has(id):
 			capped.append(id)
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
-	var sim := {"sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
-	var left: int = maxi(0, realm_cap(realm_to) - pts_to)
+	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
+	var left: int = maxi(0, unit_threshold(sim) - pts_to)
 	var pill := break_pill(sim)
 	var tk: Array = Actives.merged(t, d)
 	var mb: Dictionary = Actives.merged_buffs(t, d, tk[0])
@@ -1074,7 +1167,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
 		"tk_from": Actives.unit_tk(t), "tk_lv_from": Actives.unit_lv(t), "tk_to": tk[0], "tk_lv_to": tk[1],
 		"ult": VK.ult_name(merged_ult(t, d)) if int(t.realm) >= 2 and String(t.get("ult", "")) == "" and String(d.get("ult", "")) != "" else "",
-		"left": left, "vien_man": left == 0, "pill": Shop.item(pill).name if pill != "" else "",
+		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item(pill).name if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
 		"cross": cross, "sect_to": s.name, "sect_from": VK.SECT[d.sect].name,
 		"q_from": int(t.get("q", 0)), "q_to": int(qe[0]), "el_from": t.el, "el_to": qe[1],
@@ -1106,7 +1199,7 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 	elif p.left > 0:
 		lines.append("%s · còn %d tu vi → Viên Mãn" % [p.name_to, p.left])
 	elif String(p.get("pill", "")) != "":
-		lines.append("%s · cần %s để đột phá" % [p.name_to, p.pill])
+		lines.append("%s · Đột phá miễn đan" % p.name_to if p.get("free_break",false) else "%s · cần %s để đột phá" % [p.name_to, p.pill])
 	else:
 		lines.append(p.name_to)
 	var tk_to := String(p.get("tk_to", ""))
@@ -1199,7 +1292,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 		msg += ", " + ", ".join(changes)
 	add_log(msg + ".")
 	if break_pill(t) != "":
-		add_log("%s %s: cần %s để đột phá." % [VK.SECT[t.sect].name, realm_name(t), Shop.item(break_pill(t)).name])
+		add_log("Viên Mãn · Chọn đệ tử để đột phá miễn đan." if trial("pills") else "%s %s: cần %s để đột phá." % [VK.SECT[t.sect].name, realm_name(t), Shop.item(break_pill(t)).name])
 	return true
 
 
@@ -1342,6 +1435,8 @@ static func has_pending(u) -> bool:
 ## ---------- giới hạn đệ tử ----------
 ## Số đệ tử tối đa được vào trận ở đợt hiện tại.
 func unit_cap() -> int:
+	if way == "one" or trial("alone"):
+		return 5
 	return mini(MAX_UNITS_CAP, MAX_UNITS_BASE + int(mods.get("unit_cap_add", 0)) + int(shop.eff("unit_cap_add")))
 
 
@@ -1386,7 +1481,7 @@ func fit_cap_plan() -> Array:
 		for d in left: # yếu nhất trước
 			for i in range(left.size() - 1, -1, -1): # mạnh nhất cùng môn
 				var t = left[i]
-				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and merge_ok(int(t.pts), int(t.realm)):
+				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and int(t.pts) < realm_cap(int(t.realm)) + (1 if way == "arts" and t.realm < 2 else 0):
 					step = {"op": "merge", "t": t.id, "d": d.id}
 					t.pts = mini(VIEN_MAN_PTS, t.pts + d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0))
 					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q_el)
@@ -1479,6 +1574,8 @@ func resolve_swap(unit_id: int, replace_id: String) -> bool:
 	if replace_id == "":
 		add_log("%s giữ nguyên bị động, bỏ %s." % [VK.SECT[u.sect].name, skill_name(e[0])])
 	else:
+		if u.get("evolved","") == replace_id:
+			u.evolved = ""
 		u.skills.erase(replace_id)
 		u.skills[e[0]] = mini(VK.MAX_LV, int(e[1]))
 		add_log("%s bỏ %s, học %s Lv%d." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0]), int(e[1])])
@@ -1559,7 +1656,7 @@ func begin_battle():
 ## Thua trận mất máu (đã trừ trong trận); còn máu thì nhận thưởng đợt + phụ thu chuỗi thua (gỡ thế) rồi
 ## khiêu chiến lại chính đợt đó (không sang đợt kế). Hết máu, hoặc thắng đợt cuối (Huyền Quy, đợt WAVE_COUNT), là hết ván. Thắng đợt boss thì ghi vào stats.bosses.
 ## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
-## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), +dao_van_per_run (Đạo Tâm).
+## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), Đạo Tâm thưởng theo boss và thắng ván.
 func finish_wave(res: String) -> void:
 	var bt = cur_battle.get_ref() if cur_battle != null else null
 	cur_battle = null
@@ -1571,6 +1668,11 @@ func finish_wave(res: String) -> void:
 	update_surge(res, bt.team_hp_ratio() if bt != null else -1.0)
 	if res == "win" and VK.boss_waves().has(wave):
 		stats.bosses.append(wave)
+		if mods.get("defy",false) and not mods.get("ultimate",false) and stats.bosses.size() <= 2:
+			vein_max += 1
+			if way != "war":
+				veins += 1
+			add_log("Nghịch Thiên Cải Mệnh · +1 giới hạn linh mạch.")
 	if run_ends(res):
 		var run_lost := res == "lose"
 		phase = "end"
@@ -1586,16 +1688,29 @@ func finish_wave(res: String) -> void:
 			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size() * per_kd])
 		if int(mods.get("dao_van_per_run", 0)) > 0:
 			dao_van_breakdown.append(["Đạo Tâm", int(mods.dao_van_per_run)])
+		if mods.get("dao_boss",false):
+			var extra := mini(2, stats.bosses.size()) + (2 if result == "win" else 0)
+			if extra > 0:
+				dao_van_breakdown.append(["Đạo Tâm", extra])
 		dao_van_earned = 0
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
+		if mods.get("ultimate",false) and result == "win":
+			dao_van_breakdown.append(["Đại Thừa · Nhất Mạch",0])
+		if cleared >= 3 and not trials.is_empty():
+			var pct := mini(150,int(mods.get("trial_bonus",0)))
+			var extra_reward := roundi(dao_van_earned * pct / 100.0)
+			dao_van_breakdown.append(["Kiếp Nạn +%d%%" % pct,extra_reward])
+			dao_van_earned += extra_reward
 		return
 	var interest := interest_gain()
 	# reward đã tính trước update_surge
 	stones += reward
 	if interest > 0:
 		stones += interest
-	var boss_heal := res == "win" and VK.boss_waves().has(wave) and int(mods.get("boss_veins", 0)) > 0
+	if way == "life" and res == "win":
+		veins = mini(vein_max,veins+1)
+	var boss_heal := way != "war" and res == "win" and VK.boss_waves().has(wave) and int(mods.get("boss_veins", 0)) > 0
 	if boss_heal:
 		veins = mini(vein_max, veins + int(mods.boss_veins))
 	var every := int(mods.get("leak_block_every", 0))
@@ -1607,7 +1722,7 @@ func finish_wave(res: String) -> void:
 	else:
 		loss_streak += 1
 		stats.lost_waves += 1
-		var bonus := loss_streak_bonus(loss_streak)
+		var bonus := _income(loss_streak_bonus(loss_streak),true)
 		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s — khiêu chiến lại." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
 	if interest > 0:
 		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
@@ -1615,6 +1730,7 @@ func finish_wave(res: String) -> void:
 		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
 	paid_spins = 0
 	rerolls_used = 0
+	boss_reroll = mods.get("cycle",false) and res == "win" and VK.boss_waves().has(wave)
 	held_center = false
 	favored = ""
 	wave_spins = 0

@@ -303,6 +303,13 @@ static func _pct(x: float) -> String:
 
 ## Hiệu ứng của tuyệt kĩ id ở cấp lv (một câu, số đã nhân sức mạnh).
 static func effect_text(id: String, lv: int) -> String:
+	var extra := {"thu":"Gọi thêm linh hồ 5s", "tran":"Đồng đội trong 2 ô nhận khiên 6% máu", "khoi":"Mộc ngẫu bắn thêm 3 phát"}
+	var detail := _effect_text(id,lv)
+	var sect: String = VK.ACTIVES[id].sect
+	return detail + " · " + extra[sect] if extra.has(sect) else detail
+
+
+static func _effect_text(id: String, lv: int) -> String:
 	var a: Dictionary = VK.ACTIVES[id]
 	var pw := power(lv)
 	match String(a.kind):
@@ -497,6 +504,7 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
+		b.school_cast(u,ev)
 		u.tk_n = int(u.get("tk_n", 0)) + 1
 		if u.has("fxt"):
 			PassiveFx.on_tk_cast(b, u) # công pháp nhóm tuyệt kĩ (Dịch Cân, Bạo Khí, Chưởng Tâm Lôi)

@@ -26,7 +26,18 @@ static var LOI_SPLASH_PCT := 0.40 # Lôi bạo: % sát thương đòn thường 
 static var LOI_SPLASH_R := 0.8    # bán kính lan quanh mục tiêu
 static var DAN_POISON_PS := 1.5   # Độc đan: độc mỗi giây của đòn thường Đan sư (nhân hệ số tu vi pm)
 static var DAN_POISON_DUR := 3.0
-const SECT_KEYS := ["the", "kiem", "loi", "dan"]
+const BASE_SECTS := ["the", "kiem", "loi", "dan"]
+const SECT_KEYS := ["the", "kiem", "loi", "dan", "thu", "tran", "khoi"]
+
+
+static func available_sects(mods: Dictionary) -> Array:
+	var available := BASE_SECTS.duplicate()
+	for key in SECT_KEYS:
+		if key not in available and key in mods.get("sects_unlocked", []):
+			available.append(key)
+	return available
+
+
 ## Phẩm chất đệ tử (chỉ dữ liệu hiển thị; hệ số ở Game.Q_MULT). Chỉ số = q (0..3).
 const QUALITY := [
 	{"name": "Ngoại môn", "short": "Ngoại", "color": Color("9aa0a6")},
@@ -35,13 +46,16 @@ const QUALITY := [
 	{"name": "Thiên kiêu", "short": "Thiên kiêu", "color": Color("ffc83d")},
 ]
 const SECT := {
+	"thu": {"name": "Ngự Thú sư", "short": "Thú", "hp": 26, "dmg": 3.1, "aspd": 1.1, "range": 2.7, "sprite": "res://assets/characters/ngu_thu.png", "portrait": "res://assets/characters/portrait_ngu_thu.png", "ult": ["Thần Thú Giáng Lâm", "Mỗi 12s, linh hồ gây gấp đôi sát thương trong 8s"]},
+	"tran": {"name": "Trận sư", "short": "Trận", "hp": 32, "dmg": 3.8, "aspd": 1.1, "range": 2.6, "sprite": "res://assets/characters/tran_su.png", "portrait": "res://assets/characters/portrait_tran_su.png", "ult": ["Thiên Cang Trận", "Mỗi 6s đồng đội trong 2 ô nhận khiên bằng 12% máu"]},
+	"khoi": {"name": "Khôi Lỗi sư", "short": "Khôi", "hp": 28, "dmg": 4.0, "aspd": 1, "range": 2.8, "sprite": "res://assets/characters/khoi_loi.png", "portrait": "res://assets/characters/portrait_khoi_loi.png", "ult": ["Thiên Cơ Nỗ", "Mỗi 5s mộc ngẫu bắn 4 phát, mỗi phát 80% công"]},
 	"the": {
 		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 3.5, "aspd": 1.25, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
-		"name": "Kiếm tu", "short": "Kiếm", "hp": 22.0, "dmg": 9.0, "aspd": 0.8, "range": 1.6, # cận chiến, tầm dài hơn Thể tu (1,0)
+		"name": "Kiếm tu", "short": "Kiếm", "hp": 26.0, "dmg": 9.0, "aspd": 0.8, "range": 1.6, # cận chiến, tầm dài hơn Thể tu (1,0)
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
@@ -60,10 +74,22 @@ const SECT := {
 ## Mỗi môn 3 thần thông; mục đầu = thần thông cũ (mặc định khi chưa chọn: BOON_ON tắt, Admin, hồ sơ cũ).
 ## Đệ tử lưu id ở u.ult (rỗng nếu chưa chọn); trong trận Battle đọc id (Game.unit_ult). Luật ở battle.gd.
 const SECT_ULTS := {
+	"thu": ["than_thu", "bach_ho", "da_liep"],
+	"tran": ["thien_can", "dia_phuc", "sinh_mon"],
+	"khoi": ["thien_co_no", "dong_giap", "pha_quan"],
 	"the": ["kim_than", "ban_thach", "ho_giao"], "kiem": ["van_kiem", "doan_hon", "kiem_vuc"],
 	"loi": ["thien_loi", "loi_kiep", "loi_bao"], "dan": ["cuu_chuyen", "van_linh", "doc_kinh"],
 }
 const ULTS := {
+	"than_thu": {"sect": "thu", "name": "Thần Thú Giáng Lâm", "desc": "Mỗi 12s, linh hồ gây gấp đôi sát thương trong 8s", "first": 3.0, "every": 12},
+	"bach_ho": {"sect": "thu", "name": "Bạch Hồ Hộ Chủ", "desc": "Mỗi 6s hồi 25% máu cho linh hồ và 8% cho chủ", "first": 3.0, "every": 6},
+	"da_liep": {"sect": "thu", "name": "Dạ Liệp", "desc": "Mỗi 5s linh hồ vồ mục tiêu yếu nhất, gây 250% công", "first": 3.0, "every": 5},
+	"thien_can": {"sect": "tran", "name": "Thiên Cang Trận", "desc": "Mỗi 6s đồng đội trong 2 ô nhận khiên bằng 12% máu", "first": 3.0, "every": 6},
+	"dia_phuc": {"sect": "tran", "name": "Địa Phược Trận", "desc": "Mỗi 5s trói yêu trong tầm 1s, boss 0,4s", "first": 3.0, "every": 5},
+	"sinh_mon": {"sect": "tran", "name": "Sinh Môn Trận", "desc": "Mỗi 6s hồi 10% máu cho đồng đội trong 2 ô", "first": 3.0, "every": 6},
+	"thien_co_no": {"sect": "khoi", "name": "Thiên Cơ Nỗ", "desc": "Mỗi 5s mộc ngẫu bắn 4 phát, mỗi phát 80% công", "first": 3.0, "every": 5},
+	"dong_giap": {"sect": "khoi", "name": "Đồng Giáp Vệ", "desc": "Mỗi 6s mộc ngẫu cấp khiên 22% máu cho đồng đội yếu nhất", "first": 3.0, "every": 6},
+	"pha_quan": {"sect": "khoi", "name": "Phá Quân Pháo", "desc": "Mỗi 6s nổ quanh yêu gần rối nhất, gây 180% công trong 1,5 ô", "first": 3.0, "every": 6},
 	"kim_than": {"sect": "the", "name": "Kim Thân Bất Diệt", "desc": "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"},
 	"ban_thach": {"sect": "the", "name": "Bàn Thạch Trấn Địa", "desc": "Mỗi 8s (từ giây 3): giẫm đất, choáng 1s yêu trong bán kính 1,2 (boss 0,5s), gây sát thương bằng 8% máu tối đa của mình",
 		"first": 3.0, "every": 8.0, "r": 1.2, "stun": 1.0, "boss_stun": 0.5, "hp_k": 0.08},
@@ -99,6 +125,15 @@ static func ult_name(id: String) -> String:
 ## Tham số theo kind — xem actives.gd (_roar, _guard, ...). dmg = sát thương phẳng × hệ số tu vi; mult = × công.
 const TK_MAX_LV := 5
 const ACTIVES := {
+	"thu.thu_hong": {"name": "Sơn Lâm Hống", "sect": "thu", "kind": "roar", "cd": 7.0, "first": 3.0, "r": 3.2, "dmg": 7.0, "stun": 0.6, "push": 0.4},
+	"thu.linh_khe": {"name": "Linh Khế", "sect": "thu", "kind": "buff", "cd": 10.0, "first": 3.0, "n": 2, "r": 3.0, "dur": 5.0, "atk": 0.38, "aspd": 0.22},
+	"thu.ho_anh": {"name": "Hồ Ảnh Truy Hồn", "sect": "thu", "kind": "sky_strike", "cd": 6.5, "first": 2.0, "mult": 2.6},
+	"tran.phong_an": {"name": "Phong Ấn Trận", "sect": "tran", "kind": "field", "cd": 9.0, "first": 3.0, "r": 1.6, "dur": 4.0, "every": 0.5, "dmg": 2.4, "slow": 0.45, "slow_dur": 0.6},
+	"tran.cam_lo": {"name": "Cam Lộ Trận", "sect": "tran", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.1, "dur": 5.0, "every": 0.5, "hps": 3.4},
+	"tran.huyen_mon": {"name": "Huyền Môn Tỏa", "sect": "tran", "kind": "debuff", "cd": 9.0, "first": 3.0, "r": 1.9, "dur": 5.5, "amt": 0.26, "cap": 0.6},
+	"khoi.thien_ti": {"name": "Thiên Ti Dẫn", "sect": "khoi", "kind": "net", "cd": 7.0, "first": 3.0, "n": 4, "dmg": 8.0, "slow": 0.4, "slow_dur": 2.0, "ranged": 1.5},
+	"khoi.lien_no": {"name": "Liên Hoàn Nỗ", "sect": "khoi", "kind": "six_beams", "cd": 9.0, "first": 4.0, "n": 6, "every": 0.1, "mult": 0.5, "extra": 1.0, "pierce": 0.5, "pierce_r": 1.0},
+	"khoi.co_quan": {"name": "Cơ Quan Trận", "sect": "khoi", "kind": "sword_array", "cd": 8.0, "first": 3.0, "r": 1.7, "dur": 3.0, "every": 0.3, "mult": 0.42, "slow": 0.3},
 	"the.su_tu_hong": {"name": "Sư Tử Hống", "sect": "the", "kind": "roar", "cd": 7.0, "first": 3.0, "r": 2.0, "dmg": 10.0, "stun": 0.8, "push": 0.4},
 	"the.minh_vuong": {"name": "Bất Động Minh Vương", "sect": "the", "kind": "guard", "cd": 10.0, "first": 2.0, "dur": 4.0, "shield": 0.30, "dr": 0.30, "r": 2.0},
 	"the.khang_long": {"name": "Long Trảo", "sect": "the", "kind": "dash", "cd": 9.0, "first": 3.0, "reach": 3.0, "mult": 2.5, "push": 0.8, "boss_push": 0.3, "pierce": 0.5, "pierce_r": 1.0},
@@ -116,6 +151,15 @@ const ACTIVES := {
 ## Đè lên tham số gốc khi đệ tử có u.tk_hoa (Actives.params): name = tên mới; r_k = nhân bán kính gốc; còn lại là tham số
 ## của cơ chế mới (đọc trong actives.gd). Áp Hoá trước rồi mới nhân buff (Quảng Vực, Uy Lực…).
 const TK_HOA := {
+	"thu.thu_hong": {"name": "Bách Thú Tranh Minh", "echo_t": 0.6, "echo_k": 0.5, "echo_stun": 0.4},
+	"thu.linh_khe": {"name": "Đồng Tâm Vạn Thú", "regen": 0.02, "spread_r": 1.5},
+	"thu.ho_anh": {"name": "Cửu Vĩ Phân Thân", "swords": 3, "sword_k": 0.55, "extra_k": 0.35},
+	"tran.phong_an": {"name": "Hấp Tinh Trận", "pull": 0.3, "boss_pull": 0.1, "dmg_k": 0.85},
+	"tran.cam_lo": {"name": "Nghịch Chuyển Sinh Tử", "drain_k": 0.5},
+	"tran.huyen_mon": {"name": "Bát Môn Phong Cấm", "amp": 0.15},
+	"khoi.thien_ti": {"name": "Vạn Tuyến Liên Hoàn", "spread_r": 1.5},
+	"khoi.lien_no": {"name": "Xuyên Vân Nỗ", "focus": true, "last_k": 2.0},
+	"khoi.co_quan": {"name": "Thiên La Cơ Trận", "follow": true, "r_k": 0.85},
 	"the.su_tu_hong": {"name": "Hống Chấn Tam Giới", "echo_t": 0.6, "echo_k": 0.5, "echo_stun": 0.4},
 	"the.minh_vuong": {"name": "Minh Vương Phản Chấn", "burst_r": 1.2, "burst_k": 0.5},
 	"the.khang_long": {"name": "Long Hành", "blast_r": 1.0, "blast_k": 0.4},
@@ -217,6 +261,24 @@ const FX_VFX := {
 	"kin_link": "sk_chain_bolt", "tk_ally_cdr": "sk_aura",
 }
 const PASSIVES := {
+	"thu.linh_tuc": {"name": "Linh Tức", "tier": "luyen_khi", "sect": "thu", "stats": {}, "icon_of": "the.a", "fx3": [{"type": "regen", "pct": 0.012}], "fx5": [{"type": "regen", "pct": 0.022}]},
+	"thu.liep_nha": {"name": "Liệp Nha", "tier": "luyen_khi", "sect": "thu", "stats": {}, "icon_of": "kiem.a", "fx3": [{"type": "first_strike", "pct": 1.4}], "fx5": [{"type": "first_strike", "pct": 2.2}]},
+	"thu.doc_trao": {"name": "Độc Trảo", "tier": "luyen_khi", "sect": "thu", "stats": {}, "icon_of": "dan.doc_dan", "fx3": [{"type": "poison_on_hit", "per_sec": 1.8, "dur": 3.5}], "fx5": [{"type": "poison_on_hit", "per_sec": 3.8, "dur": 3.5}]},
+	"thu.huyet_khe": {"name": "Huyết Khế", "tier": "truc_co_mon", "sect": "thu", "stats": {}, "icon_of": "the.dich_can", "fx3": [{"type": "tk_cast_heal", "pct": 0.12}], "fx5": [{"type": "tk_cast_heal", "pct": 0.2}]},
+	"thu.bay_dan": {"name": "Quần Thú", "tier": "truc_co_mon", "sect": "thu", "stats": {}, "icon_of": "the.phuc_ma", "fx3": [{"type": "kin_bond", "atk": 0.08, "dr": 0.04, "r": 2.5, "max": 3}], "fx5": [{"type": "kin_bond", "atk": 0.12, "dr": 0.07, "r": 2.5, "max": 3}]},
+	"thu.thu_tinh": {"name": "Dã Tính", "tier": "truc_co_mon", "sect": "thu", "stats": {}, "icon_of": "kiem.tru_tien", "fx3": [{"type": "tk_execute", "threshold": 0.16, "refund": 0.2}], "fx5": [{"type": "tk_execute", "threshold": 0.24, "refund": 0.32}]},
+	"tran.ho_phu": {"name": "Hộ Phù", "tier": "luyen_khi", "sect": "tran", "stats": {}, "icon_of": "the.b", "fx3": [{"type": "shield_start", "pct": 0.18}], "fx5": [{"type": "shield_start", "pct": 0.32}]},
+	"tran.dinh_an": {"name": "Định Ấn", "tier": "luyen_khi", "sect": "tran", "stats": {}, "icon_of": "loi.tu_tieu", "fx3": [{"type": "stun_on_hit", "rate": 0.12, "dur": 0.7, "boss_dur": 0.3}], "fx5": [{"type": "stun_on_hit", "rate": 0.22, "dur": 0.7, "boss_dur": 0.3}]},
+	"tran.lien_hoan": {"name": "Liên Hoàn Ấn", "tier": "luyen_khi", "sect": "tran", "stats": {}, "icon_of": "loi.b", "fx3": [{"type": "chain", "n": 2, "dmg_pct": 0.24, "radius": 1.4}], "fx5": [{"type": "chain", "n": 2, "dmg_pct": 0.4, "radius": 1.4}]},
+	"tran.sinh_khi": {"name": "Sinh Khí Trận", "tier": "truc_co_mon", "sect": "tran", "stats": {}, "icon_of": "loi.dan_loi", "fx3": [{"type": "aura_aspd", "pct": 0.14, "radius": 2.5}], "fx5": [{"type": "aura_aspd", "pct": 0.28, "radius": 2.5}]},
+	"tran.tran_nhan": {"name": "Trận Nhãn", "tier": "truc_co_mon", "sect": "tran", "stats": {}, "icon_of": "the.long_tuong", "fx3": [{"type": "guard_behind", "pct": 0.18, "r": 1.8, "depth": 1.0}], "fx5": [{"type": "guard_behind", "pct": 0.28, "r": 1.8, "depth": 1.0}]},
+	"tran.phuc_hy": {"name": "Phục Hy Ấn", "tier": "truc_co_mon", "sect": "tran", "stats": {}, "icon_of": "loi.oanh_dinh", "fx3": [{"type": "blast", "every": 4, "dmg_pct": 0.5, "radius": 1.3}], "fx5": [{"type": "blast", "every": 4, "dmg_pct": 0.8, "radius": 1.3}]},
+	"khoi.phi_luan": {"name": "Phi Luân", "tier": "luyen_khi", "sect": "khoi", "stats": {}, "icon_of": "kiem.b", "fx3": [{"type": "bounce", "n": 1, "dmg_pct": 0.55}], "fx5": [{"type": "bounce", "n": 2, "dmg_pct": 0.65}]},
+	"khoi.thiet_xuyen": {"name": "Thiết Xuyên", "tier": "truc_co_mon", "sect": "khoi", "stats": {}, "icon_of": "kiem.thanh_lien", "fx3": [{"type": "pierce", "every": 5, "dmg_pct": 0.65}], "fx5": [{"type": "pierce", "every": 4, "dmg_pct": 0.9}]},
+	"khoi.gai_dong": {"name": "Gai Đồng", "tier": "luyen_khi", "sect": "khoi", "stats": {}, "icon_of": "the.thiet_bo", "fx3": [{"type": "thorns", "pct": 0.24, "rate": 1.0}], "fx5": [{"type": "thorns", "pct": 0.44, "rate": 1.0}]},
+	"khoi.lien_kich": {"name": "Liên Kích", "tier": "luyen_khi", "sect": "khoi", "stats": {}, "icon_of": "kiem.doc_co", "fx3": [{"type": "extra_strike", "rate": 0.24, "dmg_pct": 0.75}], "fx5": [{"type": "extra_strike", "rate": 0.36, "dmg_pct": 0.95}]},
+	"khoi.hoa_duoc": {"name": "Hỏa Dược", "tier": "truc_co_mon", "sect": "khoi", "stats": {}, "icon_of": "loi.oanh_dinh", "fx3": [{"type": "blast", "every": 4, "dmg_pct": 0.72, "radius": 0.9}], "fx5": [{"type": "blast", "every": 4, "dmg_pct": 1.1, "radius": 0.9}]},
+	"khoi.xao_thu": {"name": "Xảo Thủ", "tier": "truc_co_mon", "sect": "khoi", "stats": {}, "icon_of": "kiem.lang_ba", "fx3": [{"type": "alone_bonus", "dodge": 0.17, "aspd": 0.21, "r": 1.0}], "fx5": [{"type": "alone_bonus", "dodge": 0.28, "aspd": 0.32, "r": 1.0}]},
 	# ---------- Thể tu ----------
 	"the.a": {"name": "Bất Hoại Thể", "tier": "luyen_khi", "sect": "the", "stats": {},
 		"fx3": [{"type": "regen", "pct": 0.01}], "fx5": [{"type": "regen", "pct": 0.02}]},
@@ -309,13 +371,19 @@ static func pool(sect: String, tier: String, unlocked: Array = []) -> Array:
 		if p.tier == tier and p.get("sect", "") == sect and (not p.has("unlock") or unlocked.has(id)):
 			out.append(id)
 	return out
-const SYM := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư", "tap": "Tạp khí"} # tên hiển thị ký hiệu trên bàn = tên môn
+const SYM := {"thu": "Ngự Thú sư", "tran": "Trận sư", "khoi": "Khôi Lỗi sư", "the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư", "tap": "Tạp khí"} # tên hiển thị ký hiệu trên bàn = tên môn
 const SYM_TEX := {
+	"thu": A + "skills/tm_mon_ngu_thu.png",
+	"tran": A + "skills/tm_mon_tran.png",
+	"khoi": A + "skills/tm_mon_khoi_loi.png",
 	"the": A + "board/min/sym_the.png", "kiem": A + "board/min/sym_kiem.png", "loi": A + "board/min/sym_loi.png",
 	"dan": A + "board/min/sym_dan.png", "tap": A + "board/min/sym_tap.png",
 }
 ## Biểu tượng nét vàng trên vòng Bát Quái (bàn chiêu mộ). Tạp khí không có ảnh: vẽ ký hiệu khói "≋".
 const BQ_TEX := {
+	"thu": A + "skills/tm_mon_ngu_thu.png",
+	"tran": A + "skills/tm_mon_tran.png",
+	"khoi": A + "skills/tm_mon_khoi_loi.png",
 	"the": A + "board/bat_quai/sym_the.png", "kiem": A + "board/bat_quai/sym_kiem.png",
 	"loi": A + "board/bat_quai/sym_loi.png", "dan": A + "board/bat_quai/sym_dan.png",
 }

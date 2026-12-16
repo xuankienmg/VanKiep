@@ -102,6 +102,15 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 		"discard.per_pts": m.discard_add += int(e.add)
 		"passive.unlock": m.passives_unlocked.append(String(e.passive))
 		"truc_co.offer": m.offer_add += int(e.add)
+		"sect.unlock":
+			if not m.has("sects_unlocked"):
+				m.sects_unlocked = []
+			m.sects_unlocked.append(e.sect)
+		"talent":
+			m[e.key] = true
+			if not m.has("talent_names"):
+				m.talent_names = []
+			m.talent_names.append(e.name)
 		"meta.dao_van":
 			m.dao_van_per_run += int(e.get("per_run", 0))
 			m.dao_van_per_ket_dan += int(e.get("per_ket_dan", 0))
@@ -119,7 +128,7 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 						m[f] = true
 
 
-const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư"}
+const SECT_NAME := {"thu":"Ngự Thú sư", "tran":"Trận sư", "khoi":"Khôi Lỗi sư", "the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư"}
 const STAT_LABEL := {"hp": "Máu", "atk": "Công", "aspd_pct": "Tốc đánh", "range": "Tầm", "heal": "Hồi máu", "slow": "Làm chậm", "dr": "Giảm sát thương nhận"}
 
 
@@ -176,6 +185,10 @@ static func summary(m: Dictionary) -> Array:
 		"first_refresh_free": "Làm mới đầu đợt miễn phí", "shop_hold": "Ký gửi hàng", "sell_pill": "Bán đan", "shop_unit_khac": "Đệ tử bán khắc yêu",
 		"boss_free_rare": "Món hiếm miễn phí sau boss", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
 		"truyen_cong": "Truyền Công", "offer_reroll": "Rút lại bảng chọn", "cross_merge_two": "Hợp khác môn học 2 bị động"}
+	for key in m.get("sects_unlocked",[]):
+		out.append(["Mở " + SECT_NAME[key],"✓"])
+	for talent in m.get("talent_names", []):
+		out.append([talent, "✓"])
 	for f in BOOL_FLAGS:
 		if m[f]:
 			out.append([choice_names[f], "✓"])

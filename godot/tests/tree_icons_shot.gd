@@ -1,5 +1,5 @@
 extends SceneTree
-## Chụp riêng cây và chi tiết với hồ sơ trong bộ nhớ, không sửa tiến trình người chơi.
+## Dùng hồ sơ thử riêng trước khi _ready chạy, không đọc hoặc ghi hồ sơ người chơi.
 
 const Meta = preload("res://scripts/meta.gd")
 var main
@@ -7,6 +7,9 @@ var output := ProjectSettings.globalize_path("res://../output/2026-12-05_skill_i
 
 
 func _initialize() -> void:
+	if "--dial" in OS.get_cmdline_user_args():
+		output = ProjectSettings.globalize_path("res://../output/thien-ban")
+		DirAccess.make_dir_recursive_absolute(output)
 	call_deferred("capture")
 
 
@@ -32,8 +35,13 @@ func snap(file_name: String) -> void:
 
 func capture() -> void:
 	main = load("res://main.tscn").instantiate()
+	var test_path := output.path_join("test-profile-%d.json" % Time.get_ticks_usec())
+	main.meta = Meta.new(test_path)
 	root.add_child(main)
-	main.meta = Meta.new("")
+	if main.meta.save_path != test_path or main.meta.save_path == Meta.SAVE_PATH:
+		push_error("Cần hồ sơ thử riêng")
+		quit(1)
+		return
 	main.meta.owned = ["goc", "kim.thien_co", "pt.lam_moi_re", "cc.luyen_the", "moc.ngo_tinh", "tm.them_de_tu", "kim.tu_bao"]
 	main.tv.meta = main.meta
 	main.tv.selected = "moc.ngo_tinh"
@@ -46,6 +54,37 @@ func capture() -> void:
 	await snap("tree-center.png")
 	main.tv.reset_view()
 	await snap("tree-overview.png")
+	if "--dial" in OS.get_cmdline_user_args():
+		main._tree_slot_action(true)
+		var restored := Meta.new(test_path)
+		assert(restored.presets["1"] == main.meta.owned)
+		main.tree_search.text = "Đạo Tâm"
+		main._tree_filter_update()
+		main._tree_next()
+		assert(main.tv.selected == "hs.dao_van")
+		main.tree_search.text = ""
+		main.meta.target = "hs.dao_van"
+		main.tv.reset_view()
+		main.render_tree()
+		await snap("tree-route.png")
+		main.meta.reset_tree()
+		main._tree_slot_action(false)
+		var dialog = main.tree_scr.get_child(-1)
+		assert(dialog is ConfirmationDialog)
+		dialog.confirmed.emit()
+		dialog.hide()
+		assert(main.meta.owned.size() == 7 and main.meta.dao_van == 7)
+		main.meta.target = ""
+		main.tree_filter.select(1)
+		main._tree_filter_update()
+		assert(main.tree_results.size() > 0)
+		for key in main.tree_results:
+			assert(main.meta.can_unlock(key))
+		main.tree_filter.select(0)
+		for n in main.meta.tree.nodes:
+			main.tv.selected = n.id
+			main.render_tree()
+		print("Thiên Bàn: đã kiểm tra 116 nút, tìm kiếm, lọc và đổi bộ.")
 	main.tv.zoom = 1.2
 	main.tv.selected = "cc.kiem_toc"
 	main.tv.offset = -(main.tv.node_pos(main.meta.nodes["cc.kiem_toc"]) - main.tv.CENTER) * main.tv.zoom
@@ -58,4 +97,73 @@ func capture() -> void:
 	main.tv.selected = "kim.thien_co"
 	main.render_tree()
 	await snap("tree-1280.png")
+	if "--dial" in OS.get_cmdline_user_args():
+		main.meta.dao_van = 999
+		for skill in main.meta.tree.nodes:
+			if String(skill.id).begins_with("tp."):
+				main.meta.unlock(skill.id)
+		main.tv.selected = "tp.bagua"
+		main.tv.reset_view()
+		main.render_tree()
+		await snap("tree-formations.png")
+		main.start_run()
+		main.G.units.clear()
+		for i in 3:
+			var u = main.G.make_unit("kiem")
+			u.pos = 1.0 + i
+			u.row = 1.0
+			main.G.units.append(u)
+		main.G.formation_focus = "line"
+		main.render_play()
+		await snap("tree-line.png")
+		for i in 6:
+			for node in main.meta.tree.nodes:
+				main.meta.unlock(node.id)
+		main.meta.way = "arts"
+		main.meta.variant = true
+		main.meta.trials = ["kn.blood","kn.storm","kn.boss"]
+		main.meta.save_profile()
+		var loaded := Meta.new(test_path)
+		assert(loaded.variant and loaded.peak == 112 and loaded.way == "arts" and loaded.run_mods().trial_bonus == 90)
+		main.show_screen("home")
+		main._open_paths()
+		await snap("tree-paths.png")
+		main.paths_layer.hide()
+		main.show_screen("tree")
+		main.tv.selected = "kn.boss"
+		main.tv.reset_view()
+		main.render_tree()
+		await snap("tree-trials.png")
+		main.start_run()
+		var disciple = main.G.units[0]
+		disciple.realm = 1
+		disciple.pts = 6
+		var key = disciple.skills.keys()[0]
+		disciple.skills[key] = 3
+		main.G.sel = disciple.id
+		assert(main.G.evolve_passive(disciple.id,key))
+		main.render_play()
+		await snap("tree-evolution.png")
+		main.meta.way = ""
+		main.meta.trials = []
+		main.meta.save_profile()
+		main.show_screen("home")
+		await snap("tree-schools-home.png")
+		main.start_run()
+		main.G.units.clear()
+		var index := 0
+		for sect in ["thu","tran","khoi"]:
+			var u = main.G.make_unit(sect)
+			u.pos = [1.4,2.8,1.2][index]
+			u.row = [0.0,1.0,2.0][index]
+			u.tk = ["thu.thu_hong","tran.phong_an","khoi.lien_no"][index]
+			main.G.units.append(u)
+			main.G.sel = u.id
+			index += 1
+		main.render_play()
+		await snap("tree-schools.png")
+		main.start_battle()
+		for tick in 7:
+			main.bview.battle.step()
+		await snap("tree-companions.png")
 	quit()

@@ -5,7 +5,8 @@ extends "res://scripts/ui/ui_admin.gd"
 
 func _ready() -> void:
 	randomize()
-	meta = Meta.new()
+	if meta == null:
+		meta = Meta.new()
 	sfx = Sfx.new()
 	add_child(sfx)
 	_build_theme()

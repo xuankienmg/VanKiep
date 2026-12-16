@@ -314,11 +314,15 @@ func _build_play() -> void:
 	favored_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
 	favored_lbl.mouse_filter = MOUSE_FILTER_STOP
 	favored_box.add_child(favored_lbl)
-	for k in VK.SECT_KEYS:
-		var key: String = k
-		var fb := _small_btn(VK.SECT[key].short, func(): act(func(): G.set_favored(key)))
-		fb.size_flags_horizontal = SIZE_EXPAND_FILL
-		favored_box.add_child(fb)
+	favored_pick = OptionButton.new()
+	favored_pick.add_theme_font_size_override("font_size", 12)
+	favored_pick.size_flags_horizontal = SIZE_EXPAND_FILL
+	favored_pick.item_selected.connect(func(i: int):
+		if i > 0:
+			var key: String = G.sects[i - 1]
+			act(func(): G.set_favored(key))
+	)
+	favored_box.add_child(favored_pick)
 	var bsp := Control.new()
 	bsp.size_flags_vertical = SIZE_EXPAND_FILL
 	bp.add_child(bsp)
@@ -510,6 +514,14 @@ func _build_play() -> void:
 	roster_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	roster_hint.custom_minimum_size.x = 260
 	tab_extra["roster"].add_child(roster_hint)
+	formation_picker = OptionButton.new()
+	formation_picker.fit_to_longest_item = false
+	formation_picker.custom_minimum_size.x = 165
+	formation_picker.item_selected.connect(func(index):
+		if G.phase == "prep":
+			G.formation_focus = formation_picker.get_item_metadata(index)
+			render_play())
+	tab_extra["roster"].add_child(formation_picker)
 	roster_fit = btn("Tự sắp xếp", func(): act(func(): G.fit_cap())) # G đổi mỗi ván: đọc lúc bấm
 	roster_fit.focus_mode = FOCUS_NONE
 	roster_fit.visible = false
@@ -859,7 +871,7 @@ func _render_bag() -> void:
 		if sh.pill_needs_target(i) and tgt != null and not sh.pill_fits(G, i, tgt):
 			ub.tooltip_text += "\n%s (%s) không dùng được đan này." % [VK.SECT[tgt.sect].name, Game.realm_name(tgt)]
 		if sh.pill_blocked(G, i):
-			ub.tooltip_text += "\nLinh mạch đã đầy."
+			ub.tooltip_text += "\n" + ("Vô Đan Kiếp cấm dùng đan." if G.trial("pills") else ("Tu La Đạo cấm hồi linh mạch." if G.way == "war" else "Linh mạch đã đầy."))
 		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and not sh.pill_fits(G, i, tgt))
 		if not G.mods.get("sell_pill", false):
 			v.add_child(ub)
@@ -951,12 +963,33 @@ func _battle_hint(b) -> String:
 
 
 ## Thẻ chân dung đội hình ở dock dưới. Lúc giao chiến lấy máu từ bản ghi trong trận; bấm thẻ để chọn (chuẩn bị).
+var formation_picker: OptionButton
+
+
 func _render_roster() -> void:
 	clear(roster_row)
 	var b = bview.battle
 	roster_hint.text = PlayUI.team_summary(G).trim_prefix("Đội hình: ") if b == null else _battle_hint(b)
 	var over: int = G.over_cap() if b == null else 0
 	roster_hint.add_theme_color_override("font_color", Color(0.95, 0.42, 0.36) if over > 0 else Color(0.66, 0.6, 0.54))
+	formation_picker.visible = b == null and G.mods.get("line",false)
+	if formation_picker.visible:
+		var groups := preload("res://scripts/formations.gd").detect(G.on_field(),G.mods)
+		formation_picker.clear()
+		formation_picker.add_item("Thế trận · %d" % groups.size())
+		formation_picker.set_item_metadata(0,"")
+		var names := PackedStringArray()
+		for key in groups:
+			var title: String = preload("res://scripts/formations.gd").NAMES[key]
+			names.append(title)
+			formation_picker.add_item(title)
+			var index := formation_picker.item_count - 1
+			formation_picker.set_item_metadata(index,key)
+			formation_picker.set_item_disabled(index,not G.mods.get("bagua",false))
+			if key == G.formation_focus:
+				formation_picker.select(index)
+		var hint := "Bát Quái · Chọn trận tăng 50% hiệu quả" if G.mods.get("bagua",false) else "Kích hoạt theo vị trí lúc vào trận"
+		formation_picker.tooltip_text = hint + "\n" + "\n".join(names)
 	roster_fit.visible = over > 0
 	if over > 0:
 		roster_fit.tooltip_text = "Vượt giới hạn %d người — tự làm:\n• %s" % [over, "\n• ".join(G.fit_cap_lines(G.fit_cap_plan()))]
@@ -1087,8 +1120,8 @@ func _active_label(a: Dictionary) -> String:
 ## Thanh tiến độ tu vi tới cảnh giới kế.
 func _realm_bar(u) -> ProgressBar:
 	var pb := ProgressBar.new()
-	pb.min_value = Game.realm_floor(int(u.realm)) # tu vi 1 hiện 1/5, không trống
-	pb.max_value = Game.realm_cap(int(u.realm))
+	pb.min_value = Game.realm_floor(int(u.realm)) + (1 if u.get("arts",false) and u.realm > 0 else 0) # tu vi 1 hiện 1/5, không trống
+	pb.max_value = Game.unit_threshold(u)
 	pb.value = u.pts
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(160, 6)
@@ -1170,7 +1203,8 @@ func _render_char() -> void:
 		qn.tooltip_text = PlayUI.quality_bonus_text(uq)
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
-	lv.add_child(rich("[color=%s]%s · tu vi %d[/color]" % [MUTED, Game.realm_name(u), u.pts], 12))
+	var pts_txt: String = "" if int(u.pts) <= 1 else " · tu vi %d" % int(u.pts) # tu vi 1 (mặc định) không hiện
+	lv.add_child(rich("[color=%s]%s%s[/color]" % [MUTED, Game.realm_name(u), pts_txt], 12))
 	lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
 	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
@@ -1252,6 +1286,21 @@ func _stat_icon(key: String) -> String:
 ## Hành động ◇ của cây cho đệ tử đang chọn (đầu cột kĩ năng): Truyền Công, Tẩy Linh Căn — chỉ hiện khi đã mở nút.
 func _char_tree_actions(body: VBoxContainer, u) -> void:
 	var uid: int = u.id
+	if G.trial("pills") and Game.break_pill(u) != "" and not Game.has_pending(u):
+		body.add_child(_small_btn("Đột phá miễn đan",func(): act(func(): G.breakthrough(u))))
+	if G.mods.get("evolve",false) and u.realm >= 1:
+		if u.get("evolved","") != "":
+			body.add_child(label("Đã tiến hóa · " + Game.skill_name(u.evolved),11,C_GOLD))
+		else:
+			for key in u.skills:
+				if Passives.eff_lv(u,key) >= 3:
+					var upgrade := _small_btn("Tiến hóa · " + Game.skill_name(key),func(): act(func(): G.evolve_passive(uid,key)))
+					upgrade.tooltip_text = "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · " + {"thu":"+25% công linh hồ","tran":"+6 điểm % tốc đánh vùng","khoi":"+25% công mộc ngẫu","the":"+12% máu","kiem":"+12% công","dan":"+15% hồi","loi":"+10 điểm % làm chậm"}[u.sect]
+					body.add_child(upgrade)
+	if G.mods.get("heir",false) and G.phase == "prep":
+		var choose := _small_btn("Bỏ Chân Truyền" if G.heir_id == uid else "Chọn Chân Truyền", func(): act(func(): G.choose_heir(uid)))
+		choose.tooltip_text = "+15% máu và công cho một đệ tử"
+		body.add_child(choose)
 	if G.can_truyen_cong(uid): # ◇ Truyền Công: phế bỏ, đồng môn mạnh nhất nhận tu vi
 		var tcb := _small_btn("Truyền Công → đồng môn", func():
 			bview.summon_fx.show_unit(uid)
@@ -1332,13 +1381,13 @@ func _tab_skill(body: Control, u) -> void:
 		var lvl: int = Passives.eff_lv(u, id)
 		var own: bool = Passives.stat_active(u, id)
 		var dt: bool = Passives.is_dai_thanh(u, id)
-		var lv_txt := "Lv%d/%d" % [raw, VK.MAX_LV] + (" (hiệu lực Lv%d)" % lvl if lvl < raw else "")
+		var lv_txt := ("Tiến hóa · " if u.get("evolved","") == id else "") + "Lv%d/%d" % [raw, VK.MAX_LV] + (" (hiệu lực Lv%d)" % lvl if lvl < raw else "")
 		_skill_line(body, "[b]%s[/b] [color=#f0c96a]%s[/color]%s" % [Game.skill_name(id), lv_txt, " [color=#ffd76a][b]✦ Đại Thành[/b][/color]" if dt else ""],
-			Passives.summary(id, lvl, own, dt), Passives.tooltip(id, VK.MAX_LV + 1 if dt else lvl), Passives.icon(id))
+			Passives.summary(id, lvl, own, dt, u.get("evolved","") == id), Passives.tooltip(id, VK.MAX_LV + 1 if dt else lvl), Passives.icon(id))
 
 
 func start_run() -> void:
-	var m: Dictionary = meta.mods()
+	var m: Dictionary = meta.run_mods()
 	if m.get("choose_starter_sect", false): # ◇ Truyền Nhân: môn chọn ở màn chính
 		m["starter_sect"] = starter_sect if starter_sect != "" else "the"
 	G = Game.new(randi() % 1000000, m)
@@ -1636,14 +1685,17 @@ func _render_board_choices(in_battle: bool) -> void:
 	favored_lbl.text = "Đã khoá:" if fav_locked else "Môn ưu tiên:"
 	favored_lbl.tooltip_text = ("Chủ Môn: môn ưu tiên đã khoá tới hết đợt (chỉ chọn được trước lần chiêu mộ đầu của đợt)." if fav_locked
 		else "Chủ Môn: chọn 1 môn phái để ô của môn đó ra nhiều hơn 30% trong đợt này. Phải chọn trước lần chiêu mộ đầu của đợt.")
-	for i in VK.SECT_KEYS.size():
-		var key: String = VK.SECT_KEYS[i]
-		var fb: Button = favored_box.get_child(i + 1) # con 0 là nhãn "Môn ưu tiên:"
-		fb.disabled = busy or fav_locked
-		fb.text = ("★ " if G.favored == key else "") + VK.SECT[key].short
-		fb.tooltip_text = ("%s: ô %s ra nhiều hơn 30%% trong đợt này." % [VK.SECT[key].name, VK.SECT[key].name]) + (
-			"\nĐã khoá tới hết đợt." if fav_locked else "\nChỉ chọn được trước lần chiêu mộ đầu của đợt.")
-		_gold_text(fb, G.favored == key)
+	if favored_box.visible:
+		if favored_pick.get_meta("sects", []) != G.sects:
+			favored_pick.clear()
+			favored_pick.add_item("Chọn môn")
+			favored_pick.set_item_disabled(0, true)
+			for key in G.sects:
+				favored_pick.add_item(VK.SECT[key].name)
+			favored_pick.set_meta("sects", G.sects.duplicate())
+		favored_pick.select(G.sects.find(G.favored) + 1)
+		favored_pick.disabled = busy or fav_locked
+		favored_pick.tooltip_text = favored_lbl.tooltip_text
 	preview_lbl.visible = G.mods.get("preview_col", false)
 	if preview_lbl.visible and not rolling:
 		preview_lbl.text = "Ô giữa lần sau: " + VK.SYM[G.preview_center()]
@@ -1735,7 +1787,7 @@ func render_play() -> void:
 		_update_cells()
 	var odds: Dictionary = PlayUI.roll_odds(G.sym_weights())
 	var parts := []
-	for k in VK.SECT_KEYS + ["tap"]:
+	for k in G.sects + ["tap"]:
 		parts.append("%s %d%%" % [VK.SYM[k], roundi(float(odds[k]) * 100.0)])
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)\n\n%s" % ["\n  ".join(parts), hit_pct, BOARD_HELP]

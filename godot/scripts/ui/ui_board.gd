@@ -140,7 +140,7 @@ func _roll_process(dt: float) -> void:
 	roll_t += dt
 	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
-	var syms := ["the", "kiem", "loi", "dan", "tap"]
+	var syms: Array = G.sects + ["tap"]
 	var flip := roll_tick >= 0.075
 	if flip:
 		roll_tick = 0.0

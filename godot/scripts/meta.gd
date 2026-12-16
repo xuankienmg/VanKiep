@@ -16,6 +16,14 @@ var paid: Dictionary = {}
 ## Thông báo hoàn điểm khi nạp hồ sơ (cây đổi phiên bản); màn chính hiện một lần rồi xoá.
 var refund_notes: Array = []
 var save_path := SAVE_PATH
+var presets: Dictionary = {}
+var target := ""
+var peak := 0
+var way := ""
+var trials := []
+var variant := false
+var ultimate := false
+const Paths = preload("res://scripts/paths.gd")
 
 
 func _init(path := SAVE_PATH) -> void:
@@ -35,6 +43,11 @@ func load_profile() -> void:
 	var d = JSON.parse_string(FileAccess.open(save_path, FileAccess.READ).get_as_text())
 	if typeof(d) != TYPE_DICTIONARY:
 		return
+	if typeof(d.get("presets")) == TYPE_DICTIONARY:
+		presets = d.presets
+	target = str(d.get("target", ""))
+	if not nodes.has(target) or is_soon(target):
+		target = ""
 	dao_van = int(d.get("dao_van", dao_van))
 	# Giá đã trả cho từng nút. Hồ sơ cũ chưa có "paid": coi như đã trả đúng giá hiện tại.
 	var old_paid: Dictionary = d.get("paid", {}) if typeof(d.get("paid")) == TYPE_DICTIONARY else {}
@@ -68,6 +81,13 @@ func load_profile() -> void:
 				paid.erase(id)
 				changed = true
 				again = true
+	peak = clampi(maxi(int(d.get("peak",0)), owned.size()-1),0,nodes.size()-1)
+	way = str(d.get("way",""))
+	variant = d.get("variant",false) == true
+	ultimate = d.get("ultimate",false) == true
+	if typeof(d.get("trials")) == TYPE_ARRAY:
+		trials = d.trials
+	_sync_choices()
 	if changed:
 		save_profile()
 
@@ -79,11 +99,25 @@ func _refund(id: String, amount: int, why: String) -> void:
 	refund_notes.append("%s (%s): hoàn %d Đạo Vận" % [name, why, amount])
 
 
+func _sync_choices() -> void:
+	peak = maxi(peak,owned.size()-1)
+	var options := run_mods()
+	variant = options.variant
+	ultimate = options.ultimate
+	way = options.way
+	trials = options.trials.keys()
+
+
+func run_mods() -> Dictionary:
+	return Paths.configure(self,way,trials,variant,ultimate)
+
+
 func save_profile() -> void:
+	_sync_choices()
 	if save_path == "":
 		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid}))
+	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid, "presets": presets, "target": target, "peak": peak, "way":way, "trials":trials, "ultimate":ultimate, "variant":variant}))
 
 
 func is_owned(id: String) -> bool:
@@ -158,3 +192,98 @@ func mods() -> Dictionary:
 ## Dòng tóm tắt "Áp dụng cho ván kế".
 func summary() -> Array:
 	return TreeEffects.summary(mods())
+
+
+# Mỗi phương án lưu các cạnh thực sự cần đi. Ghép trước khi tính giá
+# để hai điều kiện cùng dùng một tiền đề chỉ trả tiền một lần.
+func _paths(id: String) -> Array:
+	var req: Dictionary = nodes[id].requires
+	var options: Array = req.get("all", req.get("any", []))
+	if options.is_empty():
+		return [{id: []}]
+	if req.has("any"):
+		var alternatives := []
+		for parent in options:
+			if is_owned(id) and not is_owned(parent):
+				continue
+			for path in _paths(parent):
+				path[id] = [parent]
+				alternatives.append(path)
+		return alternatives
+	var combinations := [{id: options}]
+	for parent in options:
+		var merged := []
+		for path in _paths(parent):
+			for existing in combinations:
+				merged.append(existing.merged(path))
+		combinations = merged
+	return combinations
+
+
+func route(id: String) -> Dictionary:
+	var best := {"cost": -1, "edges": {}}
+	if is_soon(id):
+		return best
+	for path in _paths(id):
+		var cost := 0
+		for key in path:
+			if not is_owned(key):
+				cost += int(nodes[key].cost)
+		if best.cost < 0 or cost < best.cost:
+			best = {"cost": cost, "edges": path}
+	return best
+
+
+func can_refund(id: String) -> bool:
+	if id == ROOT or not is_owned(id):
+		return false
+	for other in owned:
+		var req: Dictionary = nodes[other].requires
+		if id in req.get("all", []):
+			return false
+		if id in req.get("any", []) and not req.any.any(func(x): return x != id and is_owned(x)):
+			return false
+	return true
+
+
+func refund_node(id: String) -> bool:
+	if not can_refund(id):
+		return false
+	dao_van += int(paid.get(id, nodes[id].cost))
+	paid.erase(id)
+	owned.erase(id)
+	save_profile()
+	return true
+
+
+func store_preset(slot: String) -> void:
+	presets[slot] = owned.duplicate()
+	save_profile()
+
+
+# Kiểm tra toàn bộ cấu hình trước khi thay đổi hồ sơ.
+func apply_preset(slot: String) -> bool:
+	var ids = presets.get(slot)
+	if typeof(ids) != TYPE_ARRAY or not ids.has(ROOT):
+		return false
+	var budget := dao_van + spent()
+	var prices := {}
+	for id in ids:
+		if id == ROOT:
+			continue
+		if not nodes.has(id) or is_soon(id) or prices.has(id):
+			return false
+		var req: Dictionary = nodes[id].requires
+		if not req.get("all", []).all(func(x): return ids.has(x)):
+			return false
+		if req.has("any") and not req.any.any(func(x): return ids.has(x)):
+			return false
+		prices[id] = int(nodes[id].cost)
+		budget -= prices[id]
+	if budget < 0:
+		return false
+	paid = prices
+	owned = ids.duplicate()
+	dao_van = budget
+	save_profile()
+	return true

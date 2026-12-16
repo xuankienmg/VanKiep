@@ -59,16 +59,21 @@ func rarity_weight(r: String) -> int:
 	return maxi(0, int(RARITY_WEIGHT[r]) + int(mods.get("rarity_add", {}).get(r, 0)))
 
 
-## Giá thật của ô idx: món tặng (Vạn Bảo Lâu) 0; món mua đầu mỗi đợt giảm (Khách Quen), tối thiểu 1.
+var miss_discount := 0
+
+
+## Giảm giá Khách Quen và Thiên Cơ Thương Đạo cộng dồn, giá sàn 1 trừ món tặng.
 func price(idx: int) -> int:
 	var s: Dictionary = slots[idx]
 	if s.get("free", false):
 		return 0
 	var p := int(item(s.id).price)
+	if mods.get("way","") == "trade":
+		p = maxi(1,roundi(p * 0.7))
 	var disc := int(mods.get("first_buy_discount", 0))
 	if disc > 0 and bought_this_wave == 0:
 		p = maxi(1, p - disc)
-	return p
+	return maxi(1,p - miss_discount) if miss_discount > 0 else p
 
 
 func has_active(id: String) -> bool:
@@ -93,8 +98,8 @@ func _eligible() -> Array:
 ## Các môn có thể gán cho món id khi bày bán: bùa gán môn không lặp lại môn đang hiệu lực.
 func _free_sects(id: String) -> Array:
 	if item(id).kind != "bua":
-		return VK.SECT_KEYS.duplicate()
-	return VK.SECT_KEYS.filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
+		return VK.available_sects(mods)
+	return VK.available_sects(mods).filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
 
 
 ## Hàng mới cho đợt mới: rút lại slot_count() ô, giá làm mới về REFRESH_BASE.
@@ -229,6 +234,7 @@ func buy(g, idx: int) -> bool:
 	s.sold = true
 	if p > 0:
 		bought_this_wave += 1
+		miss_discount = 0
 	if held == idx:
 		held = -1
 	match it.kind:
@@ -290,7 +296,9 @@ func pill_fits(g, bag_idx: int, target) -> bool:
 
 ## Đan hồi máu tông môn (Hồi Linh Đan) vô dụng khi máu đã đầy.
 func pill_blocked(g, bag_idx: int) -> bool:
-	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "veins_add") and g.veins >= g.vein_max
+	if g.trial("pills"):
+		return true
+	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "veins_add") and (g.veins >= g.vein_max or g.way == "war")
 
 
 ## Dùng đan trong pha chuẩn bị. Tẩy Tủy Đan cần target_id hợp lệ; Hồi Linh Đan cần máu chưa đầy;
@@ -316,6 +324,8 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 				"breakthrough":
 					g.breakthrough(target)
 	bag.remove_at(bag_idx)
+	if mods.get("alchemy",false):
+		g.pill_stacks = mini(5,g.pill_stacks + 1)
 	g.add_log("Dùng %s." % it.name)
 	return true
 
