@@ -239,6 +239,7 @@ const STRIKE_FLASH_T := 0.3 # giây thật: chớp sáng cả sân tắt dần
 var _flash := 0.0 # 1 → 0: chớp sáng cả sân (tuyệt kĩ trúng)
 var _flash_col := Color.WHITE
 var _tk_q: Array = [] # bản ghi chờ trình diễn
+var _tk_flog: Array = [] # các lần đã đóng băng trong đợt [ord, giờ trận, giây thật] — ngân sách PlayUI.tk_freeze_ok
 var _tk_cur = null # cảnh đang đóng băng trận
 var _tk_live: Array = [] # cảnh đã hết pha đứng, còn vẽ nốt
 var _tk_rt := 0.0 # giây thật của lần đứng hiện tại
@@ -612,7 +613,7 @@ func _tk_after_step() -> bool:
 		_tk_record(ch)
 		stop = true
 	for v in battle.vfx:
-		if v.new and not v.has("cast") and TK_FOLLOW.has(String(v.kind)):
+		if v.new and not v.has("cast") and not v.has("extra") and TK_FOLLOW.has(String(v.kind)): # extra = nhịp phụ Hoá: phát riêng
 			var rec = _tk_rec_for(v)
 			if rec == null:
 				continue
@@ -678,7 +679,7 @@ func _tk_record(ch: Dictionary) -> void:
 	ch.cast = _tk_serial
 	ch.tk_wait = true
 	for v in battle.vfx:
-		if v.new and not v.has("cast") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == rec.skill and _tk_same_caster(rec, v):
+		if v.new and not v.has("cast") and not v.has("extra") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == rec.skill and _tk_same_caster(rec, v):
 			v.cast = _tk_serial
 			v.tk_wait = true
 			rec.vfx.append(v)
@@ -760,7 +761,7 @@ func _tk_start(rec: Dictionary, freeze: bool) -> void:
 		_tk_rt = 0.0
 		if _zk <= 0.01:
 			_cam_c = s.focus
-		_hl = {"u": cu, "name": String(VK.ACTIVES[rec.skill].name), "t": 0.0, "out": -1.0}
+		_hl = {"u": cu, "name": Actives.hoa_name(String(rec.skill)) if bool(cu.get("tk_hoa", false)) else String(VK.ACTIVES[rec.skill].name), "t": 0.0, "out": -1.0}
 	else:
 		_tk_flush(rec)
 		_tk_live.append(s)
@@ -823,11 +824,13 @@ func _tk_tick(rdt: float) -> void:
 		var s = _tk_cur
 		_tk_rt += rdt
 		s.poll(battle)
-		s.advance(rdt * minf(speed, 2.0), rdt)
+		s.advance(rdt * minf(speed, 3.0), rdt)
 		if _tk_rt >= (TK_FREEZE_MAX_FAST if speed >= 4.0 else TK_FREEZE_MAX):
 			s.wait = ""
 			s.end_t = minf(s.end_t, s.t)
 		if s.freeze_done() and _tk_rt >= TK_FREEZE_MIN:
+			if not _tk_flog.is_empty(): # ghi số giây thật đã đứng
+				_tk_flog[_tk_flog.size() - 1][2] = _tk_rt
 			_tk_cur = null
 			_tk_flush(s.rec)
 			_tk_live.append(s)
@@ -837,6 +840,11 @@ func _tk_tick(rdt: float) -> void:
 		while not _tk_q.is_empty():
 			var rec: Dictionary = _tk_q.pop_front()
 			var fresh: bool = rec.u != null and rec.u.alive and float(battle.t) - float(rec.t_sim) <= HL_STALE * maxf(1.0, speed * 0.5)
+			var est: float = TK_FREEZE_MAX_FAST if speed >= 4.0 else TK_FREEZE_MAX
+			if fresh and not PlayUI.tk_freeze_ok(_tk_flog, int(rec.u.ord), float(rec.t_sim), est):
+				fresh = false # hết ngân sách: cảnh vẫn phát, trận chạy tiếp
+			if fresh:
+				_tk_flog.append([int(rec.u.ord), float(rec.t_sim), est])
 			_tk_start(rec, fresh)
 			if _tk_cur != null:
 				break
@@ -921,6 +929,7 @@ func _hl_reset() -> void:
 		s.dispose()
 	_hl = null
 	_tk_q.clear()
+	_tk_flog.clear()
 	_tk_cur = null
 	_tk_live.clear()
 	_tk_hp0.clear()

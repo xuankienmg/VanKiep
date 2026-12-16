@@ -90,3 +90,7 @@ Hỗ trợ bằng tiếng đàn.
 - **Tài liệu:** `van-kiep-dac-ta.md`, `docs/balance.md`, `godot/assets/MANIFEST.md`.
 
 **Bước tiếp theo:** chọn môn, rồi viết đặc tả chi tiết (chỉ số, 6 bị động với số liệu, chủ động, thần thông, biểu tượng bàn quay), duyệt xong mới làm.
+
+## Hoá cho bị động Luyện Khí (để sau)
+
+Bản 1 của spec ba cảnh giới (`docs/superpowers/specs/2026-12-15-bi-dong-ba-canh-gioi-design.md` §4.1) có bảng 16 bản Hoá cho bị động Luyện Khí (ví dụ Kim Chung Tráo → Chung Minh: khiên vỡ thì choáng). Bản 2 chỉ Hoá tuyệt kĩ, nên phần này để sau. Nếu làm, có thể dùng làm phần thưởng của Đại Thành (bị động Lv5 khi Kết Đan).

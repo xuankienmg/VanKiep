@@ -76,6 +76,54 @@ const ACTIVES := {
 	"dan.tu_linh": {"name": "Tụ Linh Trận", "sect": "dan", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.5, "dur": 5.0, "every": 0.5, "hps": 3.0},
 	"dan.nhuyen_can": {"name": "Thập Hương Nhuyễn Cân Tán", "sect": "dan", "kind": "debuff", "cd": 9.0, "first": 3.0, "r": 1.5, "dur": 5.0, "amt": 0.30, "cap": 0.6},
 }
+## ---- Hoá tuyệt kĩ (thẻ Hoá của lượt đột phá, spec 2026-12-16 v2 §3.3) ----
+## Đè lên tham số gốc khi đệ tử có u.tk_hoa (Actives.params): name = tên mới; r_k = nhân bán kính gốc; còn lại là tham số
+## của cơ chế mới (đọc trong actives.gd). Áp Hoá trước rồi mới nhân buff (Quảng Vực, Uy Lực…).
+const TK_HOA := {
+	"the.su_tu_hong": {"name": "Hống Chấn Tam Giới", "echo_t": 0.6, "echo_k": 0.5, "echo_stun": 0.4},
+	"the.minh_vuong": {"name": "Minh Vương Phản Chấn", "burst_r": 1.2, "burst_k": 0.5},
+	"the.khang_long": {"name": "Long Hành", "blast_r": 1.0, "blast_k": 0.4},
+	"kiem.luu_tinh": {"name": "Lưu Tinh Vũ", "swords": 3, "sword_k": 0.55, "extra_k": 0.35},
+	"kiem.dai_canh": {"name": "Kiếm Trận Di Hình", "follow": true, "r_k": 0.85},
+	"kiem.luc_mach": {"name": "Lục Mạch Quy Nhất", "focus": true, "last_k": 2.0},
+	"loi.tich_ta": {"name": "Lôi Võng Lan", "spread_r": 1.5},
+	"loi.loi_tran": {"name": "Lôi Trận Hấp Dẫn", "pull": 0.3, "boss_pull": 0.1, "dmg_k": 0.85},
+	"loi.ngu_loi": {"name": "Song Lôi", "second_k": 0.6},
+	"dan.dai_hoan": {"name": "Đại Hoàn Lưu Chuyển", "regen": 0.02, "spread_r": 1.5},
+	"dan.tu_linh": {"name": "Tụ Linh Phản Sát", "drain_k": 0.5},
+	"dan.nhuyen_can": {"name": "Nhuyễn Cân Thực Cốt", "amp": 0.15},
+}
+## Trần chung của các hiệu ứng "yêu nhận thêm % sát thương" (Nhuyễn Cân Thực Cốt; giai đoạn 3 thêm Kiếm Vực).
+const AMP_CAP := 0.35
+## ---- Thẻ đột phá (Boon) — spec docs/superpowers/specs/2026-12-16-bi-dong-ba-canh-gioi-v2-design.md ----
+## Nâng cấp tuyệt kĩ của thẻ Tăng lực. Thứ tự khai báo = thứ tự thay khi buff không hợp chiêu (bỏ lv: không chiếm ô).
+## lv: +1 cấp tức thời (không lưu). cd: hồi chiêu ×TKB_CD, lần đầu sớm TKB_FIRST giây. pow: ×TKB_POW mọi đại lượng.
+## area: bán kính / thời gian / số mục tiêu theo TKB_AREA_FIELDS. crit: TKB_CRIT_RATE cơ hội ×TKB_CRIT_MULT (bộ tích luỹ).
+## first_power: lần thi triển thành công đầu mỗi đợt ×TKB_FIRST_POWER.
+const TK_BUFFS := {
+	"lv": {"name": "Thăng Cấp"},
+	"cd": {"name": "Tốc Thành"},
+	"pow": {"name": "Uy Lực"},
+	"first_power": {"name": "Tiên Cơ"},
+	"area": {"name": "Quảng Vực"},
+	"crit": {"name": "Bạo Phát"},
+}
+const TK_BUFF_SLOTS := 2 # số buff thường trực tối đa mỗi đệ tử (Thăng Cấp không tính)
+const TKB_CD := 0.8
+const TKB_FIRST := 1.0
+const TKB_POW := 1.3
+const TKB_AREA := 1.25
+const TKB_CRIT_RATE := 0.2
+const TKB_CRIT_MULT := 1.5
+const TKB_FIRST_POWER := 1.6
+## Quảng Vực theo kind: trường nhân TKB_AREA; "+n" = cộng 1 mục tiêu. Kind không có ở đây không rút Quảng Vực.
+const TKB_AREA_FIELDS := {
+	"roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
+	"heal_array": ["r", "dur"], "debuff": ["r", "dur"], "dash": ["reach", "pierce_r"],
+	"net": ["+n", "slow_dur"], "smite": ["splash_r"], "buff": ["+n", "r", "dur"],
+}
+## Kind gây sát thương trực tiếp / theo nhịp (Bạo Phát chỉ rút cho các kind này).
+const TKB_CRIT_KINDS := ["roar", "dash", "sky_strike", "sword_array", "six_beams", "net", "field", "smite"]
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 ## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
 const DAN_HEAL_BASE := 0.0

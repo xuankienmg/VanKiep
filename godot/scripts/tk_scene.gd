@@ -1572,8 +1572,9 @@ func _s_luu_tinh() -> void:
 	var kt: float = P(tg).k
 	_d25("kiem_thien")
 	mark(tg, 0.7, 1.2, star)
-	at(0.72, func(): status(tg, "gần tông môn nhất", star.lerp(Color.WHITE, 0.3)))
 	at(0.3, func(): snd("sword", 0.5, 1.3); dim_to = 0.3)
+	var lbl := "nhiều máu nhất" if bool(u.get("tk_hoa", false)) else "gần tông môn nhất" # Lưu Tinh Vũ nhắm yêu nhiều máu
+	at(0.72, func(): status(tg, lbl, star.lerp(Color.WHITE, 0.3)))
 	at(1.6, func(): dim_to = 0.0)
 	at(1.05, func(): snd("ult_kiem", 0.5, 1.2))
 	at(1.32, func():
@@ -1648,9 +1649,12 @@ func _s_dai_canh() -> void:
 	var star: Color = KT_STAR[id]
 	st.kt_slash = []
 	st.kt_nhit = 0
+	# tâm trận mỗi khung: Kiếm Trận Di Hình (Hoá) dời vfx trận theo yêu bị nhắm (Actives._zone_step), bản gốc đứng yên
+	var cur_fc := func() -> Vector2:
+		return Vector2(view.xp(float(tv[0].to)), view.gy(float(tv[0].get("tr", 1.0))))
 	var arr_pos := func(i: int, clk: float) -> Vector2:
 		var an: float = i * TAU / 8.0 + (clk - 0.95) * 2.2
-		return fc + Vector2(rx * 242.0 / 316.0 * cos(an), rx * 98.0 / 316.0 * sin(an) + (-107.0 + 9.0 * sin(clk * 5.0 + i)) * mf)
+		return cur_fc.call() + Vector2(rx * 242.0 / 316.0 * cos(an), rx * 98.0 / 316.0 * sin(an) + (-107.0 + 9.0 * sin(clk * 5.0 + i)) * mf)
 	at(0.3, func(): snd("sword", 0.6); dim_to = 0.25)
 	at(1.5, func(): dim_to = 0.0)
 	at(0.95, func():
@@ -1674,8 +1678,9 @@ func _s_dai_canh() -> void:
 			var h := _kt_hand()
 			var fade := 1.0 - smoothstep(3.83, 4.22, clk)
 			var op := smoothstep(0.48, 0.95, clk)
-			_kt_seal(0, fc, rx * op, 0.38, fade * op, clk, true)
-			_kt_seal(1, fc - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
+			var fcn: Vector2 = cur_fc.call()
+			_kt_seal(0, fcn, rx * op, 0.38, fade * op, clk, true)
+			_kt_seal(1, fcn - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
 			for i in 8:
 				var s0 := 0.3 + i * 0.05
 				var uu := smoothstep(s0, 1.0, clk)

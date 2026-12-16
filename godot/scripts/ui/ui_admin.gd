@@ -116,6 +116,7 @@ func _build_admin() -> void:
 		["TK cấp −1", _adm_unit_op.bind("tk_lv", -1)],
 		["TK cấp +1", _adm_unit_op.bind("tk_lv", 1)],
 		["Đổi tuyệt kĩ", _adm_unit_op.bind("tk_next", 0)],
+		["Bật/tắt Hoá", _adm_unit_op.bind("tk_hoa", 0)],
 	])
 	_adm_row(v, [
 		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
@@ -343,12 +344,15 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"pts":
 			G.set_pts(u, maxi(1, int(u.pts) + d))
 		"ket_dan":
-			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS))
+			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS), true)
 		"tk_lv":
 			u.tk_lv = clampi(int(u.get("tk_lv", 1)) + d, 1, VK.TK_MAX_LV)
 		"tk_next":
 			var pool: Array = Actives.pool(u.sect)
 			u.tk = pool[(pool.find(Actives.unit_tk(u)) + 1) % pool.size()]
+		"tk_hoa": # Hoá tuyệt kĩ (thẻ đột phá); mốc nhận = cảnh giới hiện tại (luật hợp thành cách (a))
+			u.tk_hoa = not Actives.is_hoa(u)
+			u.tk_hoa_realm = int(u.realm)
 		"el_next":
 			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":

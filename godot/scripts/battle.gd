@@ -201,7 +201,8 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"beam": String(d.get("skill", "")) == "beam", "beam_c": 0.0, "beam_hold": 0.0,
 		"ai": String(d.get("ai", "")), "boom": bool(d.get("boom", false)),
 		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
-		"nc_t": 0.0, "nc_amt": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak)
+		"nc_t": 0.0, "nc_amt": 0.0, "nc_amp": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak / amp)
+		"ln_t": 0.0, "ln_ok": false, # Lôi Võng Lan: lưới còn bao lâu, còn lan được không
 	}
 	ord += 1
 	enemies.append(e)
@@ -264,8 +265,10 @@ func _vu_heal() -> void:
 			add_vfx("vu_heal", e.pos, e.pos, C_HEAL, 0.6, e.row, e.row, e.el)
 
 
-## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT). Mọi nguồn gây sát thương lên yêu đi qua đây.
+## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT; Nhuyễn Cân Thực Cốt tăng, trần VK.AMP_CAP).
+## Mọi nguồn gây sát thương lên yêu đi qua đây.
 func enemy_dmg(e, d: float) -> float:
+	d *= 1.0 + minf(VK.AMP_CAP, Actives.amp(e))
 	return d * (1.0 - SHELL_CUT) if float(e.get("shell_t", 0.0)) > 0.0 else d
 
 

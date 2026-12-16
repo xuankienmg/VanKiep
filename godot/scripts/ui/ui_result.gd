@@ -143,9 +143,17 @@ func _render_overlay() -> void:
 	var u = G.get_unit(uid)
 	overlay.visible = true
 	if u.choice.is_empty():
+		if u.get("swap", []).is_empty(): # chỉ còn lượt chưa rút (không xảy ra trong luồng thường)
+			overlay.visible = false
+			return
 		_render_swap(u)
 		return
-	modal_box.add_child(heading("%s %s đột phá Trúc Cơ: chọn 1 bị động" % [VK.SECT[u.sect].name, u.el], 18))
+	var head: Dictionary = Game.boon_head(u)
+	if String(head.get("kind", "")) == "tk":
+		_render_tk_boon(u, head)
+		return
+	var step := " · bước 2/2" if not head.is_empty() else ""
+	modal_box.add_child(heading("%s %s đột phá Trúc Cơ%s: chọn 1 bị động" % [VK.SECT[u.sect].name, u.el, step], 18))
 	for sid in u.choice:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
@@ -163,6 +171,48 @@ func _render_overlay() -> void:
 		b.custom_minimum_size.y = 56
 		modal_box.add_child(b)
 	if G.can_reroll_offer(uid): # ◇ Tái Ngộ: rút lại bảng chọn, 1 lần mỗi ván
+		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
+			G.reroll_offer(uid)
+			render_play())
+		rr.add_theme_color_override("font_color", C_GOLD)
+		modal_box.add_child(rr)
+
+
+## Lượt tuyệt kĩ của thẻ đột phá: Tăng lực / Đổi chiêu (spec 2026-12-16-bi-dong-ba-canh-gioi-v2, giai đoạn 1).
+func _render_tk_boon(u, head: Dictionary) -> void:
+	var uid: int = u.id
+	var realm := int(head.realm)
+	var steps := 2 if realm == 1 else 1 # giai đoạn 1: Kết Đan chỉ có lượt tuyệt kĩ (thần thông tự có)
+	modal_box.add_child(heading("%s %s đột phá %s · bước 1/%d: tuyệt kĩ" % [VK.SECT[u.sect].name, u.el, VK.REALMS[realm], steps], 18))
+	var tk := Actives.unit_tk(u)
+	var own: Array = Actives.unit_buffs(u)
+	var cur := "Hiện tại: %s%s Lv%d" % [Actives.unit_tk_name(u), " (Hoá)" if Actives.is_hoa(u) else "", Actives.unit_lv(u)]
+	if not own.is_empty():
+		cur += " · " + ", ".join(own.map(func(b): return Actives.buff_name(b)))
+	modal_box.add_child(label(cur, 13, Color(0.75, 0.7, 0.62)))
+	var picked := [false] # khoá sau lần nhấn đầu (chống nhấn kép)
+	for c in u.choice:
+		var card: String = c
+		var tx: Array = Actives.card_text(card, u)
+		var b := btn("%s\n%s" % [tx[0], tx[1]], func():
+			if picked[0]:
+				return
+			picked[0] = true
+			G.pick_boon(uid, card)
+			sfx.play("unlock")
+			render_play())
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = SIZE_FILL
+		b.custom_minimum_size.y = 56
+		b.tooltip_text = Actives.tooltip(card.substr(4).get_slice("+", 0), mini(VK.TK_MAX_LV, Actives.unit_lv(u) + 1)) if card.begins_with("tks:") else Actives.tooltip(tk, Actives.unit_lv(u))
+		if card.begins_with("tks:"):
+			b.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0))
+		elif card == "tkh":
+			b.add_theme_color_override("font_color", Color(0.89, 0.66, 1.0)) # Hoá: tím (cùng màu dấu ◈ ở panel Nhân vật)
+			b.tooltip_text = "%s → %s\n%s" % [Actives.tk_name(tk), Actives.hoa_name(tk), Actives.hoa_text(tk, Actives.unit_lv(u))]
+		modal_box.add_child(b)
+	if G.can_reroll_offer(uid):
 		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
 			G.reroll_offer(uid)
 			render_play())

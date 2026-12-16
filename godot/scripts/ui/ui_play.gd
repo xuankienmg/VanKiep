@@ -844,17 +844,20 @@ func _render_bag() -> void:
 		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 		nm.size_flags_vertical = SIZE_SHRINK_CENTER
 		top.add_child(nm)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 12)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 14)
 		desc.size_flags_vertical = SIZE_EXPAND_FILL
 		desc.clip_contents = true
 		v.add_child(desc)
-		var ub := btn("Dùng", func(): act(func(): G.shop.use_pill(G, bi, G.sel)))
+		var ub := btn("Dùng", func(): _use_pill(bi))
 		primary(ub, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
 		ub.focus_mode = FOCUS_NONE
+		var tgt = G.get_unit(G.sel)
 		ub.tooltip_text = pit.desc + ("\nChọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
+		if sh.pill_needs_target(i) and tgt != null and not sh.pill_fits(G, i, tgt):
+			ub.tooltip_text += "\n%s (%s) không dùng được đan này." % [VK.SECT[tgt.sect].name, Game.realm_name(tgt)]
 		if sh.pill_blocked(G, i):
 			ub.tooltip_text += "\nLinh mạch đã đầy."
-		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
+		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and not sh.pill_fits(G, i, tgt))
 		if not G.mods.get("sell_pill", false):
 			v.add_child(ub)
 			continue
@@ -1078,8 +1081,8 @@ func _active_label(a: Dictionary) -> String:
 ## Thanh tiến độ tu vi tới cảnh giới kế.
 func _realm_bar(u) -> ProgressBar:
 	var pb := ProgressBar.new()
-	pb.min_value = 0 if u.realm == 0 else Game.TRUC_CO_PTS # tu vi 1 hiện 1/6, không trống
-	pb.max_value = Game.TRUC_CO_PTS if u.realm == 0 else Game.KET_DAN_PTS
+	pb.min_value = Game.realm_floor(int(u.realm)) # tu vi 1 hiện 1/5, không trống
+	pb.max_value = Game.realm_cap(int(u.realm))
 	pb.value = u.pts
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(160, 6)
@@ -1144,8 +1147,7 @@ func _render_char() -> void:
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
 	lv.add_child(rich("[color=%s]%s · tu vi %d[/color]" % [MUTED, Game.realm_name(u), u.pts], 12))
-	if u.realm < 2:
-		lv.add_child(_realm_bar(u))
+	lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
 	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
 	var stat := "%s Máu %d · %s Công %.1f\n%s Tốc đánh %.1f/s · %s Tầm %.1f" % [
@@ -1283,8 +1285,13 @@ func _tab_skill(body: Control, u) -> void:
 		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1], s.ult[1])
 	var tk: String = Actives.unit_tk(u)
 	var tk_lv: int = Actives.unit_lv(u)
-	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kĩ:[/color] [b]%s[/b] Lv%d · CD %ss" % [Actives.tk_name(tk), tk_lv, Actives.num(Actives.cd(tk, tk_lv))],
-		Actives.effect_text(tk, tk_lv), Actives.tooltip(tk, tk_lv))
+	var hoa := Actives.is_hoa(u)
+	var tk_desc: String = Actives.effect_text(tk, tk_lv) + ("\n◈ Hoá: " + Actives.hoa_text(tk, tk_lv) if hoa else "")
+	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kĩ:[/color] [b]%s[/b]%s Lv%d · CD %ss" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", tk_lv, Actives.num(Actives.cd(tk, tk_lv))],
+		tk_desc, Actives.tooltip(tk, tk_lv) + ("\n◈ %s (Hoá): %s" % [Actives.hoa_name(tk), Actives.hoa_text(tk, tk_lv)] if hoa else ""))
+	for b in Actives.unit_buffs(u): # buff thẻ đột phá
+		var bt: String = Actives.buff_text(b, tk)
+		_skill_line(body, "[color=#f0c96a]   ✦ %s[/color]" % Actives.buff_name(b), bt, bt)
 	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
 	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()
@@ -1716,3 +1723,13 @@ func render_play() -> void:
 	_render_shop()
 	_render_bar()
 	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
+
+
+## Dùng đan trong túi cho đệ tử đang chọn; đan đột phá lên cảnh giới thì hiện băng rôn + âm đột phá.
+func _use_pill(bi: int) -> void:
+	var u = G.get_unit(G.sel)
+	var r0: int = int(u.realm) if u != null else -1
+	act(func(): G.shop.use_pill(G, bi, G.sel))
+	if u != null and int(u.realm) > r0:
+		sfx.play("tam_tai")
+		_field_banner("%s đột phá %s!" % [VK.SECT[u.sect].name, VK.REALMS[int(u.realm)]], Color(1, 0.85, 0.45))

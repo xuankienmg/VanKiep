@@ -60,6 +60,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Game.BOON_ON = false # bảng chọn Trúc Cơ kiểu cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	Battle.TK_ON = false # tuyệt kĩ có bài riêng (active_test.gd); tắt để số đo bị động không lệch
 	test_data()
 	test_passives()
@@ -296,12 +297,13 @@ func test_truc_co() -> void:
 	var g = Game.new(21)
 	var a = g.make_unit("kiem")
 	a.skills = {"kiem.a": 1}
-	a.pts = 5
+	a.pts = 4
 	var b = g.make_unit("kiem")
 	b.skills = {}
 	g.units.append_array([a, b])
-	check(a.choice.is_empty(), "Trước khi đột phá: chưa có lựa chọn")
 	g.merge(a.id, b.id)
+	check(a.choice.is_empty() and a.realm == 0, "Viên Mãn, trước khi đột phá: chưa có lựa chọn")
+	g.breakthrough(a)
 	check(a.realm == 1 and a.choice.size() == 3, "Đột phá Trúc Cơ: 3 lựa chọn (2 theo môn + 1 theo hành)")
 	check(a.choice[2] == VK.HANH_ID[a.el], "Lựa chọn thứ 3 là skill ngũ hành đúng linh căn")
 	check(g.pending_choice_ids() == [a.id], "pending_choice_ids liệt kê đệ tử còn lựa chọn")
@@ -316,14 +318,15 @@ func test_truc_co() -> void:
 	var g4 = Game.new(24)
 	var h = g4.make_unit("kiem")
 	h.skills = {"kiem.a": 1}
-	h.pts = 5
+	h.pts = 4
 	var h2 = g4.make_unit("kiem")
 	h2.skills = {}
 	var h3 = g4.make_unit("kiem")
 	h3.skills = {"kiem.tru_tien": 2}
-	h3.pts = Game.MERGE_MIN_TRUC_CO # qua bình cảnh: Trúc Cơ chỉ hợp với người tu vi ≥ 3
+	h3.pts = 3
 	g4.units.append_array([h, h2, h3])
 	g4.merge(h.id, h2.id)
+	g4.breakthrough(h)
 	h.choice = ["kiem.tru_tien"]
 	g4.merge(h.id, h3.id)
 	check(h.skills.get("kiem.tru_tien", 0) == 2, "Hợp thành xong: đã có kiem.tru_tien Lv2")
@@ -336,23 +339,25 @@ func test_truc_co() -> void:
 	print("== Trúc Cơ: tự chọn cho bot")
 	var g2 = Game.new(22)
 	var c = g2.make_unit("loi")
-	c.pts = 5
+	c.pts = 4
 	var e = g2.make_unit("loi")
 	g2.units.append_array([c, e])
 	g2.merge(c.id, e.id)
+	g2.breakthrough(c)
 	var first: String = c.choice[0]
 	g2.auto_choose_all()
 	check(c.skills.has(first) and c.choice.is_empty(), "auto_choose_all chọn skill theo môn đầu tiên trong bảng")
 
-	print("== Trúc Cơ: nhảy thẳng lên Kết Đan vẫn có bảng chọn")
+	print("== Trúc Cơ: đột phá liên tiếp lên Kết Đan vẫn có bảng chọn")
 	var g3 = Game.new(23)
 	var f = g3.make_unit("the")
-	f.pts = Game.MERGE_MIN_TRUC_CO # vẫn Luyện Khí; qua bình cảnh với người tu vi 10
+	f.pts = 3
 	var big = g3.make_unit("the")
 	big.pts = 10
 	g3.units.append_array([f, big])
 	g3.merge(f.id, big.id)
-	check(f.realm == 2 and f.choice.size() > 0, "Từ Luyện Khí lên thẳng Kết Đan: vẫn được chọn bị động")
+	check(f.realm == 0 and g3.breakthrough(f) and g3.breakthrough(f), "Tu vi 13 ở Luyện Khí: hai lần đột phá liên tiếp")
+	check(f.realm == 2 and f.choice.size() > 0, "Từ Luyện Khí lên Kết Đan: vẫn được chọn bị động")
 
 	print("== Trúc Cơ: skill_rng không làm lệch luồng của bàn")
 	var s1 = Game.new(30)
@@ -360,51 +365,54 @@ func test_truc_co() -> void:
 	for gg in [s1, s2]:
 		gg.units.append(gg.make_unit("kiem"))
 		gg.units.append(gg.make_unit("kiem"))
-		gg.units[0].pts = 5
-	s1.merge(s1.units[0].id, s1.units[1].id) # s1 đột phá Trúc Cơ (dùng skill_rng), s2 thì không
+		gg.units[0].pts = 4
+	s1.merge(s1.units[0].id, s1.units[1].id)
+	s1.breakthrough(s1.units[0]) # s1 đột phá Trúc Cơ (dùng skill_rng), s2 thì không
 	check(s1.units[0].realm == 1 and s2.units[0].realm == 0, "s1 Trúc Cơ, s2 vẫn Luyện Khí")
 	check(s1.rng.randi() == s2.rng.randi(), "Sau khi đột phá, rng của bàn vẫn cùng dãy với ván không đột phá")
 	var s3 = Game.new(31)
 	var s4 = Game.new(31)
 	var x1 = s3.make_unit("the")
 	var x2 = s4.make_unit("the")
-	x1.pts = 5
-	x2.pts = 5
+	x1.pts = 4
+	x2.pts = 4
 	var y1 = s3.make_unit("the")
 	var y2 = s4.make_unit("the")
 	s3.units.append_array([x1, y1])
 	s4.units.append_array([x2, y2])
 	s3.merge(x1.id, y1.id)
 	s4.merge(x2.id, y2.id)
+	s3.breakthrough(x1)
+	s4.breakthrough(x2)
 	check(x1.choice == x2.choice, "Cùng seed, cùng thao tác → cùng bảng chọn Trúc Cơ")
 
 
 func test_set_pts() -> void:
-	print("== Trúc Cơ qua set_pts (cửa hàng/đan dược)")
+	print("== Trúc Cơ qua set_pts auto_realm (Admin/test)")
 	var g = Game.new(40)
 	var u = g.make_unit("dan")
 	g.units.append(u)
 	var before: int = u.skills.size()
-	g.set_pts(u, Game.TRUC_CO_PTS)
+	g.set_pts(u, Game.TRUC_CO_PTS, true)
 	check(u.realm == 1 and u.choice.size() == 3, "set_pts lên Trúc Cơ: có bảng chọn 3 phần tử")
 	check(u.skills.size() == before, "set_pts lên Trúc Cơ: không tự cấp thêm skill")
 	var snap: Array = u.choice.duplicate()
-	g.set_pts(u, Game.TRUC_CO_PTS + 1)
+	g.set_pts(u, Game.TRUC_CO_PTS + 1, true)
 	check(u.choice == snap, "Đã ở Trúc Cơ: không tạo lại bảng chọn")
 	g.choose_passive(u.id, snap[0])
-	g.set_pts(u, Game.TRUC_CO_PTS + 2)
+	g.set_pts(u, Game.TRUC_CO_PTS + 2, true)
 	check(u.choice.is_empty(), "Đã chọn xong, tăng tu vi trong Trúc Cơ: không mở bảng mới")
 	var g2 = Game.new(41)
 	var w = g2.make_unit("loi")
-	g2.set_pts(w, Game.KET_DAN_PTS)
+	g2.set_pts(w, Game.KET_DAN_PTS, true)
 	check(w.realm == 2 and w.choice.size() > 0, "set_pts nhảy thẳng Kết Đan: vẫn có bảng chọn")
 	var g3 = Game.new(40)
 	var u3 = g3.make_unit("dan")
-	g3.set_pts(u3, Game.TRUC_CO_PTS)
+	g3.set_pts(u3, Game.TRUC_CO_PTS, true)
 	check(u3.choice == snap, "Cùng seed → cùng bảng chọn qua set_pts")
 	var g4 = Game.new(42)
 	var r = g4.recruit("kiem", Game.TRUC_CO_PTS)
-	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (cửa hàng) lên Trúc Cơ: có bảng chọn")
+	check(r.realm == 0 and r.choice.is_empty() and g4.breakthrough(r) and r.choice.size() == 3 and r.realm == 1, "recruit tu vi 5: Viên Mãn, đột phá mới có bảng chọn")
 
 
 func test_fx_attack() -> void:
@@ -1009,6 +1017,7 @@ func test_tree_unlock() -> void:
 	# Tái Ngộ
 	var gr = Game.new(9, {"offer_reroll": true})
 	var ur: Dictionary = gr.recruit("loi", 6)
+	gr.breakthrough(ur) # tu vi 6 ≥ mốc Trúc Cơ → đột phá mở bảng chọn
 	check(not ur.choice.is_empty() and gr.can_reroll_offer(ur.id), "Có bảng chọn → rút lại được")
 	check(gr.reroll_offer(ur.id) and not ur.choice.is_empty(), "Rút lại ra bảng mới")
 	check(not gr.can_reroll_offer(ur.id), "Mỗi ván 1 lần")
