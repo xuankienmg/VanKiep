@@ -120,10 +120,13 @@ func _build_play() -> void:
 	gear.size_flags_vertical = SIZE_SHRINK_CENTER
 	var pm := gear.get_popup()
 	pm.add_item(_mute_text(), 0)
+	pm.add_item("Âm thanh và hiệu ứng", 2)
 	pm.add_item("Về màn chính (bỏ ván)", 1)
 	pm.id_pressed.connect(func(id):
 		if id == 0:
 			_toggle_mute()
+		elif id == 2:
+			presentation_options()
 		elif id == 1:
 			_abandon_run())
 	hdr.add_child(gear)
@@ -844,17 +847,20 @@ func _render_bag() -> void:
 		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 		nm.size_flags_vertical = SIZE_SHRINK_CENTER
 		top.add_child(nm)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 12)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 14)
 		desc.size_flags_vertical = SIZE_EXPAND_FILL
 		desc.clip_contents = true
 		v.add_child(desc)
-		var ub := btn("Dùng", func(): act(func(): G.shop.use_pill(G, bi, G.sel)))
+		var ub := btn("Dùng", func(): _use_pill(bi))
 		primary(ub, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
 		ub.focus_mode = FOCUS_NONE
+		var tgt = G.get_unit(G.sel)
 		ub.tooltip_text = pit.desc + ("\nChọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
+		if sh.pill_needs_target(i) and tgt != null and not sh.pill_fits(G, i, tgt):
+			ub.tooltip_text += "\n%s (%s) không dùng được đan này." % [VK.SECT[tgt.sect].name, Game.realm_name(tgt)]
 		if sh.pill_blocked(G, i):
 			ub.tooltip_text += "\nLinh mạch đã đầy."
-		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and G.get_unit(G.sel) == null)
+		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and not sh.pill_fits(G, i, tgt))
 		if not G.mods.get("sell_pill", false):
 			v.add_child(ub)
 			continue
@@ -976,7 +982,10 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	var extra: bool = f == null and G.over_cap_ids().has(uid) # người vượt giới hạn đệ tử (vào sau cùng)
 	var border: Color = C_GOLD if selected else (Color(0.95, 0.42, 0.36) if extra else (qcol if uq > 0 else C_LINE))
 	pc.add_theme_stylebox_override("panel", box(C_PANEL2, border, 3 if selected else (2 if uq > 0 or extra else 1), 10, 0))
-	if extra:
+	if bview.battle == null and G.sel >= 0 and G.can_merge(G.sel, uid):
+		pc.add_theme_stylebox_override("panel", box(C_PANEL2, Color("#68edc4"), 3, 10, 0))
+		pc.tooltip_text = "Hợp vào đệ tử đang chọn\n" + "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid)))
+	elif extra:
 		pc.tooltip_text = "Thừa người: vượt giới hạn %d đệ tử — hợp thành hoặc giải tán trước khi vào trận." % G.unit_cap()
 	var t := TextureRect.new()
 	t.texture = VK.tex(VK.SECT[u.sect].portrait)
@@ -1078,8 +1087,8 @@ func _active_label(a: Dictionary) -> String:
 ## Thanh tiến độ tu vi tới cảnh giới kế.
 func _realm_bar(u) -> ProgressBar:
 	var pb := ProgressBar.new()
-	pb.min_value = 0 if u.realm == 0 else Game.TRUC_CO_PTS # tu vi 1 hiện 1/6, không trống
-	pb.max_value = Game.TRUC_CO_PTS if u.realm == 0 else Game.KET_DAN_PTS
+	pb.min_value = Game.realm_floor(int(u.realm)) # tu vi 1 hiện 1/5, không trống
+	pb.max_value = Game.realm_cap(int(u.realm))
 	pb.value = u.pts
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(160, 6)
@@ -1111,10 +1120,28 @@ func _render_char() -> void:
 	var u = G.get_unit(G.sel) if G.sel >= 0 else null
 	char_discard.visible = u != null and not in_battle
 	if u == null:
-		var hint := label("Chọn một đệ tử để xem chi tiết.", 13, Color(0.66, 0.6, 0.54))
-		hint.size_flags_vertical = SIZE_EXPAND_FILL
-		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		char_box.add_child(hint)
+		var title := "Sẵn sàng vào trận"
+		var tip := "Chọn đệ tử để xem chỉ số. Viền xanh ngọc đánh dấu người có thể hợp với đệ tử đang chọn."
+		if in_battle:
+			title = "Đang giao chiến"
+			tip = "Chọn thẻ đệ tử để xem kỹ năng hoặc mở Thống kê để so sánh sát thương."
+		elif G.units.is_empty():
+			title = "Chiêu mộ đệ tử đầu tiên"
+			tip = "Bấm Chiêu mộ dưới vòng Bát Quái. Sau đó kéo thẻ đệ tử vào nửa sân bên trái."
+		elif G.over_cap() > 0:
+			title = "Đội hình vượt giới hạn"
+			tip = "Chọn đệ tử rồi kéo thẻ có viền xanh ngọc vào người đã chọn để hợp thành, hoặc giải tán người dư."
+		elif G.on_field().is_empty():
+			title = "Bố trí đội hình"
+			tip = "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trước để che chắn cho đồng đội."
+		var guide := VBoxContainer.new()
+		guide.size_flags_vertical = SIZE_SHRINK_CENTER
+		guide.add_theme_constant_override("separation", 10)
+		char_box.add_child(guide)
+		guide.add_child(label(title, 19, Color("#f3cd86")))
+		var hint := label(tip, 16, Color("#ecdfc7"))
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		guide.add_child(hint)
 		return
 	char_discard.text = "Giải tán +%d ◆" % G.discard_gain(u)
 	var s = VK.SECT[u.sect]
@@ -1144,8 +1171,7 @@ func _render_char() -> void:
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
 	lv.add_child(rich("[color=%s]%s · tu vi %d[/color]" % [MUTED, Game.realm_name(u), u.pts], 12))
-	if u.realm < 2:
-		lv.add_child(_realm_bar(u))
+	lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
 	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
 	var stat := "%s Máu %d · %s Công %.1f\n%s Tốc đánh %.1f/s · %s Tầm %.1f" % [
@@ -1278,13 +1304,22 @@ func _skill_line(parent: Control, title: String, desc: String, tip: String, icon
 
 
 func _tab_skill(body: Control, u) -> void:
-	var s = VK.SECT[u.sect]
-	if u.realm == 2: # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
-		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % s.ult[0], s.ult[1], s.ult[1])
+	var ult: String = Game.unit_ult(u)
+	var ult_wait: bool = String(u.get("ult", "")) == "" and u.get("boons", []).any(func(e): return String(e.kind) == "pas" and int(e.realm) >= 2)
+	if ult_wait: # còn lượt chọn thần thông: chưa hiện thần thông mặc định
+		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [i]chưa chọn[/i]", "Chọn 1 trong 3 thần thông ở lượt đột phá Kết Đan.", "")
+	elif ult != "": # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
+		var ud: Dictionary = VK.ULTS[ult]
+		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % ud.name, ud.desc, ud.desc)
 	var tk: String = Actives.unit_tk(u)
 	var tk_lv: int = Actives.unit_lv(u)
-	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kĩ:[/color] [b]%s[/b] Lv%d · CD %ss" % [Actives.tk_name(tk), tk_lv, Actives.num(Actives.cd(tk, tk_lv))],
-		Actives.effect_text(tk, tk_lv), Actives.tooltip(tk, tk_lv))
+	var hoa := Actives.is_hoa(u)
+	var tk_desc: String = Actives.effect_text(tk, tk_lv) + ("\n◈ Hoá: " + Actives.hoa_text(tk, tk_lv) if hoa else "")
+	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kĩ:[/color] [b]%s[/b]%s Lv%d · CD %ss" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", tk_lv, Actives.num(Actives.cd(tk, tk_lv))],
+		tk_desc, Actives.tooltip(tk, tk_lv) + ("\n◈ %s (Hoá): %s" % [Actives.hoa_name(tk), Actives.hoa_text(tk, tk_lv)] if hoa else ""))
+	for b in Actives.unit_buffs(u): # buff thẻ đột phá
+		var bt: String = Actives.buff_text(b, tk)
+		_skill_line(body, "[color=#f0c96a]   ✦ %s[/color]" % Actives.buff_name(b), bt, bt)
 	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
 	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()
@@ -1293,10 +1328,13 @@ func _tab_skill(body: Control, u) -> void:
 		var oy: bool = Passives.stat_active(u, y)
 		return ox if ox != oy else order.find(x) < order.find(y))
 	for id in ids:
-		var lvl: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var raw: int = mini(VK.MAX_LV, int(u.skills[id]))
+		var lvl: int = Passives.eff_lv(u, id)
 		var own: bool = Passives.stat_active(u, id)
-		_skill_line(body, "[b]%s[/b] [color=#f0c96a]Lv%d/%d[/color]" % [Game.skill_name(id), lvl, VK.MAX_LV],
-			Passives.summary(id, lvl, own), Passives.tooltip(id, lvl), Passives.icon(id))
+		var dt: bool = Passives.is_dai_thanh(u, id)
+		var lv_txt := "Lv%d/%d" % [raw, VK.MAX_LV] + (" (hiệu lực Lv%d)" % lvl if lvl < raw else "")
+		_skill_line(body, "[b]%s[/b] [color=#f0c96a]%s[/color]%s" % [Game.skill_name(id), lv_txt, " [color=#ffd76a][b]✦ Đại Thành[/b][/color]" if dt else ""],
+			Passives.summary(id, lvl, own, dt), Passives.tooltip(id, VK.MAX_LV + 1 if dt else lvl), Passives.icon(id))
 
 
 func start_run() -> void:
@@ -1306,6 +1344,7 @@ func start_run() -> void:
 	G = Game.new(randi() % 1000000, m)
 	bview.game = G
 	bview.battle = null
+	bview.banner_t = 0.0
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
 	strip_key = ""
 	track_key = ""
@@ -1342,6 +1381,7 @@ func _on_battle_finished() -> void:
 
 
 func _continue_after_battle() -> void:
+	bview.banner_t = 0.0
 	var b = bview.battle
 	if G == null or b == null:
 		return # đã tự chuyển rồi
@@ -1539,7 +1579,7 @@ func _render_shop() -> void:
 		art.size_flags_vertical = SIZE_SHRINK_CENTER
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		details.add_child(art)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 13)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 14)
 		desc.mouse_filter = MOUSE_FILTER_PASS
 		desc.size_flags_horizontal = SIZE_EXPAND_FILL
 		desc.clip_contents = true
@@ -1716,3 +1756,13 @@ func render_play() -> void:
 	_render_shop()
 	_render_bar()
 	_render_overlay() # điểm chung mọi đường (hợp thành, kéo thả, đan dược, cửa hàng): đột phá Trúc Cơ mở bảng chọn
+
+
+## Dùng đan trong túi cho đệ tử đang chọn; đan đột phá lên cảnh giới thì hiện băng rôn + âm đột phá.
+func _use_pill(bi: int) -> void:
+	var u = G.get_unit(G.sel)
+	var r0: int = int(u.realm) if u != null else -1
+	act(func(): G.shop.use_pill(G, bi, G.sel))
+	if u != null and int(u.realm) > r0:
+		sfx.play("tam_tai")
+		_field_banner("%s đột phá %s!" % [VK.SECT[u.sect].name, VK.REALMS[int(u.realm)]], Color(1, 0.85, 0.45))

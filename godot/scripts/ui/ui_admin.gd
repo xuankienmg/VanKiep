@@ -16,6 +16,8 @@ var adm_item: OptionButton
 var adm_item_ids: Array = []
 var adm_passive: OptionButton
 var adm_passive_ids: Array = []
+var adm_buff: OptionButton # buff tuyệt kĩ (thẻ đột phá) để thêm cho đệ tử đang chọn
+var adm_buff_ids: Array = []
 var adm_god := false # bất tử: đệ tử được hồi đầy máu mỗi khung (chỉ lớp hiển thị chỉnh trận đang chạy)
 
 
@@ -116,10 +118,12 @@ func _build_admin() -> void:
 		["TK cấp −1", _adm_unit_op.bind("tk_lv", -1)],
 		["TK cấp +1", _adm_unit_op.bind("tk_lv", 1)],
 		["Đổi tuyệt kĩ", _adm_unit_op.bind("tk_next", 0)],
+		["Bật/tắt Hoá", _adm_unit_op.bind("tk_hoa", 0)],
 	])
 	_adm_row(v, [
 		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
 		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
+		["Thần thông kế", _adm_unit_op.bind("ult_next", 0)],
 		["Bị động max cấp", _adm_unit_op.bind("passive_max", 0)],
 	])
 	var pr := HBoxContainer.new()
@@ -133,6 +137,19 @@ func _build_admin() -> void:
 	pr.add_child(adm_passive)
 	pr.add_child(btn("Thêm / +1 cấp", func(): _adm_do(_adm_unit_op.bind("passive_add", 0))))
 	v.add_child(pr)
+	var br := HBoxContainer.new()
+	adm_buff = OptionButton.new()
+	adm_buff.size_flags_horizontal = SIZE_EXPAND_FILL
+	adm_buff.clip_text = true
+	for id in VK.TK_BUFFS:
+		if id == "lv":
+			continue
+		adm_buff_ids.append(id)
+		adm_buff.add_item("Buff · %s" % VK.TK_BUFFS[id].name)
+	br.add_child(adm_buff)
+	br.add_child(btn("Thêm buff", func(): _adm_do(_adm_unit_op.bind("buff_add", 0))))
+	br.add_child(btn("Xoá buff cuối", func(): _adm_do(_adm_unit_op.bind("buff_pop", 0))))
+	v.add_child(br)
 	_adm_row(v, [["Xoá đệ tử", _adm_unit_op.bind("remove", 0)]])
 
 	# ---------- Phường Thị ----------
@@ -343,12 +360,28 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"pts":
 			G.set_pts(u, maxi(1, int(u.pts) + d))
 		"ket_dan":
-			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS))
+			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS), true)
 		"tk_lv":
 			u.tk_lv = clampi(int(u.get("tk_lv", 1)) + d, 1, VK.TK_MAX_LV)
 		"tk_next":
 			var pool: Array = Actives.pool(u.sect)
 			u.tk = pool[(pool.find(Actives.unit_tk(u)) + 1) % pool.size()]
+		"tk_hoa": # Hoá tuyệt kĩ (thẻ đột phá); mốc nhận = cảnh giới hiện tại (luật hợp thành cách (a))
+			u.tk_hoa = not Actives.is_hoa(u)
+			u.tk_hoa_realm = int(u.realm)
+		"buff_add": # buff tuyệt kĩ, mốc nhận = cảnh giới hiện tại; đủ ô thì thay buff cũ nhất; buff không hợp chiêu thì bỏ qua
+			var bid: String = adm_buff_ids[adm_buff.selected]
+			if not Actives.buff_ok(Actives.unit_tk(u), bid, 1) or Actives.unit_buffs(u).has(bid):
+				return "! %s không hợp chiêu / đã có." % VK.TK_BUFFS[bid].name
+			if u.tk_buffs.size() >= VK.TK_BUFF_SLOTS:
+				u.tk_buffs.pop_front()
+			u.tk_buffs.append({"id": bid, "realm": int(u.realm)})
+		"buff_pop":
+			if not u.get("tk_buffs", []).is_empty():
+				u.tk_buffs.pop_back()
+		"ult_next": # vòng: chưa chọn → 3 thần thông của môn (chỉ có hiệu lực khi Kết Đan, Game.unit_ult)
+			var ul: Array = [""] + VK.SECT_ULTS[u.sect]
+			u.ult = ul[(ul.find(String(u.get("ult", ""))) + 1) % ul.size()]
 		"el_next":
 			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":

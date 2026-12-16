@@ -62,7 +62,13 @@ func _build_home() -> void:
 	v.add_child(home_tree_btn)
 	var mb := _mute_button()
 	mb.custom_minimum_size.y = 40
-	v.add_child(mb)
+	var options := HBoxContainer.new()
+	v.add_child(options)
+	mb.size_flags_horizontal = SIZE_EXPAND_FILL
+	options.add_child(mb)
+	var settings := btn("Tùy chỉnh", presentation_options)
+	settings.size_flags_horizontal = SIZE_EXPAND_FILL
+	options.add_child(settings)
 	var quit := btn("Thoát", func(): get_tree().quit())
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))

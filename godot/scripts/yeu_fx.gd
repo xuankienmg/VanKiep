@@ -1,6 +1,6 @@
 extends Node2D
 ## Kĩ năng yêu thú — port output/Yeu-Thu-v3.zip (mục 10–17: Tự Bạo, Hồi Phục, Huyết Trảo, Huyết Lang Quang, Vĩ Phong Quét,
-## Cửu Vĩ Hiệu Lệnh, Địa Chấn, Huyền Giáp) và đánh thường 9 loài (mục 01–09, vfx claw / enemy_bolt: mục s = 100 + loài,
+## Cửu Vĩ Hiệu Lệnh, Địa Chấn, Huyền Giáp — Huyết Lang Quang thay bằng Huyet-Lang-Quang-v5) và đánh thường 9 loài (mục 01–09, vfx claw / enemy_bolt: mục s = 100 + loài,
 ## vệt trúng shader yeu_impact + dải khí + đá vụn). Chỉ hình ảnh, đọc battle.vfx / trạng thái yêu, không đổi sim.
 ## Mỗi chiêu đang chạy thành một mục {s, u, k, a, f, b, …}: s = mã chiêu demo (9..16), u = giây demo so với lúc trúng
 ## (âm = tụ lực), k = px sân / px demo, a/f/b = tâm thân / chân người ra chiêu / đích trong toạ độ demo (= px sân / k).
@@ -13,6 +13,12 @@ const IMPACT := "res://assets/fx/shader/yeu_impact.gdshader"
 const CLAW := "res://assets/fx/shader/yeu_claw.gdshader"
 ## Địa Chấn v3 (output/Dia-Chan-v3.zip): đất nứt yeu_fault (quad 960×340 px demo, chỗ dậm ở 0,75 ngang), đá nhô, sóng nứt.
 const FAULT := "res://assets/fx/shader/yeu_fault.gdshader"
+## Huyết Lang Quang v5 (output/Huyet-Lang-Quang-v5.zip): lõi + luồng phóng yeu_blood (quad động quanh miệng, demo 980×424),
+## đốm linh khí tụ về miệng yeu_mote (hoà cộng), quầng đỏ sàn, tia dọc luồng + văng ở đích + tia lửa sát đất ở _draw.
+const BLOOD := "res://assets/fx/shader/yeu_blood.gdshader"
+const MOTE := "res://assets/fx/shader/yeu_mote.gdshader"
+## Tốc độ đầu luồng (px demo / giây).
+const BEAM_SPEED := 11400.0
 ## Chỗ dậm (demo STAMP 720,422) so với chân Huyền Quy (demo 810,420): trước mặt rùa 90 px demo.
 const STAMP_OFF := Vector2(-90, 2)
 ## Nhịp sóng nứt lan theo khoảng cách (giây / px demo).
@@ -45,6 +51,9 @@ var _claws: Array = [] # ColorRect vệt móng Huyết Trảo (yeu_claw)
 var _claw_sh: Shader
 var _fault_vp: SubViewport = null # đất nứt Địa Chấn: render ở SubViewport, battle_view vẽ ở lớp sàn (dưới nhân vật)
 var _fault_rect: ColorRect = null
+var _bloods: Array = [] # ColorRect lõi + luồng Huyết Lang Quang (yeu_blood)
+var _blood_sh: Shader
+var _motes: Node2D = null # đốm linh khí tụ khí Huyết Lang Quang (yeu_mote)
 
 
 func setup(v) -> void:
@@ -57,6 +66,15 @@ func setup(v) -> void:
 	_spirit = load(SPIRIT)
 	_impact = load(IMPACT)
 	_claw_sh = load(CLAW)
+	_blood_sh = load(BLOOD)
+	var ms: Shader = load(MOTE)
+	if ms != null:
+		_motes = Node2D.new()
+		var mm := ShaderMaterial.new()
+		mm.shader = ms
+		_motes.material = mm
+		_motes.draw.connect(_draw_motes)
+		add_child(_motes)
 
 
 ## Giây demo (0 = lúc trúng) của một vfx kĩ năng yêu, NAN nếu không phải.
@@ -137,6 +155,10 @@ func update() -> void:
 	_place_veils()
 	_place_impacts()
 	_place_claws()
+	_place_bloods()
+	if _motes != null:
+		move_child(_motes, -1) # trên cùng như demo
+		_motes.queue_redraw()
 	queue_redraw()
 
 
@@ -200,15 +222,17 @@ func _item(v, u: float) -> Dictionary:
 			var row: float = float(bs.row) if bs != null else fr
 			var sz := _sz("lang_vuong", row)
 			var k := sz / 260.0
-			var pose: int = view._beam_pose(bs) if bs != null and view.battle.beam_busy(bs) else 2
-			var m: Vector2 = view._lang_mouth(view.ex(pos), view.gy(row), sz, pose)
+			# miệng: khung bite 2 (_lang_mouth) + nhún đầu theo demo v5 wolf_update (ngẩng khi tụ, giật khi phun)
+			var kick := smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.06, 0.31, u))
+			var tilt := sin(PI * smoothstep(-1.35, -0.12, u))
+			var p: Vector2 = view._lang_mouth(view.ex(pos), view.gy(row), sz, 2) / k + Vector2(9.0 * kick + 11.0 * tilt, -9.0 * tilt)
 			var gate: float = view.xp(0.0) - 60.0
 			var tg: Array = []
 			if String(v.kind) == "lang_beam":
 				for un in view.battle.units:
 					if un.alive and float(un.pos) <= pos + 0.01 and absf(float(un.row) - row) <= view.Battle.BEAM_HALF + 0.01:
-						tg.append(Vector2(view.ux(float(un.pos)), view.gy(float(un.row)) - 46.0 * view.sc(float(un.row))) / k)
-			return {"s": 12, "u": u, "k": k, "p": m / k, "len": maxf(60.0, (m.x - gate) / k), "tg": tg}
+						tg.append(Vector2(view.ux(float(un.pos)) / k - 26.0, (view.gy(float(un.row)) - 46.0 * view.sc(float(un.row))) / k))
+			return {"s": 12, "u": u, "k": k, "p": p, "len": maxf(60.0, p.x - gate / k), "tg": tg, "g": view.gy(row) / k - 2.0}
 		"vi_phong":
 			var it := _caster(13, float(e.pos) if e != null else float(v.from), float(e.row) if e != null else fr, "ho_vuong", u)
 			it.b = Vector2(view.ux(float(v.to)), view.gy(tr) - 46.0 * view.sc(tr)) / float(it.k)
@@ -238,7 +262,7 @@ func _place_veils() -> void:
 	var want: Array = [] # [s, u, k, tâm demo, extent, anchor]
 	for it in items:
 		var s: int = it.s
-		if s >= 100 or s == 11: # đánh thường (vệt trúng ở _place_impacts), Huyết Trảo (vệt móng ở _place_claws)
+		if s >= 100 or s == 11 or s == 12: # đánh thường (_place_impacts), Huyết Trảo (_place_claws), Huyết Lang Quang (_place_bloods)
 			continue
 		var k: float = it.k
 		match s:
@@ -246,9 +270,6 @@ func _place_veils() -> void:
 				for al in it.allies: # mỗi yêu được hồi một cột lá (khung hẹp, cột x = 0)
 					var ka: float = float(al[1]) / 124.0
 					want.append([s, it.u, ka, al[0] / ka, EXTENT[10], Vector2(110, 250)])
-			12:
-				var ln: float = it.len
-				want.append([s, it.u, k, it.p, Vector2(ln + 222.0, 381.0), Vector2(ln, 190.5)])
 			_:
 				var ext: Vector2 = EXTENT[s]
 				var off := ext * 0.5
@@ -295,6 +316,83 @@ func _place_veils() -> void:
 		m.set_shader_parameter("anchor", off)
 
 
+# ---------------- Huyết Lang Quang v5: lõi + luồng (blood.gdshader), đốm linh khí (mote.gdshader) ----------------
+## Quad dưới dải khí (show_behind_parent) nhưng trên nhân vật, như demo đặt veil ngay sau stage. Quad dài theo làn tới cổng.
+func _place_bloods() -> void:
+	var want: Array = []
+	for it in items:
+		if int(it.s) == 12:
+			want.append(it)
+	while _bloods.size() < want.size() and _blood_sh != null:
+		var cr := ColorRect.new()
+		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cr.show_behind_parent = true
+		var m := ShaderMaterial.new()
+		m.shader = _blood_sh
+		cr.material = m
+		add_child(cr)
+		_bloods.append(cr)
+	for i in _bloods.size():
+		var cr: ColorRect = _bloods[i]
+		cr.visible = i < want.size()
+		if not cr.visible:
+			continue
+		var it: Dictionary = want[i]
+		var k: float = it.k
+		var ln: float = it.len
+		var ext := Vector2(ln + 245.0, 424.0)
+		var anc := Vector2(ln, 212.0)
+		cr.position = (it.p - anc) * k
+		cr.size = ext * k
+		var tc := [-1e5, -1e5, -1e5, -1e5]
+		var ds: Array = []
+		for q in it.tg:
+			ds.append(float(it.p.x) - float(q.x) - 26.0)
+		ds.sort()
+		for j in mini(4, ds.size()):
+			tc[j] = ds[j]
+		var m: ShaderMaterial = cr.material
+		m.set_shader_parameter("age", float(it.u))
+		m.set_shader_parameter("extent", ext)
+		m.set_shader_parameter("anchor", anc)
+		m.set_shader_parameter("reach", ln)
+		m.set_shader_parameter("touch", Vector4(tc[0], tc[1], tc[2], tc[3]))
+
+
+## Demo draw_motes: 49 đốm bay theo quỹ đạo cong từ quanh đầu sói vào miệng, nhỏ dần, trong lúc tụ khí (−1,4..0 s).
+func _draw_motes() -> void:
+	for it in items:
+		if int(it.s) != 12:
+			continue
+		var u: float = it.u
+		if u < -1.4 or u >= 0.0:
+			continue
+		var k: float = it.k
+		var p: Vector2 = it.p
+		for j in 49:
+			var start := -1.4 + 0.945 * pow(j / 48.0, 0.85)
+			var dur := minf(-start - 0.025, 0.55 + 0.135 * sin(j * 17.0))
+			var f := (u - start) / dur
+			if f < 0.0 or f >= 1.0:
+				continue
+			var ang := 1.13 + fposmod(j * 2.4, 4.17) + sin(f * PI) * 0.19 * sin(j * 4.0)
+			var v := Vector2.from_angle(ang) * Vector2(202.0, 158.0) * (0.87 + 0.14 * cos(j * 11.0))
+			var q := p + v * (1.0 - pow(f, 1.54))
+			var rad := lerpf(9.5 + 3.7 * sin(j * 41.0), 1.45, pow(f, 0.81))
+			var st := smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.88, 1.0, f))
+			_dot(q * k, rad * k, st)
+			if j % 3 == 0:
+				_dot((q + v.orthogonal() * 0.079) * k, rad * 0.38 * k, st * 0.74)
+
+
+func _dot(pos: Vector2, r: float, a: float) -> void:
+	var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
+	var pts := PackedVector2Array()
+	for c in uv:
+		pts.append(pos + (c * 2.0 - Vector2.ONE) * r * 3.0)
+	_motes.draw_primitive(pts, PackedColorArray([Color(1, 1, 1, a)]), uv)
+
+
 # ---------------- Huyết Trảo v3: vệt móng (claw.gdshader) ----------------
 ## Vệt móng dưới dải khí (show_behind_parent: vẽ trước _draw của nút này) nhưng trên nhân vật, như demo đặt veil sau stage.
 func _place_claws() -> void:
@@ -336,6 +434,20 @@ func draw_floor(c) -> void:
 				c._xf((it.b + Vector2(0, 62)) * k, 0.0, Vector2(k, 0.22 * k))
 				for i in 18:
 					c.draw_circle(Vector2.ZERO, 153.0 - i * 8.0, Color(0.87, 0.013, 0.05, 0.042 * amount))
+		elif s == 12: # Huyết Lang Quang v5 (wolf_floor): quầng dưới miệng khi tụ, vệt đỏ dọc làn khi phun
+			var light := smoothstep(-1.34, -0.04, u) * (1.0 - smoothstep(0.48, 0.99, u))
+			var beam := smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.39, 0.97, u))
+			var p: Vector2 = it.p
+			var ln: float = it.len
+			for j in 2:
+				var pw := light if j == 0 else beam
+				if pw <= 0.001:
+					continue
+				var ctr := Vector2(p.x + 4.0, it.g) if j == 0 else Vector2(p.x - ln * 0.52, it.g)
+				var sx := 1.0 if j == 0 else ln / 735.0
+				c._xf(ctr * k, 0.0, Vector2(k * sx, k * (0.28 if j == 0 else 0.104 / sx)))
+				for i in 17:
+					c.draw_circle(Vector2.ZERO, (162.0 if j == 0 else 450.0) * (1.0 - i * 0.055), Color(0.98, 0.041, 0.057, pw * 0.039))
 		elif s == 15:
 			var sp: Vector2 = it.f + STAMP_OFF
 			var ft := _fault_tex(u, k)
@@ -679,25 +791,36 @@ func _draw() -> void:
 							var d := Vector2(-104.0 + 13 * j, 20.0 + 7 * j)
 							_stroke(origin, origin + d * (1.0 - pow(1.0 - f, 5.0)), Vector2(0, 4), 13, _c, 1.0 - f)
 							_burst(origin, 91, f, 9, 0.39)
-			12: # Huyết Lang Quang: khí tụ vào miệng 1,4 s, phun dọc làn tới cổng 0,9 s
-				var p: Vector2 = it.p
-				var charge := smoothstep(-1.4, 0.0, u)
-				var beam := smoothstep(-0.02, 0.04, u) * (1.0 - smoothstep(0.42, 0.9, u))
-				var clk: float = view.clock
-				for j in 18:
-					var v := Vector2.from_angle(j * 2.4 + clk) * 152.0
-					var f := fposmod(clk * 1.9 + j * 0.61, 1.0)
-					_stroke(p + v * (1.0 - f), p + v * (1.3 - f), v.orthogonal() * 0.07, 7, _c, charge * (1.0 - smoothstep(0.0, 0.15, u)) * sin(f * PI))
-				_flash(p, 68.0 * charge, charge * (1.0 - smoothstep(0.42, 0.9, u)))
-				if beam > 0.001:
-					var step: float = float(it.len) / 64.0
-					for j in 5:
-						var pts: Array = []
-						for i in 65:
-							pts.append(p + Vector2(-i * step, sin(i * 0.17 + j * 2.0 - clk * 17.0) * j * 6.0 * minf(1.0, i * 0.1)))
-						_strip(pts, 28.0 if j == 0 else 8.0, _c, beam, 0.73)
-				for q in it.tg:
-					_burst(q, 146, u / 0.54)
+			12: # Huyết Lang Quang v5 (demo wolf_cast): tia chạy dọc luồng, văng máu ở từng đích khi đầu luồng tới, tia lửa sát đất
+				if u >= 0.0:
+					var p: Vector2 = it.p
+					var ln: float = it.len
+					var hold := smoothstep(-1.4, -0.12, u) * (1.0 - smoothstep(0.44, 0.9, u))
+					for j in 12:
+						var f := fposmod(u * 2.7 + j * 0.381, 1.0)
+						var x := f * (ln - 17.0)
+						if x > u * BEAM_SPEED:
+							continue
+						var q := p + Vector2(-x, (1.0 if j % 2 else -1.0) * (6.0 + j % 5 * 3.0))
+						_strip([q, q + Vector2(19, 0), q + Vector2(64, 0)], 3, _c, hold * sin(PI * f) * 0.8)
+					for tq in it.tg:
+						var arr: float = u - (p.x - float(tq.x)) / BEAM_SPEED
+						if arr < 0.0:
+							continue
+						_burst(tq, 153, arr / 0.41, 23, 1.05)
+						for i in 24:
+							var f := fposmod(arr * 2.6 + i * 0.618, 1.0)
+							if f > arr * 2.6:
+								continue
+							var v := Vector2(-35.0 - 99.0 * absf(sin(i * 16.0)), (1.0 if i % 2 else -1.0) * (31.0 + 99.0 * absf(cos(i * 13.0))))
+							var q: Vector2 = tq + v * f + Vector2(0, 55.0 * f * f)
+							_strip([q, q + v * 0.056, q + v * 0.17], 4 + i % 5, Color("ff8238"), sin(PI * f) * hold)
+					for j in 42:
+						var g := (u - j * 0.007) / 0.74
+						if g < 0.0 or g > 1.0 or j * 14.0 > ln:
+							continue
+						var q := Vector2(p.x - 10.0 - j * 14.0 - 128.0 * g, float(it.g) - 5.0 + sin(j * 71.0) * 12.0 - 4.0 * g * (1.0 - g) * (13.0 + j % 6 * 8.0))
+						_strip([q, q + Vector2(10, -2), q + Vector2(24, -4)], 4 + j % 4, _c, sin(g * PI))
 			13: # Vĩ Phong Quét: ba cung gió quét quanh thân
 				for i in 3:
 					var f := clampf((u + 0.32 - i * 0.045) / 0.82, 0.0, 1.0)

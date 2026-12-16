@@ -56,6 +56,42 @@ const SECT := {
 		"ult": ["Cửu Chuyển Hoàn Hồn Đan", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP, miễn sát thương 1,5s"],
 	},
 }
+## ---- Thần thông Kết Đan (spec 2026-12-16 v2 §5.1) ----
+## Mỗi môn 3 thần thông; mục đầu = thần thông cũ (mặc định khi chưa chọn: BOON_ON tắt, Admin, hồ sơ cũ).
+## Đệ tử lưu id ở u.ult (rỗng nếu chưa chọn); trong trận Battle đọc id (Game.unit_ult). Luật ở battle.gd.
+const SECT_ULTS := {
+	"the": ["kim_than", "ban_thach", "ho_giao"], "kiem": ["van_kiem", "doan_hon", "kiem_vuc"],
+	"loi": ["thien_loi", "loi_kiep", "loi_bao"], "dan": ["cuu_chuyen", "van_linh", "doc_kinh"],
+}
+const ULTS := {
+	"kim_than": {"sect": "the", "name": "Kim Thân Bất Diệt", "desc": "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"},
+	"ban_thach": {"sect": "the", "name": "Bàn Thạch Trấn Địa", "desc": "Mỗi 8s (từ giây 3): giẫm đất, choáng 1s yêu trong bán kính 1,2 (boss 0,5s), gây sát thương bằng 8% máu tối đa của mình",
+		"first": 3.0, "every": 8.0, "r": 1.2, "stun": 1.0, "boss_stun": 0.5, "hp_k": 0.08},
+	"ho_giao": {"sect": "the", "name": "Hộ Giáo Pháp Tướng", "desc": "Đồng đội trong bán kính 1,5 chuyển 25% sát thương nhận sang mình; bản thân giảm 30% sát thương nhận",
+		"r": 1.5, "share": 0.25, "dr": 0.30},
+	"van_kiem": {"sect": "kiem", "name": "Vạn Kiếm Quy Tông", "desc": "Mỗi 5s: 12 sát thương mọi yêu trong tầm"},
+	"doan_hon": {"sect": "kiem", "name": "Nhất Kiếm Đoạn Hồn", "desc": "Mỗi 6s: chém yêu nhiều máu nhất trong tầm ×4 công",
+		"first": 6.0, "every": 6.0, "mult": 4.0},
+	"kiem_vuc": {"sect": "kiem", "name": "Kiếm Vực", "desc": "Yêu trong tầm của mình nhận thêm 20% sát thương từ mọi nguồn (chung trần +35% với Nhuyễn Cân)",
+		"amp": 0.20},
+	"thien_loi": {"sect": "loi", "name": "Thiên Lôi Dẫn", "desc": "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"},
+	"loi_kiep": {"sect": "loi", "name": "Lôi Kiếp", "desc": "Mỗi 8s (từ giây 4): sét đánh 3 yêu nhiều máu nhất toàn sân, mỗi tia 15 × hệ số tu vi",
+		"first": 4.0, "every": 8.0, "n": 3, "dmg": 15.0},
+	"loi_bao": {"sect": "loi", "name": "Lôi Bạo Thể", "desc": "Nổ lan Lôi bạo rộng gấp đôi; +40% tốc đánh",
+		"r_k": 2.0, "aspd_pct": 40.0},
+	"cuu_chuyen": {"sect": "dan", "name": "Cửu Chuyển Hoàn Hồn Đan", "desc": "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP, miễn sát thương 1,5s"},
+	"van_linh": {"sect": "dan", "name": "Vạn Linh Đan Hải", "desc": "Mỗi 10s (từ giây 5): hồi 20% máu tối đa cho cả đội",
+		"first": 5.0, "every": 10.0, "pct": 0.20},
+	"doc_kinh": {"sect": "dan", "name": "Độc Kinh", "desc": "Độc của mình cộng dồn tối đa 3 lớp; yêu chết khi còn Độc Kinh hồi 3% máu tối đa cho đồng đội trong bán kính 1,5",
+		"layers": 3, "heal": 0.03, "r": 1.5},
+}
+
+
+## Tên thần thông id ("" nếu không có).
+static func ult_name(id: String) -> String:
+	return String(ULTS.get(id, {}).get("name", ""))
+
+
 ## ---- Tuyệt kĩ chủ động (spec docs/superpowers/specs/2026-12-14-tuyet-ky-chu-dong-design.md) ----
 ## Mỗi đệ tử có 1 tuyệt kĩ (u.tk, cấp u.tk_lv 1..TK_MAX_LV) rút trong 3 chiêu của môn lúc chiêu mộ; trong trận tự dùng
 ## lần đầu sau `first` giây rồi mỗi Actives.cd(id, lv) giây. Sát thương / hồi / giáp / % buff, debuff nhân Actives.power(lv).
@@ -76,6 +112,54 @@ const ACTIVES := {
 	"dan.tu_linh": {"name": "Tụ Linh Trận", "sect": "dan", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.5, "dur": 5.0, "every": 0.5, "hps": 3.0},
 	"dan.nhuyen_can": {"name": "Thập Hương Nhuyễn Cân Tán", "sect": "dan", "kind": "debuff", "cd": 9.0, "first": 3.0, "r": 1.5, "dur": 5.0, "amt": 0.30, "cap": 0.6},
 }
+## ---- Hoá tuyệt kĩ (thẻ Hoá của lượt đột phá, spec 2026-12-16 v2 §3.3) ----
+## Đè lên tham số gốc khi đệ tử có u.tk_hoa (Actives.params): name = tên mới; r_k = nhân bán kính gốc; còn lại là tham số
+## của cơ chế mới (đọc trong actives.gd). Áp Hoá trước rồi mới nhân buff (Quảng Vực, Uy Lực…).
+const TK_HOA := {
+	"the.su_tu_hong": {"name": "Hống Chấn Tam Giới", "echo_t": 0.6, "echo_k": 0.5, "echo_stun": 0.4},
+	"the.minh_vuong": {"name": "Minh Vương Phản Chấn", "burst_r": 1.2, "burst_k": 0.5},
+	"the.khang_long": {"name": "Long Hành", "blast_r": 1.0, "blast_k": 0.4},
+	"kiem.luu_tinh": {"name": "Lưu Tinh Vũ", "swords": 3, "sword_k": 0.55, "extra_k": 0.35},
+	"kiem.dai_canh": {"name": "Kiếm Trận Di Hình", "follow": true, "r_k": 0.85},
+	"kiem.luc_mach": {"name": "Lục Mạch Quy Nhất", "focus": true, "last_k": 2.0},
+	"loi.tich_ta": {"name": "Lôi Võng Lan", "spread_r": 1.5},
+	"loi.loi_tran": {"name": "Lôi Trận Hấp Dẫn", "pull": 0.3, "boss_pull": 0.1, "dmg_k": 0.85},
+	"loi.ngu_loi": {"name": "Song Lôi", "second_k": 0.6},
+	"dan.dai_hoan": {"name": "Đại Hoàn Lưu Chuyển", "regen": 0.02, "spread_r": 1.5},
+	"dan.tu_linh": {"name": "Tụ Linh Phản Sát", "drain_k": 0.5},
+	"dan.nhuyen_can": {"name": "Nhuyễn Cân Thực Cốt", "amp": 0.15},
+}
+## Trần chung của các hiệu ứng "yêu nhận thêm % sát thương" (Nhuyễn Cân Thực Cốt; giai đoạn 3 thêm Kiếm Vực).
+const AMP_CAP := 0.35
+## ---- Thẻ đột phá (Boon) — spec docs/superpowers/specs/2026-12-16-bi-dong-ba-canh-gioi-v2-design.md ----
+## Nâng cấp tuyệt kĩ của thẻ Tăng lực. Thứ tự khai báo = thứ tự thay khi buff không hợp chiêu (bỏ lv: không chiếm ô).
+## lv: +1 cấp tức thời (không lưu). cd: hồi chiêu ×TKB_CD, lần đầu sớm TKB_FIRST giây. pow: ×TKB_POW mọi đại lượng.
+## area: bán kính / thời gian / số mục tiêu theo TKB_AREA_FIELDS. crit: TKB_CRIT_RATE cơ hội ×TKB_CRIT_MULT (bộ tích luỹ).
+## first_power: lần thi triển thành công đầu mỗi đợt ×TKB_FIRST_POWER.
+const TK_BUFFS := {
+	"lv": {"name": "Thăng Cấp"},
+	"cd": {"name": "Tốc Thành"},
+	"pow": {"name": "Uy Lực"},
+	"first_power": {"name": "Tiên Cơ"},
+	"area": {"name": "Quảng Vực"},
+	"crit": {"name": "Bạo Phát"},
+}
+const TK_BUFF_SLOTS := 2 # số buff thường trực tối đa mỗi đệ tử (Thăng Cấp không tính)
+const TKB_CD := 0.8
+const TKB_FIRST := 1.0
+const TKB_POW := 1.3
+const TKB_AREA := 1.25
+const TKB_CRIT_RATE := 0.2
+const TKB_CRIT_MULT := 1.5
+const TKB_FIRST_POWER := 1.6
+## Quảng Vực theo kind: trường nhân TKB_AREA; "+n" = cộng 1 mục tiêu. Kind không có ở đây không rút Quảng Vực.
+const TKB_AREA_FIELDS := {
+	"roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
+	"heal_array": ["r", "dur"], "debuff": ["r", "dur"], "dash": ["reach", "pierce_r"],
+	"net": ["+n", "slow_dur"], "smite": ["splash_r"], "buff": ["+n", "r", "dur"],
+}
+## Kind gây sát thương trực tiếp / theo nhịp (Bạo Phát chỉ rút cho các kind này).
+const TKB_CRIT_KINDS := ["roar", "dash", "sky_strike", "sword_array", "six_beams", "net", "field", "smite"]
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 ## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
 const DAN_HEAL_BASE := 0.0
@@ -92,7 +176,23 @@ const FX_TYPES := [
 	"heal_speed", "heal_targets", "heal_crit", "heal_hot", "heal_dr", "team_shield_pulse",
 	"wave_buff", "on_kill_heal", "hit_slow_attacker", "aura_power", "low_hp_dr",
 	"poison_on_hit", "weaken_aura", "splash_up", "lo_power", "first_strike",
+	# công pháp Trúc Cơ môn làm lại (spec 2026-12-16 v2 §4.2)
+	"guard_behind", "tk_cast_heal", "kin_bond", "tk_charge_on_hurt", "alone_bonus", "tk_execute",
+	"tk_charge_stacks", "kin_link", "tk_ally_cdr",
 ]
+## Kiểu hiệu ứng được dùng ở bị động Luyện Khí (spec v2 §4.1): chỉ phòng thủ / đòn đánh / lần hồi của người sở hữu.
+## Không trùng với kiểu của công pháp Trúc Cơ môn (passive_test kiểm tra).
+const LK_TYPES := [
+	"regen", "shield_start", "thorns", "stun_on_hit", "first_strike", "bounce", "extra_strike", "bonus_vs_status",
+	"slow_override", "chain", "poison_on_hit", "heal_speed", "heal_hot", "heal_crit",
+]
+## Tru Tiên Kiếm Ý: mỗi lần ra tuyệt kĩ hoàn tối đa TK_REFUND_CAP hồi chiêu; mọi nguồn giảm hồi không đưa lần kế
+## về trước lần thi triển gần nhất + TK_CD_FLOOR giây (spec v2 §5.4).
+const TK_REFUND_CAP := 0.5
+## Đại Thành (spec v2 §5.2): người sở hữu đã Kết Đan → mọi bị động Lv5 (cấp hiệu lực) nhân trường chính × hệ số này
+## (Passives.fx_dt); hiệu ứng có trường "dai_thanh" trong fx5 thì dùng giá trị đó thay vì nhân. Vẫn chịu FX_CAPS.
+static var DAI_THANH_K := 1.25
+const TK_CD_FLOOR := 1.5
 ## Trần cộng dồn (theo kiểu hiệu ứng; tỉ lệ tính 0–1, aspd_pct tính %, dr = tổng giảm sát thương nhận).
 const FX_CAPS := {
 	"crit": 0.75, "extra_strike": 0.6, "stun_on_hit": 0.5, "dodge": 0.5, "heal_crit": 0.75,
@@ -112,6 +212,9 @@ const FX_VFX := {
 	"execute": "sk_exec_spark", "bonus_vs_status": "sk_exec_spark",
 	"weaken_aura": "sk_aura",
 	"splash_up": "sk_thunder_blast", "lo_power": "sk_aura", "first_strike": "sk_crit_hit",
+	"guard_behind": "sk_guard", "tk_cast_heal": "sk_heal_ring", "kin_bond": "sk_aura", "tk_charge_on_hurt": "sk_aura",
+	"alone_bonus": "sk_dodge", "tk_execute": "sk_exec_spark", "tk_charge_stacks": "sk_thunder_blast",
+	"kin_link": "sk_chain_bolt", "tk_ally_cdr": "sk_aura",
 }
 const PASSIVES := {
 	# ---------- Thể tu ----------
@@ -122,11 +225,11 @@ const PASSIVES := {
 	"the.thiet_bo": {"name": "Thiết Bố Sam", "tier": "luyen_khi", "sect": "the", "stats": {},
 		"fx3": [{"type": "thorns", "pct": 0.20, "rate": 1.0}], "fx5": [{"type": "thorns", "pct": 0.40, "rate": 1.0}]},
 	"the.long_tuong": {"name": "Long Tượng Bát Nhã Công", "tier": "truc_co_mon", "sect": "the", "stats": {},
-		"fx3": [{"type": "extra_strike", "rate": 0.20, "dmg_pct": 0.60}], "fx5": [{"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.00}]},
+		"fx3": [{"type": "guard_behind", "pct": 0.15, "r": 1.5, "depth": 0.6}], "fx5": [{"type": "guard_behind", "pct": 0.25, "r": 1.5, "depth": 0.6}]},
 	"the.dich_can": {"name": "Dịch Cân Kinh", "tier": "truc_co_mon", "sect": "the", "stats": {},
-		"fx3": [{"type": "on_hit_heal", "flat": 3.0}], "fx5": [{"type": "on_hit_heal", "flat": 6.0}]},
+		"fx3": [{"type": "tk_cast_heal", "pct": 0.10}], "fx5": [{"type": "tk_cast_heal", "pct": 0.18}]},
 	"the.phuc_ma": {"name": "Kim Cang Phục Ma Công", "tier": "truc_co_mon", "sect": "the", "stats": {},
-		"fx3": [{"type": "bonus_vs_status", "pct": 0.30}], "fx5": [{"type": "bonus_vs_status", "pct": 0.60}]},
+		"fx3": [{"type": "kin_bond", "atk": 0.06, "dr": 0.06, "r": 1.5, "max": 3}], "fx5": [{"type": "kin_bond", "atk": 0.10, "dr": 0.10, "r": 1.5, "max": 3}]},
 	# ---------- Kiếm tu ----------
 	"kiem.a": {"name": "Nhất Kiếm Phá", "tier": "luyen_khi", "sect": "kiem", "stats": {},
 		"fx3": [{"type": "first_strike", "pct": 1.20}], "fx5": [{"type": "first_strike", "pct": 2.00}]},
@@ -137,9 +240,9 @@ const PASSIVES := {
 	"kiem.thanh_lien": {"name": "Thanh Liên Kiếm Ca", "tier": "truc_co_mon", "sect": "kiem", "stats": {},
 		"fx3": [{"type": "pierce", "every": 6, "dmg_pct": 0.8}], "fx5": [{"type": "pierce", "every": 5, "dmg_pct": 1.0}]},
 	"kiem.lang_ba": {"name": "Lăng Ba Vi Bộ", "tier": "truc_co_mon", "sect": "kiem", "stats": {"aspd_pct": 10},
-		"fx3": [{"type": "dodge", "rate": 0.20}], "fx5": [{"type": "dodge", "rate": 0.40}]},
+		"fx3": [{"type": "alone_bonus", "dodge": 0.20, "aspd": 0.15, "r": 1.0}], "fx5": [{"type": "alone_bonus", "dodge": 0.40, "aspd": 0.25, "r": 1.0}]},
 	"kiem.tru_tien": {"name": "Tru Tiên Kiếm Ý", "tier": "truc_co_mon", "sect": "kiem", "stats": {},
-		"fx3": [{"type": "execute", "pct": 0.50, "threshold": 0.30}], "fx5": [{"type": "execute", "pct": 1.00, "threshold": 0.40}]},
+		"fx3": [{"type": "tk_execute", "threshold": 0.20, "refund": 0.15}], "fx5": [{"type": "tk_execute", "threshold": 0.30, "refund": 0.25}]},
 	# ---------- Lôi phù sư ----------
 	"loi.a": {"name": "Định Thân Phù", "tier": "luyen_khi", "sect": "loi", "stats": {},
 		"fx3": [{"type": "slow_override", "amt": 0.45}], "fx5": [{"type": "slow_override", "amt": 0.60}]},
@@ -152,7 +255,7 @@ const PASSIVES := {
 	"loi.dan_loi": {"name": "Dẫn Lôi Quyết", "tier": "truc_co_mon", "sect": "loi", "stats": {"aspd_pct": 6},
 		"fx3": [{"type": "aura_aspd", "pct": 0.15, "radius": 2.5}], "fx5": [{"type": "aura_aspd", "pct": 0.30, "radius": 2.5}]},
 	"loi.ho_the": {"name": "Chưởng Tâm Lôi", "tier": "truc_co_mon", "sect": "loi", "stats": {"aspd_pct": 8}, "icon_of": "loi.oanh_dinh",
-		"fx3": [{"type": "splash_up", "r": 0.3, "pct": 0.15}], "fx5": [{"type": "splash_up", "r": 0.6, "pct": 0.30}]},
+		"fx3": [{"type": "tk_charge_stacks", "pct": 0.05, "max": 10}], "fx5": [{"type": "tk_charge_stacks", "pct": 0.08, "max": 10}]},
 	# ---------- Đan sư ----------
 	"dan.a": {"name": "Hồi Xuân Đan", "tier": "luyen_khi", "sect": "dan", "stats": {"heal": 4},
 		"fx3": [{"type": "heal_speed", "pct": 0.15}], "fx5": [{"type": "heal_speed", "pct": 0.30}]},
@@ -181,19 +284,19 @@ const PASSIVES := {
 	"the.thiet_son": {"name": "Thiết Sơn Kháo", "tier": "luyen_khi", "sect": "the", "stats": {}, "unlock": "cp.the_lk", "icon_of": "the.thiet_bo",
 		"fx3": [{"type": "stun_on_hit", "rate": 0.10, "dur": 0.4, "boss_dur": 0.2}], "fx5": [{"type": "stun_on_hit", "rate": 0.20, "dur": 0.6, "boss_dur": 0.3}]},
 	"the.ho_phap": {"name": "Hộ Pháp Kim Thân", "tier": "truc_co_mon", "sect": "the", "stats": {}, "unlock": "cp.the_tc", "icon_of": "the.dich_can",
-		"fx3": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.20}], "fx5": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.35}]},
+		"fx3": [{"type": "tk_charge_on_hurt", "secs": 0.4, "step": 0.1}], "fx5": [{"type": "tk_charge_on_hurt", "secs": 0.7, "step": 0.1}]},
 	"kiem.pha_giap": {"name": "Phá Giáp Kiếm", "tier": "luyen_khi", "sect": "kiem", "stats": {}, "unlock": "cp.kiem_lk", "icon_of": "kiem.a",
 		"fx3": [{"type": "bonus_vs_status", "pct": 0.25}], "fx5": [{"type": "bonus_vs_status", "pct": 0.50}]},
 	"kiem.van_hoa": {"name": "Vạn Hoa Kiếm Trận", "tier": "truc_co_mon", "sect": "kiem", "stats": {}, "unlock": "cp.kiem_tc", "icon_of": "kiem.thanh_lien",
-		"fx3": [{"type": "crit", "rate": 0.10, "mult": 2.5}], "fx5": [{"type": "crit", "rate": 0.20, "mult": 2.5}]},
+		"fx3": [{"type": "kin_bond", "crit": 0.05, "mult": 2.5, "r": 2.0, "max": 3}], "fx5": [{"type": "kin_bond", "crit": 0.08, "mult": 2.5, "r": 2.0, "max": 3}]},
 	"loi.loi_hoa": {"name": "Lôi Hỏa Phù", "tier": "luyen_khi", "sect": "loi", "stats": {"aspd_pct": 5}, "unlock": "cp.loi_lk", "icon_of": "loi.b",
 		"fx3": [{"type": "bonus_vs_status", "pct": 0.25}], "fx5": [{"type": "bonus_vs_status", "pct": 0.50}]},
 	"loi.loi_nguc": {"name": "Cửu Thiên Lôi Ngục", "tier": "truc_co_mon", "sect": "loi", "stats": {}, "unlock": "cp.loi_tc", "icon_of": "loi.oanh_dinh",
-		"fx3": [{"type": "stun_on_hit", "rate": 0.10, "dur": 1.0, "boss_dur": 0.5}], "fx5": [{"type": "stun_on_hit", "rate": 0.15, "dur": 1.2, "boss_dur": 0.6}]},
+		"fx3": [{"type": "kin_link", "pct": 0.30, "r": 2.5, "every": 1.0, "w": 0.2}], "fx5": [{"type": "kin_link", "pct": 0.50, "r": 2.5, "every": 1.0, "w": 0.2}]},
 	"dan.dieu_dan": {"name": "Diệu Đan Bạo Phát", "tier": "luyen_khi", "sect": "dan", "stats": {"heal": 2}, "unlock": "cp.dan_lk", "icon_of": "dan.a",
 		"fx3": [{"type": "heal_crit", "rate": 0.15, "mult": 2.0}], "fx5": [{"type": "heal_crit", "rate": 0.30, "mult": 2.0}]},
 	"dan.kim_dan": {"name": "Bạo Khí Đan Hương", "tier": "truc_co_mon", "sect": "dan", "stats": {"heal": 1}, "unlock": "cp.dan_tc", "icon_of": "dan.bach_thao",
-		"fx3": [{"type": "lo_power", "pct": 0.10}], "fx5": [{"type": "lo_power", "pct": 0.20}]},
+		"fx3": [{"type": "tk_ally_cdr", "secs": 1.0, "r": 2.0}], "fx5": [{"type": "tk_ally_cdr", "secs": 1.8, "r": 2.0}]},
 }
 
 

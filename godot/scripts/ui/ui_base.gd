@@ -262,6 +262,53 @@ var p_relics: Label
 var gear: MenuButton
 
 
+func presentation_options() -> void:
+	var popup := PopupPanel.new()
+	add_child(popup)
+	popup.add_theme_stylebox_override("panel", box(C_PANEL, C_GOLD, 2, 12, 22))
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	content.custom_minimum_size.x = 410
+	popup.add_child(content)
+	content.add_child(heading("Âm thanh và hiệu ứng", 22))
+	for i in 3:
+		var row := HBoxContainer.new()
+		content.add_child(row)
+		var caption := label(["Nhạc nền", "Chiến đấu", "Giao diện"][i], 16)
+		caption.custom_minimum_size.x = 110
+		row.add_child(caption)
+		var slider := HSlider.new()
+		slider.size_flags_horizontal = SIZE_EXPAND_FILL
+		slider.size_flags_vertical = SIZE_SHRINK_CENTER
+		slider.value = sfx.levels[i]
+		row.add_child(slider)
+		var percent := label("%d%%" % slider.value, 16, C_GOLD)
+		percent.custom_minimum_size.x = 56
+		percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(percent)
+		slider.value_changed.connect(func(value):
+			sfx.levels[i] = int(value)
+			percent.text = "%d%%" % value
+			sfx.apply_levels())
+	var mode := OptionButton.new()
+	for title in ["Thấp", "Vừa", "Cao"]:
+		mode.add_item("Hiệu ứng chiến đấu · " + title)
+	mode.select(sfx.quality)
+	mode.item_selected.connect(func(idx): sfx.quality = idx)
+	content.add_child(mode)
+	for pair in [["allow_shake", "Rung màn hình"], ["low_flash", "Giảm chớp sáng"]]:
+		var toggle := CheckBox.new()
+		toggle.text = pair[1]
+		toggle.button_pressed = sfx.get(pair[0])
+		toggle.toggled.connect(func(on): sfx.set(pair[0], on))
+		content.add_child(toggle)
+	content.add_child(primary(btn("Xong", popup.hide)))
+	popup.popup_hide.connect(func():
+		sfx.save_options()
+		popup.queue_free())
+	popup.popup_centered()
+
+
 var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nhất (pha|linh mạch thấp)
 
 

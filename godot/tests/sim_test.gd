@@ -368,6 +368,7 @@ func test_30_dot_boss() -> void:
 
 
 func _init() -> void:
+	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
 	check(g0.units.is_empty() and g0.stones == 50 and g0.veins == 10, "Ván mới: không đệ tử, 50 linh thạch, 10 máu")
@@ -750,12 +751,12 @@ func _init() -> void:
 
 	print("== Phường Thị")
 	var Shop = load("res://scripts/shop.gd")
-	check(Shop.items().size() == 19 and Shop.item("kiem_y_phu").price == 7, "Nạp items.json")
+	check(Shop.items().size() == 21 and Shop.item("kiem_y_phu").price == 7, "Nạp items.json")
 	var shp_a = Shop.new(77)
 	shp_a.restock()
 	var shp_b = Shop.new(77)
 	shp_b.restock()
-	check(shp_a.slots.size() == Shop.SLOTS and JSON.stringify(shp_a.slots) == JSON.stringify(shp_b.slots), "Cùng seed cùng hàng, đủ 4 ô")
+	check(shp_a.slots.size() == Shop.SLOTS and JSON.stringify(shp_a.slots) == JSON.stringify(shp_b.slots), "Cùng seed cùng hàng, đủ 5 ô")
 	check(shp_a.slots.all(func(x): return Shop.item(x.id).kind != "de_tu" or (x.sect != "" and x.el != "")), "Hàng đệ tử có sẵn môn và linh căn")
 	var gs1 = Game.new(70)
 	gs1.units.clear()
@@ -908,16 +909,15 @@ func _init() -> void:
 		var x = h.make_unit("kiem")
 		h.units.append(x)
 		h.merge(a.id, x.id)
-	check(a.pts == 5 and a.realm == 0, "Hợp 4 lần: vẫn Luyện Khí tầng 5")
+	check(a.pts == 5 and a.realm == 0 and Game.bottleneck(a), "Hợp 4 lần: tu vi 5, Luyện Khí Viên Mãn (chưa đột phá)")
 	var x5 = h.make_unit("kiem")
 	h.units.append(x5)
-	h.merge(a.id, x5.id)
-	check(a.pts == 6 and a.realm == 1 and a.choice.size() == 3, "Hợp 5 lần → Trúc Cơ, có bảng chọn 3 bị động đang chờ (không tự nhận)")
+	check(not h.merge(a.id, x5.id) and h.breakthrough(a) and a.realm == 1 and a.choice.size() == 3, "Viên Mãn chặn hợp; đột phá → Trúc Cơ, có bảng chọn 3 bị động đang chờ (không tự nhận)")
 	var d = h.make_unit("kiem")
 	d.pts = 5
 	h.units.append(d)
 	h.merge(a.id, d.id)
-	check(a.pts == 11 and a.realm == 2, "Thêm 5 lần (tu vi 11) → Kết Đan")
+	check(a.pts == 10 and a.realm == 1 and h.breakthrough(a) and a.realm == 2, "Thêm 5 tu vi (10) → Trúc Cơ Viên Mãn, đột phá → Kết Đan")
 	var lk1 = h.make_unit("loi")
 	var lk2 = h.make_unit("loi")
 	lk1.skills = {"loi.a": 1}
@@ -947,7 +947,7 @@ func _init() -> void:
 	var pre_x: Dictionary = pv.merge_preview(p1.id, p3.id)
 	check(pre_x.is_empty() and Game.merge_preview_lines(pre_x).is_empty(), "Xem trước: khác môn không hợp được → rỗng")
 	var pre: Dictionary = pv.merge_preview(p1.id, p2.id)
-	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 1, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, còn 1 lần")
+	check(pre.pts_from == 1 and pre.pts_to == 5 and pre.pct_to == int(round(Game.PTS_BONUS * 4 * 100)) and pre.left == 0 and pre.vien_man, "Xem trước: tu vi 1→5, +4 × PTS_BONUS, tới Viên Mãn")
 	check(pre.learned == [["kiem.b", 1]] and pre.leveled == [["kiem.a", 2]] and pre.d_atk == 0 and pre.move_to_field, "Xem trước: học 1 bị động, 1 bị động lên cấp, đứng vào chỗ trên sân")
 	check(Game.merge_preview_lines(pre).has("Nhất Kiếm Phá → Lv2"), "Xem trước: dòng 'Nhất Kiếm Phá → Lv2' (bị động không chỉ số: không ghi ngoặc)")
 	check(not "\n".join(Game.merge_preview_lines(pre_x)).contains("không thừa kế"), "Không còn dòng 'không thừa kế bị động'")
@@ -957,7 +957,7 @@ func _init() -> void:
 	var p4 = pv.make_unit("kiem")
 	pv.units.append(p4)
 	var pre2: Dictionary = pv.merge_preview(p1.id, p4.id)
-	check(pre2.realm_to == 1 and Game.merge_preview_lines(pre2)[1].begins_with("Đột phá Trúc Cơ"), "Xem trước báo đột phá Trúc Cơ")
+	check(pre2.is_empty() and Game.merge_preview_lines(pre).has("Luyện Khí Viên Mãn · cần Trúc Cơ Đan để đột phá"), "Xem trước báo Viên Mãn cần Trúc Cơ Đan; người Viên Mãn không nhận hợp")
 	var g6 = Game.new(21)
 	g6.wave = 1
 	var bt6 = g6.begin_battle()
@@ -1027,11 +1027,12 @@ func _init() -> void:
 	var gt = Game.new(33)
 	var tcu = gt.make_unit("kiem")
 	tcu.skills = {"kiem.a": 3, "the.a": 1}
-	tcu.pts = 5
+	tcu.pts = 4
 	var tcd = gt.make_unit("kiem") # cùng môn (chỉ hợp cùng môn); bị động loi.b chỉ người bị hợp có → học Lv1
 	tcd.skills = {"loi.b": 1}
 	gt.units.append_array([tcu, tcd])
 	gt.merge(tcu.id, tcd.id)
+	gt.breakthrough(tcu) # tu vi 5 = Viên Mãn → đột phá Trúc Cơ (như dùng Trúc Cơ Đan)
 	check(tcu.realm == 1 and tcu.skills == {"kiem.a": 3, "the.a": 1, "loi.b": 1} and tcu.choice.size() == 3, "Trúc Cơ: không tự nhận bị động, có bảng chọn 3 skill")
 
 	print("== Tối đa 5 bị động: giữ hoặc thay")
@@ -1195,9 +1196,10 @@ func _init() -> void:
 	print("== Chiêu mộ: mỗi đường trúng 1 đệ tử")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
-	check(uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đệ tử Trúc Cơ (cửa hàng/đan dược): có bảng chọn 3 bị động, không tự cấp thêm skill")
+	check(uj.realm == 0 and Game.bottleneck(uj), "Chiêu mộ tu vi 5: Luyện Khí Viên Mãn, chưa tự đột phá")
+	check(gj.breakthrough(uj) and uj.realm == 1 and uj.choice.size() == 3 and uj.skills.size() == 1, "Đột phá Trúc Cơ: có bảng chọn 3 bị động, không tự cấp thêm skill")
 	var uk = gj.recruit("loi", Game.KET_DAN_PTS)
-	check(uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan tính vào thống kê Kết Đan")
+	check(gj.breakthrough(uk) and gj.breakthrough(uk) and uk.realm == 2 and gj.stats.ket_dan.size() == 1, "Đệ tử Kết Đan tính vào thống kê Kết Đan")
 	var per_line_ok := true
 	var multi_seen := false
 	for k in 300:
@@ -1214,14 +1216,14 @@ func _init() -> void:
 				var s: String = st.grid[Game.LINES[li][0]]
 				per_sect[s] = int(per_sect.get(s, 0)) + 1
 			n_hits += st.hits.size()
-		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != 1):
+		if gm.units.size() != n_hits or gm.units.any(func(x): return int(x.pts) != int(x.q) + 1):
 			per_line_ok = false
 		for s in per_sect:
 			if int(per_sect[s]) >= 2:
 				multi_seen = true
 			if gm.units.filter(func(x): return x.sect == s).size() != int(per_sect[s]):
 				per_line_ok = false
-	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử tu vi 1 của môn đó")
+	check(per_line_ok, "Mỗi đường trúng (kể cả combo) ra đúng 1 đệ tử (tu vi = phẩm + 1) của môn đó")
 	check(multi_seen, "Trong 300 lần quay có môn trúng ≥2 đường (→ ≥2 đệ tử)")
 
 	print("== Một sơn môn")
@@ -1859,7 +1861,7 @@ func test_tree_shop() -> void:
 	check(JSON.stringify(s0.slots) == JSON.stringify(s1.slots), "Không mods: hàng như cũ")
 	var g = Game.new(42, {"refresh_base_add": -1, "first_refresh_free": true, "bag_add": 1, "slots_add": 1, "first_buy_discount": 2})
 	var sh = g.shop
-	check(sh.slots.size() == Shop.SLOTS + 1, "Đại Thị: 5 ô hàng")
+	check(sh.slots.size() == Shop.SLOTS + 1, "Đại Thị: 6 ô hàng")
 	check(sh.bag_max() == Shop.BAG_MAX + 1, "Càn Khôn Đại: túi 4")
 	check(sh.refresh_cost() == 0, "Tân Hoá: lần làm mới đầu miễn phí")
 	g.stones = 99
@@ -2032,6 +2034,7 @@ func test_tree_unit_choice() -> void:
 	var u2: Dictionary = g.recruit("dan", 1, "Thủy")
 	check(not g.change_element(u2.id, "Mộc"), "1 lần mỗi đợt")
 	var hi: Dictionary = g.recruit("loi", 6, "Kim")
+	g.set_pts(hi, 6, true) # Trúc Cơ
 	g.veins = 99
 	g.finish_wave("lose")
 	check(not g.change_element(hi.id, "Mộc"), "Chỉ đệ tử Luyện Khí")
@@ -2202,57 +2205,80 @@ func test_yeu_moi() -> void:
 	check(is_equal_approx(hurt.hp, hurt.max_hp * (0.5 + VK.VU_HEAL)), "Yêu Vu hồi máu bầy, hai Yêu Vu không cộng dồn")
 
 
-## Hợp thành: bình cảnh, giữ phẩm/linh căn, bị động lên cấp khi trùng (spec 2026-12-11).
+## Hợp thành: Viên Mãn, đan đột phá, tu vi theo phẩm, giữ phẩm/linh căn, bị động lên cấp khi trùng (luật 2026-12-16).
 func test_hop_thanh_binh_canh() -> void:
-	print("== Hợp thành: bình cảnh")
-	check(Game.MERGE_MIN_TRUC_CO == 3 and Game.MERGE_MIN_KET_DAN == 6, "Ngưỡng bình cảnh mặc định 3 / 6")
-	check(Game.merge_min_pts(5) == 0 and Game.merge_min_pts(6) == 3 and Game.merge_min_pts(11) == 6, "Ngưỡng theo cảnh giới của người tu vi cao hơn")
-	check(Game.merge_ok(5, 1) and Game.merge_ok(1, 5), "Luyện Khí: hợp tự do")
+	print("== Hợp thành: Viên Mãn & đan đột phá")
+	check(Game.TRUC_CO_PTS == 5 and Game.KET_DAN_PTS == 10 and Game.VIEN_MAN_PTS == 15, "Mốc tuyệt đối 5 / 10 / 15")
 	var g = Game.new(201)
 	g.units.clear()
-	var tc = g.make_unit("kiem"); tc.pts = 6
-	var y2 = g.make_unit("kiem"); y2.pts = 2
-	var y3 = g.make_unit("kiem"); y3.pts = 3
-	var kd = g.make_unit("kiem"); kd.pts = 11
-	var y5 = g.make_unit("kiem"); y5.pts = 5
-	var y6 = g.make_unit("kiem"); y6.pts = 6
-	var tan = g.make_unit("kiem") # tân binh tu vi 1
-	g.units.append_array([tc, y2, y3, kd, y5, y6, tan])
-	check(not g.can_merge(tc.id, y2.id) and g.can_merge(tc.id, y3.id), "Trúc Cơ: tu vi 2 bị chặn, tu vi 3 hợp được")
-	check(not g.can_merge(kd.id, y5.id) and g.can_merge(kd.id, y6.id), "Kết Đan: tu vi 5 bị chặn, tu vi 6 hợp được")
-	check(not g.can_merge(tan.id, kd.id), "Chiều ngược: tân binh làm người nhận, Kết Đan làm người bị hợp → vẫn chặn")
-	check(g.merge_block_reason(kd.id, y5.id) == "Kết Đan chỉ hợp với người tu vi ≥ 6", "Lý do chặn: Kết Đan")
-	check(g.merge_block_reason(tan.id, tc.id) == "Trúc Cơ chỉ hợp với người tu vi ≥ 3", "Lý do chặn chiều ngược: Trúc Cơ")
-	check(g.merge_block_reason(tc.id, y3.id) == "" and g.merge_block_reason(tc.id, tc.id) == "", "Hợp được / cùng người → lý do rỗng")
-	check(g.merge_preview(kd.id, y5.id).is_empty() and not g.merge(kd.id, y5.id) and g.get_unit(y5.id) != null, "Bị chặn: không xem trước, không hợp")
-	var old_tc: int = Game.MERGE_MIN_TRUC_CO
-	var old_kd: int = Game.MERGE_MIN_KET_DAN
-	Game.MERGE_MIN_TRUC_CO = 0
-	Game.MERGE_MIN_KET_DAN = 0
-	check(g.can_merge(kd.id, tan.id) and g.can_merge(tc.id, y2.id), "Ngưỡng 0 = tắt bình cảnh")
-	Game.MERGE_MIN_TRUC_CO = old_tc
-	Game.MERGE_MIN_KET_DAN = old_kd
-	# Tự sắp xếp không sinh bước hợp vi phạm bình cảnh: chỉ có cặp Trúc Cơ + tân binh → tán công
+	for q in 4:
+		var rq = g.recruit("kiem", 1, "", null, "", q)
+		check(int(rq.pts) == q + 1 and int(rq.realm) == 0, "Chiêu mộ phẩm %d → tu vi %d" % [q, q + 1])
+	g.units.clear()
+	var a = g.make_unit("kiem"); a.pts = 4
+	var b = g.make_unit("kiem"); b.pts = 3
+	var c = g.make_unit("kiem")
+	g.units.append_array([a, b, c])
+	var pv: Dictionary = g.merge_preview(a.id, b.id)
+	check(pv.realm_to == 0 and pv.pts_to == 7 and pv.vien_man and pv.pill == "Trúc Cơ Đan", "Xem trước: vượt mốc vẫn Luyện Khí, báo cần Trúc Cơ Đan")
+	check(g.merge(a.id, b.id) and int(a.pts) == 7 and int(a.realm) == 0 and a.choice.is_empty(), "Đủ mốc: không tự đột phá, tu vi dư giữ lại")
+	check(Game.realm_name(a) == "Luyện Khí Viên Mãn" and Game.break_pill(a) == "truc_co_dan", "Nhãn Luyện Khí Viên Mãn, cần Trúc Cơ Đan")
+	check(not g.can_merge(a.id, c.id) and g.merge_block_reason(a.id, c.id) == "Luyện Khí Viên Mãn: cần Trúc Cơ Đan để đột phá", "Viên Mãn: chặn hợp thành, nêu đan cần")
+	check(g.can_merge(c.id, a.id), "Người Viên Mãn vẫn làm người bị hợp được")
+	check(g.needed_pills() == ["truc_co_dan"], "Danh sách đan đang cần")
+	# đan
+	var sh = g.shop
+	sh.bag = [{"id": "ket_dan_dan"}, {"id": "tay_tuy_dan"}, {"id": "truc_co_dan"}]
+	check(not sh.use_pill(g, 0, a.id) and sh.bag.size() == 3, "Kết Đan Đan không dùng cho Luyện Khí")
+	check(not sh.use_pill(g, 1, a.id), "Tẩy Tủy Đan không dùng cho người đang Viên Mãn")
+	check(not sh.use_pill(g, 2, c.id), "Trúc Cơ Đan không dùng cho người chưa Viên Mãn")
+	check(sh.use_pill(g, 2, a.id) and int(a.realm) == 1 and a.choice.size() == 3, "Trúc Cơ Đan: đột phá Trúc Cơ, mở bảng chọn bị động")
+	check(not Game.bottleneck(a) and g.can_merge(a.id, c.id) and Game.realm_name(a) == "Trúc Cơ", "Sau đột phá: Trúc Cơ (7/10) hợp tiếp được")
+	a.pts = 10
+	check(Game.break_pill(a) == "ket_dan_dan" and sh.use_pill(g, 0, a.id) and int(a.realm) == 2, "Kết Đan Đan: Trúc Cơ Viên Mãn → Kết Đan")
+	a.pts = 14
+	var d = g.make_unit("kiem"); d.pts = 4
+	g.units.append(d)
+	check(g.merge(a.id, d.id) and int(a.pts) == Game.VIEN_MAN_PTS and Game.realm_name(a) == "Kết Đan Viên Mãn", "Kết Đan: tu vi tối đa 15 (Kết Đan Viên Mãn)")
+	check(Game.break_pill(a) == "" and g.merge_block_reason(a.id, c.id) == "Kết Đan Viên Mãn: đã tới trần tu vi", "Kết Đan Viên Mãn là trần")
+	# Phường Thị đảm bảo có đan đột phá đang cần
+	var gs = Game.new(205)
+	gs.units.clear()
+	var vm = gs.make_unit("the"); vm.pts = 5
+	gs.units.append(vm)
+	gs.shop.need_pills = gs.needed_pills()
+	gs.shop.restock()
+	check(gs.shop.slots.size() == 5 and gs.shop.slots.any(func(x): return x.id == "truc_co_dan"), "Phường Thị 5 ô, luôn có Trúc Cơ Đan khi có người Viên Mãn")
+	gs.stones = 99
+	check(gs.shop.refresh(gs) and gs.shop.slots.any(func(x): return x.id == "truc_co_dan"), "Làm mới vẫn giữ đan đang cần")
+	# Admin / test: set_pts auto_realm lên thẳng cảnh giới
+	var ga = Game.new(206)
+	var ua = ga.make_unit("dan")
+	ga.set_pts(ua, 12)
+	check(int(ua.realm) == 0 and int(ua.pts) == 12, "set_pts thường không đổi cảnh giới")
+	ga.set_pts(ua, 12, true)
+	check(int(ua.realm) == 2, "set_pts auto_realm: lên Kết Đan")
+	# Tự sắp xếp không lập bước hợp vào người Viên Mãn
 	var base0: int = Game.MAX_UNITS_BASE
 	Game.MAX_UNITS_BASE = 1
 	var gf = Game.new(202)
 	gf.units.clear()
-	var ftc = gf.make_unit("the"); ftc.pts = 6; ftc.pos = 1.0
+	var ftc = gf.make_unit("the"); ftc.pts = 5; ftc.pos = 1.0; ftc.q = 1
 	var ft1 = gf.make_unit("the"); ft1.pos = 1.0
 	gf.units.append_array([ftc, ft1])
 	var plan: Array = gf.fit_cap_plan()
-	check(plan.size() == 1 and plan[0].op == "tan" and plan[0].id == ft1.id, "Tự sắp xếp: cặp vi phạm bình cảnh → tán công thay vì hợp")
-	# Giả lập tính cả Ngộ Tính (+1 tu vi lần hợp đầu): 4 + 1 (+1) = 6 → Trúc Cơ, bước sau không được hợp người tu vi 2
+	check(plan.size() == 1 and plan[0].op == "merge" and plan[0].t == ft1.id and plan[0].d == ftc.id, "Tự sắp xếp: người Viên Mãn không nhận hợp, được hợp vào người kia")
+	# Giả lập tính cả Ngộ Tính (+1 tu vi lần hợp đầu): 3 + 1 (+1) = 5 → Viên Mãn, bước sau không hợp vào nó nữa
 	var gn = Game.new(204, {"merge_bonus_first": 1})
 	gn.units.clear()
 	var na = gn.make_unit("the"); na.pts = 2; na.pos = 1.0
-	var nb = gn.make_unit("the"); nb.pts = 4; nb.pos = 1.0
+	var nb = gn.make_unit("the"); nb.pts = 3; nb.pos = 1.0
 	var nc = gn.make_unit("the"); nc.pos = 1.0
 	gn.units.append_array([na, nb, nc])
 	var nplan: Array = gn.fit_cap_plan()
-	check(nplan.size() == 2 and nplan[0].op == "merge" and nplan[0].d == nc.id and nplan[1].op == "tan" and nplan[1].id == na.id, "Tự sắp xếp: giả lập tính Ngộ Tính, không lập bước hợp vi phạm bình cảnh")
+	check(nplan.size() == 2 and nplan[0].op == "merge" and nplan[0].d == nc.id and nplan[0].t == nb.id and nplan[1].op == "merge" and nplan[1].t == na.id, "Tự sắp xếp: giả lập tính Ngộ Tính, người Viên Mãn thôi nhận hợp")
 	gn.fit_cap()
-	check(gn.over_cap() == 0 and int(nb.pts) == 6, "Tự sắp xếp có Ngộ Tính: về đúng giới hạn")
+	check(gn.over_cap() == 0 and int(nb.pts) == 5 and gn.get_unit(nb.id) == null, "Tự sắp xếp có Ngộ Tính: về đúng giới hạn")
 	Game.MAX_UNITS_BASE = base0
 	print("== Hợp thành: giữ phẩm và linh căn")
 	var gq = Game.new(203)

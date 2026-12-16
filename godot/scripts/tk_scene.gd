@@ -1275,7 +1275,7 @@ func _s_khang_long() -> void:
 				var v := Vector2(153.0, sin(j) * 93.0) * m
 				c.draw_line(pp + v * q, pp + v * (q + 0.05), Color(1.0, 0.79, 0.34, 0.82 * sin(PI * q)), 1.7, true)
 	}))
-	at(0.95, func(): snd("sword", 0.4, 0.7))
+	at(0.95, func(): snd("blade", 0.4, 0.7))
 	at(1.12, func():
 		var p := P(u)
 		var m := _kl_m(p)
@@ -1572,8 +1572,9 @@ func _s_luu_tinh() -> void:
 	var kt: float = P(tg).k
 	_d25("kiem_thien")
 	mark(tg, 0.7, 1.2, star)
-	at(0.72, func(): status(tg, "gần tông môn nhất", star.lerp(Color.WHITE, 0.3)))
-	at(0.3, func(): snd("sword", 0.5, 1.3); dim_to = 0.3)
+	var lbl := "nhiều máu nhất" if bool(u.get("tk_hoa", false)) else "gần tông môn nhất" # Lưu Tinh Vũ nhắm yêu nhiều máu
+	at(0.72, func(): status(tg, lbl, star.lerp(Color.WHITE, 0.3)))
+	at(0.3, func(): snd("blade", 0.5, 1.3); dim_to = 0.3)
 	at(1.6, func(): dim_to = 0.0)
 	at(1.05, func(): snd("ult_kiem", 0.5, 1.2))
 	at(1.32, func():
@@ -1648,10 +1649,13 @@ func _s_dai_canh() -> void:
 	var star: Color = KT_STAR[id]
 	st.kt_slash = []
 	st.kt_nhit = 0
+	# tâm trận mỗi khung: Kiếm Trận Di Hình (Hoá) dời vfx trận theo yêu bị nhắm (Actives._zone_step), bản gốc đứng yên
+	var cur_fc := func() -> Vector2:
+		return Vector2(view.xp(float(tv[0].to)), view.gy(float(tv[0].get("tr", 1.0))))
 	var arr_pos := func(i: int, clk: float) -> Vector2:
 		var an: float = i * TAU / 8.0 + (clk - 0.95) * 2.2
-		return fc + Vector2(rx * 242.0 / 316.0 * cos(an), rx * 98.0 / 316.0 * sin(an) + (-107.0 + 9.0 * sin(clk * 5.0 + i)) * mf)
-	at(0.3, func(): snd("sword", 0.6); dim_to = 0.25)
+		return cur_fc.call() + Vector2(rx * 242.0 / 316.0 * cos(an), rx * 98.0 / 316.0 * sin(an) + (-107.0 + 9.0 * sin(clk * 5.0 + i)) * mf)
+	at(0.3, func(): snd("blade", 0.6); dim_to = 0.25)
 	at(1.5, func(): dim_to = 0.0)
 	at(0.95, func():
 		burst(20, fc, {"col": Color(0.16, 0.13, 0.09), "shape": "dust", "add": false, "sp0": 100, "sp1": 260, "flat": 0.34, "s0": 8, "s1": 16, "l0": 0.4, "l1": 0.8, "z": "floor", "k": k_at(cpos.y)})
@@ -1674,8 +1678,9 @@ func _s_dai_canh() -> void:
 			var h := _kt_hand()
 			var fade := 1.0 - smoothstep(3.83, 4.22, clk)
 			var op := smoothstep(0.48, 0.95, clk)
-			_kt_seal(0, fc, rx * op, 0.38, fade * op, clk, true)
-			_kt_seal(1, fc - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
+			var fcn: Vector2 = cur_fc.call()
+			_kt_seal(0, fcn, rx * op, 0.38, fade * op, clk, true)
+			_kt_seal(1, fcn - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
 			for i in 8:
 				var s0 := 0.3 + i * 0.05
 				var uu := smoothstep(s0, 1.0, clk)
@@ -1727,7 +1732,7 @@ func _dc_hit(v: Dictionary) -> void:
 	var pp := Vector2(p.x, p.mid)
 	at_s(clk - SHIFT, func():
 		_kt_jet(pp, 18, KT_STAR[id], pk)
-		snd("sword", 0.5, randf_range(1.1, 1.3))
+		snd("blade", 0.5, randf_range(1.1, 1.3))
 	)
 
 
@@ -1740,7 +1745,7 @@ func _s_luc_mach() -> void:
 	_d25("kiem_chi", Vector2(213, 82) / 256.0)
 	for i in int(a.n):
 		var ii := i
-		at(0.35 + i * 0.1, func(): snd("sword", 0.25, 1.6 + ii * 0.08))
+		at(0.35 + i * 0.1, func(): snd("blade", 0.25, 1.6 + ii * 0.08))
 	at(0.25, func():
 		ticks.append(func():
 			var clk := t + SHIFT
@@ -1825,7 +1830,7 @@ func _beam(v: Dictionary) -> void:
 		st.kt_fire[ki % 6] = fd
 	_kt_jet(Vector2(p.x, p.chest), 18, KT_SPECTRUM[ki % 6], k)
 	shake(3.0)
-	snd("sword", 0.4, 1.2 + ki * 0.06)
+	snd("blade", 0.4, 1.2 + ki * 0.06)
 
 
 # ----------------------------------------------------------------------- Lôi tu (port output/Loi-Tu-Godot-v1)
@@ -2003,8 +2008,8 @@ func _s_tich_ta() -> void:
 	var k: float = P(u).k
 	for i in tgs.size():
 		rel[view._rkey(tgs[i])] = 1.18 + i * 0.09 - SHIFT
-	at(0.3, func(): snd("pop", 0.4, 1.4); dim_to = 0.25)
-	at(0.82, func(): snd("pop", 0.4, 1.1))
+	at(0.3, func(): snd("arc", 0.4, 1.1); dim_to = 0.25)
+	at(0.82, func(): snd("arc", 0.4, 0.85))
 	at(1.7, func(): dim_to = 0.0)
 	for i in tgs.size():
 		var ii := i
@@ -2013,7 +2018,7 @@ func _s_tich_ta() -> void:
 			_lt_jet(Vector2(p.x, p.chest), 24, p.k)
 			shake(6.0)
 			flash(0.15, Color(1, 0.93, 0.7))
-			snd("zap", 0.5, randf_range(0.9, 1.1))
+			snd("arc", 0.5, randf_range(0.9, 1.1))
 			if ii == 0:
 				snd("ult_loi", 0.6)
 		)
@@ -2104,9 +2109,9 @@ func _s_loi_tran() -> void:
 			if e.alive and Vector2(float(e.pos) - cpos.x, float(e.row) - cpos.y).length() <= float(a.r) + 0.01:
 				out.append(e)
 		return out.slice(0, 3)
-	at(0.3, func(): snd("zap", 0.35, 1.5); dim_to = 0.25)
-	at(0.45, func(): snd("zap", 0.3, 1.7))
-	at(0.6, func(): snd("zap", 0.3, 1.9))
+	at(0.3, func(): snd("arc", 0.35, 1.5); dim_to = 0.25)
+	at(0.45, func(): snd("arc", 0.3, 1.7))
+	at(0.6, func(): snd("arc", 0.3, 1.9))
 	at(1.5, func(): dim_to = 0.0)
 	at(0.9, func():
 		shake(5.0)
@@ -2119,7 +2124,7 @@ func _s_loi_tran() -> void:
 			for e in in_zone.call():
 				var p := P(e)
 				_lt_jet(Vector2(p.x, p.chest), 13, p.k)
-			snd("zap", 0.3, randf_range(1.0, 1.3))
+			snd("arc", 0.3, randf_range(1.0, 1.3))
 		)
 	at(0.25, func():
 		ticks.append(func():
@@ -2202,9 +2207,9 @@ func _s_ngu_loi() -> void:
 	if tg != null:
 		mark(tg, 0.3, 0.8, LT_HUE[id])
 		at(0.32, func(): status(tg, "nhiều máu nhất", LT_HUE[id].lerp(Color.WHITE, 0.3)))
-	at(0.3, func(): dim_to = 0.3; snd("zap", 0.4, 0.6))
-	at(0.5, func(): snd("zap", 0.3, 0.8))
-	at(0.75, func(): snd("zap", 0.3, 1.0))
+	at(0.3, func(): dim_to = 0.3; snd("arc", 0.4, 0.6))
+	at(0.5, func(): snd("arc", 0.3, 0.8))
+	at(0.75, func(): snd("arc", 0.3, 1.0))
 	var sdt := func(clk: float) -> float: return clk - float(st.lt_strike) if st.has("lt_strike") else -1.0
 	var cloud_c := func() -> Vector2:
 		var e = st.tg
@@ -2475,14 +2480,14 @@ func _s_dai_hoan() -> void:
 		var uu := smoothstep(0.9 + 0.07 * i, 1.28 + 0.07 * i, clk)
 		var st0: Vector2 = hand.call() + Vector2(46.0 + i * 52.0, -42.0 + absf(i - 1) * 34.0) * m * smoothstep(0.29, 0.71, clk)
 		return st0.lerp(Vector2(q.x, q.g - 88.0 * _kt_m(float(q.s))), uu) - Vector2(0.0, (117.0 + i * 12.0) * m * sin(PI * uu))
-	at(0.4, func(): snd("pop", 0.5); dim_to = 0.2)
+	at(0.4, func(): snd("dew", 0.5); dim_to = 0.2)
 	at(1.6, func(): dim_to = 0.0)
 	for i in chosen.size():
 		var ii := i
 		at(1.28 + i * 0.07, func():
 			var q := P(chosen[ii])
 			_kt_jet(Vector2(q.x, q.g - 36.0 * _kt_m(float(q.s))), 37, DS_HUE[id].lerp(Color.WHITE, 0.38), q.k)
-			snd("pop", 0.35, 1.3 + ii * 0.1)
+			snd("dew", 0.35, 1.3 + ii * 0.1)
 			if ii == 0:
 				snd("ult_dan", 0.5, 1.2)
 		)
@@ -2570,7 +2575,7 @@ func _s_tu_linh() -> void:
 		var m := _kt_m(float(P(u).s))
 		var kk := smoothstep(0.53, IMP, clk)
 		return _kt_hand().lerp(fc, kk) - Vector2(0.0, sin(kk * PI) * 147.0 * m)
-	at(0.4, func(): dim_to = 0.2; snd("pop", 0.4, 1.2))
+	at(0.4, func(): dim_to = 0.2; snd("dew", 0.4, 1.2))
 	at(1.5, func(): dim_to = 0.0)
 	at(IMP, func():
 		flash(0.2, Color(0.85, 1.0, 0.82))
@@ -2653,11 +2658,11 @@ func _s_nhuyen_can() -> void:
 		var m := _kt_m(float(P(u).s))
 		var kk := smoothstep(0.53, IMP, clk)
 		return _kt_hand().lerp(fc - Vector2(0.0, 89.0 * f), kk) - Vector2(0.0, sin(kk * PI) * 147.0 * m)
-	at(0.4, func(): snd("sword", 0.25, 0.6); dim_to = 0.2)
+	at(0.4, func(): snd("blade", 0.25, 0.6); dim_to = 0.2)
 	at(1.5, func(): dim_to = 0.0)
 	at(IMP, func():
 		shake(3.0)
-		snd("pop", 0.6)
+		snd("dew", 0.6)
 		snd("ult_dan", 0.5, 0.8)
 		for e in hits:
 			var q := P(e)

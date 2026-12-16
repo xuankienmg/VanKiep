@@ -3,6 +3,7 @@ extends RefCounted
 
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
+const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
 
 ## Hệ toạ độ vẽ của sân (battle_view.gd): giữ nguyên, chỉ phóng cả khung.
@@ -66,12 +67,14 @@ static func team_summary(game) -> String:
 	return "Đội hình: %d/%d đệ tử trên sân · khắc %d/%d nhóm yêu" % [game.on_field().size(), game.unit_cap(), khac, groups.size()]
 
 
-## "còn N lần hợp → Trúc Cơ" / "… → Kết Đan" / "đã tới Kết Đan". u chỉ cần realm và pts.
+## "còn N tu vi → Viên Mãn" / "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ" / "đã tới trần tu vi". u chỉ cần realm và pts.
 static func next_realm_text(u) -> String:
-	if int(u.realm) >= 2:
-		return "đã tới Kết Đan"
-	var goal: int = Game.TRUC_CO_PTS if int(u.realm) == 0 else Game.KET_DAN_PTS
-	return "còn %d tu vi → %s" % [goal - int(u.pts), VK.REALMS[int(u.realm) + 1]]
+	if not Game.bottleneck(u):
+		return "còn %d tu vi → Viên Mãn" % (Game.realm_cap(int(u.realm)) - int(u.pts))
+	var pill := Game.break_pill(u)
+	if pill == "":
+		return "đã tới trần tu vi"
+	return "Viên Mãn: dùng %s để đột phá %s" % [Shop.item(pill).name, VK.REALMS[int(u.realm) + 1]]
 
 
 ## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
@@ -226,3 +229,22 @@ static func dmg_merge(a: Dictionary, b: Dictionary) -> Dictionary:
 	for k in b:
 		out[k] = float(out.get(k, 0.0)) + float(b[k])
 	return out
+
+
+## ---------- Ngân sách đóng băng khi ra tuyệt kĩ (spec 2026-12-16-bi-dong-ba-canh-gioi-v2 §5.5; chỉ phần hiển thị) ----------
+static var TK_FREEZE_GAP := 6.0 # giây trận: cùng một đệ tử chỉ đóng băng nhiều nhất một lần trong khoảng này
+static var TK_FREEZE_WINDOW := 10.0 # giây trận: cửa sổ tính ngân sách toàn sân
+static var TK_FREEZE_BUDGET := 3.0 # giây thật: tổng thời gian đóng băng tối đa trong cửa sổ
+
+
+## Lần ra chiêu của đệ tử ord lúc t (giờ trận) có được đóng băng không. log: các lần đã đóng băng trong đợt,
+## mỗi phần tử [ord, t, giây thật đã/sẽ đứng]; est = giây thật ước tính của lần này. Lần đầu của mỗi đệ tử trong đợt
+## tự qua điều kiện theo người, vẫn phải còn ngân sách toàn sân.
+static func tk_freeze_ok(log: Array, ord: int, t: float, est: float) -> bool:
+	var used := 0.0
+	for e in log:
+		if int(e[0]) == ord and t - float(e[1]) < TK_FREEZE_GAP - 1e-6:
+			return false
+		if t - float(e[1]) < TK_FREEZE_WINDOW - 1e-6:
+			used += float(e[2])
+	return used + est <= TK_FREEZE_BUDGET + 1e-6

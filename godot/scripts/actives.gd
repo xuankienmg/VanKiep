@@ -64,6 +64,232 @@ static func merged(t, d) -> Array:
 	return [ta, la]
 
 
+# ---------- Hoá tuyệt kĩ (VK.TK_HOA) ----------
+## Đệ tử u đã Hoá tuyệt kĩ chưa (u.tk_hoa; trong trận f.tk_hoa).
+static func is_hoa(u) -> bool:
+	return bool(u.get("tk_hoa", false))
+
+
+static func hoa_name(id: String) -> String:
+	return String(VK.TK_HOA[id].name)
+
+
+## Tên chiêu đang dùng (tên Hoá nếu đã Hoá).
+static func unit_tk_name(u) -> String:
+	var id := unit_tk(u)
+	return hoa_name(id) if is_hoa(u) else tk_name(id)
+
+
+## Tham số chiêu id (bản Hoá nếu hoa): bản gốc + đè trường của VK.TK_HOA (r_k nhân bán kính). Không đổi bảng gốc.
+static func params(id: String, hoa: bool) -> Dictionary:
+	var a: Dictionary = VK.ACTIVES[id]
+	if not hoa:
+		return a
+	var o: Dictionary = a.duplicate()
+	for k in VK.TK_HOA[id]:
+		o[k] = VK.TK_HOA[id][k]
+	if o.has("r_k"):
+		o.r = float(o.r) * float(o.r_k)
+	if o.has("dmg_k"):
+		o.dmg = float(o.dmg) * float(o.dmg_k)
+	o["hoa"] = true
+	return o
+
+
+## Hoá sau khi d hợp vào t, chiêu kết quả tk: Hoá đi theo chiêu (cùng chiêu lấy OR; khác chiêu chỉ giữ Hoá của bên có
+## chiêu thắng). Luật cách (a): Hoá của nguồn nhận ở mốc cao hơn cảnh giới đích bị bỏ. lost = tên Hoá bị mất.
+static func merged_hoa(t, d, tk: String) -> Dictionary:
+	var th: bool = is_hoa(t) and unit_tk(t) == tk
+	var dh: bool = is_hoa(d) and unit_tk(d) == tk and int(d.get("tk_hoa_realm", 0)) <= int(t.realm)
+	var realm := 0
+	if th:
+		realm = int(t.get("tk_hoa_realm", 0))
+	if dh:
+		realm = int(d.get("tk_hoa_realm", 0)) if not th else mini(realm, int(d.get("tk_hoa_realm", 0)))
+	var lost: Array = []
+	if is_hoa(t) and unit_tk(t) != tk:
+		lost.append(hoa_name(unit_tk(t)))
+	if is_hoa(d) and not dh and not (th and unit_tk(d) == tk):
+		lost.append(hoa_name(unit_tk(d)))
+	return {"hoa": th or dh, "realm": realm, "lost": lost}
+
+
+## Một câu mô tả cơ chế Hoá của chiêu id ở cấp lv.
+static func hoa_text(id: String, lv: int) -> String:
+	var h: Dictionary = VK.TK_HOA[id]
+	var a: Dictionary = VK.ACTIVES[id]
+	match String(a.kind):
+		"roar": return "Gầm lần hai sau %ss: %s sát thương, choáng %ss" % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
+		"guard": return "Giáp vỡ hoặc hết hạn: nổ bán kính %s, sát thương bằng %s lượng giáp đã đỡ" % [num(h.burst_r), _pct(h.burst_k)]
+		"dash": return "Lao xong kéo yêu thường đã trúng về cuối đường lao, nổ thêm %s sát thương bán kính %s" % [_pct(h.blast_k), num(h.blast_r)]
+		"sky_strike": return "Chia %d kiếm vào %d yêu nhiều máu nhất, mỗi kiếm %s; thiếu yêu thì kiếm dư dồn vào yêu đã có kiếm (%s)" % [int(h.swords), int(h.swords), _pct(h.sword_k), _pct(h.extra_k)]
+		"sword_array": return "Trận bám theo yêu bị nhắm, bán kính ×%s; yêu chết thì trận đứng lại" % num(h.r_k)
+		"six_beams": return "%d đạo dồn vào một yêu; đạo cuối ×%s nếu cả %d đều trúng nó" % [int(a.n), num(h.last_k), int(a.n)]
+		"net": return "Yêu dính lưới chết thì lưới bắn sang 1 yêu gần (bán kính %s), còn nửa thời gian, lan một lần" % num(h.spread_r)
+		"field": return "Mỗi nhịp kéo yêu về tâm %s (boss %s), sát thương mỗi nhịp ×%s" % [num(h.pull), num(h.boss_pull), num(h.dmg_k)]
+		"smite": return "Giáng thêm tia thứ hai vào yêu nhiều máu nhất khác: %s sát thương" % _pct(h.second_k)
+		"buff": return "Người được đan hồi %s máu/giây; hết hạn thì đan lan sang 1 đồng đội kề bên (bán kính %s) với nửa thời gian" % [_pct(h.regen), num(h.spread_r)]
+		"heal_array": return "Mỗi nhịp, yêu trong trận mất máu bằng %s lượng hồi của nhịp" % _pct(h.drain_k)
+		"debuff": return "Yêu bị suy yếu nhận thêm %s sát thương từ mọi nguồn" % _pct(h.amp)
+	return ""
+
+
+# ---------- Thẻ đột phá: buff tuyệt kĩ (VK.TK_BUFFS) ----------
+## Id các buff thường trực của u, theo thứ tự nhận (u.tk_buffs = [{"id", "realm"}]).
+static func unit_buffs(u) -> Array:
+	return u.get("tk_buffs", []).map(func(e): return String(e.id))
+
+
+## Buff b có tác dụng với chiêu tk ở cấp lv không (Thăng Cấp cần chưa tối đa; Quảng Vực / Bạo Phát theo kind).
+static func buff_ok(tk: String, b: String, lv: int) -> bool:
+	var kind := String(VK.ACTIVES[tk].kind)
+	match b:
+		"lv": return lv < VK.TK_MAX_LV
+		"area": return VK.TKB_AREA_FIELDS.has(kind)
+		"crit": return VK.TKB_CRIT_KINDS.has(kind)
+	return VK.TK_BUFFS.has(b)
+
+
+## Buff hợp lệ đầu tiên (thứ tự VK.TK_BUFFS, bỏ lv) chưa có trong own; "" nếu hết.
+static func _first_free_buff(tk: String, own: Array) -> String:
+	for b in VK.TK_BUFFS:
+		if b != "lv" and not own.has(b) and buff_ok(tk, b, 1):
+			return b
+	return ""
+
+
+## Danh sách buff (dict {id, realm}) sau khi áp lên chiêu tk: buff không hợp chiêu đổi thành buff hợp lệ chưa có
+## đầu tiên (giữ realm), không còn thì bỏ. Không đổi mảng gốc.
+static func fix_buffs(tk: String, buffs: Array) -> Array:
+	var out: Array = []
+	var own: Array = []
+	for e in buffs:
+		if buff_ok(tk, String(e.id), 1):
+			out.append(e.duplicate())
+			own.append(String(e.id))
+	for e in buffs:
+		if buff_ok(tk, String(e.id), 1):
+			continue
+		var nb := _first_free_buff(tk, own)
+		if nb != "":
+			out.append({"id": nb, "realm": int(e.realm)})
+			own.append(nb)
+	return out
+
+
+## Buff sau khi d hợp vào t (luật cách (a)): nguồn chỉ góp buff nhận ở mốc ≤ cảnh giới của đích; giữ buff đích trước,
+## thêm buff nguồn chưa trùng tới đủ VK.TK_BUFF_SLOTS; rồi hợp với chiêu kết quả tk. lost = id buff của nguồn bị bỏ.
+static func merged_buffs(t, d, tk: String) -> Dictionary:
+	var out: Array = []
+	var own: Array = []
+	for e in t.get("tk_buffs", []):
+		out.append(e.duplicate())
+		own.append(String(e.id))
+	var lost: Array = []
+	for e in d.get("tk_buffs", []):
+		var id := String(e.id)
+		if own.has(id):
+			continue
+		if int(e.realm) > int(t.realm) or out.size() >= VK.TK_BUFF_SLOTS:
+			lost.append(id)
+			continue
+		out.append(e.duplicate())
+		own.append(id)
+	return {"buffs": fix_buffs(tk, out), "lost": lost}
+
+
+## Thẻ tuyệt kĩ của một lượt đột phá (rút bằng r = Game.boon_rng): Tăng lực · Hoá ("tkh"; đã Hoá thì Tăng lực khác) ·
+## Đổi chiêu. Thiếu buff thì bù bằng Đổi chiêu sang chiêu còn lại. Thẻ: "tkb:<buff>", "tkh", "tks:<tk>" hoặc
+## "tks:<tk>+<buff>" (đổi chiêu khi đã tối đa cấp và còn ô: tặng thêm buff). Không trùng thẻ.
+static func offer_tk(u, r: RandomNumberGenerator) -> Array:
+	var tk := unit_tk(u)
+	var lv := unit_lv(u)
+	var own := unit_buffs(u)
+	var cand: Array = []
+	for b in VK.TK_BUFFS:
+		if own.has(b) or not buff_ok(tk, b, lv):
+			continue
+		cand.append(b) # đủ ô buff vẫn rút được: chọn thì thay một buff cũ (Game.pick_boon replace)
+	var cards: Array = []
+	for i in 2:
+		if i == 1 and not is_hoa(u):
+			cards.append("tkh")
+			continue
+		if cand.is_empty():
+			continue
+		var k := r.randi_range(0, cand.size() - 1)
+		cards.append("tkb:" + String(cand[k]))
+		cand.remove_at(k)
+	var others: Array = pool(String(u.sect)).filter(func(id): return id != tk)
+	while cards.size() < 3 and not others.is_empty():
+		var k := r.randi_range(0, others.size() - 1)
+		var s: String = others[k]
+		others.remove_at(k)
+		var c := "tks:" + s
+		if lv >= VK.TK_MAX_LV:
+			var kept: Array = fix_buffs(s, u.get("tk_buffs", [])).map(func(e): return String(e.id))
+			if kept.size() < VK.TK_BUFF_SLOTS:
+				var g := _first_free_buff(s, kept)
+				if g != "":
+					c += "+" + g
+		cards.append(c)
+	if cards.size() > 3:
+		cards.resize(3)
+	return cards
+
+
+## Tên buff.
+static func buff_name(b: String) -> String:
+	return String(VK.TK_BUFFS[b].name)
+
+
+## Mô tả một buff với chiêu tk.
+static func buff_text(b: String, tk: String) -> String:
+	match b:
+		"lv": return "+1 cấp tuyệt kĩ"
+		"cd": return "Hồi chiêu ×%s, lần đầu mỗi đợt sớm %ss" % [num(VK.TKB_CD), num(VK.TKB_FIRST)]
+		"pow": return "+%s sát thương / hồi / khiên / độ suy yếu / mức tăng của tuyệt kĩ" % _pct(VK.TKB_POW - 1.0)
+		"first_power": return "Lần thi triển đầu mỗi đợt mạnh ×%s" % num(VK.TKB_FIRST_POWER)
+		"area":
+			var f: Array = VK.TKB_AREA_FIELDS.get(String(VK.ACTIVES[tk].kind), [])
+			var parts: Array = []
+			for k in f:
+				parts.append({"+n": "+1 mục tiêu", "r": "bán kính", "dur": "thời gian", "reach": "tầm lao", "pierce_r": "tầm xuyên", "slow_dur": "thời gian chậm", "splash_r": "bán kính lan"}[k])
+			return "%s ×%s" % [", ".join(parts.filter(func(s): return s != "+1 mục tiêu")), num(VK.TKB_AREA)] + (" · +1 mục tiêu" if f.has("+n") else "")
+		"crit": return "%s cơ hội tuyệt kĩ gây ×%s sát thương" % [_pct(VK.TKB_CRIT_RATE), num(VK.TKB_CRIT_MULT)]
+	return ""
+
+
+## Tiêu đề + mô tả một thẻ tuyệt kĩ cho đệ tử u: [tiêu đề, mô tả].
+static func card_text(card: String, u) -> Array:
+	var tk := unit_tk(u)
+	var lv := unit_lv(u)
+	if card == "tkh":
+		return ["Hoá · %s" % hoa_name(tk), "%s hoá thành %s: %s" % [tk_name(tk), hoa_name(tk), hoa_text(tk, lv)]]
+	if card.begins_with("tkb:"):
+		var b := card.substr(4)
+		var title := "Tăng lực · %s" % buff_name(b)
+		if b == "lv":
+			return [title, "%s Lv%d → Lv%d" % [unit_tk_name(u), lv, lv + 1]]
+		if unit_buffs(u).size() >= VK.TK_BUFF_SLOTS:
+			return [title, buff_text(b, tk) + " · đã đủ %d buff: chọn buff cũ để thay" % VK.TK_BUFF_SLOTS]
+		return [title, buff_text(b, tk)]
+	if card.begins_with("tks:"):
+		var rest := card.substr(4)
+		var s := rest.get_slice("+", 0)
+		var nl := mini(VK.TK_MAX_LV, lv + 1)
+		var d := "Đổi %s Lv%d → %s Lv%d. %s" % [unit_tk_name(u), lv, tk_name(s), nl, effect_text(s, nl)]
+		if is_hoa(u):
+			d += " · giữ Hoá: %s (%s)" % [hoa_name(s), hoa_text(s, nl)]
+		if rest.contains("+"):
+			d += " · tặng %s" % buff_name(rest.get_slice("+", 1))
+		var lost: Array = unit_buffs(u).filter(func(b): return not buff_ok(s, b, 1))
+		if not lost.is_empty():
+			d += " · đổi buff không hợp: " + ", ".join(lost.map(func(b): return buff_name(b)))
+		return ["Đổi chiêu · %s" % (hoa_name(s) if is_hoa(u) else tk_name(s)), d]
+	return [card, ""]
+
+
 ## Số gọn kiểu Việt: 3.0 → "3", 5.4 → "5,4".
 static func num(x: float) -> String:
 	if is_equal_approx(x, round(x)):
@@ -129,7 +355,12 @@ static func tooltip(id: String, lv: int) -> String:
 static func setup_unit(f, u) -> void:
 	f["tk"] = unit_tk(u)
 	f["tk_lv"] = unit_lv(u)
+	f["tk_hoa"] = is_hoa(u) # Hoá (thẻ đột phá)
+	f["tkb"] = unit_buffs(u) # buff thẻ đột phá
+	f["tk_n"] = 0 # số lần thi triển thành công trong đợt (Tiên Cơ)
 	f["act_next"] = float(VK.ACTIVES[f.tk].first) # thời điểm dùng kế tiếp
+	if f.tkb.has("cd"):
+		f.act_next = maxf(0.0, float(f.act_next) - VK.TKB_FIRST)
 	f["taunt_t"] = 0.0  # Bất Động Minh Vương: khiêu khích còn bao lâu
 	f["taunt_r"] = 0.0
 	f["tk_sh"] = 0.0    # phần giáp do Minh Vương cấp (hết giờ thì mất phần còn lại)
@@ -137,6 +368,21 @@ static func setup_unit(f, u) -> void:
 	f["dh_t"] = 0.0     # Đại Hoàn Đan: buff công / tốc đánh
 	f["dh_atk"] = 0.0
 	f["dh_aspd"] = 0.0
+	f["dh_regen"] = 0.0 # Đại Hoàn Lưu Chuyển: hồi % máu/giây, lan một lần khi hết hạn
+	f["dh_spread"] = false
+	f["dh_base"] = 0.0
+	f["dh_rt"] = 0.0
+	f["mv_burst_r"] = 0.0 # Minh Vương Phản Chấn: nổ khi giáp vỡ / hết hạn (0 = không)
+	f["mv_burst_k"] = 0.0
+	f["tk_cid"] = 0      # số thứ tự lần thi triển (gắn vào sát thương tuyệt kĩ: Battle._tag_tk)
+	f["tk_last"] = -1e9  # giờ trận của lần thi triển gần nhất (sàn giảm hồi chiêu VK.TK_CD_FLOOR)
+	f["tk_cdv"] = 0.0    # hồi chiêu đã tính cấp + buff của lần đó (Tru Tiên hoàn theo phần trăm của số này)
+	f["tk_ref"] = 0.0    # đã hoàn bao nhiêu giây cho lần đó (trần VK.TK_REFUND_CAP)
+
+
+## Nhuyễn Cân Thực Cốt: yêu e nhận thêm bao nhiêu phần sát thương (0 nếu hết hạn). Battle.enemy_dmg áp, trần VK.AMP_CAP.
+static func amp(e) -> float:
+	return float(e.get("nc_amp", 0.0)) if float(e.get("nc_t", 0.0)) > 0.0 else 0.0
 
 
 ## Mức debuff Nhuyễn Cân đang có trên yêu e (0 nếu hết hạn).
@@ -174,14 +420,67 @@ static func taunter(b, e, pool: Array):
 static func try_cast(b, u, ev: Array) -> void:
 	if b.t < float(u.act_next) - EPS:
 		return
-	u.act_next = float(u.act_next) + cd(String(u.tk), int(u.tk_lv))
+	var cdv: float = cd(String(u.tk), int(u.tk_lv)) * (VK.TKB_CD if u.get("tkb", []).has("cd") else 1.0)
+	u.act_next = float(u.act_next) + cdv
+	u.tk_cid = int(u.get("tk_cid", 0)) + 1
+	u.tk_last = b.t
+	u.tk_cdv = cdv
+	u.tk_ref = 0.0
 	cast(b, u, ev)
+
+
+## Giảm hồi chiêu tuyệt kĩ của u secs giây (Hộ Pháp, Bạo Khí, Tru Tiên). Không đưa lần kế về trước lần thi triển
+## gần nhất + VK.TK_CD_FLOOR; không tích phần dư bị cắt.
+static func cdr(b, u, secs: float) -> void:
+	if not u.has("act_next") or secs <= 0.0:
+		return
+	var nx: float = maxf(float(u.act_next) - secs, float(u.get("tk_last", -1e9)) + VK.TK_CD_FLOOR)
+	if nx < float(u.act_next):
+		u.act_next = nx
+
+
+## Tru Tiên Kiếm Ý: hoàn frac × hồi chiêu của lần thi triển cid, cộng dồn tối đa VK.TK_REFUND_CAP mỗi lần.
+static func refund(b, u, cid: int, frac: float) -> void:
+	if cid != int(u.get("tk_cid", -1)):
+		return # lần thi triển cũ: hồi chiêu đã chạy sang lần mới
+	var room: float = VK.TK_REFUND_CAP * float(u.tk_cdv) - float(u.tk_ref)
+	var amt: float = minf(room, frac * float(u.tk_cdv))
+	if amt <= 0.0:
+		return
+	u.tk_ref = float(u.tk_ref) + amt
+	cdr(b, u, amt)
+
+
+## Tham số chiêu sau Quảng Vực (bản sao nếu có đổi).
+static func _area(a: Dictionary, tkb: Array) -> Dictionary:
+	if not tkb.has("area") or not VK.TKB_AREA_FIELDS.has(String(a.kind)):
+		return a
+	var o: Dictionary = a.duplicate()
+	for k in VK.TKB_AREA_FIELDS[String(a.kind)]:
+		if k == "+n":
+			o.n = int(o.n) + 1
+		else:
+			o[k] = float(o[k]) * VK.TKB_AREA
+	return o
+
+
+## Hệ số sức mạnh của lần thi triển này do buff thẻ đột phá: Uy Lực, Tiên Cơ (lần đầu trong đợt), Bạo Phát (bộ tích luỹ).
+static func _buff_pw(u, a: Dictionary) -> float:
+	var tkb: Array = u.get("tkb", [])
+	var m := 1.0
+	if tkb.has("pow"):
+		m *= VK.TKB_POW
+	if tkb.has("first_power") and int(u.get("tk_n", 0)) == 0:
+		m *= VK.TKB_FIRST_POWER
+	if tkb.has("crit") and VK.TKB_CRIT_KINDS.has(String(a.kind)) and u.has("acc") and PassiveFx.proc(u, "tk_crit", VK.TKB_CRIT_RATE):
+		m *= VK.TKB_CRIT_MULT
+	return m
 
 
 ## Thi triển tuyệt kĩ của u ngay. Trả false nếu không có mục tiêu (không hình, không tác dụng).
 static func cast(b, u, ev: Array) -> bool:
-	var a: Dictionary = VK.ACTIVES[String(u.tk)]
-	var pw: float = power(int(u.tk_lv))
+	var a: Dictionary = _area(params(String(u.tk), bool(u.get("tk_hoa", false))), u.get("tkb", []))
+	var pw: float = power(int(u.tk_lv)) * _buff_pw(u, a)
 	var ok := false
 	_caster = u
 	match String(a.kind):
@@ -198,12 +497,15 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
+		u.tk_n = int(u.get("tk_n", 0)) + 1
+		if u.has("fxt"):
+			PassiveFx.on_tk_cast(b, u) # công pháp nhóm tuyệt kĩ (Dịch Cân, Bạo Khí, Chưởng Tâm Lôi)
 		if String(a.kind) != "heal_array": # Bạo Khí Đan Hương: mọi tuyệt kĩ đều tạo hương quanh người dùng (Tụ Linh Trận tự ghi quanh tâm trận)
 			u.lo_t = VK.BAO_KHI_DUR
 			u.lo_pos = float(u.pos)
 			u.lo_row = float(u.row)
 		_vfx(b, "charge", u, u, String(u.el), 0.3)
-		_callout(b, u, String(a.name))
+		_callout(b, u, String(a.name)) # bản Hoá: tên Hoá (params đè name)
 		u.atk_t = 0.28
 	_caster = null
 	return ok
@@ -213,14 +515,23 @@ static func cast(b, u, ev: Array) -> bool:
 static func tick(b, ev: Array, dt: float) -> void:
 	for u in b.units:
 		u.taunt_t = maxf(0.0, float(u.get("taunt_t", 0.0)) - dt)
+		var dh0: bool = float(u.get("dh_t", 0.0)) > 0.0
 		u.dh_t = maxf(0.0, float(u.get("dh_t", 0.0)) - dt)
+		if dh0:
+			_dh_tick(b, u, dt)
 		if float(u.get("tk_sh_t", 0.0)) > 0.0:
 			u.tk_sh_t = maxf(0.0, float(u.tk_sh_t) - dt)
+			if float(u.get("mv_burst_r", 0.0)) > 0.0 and (u.tk_sh_t <= 0.0 or float(u.shield) <= EPS):
+				_mv_burst(b, u, ev) # Minh Vương Phản Chấn: giáp vỡ hoặc hết hạn
 			if u.tk_sh_t <= 0.0: # hết pháp tướng: mất phần giáp Minh Vương còn lại
 				u.shield = maxf(0.0, float(u.shield) - minf(float(u.tk_sh), float(u.shield)))
 				u.tk_sh = 0.0
 	for e in b.enemies:
 		e.nc_t = maxf(0.0, float(e.get("nc_t", 0.0)) - dt)
+		if float(e.get("ln_t", 0.0)) > 0.0:
+			if not e.alive and bool(e.get("ln_ok", false)):
+				_net_spread(b, e)
+			e.ln_t = 0.0 if not e.alive else maxf(0.0, float(e.ln_t) - dt)
 	var keep: Array = []
 	for z in b.zones:
 		if _zone(b, z, ev, dt):
@@ -254,6 +565,21 @@ static func _zone_step(b, z: Dictionary, ev: Array, dt: float, u) -> bool:
 			if u.alive:
 				_smite_fire(b, u, z.a, float(z.pw), ev)
 			return false
+		"echo": # Hống Chấn Tam Giới: tiếng gầm thứ hai
+			z.left = float(z.left) - dt
+			if float(z.left) > EPS:
+				return true
+			if u.alive:
+				_roar_echo(b, u, z.a, float(z.pw), ev)
+			return false
+	if z.has("follow") and z.follow.alive: # Kiếm Trận Di Hình: trận bám theo yêu bị nhắm
+		z.pos = float(z.follow.pos)
+		z.row = float(z.follow.row)
+		if z.has("v"):
+			z.v.from = z.pos
+			z.v.to = z.pos
+			z.v.fr = z.row
+			z.v.tr = z.row
 	# vùng có nhịp: Đại Canh Kiếm Trận, Lôi Trận, Tụ Linh Trận
 	if b.t >= float(z.next) - EPS:
 		z.next = float(z.next) + float(z.every)
@@ -324,6 +650,116 @@ static func _callout(b, u, name: String) -> void:
 	f.dy0 = f.dy
 
 
+## vfx của nhịp phụ (Hoá): lớp hiển thị không ghép vào cảnh của lần ra chiêu và không đóng băng trận (battle_view).
+static func _extra(v: Dictionary) -> Dictionary:
+	v["extra"] = true
+	return v
+
+
+## Hống Chấn Tam Giới: gầm lần hai quanh chỗ đang đứng, echo_k sát thương, choáng echo_stun, không đẩy.
+static func _roar_echo(b, u, a: Dictionary, pw: float, ev: Array) -> void:
+	var any := false
+	for e in b.enemies:
+		if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= float(a.r) + EPS:
+			ev.append([u, e, float(a.dmg) * float(u.pm) * pw * float(a.echo_k)])
+			_stun(e, float(a.echo_stun))
+			any = true
+	if any:
+		_extra(_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7))
+
+
+## Minh Vương Phản Chấn: nổ quanh người, sát thương = burst_k × lượng giáp Minh Vương đã đỡ (không nhân Uy Lực lần hai).
+static func _mv_burst(b, u, ev: Array) -> void:
+	var absorbed: float = float(u.tk_sh) - minf(float(u.tk_sh), maxf(0.0, float(u.shield)))
+	var r: float = float(u.mv_burst_r)
+	var k: float = float(u.mv_burst_k)
+	u.mv_burst_r = 0.0
+	if absorbed <= EPS or not u.alive:
+		return
+	_caster = u
+	var any := false
+	for e in b.enemies:
+		if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= r + EPS:
+			ev.append([u, e, absorbed * k])
+			any = true
+	if any:
+		_extra(_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7))
+	_caster = null
+
+
+## Lôi Võng Lan: yêu e dính lưới vừa chết → lưới bắn sang yêu còn sống gần nhất trong spread_r, nửa thời gian còn lại.
+static func _net_spread(b, e) -> void:
+	var best = null
+	var bd := INF
+	for o in b.enemies:
+		if not o.alive or o == e:
+			continue
+		var d: float = b.dist(o, e)
+		if d > float(e.ln_r) + EPS:
+			continue
+		if d < bd - EPS or (absf(d - bd) <= EPS and best != null and o.ord < best.ord):
+			best = o
+			bd = d
+	e.ln_ok = false
+	if best == null:
+		return
+	var left: float = float(e.ln_t) * 0.5
+	PassiveFx.apply_slow(best, float(e.ln_slow), left)
+	best.ln_t = left
+	best.ln_ok = false
+	best.ln_r = e.ln_r
+	best.ln_slow = e.ln_slow
+	_caster = e.get("ln_src")
+	var v: Dictionary = _extra(_vfx(b, "ngu_loi_lan", e, best, "Kim", 0.4))
+	v["link"] = true
+	_caster = null
+
+
+## Đại Hoàn Lưu Chuyển (mỗi bước khi u đang có đan): hồi regen máu tối đa mỗi giây; hết hạn thì lan sang 1 đồng đội.
+static func _dh_tick(b, u, dt: float) -> void:
+	if float(u.get("dh_regen", 0.0)) <= 0.0:
+		return
+	if u.alive:
+		u.dh_rt = float(u.dh_rt) + dt
+		if float(u.dh_rt) >= 1.0 - EPS:
+			u.dh_rt = float(u.dh_rt) - 1.0
+			var amt: float = minf(float(u.max_hp) * float(u.dh_regen), float(u.max_hp) - float(u.hp))
+			if amt > EPS:
+				u.hp = float(u.hp) + amt
+				b.add_num(u, amt, "heal", C_HEAL)
+	if float(u.dh_t) > 0.0:
+		return
+	var spread: bool = bool(u.dh_spread)
+	var regen: float = float(u.dh_regen)
+	u.dh_regen = 0.0
+	u.dh_spread = false
+	if not spread:
+		return
+	var best = null
+	var bd := INF
+	for o in b.units:
+		if not o.alive or o == u or float(o.get("dh_t", 0.0)) > 0.0:
+			continue
+		var d: float = b.dist(o, u)
+		if d > float(VK.TK_HOA["dan.dai_hoan"].spread_r) + EPS:
+			continue
+		if d < bd - EPS or (absf(d - bd) <= EPS and best != null and o.ord < best.ord):
+			best = o
+			bd = d
+	if best == null:
+		return
+	best.dh_t = float(u.dh_base) * 0.5
+	best.dh_atk = float(u.dh_atk)
+	best.dh_aspd = float(u.dh_aspd)
+	best.dh_regen = regen
+	best.dh_spread = false
+	best.dh_base = float(u.dh_base) * 0.5
+	best.dh_rt = 0.0
+	_caster = u
+	_extra(_vfx(b, "dai_hoan", best, best, "Kim", float(best.dh_t), true, best))
+	_caster = null
+
+
 # ---- từng kiểu chiêu (Task 4–7 viết thân hàm) ----
 ## Sư Tử Hống: yêu trong bán kính r (tới mép thân) chịu dmg × tu vi, choáng (boss nửa), yêu thường bị đẩy lùi.
 static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
@@ -339,6 +775,8 @@ static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		if not e.boss:
 			e.pos = minf(10.0, float(e.pos) + float(a.push))
 	_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7)
+	if a.has("echo_t"): # Hống Chấn Tam Giới
+		b.zones.append({"kind": "echo", "src": u, "left": float(a.echo_t), "a": a, "pw": pw})
 	return true
 
 
@@ -353,6 +791,9 @@ static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var cur: float = float(u.dr_pct) if float(u.dr_t) > 0.0 else 0.0
 	u.dr_pct = maxf(cur, float(a.dr))
 	u.dr_t = maxf(float(u.dr_t), float(a.dur))
+	if a.has("burst_r"): # Minh Vương Phản Chấn
+		u.mv_burst_r = float(a.burst_r)
+		u.mv_burst_k = float(a.burst_k)
 	_vfx(b, "minh_vuong_halo", u, u, String(u.el), float(a.dur), true, u)
 	_vfx(b, "minh_vuong_giap", u, u, String(u.el), float(a.dur), true, u)
 	return true
@@ -375,6 +816,15 @@ static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	tg.pos = minf(10.0, float(tg.pos) + float(a.boss_push if tg.boss else a.push))
 	_vfx(b, "khang_long_dash", from, u, String(u.el), 0.35)
 	_vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6)
+	if a.has("blast_r"): # Long Hành: kéo yêu thường đã trúng về cuối đường lao rồi nổ
+		var end := {"pos": float(tg.pos), "row": float(tg.row)}
+		if bh != null and not bh.boss:
+			bh.pos = end.pos
+			bh.row = end.row
+		for o in b.enemies:
+			if o.alive and float(b.dist(o, end)) - float(o.get("body", 0.0)) <= float(a.blast_r) + EPS:
+				ev.append([u, o, d * float(a.blast_k)])
+		_extra(_vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6))
 	return true
 
 
@@ -389,6 +839,9 @@ static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	b.zones.append(z)
 	var v: Dictionary = _vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
 	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
+	if a.has("follow"): # Kiếm Trận Di Hình: trận đi theo yêu c (_zone_step cập nhật cả vfx)
+		z["follow"] = c
+		z["v"] = v
 	return true
 
 
@@ -397,23 +850,43 @@ static func _six_beams(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var reach: float = float(u.range) + float(a.extra)
 	if b.in_range(u, b.enemies, reach).is_empty():
 		return false
-	b.zones.append({"kind": "beams", "src": u, "shots": int(a.n), "next": float(b.t), "every": float(a.every), "i": 0,
-		"reach": reach, "dmg": float(u.dmg) * float(a.mult) * pw, "pierce": float(a.pierce), "pierce_r": float(a.pierce_r)})
+	var z := {"kind": "beams", "src": u, "shots": int(a.n), "next": float(b.t), "every": float(a.every), "i": 0,
+		"reach": reach, "dmg": float(u.dmg) * float(a.mult) * pw, "pierce": float(a.pierce), "pierce_r": float(a.pierce_r)}
+	if a.has("focus"): # Lục Mạch Quy Nhất: dồn vào yêu gần nhất; đạo cuối ×last_k nếu cả n đạo trúng nó
+		z["focus"] = b.in_range(u, b.enemies, reach)[0]
+		z["all"] = true
+		z["last_k"] = float(a.last_k)
+	b.zones.append(z)
 	return true
 
 
 ## Một đạo kiếm khí: xoay vòng yêu trong tầm (gần trước), xuyên sang yêu cùng hàng ngay phía sau.
 static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
 	var u = z.src
-	var tgs: Array = b.in_range(u, b.enemies, float(z.reach))
-	if tgs.is_empty():
-		return
-	var tg = tgs[int(z.i) % tgs.size()]
+	var tg = null
+	var dmg: float = float(z.dmg)
+	if z.has("focus"):
+		if not z.focus.alive: # mục tiêu chết giữa chừng: chuyển sang yêu gần nó nhất, mất thưởng đạo cuối
+			z.all = false
+			z.focus = b.nearest(z.focus, b.enemies)
+			if z.focus == null:
+				z.erase("focus")
+				return
+		tg = z.focus
+		if int(z.shots) == 1 and bool(z.all):
+			dmg *= float(z.last_k)
+			if b.show_fx("luc_mach_crit", u, tg, 0.0): # chỉ hình (battle_view._lmc_update): nổ chí mạng ở đích đạo cuối
+				b.vfx[b.vfx.size() - 1].ent = tg
+	else:
+		var tgs: Array = b.in_range(u, b.enemies, float(z.reach))
+		if tgs.is_empty():
+			return
+		tg = tgs[int(z.i) % tgs.size()]
 	z.i = int(z.i) + 1
-	ev.append([u, tg, float(z.dmg)])
+	ev.append([u, tg, dmg])
 	var bh = _behind(b, tg, float(z.pierce_r))
 	if bh != null:
-		ev.append([u, bh, float(z.dmg) * float(z.pierce)])
+		ev.append([u, bh, dmg * float(z.pierce)])
 	var v: Dictionary = _vfx(b, "luc_mach", u, tg, String(u.el), 0.15)
 	v["link"] = true # kéo giãn tia từ tay tới đích
 
@@ -428,6 +901,12 @@ static func _net(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		var mul: float = float(a.ranged) if String(e.get("ai", "")) != "" else 1.0
 		ev.append([u, e, float(a.dmg) * float(u.pm) * pw * mul])
 		PassiveFx.apply_slow(e, float(a.slow), float(a.slow_dur))
+		if a.has("spread_r"): # Lôi Võng Lan: ghi lưới để lan khi yêu chết (tick)
+			e.ln_t = float(a.slow_dur)
+			e.ln_ok = true
+			e.ln_r = float(a.spread_r)
+			e.ln_slow = float(a.slow)
+			e.ln_src = u
 		_vfx(b, "tich_ta", u, e, "Kim", 0.6) # kim lôi trừ tà: luôn sắc Kim
 	return true
 
@@ -440,6 +919,9 @@ static func _field(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var z := {"kind": "field", "src": u, "pos": float(c.pos), "row": float(c.row), "r": float(a.r),
 		"left": float(a.dur), "next": float(b.t), "every": float(a.every),
 		"dmg": float(a.dmg) * float(u.pm) * pw, "slow": float(a.slow), "slow_dur": float(a.slow_dur)}
+	if a.has("pull"): # Lôi Trận Hấp Dẫn
+		z["pull"] = float(a.pull)
+		z["boss_pull"] = float(a.boss_pull)
 	b.zones.append(z)
 	var v: Dictionary = _vfx(b, "loi_tran", z, z, String(u.el), float(a.dur), true)
 	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ sét dưới đất
@@ -473,6 +955,14 @@ static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 			ev.append([u, o, d * float(a.splash)])
 			var v: Dictionary = _vfx(b, "ngu_loi_lan", tg, o, String(u.el), 0.4)
 			v["link"] = true
+	if a.has("second_k"): # Song Lôi: tia thứ hai vào yêu nhiều máu nhất khác
+		var t2 = null
+		for e in cands:
+			if e != tg and e.alive and (t2 == null or float(e.hp) > float(t2.hp) + EPS):
+				t2 = e
+		if t2 != null:
+			ev.append([u, t2, d * float(a.second_k)])
+			_extra(_vfx(b, "ngu_loi", u, t2, String(u.el), 0.7))
 
 
 ## Đại Hoàn Đan: n đồng đội có công cao nhất trong bán kính r (kể cả mình) được +% công, +% tốc đánh trong dur giây.
@@ -485,6 +975,15 @@ static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		o.dh_t = float(a.dur) if fresh else maxf(float(o.dh_t), float(a.dur))
 		o.dh_atk = float(a.atk) * pw if fresh else maxf(float(o.get("dh_atk", 0.0)), float(a.atk) * pw)
 		o.dh_aspd = float(a.aspd) * pw if fresh else maxf(float(o.get("dh_aspd", 0.0)), float(a.aspd) * pw)
+		if a.has("regen"): # Đại Hoàn Lưu Chuyển
+			o.dh_regen = float(a.regen)
+			o.dh_spread = true
+			o.dh_base = float(a.dur)
+			if fresh:
+				o.dh_rt = 0.0
+		elif fresh:
+			o.dh_regen = 0.0
+			o.dh_spread = false
 		_vfx(b, "dai_hoan_orb", o, o, "Kim", 0.5)
 		_vfx(b, "dai_hoan", o, o, "Kim", float(a.dur), true, o)
 	return true
@@ -510,6 +1009,8 @@ static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var z := {"kind": "heal_array", "src": u, "pos": float(best.pos), "row": float(best.row), "r": float(a.r),
 		"left": float(a.dur), "next": float(b.t), "every": float(a.every),
 		"heal": float(a.hps) * float(u.pm) * pw * float(a.every)}
+	if a.has("drain_k"): # Tụ Linh Phản Sát: yêu trong trận mất drain_k × lượng hồi danh nghĩa mỗi nhịp
+		z["drain"] = float(z.heal) * float(a.drain_k)
 	b.zones.append(z)
 	u.lo_t = float(a.dur)
 	u.lo_pos = z.pos
@@ -531,8 +1032,14 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	_vfx(b, "nhuyen_can_rac", u, c, String(u.el), 0.6)
 	for e in b.enemies:
 		if e.alive and float(b.dist(e, c)) <= float(a.r) + EPS:
+			if float(e.get("nc_t", 0.0)) <= 0.0:
+				e.nc_amp = 0.0 # khuếch đại cũ đã hết hạn: bản thường không kéo dài nó
 			e.nc_amt = maxf(weak(e), amt * (0.5 if e.boss else 1.0))
 			e.nc_t = maxf(float(e.nc_t), float(a.dur))
+			if a.has("amp"): # Nhuyễn Cân Thực Cốt
+				e.nc_amp = maxf(amp(e), float(a.amp))
+				if b.show_fx("nhuyen_can_mark", u, e, 0.0, float(e.nc_t)): # chỉ hình (battle_view._ncm_update): dấu dễ vỡ bám theo yêu
+					b.vfx[b.vfx.size() - 1].ent = e
 			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
 	return true
 
@@ -555,17 +1062,34 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 			for o in ins:
 				PassiveFx.apply_slow(o, float(z.slow), float(z.every) + 0.1)
 			_vfx(b, "dai_canh_hit", tg, tg, "Kim", 0.4)
-		"field": # Lôi Trận: mọi yêu trong trận
+		"field": # Lôi Trận: mọi yêu trong trận (Hấp Dẫn: kéo về tâm)
 			for o in b.enemies:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS:
 					ev.append([u, o, float(z.dmg)])
 					PassiveFx.apply_slow(o, float(z.slow), float(z.slow_dur))
+					if z.has("pull"):
+						var to_c := Vector2(float(z.pos) - float(o.pos), float(z.row) - float(o.row))
+						var step: float = minf(to_c.length(), float(z.boss_pull if o.boss else z.pull))
+						if to_c.length() > EPS:
+							var mv: Vector2 = to_c.normalized() * step
+							o.pos = float(o.pos) + mv.x
+							o.row = float(o.row) + mv.y
+							if b.show_fx("loi_tran_pull", u, o, 0.9, 0.43): # chỉ hình (battle_view._ltp_update): tia sét kéo, bám hai đầu
+								var pv: Dictionary = b.vfx[b.vfx.size() - 1]
+								pv.ent = u
+								pv.tgt = o
 		"heal_array": # Tụ Linh Trận: đồng đội đứng trong trận hồi máu
 			for o in b.units:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS and float(o.max_hp) - float(o.hp) > EPS:
 					var amt: float = minf(float(z.heal), float(o.max_hp) - float(o.hp))
 					o.hp = float(o.hp) + amt
 					b.add_num(o, amt, "heal", C_HEAL)
+			if z.has("drain"):
+				for e in b.enemies:
+					if e.alive and float(b.dist(e, z)) <= float(z.r) + EPS:
+						ev.append([u, e, float(z.drain)])
+						if b.show_fx("tu_linh_drain", u, e, 0.9, 0.77): # chỉ hình (battle_view._tld_update): hoa máu xoáy vào yêu, bám theo yêu
+							b.vfx[b.vfx.size() - 1].ent = e
 
 
 ## Lưu Tinh Nhất Kiếm: kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân (pos nhỏ nhất; hoà: thứ tự tạo).
@@ -576,7 +1100,28 @@ static func _sky_strike(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 			tg = e
 	if tg == null:
 		return false
+	if a.has("swords"): # Lưu Tinh Vũ
+		return _sky_rain(b, u, a, pw, ev)
 	ev.append([u, tg, float(u.dmg) * float(a.mult) * pw])
 	var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
 	v["fall"] = true # lớp vẽ: kiếm rơi từ trên cao trước khi nổ
+	return true
+
+
+## Lưu Tinh Vũ: swords kiếm vào các yêu nhiều máu nhất (hoà: thứ tự tạo), mỗi yêu một kiếm sword_k; thiếu yêu thì kiếm
+## dư xoay vòng vào các yêu đã có kiếm, mỗi kiếm dư extra_k. Kiếm đầu vào cảnh tuyệt kĩ, các kiếm sau là nhịp phụ.
+static func _sky_rain(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var tgs: Array = b.enemies.filter(func(e): return e.alive)
+	tgs.sort_custom(func(x, y): return float(x.hp) > float(y.hp) if absf(float(x.hp) - float(y.hp)) > EPS else x.ord < y.ord)
+	var n := int(a.swords)
+	if tgs.size() > n:
+		tgs.resize(n)
+	var base: float = float(u.dmg) * float(a.mult) * pw
+	for i in n:
+		var tg = tgs[i % tgs.size()]
+		ev.append([u, tg, base * float(a.sword_k if i < tgs.size() else a.extra_k)])
+		var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
+		v["fall"] = true
+		if i > 0:
+			_extra(v)
 	return true

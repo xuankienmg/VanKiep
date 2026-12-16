@@ -12,6 +12,9 @@ var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tôn
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var q_rng := RandomNumberGenerator.new() # luồng riêng rút phẩm chất: không làm lệch luồng của bàn quay
 var tk_rng := RandomNumberGenerator.new() # luồng riêng rút tuyệt kĩ khi chiêu mộ: không làm lệch luồng của bàn quay
+var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt kĩ khi đột phá: không làm lệch tk_rng (chiêu mộ)
+## Thẻ đột phá (Boon, spec 2026-12-16-bi-dong-ba-canh-gioi-v2): false = hành vi cũ (chỉ bảng chọn Trúc Cơ), dùng làm đối chứng khi đo.
+static var BOON_ON := true
 var mods: Dictionary = {}
 var stones := 50
 ## Số lần chiêu mộ trả giá đầy đủ: giá = SPIN_BASE + SPIN_STEP × paid_spins.
@@ -82,10 +85,15 @@ const EPS := 0.001 # bù sai số dấu phẩy động (2,0 − 1,6 = 0,3999…)
 const SPOT_POS := [2.0, 1.5, 1.0, 0.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 const SPOT_DEPTH := [1.0, 0.4, 1.6, 0.0, 2.0]
 const MIN_GAP := 0.5
-## Hợp thành: mỗi đệ tử = 1 tu vi (Luyện Khí tầng 1). Hợp 5 lần (tu vi 6) → Trúc Cơ, thêm 5 lần (tu vi 11) → Kết Đan.
+## Hợp thành (luật 2026-12-16): đệ tử chiêu mộ có tu vi = phẩm + 1 (Ngoại môn 1 … Thiên kiêu 4); hợp thành cộng tu vi người bị hợp.
+## Mốc tuyệt đối: Luyện Khí đủ TRUC_CO_PTS, Trúc Cơ đủ KET_DAN_PTS, Kết Đan đủ VIEN_MAN_PTS (trần) → "Viên Mãn" (bình cảnh):
+## không nhận hợp thành nữa; phải dùng đan đột phá (BREAK_PILL, mua ở Phường Thị) mới lên cảnh giới kế. Kết Đan Viên Mãn là trần.
 ## (static var để bộ cân bằng chỉnh thử được; giá trị mặc định là luật hiện hành)
-static var TRUC_CO_PTS := 6
-static var KET_DAN_PTS := 11
+static var TRUC_CO_PTS := 5
+static var KET_DAN_PTS := 10
+static var VIEN_MAN_PTS := 15
+## Đan đột phá theo cảnh giới hiện tại (0 Luyện Khí → Trúc Cơ, 1 Trúc Cơ → Kết Đan).
+const BREAK_PILL := ["truc_co_dan", "ket_dan_dan"]
 static var PTS_BONUS := 0.25 # hệ số HP/sát thương/hồi máu cộng mỗi tu vi thêm (trước 2026-12-04: 1,0)
 ## Số bị động tối đa mỗi đệ tử. Đủ rồi mà có bị động mới (hợp thành, Trúc Cơ) → vào hàng chờ `swap`: giữ nguyên hoặc thay 1 bị động cũ.
 static var MAX_PASSIVES := 5
@@ -93,10 +101,6 @@ static var MAX_PASSIVES := 5
 ## Chiêu mộ vẫn được khi đầy; vượt giới hạn thì phải hợp thành / tán công trước khi vào trận.
 static var MAX_UNITS_BASE := 7
 static var MAX_UNITS_CAP := 10
-## Bình cảnh hợp thành: người tu vi thấp hơn trong cặp phải có tu vi ≥ ngưỡng theo cảnh giới của người tu vi cao hơn
-## (Luyện Khí: không giới hạn). Đối xứng theo tu vi, không theo vai nhận/bị hợp. 0 = tắt.
-static var MERGE_MIN_TRUC_CO := 3
-static var MERGE_MIN_KET_DAN := 6
 var nid := 1
 var sel := -1
 var log_lines: Array = []
@@ -126,6 +130,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	skill_rng.seed = s ^ 0x5EED
 	q_rng.seed = s ^ 0x9A11
 	tk_rng.seed = s ^ 0x7C1D
+	boon_rng.seed = s ^ 0xB00E
 	mods = m
 	shop = Shop.new(s, mods)
 	stones += int(mods.get("start_stones", 0))
@@ -181,8 +186,11 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
 	# swap: bị động mới chờ quyết (đã đủ MAX_PASSIVES) — mảng [id, cấp].
 	# tk / tk_lv: tuyệt kĩ chủ động (VK.ACTIVES) và cấp 1..TK_MAX_LV, rút bằng tk_rng.
+	# boons: lượt chọn thẻ đột phá còn chờ [{realm, kind: "tk"|"pas"}] — lượt đầu đang hiện thì thẻ nằm ở choice.
+	# tk_buffs: buff tuyệt kĩ thường trực [{id, realm}] (realm = cảnh giới của lượt đã nhận, cho luật hợp thành).
+	# ult: thần thông Kết Đan đã chọn (id VK.ULTS, rỗng = chưa chọn; Kết Đan chưa chọn dùng mặc định — unit_ult).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
-		"tk": Actives.roll(sect, tk_rng), "tk_lv": 1}
+		"tk": Actives.roll(sect, tk_rng), "tk_lv": 1, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0, "ult": ""}
 	nid += 1
 	return u
 
@@ -236,7 +244,20 @@ static func skill_level(u, id: String) -> int:
 
 
 static func skill_name(id: String) -> String:
+	if id.begins_with("ult:"):
+		return VK.ult_name(id.substr(4))
 	return VK.PASSIVES[id].name
+
+
+## Thần thông đang hiệu lực của u: id đã chọn; Kết Đan chưa chọn (BOON_ON tắt, Admin, hồ sơ cũ) thì thần thông mặc định
+## của môn (mục đầu VK.SECT_ULTS); dưới Kết Đan thì rỗng.
+static func unit_ult(u) -> String:
+	var id: String = String(u.get("ult", ""))
+	if id != "" and VK.ULTS.has(id) and String(VK.ULTS[id].sect) == String(u.sect):
+		return id
+	if int(u.get("realm", 0)) >= 2:
+		return String(VK.SECT_ULTS[u.sect][0])
+	return ""
 
 
 ## Tổng chỉ số cộng từ bị động: stat = "atk" | "hp" | "heal" | "aspd_pct". Mỗi skill tính tối đa MAX_LV cấp.
@@ -246,7 +267,7 @@ static func skill_bonus(u, stat: String) -> int:
 	for id in u.skills:
 		if not Passives.stat_active(u, id):
 			continue
-		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * mini(VK.MAX_LV, int(u.skills[id]))
+		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * Passives.eff_lv(u, id) # cấp hiệu lực (bình cảnh cấp bị động)
 	return tot
 
 
@@ -327,7 +348,8 @@ func u_dmg(u) -> float:
 
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
 func u_aspd(u) -> float:
-	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct"))
+	var ua: float = float(VK.ULTS.loi_bao.aspd_pct) if unit_ult(u) == "loi_bao" else 0.0 # Lôi Bạo Thể
+	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct") + ua)
 	return float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
 
 
@@ -627,12 +649,13 @@ static func line_cells(line_ids: Array) -> Array:
 	return out
 
 
-## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. pts > 1: vào thẳng tu vi đó (cửa hàng).
+## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. Tu vi khởi đầu = max(pts, phẩm + 1) (pts > 1: cửa hàng).
 ## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit.
 ## board_el: linh căn theo viền vòng Bát Quái (chiêu mộ); Căn Cốt vẫn ghi đè nếu đang có hiệu lực. Trả về đệ tử đó.
 func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, board_el := "", q := 0) -> Dictionary:
 	var u := make_unit(sect, r)
 	u.q = q
+	pts = maxi(pts, q + 1)
 	if el != "":
 		u.el = el
 	else:
@@ -658,8 +681,7 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, 
 func _apply_starter_mods(u: Dictionary) -> void:
 	var add := int(mods.get("start_unit_pts", 0))
 	if add > 0:
-		u.pts = int(u.pts) + add
-		u.realm = realm_for(u.pts)
+		set_pts(u, int(u.pts) + add)
 
 
 ## Căn Cốt: đệ tử đầu tiên vào tông môn trong ván (không tính món mua có sẵn linh căn) mang linh căn
@@ -672,16 +694,36 @@ func _apply_can_cot(u: Dictionary) -> void:
 	add_log("Thiên Phú: %s mang linh căn %s." % [VK.SECT[u.sect].name, u.el])
 
 
-## Đặt tu vi cho u (cửa hàng, đan dược): cập nhật cảnh giới; lần đầu qua Trúc Cơ thì mở bảng chọn bị động;
-## lần đầu tới Kết Đan thì ghi thống kê.
-func set_pts(u: Dictionary, pts: int) -> void:
+## Đặt tu vi cho u (cửa hàng, đan dược, Truyền Công), tối đa VIEN_MAN_PTS. Cảnh giới KHÔNG tự lên (cần đan đột phá);
+## auto_realm = true (Admin, test): lên thẳng cảnh giới theo tu vi như đã dùng đủ đan.
+func set_pts(u: Dictionary, pts: int, auto_realm := false) -> void:
+	u.pts = clampi(pts, 1, VIEN_MAN_PTS)
+	if auto_realm:
+		_raise_realm(u, maxi(int(u.realm), realm_for(int(u.pts))))
+
+
+## Lên cảnh giới r (> hiện tại): lần đầu qua Trúc Cơ mở bảng chọn bị động; lần đầu tới Kết Đan ghi thống kê.
+func _raise_realm(u: Dictionary, r: int) -> void:
 	var old_realm: int = int(u.realm)
-	u.pts = pts
-	u.realm = realm_for(pts)
-	if old_realm == 0 and int(u.realm) >= 1:
+	if r <= old_realm:
+		return
+	u.realm = r
+	add_log("%s đột phá %s!" % [VK.SECT[u.sect].name, VK.REALMS[r]])
+	if BOON_ON:
+		for rr in range(old_realm + 1, r + 1):
+			queue_boons(u, rr)
+	elif old_realm == 0 and r >= 1:
 		offer_truc_co(u)
-	if int(u.realm) == 2 and old_realm < 2:
-		stats.ket_dan.append(VK.SECT[u.sect].ult[0])
+	if r == 2 and not BOON_ON: # có thẻ đột phá: ghi lúc chọn thần thông (choose_passive)
+		stats.ket_dan.append(VK.ult_name(unit_ult(u)))
+
+
+## Đột phá bằng đan: u phải đang Viên Mãn (bình cảnh) và chưa tới Kết Đan. Trả true nếu lên cảnh giới.
+func breakthrough(u: Dictionary) -> bool:
+	if break_pill(u) == "":
+		return false
+	_raise_realm(u, int(u.realm) + 1)
+	return true
 
 
 # ---------- đội hình: xếp tự do trong khu vực chuẩn bị ----------
@@ -849,11 +891,45 @@ func wave_end_reward(res: String) -> int:
 
 
 # ---------- hợp thành & cảnh giới ----------
-## "Luyện Khí tầng 3", "Trúc Cơ", "Kết Đan".
+## "Luyện Khí tầng 3", "Trúc Cơ", "Kết Đan"; đủ mốc (bình cảnh) thì "<cảnh giới> Viên Mãn".
 static func realm_name(u) -> String:
+	if bottleneck(u):
+		return "%s Viên Mãn" % VK.REALMS[int(u.realm)]
 	if int(u.realm) == 0:
 		return "Luyện Khí tầng %d" % int(u.pts)
 	return VK.REALMS[int(u.realm)]
+
+
+## Mốc tu vi phải đạt ở cảnh giới realm (đủ mốc = Viên Mãn).
+static func realm_cap(realm: int) -> int:
+	return [TRUC_CO_PTS, KET_DAN_PTS, VIEN_MAN_PTS][clampi(realm, 0, 2)]
+
+
+## Mốc của cảnh giới trước (đáy thanh tiến độ).
+static func realm_floor(realm: int) -> int:
+	return [0, TRUC_CO_PTS, KET_DAN_PTS][clampi(realm, 0, 2)]
+
+
+## Đang Viên Mãn (đủ mốc cảnh giới hiện tại): không nhận hợp thành tới khi đột phá.
+static func bottleneck(u) -> bool:
+	return int(u.pts) >= realm_cap(int(u.realm))
+
+
+## Đan cần để đột phá (id trong items.json); rỗng nếu chưa Viên Mãn hoặc đã Kết Đan (trần).
+static func break_pill(u) -> String:
+	if int(u.realm) >= BREAK_PILL.size() or not bottleneck(u):
+		return ""
+	return BREAK_PILL[int(u.realm)]
+
+
+## Các đan đột phá đang có người cần (Phường Thị đảm bảo bày bán).
+func needed_pills() -> Array:
+	var out := []
+	for u in units:
+		var p := break_pill(u)
+		if p != "" and not out.has(p):
+			out.append(p)
+	return out
 
 
 static func realm_for(pts: int) -> int:
@@ -864,22 +940,12 @@ static func realm_for(pts: int) -> int:
 	return 0
 
 
-## Tu vi tối thiểu của người yếu hơn khi người mạnh hơn có tu vi hi_pts (bình cảnh; 0 = không giới hạn).
-static func merge_min_pts(hi_pts: int) -> int:
-	match realm_for(hi_pts):
-		2:
-			return MERGE_MIN_KET_DAN
-		1:
-			return MERGE_MIN_TRUC_CO
-	return 0
+## Người nhận có tu vi pts ở cảnh giới realm còn nhận hợp thành được không (chưa Viên Mãn).
+static func merge_ok(pts: int, realm: int) -> bool:
+	return pts < realm_cap(realm)
 
 
-## Hai người tu vi a, b có qua được bình cảnh không (dùng chung cho can_merge và fit_cap_plan).
-static func merge_ok(pts_a: int, pts_b: int) -> bool:
-	return mini(pts_a, pts_b) >= merge_min_pts(maxi(pts_a, pts_b))
-
-
-## Lý do không hợp được (khác môn, bình cảnh); rỗng nếu hợp được (hoặc thiếu người / cùng người — can_merge lo).
+## Lý do không hợp được (khác môn, người nhận đang Viên Mãn); rỗng nếu hợp được (hoặc thiếu người / cùng người — can_merge lo).
 func merge_block_reason(target_id: int, donor_id: int) -> String:
 	var t = get_unit(target_id)
 	var d = get_unit(donor_id)
@@ -887,13 +953,16 @@ func merge_block_reason(target_id: int, donor_id: int) -> String:
 		return ""
 	if t.sect != d.sect:
 		return "Chỉ hợp được đệ tử cùng môn"
-	if merge_ok(int(t.pts), int(d.pts)):
+	if BOON_ON and (has_pending(t) or has_pending(d)): # BOON_ON = false: giữ luật cũ (hợp được khi còn bảng chọn)
+		return "Còn lựa chọn đột phá chưa xong"
+	if merge_ok(int(t.pts), int(t.realm)):
 		return ""
-	var hi: int = maxi(int(t.pts), int(d.pts))
-	return "%s chỉ hợp với người tu vi ≥ %d" % [VK.REALMS[realm_for(hi)], merge_min_pts(hi)]
+	if int(t.realm) >= BREAK_PILL.size():
+		return "%s: đã tới trần tu vi" % realm_name(t)
+	return "%s: cần %s để đột phá" % [realm_name(t), Shop.item(BREAK_PILL[int(t.realm)]).name]
 
 
-## Chỉ hợp được đệ tử cùng môn và phải qua bình cảnh (luật 2026-12-11).
+## Chỉ hợp được đệ tử cùng môn, người nhận chưa Viên Mãn (luật 2026-12-16).
 func can_merge(target_id: int, donor_id: int) -> bool:
 	var t = get_unit(target_id)
 	var d = get_unit(donor_id)
@@ -953,8 +1022,8 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	var t = get_unit(target_id)
 	var d = get_unit(donor_id)
 	var s: Dictionary = VK.SECT[t.sect]
-	var pts_to: int = int(t.pts) + merge_gain(d)
-	var realm_to := realm_for(pts_to)
+	var pts_to: int = mini(VIEN_MAN_PTS, int(t.pts) + merge_gain(d))
+	var realm_to: int = int(t.realm) # cảnh giới chỉ lên bằng đan đột phá
 	var cross: bool = t.sect != d.sect
 	var qe := merged_q_el(t, d)
 	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
@@ -982,13 +1051,15 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 			capped.append(id)
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
 	var sim := {"sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
-	var left := -1
-	if realm_to == 0:
-		left = TRUC_CO_PTS - pts_to
-	elif realm_to == 1:
-		left = KET_DAN_PTS - pts_to
+	var left: int = maxi(0, realm_cap(realm_to) - pts_to)
+	var pill := break_pill(sim)
 	var tk: Array = Actives.merged(t, d)
+	var mb: Dictionary = Actives.merged_buffs(t, d, tk[0])
+	var mh: Dictionary = Actives.merged_hoa(t, d, tk[0])
 	return {
+		"buffs_to": mb.buffs.map(func(e): return String(e.id)), "buffs_lost": mb.lost,
+		"hoa_from": Actives.is_hoa(t), "hoa_to": bool(mh.hoa), "hoa_lost": mh.lost,
+		"ult_lost": VK.ult_name(String(d.get("ult", ""))) if String(d.get("ult", "")) != "" and merged_ult(t, d) != String(d.get("ult", "")) else "",
 		"sect": t.sect, "pts_from": int(t.pts), "pts_to": pts_to,
 		"pct_from": int(round((pts_mult(t) - 1.0) * 100.0)),
 		"pct_to": int(round((pts_mult({"pts": pts_to}) - 1.0) * 100.0)),
@@ -1002,12 +1073,24 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"hp_from": ceili(u_max_hp(t)), "hp_to": ceili(u_max_hp(sim)),
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
 		"tk_from": Actives.unit_tk(t), "tk_lv_from": Actives.unit_lv(t), "tk_to": tk[0], "tk_lv_to": tk[1],
-		"ult": s.ult[0] if int(t.realm) < 2 and realm_to == 2 else "",
-		"left": left,
+		"ult": VK.ult_name(merged_ult(t, d)) if int(t.realm) >= 2 and String(t.get("ult", "")) == "" and String(d.get("ult", "")) != "" else "",
+		"left": left, "vien_man": left == 0, "pill": Shop.item(pill).name if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
 		"cross": cross, "sect_to": s.name, "sect_from": VK.SECT[d.sect].name,
 		"q_from": int(t.get("q", 0)), "q_to": int(qe[0]), "el_from": t.el, "el_to": qe[1],
 	}
+
+
+## Thần thông sau khi hợp d vào t (spec v2 §5.1): đích đã có thì giữ; đích chưa có mà nguồn có thì lấy của nguồn chỉ
+## khi đích đã Kết Đan (cách (a)) và cùng môn. Hợp thành không cấp lượt mới.
+static func merged_ult(t, d) -> String:
+	var tu: String = String(t.get("ult", ""))
+	if tu != "":
+		return tu
+	var du: String = String(d.get("ult", ""))
+	if du != "" and int(t.get("realm", 0)) >= 2 and VK.ULTS.has(du) and String(VK.ULTS[du].sect) == String(t.sect):
+		return du
+	return ""
 
 
 ## Các dòng chữ ngắn mô tả bản xem trước (dùng cho nhãn khi kéo và nút hợp thành).
@@ -1017,13 +1100,13 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 	var lines := ["Tu vi %d→%d · Máu %d→%d · Công %.1f→%.1f" % [p.pts_from, p.pts_to, p.hp_from, p.hp_to, p.atk_from, p.atk_to]]
 	if p.realm_to > p.realm_from:
 		var t := "Đột phá %s" % p.name_to
-		if p.ult != "":
-			t += " · thần thông %s" % p.ult
 		if p.get("truc_co", false):
 			t += " · chọn 1 bị động mới"
 		lines.append(t)
 	elif p.left > 0:
-		lines.append("%s · còn %d lần → %s" % [p.name_to, p.left, VK.REALMS[p.realm_to + 1]])
+		lines.append("%s · còn %d tu vi → Viên Mãn" % [p.name_to, p.left])
+	elif String(p.get("pill", "")) != "":
+		lines.append("%s · cần %s để đột phá" % [p.name_to, p.pill])
 	else:
 		lines.append(p.name_to)
 	var tk_to := String(p.get("tk_to", ""))
@@ -1032,6 +1115,16 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 			lines.append("Tuyệt kĩ %s → Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
 		else:
 			lines.append("Tuyệt kĩ đổi: %s Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
+	if bool(p.get("hoa_to", false)) and not bool(p.get("hoa_from", false)) and tk_to != "":
+		lines.append("Nhận Hoá: %s" % Actives.hoa_name(tk_to))
+	if String(p.get("ult", "")) != "":
+		lines.append("Nhận thần thông: %s" % p.ult)
+	var lost: Array = p.get("buffs_lost", []).map(func(b): return Actives.buff_name(b))
+	lost.append_array(p.get("hoa_lost", []).map(func(n): return "Hoá " + String(n)))
+	if String(p.get("ult_lost", "")) != "":
+		lost.append("thần thông " + String(p.ult_lost))
+	if not lost.is_empty():
+		lines.append("Mất: " + ", ".join(lost))
 	var owner := {"sect": String(p.get("sect", ""))}
 	for e in p.get("leveled", []):
 		var st: String = Passives.stat_note(e[0], 1, Passives.stat_active(owner, e[0]))
@@ -1059,8 +1152,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var d = get_unit(donor_id)
 	var gain: int = merge_gain(d)
 	first_merge_used = true
-	var old_realm: int = t.realm
-	t.pts += gain
+	t.pts = mini(VIEN_MAN_PTS, int(t.pts) + gain)
 	var cross: bool = t.sect != d.sect
 	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
 	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
@@ -1073,8 +1165,20 @@ func merge(target_id: int, donor_id: int) -> bool:
 			changes.append("%s Lv%d" % [skill_name(id), int(after[id])])
 	t.skills = after
 	var tk: Array = Actives.merged(t, d)
+	var mb: Dictionary = Actives.merged_buffs(t, d, tk[0]) # cách (a): buff của nguồn nhận ở mốc cao hơn đích bị bỏ
+	var mh: Dictionary = Actives.merged_hoa(t, d, tk[0]) # Hoá đi theo chiêu; cách (a) như buff
 	t.tk = tk[0]
 	t.tk_lv = tk[1]
+	t.tk_buffs = mb.buffs
+	if bool(mh.hoa) and not Actives.is_hoa(t):
+		changes.append("nhận Hoá %s" % Actives.hoa_name(tk[0]))
+	t.tk_hoa = bool(mh.hoa)
+	t.tk_hoa_realm = int(mh.realm)
+	t.ult = merged_ult(t, d)
+	var lost: Array = mb.lost.map(func(b): return Actives.buff_name(b))
+	lost.append_array(mh.lost.map(func(n): return "Hoá " + String(n)))
+	if not lost.is_empty():
+		changes.append("mất " + ", ".join(lost))
 	var qe := merged_q_el(t, d)
 	if int(qe[0]) != int(t.get("q", 0)) or qe[1] != t.el:
 		changes.append("phẩm %s, linh căn %s" % [VK.QUALITY[int(qe[0])].name, qe[1]])
@@ -1086,7 +1190,6 @@ func merge(target_id: int, donor_id: int) -> bool:
 		t.row = d.row
 	_move_dmg(donor_id, t.id)
 	remove_unit(donor_id)
-	t.realm = realm_for(t.pts)
 	sel = t.id
 	stats.merges += 1
 	var msg := "Hợp thành %s: tu vi %d" % [VK.SECT[t.sect].name, t.pts]
@@ -1095,12 +1198,8 @@ func merge(target_id: int, donor_id: int) -> bool:
 	if not changes.is_empty():
 		msg += ", " + ", ".join(changes)
 	add_log(msg + ".")
-	if t.realm > old_realm:
-		add_log("%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]])
-		if old_realm == 0 and t.realm >= 1:
-			offer_truc_co(t)
-		if t.realm == 2:
-			stats.ket_dan.append(VK.SECT[t.sect].ult[0])
+	if break_pill(t) != "":
+		add_log("%s %s: cần %s để đột phá." % [VK.SECT[t.sect].name, realm_name(t), Shop.item(break_pill(t)).name])
 	return true
 
 
@@ -1116,18 +1215,128 @@ var offer_reroll_used := false
 
 func can_reroll_offer(unit_id: int) -> bool:
 	var u = get_unit(unit_id)
-	return bool(mods.get("offer_reroll", false)) and not offer_reroll_used and u != null and not u.choice.is_empty()
+	if u == null or u.choice.is_empty() or String(u.choice[0]).begins_with("ult:"):
+		return false # bảng thần thông Kết Đan cố định (3 thần thông của môn): rút lại vô ích, không tiêu Tái Ngộ
+	return bool(mods.get("offer_reroll", false)) and not offer_reroll_used
 
 
-## Tái Ngộ: rút lại bảng chọn Trúc Cơ của đệ tử (1 lần mỗi ván, luồng skill_rng).
+## Tái Ngộ: rút lại bảng chọn đang hiện của đệ tử (1 lần mỗi ván). Lượt tuyệt kĩ rút bằng boon_rng, lượt bị động bằng
+## skill_rng; thử vài lần để ra bộ thẻ khác bộ cũ (kho quá ít thì có thể trùng).
 func reroll_offer(unit_id: int) -> bool:
 	if not can_reroll_offer(unit_id):
 		return false
 	offer_reroll_used = true
 	var u = get_unit(unit_id)
-	u.choice = Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
+	var old: Array = u.choice.duplicate()
+	var head := boon_head(u)
+	for i in 8:
+		u.choice = _draw_boon(u, head) if not head.is_empty() else Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
+		if u.choice != old:
+			break
 	add_log("Tái Ngộ: rút lại bảng chọn của %s." % VK.SECT[u.sect].name)
 	return true
+
+
+# ---------- thẻ đột phá (Boon) ----------
+## Mỗi lần lên cảnh giới realm: lượt tuyệt kĩ rồi lượt bị động (Trúc Cơ: công pháp + ngũ hành; Kết Đan: 1 trong 3 thần thông).
+func queue_boons(u: Dictionary, realm: int) -> void:
+	if not u.has("boons"):
+		u.boons = []
+	u.boons.append({"realm": realm, "kind": "tk"})
+	u.boons.append({"realm": realm, "kind": "pas"})
+	_advance_boons(u)
+
+
+## Lượt đang hiện (hoặc sắp hiện) của u; {} nếu không còn lượt.
+static func boon_head(u) -> Dictionary:
+	var q: Array = u.get("boons", [])
+	return q[0] if not q.is_empty() else {}
+
+
+## Rút thẻ cho lượt head (chỉ gọi khi lượt lên đầu hoặc Tái Ngộ).
+func _draw_boon(u: Dictionary, head: Dictionary) -> Array:
+	if String(head.get("kind", "")) == "tk":
+		return Actives.offer_tk(u, boon_rng)
+	if int(head.get("realm", 1)) >= 2:
+		return Passives.offer_ult(u)
+	return Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
+
+
+## Lượt đầu chưa có thẻ thì rút; lượt không còn thẻ nào thì bỏ qua. Chờ xong bảng giữ/thay (swap) mới rút lượt kế.
+func _advance_boons(u: Dictionary) -> void:
+	if not u.choice.is_empty() or not u.get("swap", []).is_empty():
+		return
+	var q: Array = u.get("boons", [])
+	while not q.is_empty():
+		var cards := _draw_boon(u, q[0])
+		if cards.is_empty():
+			q.pop_front()
+			continue
+		u.choice = cards
+		var what := "tuyệt kĩ" if String(q[0].kind) == "tk" else ("thần thông" if int(q[0].realm) >= 2 else "bị động")
+		add_log("%s đột phá %s: chọn 1 trong %d thẻ %s." % [VK.SECT[u.sect].name, VK.REALMS[int(q[0].realm)], cards.size(), what])
+		return
+
+
+## Chọn thẻ card ở lượt tuyệt kĩ đang hiện của u. False nếu không đúng lượt / thẻ không có trong bảng (không đổi gì).
+## replace = id buff cũ bị thay khi thẻ Tăng lực đến lúc đã đủ ô (bắt buộc trong trường hợp đó, xem needs_replace).
+## ver = choice_ver lúc giao diện hiện bảng (−1 = không kiểm); khác phiên bản hiện tại thì từ chối (nhấn kép / thẻ cũ).
+func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
+	var u = get_unit(unit_id)
+	if u == null or String(boon_head(u).get("kind", "")) != "tk" or not u.choice.has(card):
+		return false
+	if ver >= 0 and ver != choice_ver(u):
+		return false
+	if needs_replace(u, card) and not Actives.unit_buffs(u).has(replace):
+		return false
+	var realm := int(boon_head(u).realm)
+	var lv := Actives.unit_lv(u)
+	if card == "tkh":
+		u.tk_hoa = true
+		u.tk_hoa_realm = realm
+		add_log("%s hoá tuyệt kĩ thành %s." % [VK.SECT[u.sect].name, Actives.hoa_name(Actives.unit_tk(u))])
+	elif card.begins_with("tkb:"):
+		var b := card.substr(4)
+		if b == "lv":
+			u.tk_lv = mini(VK.TK_MAX_LV, lv + 1)
+		elif needs_replace(u, card):
+			var i: int = Actives.unit_buffs(u).find(replace)
+			u.tk_buffs[i] = {"id": b, "realm": realm}
+			add_log("%s bỏ %s." % [VK.SECT[u.sect].name, Actives.buff_name(replace)])
+		else:
+			u.tk_buffs.append({"id": b, "realm": realm})
+		add_log("%s nhận %s cho %s." % [VK.SECT[u.sect].name, Actives.buff_name(b), Actives.tk_name(Actives.unit_tk(u))])
+	elif card.begins_with("tks:"):
+		var rest := card.substr(4)
+		var s := rest.get_slice("+", 0)
+		u.tk = s
+		u.tk_lv = mini(VK.TK_MAX_LV, lv + 1)
+		u.tk_buffs = Actives.fix_buffs(s, u.get("tk_buffs", []))
+		if rest.contains("+") and u.tk_buffs.size() < VK.TK_BUFF_SLOTS:
+			u.tk_buffs.append({"id": rest.get_slice("+", 1), "realm": realm})
+		add_log("%s đổi tuyệt kĩ sang %s Lv%d." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u), int(u.tk_lv)]) # đã Hoá thì giữ Hoá ở chiêu mới
+	else:
+		return false
+	u.choice = []
+	u.boons.pop_front()
+	_advance_boons(u)
+	return true
+
+
+## Thẻ Tăng lực card (không phải Thăng Cấp) cần chọn buff cũ để thay vì u đã đủ VK.TK_BUFF_SLOTS buff.
+static func needs_replace(u, card: String) -> bool:
+	return card.begins_with("tkb:") and card != "tkb:lv" and Actives.unit_buffs(u).size() >= VK.TK_BUFF_SLOTS
+
+
+## Phiên bản bảng chọn đang hiện của u: đổi khi rút / rút lại / sang lượt. Giao diện gửi kèm khi chọn để chặn
+## nhấn kép hoặc thẻ của bảng đã thay (pick_boon / choose_passive tham số ver).
+static func choice_ver(u) -> int:
+	return hash([u.get("choice", []), u.get("boons", []).size(), u.get("swap", []).size(), u.get("skills", {}).size(), u.get("tk_buffs", []).size(), int(u.get("tk_lv", 1))])
+
+
+## Còn lựa chọn (thẻ đột phá, bảng chọn, giữ/thay) chưa xong.
+static func has_pending(u) -> bool:
+	return not u.choice.is_empty() or not u.get("swap", []).is_empty() or not u.get("boons", []).is_empty()
 
 
 ## ---------- giới hạn đệ tử ----------
@@ -1159,11 +1368,11 @@ func can_begin_battle() -> bool:
 ## Kế hoạch "Tự sắp xếp" để về đúng giới hạn: mỗi bước {"op": "merge", "t", "d"} hoặc {"op": "tan", "id"}.
 ## Ưu tiên hợp cùng môn (người yếu nhất vào người mạnh nhất cùng môn); hết cặp cùng môn thì tán công người yếu nhất.
 ## "Yếu" = phẩm thấp, rồi tu vi thấp, rồi id lớn (vào sau). Không đổi trạng thái — fit_cap() mới thực hiện.
-## Chỉ chọn cặp qua bình cảnh (merge_ok trên tu vi giả lập; tu vi cộng như merge_gain, kể cả Ngộ Tính lần hợp đầu).
+## Chỉ chọn người nhận chưa Viên Mãn (merge_ok trên tu vi giả lập; tu vi cộng như merge_gain, kể cả Ngộ Tính lần hợp đầu).
 func fit_cap_plan() -> Array:
 	var plan := []
 	var bonus_left := not first_merge_used
-	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts)})
+	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts), "realm": int(u.realm), "busy": BOON_ON and has_pending(u)})
 	var weaker := func(a, b): # a yếu hơn b?
 		if a.q != b.q:
 			return a.q < b.q
@@ -1177,9 +1386,9 @@ func fit_cap_plan() -> Array:
 		for d in left: # yếu nhất trước
 			for i in range(left.size() - 1, -1, -1): # mạnh nhất cùng môn
 				var t = left[i]
-				if t.id != d.id and t.sect == d.sect and merge_ok(int(t.pts), int(d.pts)):
+				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and merge_ok(int(t.pts), int(t.realm)):
 					step = {"op": "merge", "t": t.id, "d": d.id}
-					t.pts += d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0)
+					t.pts = mini(VIEN_MAN_PTS, t.pts + d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0))
 					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q_el)
 					bonus_left = false
 					break
@@ -1221,7 +1430,7 @@ func fit_cap() -> void:
 
 ## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
 func pending_choice_ids() -> Array:
-	return units.filter(func(u): return not u.choice.is_empty() or not u.get("swap", []).is_empty()).map(func(u): return u.id)
+	return units.filter(func(u): return has_pending(u)).map(func(u): return u.id)
 
 
 ## Tách bị động sau khi đổi (after) theo trần MAX_PASSIVES: bị động đã có (before) luôn giữ (kể cả lên cấp);
@@ -1269,24 +1478,36 @@ func resolve_swap(unit_id: int, replace_id: String) -> bool:
 	var e: Array = u.swap.pop_front()
 	if replace_id == "":
 		add_log("%s giữ nguyên bị động, bỏ %s." % [VK.SECT[u.sect].name, skill_name(e[0])])
-		return true
-	u.skills.erase(replace_id)
-	u.skills[e[0]] = mini(VK.MAX_LV, int(e[1]))
-	add_log("%s bỏ %s, học %s Lv%d." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0]), int(e[1])])
+	else:
+		u.skills.erase(replace_id)
+		u.skills[e[0]] = mini(VK.MAX_LV, int(e[1]))
+		add_log("%s bỏ %s, học %s Lv%d." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0]), int(e[1])])
+	_advance_boons(u)
 	return true
 
 
 ## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill mới nhận Lv1, đã có thì +1 cấp. False nếu không hợp lệ.
-func choose_passive(unit_id: int, skill_id: String) -> bool:
+func choose_passive(unit_id: int, skill_id: String, ver := -1) -> bool:
 	var u = get_unit(unit_id)
-	if u == null or not u.choice.has(skill_id):
+	if u == null or not u.choice.has(skill_id) or String(boon_head(u).get("kind", "pas")) != "pas":
+		return false
+	if ver >= 0 and ver != choice_ver(u):
 		return false
 	u.choice = []
+	if not u.get("boons", []).is_empty():
+		u.boons.pop_front()
+	if skill_id.begins_with("ult:"): # thần thông Kết Đan
+		u.ult = skill_id.substr(4)
+		stats.ket_dan.append(VK.ult_name(u.ult))
+		add_log("%s ngưng tụ thần thông %s." % [VK.SECT[u.sect].name, VK.ult_name(u.ult)])
+		_advance_boons(u)
+		return true
 	if not u.skills.has(skill_id) and u.skills.size() >= MAX_PASSIVES:
-		queue_swap(u, [[skill_id, 1]]) # đủ bị động: hỏi giữ nguyên hay thay
+		queue_swap(u, [[skill_id, 1]]) # đủ bị động: hỏi giữ nguyên hay thay (xong mới rút lượt kế)
 		return true
 	u.skills[skill_id] = mini(VK.MAX_LV, int(u.skills.get(skill_id, 0)) + 1) # đã có (do hợp thành giữa chừng) thì +1 cấp
 	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
+	_advance_boons(u)
 	return true
 
 
@@ -1294,15 +1515,22 @@ func choose_passive(unit_id: int, skill_id: String) -> bool:
 ## hàng chờ giữ/thay: thay bị động cấp thấp nhất nếu bị động mới cấp cao hơn, không thì giữ nguyên.
 func auto_choose_all() -> void:
 	for u in units:
-		if not u.choice.is_empty():
-			choose_passive(u.id, u.choice[0])
-		while not u.get("swap", []).is_empty():
-			var e: Array = u.swap[0]
-			var low := ""
-			for id in u.skills:
-				if low == "" or int(u.skills[id]) < int(u.skills[low]):
-					low = id
-			resolve_swap(u.id, low if low != "" and int(e[1]) > int(u.skills[low]) else "")
+		var guard := 0
+		while guard < 32 and (not u.choice.is_empty() or not u.get("swap", []).is_empty()):
+			guard += 1
+			if not u.choice.is_empty():
+				if String(boon_head(u).get("kind", "pas")) == "tk":
+					var c0: String = u.choice[0] # thẻ đầu = Tăng lực; đủ ô buff thì thay buff cũ nhất
+					pick_boon(u.id, c0, Actives.unit_buffs(u)[0] if needs_replace(u, c0) else "")
+				else:
+					choose_passive(u.id, u.choice[0])
+			while not u.get("swap", []).is_empty():
+				var e: Array = u.swap[0]
+				var low := ""
+				for id in u.skills:
+					if low == "" or int(u.skills[id]) < int(u.skills[low]):
+						low = id
+				resolve_swap(u.id, low if low != "" and int(e[1]) > int(u.skills[low]) else "")
 
 
 # ---------- trận ----------
@@ -1399,5 +1627,6 @@ func finish_wave(res: String) -> void:
 	qi = false
 	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
 	shop.boss_bonus = res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1)
+	shop.need_pills = needed_pills()
 	shop.on_wave_end()
 	phase = "prep"

@@ -37,6 +37,14 @@ func arena(specs: Array) -> Array:
 	return [b, add_dummy(b, 3.5, 1.0)]
 
 
+## Gắn tay hiệu ứng effs cho đệ tử u trong trận (kiểu cũ không còn bị động nào dùng sau khi làm lại công pháp,
+## spec 2026-12-16 v2 §4.2 — vẫn giữ mã và kiểm thử).
+func inject(u, effs: Array) -> void:
+	for e in effs:
+		e["src"] = "test." + String(e.type)
+	PassiveFx.setup(u, effs)
+
+
 ## Thêm một yêu đứng im, không đánh, máu khổng lồ.
 func add_dummy(b, pos: float, row: float):
 	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
@@ -60,6 +68,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Game.BOON_ON = false # bảng chọn Trúc Cơ kiểu cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	Battle.TK_ON = false # tuyệt kĩ có bài riêng (active_test.gd); tắt để số đo bị động không lệch
 	test_data()
 	test_passives()
@@ -296,12 +305,13 @@ func test_truc_co() -> void:
 	var g = Game.new(21)
 	var a = g.make_unit("kiem")
 	a.skills = {"kiem.a": 1}
-	a.pts = 5
+	a.pts = 4
 	var b = g.make_unit("kiem")
 	b.skills = {}
 	g.units.append_array([a, b])
-	check(a.choice.is_empty(), "Trước khi đột phá: chưa có lựa chọn")
 	g.merge(a.id, b.id)
+	check(a.choice.is_empty() and a.realm == 0, "Viên Mãn, trước khi đột phá: chưa có lựa chọn")
+	g.breakthrough(a)
 	check(a.realm == 1 and a.choice.size() == 3, "Đột phá Trúc Cơ: 3 lựa chọn (2 theo môn + 1 theo hành)")
 	check(a.choice[2] == VK.HANH_ID[a.el], "Lựa chọn thứ 3 là skill ngũ hành đúng linh căn")
 	check(g.pending_choice_ids() == [a.id], "pending_choice_ids liệt kê đệ tử còn lựa chọn")
@@ -316,14 +326,15 @@ func test_truc_co() -> void:
 	var g4 = Game.new(24)
 	var h = g4.make_unit("kiem")
 	h.skills = {"kiem.a": 1}
-	h.pts = 5
+	h.pts = 4
 	var h2 = g4.make_unit("kiem")
 	h2.skills = {}
 	var h3 = g4.make_unit("kiem")
 	h3.skills = {"kiem.tru_tien": 2}
-	h3.pts = Game.MERGE_MIN_TRUC_CO # qua bình cảnh: Trúc Cơ chỉ hợp với người tu vi ≥ 3
+	h3.pts = 3
 	g4.units.append_array([h, h2, h3])
 	g4.merge(h.id, h2.id)
+	g4.breakthrough(h)
 	h.choice = ["kiem.tru_tien"]
 	g4.merge(h.id, h3.id)
 	check(h.skills.get("kiem.tru_tien", 0) == 2, "Hợp thành xong: đã có kiem.tru_tien Lv2")
@@ -336,23 +347,25 @@ func test_truc_co() -> void:
 	print("== Trúc Cơ: tự chọn cho bot")
 	var g2 = Game.new(22)
 	var c = g2.make_unit("loi")
-	c.pts = 5
+	c.pts = 4
 	var e = g2.make_unit("loi")
 	g2.units.append_array([c, e])
 	g2.merge(c.id, e.id)
+	g2.breakthrough(c)
 	var first: String = c.choice[0]
 	g2.auto_choose_all()
 	check(c.skills.has(first) and c.choice.is_empty(), "auto_choose_all chọn skill theo môn đầu tiên trong bảng")
 
-	print("== Trúc Cơ: nhảy thẳng lên Kết Đan vẫn có bảng chọn")
+	print("== Trúc Cơ: đột phá liên tiếp lên Kết Đan vẫn có bảng chọn")
 	var g3 = Game.new(23)
 	var f = g3.make_unit("the")
-	f.pts = Game.MERGE_MIN_TRUC_CO # vẫn Luyện Khí; qua bình cảnh với người tu vi 10
+	f.pts = 3
 	var big = g3.make_unit("the")
 	big.pts = 10
 	g3.units.append_array([f, big])
 	g3.merge(f.id, big.id)
-	check(f.realm == 2 and f.choice.size() > 0, "Từ Luyện Khí lên thẳng Kết Đan: vẫn được chọn bị động")
+	check(f.realm == 0 and g3.breakthrough(f) and g3.breakthrough(f), "Tu vi 13 ở Luyện Khí: hai lần đột phá liên tiếp")
+	check(f.realm == 2 and f.choice.size() > 0, "Từ Luyện Khí lên Kết Đan: vẫn được chọn bị động")
 
 	print("== Trúc Cơ: skill_rng không làm lệch luồng của bàn")
 	var s1 = Game.new(30)
@@ -360,51 +373,54 @@ func test_truc_co() -> void:
 	for gg in [s1, s2]:
 		gg.units.append(gg.make_unit("kiem"))
 		gg.units.append(gg.make_unit("kiem"))
-		gg.units[0].pts = 5
-	s1.merge(s1.units[0].id, s1.units[1].id) # s1 đột phá Trúc Cơ (dùng skill_rng), s2 thì không
+		gg.units[0].pts = 4
+	s1.merge(s1.units[0].id, s1.units[1].id)
+	s1.breakthrough(s1.units[0]) # s1 đột phá Trúc Cơ (dùng skill_rng), s2 thì không
 	check(s1.units[0].realm == 1 and s2.units[0].realm == 0, "s1 Trúc Cơ, s2 vẫn Luyện Khí")
 	check(s1.rng.randi() == s2.rng.randi(), "Sau khi đột phá, rng của bàn vẫn cùng dãy với ván không đột phá")
 	var s3 = Game.new(31)
 	var s4 = Game.new(31)
 	var x1 = s3.make_unit("the")
 	var x2 = s4.make_unit("the")
-	x1.pts = 5
-	x2.pts = 5
+	x1.pts = 4
+	x2.pts = 4
 	var y1 = s3.make_unit("the")
 	var y2 = s4.make_unit("the")
 	s3.units.append_array([x1, y1])
 	s4.units.append_array([x2, y2])
 	s3.merge(x1.id, y1.id)
 	s4.merge(x2.id, y2.id)
+	s3.breakthrough(x1)
+	s4.breakthrough(x2)
 	check(x1.choice == x2.choice, "Cùng seed, cùng thao tác → cùng bảng chọn Trúc Cơ")
 
 
 func test_set_pts() -> void:
-	print("== Trúc Cơ qua set_pts (cửa hàng/đan dược)")
+	print("== Trúc Cơ qua set_pts auto_realm (Admin/test)")
 	var g = Game.new(40)
 	var u = g.make_unit("dan")
 	g.units.append(u)
 	var before: int = u.skills.size()
-	g.set_pts(u, Game.TRUC_CO_PTS)
+	g.set_pts(u, Game.TRUC_CO_PTS, true)
 	check(u.realm == 1 and u.choice.size() == 3, "set_pts lên Trúc Cơ: có bảng chọn 3 phần tử")
 	check(u.skills.size() == before, "set_pts lên Trúc Cơ: không tự cấp thêm skill")
 	var snap: Array = u.choice.duplicate()
-	g.set_pts(u, Game.TRUC_CO_PTS + 1)
+	g.set_pts(u, Game.TRUC_CO_PTS + 1, true)
 	check(u.choice == snap, "Đã ở Trúc Cơ: không tạo lại bảng chọn")
 	g.choose_passive(u.id, snap[0])
-	g.set_pts(u, Game.TRUC_CO_PTS + 2)
+	g.set_pts(u, Game.TRUC_CO_PTS + 2, true)
 	check(u.choice.is_empty(), "Đã chọn xong, tăng tu vi trong Trúc Cơ: không mở bảng mới")
 	var g2 = Game.new(41)
 	var w = g2.make_unit("loi")
-	g2.set_pts(w, Game.KET_DAN_PTS)
+	g2.set_pts(w, Game.KET_DAN_PTS, true)
 	check(w.realm == 2 and w.choice.size() > 0, "set_pts nhảy thẳng Kết Đan: vẫn có bảng chọn")
 	var g3 = Game.new(40)
 	var u3 = g3.make_unit("dan")
-	g3.set_pts(u3, Game.TRUC_CO_PTS)
+	g3.set_pts(u3, Game.TRUC_CO_PTS, true)
 	check(u3.choice == snap, "Cùng seed → cùng bảng chọn qua set_pts")
 	var g4 = Game.new(42)
 	var r = g4.recruit("kiem", Game.TRUC_CO_PTS)
-	check(r.choice.size() == 3 and r.realm == 1, "recruit pts>1 (cửa hàng) lên Trúc Cơ: có bảng chọn")
+	check(r.realm == 0 and r.choice.is_empty() and g4.breakthrough(r) and r.choice.size() == 3 and r.realm == 1, "recruit tu vi 5: Viên Mãn, đột phá mới có bảng chọn")
 
 
 func test_fx_attack() -> void:
@@ -457,8 +473,9 @@ func test_fx_attack() -> void:
 	a2b[0].step()
 	check(absf((1e9 - e2c.hp) - 0.55 * a2b[0].units[0].dmg) < 0.01 and absf((1e9 - e2d.hp) - 0.55 * a2b[0].units[0].dmg) < 0.01, "Lv5: nảy ×2, mỗi đòn nảy 55%")
 
-	print("== Hiệu ứng: bạo kích (Vạn Hoa Kiếm Trận Lv3)")
-	var a3 := arena([["kiem", {"kiem.van_hoa": 3}, 3.0, 1.0]])
+	print("== Hiệu ứng: bạo kích (gắn tay 10%)")
+	var a3 := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a3[0].units[0], [{"type": "crit", "rate": 0.10, "mult": 2.5}])
 	run_attacks(a3[0], a3[0].units[0], 10)
 	check(vfx_count(a3[0], "sk_crit_hit") == 1 and absf((1e9 - a3[1].hp) - 11.5 * a3[0].units[0].dmg) < 0.01, "10 đòn: đúng 1 lần bạo kích (đòn 10), ×2,5 → 9d + 2,5d")
 
@@ -518,26 +535,31 @@ func test_fx_attack() -> void:
 		check(is_equal_approx(a8[1].slow_amt, pair[1]), "Định Thân Phù Lv%d: chậm %d%%" % [pair[0], int(pair[1] * 100)])
 
 	print("== Hiệu ứng: sát thương theo trạng thái mục tiêu")
-	var a9 := arena([["the", {"the.phuc_ma": 3}, 3.0, 1.0]])
+	var a9 := arena([["the", {}, 3.0, 1.0]])
 	var u9 = a9[0].units[0]
+	inject(u9, [{"type": "bonus_vs_status", "pct": 0.30}])
 	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 10.0), "Phục Ma: yêu bình thường → 10")
 	a9[1].stun_t = 1.0
 	check(is_equal_approx(PassiveFx.strike(a9[0], u9, a9[1], 10.0)[0], 13.0), "Phục Ma Lv3: yêu đang choáng +30% → 13")
-	var a9b := arena([["the", {"the.phuc_ma": 5}, 3.0, 1.0]])
+	var a9b := arena([["the", {}, 3.0, 1.0]])
+	inject(a9b[0].units[0], [{"type": "bonus_vs_status", "pct": 0.60}])
 	a9b[1].slow_t = 1.0
 	check(is_equal_approx(PassiveFx.strike(a9b[0], a9b[0].units[0], a9b[1], 10.0)[0], 16.0), "Phục Ma Lv5: yêu đang chậm +60% → 16")
-	var a10 := arena([["kiem", {"kiem.tru_tien": 3}, 3.0, 1.0]])
+	var a10 := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a10[0].units[0], [{"type": "execute", "pct": 0.50, "threshold": 0.30}])
 	a10[1].hp = a10[1].max_hp * 0.2
 	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 15.0), "Tru Tiên Lv3: yêu dưới 30% máu +50% → 15")
 	a10[1].hp = a10[1].max_hp * 0.35
 	check(is_equal_approx(PassiveFx.strike(a10[0], a10[0].units[0], a10[1], 10.0)[0], 10.0), "Tru Tiên Lv3: 35% máu chưa tới ngưỡng 30%")
-	var a10b := arena([["kiem", {"kiem.tru_tien": 5}, 3.0, 1.0]])
+	var a10b := arena([["kiem", {}, 3.0, 1.0]])
+	inject(a10b[0].units[0], [{"type": "execute", "pct": 1.00, "threshold": 0.40}])
 	a10b[1].hp = a10b[1].max_hp * 0.35
 	check(is_equal_approx(PassiveFx.strike(a10b[0], a10b[0].units[0], a10b[1], 10.0)[0], 20.0), "Tru Tiên Lv5: ngưỡng 40%, +100% → 20")
 
-	print("== Hiệu ứng: hồi máu khi đánh (Dịch Cân Kinh Lv3)")
-	var a11 := arena([["the", {"the.dich_can": 3}, 3.0, 1.0]])
+	print("== Hiệu ứng: hồi máu khi đánh (gắn tay 3 máu)")
+	var a11 := arena([["the", {}, 3.0, 1.0]])
 	var u11 = a11[0].units[0]
+	inject(u11, [{"type": "on_hit_heal", "flat": 3.0}])
 	u11.hp = u11.max_hp - 10.0
 	a11[0].step()
 	check(is_equal_approx(u11.hp, u11.max_hp - 7.0), "Mỗi đòn đánh hồi 3 máu")
@@ -566,7 +588,7 @@ func test_fx_defense() -> void:
 	for i in 20:
 		a2[0].hit(a2[1], u2, 5.0)
 	check(is_equal_approx(1000.0 - u2.hp, 16.0 * 5.0), "20 đòn, né 20%: đúng 4 đòn bị né (5, 10, 15, 20)")
-	check(vfx_count(a2[0], "sk_dodge") >= 1, "Phát vfx né")
+	check(vfx_count(a2[0], "lang_ba") >= 1, "Phát vfx né (Lăng Ba Vi Bộ: lang_ba)")
 
 	print("== Phòng thủ: giảm sát thương khi máu thấp (Hậu Thổ Lv3 / Lv5)")
 	var a3 := arena([["the", {"hanh.tho": 3}, 3.0, 1.0]])
@@ -907,7 +929,7 @@ func test_fx_heal() -> void:
 	print("== Đan sư: Cửu Chuyển Hoàn Hồn Đan")
 	var ar := arena([["dan", {}, 2.0, 1.0], ["kiem", {}, 3.0, 1.0]])
 	var rd = at(ar[0], "dan", 2.0, 1.0)
-	rd.ult = true
+	rd.ult = "cuu_chuyen"
 	var rk = at(ar[0], "kiem", 3.0, 1.0)
 	rk.hp = -1.0
 	ar[0].step()
@@ -1009,6 +1031,7 @@ func test_tree_unlock() -> void:
 	# Tái Ngộ
 	var gr = Game.new(9, {"offer_reroll": true})
 	var ur: Dictionary = gr.recruit("loi", 6)
+	gr.breakthrough(ur) # tu vi 6 ≥ mốc Trúc Cơ → đột phá mở bảng chọn
 	check(not ur.choice.is_empty() and gr.can_reroll_offer(ur.id), "Có bảng chọn → rút lại được")
 	check(gr.reroll_offer(ur.id) and not ur.choice.is_empty(), "Rút lại ra bảng mới")
 	check(not gr.can_reroll_offer(ur.id), "Mỗi ván 1 lần")
@@ -1066,23 +1089,21 @@ func test_innate() -> void:
 	PassiveFx.after_attack(ak0[0], ak0[0].units[0], [ak0[1]], [])
 	check(float(ak0[1].get("psn_t", 0.0)) == 0.0, "Kiếm không bị động: không gây độc")
 
-	print("== Chưởng Tâm Lôi (splash_up)")
-	check(VK.PASSIVES["loi.ho_the"].name == "Chưởng Tâm Lôi", "loi.ho_the đổi thành Chưởng Tâm Lôi")
-	var fx5: Dictionary = Passives.fx_at("loi.ho_the", 5)[0]
-	check(fx5.type == "splash_up" and is_equal_approx(fx5.r, 0.6) and is_equal_approx(fx5.pct, 0.30), "Lv5: +0,6 bán kính, +30%")
-	var fx1: Dictionary = Passives.fx_at("loi.ho_the", 1)[0]
-	check(is_equal_approx(fx1.pct, 0.05) and is_equal_approx(fx1.r, 0.1), "Lv1: 1/3 của Lv3")
-	var ac := arena([["loi", {"loi.ho_the": 5}, 3.0, 1.0]])
+	print("== Nổ lan cộng thêm (splash_up, gắn tay)")
+	check(VK.PASSIVES["loi.ho_the"].name == "Chưởng Tâm Lôi", "loi.ho_the vẫn tên Chưởng Tâm Lôi")
+	var ac := arena([["loi", {}, 3.0, 1.0]])
+	inject(ac[0].units[0], [{"type": "splash_up", "r": 0.6, "pct": 0.30}])
 	var cf = add_dummy(ac[0], 4.8, 1.0) # cách mục tiêu 1,3: ngoài 0,8 nhưng trong 0,8 + 0,6
 	ac[0].step()
-	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "Lv5: yêu cách 1,3 trúng lan 70%")
-	check(Passives.fx_text(fx5) != "", "splash_up có mô tả")
+	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 70%")
+	check(Passives.fx_text({"type": "splash_up", "r": 0.6, "pct": 0.3}) != "", "splash_up có mô tả")
 	check(Passives.icon("loi.ho_the") != null, "Chưởng Tâm Lôi có icon")
 
-	print("== Bạo Khí Đan Hương (lo_power)")
-	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan đổi thành Bạo Khí Đan Hương")
-	var al := arena([["dan", {"dan.kim_dan": 5}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
+	print("== Lò đan (lo_power, gắn tay)")
+	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan vẫn tên Bạo Khí Đan Hương")
+	var al := arena([["dan", {}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
 	var ld = at(al[0], "dan", 3.0, 1.0)
+	inject(ld, [{"type": "lo_power", "pct": 0.20}]) # kiểu cũ của Bạo Khí (nay là tk_ally_cdr): gắn tay
 	Battle.TK_ON = true
 	ld.tk = "dan.tu_linh" # lập Tụ Linh Trận ngay bước đầu (Bạo Khí đọc trận như lò)
 	ld.tk_lv = 1
@@ -1120,12 +1141,9 @@ func test_innate() -> void:
 	var lh: Array = Passives.fx_at("loi.loi_hoa", 5)
 	check(lh[0].type == "bonus_vs_status" and is_equal_approx(lh[0].pct, 0.50), "Lôi Hỏa Phù Lv5: +50% lên yêu chậm/choáng")
 	check(VK.PASSIVES["loi.loi_hoa"].stats == {"aspd_pct": 5}, "Lôi Hỏa Phù: +5% tốc mỗi cấp")
-	var ln: Array = Passives.fx_at("loi.loi_nguc", 5)
-	check(ln[0].type == "stun_on_hit" and is_equal_approx(ln[0].rate, 0.15) and is_equal_approx(ln[0].dur, 1.2) and is_equal_approx(ln[0].boss_dur, 0.6), "Lôi Ngục Lv5: 15% choáng 1,2s (boss 0,6s)")
-	var vh: Array = Passives.fx_at("kiem.van_hoa", 5)
-	check(vh[0].type == "crit" and is_equal_approx(vh[0].rate, 0.20) and is_equal_approx(vh[0].mult, 2.5), "Vạn Hoa Lv5: 20% bạo kích ×2,5")
-	var av := arena([["kiem", {"kiem.van_hoa": 5}, 3.0, 1.0]])
+	var av := arena([["kiem", {}, 3.0, 1.0]])
 	var vu = av[0].units[0]
+	inject(vu, [{"type": "crit", "rate": 0.20, "mult": 2.5}])
 	var tot := 0.0
 	for i in 5:
 		tot += PassiveFx.strike(av[0], vu, av[1], 10.0)[0]

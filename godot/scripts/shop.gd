@@ -4,7 +4,7 @@ extends RefCounted
 
 const VK = preload("res://scripts/data.gd")
 const ITEMS_PATH := "res://data/items.json"
-const SLOTS := 4
+const SLOTS := 5
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
@@ -25,6 +25,9 @@ var held := -1 # ô đang ghim (Ký Gửi), -1 = không
 var bought_this_wave := 0
 var wave := 1 # đợt mà hàng đang phục vụ (Game đặt trước restock) — dùng cho Tuyển Tú
 var boss_bonus := false # Vạn Bảo Lâu: lần restock kế có 1 món hiếm miễn phí
+## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
+## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
+var need_pills: Array = []
 
 
 static func items() -> Dictionary:
@@ -94,7 +97,7 @@ func _free_sects(id: String) -> Array:
 	return VK.SECT_KEYS.filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
 
 
-## Hàng mới cho đợt mới: rút lại 4 ô, giá làm mới về REFRESH_BASE.
+## Hàng mới cho đợt mới: rút lại slot_count() ô, giá làm mới về REFRESH_BASE.
 func restock() -> void:
 	refreshes = 0
 	bought_this_wave = 0
@@ -171,6 +174,21 @@ func _roll(keep := []) -> void:
 				slots[idx] = rs
 		if idx >= 0:
 			slots[idx].free = true
+	_ensure_pills()
+
+
+## Đan đột phá cần (need_pills) chưa có trên kệ thì thay vào ô cuối không phải món ghim/tặng/đan cần khác.
+## Không rút ngẫu nhiên → không lệch luồng cửa hàng.
+func _ensure_pills() -> void:
+	for pid in need_pills:
+		if slots.any(func(x): return x.id == pid and not x.sold):
+			continue
+		for i in range(slots.size() - 1, -1, -1):
+			var x: Dictionary = slots[i]
+			if x.get("free", false) or i == held or need_pills.has(x.id):
+				continue
+			slots[i] = {"id": pid, "sect": "", "el": "", "sold": false, "free": false}
+			break
 
 
 func refresh_cost() -> int:
@@ -185,6 +203,7 @@ func refresh(g) -> bool:
 		return false
 	g.stones -= c
 	refreshes += 1
+	need_pills = g.needed_pills()
 	var had_hold: bool = held >= 0 and held < slots.size() and not slots[held].sold
 	_roll(_carry_on_refresh())
 	held = 0 if had_hold else -1
@@ -252,7 +271,21 @@ func grant(id: String, sect := "") -> void:
 
 
 func pill_needs_target(bag_idx: int) -> bool:
-	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "pts_add")
+	return item(bag[bag_idx].id).effects.any(func(e): return e.stat == "pts_add" or e.stat == "breakthrough")
+
+
+## Đan có dùng được cho đệ tử target không: đan đột phá chỉ cho người Viên Mãn đúng cảnh giới;
+## Tẩy Tủy Đan không dùng cho người đang Viên Mãn (tu vi dư vô ích tới khi đột phá).
+func pill_fits(g, bag_idx: int, target) -> bool:
+	for e in item(bag[bag_idx].id).effects:
+		match e.stat:
+			"breakthrough":
+				if target == null or g.break_pill(target) != bag[bag_idx].id:
+					return false
+			"pts_add":
+				if target == null or g.bottleneck(target):
+					return false
+	return true
 
 
 ## Đan hồi máu tông môn (Hồi Linh Đan) vô dụng khi máu đã đầy.
@@ -267,7 +300,7 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 		return false
 	var it := item(bag[bag_idx].id)
 	var target = g.get_unit(target_id)
-	if pill_needs_target(bag_idx) and target == null:
+	if pill_needs_target(bag_idx) and not pill_fits(g, bag_idx, target):
 		return false
 	if pill_blocked(g, bag_idx):
 		return false
@@ -280,6 +313,8 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 					g.veins = mini(g.vein_max, g.veins + int(e.value))
 				"pts_add":
 					g.set_pts(target, int(target.pts) + int(e.value))
+				"breakthrough":
+					g.breakthrough(target)
 	bag.remove_at(bag_idx)
 	g.add_log("Dùng %s." % it.name)
 	return true

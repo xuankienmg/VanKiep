@@ -8,7 +8,90 @@ var streams := {}
 var players: Array = []
 var next_player := 0
 var last_played := {}
-var muted := false
+const PREFS := "user://presentation.cfg"
+const CHANNELS := ["Music", "SFX", "UI"]
+var levels := [65, 90, 85]
+var quality := 2
+var allow_shake := true
+var low_flash := false
+var music: Array[AudioStreamPlayer] = []
+var combat := false
+var blend := 0.0
+var duck := 0.0
+var muted := false:
+	set(value):
+		muted = value
+		if not music.is_empty():
+			apply_levels()
+			save_options()
+
+
+func save_options() -> void:
+	var cfg := ConfigFile.new()
+	for key in ["levels", "muted", "quality", "allow_shake", "low_flash"]:
+		cfg.set_value("presentation", key, get(key))
+	if cfg.save(PREFS) != OK:
+		push_warning("Không lưu được tùy chọn âm thanh và hình ảnh.")
+
+
+func apply_levels() -> void:
+	for i in CHANNELS.size():
+		var idx := AudioServer.get_bus_index(CHANNELS[i])
+		AudioServer.set_bus_mute(idx, muted or levels[i] == 0)
+		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(0.001, levels[i] / 100.0)))
+
+
+func _setup_music() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PREFS) == OK:
+		for key in ["muted", "allow_shake", "low_flash"]:
+			var flag = cfg.get_value("presentation", key, get(key))
+			if flag is bool:
+				set(key, flag)
+		var q = cfg.get_value("presentation", "quality", quality)
+		if q is int:
+			quality = clampi(q, 0, 2)
+		var saved = cfg.get_value("presentation", "levels", [])
+		if saved is Array and saved.size() == 3:
+			for i in 3:
+				if saved[i] is int:
+					levels[i] = clampi(saved[i], 0, 100)
+	for channel in CHANNELS:
+		if AudioServer.get_bus_index(channel) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, channel)
+	apply_levels()
+	for source in [preload("res://assets/music/prep_loop.wav"), preload("res://assets/music/battle_loop.wav")]:
+		var track := AudioStreamPlayer.new()
+		var wav := source.duplicate() as AudioStreamWAV
+		wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		track.stream = wav
+		track.bus = "Music"
+		track.volume_db = -80
+		add_child(track)
+		music.append(track)
+
+
+func _process(delta: float) -> void:
+	blend = move_toward(blend, 1.0 if combat else 0.0, delta / 0.8)
+	duck = maxf(0.0, duck - delta)
+	for i in music.size():
+		var gain := blend if i else 1.0 - blend
+		var track := music[i]
+		if gain <= 0.0:
+			if track.playing:
+				track.stop()
+			continue
+		track.volume_db = -15.0 + linear_to_db(gain) - 7.0 * minf(1.0, duck * 2.0)
+		if not track.playing:
+			track.play()
+
+
+func _exit_tree() -> void:
+	for player in players + music:
+		player.stop()
+		player.stream = null
 var volume_db := -6.0
 
 # ---------------- trộn âm khi đông người ----------------
@@ -35,10 +118,12 @@ const COALESCE := ["hit", "enemy", "accent", "die"]
 var voices: Array = [] # [{p, cat, end (ms)}] tiếng đang kêu (trừ ui)
 var duck_until := 0
 var _co := {} # nhóm → {t, n, p, db}: tiếng đầu của loạt gộp
+var _variation := RandomNumberGenerator.new()
 var dropped := 0 # số tiếng bị bỏ (test đọc)
 
 
 func _ready() -> void:
+	_setup_music()
 	for i in 12:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = volume_db
@@ -118,7 +203,13 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 			db += float(DUCK_DB.get(cat, -5.0))
 	last_played[name] = now
 	var p := _take_player()
+	p.bus = "UI" if cat == "ui" else "SFX"
+	if name == "boss_appear" or name.begins_with("ult"):
+		duck = 1.2
 	p.stream = streams[name]
+	if cat == "hit" or name in ["blade", "arc", "dew"]:
+		pitch *= _variation.randf_range(0.955, 1.045)
+		db += _variation.randf_range(-1.1, 0.2)
 	p.pitch_scale = pitch
 	p.volume_db = db
 	p.play()
@@ -223,7 +314,7 @@ func _build() -> void:
 	}
 	# Âm chỉ có ở dạng file (không có bản tổng hợp dự phòng)
 	for k in ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
-			"hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
+			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 		for ext in ["ogg", "wav"]:
 			var path := "res://assets/sfx/%s.%s" % [k, ext]
 			if ResourceLoader.exists(path):
