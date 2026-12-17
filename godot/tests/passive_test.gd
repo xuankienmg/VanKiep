@@ -203,8 +203,8 @@ func test_passives() -> void:
 				if Passives.fx_text(e) == "":
 					all_text = false
 	check(all_text, "Mọi hiệu ứng đều có mô tả")
-	check(Passives.fx_text({"type": "extra_strike", "rate": 0.2, "dmg_pct": 0.6}) == "khoảng mỗi 5 lần đánh thêm 1 đòn (60% sát thương)", "Mô tả theo nhịp, không theo phần trăm xác suất")
-	check(Passives.fx_text({"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.0}) == "khoảng mỗi 3 lần đánh thêm 1 đòn (100% sát thương)", "Nhịp làm tròn: 0,35 → mỗi 3 lần")
+	check(Passives.fx_text({"type": "extra_strike", "rate": 0.2, "dmg_pct": 0.6}) == "Khoảng mỗi 5 lần đánh, tung thêm một đòn gây 60% sát thương.", "Mô tả theo nhịp, không theo phần trăm xác suất")
+	check(Passives.fx_text({"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.0}) == "Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 100% sát thương.", "Nhịp làm tròn: 0,35 → mỗi 3 lần")
 	var tip: String = Passives.tooltip("kiem.doc_co", 3)
 	check(tip.contains("▸ Lv3:") and tip.contains("Lv1:") and tip.contains("Lv5:"), "Tooltip liệt kê hiệu ứng Lv1–Lv5, đánh dấu cấp hiện tại")
 	check(Passives.summary("the.a", 2, true) == Passives.fx_text(Passives.fx_at("the.a", 2)[0]), "Tóm tắt Lv2: bị động không chỉ số chỉ ghi hiệu ứng Lv2")

@@ -1,11 +1,12 @@
 extends Control
 ## Hiệu ứng triệu hồi đệ tử mới trên sân (đặc tả mục 2b):
 ## 1) đốm sáng màu linh căn bay từ ô trúng trên bàn quay xuống chỗ đứng (FLY giây),
-## 2) trận pháp pixelfx arcane/magic-circle-cast (tô màu theo linh căn) phát ở chân chỗ đứng, nhanh ×SPEED,
-## 3) nhân vật hiện dần khi cột sáng lên đỉnh (khung REVEAL_FROM → REVEAL_TO), kèm âm "recruit".
-## Chỉ là hình ảnh: không đụng sim (game.gd) nên tất định giữ nguyên.
-## Thiếu sprite sheet thì vẫn chạy: chỉ vẽ đốm sáng + vòng sáng đơn giản.
-
+## 2) Shader draws a ring and pillar at the feet, peaking at REVEAL_FROM.
+const PILLAR = preload("res://assets/fx/shader/summon_pillar.gdshader")
+const SKY = preload("res://assets/fx/shader/summon_sky.gdshader")
+const SKY_END := 1.82
+var sky_enabled := false
+var sky: ColorRect
 const VK = preload("res://scripts/data.gd")
 const FLY := 0.4
 const SPEED := 2.0 # hiệu ứng gốc 3,9 s → ~2 s
@@ -26,6 +27,39 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # giữ nét pixel của pixelfx
 	set_anchors_preset(PRESET_FULL_RECT)
+	sky = ColorRect.new()
+	sky.mouse_filter = MOUSE_FILTER_IGNORE
+	sky.hide()
+	var mat := ShaderMaterial.new()
+	mat.shader = SKY
+	sky.material = mat
+	add_child(sky)
+	move_child(sky, 0)
+	sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+
+## Dùng chung một bầu trời. Ưu tiên phẩm cao, rồi đến đợt triệu hồi mới hơn.
+func _update_sky() -> void:
+	if sky == null or view == null:
+		return
+	if not sky_enabled:
+		sky.hide()
+		return
+	var best = null
+	for it in items:
+		if it.quality < 2 or it.t >= SKY_END:
+			continue
+		if best == null or it.quality > best.quality or (it.quality == best.quality and it.t < best.t):
+			best = it
+	sky.visible = best != null
+	if best == null:
+		return
+	var mat: ShaderMaterial = sky.material
+	mat.set_shader_parameter("age", best.t)
+	mat.set_shader_parameter("solar", best.quality == 3)
+	mat.set_shader_parameter("subdued", view.sfx != null and view.sfx.low_flash)
+	mat.set_shader_parameter("field_size", sky.size)
+	mat.set_shader_parameter("foot", Vector2(view.xp(best.pos), view.gy(best.depth)))
 
 
 ## Sprite sheet của một linh căn: {tex, fw, fh, cols, frames, fps, pivot}; rỗng nếu chưa xuất.
@@ -57,14 +91,30 @@ func hide_unit(id: int) -> void:
 ## Hiện lại ngay một đệ tử đang chờ (vd. bị hợp thành hoặc bỏ qua hoạt ảnh trước khi kịp triệu hồi).
 func show_unit(id: int) -> void:
 	waiting.erase(id)
+	for it in items:
+		if it.id == id:
+			it.pillar.queue_free()
 	items = items.filter(func(it): return it.id != id)
+	_update_sky()
 	queue_redraw() # _process thôi vẽ lại khi hết hiệu ứng: xoá hình cũ ngay
 
 
 ## Bắt đầu triệu hồi. from: điểm xuất phát theo toạ độ cục bộ của sân (thường là tâm ô trúng trên bàn quay).
-func spawn(id: int, el: String, pos: float, depth: float, from: Vector2) -> void:
+func spawn(id: int, el: String, pos: float, depth: float, from: Vector2, quality := 0, rate := 1.0) -> void:
 	waiting[id] = true
-	items.append({"id": id, "el": el, "pos": pos, "depth": depth, "from": from, "t": 0.0, "sounded": false})
+	var pillar := ColorRect.new()
+	pillar.mouse_filter = MOUSE_FILTER_IGNORE
+	pillar.visible = false
+	var mat := ShaderMaterial.new()
+	mat.shader = PILLAR
+	mat.set_shader_parameter("grade", quality)
+	mat.set_shader_parameter("rank_color", VK.QUALITY[quality].color)
+	if view != null and view.sfx != null and view.sfx.low_flash:
+		mat.set_shader_parameter("intensity", 0.55)
+	mat.set_shader_parameter("tint", VK.EL_COLOR.get(el, Color.WHITE))
+	pillar.material = mat
+	add_child(pillar)
+	items.append({"rate": rate, "pillar": pillar, "id": id, "el": el, "pos": pos, "depth": depth, "from": from, "t": 0.0, "quality": quality, "gathered": false, "sounded": false})
 
 
 ## Độ hiện của đệ tử: 0 = ẩn, 1 = hiện đủ. Ai không có hiệu ứng thì 1.
@@ -87,24 +137,38 @@ func busy() -> bool:
 
 
 func clear_all() -> void:
+	for it in items:
+		it.pillar.queue_free()
 	items.clear()
 	waiting.clear()
+	_update_sky()
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	if items.is_empty():
 		return
+	var best_quality := -1
+	var gather := false
 	for it in items:
-		it.t += minf(delta, 0.1)
+		it.t += minf(delta, 0.1) * it.rate
+		if not it.gathered and it.t >= FLY:
+			it.gathered = true
+			gather = true
 		if not it.sounded and reveal(it.id) > 0.0:
 			it.sounded = true
-			if view != null:
-				view.snd("recruit", randf_range(0.95, 1.05))
+			best_quality = maxi(best_quality, it.quality)
+	if view != null:
+		if gather and not (sky_enabled and items.any(func(it): return it.quality >= 2 and not it.sounded)):
+			view.snd("summon_gather")
+		if best_quality >= 0 and not (sky_enabled and best_quality >= 2):
+			view.snd("summon_q%d" % best_quality)
 	for it in items:
 		if it.t >= duration(it.el):
+			it.pillar.queue_free()
 			waiting.erase(it.id)
 	items = items.filter(func(it): return it.t < duration(it.el))
+	_update_sky()
 	queue_redraw()
 
 
@@ -118,17 +182,16 @@ func _draw() -> void:
 			var k: float = it.t / FLY
 			var mid: Vector2 = (it.from + foot) / 2.0 + Vector2(0, -120)
 			var p: Vector2 = it.from.lerp(mid, k).lerp(mid.lerp(foot, k), k)
+			for j in range(1, 5 + 3 * it.quality):
+				var u := maxf(0.0, k - j * 0.022)
+				var tail: Vector2 = it.from.lerp(mid, u).lerp(mid.lerp(foot, u), u)
+				draw_circle(tail, 5.0 - j * 0.3, Color(VK.QUALITY[it.quality].color, 0.65 - j * 0.045))
 			draw_circle(p, 14.0, Color(col, 0.25))
 			draw_circle(p, 6.0, Color(col.lightened(0.5), 0.95))
 			continue
-		var sh := sheet(it.el)
-		if sh.is_empty():
-			var a: float = 1.0 - clampf(it.t - FLY, 0.0, 1.0)
-			draw_arc(foot, 30.0, 0, TAU, 32, Color(col, a), 3.0)
-			continue
-		var f: int = mini(int((it.t - FLY) * float(sh.fps) * SPEED), int(sh.frames) - 1)
-		@warning_ignore("integer_division")
-		var src := Rect2((f % int(sh.cols)) * int(sh.fw), (f / int(sh.cols)) * int(sh.fh), int(sh.fw), int(sh.fh))
-		var s: float = view.sc(it.depth) * 0.9
-		var dst := Rect2(foot - sh.pivot * s, Vector2(sh.fw, sh.fh) * s)
-		draw_texture_rect_region(sh.tex, dst, src)
+		var pillar: ColorRect = it.pillar
+		var scale_k: float = view.sc(it.depth)
+		pillar.size = Vector2(240, 320) * scale_k
+		pillar.position = foot - Vector2(120, 272) * scale_k
+		pillar.material.set_shader_parameter("age", it.t - FLY)
+		pillar.visible = true

@@ -25,6 +25,9 @@ func check(cond: bool, name: String) -> void:
 
 func _init() -> void:
 	test_data()
+	test_buff_preview()
+	test_unit_preview()
+	test_transform_preview()
 	test_game()
 	test_timing()
 	test_dan()
@@ -1384,3 +1387,66 @@ func test_gd4() -> void:
 		check(ga.phase == "end" and ga.wave == gb.wave and ga.stones == gb.stones and ga.units.size() == gb.units.size(), "Bot %s chơi hết ván, cùng seed cùng kết quả" % mode)
 	Bot.BOON_PICK = keep_p
 	Game.BOON_ON = keep_b
+
+func test_buff_preview() -> void:
+	print("== So sánh thẻ tăng lực")
+	var u := {"tk":"thu.linh_khe", "tk_lv":2, "tk_buffs":[]}
+	var pair := Actives.buff_preview(u, "pow")
+	check("+46%" in pair[0].detail and "+59%" in pair[1].detail, "Uy Lực nhân chỉ số đúng cấp")
+	pair = Actives.buff_preview(u, "area")
+	check("3 đồng đội" in pair[1].detail and "3,75 ô" in pair[1].detail and "6,25 giây" in pair[1].detail, "Quảng Vực tăng mục tiêu, bán kính và thời gian")
+	pair = Actives.buff_preview(u, "cd")
+	check(pair[0].cd == "9,5 giây" and pair[1].cd == "7,6 giây" and pair[0].first == "3 giây" and pair[1].first == "2 giây", "Tốc Thành giảm cả hai mốc thời gian")
+	u.tk_buffs = [{"id":"cd"}, {"id":"pow"}]
+	var snapshot := u.duplicate(true)
+	pair = Actives.buff_preview(u, "lv")
+	check(pair[1].cd == "7,2 giây" and "+69%" in pair[1].detail, "Thăng Cấp giữ các tăng lực cũ")
+	pair = Actives.buff_preview(u, "area", "pow")
+	check("+59%" in pair[0].detail and "+46%" in pair[1].detail and pair[1].cd == "7,6 giây", "Bỏ đúng tăng lực bị thay")
+	check(u == snapshot, "Xem trước không đổi đệ tử")
+	u = {"tk":"the.khang_long", "tk_lv":1}
+	pair = Actives.buff_preview(u, "crit")
+	check("20%" in pair[1].detail and "3,75 lần công" in pair[1].detail, "Bạo Phát tính đòn bạo kích")
+	pair = Actives.buff_preview(u, "first_power")
+	check("4 lần công" in pair[1].detail, "Tiên Cơ tính lần đầu")
+
+func test_unit_preview() -> void:
+	print("== Tuyệt kỹ trong panel Nhân vật")
+	var u := {"tk":"thu.linh_khe", "tk_lv":2, "tk_hoa":true, "tk_buffs":[{"id":"cd"}, {"id":"pow"}]}
+	var now := Actives.unit_preview(u, 2)
+	var later := Actives.unit_preview(u, 3)
+	check(now.cd == "7,6 giây" and later.cd == "7,2 giây" and "sau 2 giây" in later.detail, "Tốc Thành ở cả hai cấp")
+	check("+59%" in now.detail and "+69%" in later.detail and "+40%" in later.detail, "Uy Lực ở cả hai cấp")
+	u.tk_buffs = [{"id":"area"}, {"id":"pow"}]
+	later = Actives.unit_preview(u, 3)
+	check("3 đồng đội" in later.detail and "3,75 ô" in later.detail and "6,25 giây" in later.detail and "+69%" in later.detail, "Kết hợp Quảng Vực và Uy Lực")
+	u.tk = "dan.nhuyen_can"
+	check("60%" in Actives.unit_preview(u, 5).detail, "Giữ trần suy yếu khi tăng cấp")
+	u.tk = "the.khang_long"
+	u.tk_buffs = [{"id":"first_power"}, {"id":"crit"}]
+	u["acc"] = {"tk_crit":0.8}
+	var snapshot := u.duplicate(true)
+	now = Actives.unit_preview(u, 2)
+	later = Actives.unit_preview(u, 3)
+	check("3 lần công" in now.detail and "4,8 lần công" in now.detail and "4,5 lần công" in now.detail, "Tách đòn thường, lần đầu và bạo kích")
+	check("3,5 lần công" in later.detail and "5,6 lần công" in later.detail and "5,25 lần công" in later.detail, "Tính lại từng trường hợp ở cấp kế tiếp")
+	check(snapshot == u, "Xem trước không thay đổi bộ tích luỹ bạo kích hay đệ tử")
+	for id in VK.ACTIVES:
+		var plain := Actives.unit_preview({"tk":id}, 1)
+		check(plain.detail == Actives.effect_text(id, 1), "Giữ nguyên mô tả gốc khi chưa có tăng lực %s" % id)
+
+func test_transform_preview() -> void:
+	var hero := {"tk":"kiem.dai_canh", "tk_lv":2, "tk_buffs":[{"id":"area","realm":1},{"id":"pow","realm":1}]}
+	var snapshot := hero.duplicate(true)
+	var hoa := Actives.transform_preview(hero, "tkh", 2)
+	check(hoa.title == "Kiếm Trận Di Hình" and "2,5 ô" in hoa.detail and "0,78 lần công" in hoa.detail, "Hoá tính bán kính và sát thương đã tăng")
+	check("Giữ lại · Quảng Vực, Uy Lực" in hoa.notes, "Hoá giữ cả hai tăng lực")
+	var swap := Actives.transform_preview(hero, "tks:kiem.luu_tinh", 2)
+	check("Giữ lại · Uy Lực" in swap.notes and "Thay · Quảng Vực → Tốc Thành" in swap.notes, "Nêu rõ tăng lực thay thế")
+	check(swap.lv == 3 and swap.cd == "4,32 giây" and "5,46 lần công" in swap.detail, "Đổi chiêu tính cả tăng lực giữ lại và thay thế")
+	check(hero == snapshot, "Xem thẻ không đổi dữ liệu gốc")
+	hero.tk_lv = 5
+	hero.tk_hoa = true
+	hero.tk_buffs.pop_back()
+	var maxed := Actives.transform_preview(hero, "tks:kiem.luu_tinh+pow", 2)
+	check(maxed.title == "Lưu Tinh Vũ" and maxed.lv == 5 and "Nhận thêm · Uy Lực" in maxed.notes and "3,86 lần công" in maxed.detail, "Đổi chiêu cấp tối đa giữ Hoá và tính quà tặng")

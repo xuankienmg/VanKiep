@@ -25,7 +25,7 @@ static func setup(f, effects: Array) -> void:
 	f["cnt"] = {}      # bộ đếm đòn cho hiệu ứng "mỗi N đòn"
 	f["atks"] = 0      # số đòn thường đã đánh trong đợt
 	f["shield"] = 0.0  # giáp (hấp thụ sát thương trước máu)
-	f["buff_pct"] = 0.0 # buff công và hồi máu đầu đợt
+	f["buff_pct"] = 0.0 # buff công và hồi máu đầu trận
 	f["buff_t"] = 0.0
 	f["aura_aspd"] = 0.0
 	f["aura_pow"] = 0.0
@@ -81,7 +81,7 @@ static func eff_rate(f, e) -> float:
 	return r
 
 
-## Hệ số công/hồi máu: buff đầu đợt (còn hạn) + aura Ly Hỏa. (Lò đan Bạo Khí Đan Hương chỉ cộng công: xem strike.)
+## Hệ số công/hồi máu: buff đầu trận (còn hạn) + aura Ly Hỏa. (Lò đan Bạo Khí Đan Hương chỉ cộng công: xem strike.)
 static func power(f) -> float:
 	var buff: float = float(f.get("buff_pct", 0.0)) if float(f.get("buff_t", 0.0)) > 0.0 else 0.0
 	return 1.0 + buff + float(f.get("aura_pow", 0.0))
@@ -606,7 +606,7 @@ static func tick_poison(b, dt: float) -> void:
 			en["psn_show"] = 0.0
 
 
-## Đầu đợt (bước đầu tiên): giáp đầu đợt, buff công/hồi máu.
+## Đầu trận (bước đầu tiên): giáp đầu trận, buff công/hồi máu.
 static func wave_start(b) -> void:
 	for u in b.units:
 		for e in fx(u, "shield_start"):

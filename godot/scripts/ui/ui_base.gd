@@ -328,6 +328,7 @@ const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23)
 
 
 var reroll_btn: Button # Cải vận: rút lại cung đang chọn (Game.reroll_cell), ghi số lượt còn khi có Tái Chuyển
+var fate_btn: Button
 var reroll_sel := -1 # cung (0–8) người chơi đang chọn để rút lại; -1 = chưa chọn
 
 
@@ -349,7 +350,10 @@ var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bản
 var odds_box: RichTextLabel # bảng tỉ lệ chiêu mộ, ẩn mặc định
 
 
+var speed_btn: Button
 var spin_btn: Button
+var spirit_lbl: Label
+var spirit_segments: Array[ColorRect] = []
 var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; chữ + icon linh thạch canh giữa)
 var spin_ico: TextureRect
 

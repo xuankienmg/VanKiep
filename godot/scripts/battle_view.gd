@@ -3,6 +3,7 @@ extends Control
 
 signal finished
 signal unit_clicked(unit_id: int)
+signal realm_badge_clicked(unit_id: int)
 signal unit_placed(unit_id: int, pos: float, depth: float)
 signal unit_merged(target_id: int, donor_id: int)
 
@@ -187,9 +188,12 @@ var drop_hover: Dictionary = {}
 var hover_at := Vector2(-9999, -9999) # vị trí chuột trên sân (để hiện tooltip đệ tử); ngoài sân = -9999
 var drop_at := Vector2(-9999, -9999) # điểm thả đang xét gần nhất (toạ độ sân)
 var press_id := -1
+var _pressed_badge := -1
+var _badge_rects := {}
 var shake := 0.0
 var banner_text := ""
 var banner_detail := ""
+var _enemy_labels: Array = []
 var _enemy_bars: Array[Rect2] = []
 var banner_col := GOLD
 var banner_t := 0.0
@@ -233,10 +237,10 @@ const HL_OUT := 0.25 # thu về
 const HL_ZOOM := 1.25
 const HL_STALE := 1.5 # giây trận (×2 ở 4×): lần ra chiêu đã cũ hơn thế khi tới lượt thì phát không đóng băng
 const HL_MAX_Q := 3 # hàng đợi dài hơn thì lần cũ nhất phát ngay không đóng băng
-const HL_NAME_K := 1.35 # cỡ tên chiêu so với tên bị động
-const TK_FREEZE_MAX := 2.2 # trần một lần đứng hình (giây thật)
-const TK_FREEZE_MAX_FAST := 0.85 # trần ở 4×
-const TK_FREEZE_MIN := 0.6
+const HL_NAME_K := 1.1 # cỡ tên chiêu so với tên bị động
+const TK_FREEZE_MAX := 0.72 # trần một lần đứng hình (giây thật)
+const TK_FREEZE_MAX_FAST := 0.36 # trần ở 4×
+const TK_FREEZE_MIN := 0.12
 ## vfx tới sau lúc ra chiêu mà cảnh vẽ thay (đạo Lục Mạch, thiên lôi giáng, tia lan).
 const TK_FOLLOW := ["tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_canh_hit"]
 const STRIKE_FLASH_T := 0.3 # giây thật: chớp sáng cả sân tắt dần
@@ -506,11 +510,14 @@ func _process(delta: float) -> void:
 			v.life -= vt
 		battle.vfx = battle.vfx.filter(func(v): return v.life > 0.0)
 		for s in _tk_live:
+			# Cảnh bỏ qua đứng hình vẫn cần nhận tín hiệu hết loạt bắn.
+			if s.wait != "":
+				s.poll(battle)
 			s.advance(vt, rdt)
 		var gone: Array = _tk_live.filter(func(s): return not s.alive())
 		for s in gone:
 			_tk_flush(s.rec)
-			s.dispose()
+			s.finish()
 		_tk_live = _tk_live.filter(func(s): return s.alive())
 		for s in battle.sfx_q:
 			if s == "boss_appear":
@@ -697,7 +704,7 @@ func _tk_rec_for(v: Dictionary):
 	for i in range(_tk_live.size() - 1, -1, -1):
 		recs.append(_tk_live[i].rec)
 	for rec in recs:
-		if String(rec.skill) == sk and _tk_same_caster(rec, v):
+		if TkScene.VISUAL.get(rec.skill, rec.skill) == sk and _tk_same_caster(rec, v):
 			return rec
 	return null
 
@@ -732,7 +739,7 @@ func _tk_record(ch: Dictionary) -> void:
 	ch.cast = _tk_serial
 	ch.tk_wait = true
 	for v in battle.vfx:
-		if v.new and not v.has("cast") and not v.has("extra") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == rec.skill and _tk_same_caster(rec, v):
+		if v.new and not v.has("cast") and not v.has("extra") and String(v.kind).begins_with("tk_") and _tk_skill_of(String(v.kind)) == TkScene.VISUAL.get(rec.skill, rec.skill) and _tk_same_caster(rec, v):
 			v.cast = _tk_serial
 			v.tk_wait = true
 			rec.vfx.append(v)
@@ -877,8 +884,12 @@ func _tk_tick(rdt: float) -> void:
 		var s = _tk_cur
 		_tk_rt += rdt
 		s.poll(battle)
-		s.advance(rdt * minf(speed, 3.0), rdt)
-		if _tk_rt >= (TK_FREEZE_MAX_FAST if speed >= 4.0 else TK_FREEZE_MAX):
+		# Không cắt cảnh chờ tia/đòn thật khi tăng tốc phần mở đầu.
+		s.advance(rdt * minf(speed, 2.0) * s.intro_rate(), rdt)
+		var limit := TK_FREEZE_MAX_FAST if speed >= 4.0 else TK_FREEZE_MAX
+		if s.sim_from >= 0.0:
+			limit += 1.4 / maxf(speed, 1.0)
+		if _tk_rt >= limit:
 			s.wait = ""
 			s.end_t = minf(s.end_t, s.t)
 		if s.freeze_done() and _tk_rt >= TK_FREEZE_MIN:
@@ -964,6 +975,9 @@ func _disp_hp(f) -> float:
 func _tk_draw_layer(c: CanvasItem, pass_name: String) -> void:
 	if battle == null:
 		return
+	if pass_name == "ui":
+		_draw_combat_ui()
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for s in _tk_scenes():
 		s.draw_pass(c, pass_name)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -994,7 +1008,7 @@ func _fx_hide_all() -> void:
 
 func _hl_reset() -> void:
 	for s in _tk_scenes():
-		s.dispose()
+		s.finish()
 	_hl = null
 	_tk_q.clear()
 	_tk_flog.clear()
@@ -1018,7 +1032,7 @@ func _hl_name_at() -> Array:
 	var u = _hl.u
 	var s := sc(float(u.row))
 	var base := _tk_place(u, Vector2(float(u.pos), float(u.row)))
-	var p: Vector2 = _cam * Vector2(xp(base.x), gy(base.y) - 118.0 * s)
+	var p: Vector2 = _cam * Vector2(xp(base.x), gy(base.y) - 156.0 * s)
 	var half := (callout_font().get_string_size(String(_hl.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 76.0) * 0.5 * HL_NAME_K
 	p.x = clampf(p.x, half + 4.0, W - half - 4.0)
 	p.y = maxf(p.y, 64.0) # mép trên sân có thể bị cắt (ui_play._fit_field)
@@ -1043,7 +1057,7 @@ func _draw_hl_name() -> void:
 	var a := 1.0 - clampf(float(_hl.out) / HL_OUT, 0.0, 1.0) if float(_hl.out) >= 0.0 else 1.0
 	var q := _hl_name_at()
 	draw_set_transform(q[0], 0.0, Vector2(HL_NAME_K, HL_NAME_K))
-	_draw_callout(String(_hl.name), Vector2.ZERO, CALLOUT_LIFE - float(_hl.t), a)
+	_draw_callout(String(_hl.name), Vector2.ZERO, CALLOUT_LIFE - float(_hl.t) * 1.7, a)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1244,15 +1258,37 @@ func battle_unit_at(p: Vector2):
 	return null
 
 
+func _badge_at(p: Vector2) -> int:
+	if not can_edit():
+		return -1
+	var found := -1
+	for uid in _badge_rects:
+		if _badge_rects[uid].has_point(p):
+			found = uid
+	return found
+
+
 func _gui_input(ev: InputEvent) -> void:
 	if game == null:
 		return
 	if ev is InputEventMouseMotion:
 		hover_at = ev.position
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if _badge_at(hover_at) >= 0 else CURSOR_ARROW
 		return
 	if battle != null:
 		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		var badge_id := _badge_at(ev.position)
+		if ev.pressed:
+			_pressed_badge = badge_id
+		if badge_id >= 0 or _pressed_badge >= 0:
+			press_id = -1
+			if not ev.pressed:
+				if badge_id == _pressed_badge:
+					realm_badge_clicked.emit(badge_id)
+				_pressed_badge = -1
+			accept_event()
+			return
 		var u = unit_at(ev.position)
 		var id: int = u.id if u != null else -1
 		if ev.pressed:
@@ -1262,7 +1298,7 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func _get_drag_data(at: Vector2):
-	if not can_edit():
+	if not can_edit() or _pressed_badge >= 0 or _badge_at(at) >= 0:
 		return null
 	var u = unit_at(at)
 	if u == null:
@@ -1458,13 +1494,13 @@ const DAMAGE_SIZE := {"crit": 30, "khac": 28, "": 22, "bi": 18, "hurt": 19, "hea
 func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0, size := 22) -> void:
 	var width := DAMAGE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var pop := 1.0 + clampf((life - 0.75) / 0.15, 0.0, 1.0) * 0.25
-	_xf(Vector2(roundf(center.x), roundf(center.y)), 0.0, Vector2(pop, pop))
+	_tk_ui.draw_set_transform(Vector2(roundf(center.x), roundf(center.y)) + _shake_off, 0.0, Vector2(pop, pop))
 	var origin := Vector2(-width / 2.0, 0.0)
 	var shade := Color(0.06, 0.04, 0.03, color.a * 0.95)
-	draw_string_outline(DAMAGE_FONT, origin + Vector2(0, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, color.a * 0.5))
-	draw_string_outline(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, shade)
-	draw_string(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
-	_xf(Vector2.ZERO, 0.0, Vector2.ONE)
+	_tk_ui.draw_string_outline(DAMAGE_FONT, origin + Vector2(0, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, color.a * 0.5))
+	_tk_ui.draw_string_outline(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, shade)
+	_tk_ui.draw_string(DAMAGE_FONT, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	_tk_ui.draw_set_transform(_shake_off, 0.0, Vector2.ONE)
 
 
 func _uses_damage_font(text: String) -> bool:
@@ -1473,11 +1509,11 @@ func _uses_damage_font(text: String) -> bool:
 
 
 ## ghost > f: vệt máu trễ (phần vừa mất, sáng) nằm sau phần máu còn lại.
-func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0, ghost := -1.0) -> void:
-	draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.65))
+func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0, ghost := -1.0, canvas: CanvasItem = self) -> void:
+	canvas.draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.65))
 	if ghost > f:
-		draw_rect(Rect2(x, y, w * clampf(ghost, 0.0, 1.0), h), Color(1.0, 0.95, 0.85, 0.9))
-	draw_rect(Rect2(x, y, w * clampf(f, 0.0, 1.0), h), col)
+		canvas.draw_rect(Rect2(x, y, w * clampf(ghost, 0.0, 1.0), h), Color(1.0, 0.95, 0.85, 0.9))
+	canvas.draw_rect(Rect2(x, y, w * clampf(f, 0.0, 1.0), h), col)
 
 
 func foot(c: Vector2, w: float, col: Color) -> void:
@@ -3709,7 +3745,8 @@ func _draw_hover_tip() -> void:
 		lines = PlayUI.unit_tip(game, f.u, f)
 		anchor = _cam * Vector2(xp(f.pos) + 30 * sc(f.row), gy(f.row) - 90 * sc(f.row))
 	else:
-		var u = unit_at(hover_at)
+		var badge_id := _badge_at(hover_at)
+		var u = game.get_unit(badge_id) if badge_id >= 0 else unit_at(hover_at)
 		if u == null:
 			return
 		lines = PlayUI.unit_tip(game, u)
@@ -3718,10 +3755,9 @@ func _draw_hover_tip() -> void:
 		for k in TIP_GLYPH:
 			lines[i] = String(lines[i]).replace(k, TIP_GLYPH[k])
 	var fnt := font()
-	var sizes := [14, 12, 12, 12]
 	var w := 0.0
 	for i in lines.size():
-		w = maxf(w, fnt.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, sizes[i]).x)
+		w = maxf(w, fnt.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14 if i == 0 else 12).x)
 	var pad := 8.0
 	var lh := 17.0
 	var box := Rect2(anchor, Vector2(w + pad * 2, lh * lines.size() + pad * 2 - 2))
@@ -3738,7 +3774,7 @@ func _draw_hover_tip() -> void:
 	draw_style_box(sb, box)
 	for i in lines.size():
 		var col: Color = GOLD if i == 0 else (Color(0.93, 0.88, 0.8) if i == 1 else Color(0.85, 0.82, 0.76))
-		_draw_tip_line(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], sizes[i], col)
+		_draw_tip_line(fnt, box.position + Vector2(pad, pad + 13 + lh * i), lines[i], 14 if i == 0 else 12, col)
 
 
 ## Ký tự icon trong tooltip: ⚔ ⚡ không có glyph trong font → thay bằng † » (cùng bộ với panel Nhân vật).
@@ -3794,6 +3830,25 @@ func _realm_pips(c: Vector2, u) -> void:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -5), p + Vector2(5, 0), p + Vector2(0, 5), p + Vector2(-5, 0)]), GOLD)
 
 
+var _realm_styles := {}
+
+
+func _draw_realm_badge(u, x: float, y: float) -> void:
+	var col := PlayUI.realm_badge(game, u)
+	if col == Color.TRANSPARENT:
+		return
+	if not _realm_styles.has(col):
+		_realm_styles[col] = PlayUI.badge_style(col)
+	var center := Vector2(clampf(x, 39.0, W - 39.0), y)
+	if col != PlayUI.BREAK_CAP and (sfx == null or not sfx.low_flash):
+		center.y += 1.4 * sin(clock * 3.0)
+	var rect := Rect2((center - Vector2(36, 10)).round(), Vector2(72, 20))
+	if col != PlayUI.BREAK_CAP:
+		_badge_rects[u.id] = rect
+	draw_style_box(_realm_styles[col], rect)
+	draw_string(PlayUI.BADGE_FONT, rect.position + Vector2(0, 14), "Viên Mãn", HORIZONTAL_ALIGNMENT_CENTER, 72, 12, col)
+
+
 func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -> void:
 	var s := sc(row)
 	var g := gy(row)
@@ -3806,9 +3861,7 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 	if selected:
 		_draw_sel_aura(u, Vector2(x, g), s, alpha, true)
 	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u)
-	if Game.bottleneck(u):
-		ctext("Viên Mãn", Vector2(x, g - 90 * s), 10, Color(1, 0.84, 0.42, alpha))
-	elif int(u.realm) == 0 and int(u.pts) > 1:
+	if not Game.bottleneck(u) and int(u.realm) == 0 and int(u.pts) > 1:
 		ctext("tầng %d" % int(u.pts), Vector2(x, g - 90 * s), 10, Color(0.93, 0.88, 0.8, alpha))
 	if u.pending:
 		ctext("!", Vector2(x + 24 * s, g - 78 * s), 20, Color(1, 0.85, 0.4, alpha))
@@ -3817,6 +3870,7 @@ func _draw_unit_prep(u, x: float, row: float, alpha := 1.0, selected := false) -
 
 
 func _draw_prep() -> void:
+	_badge_rects.clear()
 	var dragging := get_viewport().gui_is_dragging()
 	var z := zone_rect()
 	var pulse := 0.5 + 0.5 * sin(clock * 5.0)
@@ -3893,6 +3947,12 @@ func _draw_prep() -> void:
 		_draw_unit_prep(u, xp(u.pos), d, a, game.sel == u.id and not merge_tgt)
 		if merge_tgt: # linh khí nửa trước + vành trước, đè lên chân
 			_draw_merge_aura(u, Vector2(xp(u.pos), gy(d)), sc(d), mcol, true)
+	# Vẽ sau nhân vật để vùng bấm trùng với badge đang thấy.
+	if not dragging:
+		for it in items:
+			var u = it[1]
+			if Game.bottleneck(u) and summon_fx.reveal(u.id) >= 1.0:
+				_draw_realm_badge(u, xp(u.pos), gy(u.row) - 94 * sc(u.row) - (19.0 if u.realm > 0 else 9.0))
 	# bảng xem trước của người sắp hợp
 	if dragging and drag_id >= 0:
 		if drop_hover.get("mode", "") == "merge":
@@ -3988,12 +4048,12 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 ## Hệ số chung đặt vào biến shader toàn cục vk_fx_k (project.godot [shader_globals]); đổi mượt FX_DIM_RATE/giây.
 const FX_CAP := {"ho_giao": 3, "loi_kiep": 4, "van_linh": 2, "van_linh_heal": 5, "doan_hon": 3, "ban_thach": 2, "chuong_tam_loi": 2, "tru_tien": 2, "tru_tien_cut": 3, "bao_khi": 2, "phuc_ma": 3, "doc_kinh": 3, "loi_bao_hit": 3, "kiem_vuc": 3, "ho_phap": 3}
 static var FX_GUARD := true # tắt = hành vi cũ (chụp so sánh trước/sau)
-const FX_DIM_N := 4
+const FX_DIM_N := 3
 const FX_DIM_MIN := 0.4
 const FX_TK_K := 0.3
 const FX_LAYER_A := 0.6 # độ đục tối thiểu của lớp shader hiệu ứng (_atk_sh/_tk_sh) khi hình dày — để thấy đệ tử và yêu
-const FX_TK_LAYER_A := 0.78
-const FX_DIM_RATE := 3.0
+const FX_TK_LAYER_A := 0.69
+const FX_DIM_RATE := 5.0
 const FX_BURST := ["ho_giao", "kiem_vuc", "loi_bao", "loi_bao_hit", "doc_kinh", "long_tuong", "phuc_ma", "lang_ba", "tru_tien", "tru_tien_cut", "chuong_tam_loi", "ban_thach", "doan_hon", "loi_kiep", "van_linh", "van_linh_heal", "dich_can", "loi_nguc", "bao_khi", "ho_phap"]
 var _fx_k := 1.0
 var _fx_clk := 0.0
@@ -4042,6 +4102,7 @@ func _draw_battle() -> void:
 		_xf(Vector2.ZERO,0,Vector2.ONE)
 		ctext("Thiên Lôi",origin-Vector2(0,70),14,Color("#f3bcff"))
 	_enemy_bars.clear()
+	_enemy_labels.clear()
 	_fx_mark()
 	_fx_dim()
 	_chem_update()
@@ -4153,6 +4214,33 @@ func _draw_battle() -> void:
 		sc_.draw_pass(self, "top")
 	_xf(Vector2.ZERO)
 	_draw_sparks()
+
+
+var _text_boxes: Array[Rect2] = []
+
+
+# Dùng chung cho số sát thương, hồi máu và chữ trạng thái. p là chân chữ.
+func _place_text(p: Vector2, size: Vector2) -> Vector2:
+	var box := Rect2(p - Vector2(size.x * 0.5, size.y - 3), size)
+	for lane in 6:
+		var blocked := false
+		for prev in _text_boxes:
+			if prev.intersects(box):
+				blocked = true
+				break
+		if not blocked or box.position.y < size.y + 5 or lane == 5:
+			break
+		box.position.y -= size.y
+	_text_boxes.append(box)
+	return Vector2(p.x, box.end.y - 3)
+
+
+func _draw_combat_ui() -> void:
+	_tk_ui.draw_set_transform(_shake_off, 0.0, Vector2.ONE)
+	_draw_enemy_labels()
+	_text_boxes.assign(_enemy_bars)
+	if _hl != null:
+		_text_boxes.append(_hl_name_rect())
 	for f in battle.fx:
 		var r: float = float(f.get("row", 1.0))
 		var on_u: bool = f.get("on_unit", false)
@@ -4161,9 +4249,15 @@ func _draw_battle() -> void:
 		if f.get("skill", false): # tên chiêu nổi (passive_fx.callout / Actives._callout): không vẽ —
 			continue # bị động không hiện tên; tên tuyệt kĩ chỉ hiện lúc phóng tới người ra chiêu (_draw_hl_name)
 		if _uses_damage_font(f.text):
-			_draw_damage_number(f.text, p, color, float(f.life), DAMAGE_SIZE.get(f.get("kind", ""), 22))
+			var size := int(DAMAGE_SIZE.get(f.get("kind", ""), 22))
+			var width := DAMAGE_FONT.get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			p = _place_text(p, Vector2(width * 1.22 + 5, size + 2))
+			_draw_damage_number(f.text, p, color, float(f.life), size)
 		else:
-			ctext(f.text, p, 16 if f.big else 13, color)
+			var size := 16 if f.big else 13
+			p = _place_text(p, font().get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size))
+			_tk_ui.draw_string_outline(font(), p - Vector2(140,0), f.text, HORIZONTAL_ALIGNMENT_CENTER, 280, size, 4, Color(0,0,0,color.a))
+			_tk_ui.draw_string(font(), p - Vector2(140,0), f.text, HORIZONTAL_ALIGNMENT_CENTER, 280, size, color)
 
 
 func _draw_companion(p) -> void:
@@ -4357,17 +4451,36 @@ func _draw_enemy(e, alpha: float) -> void:
 			track.position.y -= 8
 		_enemy_bars.append(track)
 		_ebar_y[_rkey(e)] = track.position.y
-		draw_rect(track.grow(1), Color("#311b19"))
+		_enemy_labels.append([e, track, st.gh])
+		if e.alive and not _tk_hp0.has(_rkey(e)):
+			if e.slow_t > 0.0:
+				for side in [-1, 1]:
+					var tip := Vector2(cx + side * sz * 0.23, by - 3)
+					draw_colored_polygon(PackedVector2Array([tip - Vector2(4, 0), tip + Vector2(side * 3, -10), tip + Vector2(4, 0)]), Color("#85eaff"))
+			if float(e.get("psn_t", 0.0)) > 0.0:
+				for i in 3:
+					var phase := fposmod(clock * 1.6 + i / 3.0, 1.0)
+					draw_circle(Vector2(cx - sz * 0.27 + sin(i * 4.0) * 4, by - 6 - phase * 25), 2.5, Color(0.55, 1, 0.18, 1.0 - phase))
+
+
+func _draw_enemy_labels() -> void:
+	for entry in _enemy_labels:
+		var e = entry[0]
+		var track: Rect2 = entry[1]
+		var cx := track.get_center().x
+		var top_y := track.position.y
+		_tk_ui.draw_rect(track.grow(1), Color("#311b19"))
 		bar(track.position.x, track.position.y, track.size.x, _disp_hp(e) / e.max_hp,
-			Color("#ffbc48") if e.boss else Color("#ff7560"), track.size.y, st.gh)
-		if float(e.get("nc_t", 0.0)) > 0.0 and not _tk_hp0.has(_rkey(e)): # Nhuyễn Cân: vòng choáng váng tím
-			_xf(Vector2(cx, top_y - 12), 0.0, Vector2(1.0, 0.35))
-			draw_arc(Vector2.ZERO, 13.0 * s, clock * 4.0, clock * 4.0 + 4.4, 20, Color(0.85, 0.66, 0.94, 0.8), 2.0, true)
-			_xf(Vector2.ZERO)
+			Color("#ffbc48") if e.boss else Color("#ff7560"), track.size.y, entry[2], _tk_ui)
+		if float(e.get("nc_t", 0.0)) > 0.0 and not _tk_hp0.has(_rkey(e)): # Giảm công và tốc đánh
+			var p := Vector2(track.end.x + 7, top_y + 2)
+			_tk_ui.draw_circle(p, 6, Color("#352043"))
+			_tk_ui.draw_line(p + Vector2(0,-4), p + Vector2(0,3), Color("#efbaff"), 2)
+			_tk_ui.draw_polyline(PackedVector2Array([p + Vector2(-3,0), p + Vector2(0,3), p + Vector2(3,0)]), Color("#efbaff"), 2)
 		if e.stun_t > 0.0 and e.alive and not _tk_hp0.has(_rkey(e)):
 			for k in 3:
 				var ang := clock * 5.0 + k * TAU / 3.0
-				draw_circle(Vector2(cx + cos(ang) * 14.0, top_y - 16 + sin(ang) * 4.0), 3.0, Color(1, 0.84, 0.42))
+				_tk_ui.draw_circle(Vector2(cx + cos(ang) * 14.0, top_y - 8 + sin(ang) * 4.0), 3.0, Color(1, 0.84, 0.42))
 
 
 ## ── Chuyển động boss (port output/Boss-Motion-v2.zip boss.gd + boss.gdshader) — chỉ hình ảnh ──
@@ -4675,12 +4788,12 @@ const POISON_MOD := Color(0.6, 1.35, 0.45)
 func _status_mod(e) -> Color:
 	var slow: bool = e.slow_t > 0.0
 	var psn: bool = float(e.get("psn_t", 0.0)) > 0.0
-	if float(e.get("nc_t", 0.0)) > 0.0: # Nhuyễn Cân Tán: yếu đi — ngả tím hoa
-		return Color.WHITE.lerp(Color(1.15, 0.8, 1.4), 0.5 + 0.15 * sin(clock * 3.0 + float(e.get("ord", 0))))
+	if not slow and not psn and float(e.get("nc_t", 0.0)) > 0.0: # Nhuyễn Cân Tán: yếu đi — ngả tím hoa
+		return Color.WHITE.lerp(Color(1.15, 0.8, 1.4), 0.28 + 0.08 * sin(clock * 3.0 + float(e.get("ord", 0))))
 	if not slow and not psn:
 		return Color.WHITE
 	var col := SLOW_MOD.lerp(POISON_MOD, 0.5) if slow and psn else (SLOW_MOD if slow else POISON_MOD)
-	var k := 0.8 + 0.2 * sin(clock * (6.0 if psn else 3.0) + float(e.get("ord", 0)))
+	var k := 0.48 + 0.12 * sin(clock * (6.0 if psn else 3.0) + float(e.get("ord", 0)))
 	return Color.WHITE.lerp(col, k)
 
 

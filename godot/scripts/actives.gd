@@ -119,20 +119,20 @@ static func hoa_text(id: String, lv: int) -> String:
 	var h: Dictionary = VK.TK_HOA[id]
 	var a: Dictionary = VK.ACTIVES[id]
 	match String(a.kind):
-		"roar": return "Gầm lần hai sau %ss: %s sát thương, choáng %ss" % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
-		"guard": return "Giáp vỡ hoặc hết hạn: nổ bán kính %s, sát thương bằng %s lượng giáp đã đỡ" % [num(h.burst_r), _pct(h.burst_k)]
-		"dash": return "Lao xong kéo yêu thường đã trúng về cuối đường lao, nổ thêm %s sát thương bán kính %s" % [_pct(h.blast_k), num(h.blast_r)]
-		"sky_strike": return "Chia %d kiếm vào %d yêu nhiều máu nhất, mỗi kiếm %s; thiếu yêu thì kiếm dư dồn vào yêu đã có kiếm (%s)" % [int(h.swords), int(h.swords), _pct(h.sword_k), _pct(h.extra_k)]
+		"roar": return "Sau %s giây, gầm lần nữa, gây %s sát thương lần đầu và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
+		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
+		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
+		"sky_strike": return "Giáng %d kiếm lên tối đa %d yêu nhiều máu nhất. Mỗi kiếm gây %s sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với %s sát thương gốc." % [int(h.swords), int(h.swords), _pct(h.sword_k), _pct(h.extra_k)]
 		"sword_array":
 			if h.get("follow", false):
-				return "Trận bám theo yêu bị nhắm, bán kính ×%s; yêu chết thì trận đứng lại" % num(h.r_k)
-			return "Trận cố định, bán kính tăng từ %s lên %s ô. Nhốt yêu và chém luân phiên trong trận" % [num(a.r), num(h.r)]
-		"six_beams": return "%d đạo dồn vào một yêu; đạo cuối ×%s nếu cả %d đều trúng nó" % [int(a.n), num(h.last_k), int(a.n)]
-		"net": return "Yêu dính lưới chết thì lưới bắn sang 1 yêu gần (bán kính %s), còn nửa thời gian, lan một lần" % num(h.spread_r)
-		"field": return "Mỗi nhịp kéo yêu về tâm %s (boss %s), sát thương mỗi nhịp ×%s" % [num(h.pull), num(h.boss_pull), num(h.dmg_k)]
-		"smite": return "Giáng thêm tia thứ hai vào yêu nhiều máu nhất khác: %s sát thương" % _pct(h.second_k)
-		"buff": return "Người được đan hồi %s máu/giây; hết hạn thì đan lan sang 1 đồng đội kề bên (bán kính %s) với nửa thời gian" % [_pct(h.regen), num(h.spread_r)]
-		"heal_array": return "Mỗi nhịp, yêu trong trận mất máu bằng %s lượng hồi của nhịp" % _pct(h.drain_k)
+				return "Kiếm trận đi theo mục tiêu và có bán kính gấp %s lần. Khi mục tiêu bị hạ, trận đứng yên." % num(h.r_k)
+			return "Kiếm trận đứng yên, bán kính tăng từ %s lên %s ô. Nhốt yêu trong trận và chém lần lượt từng yêu." % [num(a.r), num(h.r)]
+		"six_beams": return "Dồn %d đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp %s lần nếu cả %d đạo đều trúng." % [int(a.n), num(h.last_k), int(a.n)]
+		"net": return "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính %s ô và kéo dài nửa thời gian. Chỉ lan một lần." % num(h.spread_r)
+		"field": return "Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô. Sát thương mỗi nhịp tăng lên %s lần." % [num(h.pull), num(h.boss_pull), num(h.dmg_k)]
+		"smite": return "Tia sét thứ hai đánh yêu nhiều máu nhất còn lại, gây %s sát thương của tia đầu." % _pct(h.second_k)
+		"buff": return "Người nhận buff hồi %s máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính %s ô và kéo dài nửa thời gian." % [_pct(h.regen), num(h.spread_r)]
+		"heal_array": return "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng %s lượng máu hồi mỗi nhịp." % _pct(h.drain_k)
 		"debuff": return "Yêu bị suy yếu nhận thêm %s sát thương từ mọi nguồn" % _pct(h.amp)
 	return ""
 
@@ -164,20 +164,69 @@ static func _first_free_buff(tk: String, own: Array) -> String:
 ## Danh sách buff (dict {id, realm}) sau khi áp lên chiêu tk: buff không hợp chiêu đổi thành buff hợp lệ chưa có
 ## đầu tiên (giữ realm), không còn thì bỏ. Không đổi mảng gốc.
 static func fix_buffs(tk: String, buffs: Array) -> Array:
+	return _resolve_buffs(tk, buffs).buffs
+
+
+static func _resolve_buffs(tk: String, buffs: Array) -> Dictionary:
 	var out: Array = []
+	var replacements := {}
+	var kept := PackedStringArray()
 	var own: Array = []
 	for e in buffs:
 		if buff_ok(tk, String(e.id), 1):
 			out.append(e.duplicate())
 			own.append(String(e.id))
+			kept.append(String(e.id))
 	for e in buffs:
 		if buff_ok(tk, String(e.id), 1):
 			continue
 		var nb := _first_free_buff(tk, own)
+		replacements[String(e.id)] = nb
 		if nb != "":
 			out.append({"id": nb, "realm": int(e.realm)})
 			own.append(nb)
-	return out
+	return {"buffs": out, "kept": kept, "replaced": replacements}
+
+
+## Kết quả dùng chung cho thẻ xem trước và Game.pick_boon. Chỉ sao chép dữ liệu tuyệt kỹ.
+static func transform_result(u, card: String, realm: int) -> Dictionary:
+	var change := card.begins_with("tks:")
+	var rest := card.substr(4) if change else ""
+	var target := rest.get_slice("+", 0) if change else unit_tk(u)
+	var result := _resolve_buffs(target, u.get("tk_buffs", [])) if change else {
+		"buffs": u.get("tk_buffs", []).duplicate(true), "kept": unit_buffs(u), "replaced": {}}
+	var gift := rest.get_slice("+", 1) if rest.contains("+") and result.buffs.size() < VK.TK_BUFF_SLOTS else ""
+	if gift != "":
+		result.buffs.append({"id": gift, "realm": realm})
+	var state := {
+		"tk": target, "tk_lv": mini(VK.TK_MAX_LV, unit_lv(u) + int(change)),
+		"tk_hoa": not change or is_hoa(u), "tk_hoa_realm": u.get("tk_hoa_realm", 0) if change else realm,
+		"tk_buffs": result.buffs,
+	}
+	return {"state": state, "kept": result.kept, "replaced": result.replaced, "gift": gift}
+
+
+static func transform_preview(u, card: String, realm: int) -> Dictionary:
+	var result := transform_result(u, card, realm)
+	var state: Dictionary = result.state
+	var stats := unit_preview(state, state.tk_lv)
+	var notes := PackedStringArray()
+	if card != "tkh" and is_hoa(u):
+		notes.append("Vẫn giữ Hoá")
+	if not result.kept.is_empty():
+		var names := PackedStringArray()
+		for id in result.kept:
+			names.append(buff_name(id))
+		notes.append("Giữ lại · " + ", ".join(names))
+	for old in result.replaced:
+		var replacement: String = result.replaced[old]
+		if replacement.is_empty():
+			notes.append("Mất · " + buff_name(old))
+		else:
+			notes.append("Thay · %s → %s" % [buff_name(old), buff_name(replacement)])
+	if result.gift != "":
+		notes.append("Nhận thêm · " + buff_name(result.gift))
+	return {"title": unit_tk_name(state), "lv": state.tk_lv, "cd": stats.cd, "detail": stats.detail, "notes": notes}
 
 
 ## Buff sau khi d hợp vào t (luật cách (a)): nguồn chỉ góp buff nhận ở mốc ≤ cảnh giới của đích; giữ buff đích trước,
@@ -249,17 +298,24 @@ static func buff_name(b: String) -> String:
 ## Mô tả một buff với chiêu tk.
 static func buff_text(b: String, tk: String) -> String:
 	match b:
-		"lv": return "+1 cấp tuyệt kĩ"
-		"cd": return "Hồi chiêu ×%s, lần đầu mỗi đợt sớm %ss" % [num(VK.TKB_CD), num(VK.TKB_FIRST)]
-		"pow": return "+%s sát thương / hồi / khiên / độ suy yếu / mức tăng của tuyệt kĩ" % _pct(VK.TKB_POW - 1.0)
-		"first_power": return "Lần thi triển đầu mỗi đợt mạnh ×%s" % num(VK.TKB_FIRST_POWER)
+		"lv": return "Tăng một cấp tuyệt kỹ."
+		"cd": return "Giảm %s thời gian hồi chiêu. Đầu trận, dùng tuyệt kỹ sớm hơn %s giây." % [_pct(1.0 - VK.TKB_CD), num(VK.TKB_FIRST)]
+		"pow":
+			var effect: String = {
+				"guard": "lượng giáp nhận được", "heal_array": "lượng máu hồi",
+				"buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
+			}.get(VK.ACTIVES[tk].kind, "sát thương tuyệt kỹ")
+			return "Tăng %s %s." % [_pct(VK.TKB_POW - 1.0), effect]
+		"first_power": return "Lần dùng tuyệt kỹ đầu tiên trong trận mạnh gấp %s lần." % num(VK.TKB_FIRST_POWER)
 		"area":
 			var f: Array = VK.TKB_AREA_FIELDS.get(String(VK.ACTIVES[tk].kind), [])
 			var parts: Array = []
 			for k in f:
-				parts.append({"+n": "+1 mục tiêu", "r": "bán kính", "dur": "thời gian", "reach": "tầm lao", "pierce_r": "tầm xuyên", "slow_dur": "thời gian chậm", "splash_r": "bán kính lan"}[k])
-			return "%s ×%s" % [", ".join(parts.filter(func(s): return s != "+1 mục tiêu")), num(VK.TKB_AREA)] + (" · +1 mục tiêu" if f.has("+n") else "")
-		"crit": return "%s cơ hội tuyệt kĩ gây ×%s sát thương" % [_pct(VK.TKB_CRIT_RATE), num(VK.TKB_CRIT_MULT)]
+				if k == "+n":
+					continue
+				parts.append({"r": "bán kính", "dur": "thời gian duy trì", "reach": "tầm lao", "pierce_r": "tầm xuyên", "slow_dur": "thời gian làm chậm", "splash_r": "bán kính lan"}[k])
+			return "Tăng %s %s." % [_pct(VK.TKB_AREA - 1.0), " và ".join(parts)] + (" Thêm một mục tiêu." if f.has("+n") else "")
+		"crit": return "Tuyệt kỹ có %s cơ hội gây sát thương gấp %s lần." % [_pct(VK.TKB_CRIT_RATE), num(VK.TKB_CRIT_MULT)]
 	return ""
 
 
@@ -267,29 +323,18 @@ static func buff_text(b: String, tk: String) -> String:
 static func card_text(card: String, u) -> Array:
 	var tk := unit_tk(u)
 	var lv := unit_lv(u)
-	if card == "tkh":
-		return ["Hoá · %s" % hoa_name(tk), "%s hoá thành %s: %s" % [tk_name(tk), hoa_name(tk), hoa_text(tk, lv)]]
+	if card == "tkh" or card.begins_with("tks:"):
+		var preview := transform_preview(u, card, int(u.get("realm", 0)))
+		var tag := "Hoá" if card == "tkh" else "Đổi chiêu"
+		return [tag + " · " + preview.title, "\n".join(preview.notes) + ("\n" if not preview.notes.is_empty() else "") + preview.detail]
 	if card.begins_with("tkb:"):
 		var b := card.substr(4)
 		var title := "Tăng lực · %s" % buff_name(b)
 		if b == "lv":
 			return [title, "%s Lv%d → Lv%d" % [unit_tk_name(u), lv, lv + 1]]
 		if unit_buffs(u).size() >= VK.TK_BUFF_SLOTS:
-			return [title, buff_text(b, tk) + " · đã đủ %d buff: chọn buff cũ để thay" % VK.TK_BUFF_SLOTS]
+			return [title, buff_text(b, tk) + "\nĐã đủ %d tăng lực. Chọn một tăng lực để thay." % VK.TK_BUFF_SLOTS]
 		return [title, buff_text(b, tk)]
-	if card.begins_with("tks:"):
-		var rest := card.substr(4)
-		var s := rest.get_slice("+", 0)
-		var nl := mini(VK.TK_MAX_LV, lv + 1)
-		var d := "Đổi %s Lv%d → %s Lv%d. %s" % [unit_tk_name(u), lv, tk_name(s), nl, effect_text(s, nl)]
-		if is_hoa(u):
-			d += " · giữ Hoá: %s (%s)" % [hoa_name(s), hoa_text(s, nl)]
-		if rest.contains("+"):
-			d += " · tặng %s" % buff_name(rest.get_slice("+", 1))
-		var lost: Array = unit_buffs(u).filter(func(b): return not buff_ok(s, b, 1))
-		if not lost.is_empty():
-			d += " · đổi buff không hợp: " + ", ".join(lost.map(func(b): return buff_name(b)))
-		return ["Đổi chiêu · %s" % (hoa_name(s) if is_hoa(u) else tk_name(s)), d]
 	return [card, ""]
 
 
@@ -306,42 +351,46 @@ static func _pct(x: float) -> String:
 
 ## Hiệu ứng của tuyệt kĩ id ở cấp lv (một câu, số đã nhân sức mạnh).
 static func effect_text(id: String, lv: int) -> String:
-	var extra := {"thu":"Gọi thêm linh hồ 5s", "tran":"Đồng đội trong 2 ô nhận khiên 6% máu", "khoi":"Mộc ngẫu bắn thêm 3 phát"}
-	var detail := _effect_text(id,lv)
-	var sect: String = VK.ACTIVES[id].sect
+	return _describe_effect(VK.ACTIVES[id], power(lv))
+
+
+static func _describe_effect(a: Dictionary, pw: float) -> String:
+	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":"Mộc ngẫu bắn thêm 3 phát."}
+	var detail := _effect_text(a, pw)
+	var sect: String = a.sect
 	return detail + " · " + extra[sect] if extra.has(sect) else detail
 
 
-static func _effect_text(id: String, lv: int) -> String:
-	var a: Dictionary = VK.ACTIVES[id]
-	var pw := power(lv)
+static func _effect_text(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
 		"roar":
-			return "Gầm vang: yêu trong bán kính %s chịu %s sát thương (× hệ số tu vi), choáng %ss (boss nửa), đẩy lùi yêu thường" % [num(a.r), num(a.dmg * pw), num(a.stun)]
+			return "Yêu trong bán kính %s ô chịu %s sát thương × hệ số tu vi và choáng %s giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi." % [num(a.r), num(a.dmg * pw), num(a.stun)]
 		"guard":
-			return "Pháp tướng %ss: giáp %s máu tối đa, giảm %s sát thương nhận, yêu trong bán kính %s buộc đánh mình" % [num(a.dur), _pct(a.shield * pw), _pct(a.dr), num(a.r)]
+			return "Trong %s giây, nhận giáp bằng %s máu tối đa, giảm %s sát thương phải chịu và buộc yêu trong bán kính %s ô tấn công mình." % [num(a.dur), _pct(a.shield * pw), _pct(a.dr), num(a.r)]
 		"dash":
-			return "Lao tới yêu gần nhất trong %s ô: %s× công, đẩy lùi; yêu cùng hàng ngay phía sau chịu %s" % [num(a.reach), num(a.mult * pw), _pct(a.pierce)]
+			return "Lao tới yêu gần nhất trong %s ô, gây sát thương bằng %s lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong %s ô chịu %s sát thương của đòn này." % [num(a.reach), num(a.mult * pw), num(a.pierce_r), _pct(a.pierce)]
 		"sky_strike":
-			return "Một kiếm từ trời giáng xuống yêu gần tông môn nhất toàn sân: %s× công" % num(a.mult * pw)
+			if a.has("swords"):
+				return "Giáng %d kiếm lên các yêu nhiều máu nhất. %s" % [int(a.swords), _rain_damage(a, pw)]
+			return "Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng %s lần công." % num(a.mult * pw)
 		"sword_array":
 			if a.get("confine", false):
-				return "Nhốt yêu trong kiếm trận bán kính %s suốt %ss, làm chậm %s. Mỗi %ss chém lần lượt 1 yêu, gây %s× công" % [num(a.r), num(a.dur), _pct(a.slow), num(a.every), num(a.mult * pw)]
-			return "Kiếm trận bán kính %s trong %ss: mỗi %ss chém 1 yêu %s× công, yêu trong trận chậm %s" % [num(a.r), num(a.dur), num(a.every), num(a.mult * pw), _pct(a.slow)]
+				return "Nhốt yêu trong kiếm trận bán kính %s ô suốt %s giây, làm chậm %s. Cứ %s giây, chém lần lượt một yêu với sát thương bằng %s lần công." % [num(a.r), num(a.dur), _pct(a.slow), num(a.every), num(a.mult * pw)]
+			return "Dựng kiếm trận bán kính %s ô trong %s giây. Cứ %s giây, chém một yêu với sát thương bằng %s lần công. Yêu trong trận bị làm chậm %s." % [num(a.r), num(a.dur), num(a.every), num(a.mult * pw), _pct(a.slow)]
 		"six_beams":
-			return "%d đạo kiếm khí liên tiếp vào yêu trong tầm + %s, mỗi đạo %s× công, xuyên thêm 1 yêu phía sau (%s)" % [int(a.n), num(a.extra), num(a.mult * pw), _pct(a.pierce)]
+			return "Phóng %d đạo kiếm khí xa hơn tầm đánh %s ô. Mỗi đạo gây sát thương bằng %s lần công và xuyên tới một yêu phía sau, gây %s sát thương ban đầu." % [int(a.n), num(a.extra), num(a.mult * pw), _pct(a.pierce)]
 		"net":
-			return "Kim lôi đánh tối đa %d yêu trong tầm: %s sát thương (× hệ số tu vi), chậm %s trong %ss; yêu đánh xa chịu ×%s" % [int(a.n), num(a.dmg * pw), _pct(a.slow), num(a.slow_dur), num(a.ranged)]
+			return "Đánh tối đa %d yêu trong tầm, gây %s sát thương × hệ số tu vi và làm chậm %s trong %s giây. Yêu đánh xa chịu sát thương gấp %s lần." % [int(a.n), num(a.dmg * pw), _pct(a.slow), num(a.slow_dur), num(a.ranged)]
 		"field":
-			return "Trận sét bán kính %s trong %ss: mỗi %ss %s sát thương (× hệ số tu vi), chậm %s" % [num(a.r), num(a.dur), num(a.every), num(a.dmg * pw), _pct(a.slow)]
+			return "Tạo trận sét bán kính %s ô trong %s giây. Cứ %s giây, yêu trong trận chịu %s sát thương × hệ số tu vi và bị làm chậm %s." % [num(a.r), num(a.dur), num(a.every), num(a.dmg * pw), _pct(a.slow)]
 		"smite":
-			return "Dẫn lôi %ss rồi giáng yêu nhiều máu nhất trong tầm + %s: %s× công, choáng %ss (boss nửa), lan %s sang yêu kề bên" % [num(a.windup), num(a.extra), num(a.mult * pw), num(a.stun), _pct(a.splash)]
+			return "Tụ sét %s giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm %s ô. Gây sát thương bằng %s lần công và choáng %s giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính %s ô chịu %s sát thương lan." % [num(a.windup), num(a.extra), num(a.mult * pw), num(a.stun), num(a.splash_r), _pct(a.splash)]
 		"buff":
-			return "Đan cho %d đồng đội công cao nhất trong bán kính %s: +%s công, +%s tốc đánh trong %ss" % [int(a.n), num(a.r), _pct(a.atk * pw), _pct(a.aspd * pw), num(a.dur)]
+			return "Buff cho %d đồng đội có công cao nhất trong bán kính %s ô. Họ nhận +%s công và +%s tốc đánh trong %s giây." % [int(a.n), num(a.r), _pct(a.atk * pw), _pct(a.aspd * pw), num(a.dur)]
 		"heal_array":
-			return "Trận bán kính %s trong %ss: đồng đội đứng trong trận hồi %s máu/giây (× hệ số tu vi)" % [num(a.r), num(a.dur), num(a.hps * pw)]
+			return "Tạo vùng hồi máu bán kính %s ô trong %s giây. Đồng đội bên trong hồi %s máu × hệ số tu vi mỗi giây." % [num(a.r), num(a.dur), num(a.hps * pw)]
 		"debuff":
-			return "Hương mê bán kính %s: yêu −%s công, tốc chạy, tốc đánh trong %ss (boss nửa)" % [num(a.r), _pct(minf(float(a.cap), a.amt * pw)), num(a.dur)]
+			return "Yêu trong bán kính %s ô bị giảm %s công, tốc chạy và tốc đánh trong %s giây. Mức giảm với boss chỉ bằng một nửa." % [num(a.r), _pct(minf(float(a.cap), a.amt * pw)), num(a.dur)]
 	return ""
 
 
@@ -363,6 +412,98 @@ static func tooltip(id: String, lv: int) -> String:
 # (battle.step áp qua hit(): ngũ hành, né, giáp, credit đều tính). Tất định: không dùng ngẫu nhiên.
 # ======================================================================
 
+static func _first_cast(id: String, buffs: Array) -> float:
+	return maxf(0.0, float(VK.ACTIVES[id].first) - (VK.TKB_FIRST if buffs.has("cd") else 0.0))
+
+
+static func _cast_cd(id: String, lv: int, buffs: Array) -> float:
+	return cd(id, lv) * (VK.TKB_CD if buffs.has("cd") else 1.0)
+
+
+# Không dùng bộ tích luỹ bạo kích thật khi xem trước.
+static func _preview_power(a: Dictionary, lv: int, buffs: Array, first := false, crit := false) -> float:
+	var pw := power(lv) * _buff_pw({"tkb": buffs, "tk_n": 0 if first else 1}, a)
+	return pw * VK.TKB_CRIT_MULT if crit else pw
+
+
+static func _rain_damage(a: Dictionary, pw: float) -> String:
+	return "Mỗi kiếm gây %s lần công, kiếm dư đánh lại mục tiêu với %s lần công." % [
+		num(a.mult * pw * a.sword_k), num(a.mult * pw * a.extra_k)]
+
+
+## Chỉ nêu phần thay đổi khi dùng lần đầu hoặc khi bạo kích.
+static func _conditional_effect(a: Dictionary, pw: float) -> String:
+	match String(a.kind):
+		"guard": return "Giáp bằng %s máu tối đa." % _pct(a.shield * pw)
+		"buff": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
+		"debuff": return "Giảm %s công, tốc chạy và tốc đánh." % _pct(minf(float(a.cap), a.amt * pw))
+		"heal_array": return "Hồi %s máu × hệ số tu vi mỗi giây." % num(a.hps * pw)
+		"roar", "net": return "%s sát thương × hệ số tu vi." % num(a.dmg * pw)
+		"field": return "%s sát thương × hệ số tu vi mỗi nhịp." % num(a.dmg * pw)
+		"six_beams": return "%s lần công mỗi đạo." % num(a.mult * pw)
+		"sword_array": return "%s lần công mỗi nhịp." % num(a.mult * pw)
+		"sky_strike":
+			if a.has("swords"):
+				return _rain_damage(a, pw)
+	return "%s lần công." % num(a.mult * pw)
+
+
+## Dùng cùng bộ tăng lực cho cấp hiện tại và cấp kế tiếp, không thay đổi trạng thái trận.
+static func unit_preview(u, lv: int) -> Dictionary:
+	var id := unit_tk(u)
+	var buffs := unit_buffs(u)
+	var a := _area(params(id, is_hoa(u)), buffs)
+	var lines := PackedStringArray([_describe_effect(a, _preview_power(a, lv, buffs))])
+	if buffs.has("cd"):
+		lines.append("Dùng lần đầu sau %s giây." % num(_first_cast(id, buffs)))
+	if buffs.has("first_power"):
+		lines.append("Tiên Cơ · Lần đầu dùng chiêu: " + _conditional_effect(a, _preview_power(a, lv, buffs, true)))
+	if buffs.has("crit") and VK.TKB_CRIT_KINDS.has(a.kind):
+		lines.append("Bạo Phát · Khi bạo kích (%s): %s" % [_pct(VK.TKB_CRIT_RATE),
+			_conditional_effect(a, _preview_power(a, lv, buffs, false, true))])
+	if is_hoa(u):
+		# Hệ số bán kính và sát thương Hoá đã nằm trong các số ở trên.
+		match String(a.kind):
+			"sword_array": lines.append("◈ Hoá · Kiếm trận đi theo mục tiêu cho đến khi mục tiêu bị hạ.")
+			"field": lines.append("◈ Hoá · Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô." % [num(a.pull), num(a.boss_pull)])
+			"sky_strike": pass # Đã mô tả từng kiếm của bản Hoá.
+			_: lines.append("◈ Hoá · " + hoa_text(id, lv))
+	return {"cd": num(_cast_cd(id, lv, buffs)) + " giây", "detail": "\n".join(lines)}
+
+
+## Cùng mẫu câu cho hai trạng thái để UI ghép từng cặp chỉ số.
+## Không truyền bộ tích luỹ bạo kích của trận vào phần xem trước.
+static func buff_preview(u, added: String, removed := "") -> Array:
+	var id := unit_tk(u)
+	var before := unit_buffs(u)
+	# Trong panel Nhân vật, so sánh khi chưa có và khi có riêng tăng lực đang xem.
+	before.erase(added)
+	var after := before.duplicate()
+	after.erase(removed)
+	if added != "lv":
+		after.append(added)
+	var preview := []
+	for upgraded in [false, true]:
+		var buffs: Array = after if upgraded else before
+		var lv := mini(VK.TK_MAX_LV, unit_lv(u) + int(upgraded and added == "lv"))
+		var a := _area(params(id, is_hoa(u)), buffs)
+		var first := added == "first_power"
+		var pw := _preview_power(a, lv, buffs, first, added == "crit" and upgraded)
+		var lines := PackedStringArray()
+		if added == "crit" or removed == "crit":
+			lines.append("Tỉ lệ bạo kích tuyệt kỹ %s." % _pct(VK.TKB_CRIT_RATE if buffs.has("crit") else 0.0))
+		if removed == "first_power":
+			lines.append("Sức mạnh lần đầu ×%s." % num(VK.TKB_FIRST_POWER if buffs.has("first_power") else 1.0))
+		var context := "Lần dùng đầu" if first else ("Sát thương khi tuyệt kỹ bạo kích" if added == "crit" else "Hiệu quả tuyệt kỹ")
+		lines.append(context + "\n" + _describe_effect(a, pw))
+		preview.append({
+			"cd": num(_cast_cd(id, lv, buffs)) + " giây",
+			"first": num(_first_cast(id, buffs)) + " giây",
+			"detail": "\n".join(lines),
+		})
+	return preview
+
+
 ## Gắn trạng thái tuyệt kĩ vào đệ tử f khi vào trận (battle._init).
 static func setup_unit(f, u) -> void:
 	f["tk"] = unit_tk(u)
@@ -370,9 +511,7 @@ static func setup_unit(f, u) -> void:
 	f["tk_hoa"] = is_hoa(u) # Hoá (thẻ đột phá)
 	f["tkb"] = unit_buffs(u) # buff thẻ đột phá
 	f["tk_n"] = 0 # số lần thi triển thành công trong đợt (Tiên Cơ)
-	f["act_next"] = float(VK.ACTIVES[f.tk].first) # thời điểm dùng kế tiếp
-	if f.tkb.has("cd"):
-		f.act_next = maxf(0.0, float(f.act_next) - VK.TKB_FIRST)
+	f["act_next"] = _first_cast(f.tk, f.tkb)
 	f["taunt_t"] = 0.0  # Bất Động Minh Vương: khiêu khích còn bao lâu
 	f["taunt_r"] = 0.0
 	f["tk_sh"] = 0.0    # phần giáp do Minh Vương cấp (hết giờ thì mất phần còn lại)
@@ -432,7 +571,7 @@ static func taunter(b, e, pool: Array):
 static func try_cast(b, u, ev: Array) -> void:
 	if b.t < float(u.act_next) - EPS:
 		return
-	var cdv: float = cd(String(u.tk), int(u.tk_lv)) * (VK.TKB_CD if u.get("tkb", []).has("cd") else 1.0)
+	var cdv: float = _cast_cd(u.tk, u.tk_lv, u.get("tkb", []))
 	u.act_next = float(u.act_next) + cdv
 	u.tk_cid = int(u.get("tk_cid", 0)) + 1
 	u.tk_last = b.t

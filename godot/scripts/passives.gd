@@ -246,98 +246,98 @@ static func stat_note(id: String, lv: int, own: bool) -> String:
 
 
 static func _nhip(rate: float) -> String:
-	return "khoảng mỗi %d lần" % maxi(1, roundi(1.0 / rate))
+	return "Khoảng mỗi %d lần" % maxi(1, roundi(1.0 / rate))
 
 
 ## Mô tả một hiệu ứng (xác suất hiển thị theo nhịp).
 static func fx_text(e: Dictionary) -> String:
 	match e.type:
 		"extra_strike":
-			return "%s đánh thêm 1 đòn (%d%% sát thương)" % [_nhip(e.rate), roundi(e.dmg_pct * 100.0)]
+			return "%s đánh, tung thêm một đòn gây %d%% sát thương." % [_nhip(e.rate), roundi(e.dmg_pct * 100.0)]
 		"bounce":
-			return "đòn nảy sang %d yêu khác (%d%% sát thương)" % [e.n, roundi(e.dmg_pct * 100.0)]
+			return "Đòn đánh nảy sang %d yêu khác, gây %d%% sát thương ban đầu." % [e.n, roundi(e.dmg_pct * 100.0)]
 		"chain":
-			return "sét lan %d lần sang yêu gần mục tiêu (%d%% sát thương)" % [e.n, roundi(e.dmg_pct * 100.0)]
+			return "Sét lan %d lần giữa các yêu gần mục tiêu, gây %d%% sát thương mỗi lần." % [e.n, roundi(e.dmg_pct * 100.0)]
 		"crit":
-			return "%s bạo kích (×%s sát thương)" % [_nhip(e.rate), num(e.mult)]
+			return "%s đánh có một đòn bạo kích, gây sát thương gấp %s lần." % [_nhip(e.rate), num(e.mult)]
 		"pierce":
-			return "mỗi %d đòn, 1 đòn xuyên mọi yêu cùng hàng (%d%% sát thương)" % [e.every, roundi(e.dmg_pct * 100.0)]
+			return "Cứ %d đòn, một đòn xuyên qua mọi yêu cùng hàng và gây %d%% sát thương." % [e.every, roundi(e.dmg_pct * 100.0)]
 		"blast":
-			return "mỗi %d đòn, giáng sét nổ bán kính %s (%d%% sát thương)" % [e.every, num(e.radius), roundi(e.dmg_pct * 100.0)]
+			return "Cứ %d đòn, sét nổ trong bán kính %s ô, gây %d%% sát thương." % [e.every, num(e.radius), roundi(e.dmg_pct * 100.0)]
 		"stun_on_hit":
-			return "%s choáng %ss" % [_nhip(e.rate), num(e.dur)]
+			return "%s đánh, làm mục tiêu choáng %s giây." % [_nhip(e.rate), num(e.dur)]
 		"slow_override":
-			return "làm chậm %d%%" % roundi(e.amt * 100.0)
+			return "Làm chậm mục tiêu %d%%." % roundi(e.amt * 100.0)
 		"thorns":
 			if e.has("pct"):
-				return "phản %d%% sát thương nhận" % roundi(e.pct * 100.0)
-			return "%s bị đánh, giật kẻ đánh %s sát thương và làm chậm" % [_nhip(e.rate), num(e.flat)]
+				return "Phản lại %d%% sát thương phải chịu." % roundi(e.pct * 100.0)
+			return "%s bị đánh, gây lại %s sát thương và làm chậm kẻ tấn công." % [_nhip(e.rate), num(e.flat)]
 		"shield_start":
-			return "đầu đợt có giáp bằng %d%% máu tối đa" % roundi(e.pct * 100.0)
+			return "Đầu trận, nhận giáp bằng %d%% máu tối đa." % roundi(e.pct * 100.0)
 		"dodge":
-			return "%s né đòn của yêu" % _nhip(e.rate)
+			return "%s bị tấn công, né được một đòn." % _nhip(e.rate)
 		"regen":
-			return "hồi %s%% máu tối đa mỗi giây" % num(e.pct * 100.0)
+			return "Hồi %s%% máu tối đa mỗi giây." % num(e.pct * 100.0)
 		"on_hit_heal":
-			return "mỗi đòn đánh hồi %s máu" % num(e.flat)
+			return "Mỗi đòn đánh trúng hồi cho bản thân %s máu." % num(e.flat)
 		"bonus_vs_status":
-			return "+%d%% sát thương lên yêu đang choáng hoặc chậm" % roundi(e.pct * 100.0)
+			return "Gây thêm %d%% sát thương lên yêu đang choáng hoặc bị làm chậm." % roundi(e.pct * 100.0)
 		"execute":
-			return "+%d%% sát thương lên yêu dưới %d%% máu" % [roundi(e.pct * 100.0), roundi(e.threshold * 100.0)]
+			return "Gây thêm %d%% sát thương lên yêu còn dưới %d%% máu." % [roundi(e.pct * 100.0), roundi(e.threshold * 100.0)]
 		"aura_aspd":
-			return "đồng môn trong %s ô được +%d%% tốc đánh" % [num(e.radius), roundi(e.pct * 100.0)]
+			return "Bản thân và đồng môn trong %s ô được tăng %d%% tốc đánh." % [num(e.radius), roundi(e.pct * 100.0)]
 		"heal_speed":
-			return "nhịp hồi nhanh hơn %d%%" % roundi(e.pct * 100.0)
+			return "Tăng %d%% tốc độ hồi máu." % roundi(e.pct * 100.0)
 		"heal_targets":
-			return "mỗi nhịp hồi cho %d người" % e.n
+			return "Mỗi lần hồi máu có thể hồi cho %d người." % e.n
 		"heal_crit":
-			return "%s nhịp hồi bạo kích (×%s)" % [_nhip(e.rate), num(e.mult)]
+			return "%s hồi máu, một lần hồi gấp %s lần bình thường." % [_nhip(e.rate), num(e.mult)]
 		"heal_hot":
-			return "người được hồi nhận thêm +%s máu/giây trong %ss" % [num(e.per_sec), num(e.dur)]
+			return "Người được hồi máu nhận thêm %s máu mỗi giây trong %s giây." % [num(e.per_sec), num(e.dur)]
 		"heal_dr":
-			return "người được hồi giảm %d%% sát thương nhận trong %ss" % [roundi(e.pct * 100.0), num(e.dur)]
+			return "Người được hồi máu chịu ít hơn %d%% sát thương trong %s giây." % [roundi(e.pct * 100.0), num(e.dur)]
 		"team_shield_pulse":
-			return "mỗi %ss, cả đội trong tầm được %s giáp" % [num(e.every), num(e.amt)]
+			return "Cứ %s giây, đồng đội trong tầm nhận %s giáp." % [num(e.every), num(e.amt)]
 		"wave_buff":
-			return "đầu đợt: +%d%% công và hồi máu trong %ss" % [roundi(e.pct * 100.0), num(e.dur)]
+			return "Đầu trận, tăng %d%% công và lượng máu hồi trong %s giây." % [roundi(e.pct * 100.0), num(e.dur)]
 		"on_kill_heal":
-			return "mỗi khi toàn đội diệt 1 yêu, hồi %d%% máu tối đa" % roundi(e.pct * 100.0)
+			return "Mỗi khi có người trong đội hạ một yêu, bản thân hồi %d%% máu tối đa." % roundi(e.pct * 100.0)
 		"hit_slow_attacker":
-			return "kẻ đánh mình bị chậm %d%% trong %ss" % [roundi(e.amt * 100.0), num(e.dur)]
+			return "Kẻ tấn công bị làm chậm %d%% trong %s giây." % [roundi(e.amt * 100.0), num(e.dur)]
 		"aura_power":
-			return "đồng đội trong %s ô được +%d%% công và hồi máu" % [num(e.radius), roundi(e.pct * 100.0)]
+			return "Bản thân và đồng đội trong %s ô được tăng %d%% công và lượng máu hồi." % [num(e.radius), roundi(e.pct * 100.0)]
 		"low_hp_dr":
-			return "khi máu dưới %d%%, giảm %d%% sát thương nhận" % [roundi(e.threshold * 100.0), roundi(e.pct * 100.0)]
+			return "Khi còn dưới %d%% máu, chịu ít hơn %d%% sát thương." % [roundi(e.threshold * 100.0), roundi(e.pct * 100.0)]
 		"poison_on_hit":
-			return "đòn ném đan gây độc %s sát thương/giây trong %ss" % [num(e.per_sec), num(e.dur)]
+			return "Đòn đánh gây độc, khiến mục tiêu mất %s máu mỗi giây trong %s giây." % [num(e.per_sec), num(e.dur)]
 		"weaken_aura":
-			return "yêu trong %s ô quanh mình gây ít hơn %d%% sát thương" % [num(e.radius), roundi(e.pct * 100.0)]
+			return "Yêu trong phạm vi %s ô gây ít hơn %d%% sát thương." % [num(e.radius), roundi(e.pct * 100.0)]
 		"splash_up":
-			return "đòn nổ lan của Lôi phù sư rộng thêm %s ô, +%d%% sát thương lan (môn khác không có tác dụng)" % [num(e.r), roundi(e.pct * 100.0)]
+			return "Chỉ Lôi phù sư được tăng %s ô bán kính nổ và %d%% sát thương lan." % [num(e.r), roundi(e.pct * 100.0)]
 		"first_strike":
-			return "đòn đầu tiên lên mỗi yêu: +%d%% sát thương" % roundi(e.pct * 100.0)
+			return "Đòn đầu tiên đánh trúng mỗi yêu gây thêm %d%% sát thương." % roundi(e.pct * 100.0)
 		"guard_behind":
-			return "đồng đội đứng sau lưng (trong %s ô, lệch hàng ≤ %s) giảm %d%% sát thương nhận" % [num(e.r), num(e.depth), roundi(e.pct * 100.0)]
+			return "Đồng đội đứng sau trong %s ô và lệch tối đa %s hàng chịu ít hơn %d%% sát thương." % [num(e.r), num(e.depth), roundi(e.pct * 100.0)]
 		"tk_cast_heal":
-			return "ra tuyệt kĩ thì hồi %d%% máu tối đa và nhận giáp cùng lượng" % roundi(e.pct * 100.0)
+			return "Khi dùng tuyệt kỹ, hồi %d%% máu tối đa và nhận lượng giáp tương đương." % roundi(e.pct * 100.0)
 		"kin_bond":
 			if e.has("crit"):
-				return "mỗi đồng môn khác trong %s ô: +%s%% tỉ lệ bạo kích (×%s), tối đa %d người" % [num(e.r), num(e.crit * 100.0), num(e.mult), int(e.max)]
-			return "mỗi đồng môn khác trong %s ô: +%d%% công và giảm %d%% sát thương nhận, tối đa %d người" % [num(e.r), roundi(e.atk * 100.0), roundi(e.dr * 100.0), int(e.max)]
+				return "Mỗi đồng môn trong %s ô tăng %s%% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp %s lần. Tính tối đa %d đồng môn." % [num(e.r), num(e.crit * 100.0), num(e.mult), int(e.max)]
+			return "Mỗi đồng môn trong %s ô giúp bản thân tăng %d%% công và giảm %d%% sát thương phải chịu. Tính tối đa %d đồng môn." % [num(e.r), roundi(e.atk * 100.0), roundi(e.dr * 100.0), int(e.max)]
 		"tk_charge_on_hurt":
-			return "mỗi lần mất %d%% máu tối đa: hồi chiêu tuyệt kĩ giảm %ss" % [roundi(e.step * 100.0), num(e.secs)]
+			return "Cứ mất %d%% máu tối đa, giảm %s giây hồi tuyệt kỹ." % [roundi(e.step * 100.0), num(e.secs)]
 		"alone_bonus":
-			return "không có đồng đội trong %s ô: +%d%% né và +%d%% tốc đánh" % [num(e.r), roundi(e.dodge * 100.0), roundi(e.aspd * 100.0)]
+			return "Khi không có đồng đội trong %s ô, tăng %d%% tỉ lệ né và %d%% tốc đánh." % [num(e.r), roundi(e.dodge * 100.0), roundi(e.aspd * 100.0)]
 		"tk_execute":
-			return "tuyệt kĩ hạ ngay yêu thường dưới %d%% máu; mỗi yêu bị tuyệt kĩ hạ hoàn %d%% hồi chiêu (tối đa %d%% mỗi lần)" % [roundi(e.threshold * 100.0), roundi(e.refund * 100.0), roundi(VK.TK_REFUND_CAP * 100.0)]
+			return "Tuyệt kỹ hạ ngay yêu thường còn dưới %d%% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm %d%% thời gian hồi chiêu, tối đa %d%% mỗi lần dùng." % [roundi(e.threshold * 100.0), roundi(e.refund * 100.0), roundi(VK.TK_REFUND_CAP * 100.0)]
 		"tk_charge_stacks":
-			return "mỗi đòn thường nạp 1 lôi ấn (tối đa %d); tuyệt kĩ dùng hết ấn, mỗi ấn +%s%% sát thương tuyệt kĩ" % [int(e.max), num(e.pct * 100.0)]
+			return "Mỗi đòn đánh thường tích một lôi ấn, tối đa %d ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng %s%% sát thương tuyệt kỹ." % [int(e.max), num(e.pct * 100.0)]
 		"kin_link":
-			return "cùng Lôi phù sư khác cách ≤ %s ô: mỗi %ss sét nối giữa hai người, %d%% công cho mọi yêu trên đường nối" % [num(e.r), num(e.every), roundi(e.pct * 100.0)]
+			return "Khi có Lôi phù sư khác trong %s ô, cứ %s giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng %d%% công." % [num(e.r), num(e.every), roundi(e.pct * 100.0)]
 		"tk_ally_cdr":
-			return "ra tuyệt kĩ thì đồng đội trong %s ô giảm %ss hồi chiêu tuyệt kĩ" % [num(e.r), num(e.secs)]
+			return "Khi dùng tuyệt kỹ, giúp đồng đội trong %s ô giảm %s giây hồi tuyệt kỹ." % [num(e.r), num(e.secs)]
 		"lo_power":
-			return "sau khi Đan sư dùng tuyệt kĩ, đồng đội quanh người đó (hoặc quanh Tụ Linh Trận nếu là chiêu ấy) được +%d%% công trong %s giây (môn khác không có tác dụng)" % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
+			return "Khi Đan sư dùng tuyệt kỹ, đồng đội xung quanh được tăng %d%% công trong %s giây. Riêng Tụ Linh Trận, hiệu ứng áp dụng quanh tâm trận." % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
 	return ""
 
 
@@ -354,7 +354,7 @@ static func summary(id: String, lv: int, own: bool, dt := false, evolved := fals
 		if evolved:
 			_q_scale(e, 1.25)
 		texts.append(fx_text(e))
-	parts.append("; ".join(texts))
+	parts.append(" ".join(texts))
 	return " · ".join(parts)
 
 

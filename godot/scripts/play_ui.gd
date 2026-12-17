@@ -79,6 +79,38 @@ static func next_realm_text(u) -> String:
 	return "Viên Mãn: dùng %s để đột phá %s" % [Shop.item(pill).name, VK.REALMS[int(u.realm) + 1]]
 
 
+const BREAK_BUY := Color("ffca54")
+const BREAK_READY := Color("5cface")
+const BREAK_CAP := Color("c3c0b9")
+const BADGE_FONT = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
+
+
+static func realm_badge(game, u) -> Color:
+	if game.phase != "prep" or not Game.bottleneck(u):
+		return Color.TRANSPARENT
+	var pid := Game.break_pill(u)
+	if pid.is_empty() or Game.has_pending(u):
+		return BREAK_CAP
+	if game.trial("pills") or game.shop.bag.any(func(p): return p.id == pid):
+		return BREAK_READY
+	return BREAK_BUY
+
+
+static func badge_style(col: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("102e29") if col == BREAK_READY else (Color("41240d") if col == BREAK_BUY else Color("222126"))
+	sb.border_color = col
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(11)
+	sb.shadow_size = 3 if col != BREAK_CAP else 0
+	sb.shadow_color = Color(col, 0.45)
+	sb.content_margin_left = 7
+	sb.content_margin_right = 7
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	return sb
+
+
 ## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
 ## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
 static func unit_tip(game, u, f = null) -> Array:
@@ -97,6 +129,12 @@ static func unit_tip(game, u, f = null) -> Array:
 		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
 	if q > 0:
 		lines.append("✦ %s: %s" % [VK.QUALITY[q].name, quality_bonus_text(q)])
+	if f == null:
+		var badge := realm_badge(game, u)
+		if badge == BREAK_BUY:
+			lines.append("Viên Mãn · Mua %s tại Phường Thị" % Shop.item(Game.break_pill(u)).name)
+		elif badge == BREAK_READY:
+			lines.append("Viên Mãn · " + ("Đột phá miễn đan" if game.trial("pills") else "Dùng %s trong Túi đan" % Shop.item(Game.break_pill(u)).name))
 	return lines
 
 

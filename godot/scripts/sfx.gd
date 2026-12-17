@@ -12,6 +12,7 @@ const PREFS := "user://presentation.cfg"
 const CHANNELS := ["Music", "SFX", "UI"]
 var levels := [65, 90, 85]
 var quality := 2
+var quick_spin := false
 var allow_shake := true
 var low_flash := false
 var music: Array[AudioStreamPlayer] = []
@@ -28,7 +29,7 @@ var muted := false:
 
 func save_options() -> void:
 	var cfg := ConfigFile.new()
-	for key in ["levels", "muted", "quality", "allow_shake", "low_flash"]:
+	for key in ["levels", "muted", "quality", "allow_shake", "low_flash", "quick_spin"]:
 		cfg.set_value("presentation", key, get(key))
 	if cfg.save(PREFS) != OK:
 		push_warning("Không lưu được tùy chọn âm thanh và hình ảnh.")
@@ -44,7 +45,7 @@ func apply_levels() -> void:
 func _setup_music() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PREFS) == OK:
-		for key in ["muted", "allow_shake", "low_flash"]:
+		for key in ["muted", "allow_shake", "low_flash", "quick_spin"]:
 			var flag = cfg.get_value("presentation", key, get(key))
 			if flag is bool:
 				set(key, flag)
@@ -99,6 +100,11 @@ var volume_db := -6.0
 ## "big" (ult, boss, đệ tử ngã) luôn phát và nén các nhóm khác DUCK_DB trong DUCK_SEC giây — tiếng chiêu không bị hit đè.
 ## Nhóm hit / enemy / accent / die: nhiều tiếng trong COALESCE_MS gộp làm một (tiếng đầu to thêm chút theo số lần).
 ## "ui" (bàn chiêu mộ, nút, thắng/thua) không bị giới hạn. Âm không có trong CAT coi là "fx".
+const SUMMON := ["summon_seal", "summon_bamboo_0", "summon_bamboo_1", "summon_bamboo_2", "summon_bamboo_3",
+	"summon_latch", "summon_lock", "summon_win", "summon_wind", "summon_triad", "summon_gather",
+	"summon_q0", "summon_q1", "summon_q2", "summon_q3",
+	"summon_moon", "summon_moon_fast", "summon_eclipse", "summon_eclipse_fast",
+	"summon_truc_co", "summon_ket_dan"]
 const CAT := {
 	"ult": "big", "ult_the": "big", "ult_kiem": "big", "ult_loi": "big", "ult_dan": "big", "boss_appear": "big", "unit_die": "big", "leak": "big",
 	"hit_the": "hit", "hit_kiem": "hit", "hit_loi": "hit", "hit_dan": "hit",
@@ -133,7 +139,7 @@ func _ready() -> void:
 
 
 static func cat_of(name: String) -> String:
-	return String(CAT.get(name, "fx"))
+	return "ui" if name in SUMMON else String(CAT.get(name, "fx"))
 
 
 func _prune(now: int) -> void:
@@ -206,6 +212,10 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	p.bus = "UI" if cat == "ui" else "SFX"
 	if name == "boss_appear" or name.begins_with("ult"):
 		duck = 1.2
+	if name in ["summon_q2", "summon_q3", "summon_triad", "summon_truc_co", "summon_ket_dan"]:
+		duck = maxf(duck, 1.0)
+	if name.begins_with("summon_moon") or name.begins_with("summon_eclipse"):
+		duck = maxf(duck, 0.8 if name.ends_with("_fast") else 2.1)
 	p.stream = streams[name]
 	if cat == "hit" or name in ["blade", "arc", "dew"]:
 		pitch *= _variation.randf_range(0.955, 1.045)
@@ -313,7 +323,7 @@ func _build() -> void:
 		"ult": _mix([_note(0.5, 200, 800, "saw", 0.15), _note(0.4, 6000, 2000, "noise", 0.15)], [0.0, 0.1]),
 	}
 	# Âm chỉ có ở dạng file (không có bản tổng hợp dự phòng)
-	for k in ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+	for k in SUMMON + ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 		for ext in ["ogg", "wav"]:
 			var path := "res://assets/sfx/%s.%s" % [k, ext]

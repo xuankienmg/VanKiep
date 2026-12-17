@@ -36,6 +36,21 @@ func _init() -> void:
 		view.forest_map = key
 		check(view._forest_background() != null, "Nạp được nền dự phòng " + key)
 	check(VK.tex(VK.BG_FOREST_MIST) != null and VK.tex(VK.BG_FOREST_CRANES) != null, "Nạp được ảnh mây và dải khung hạc")
+	for id in VK.ACTIVES:
+		var visual := String(TkScene.VISUAL.get(id, id))
+		check(VK.ACTIVES.has(visual) and VK.ACTIVES[visual].kind == VK.ACTIVES[id].kind, "Cảnh đúng cơ chế " + id)
+		check(view._tk_skill_of("tk_" + visual.get_slice(".", 1)) == visual, "Ghép sự kiện " + id)
+	var box := Vector2(32, 24)
+	var label_pos := Vector2(100, 180)
+	check(view._place_text(label_pos, box) == label_pos and view._place_text(label_pos, box).y == label_pos.y - box.y, "Số trùng tâm tách hai dòng")
+	var layer := SkillVfx.new()
+	layer.view = view
+	for x in [2.0, 2.2, 5.0]:
+		var item := {"pos": x, "row": 1.0, "t": 0.0, "hold": 0.0, "until": ""}
+		layer.items.append(item)
+		layer._stamp(item, {})
+	check(layer.items[1].get("opacity", 1.0) < 0.6 and not layer.items[2].has("opacity"), "Chỉ giảm sáng đòn gần nhau")
+	layer.free()
 	view.free()
 	print("== Sprite sheet chiêu boss")
 	var s2_kinds: Array = Battle.S2.keys()
