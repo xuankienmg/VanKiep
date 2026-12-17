@@ -877,6 +877,7 @@ func step() -> void:
 	separate(alive_u)
 	separate(alive_e)
 	keep_gap(alive_u, alive_e)
+	Actives.confine_enemies(zones, alive_e)
 	for caster in alive_u:
 		if caster.sect == "tran":
 			for ally in alive_u:

@@ -259,6 +259,7 @@ func test_the() -> void:
 	var dmg: float = float(ku.dmg)
 	var ev3: Array = []
 	check(Actives.cast(b3, ku, ev3), "Yêu trong 3 ô: lao tới")
+	check(not b3.vfx.any(func(v): return v.has("long_hanh_target")), "Long Trảo thường không có móng Hoá")
 	check(is_equal_approx(float(ku.pos), 2.9) and is_equal_approx(float(ku.row), 0.0), "Đứng trước mặt mục tiêu (cách 0,6, cùng hàng)")
 	check(is_equal_approx(float(ta.pos), 4.3), "Mục tiêu bị đẩy lùi 0,8")
 	resolve(b3, ev3)
@@ -288,9 +289,15 @@ func test_kiem() -> void:
 	var k2 = b2.units[0]
 	var ev2: Array = []
 	check(Actives.cast(b2, k2, ev2) and b2.zones.size() == 1 and is_equal_approx(float(b2.zones[0].pos), 5.0), "Bày trận tại chỗ yêu đông nhất trong tầm")
+	var escape := {"prev_pos": 3.6, "prev_row": 1.0, "pos": 3.1, "row": 1.0}
+	Actives.confine_enemies(b2.zones, [escape, lone])
+	check(is_equal_approx(escape.pos, 3.5) and is_equal_approx(lone.pos, 3.0), "Đại Canh giữ yêu ở mép, không hút yêu ngoài trận")
 	ticks(b2, 30, ev2)
 	resolve(b2, ev2)
 	check(b2.zones.is_empty(), "Trận hết sau 3s")
+	escape.pos = 3.1
+	Actives.confine_enemies(b2.zones, [escape])
+	check(is_equal_approx(escape.pos, 3.1), "Hết trận thì yêu thoát được")
 	check(is_equal_approx(lost(c1), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(c2), 5 * 0.5 * float(k2.dmg)) and is_equal_approx(lost(lone), 0.0), "10 nhát (mỗi 0,3s) xoay vòng, mỗi nhát 0,5× công")
 	check(c1.slow_t > 0.0 and is_equal_approx(float(c1.slow_amt), 0.3), "Yêu trong trận chậm 30%")
 	print("== Lục Mạch Thần Kiếm")
@@ -678,7 +685,7 @@ func test_hoa() -> void:
 		if Actives.hoa_text(id, 1) == "":
 			all_txt = false
 	check(all_txt, "Mọi bản Hoá có mô tả")
-	check(Actives.params("kiem.dai_canh", true).name == "Kiếm Trận Di Hình" and is_equal_approx(float(Actives.params("kiem.dai_canh", true).r), 1.5 * 0.85), "params: đè tên, bán kính ×0,85")
+	check(Actives.params("kiem.dai_canh", true).name == "Kiếm Trận Di Hình" and is_equal_approx(float(Actives.params("kiem.dai_canh", true).r), 2.0), "Đại Canh Hoá: bán kính 2 ô")
 	check(Actives.params("kiem.dai_canh", false) == VK.ACTIVES["kiem.dai_canh"] and not VK.ACTIVES["kiem.dai_canh"].has("hoa"), "Chưa Hoá: tham số gốc, không sửa bảng gốc")
 	check(is_equal_approx(float(Actives._area(Actives.params("dan.dai_hoan", true), ["area"]).r), 3.0 * 1.25), "Áp Hoá trước rồi Quảng Vực")
 	# ---- thẻ Hoá ----
@@ -752,10 +759,12 @@ func test_hoa() -> void:
 	Actives.cast(b, b.units[0], ev)
 	resolve(b, ev)
 	check(is_equal_approx(lost(near), 10.0), "Hống Chấn: lần gầm đầu như gốc")
-	ticks(b, 6, ev)
+	ticks(b, 5, ev)
+	check(vfx_n(b, "tk_hong_chan") == 0, "Chưa gầm lần hai ở 0,5s")
+	ticks(b, 1, ev)
 	resolve(b, ev)
 	check(is_equal_approx(lost(near), 15.0) and is_equal_approx(float(near.pos), 4.4), "Hống Chấn: gầm lần hai sau 0,6s, 50% sát thương, không đẩy")
-	check(b.vfx.filter(func(v): return v.kind == "tk_su_tu_hong" and v.has("extra")).size() == 1, "Nhịp phụ đánh dấu extra (không đóng băng)")
+	check(b.vfx.filter(func(v): return v.kind == "tk_hong_chan" and v.has("extra")).size() == 1, "Nhịp phụ đánh dấu extra (không đóng băng)")
 	b = arena([["the", "the.minh_vuong", 3.0, 1.0]])
 	var e = dummy(b, 4.0)
 	var mv = b.units[0]
@@ -766,6 +775,7 @@ func test_hoa() -> void:
 	ticks(b, 41, ev)
 	resolve(b, ev)
 	check(is_equal_approx(lost(e), 0.25 * sh), "Minh Vương Phản Chấn: hết hạn nổ 50% lượng giáp đã đỡ")
+	check(vfx_n(b, "tk_minh_vuong_phan_chan") == 1 and vfx_n(b, "tk_su_tu_hong") == 0, "Hết hạn: chuông vỡ riêng, không gầm")
 	b = arena([["the", "the.minh_vuong", 3.0, 1.0]])
 	e = dummy(b, 4.0)
 	mv = b.units[0]
@@ -774,9 +784,11 @@ func test_hoa() -> void:
 	sh = float(mv.shield)
 	mv.shield = 0.0
 	ticks(b, 1, ev)
+	check(vfx_n(b, "tk_minh_vuong_phan_chan") == 1, "Vỡ giáp: phát mảnh chuông ngay")
 	ticks(b, 41, ev)
 	resolve(b, ev)
 	check(is_equal_approx(lost(e), 0.5 * sh), "Giáp vỡ: nổ ngay, chỉ nổ một lần")
+	check(vfx_n(b, "tk_minh_vuong_phan_chan") == 1, "Hết hạn sau vỡ giáp không phát lại mảnh chuông")
 	b = arena([["the", "the.khang_long", 1.0, 1.0]])
 	var ta = dummy(b, 3.5, 0.0)
 	var tb = dummy(b, 4.2, 0.0)
@@ -788,6 +800,8 @@ func test_hoa() -> void:
 	resolve(b, ev)
 	check(is_equal_approx(float(tb.pos), float(ta.pos)) and is_equal_approx(float(tb.row), float(ta.row)), "Long Hành: kéo yêu đã trúng về cuối đường lao")
 	check(is_equal_approx(lost(ta), 1.4 * dd) and is_equal_approx(lost(tb), 0.9 * dd) and is_equal_approx(lost(tc), 0.4 * dd), "Long Hành: nổ thêm 40% trong bán kính 1")
+	var impacts := (b.vfx as Array).filter(func(v): return v.kind == "tk_khang_long_hit")
+	check(impacts.size() == 1 and is_same(impacts[0].get("long_hanh_target"), ta), "Long Hành: một hiệu ứng nhắm đúng yêu chính khi kéo trùng vị trí")
 	b = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0]])
 	var es: Array = [dummy(b, 5.0), dummy(b, 6.0), dummy(b, 7.0), dummy(b, 8.0)]
 	for i in es.size():
@@ -798,6 +812,8 @@ func test_hoa() -> void:
 	Actives.cast(b, ku, ev)
 	resolve(b, ev)
 	var dl: float = 3.0 * float(ku.dmg)
+	var rain := (b.vfx as Array).filter(func(v): return v.kind == "tk_luu_tinh" and not v.has("extra"))
+	check(rain.size() == 3 and is_same(rain[0].get("rain_target"), es[0]) and is_same(rain[1].get("rain_target"), es[1]) and is_same(rain[2].get("rain_target"), es[2]), "Lưu Tinh Vũ: ba kiếm cùng cảnh theo thứ tự máu")
 	check(is_equal_approx(h0[0] - es[0].hp, 0.55 * dl) and is_equal_approx(h0[2] - es[2].hp, 0.55 * dl) and is_equal_approx(h0[3] - es[3].hp, 0.0), "Lưu Tinh Vũ: 3 kiếm vào 3 yêu nhiều máu nhất, mỗi kiếm 55%")
 	b = arena([["kiem", "kiem.luu_tinh", 1.0, 1.0]])
 	var boss = dummy(b, 6.0, 1.0, true)
@@ -805,19 +821,29 @@ func test_hoa() -> void:
 	Actives.cast(b, b.units[0], ev)
 	resolve(b, ev)
 	check(is_equal_approx(lost(boss), 1.25 * 3.0 * float(b.units[0].dmg)), "Lưu Tinh Vũ một boss: 55% + 35% + 35%")
+	check(b.vfx.filter(func(v): return is_same(v.get("rain_target"), boss)).size() == 3, "Một boss nhận đủ ba hình kiếm")
 	b = arena([["kiem", "kiem.dai_canh", 3.6, 1.0]])
 	var c1 = dummy(b, 5.0)
 	b.units[0].tk_hoa = true
 	Actives.cast(b, b.units[0], ev)
 	var z: Dictionary = b.zones[0]
-	check(is_equal_approx(float(z.r), 1.275), "Kiếm Trận Di Hình: bán kính ×0,85")
+	var seal = b.vfx.filter(func(v): return v.kind == "tk_dai_canh_tran")[0]
+	check(not z.has("follow") and is_equal_approx(z.r, 2.0) and is_equal_approx(seal.floor_r, z.r), "Bán kính hình và trận đều 2 ô")
 	c1.pos = 5.4
+	var trapped = dummy(b, 6.8)
+	var outside = dummy(b, 7.1)
+	trapped.prev_pos = 6.8
+	trapped.pos = 7.4
+	Actives.confine_enemies(b.zones, [c1, trapped])
+	check(is_equal_approx(trapped.pos, 7.0), "Nhốt yêu ở mép vùng mở rộng")
 	ticks(b, 1, ev)
-	check(is_equal_approx(float(z.pos), 5.4) and is_equal_approx(float(z.v.to), 5.4), "Trận đi theo yêu (cả hình)")
+	check(is_equal_approx(z.pos, 5.0) and is_equal_approx(seal.to, 5.0), "Yêu di chuyển, tâm và hình đứng yên")
 	c1.alive = false
 	c1.pos = 6.0
-	ticks(b, 1, ev)
-	check(is_equal_approx(float(z.pos), 5.4), "Yêu chết: trận đứng lại")
+	ticks(b, 29, ev)
+	resolve(b, ev)
+	check(is_equal_approx(z.pos, 5.0) and b.zones.is_empty(), "Tâm giữ nguyên đến hết 3 giây")
+	check(is_equal_approx(lost(trapped), 9 * 0.5 * float(b.units[0].dmg)) and lost(outside) == 0.0, "Sau khi đích chết, 9 nhát còn lại chém yêu ở mép, không chém ngoài trận")
 	ev.clear()
 	b = arena([["kiem", "kiem.luc_mach", 2.6, 1.0]])
 	var f1 = dummy(b, 4.0)

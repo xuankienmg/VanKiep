@@ -219,6 +219,8 @@ func freeze_done() -> bool:
 
 ## Còn gì để vẽ?
 func alive() -> bool:
+	if st.has("mv_bell") and not ticks.is_empty() and u.alive and float(u.get("mv_burst_r", 0.0)) > 0.0:
+		return true
 	return not fx.is_empty() or not parts.is_empty() or not ev.is_empty() or t < end_t or wait != ""
 
 
@@ -1176,6 +1178,9 @@ func _mv_burst(p: Dictionary, k: float) -> void:
 ## Giây demo Minh Vương: giáp vỡ / người gục thì nhảy tới pha tan (4,53).
 func _mv_clock(tt: float) -> float:
 	var clk := tt + SHIFT
+	# Bản Hoá giữ chuông đến đúng nhịp phản chấn, kể cả khi đồng hồ cảnh chạy trước trận.
+	if u.alive and u.get("tk_hoa", false) and clk >= 0.95:
+		return minf(clk, 4.52) if float(u.get("mv_burst_r", 0.0)) > 0.0 else 4.95
 	if st.has("mv_cut"):
 		return maxf(clk, 4.53 + clk - float(st.mv_cut)) if float(st.mv_cut) < 4.53 else clk
 	return clk
@@ -1225,7 +1230,8 @@ func _s_khang_long() -> void:
 	var hv := _vfx("tk_khang_long_hit")
 	if hv.is_empty():
 		return
-	var tg = _find(float(hv[0].to), float(hv[0].get("tr", 1.0)))
+	st.long_hanh = hv[0].has("long_hanh_target")
+	var tg = hv[0].long_hanh_target if st.long_hanh else _find(float(hv[0].to), float(hv[0].get("tr", 1.0)))
 	var from := Vector2(float(dv[0].from), float(dv[0].get("fr", 1.0))) if not dv.is_empty() else Vector2(float(u.pos), float(u.row))
 	var dest := Vector2(float(u.pos), float(u.row))
 	var hit := _targets()
@@ -1310,7 +1316,7 @@ func _s_khang_long() -> void:
 		snd("ult_the", 0.6)
 	)
 	at(1.2, func():
-		if tg == null or bh == null:
+		if st.long_hanh or tg == null or bh == null:
 			return
 		add({"life": 0.25, "add": true, "draw": func(_f: Dictionary, _age: float, kk: float):
 			var p0 := P(tg)
@@ -1327,7 +1333,7 @@ func _s_khang_long() -> void:
 
 func _kl_tick() -> void:
 	var clk := t + SHIFT
-	if clk >= 1.8:
+	if clk >= 1.82:
 		dispose()
 		return
 	var p := P(u)
@@ -1340,6 +1346,7 @@ func _kl_tick() -> void:
 	if st.kl_tg != null:
 		var pt := P(st.kl_tg)
 		ha = Vector2(pt.x, pt.g + (312.0 - 466.0) * m)
+	var claw_at := ha # Móng bám theo thân yêu bị đẩy, sóng vàng ở lại điểm chạm.
 	if clk < 1.12 or not st.has("kl_hit"): # chốt điểm trúng lúc chưởng (đích bị đẩy lùi sau đó)
 		st.kl_hit = ha
 	ha = st.kl_hit
@@ -1361,6 +1368,9 @@ func _kl_tick() -> void:
 		mw.set_shader_parameter("m", m)
 		mw.set_shader_parameter("palm", Vector2(p.x, p.g) + Vector2(91, -130) * m + off)
 		mw.set_shader_parameter("hit_at", ha + off)
+		mw.set_shader_parameter("long_hanh", st.long_hanh)
+		if st.long_hanh:
+			mw.set_shader_parameter("claw_at", claw_at + off)
 		mw.set_shader_parameter("xs", xs + off.x)
 		mw.set_shader_parameter("xt", maxf(ha.x, xs + 60.0) + off.x)
 		mw.set_shader_parameter("run_y", gs + (335.0 - 466.0) * m + off.y)
@@ -1577,11 +1587,72 @@ func _d25(pose: String, src := Vector2(0.5, 0.03), shader := "kiem_motion") -> v
 	)
 
 
+## Lưu Tinh Vũ V1: 10 khung ở 60 FPS giữa hai lần chạm. Cùng đích vẫn có đủ ba nhịp.
+const RAIN_GAP := 10.0 / 60.0
+
+func _s_luu_tinh_vu(lv: Array) -> void:
+	var star: Color = KT_STAR[id]
+	var first: float = KT_HIT[id]
+	var last := first + RAIN_GAP * (lv.size() - 1)
+	var offsets: Array[float] = []
+	_d25("kiem_thien")
+	_kt_draw(last + 0.8, func(_clk: float, _m: float, _h: Vector2): pass)
+	at(0.3, func(): snd("blade", 0.5, 1.3); dim_to = 0.25)
+	at(last + 0.05, func(): dim_to = 0.0)
+	for i in lv.size():
+		var target = lv[i].rain_target
+		var land := first + i * RAIN_GAP
+		var key = view._rkey(target)
+		var same := 0
+		var before := 0
+		for j in lv.size():
+			if is_same(lv[j].rain_target, target):
+				same += 1
+				if j < i:
+					before += 1
+		offsets.append((before - 0.5 * (same - 1)) * 90.0)
+		if not rel.has(key):
+			rel[key] = land - SHIFT
+			mark(target, land - 0.62, 0.7, star)
+		at(land, func():
+			snd("ult_kiem", 0.7, 0.85 + i * 0.12)
+			shake(4.0)
+		)
+	at(0.4, func():
+		var blades := _quads("rain", "luu_tinh_vu", lv.size())
+		ticks.append(func():
+			var clk := t + SHIFT
+			if clk >= last + 0.92:
+				st.kt_done = true
+				dispose()
+				return
+			for i in blades.size():
+				var age := clk - first - i * RAIN_GAP
+				var blade: ColorRect = blades[i]
+				blade.visible = age > -0.84 and age < 0.92
+				if not blade.visible:
+					continue
+				var p := P(lv[i].rain_target)
+				var k := 88.0 * float(p.s) / 162.0
+				var top: float = view.sky_y() - 34.0 * k
+				var height := (float(p.chest) - top) / k
+				blade.size = Vector2(268, height + 115.0) * k
+				var spread := offsets[i] * (1.0 - smoothstep(-0.31, 0.0, age))
+				blade.position = Vector2(p.x + (spread - 134.0) * k, top) + view._shake_off
+				blade.material.set_shader_parameter("age", age)
+				blade.material.set_shader_parameter("height", height)
+		)
+	)
+
+
 func _s_luu_tinh() -> void:
 	# Lưu Tinh Nhất Kiếm: cột khí từ tay lên trời, ấn trời mở trên đầu đích + ấn đất dưới chân, cự kiếm khí rơi
 	# (1,05–1,32) cắm xuống đất: chớp, ấn lan, vết nứt, tia lửa; kiếm cắm mờ dần tới 2,84.
 	var lv := _vfx("tk_luu_tinh")
 	if lv.is_empty():
+		return
+	if lv[0].has("rain_target"):
+		_s_luu_tinh_vu(lv)
 		return
 	var tg = _find(float(lv[0].to), float(lv[0].get("tr", 1.0)))
 	if tg == null:
@@ -1622,9 +1693,9 @@ func _s_luu_tinh() -> void:
 			_kt_hide()
 			var fall := pow(clampf((clk - 1.05) / 0.27, 0.0, 1.0), 2.0)
 			var age := clk - 1.32
-			var tip := tp + Vector2(0.0, (154.0 + fall * 302.0 - 452.0) * mt)
+			var tip := Vector2(tp.x, lerpf(view.sky_y() + 60.0 * mt, tp.y + 4.0 * mt, fall))
 			_kt_seal(0, tp, 177.0 * mt * smoothstep(0.52, 1.1, clk), 0.31, 1.0 - smoothstep(1.47, 1.96, clk), clk, false)
-			_kt_seal(1, tp + Vector2(0.0, (94.0 - 452.0) * mt), 205.0 * mt * smoothstep(0.29, 0.86, clk), 0.29, 1.0 - smoothstep(1.11, 1.39, clk), clk, false)
+			_kt_seal(1, Vector2(tp.x, view.sky_y()), 205.0 * mt * smoothstep(0.29, 0.86, clk), 0.29, 1.0 - smoothstep(1.11, 1.39, clk), clk, false)
 			var energy := smoothstep(0.62, 1.05, clk) * (1.0 - smoothstep(1.65, 2.84, clk))
 			_kt_sword(0, tip, PI * 0.5, (444.0 - 46.0 * smoothstep(1.42, 2.6, clk)) * mt, 220.0 * mt, energy, star, clk)
 			_kt_flash(0, tp, age / 0.66, 246.0 * mt, star, -PI * 0.5)
@@ -1663,12 +1734,18 @@ func _s_dai_canh() -> void:
 	var cpos := Vector2(float(tv[0].to), float(tv[0].get("tr", 1.0)))
 	var fc := Vector2(view.xp(cpos.x), view.gy(cpos.y))
 	var mf := _kt_m(view.sc(cpos.y))
-	var rx: float = float(a.r) * 76.0 * view.sc(cpos.y)
+	var radius := float(tv[0].get("floor_r", a.r))
+	var fixed := id == "kiem.dai_canh" and bool(u.get("tk_hoa", false))
+	# Viền ngoài kiem_an ở 0,89 bán kính hình. Đổi ô sân theo xp và gy.
+	var rx: float = radius * 76.0 / 0.89 if fixed else radius * 76.0 * view.sc(cpos.y)
+	var aspect := ROW_PX / 76.0 if fixed else 0.38
 	var star: Color = KT_STAR[id]
 	st.kt_slash = []
 	st.kt_nhit = 0
-	# tâm trận mỗi khung: Kiếm Trận Di Hình (Hoá) dời vfx trận theo yêu bị nhắm (Actives._zone_step), bản gốc đứng yên
+	# Chỉ Thiên La Cơ Trận dời tâm theo mục tiêu.
 	var cur_fc := func() -> Vector2:
+		if id == "kiem.dai_canh":
+			return fc
 		return Vector2(view.xp(float(tv[0].to)), view.gy(float(tv[0].get("tr", 1.0))))
 	var arr_pos := func(i: int, clk: float) -> Vector2:
 		var an: float = i * TAU / 8.0 + (clk - 0.95) * 2.2
@@ -1682,7 +1759,7 @@ func _s_dai_canh() -> void:
 	)
 	at(1.4, func():
 		for e in view.battle.enemies:
-			if e.alive and Vector2(float(e.pos) - cpos.x, float(e.row) - cpos.y).length() <= float(a.r) + 1e-6:
+			if e.alive and Vector2(float(e.pos) - cpos.x, float(e.row) - cpos.y).length() <= radius + 1e-6:
 				status(e, "Chậm %s" % _pct(float(a.slow)), Color(0.62, 0.78, 1.0))
 	)
 	at(0.25, func():
@@ -1697,7 +1774,7 @@ func _s_dai_canh() -> void:
 			var fade := 1.0 - smoothstep(3.83, 4.22, clk)
 			var op := smoothstep(0.48, 0.95, clk)
 			var fcn: Vector2 = cur_fc.call()
-			_kt_seal(0, fcn, rx * op, 0.38, fade * op, clk, true)
+			_kt_seal(0, fcn, rx * op, aspect, fade * op, clk, true)
 			_kt_seal(1, fcn - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
 			for i in 8:
 				var s0 := 0.3 + i * 0.05
@@ -2076,7 +2153,7 @@ func _s_tich_ta() -> void:
 			var p0 := P(tgs[0])
 			var m0 := _kt_m(float(p0.s))
 			var c0 := Vector2(p0.x, p0.g - 81.0 * m0)
-			_lt_storm(c0, c0 - Vector2(0.0, 244.0 * m0), m0, smoothstep(0.22, 0.92, clk) * (1.0 - smoothstep(2.75, 3.35, clk)), exp(-absf(clk - 1.18) * 9.0) * 0.23, clk)
+			_lt_storm(c0, Vector2(c0.x, view.sky_y()), m0, smoothstep(0.22, 0.92, clk) * (1.0 - smoothstep(2.75, 3.35, clk)), exp(-absf(clk - 1.18) * 9.0) * 0.23, clk)
 		)
 		ticks[-1].call()
 	)
@@ -2088,7 +2165,7 @@ func _s_tich_ta() -> void:
 			var ch := Vector2(p.x, p.chest)
 			var life := clk - 1.18 - 0.09 * i
 			var act := smoothstep(-0.04, 0.0, life) * (1.0 - smoothstep(0.07, 0.41, life))
-			var top := Vector2(p.x + 47.0 * sin(i * 3.75 + 1.2) * mt, p.g - 434.0 * mt)
+			var top := Vector2(p.x + 47.0 * sin(i * 3.75 + 1.2) * mt, view.sky_y())
 			_lt_bolt(top, ch, act, 4.6, 30 + i, clk, wm, 7)
 			_lt_bolt(ch, Vector2(p.x, p.g), act, 3.0, 80 + i, clk, wm, 2)
 			if i < tagp.size() and float(tagp[i][1]) > 0.001:
@@ -2167,14 +2244,14 @@ func _s_loi_tran() -> void:
 			var pa: Array = pulse_of.call(dt)
 			var pulse: float = pa[0]
 			_lt_seal(0, fc, sr * smoothstep(-0.07, 0.23, dt), 0.395, power, pulse * 2.0, clk)
-			_lt_seal(1, fc - Vector2(0.0, 241.0 * mf), sr * 247.0 / 337.0, 0.26, power * 0.4, 1.0, clk)
+			_lt_seal(1, Vector2(fc.x, view.sky_y()), sr * 247.0 / 337.0, 0.26, power * 0.4, 1.0, clk)
 			if dt >= 0.0 and dt < fin:
 				var es: Array = in_zone.call()
 				for i in es.size():
 					var p := P(es[i])
 					_lt_flash(i, Vector2(p.x, p.chest), pulse / 0.27, 86.0 * _kt_m(float(p.s)))
 			var cg := fc - Vector2(0.0, 81.0 * mf)
-			_lt_storm(cg, cg - Vector2(0.0, 244.0 * mf), mf, smoothstep(0.22, 0.92, clk) * (1.0 - smoothstep(fin - 0.35, fin + 0.25, dt)), exp(-pulse * 9.0) * 0.23 * power, clk)
+			_lt_storm(cg, Vector2(cg.x, view.sky_y()), mf, smoothstep(0.22, 0.92, clk) * (1.0 - smoothstep(fin - 0.35, fin + 0.25, dt)), exp(-pulse * 9.0) * 0.23 * power, clk)
 			st.lt_pulse = pa
 		)
 		ticks[-1].call()
@@ -2205,7 +2282,7 @@ func _s_loi_tran() -> void:
 				var p := P(es[j])
 				var mt := _kt_m(float(p.s))
 				var end := Vector2(p.x, p.chest)
-				var start := end - Vector2(36.0 * sin(j * 4.0 + float(pa[1])) * mt, 169.0 * mt)
+				var start := Vector2(end.x - 36.0 * sin(j * 4.0 + float(pa[1])) * mt, view.sky_y())
 				_lt_bolt(start, end, beat, 4.5, 61 + j, clk, wm, 4)
 				_lt_bolt(end, Vector2(p.x, p.g), beat * 0.85, 2.8, 130 + j, clk, wm, 2) # ngực → đất
 				_lt_bolt(pts[(j * 3 + int(pa[1])) % 8], end, beat * 0.82, 2.6, 87 + j, clk, wm)
@@ -2238,9 +2315,9 @@ func _s_ngu_loi() -> void:
 	var cloud_c := func() -> Vector2:
 		var e = st.tg
 		if e == null:
-			return Vector2(P(u).x + 200.0 * k, _sky(null))
+			return Vector2(P(u).x + 200.0 * k, view.sky_y())
 		var p := P(e)
-		return Vector2(p.x, _sky(e) - NGU_LOI_LIFT * p.k)
+		return Vector2(p.x, view.sky_y())
 	at(0.25, func():
 		st.lt_cloud = _sh_sprite("may_loi", "loi_may")
 		ticks.append(func():
@@ -2785,16 +2862,6 @@ func _targets() -> Array:
 		if held.has(view._rkey(e)):
 			out.append(e)
 	return out
-
-
-## Độ cao "trời" cho mây / sao trên đích (mép trên sân bị cắt khi phóng khung: không lên cao quá).
-## Ngự Lôi: mây giông và gốc cột sét đặt cao hơn _sky chừng này (px × cỡ người).
-const NGU_LOI_LIFT := 50.0
-
-func _sky(e = null) -> float:
-	if e == null:
-		return 112.0
-	return maxf(124.0, float(P(e).top) - 80.0)
 
 
 func _num(x: float) -> String:
