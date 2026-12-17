@@ -386,7 +386,9 @@ static func on_hurt(b, u, lost: float) -> void:
 		u.hurt_acc = float(u.hurt_acc) - stepv
 		for x in es:
 			b.tk_cdr(u, float(x.secs))
-		emit(b, "tk_charge_on_hurt", u, u, 2.0)
+		callout(b, "tk_charge_on_hurt", u)
+		if b.show_fx("ho_phap", u, u, 0.25, 0.8): # chỉ hình (battle_view._hp_update): loé dọc thanh hồi chiêu + vòng vàng dưới chân
+			b.vfx[-1]["ent"] = u
 
 
 ## Ngay sau khi u ra tuyệt kĩ thành công (Actives.cast): Dịch Cân Kinh hồi + giáp, Bạo Khí Đan Hương giảm hồi chiêu

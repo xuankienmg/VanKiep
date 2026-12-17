@@ -44,7 +44,8 @@ func _init() -> void:
 			check(panel == offer and hero == snapshot, "Tăng lực khớp thẻ đột phá %s %s" % [id, buff])
 	var sword := {"tk":"kiem.dai_canh", "tk_lv":2, "tk_buffs":[{"id":"area","realm":1},{"id":"crit","realm":1}]}
 	var transformed := cards._transform_comparison(sword, "tkh", 2)
-	check("#ff956b" in transformed.detail and "Giữ lại · Quảng Vực, Bạo Phát" in transformed.detail, "Hoá đánh dấu bán kính bị giảm và tăng lực giữ lại")
+	# Hoá Đại Canh (trận cố định, bán kính 2) làm bán kính tăng so với chiêu gốc 1,5.
+	check("#79ffb5" in transformed.detail and "Giữ lại · Quảng Vực, Bạo Phát" in transformed.detail, "Hoá đánh dấu bán kính tăng và tăng lực giữ lại")
 	var switched := cards._transform_comparison(sword, "tks:kiem.luu_tinh", 2)
 	check("Thay · Quảng Vực → Tốc Thành" in switched.detail and "4,32" in switched.sub, "Đổi chiêu cập nhật cả hồi chiêu và thay thế")
 	cards.free()

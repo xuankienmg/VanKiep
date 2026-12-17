@@ -8,6 +8,8 @@ uniform vec2 size = vec2(900.,380.);
 uniform float m = .39;
 uniform vec2 palm;
 uniform vec2 hit_at;
+uniform bool long_hanh = false;
+uniform vec2 claw_at;
 uniform float xs;
 uniform float xt;
 uniform float run_y;
@@ -38,8 +40,22 @@ void fragment(){
  float d=length(h);
  float theta=atan(h.y,h.x+.001);
  float ripple=d-216.*(1.-pow(1.-u,3.))+sin(theta*12.+age*12.)*6.;
- c+=shock*(white*(g(d,41.)+g(h.y,3.)*g(h.x,189.))+gold*(g(ripple,4.)+.35*g(ripple,19.)+pow(.5+.5*sin(theta*34.+sin(theta*7.)),16.)*g(d,108.)*.64));
- c+=gold*smoothstep(1.11,1.27,t)*(1.-smoothstep(1.29,1.56,t))*g(h.x-170.,88.)*g(h.y,18.);
+ c+=(long_hanh ? .55 : 1.)*shock*(white*(g(d,41.)+g(h.y,3.)*g(h.x,189.))+gold*(g(ripple,4.)+.35*g(ripple,19.)+pow(.5+.5*sin(theta*34.+sin(theta*7.)),16.)*g(d,108.)*.64));
+ c+=(long_hanh ? .22 : 1.)*gold*smoothstep(1.11,1.27,t)*(1.-smoothstep(1.29,1.56,t))*g(h.x-170.,88.)*g(h.y,18.);
+ // Long Hành V1: ba móng ngọc bám mục tiêu, giảm ánh vàng ở điểm va chạm.
+ if(long_hanh && age >= 0.){
+  vec2 z=(pos-claw_at)/m;
+  float strike=1.-smoothstep(.25,.69,age);
+  float head=-165.+428.*smoothstep(-.072,.165,age);
+  float tail=smoothstep(-55.,38.,head-z.y)*(1.-smoothstep(110.,214.,abs(z.y)));
+  for(int i=-1;i<=1;i++){
+   float cur=z.x+.44*z.y+float(i)*(37.+.085*z.y)+.0016*z.y*z.y;
+   float w=max(.8,7.-abs(z.y)*.042);
+   c+=strike*tail*(vec3(.03,.86,.67)*g(cur,20.)+vec3(.74,1.,.84)*g(cur,w)+gold*g(cur+11.,2.));
+  }
+  float d2=length(z*vec2(1.,1.38))-158.*smoothstep(0.,.32,age);
+  c+=strike*vec3(.08,1.,.8)*(g(d2,4.)+.37*g(d2,17.));
+ }
  float dg=length(pos-glow_at)/m;
  float dusk=smoothstep(.12,1.16,t)*(1.-smoothstep(1.24,1.83,t));
  c+=vec3(.4,.142,.024)*dusk*exp(-dg*.006);

@@ -123,7 +123,10 @@ static func hoa_text(id: String, lv: int) -> String:
 		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
 		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
 		"sky_strike": return "Giáng %d kiếm lên tối đa %d yêu nhiều máu nhất. Mỗi kiếm gây %s sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với %s sát thương gốc." % [int(h.swords), int(h.swords), _pct(h.sword_k), _pct(h.extra_k)]
-		"sword_array": return "Kiếm trận đi theo mục tiêu và có bán kính gấp %s lần. Khi mục tiêu bị hạ, trận đứng yên." % num(h.r_k)
+		"sword_array":
+			if h.get("follow", false):
+				return "Kiếm trận đi theo mục tiêu và có bán kính gấp %s lần. Khi mục tiêu bị hạ, trận đứng yên." % num(h.r_k)
+			return "Kiếm trận đứng yên, bán kính tăng từ %s lên %s ô. Nhốt yêu trong trận và chém lần lượt từng yêu." % [num(a.r), num(h.r)]
 		"six_beams": return "Dồn %d đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp %s lần nếu cả %d đạo đều trúng." % [int(a.n), num(h.last_k), int(a.n)]
 		"net": return "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính %s ô và kéo dài nửa thời gian. Chỉ lan một lần." % num(h.spread_r)
 		"field": return "Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô. Sát thương mỗi nhịp tăng lên %s lần." % [num(h.pull), num(h.boss_pull), num(h.dmg_k)]
@@ -371,6 +374,8 @@ static func _effect_text(a: Dictionary, pw: float) -> String:
 				return "Giáng %d kiếm lên các yêu nhiều máu nhất. %s" % [int(a.swords), _rain_damage(a, pw)]
 			return "Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng %s lần công." % num(a.mult * pw)
 		"sword_array":
+			if a.get("confine", false):
+				return "Nhốt yêu trong kiếm trận bán kính %s ô suốt %s giây, làm chậm %s. Cứ %s giây, chém lần lượt một yêu với sát thương bằng %s lần công." % [num(a.r), num(a.dur), _pct(a.slow), num(a.every), num(a.mult * pw)]
 			return "Dựng kiếm trận bán kính %s ô trong %s giây. Cứ %s giây, chém một yêu với sát thương bằng %s lần công. Yêu trong trận bị làm chậm %s." % [num(a.r), num(a.dur), num(a.every), num(a.mult * pw), _pct(a.slow)]
 		"six_beams":
 			return "Phóng %d đạo kiếm khí xa hơn tầm đánh %s ô. Mỗi đạo gây sát thương bằng %s lần công và xuyên tới một yêu phía sau, gây %s sát thương ban đầu." % [int(a.n), num(a.extra), num(a.mult * pw), _pct(a.pierce)]
@@ -658,6 +663,25 @@ static func cast(b, u, ev: Array) -> bool:
 	return ok
 
 
+## Sau di chuyển và tách đội hình, giữ yêu đã ở trong trận tại mép nếu chúng bước ra.
+static func confine_enemies(zones: Array, enemies: Array) -> void:
+	for z in zones:
+		if not z.get("confine", false):
+			continue
+		var old_center := Vector2(z.pos, z.row)
+		var center := old_center
+		if z.has("follow") and z.follow.alive:
+			center = Vector2(z.follow.pos, z.follow.row)
+		for e in enemies:
+			if Vector2(e.prev_pos, e.prev_row).distance_to(old_center) > float(z.r) + EPS:
+				continue
+			var offset := Vector2(e.pos, e.row) - center
+			if offset.length() > float(z.r):
+				var edge := center + offset.limit_length(float(z.r))
+				e.pos = edge.x
+				e.row = edge.y
+
+
 ## Mỗi bước: đếm giờ trạng thái, chạy các vùng / hàng đợi trong b.zones (sát thương thêm vào ev).
 static func tick(b, ev: Array, dt: float) -> void:
 	for u in b.units:
@@ -719,7 +743,7 @@ static func _zone_step(b, z: Dictionary, ev: Array, dt: float, u) -> bool:
 			if u.alive:
 				_roar_echo(b, u, z.a, float(z.pw), ev)
 			return false
-	if z.has("follow") and z.follow.alive: # Kiếm Trận Di Hình: trận bám theo yêu bị nhắm
+	if z.has("follow") and z.follow.alive: # Thiên La Cơ Trận
 		z.pos = float(z.follow.pos)
 		z.row = float(z.follow.row)
 		if z.has("v"):
@@ -812,7 +836,8 @@ static func _roar_echo(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 			_stun(e, float(a.echo_stun))
 			any = true
 	if any:
-		_extra(_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7))
+		var kind := "hong_chan" if u.tk == "the.su_tu_hong" else "su_tu_hong"
+		_extra(_vfx(b, kind, u, u, String(u.el), 0.7))
 
 
 ## Minh Vương Phản Chấn: nổ quanh người, sát thương = burst_k × lượng giáp Minh Vương đã đỡ (không nhân Uy Lực lần hai).
@@ -821,16 +846,14 @@ static func _mv_burst(b, u, ev: Array) -> void:
 	var r: float = float(u.mv_burst_r)
 	var k: float = float(u.mv_burst_k)
 	u.mv_burst_r = 0.0
-	if absorbed <= EPS or not u.alive:
+	if not u.alive:
 		return
 	_caster = u
-	var any := false
-	for e in b.enemies:
-		if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= r + EPS:
-			ev.append([u, e, absorbed * k])
-			any = true
-	if any:
-		_extra(_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7))
+	_extra(_vfx(b, "minh_vuong_phan_chan", u, u, String(u.el), 1.08))
+	if absorbed > EPS:
+		for e in b.enemies:
+			if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= r + EPS:
+				ev.append([u, e, absorbed * k])
 	_caster = null
 
 
@@ -962,7 +985,7 @@ static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		ev.append([u, bh, d * float(a.pierce)])
 	tg.pos = minf(10.0, float(tg.pos) + float(a.boss_push if tg.boss else a.push))
 	_vfx(b, "khang_long_dash", from, u, String(u.el), 0.35)
-	_vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6)
+	var hit := _vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6)
 	if a.has("blast_r"): # Long Hành: kéo yêu thường đã trúng về cuối đường lao rồi nổ
 		var end := {"pos": float(tg.pos), "row": float(tg.row)}
 		if bh != null and not bh.boss:
@@ -971,7 +994,8 @@ static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		for o in b.enemies:
 			if o.alive and float(b.dist(o, end)) - float(o.get("body", 0.0)) <= float(a.blast_r) + EPS:
 				ev.append([u, o, d * float(a.blast_k)])
-		_extra(_vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6))
+		# Cảnh Long Trảo phát móng tại nhịp trúng. Giữ đúng đích khi hai yêu bị kéo trùng chỗ.
+		hit["long_hanh_target"] = tg
 	return true
 
 
@@ -982,11 +1006,11 @@ static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		return false
 	var z := {"kind": "sword_array", "src": u, "pos": float(c.pos), "row": float(c.row), "r": float(a.r),
 		"left": float(a.dur), "next": float(b.t), "every": float(a.every), "i": 0,
-		"dmg": float(u.dmg) * float(a.mult) * pw, "slow": float(a.slow)}
+		"dmg": float(u.dmg) * float(a.mult) * pw, "slow": float(a.slow), "confine": a.get("confine", false)}
 	b.zones.append(z)
 	var v: Dictionary = _vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
 	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
-	if a.has("follow"): # Kiếm Trận Di Hình: trận đi theo yêu c (_zone_step cập nhật cả vfx)
+	if a.get("follow", false): # Thiên La Cơ Trận
 		z["follow"] = c
 		z["v"] = v
 	return true
@@ -1256,7 +1280,7 @@ static func _sky_strike(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 
 
 ## Lưu Tinh Vũ: swords kiếm vào các yêu nhiều máu nhất (hoà: thứ tự tạo), mỗi yêu một kiếm sword_k; thiếu yêu thì kiếm
-## dư xoay vòng vào các yêu đã có kiếm, mỗi kiếm dư extra_k. Kiếm đầu vào cảnh tuyệt kĩ, các kiếm sau là nhịp phụ.
+## dư xoay vòng vào các yêu đã có kiếm, mỗi kiếm dư extra_k. Cùng một cảnh điều phối cả ba kiếm.
 static func _sky_rain(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var tgs: Array = b.enemies.filter(func(e): return e.alive)
 	tgs.sort_custom(func(x, y): return float(x.hp) > float(y.hp) if absf(float(x.hp) - float(y.hp)) > EPS else x.ord < y.ord)
@@ -1269,6 +1293,5 @@ static func _sky_rain(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		ev.append([u, tg, base * float(a.sword_k if i < tgs.size() else a.extra_k)])
 		var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
 		v["fall"] = true
-		if i > 0:
-			_extra(v)
+		v["rain_target"] = tg
 	return true
