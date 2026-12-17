@@ -19,10 +19,27 @@ const WX_ORDER := ["Hỏa", "Thổ", "Kim", "Thủy", "Mộc"] # tương sinh th
 const GOLD := Color(0.95, 0.8, 0.45)
 
 var spinning := false
+var trace := 1.0
+var rate := 1.0
+var kick_time := 0.0
+var kick_strength := 0.0
+
+
+func kick(final_stop: bool) -> void:
+	pivot_offset = center()
+	kick_time = 0.11
+	kick_strength = (0.023 if final_stop else 0.012) / sqrt(rate)
+
 var _lit_index := -1
 var _target_index := 0
 ## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
 var sel_cell := -1
+var fate_cells := {}
+var omen_cell := -1
+var spirit_ready := false
+var chain_level := 0
+var chain_time := 0.0
+var soft_light := false
 ## Đường trúng đang sáng: [{"li": chỉ số trong Game.LINES, "col": Color}]
 var hit_lines: Array = []
 var _t := 0.0
@@ -70,7 +87,12 @@ func flash_el(el: String) -> void:
 
 
 func _process(dt: float) -> void:
+	if kick_time > 0.0:
+		kick_time = maxf(0.0, kick_time - dt)
+		rotation = kick_strength * sin(kick_time * TAU / 0.11) * (kick_time / 0.11)
+	trace = minf(1.0, trace + dt * rate / 0.34)
 	_t += dt * (6.0 if spinning else 1.0)
+	chain_time = maxf(0.0, chain_time - dt * rate)
 	queue_redraw()
 
 
@@ -252,9 +274,34 @@ func _draw() -> void:
 		_draw_line_path(li, Color(GOLD, 0.3), 1.5)
 	for h in hit_lines:
 		var col: Color = h.col
-		_draw_line_path(int(h.li), Color(col, 0.35), 9.0)
-		_draw_line_path(int(h.li), Color(col.lightened(0.35), 0.95), 3.0)
+		_draw_line_path(int(h.li), Color(col, 0.35), 9.0, trace)
+		_draw_line_path(int(h.li), Color(col.lightened(0.35), 0.95), 3.0, trace)
 	# cung đang chọn để rút lại: quầng + vòng vàng đập nhẹ + 4 vạch xoay quanh (nằm ngoài viền cung nên không bị che)
+	if spirit_ready or chain_time > 0.0:
+		var chain := chain_time > 0.0
+		var rank := mini(chain_level, 5) if chain else 1
+		var power := (chain_time / 0.85 if chain else 0.8) * (0.45 if soft_light else 1.0)
+		var hue := Color("ffad46") if chain else Color("54ffdf")
+		var orbit := R + 33.0
+		draw_arc(c, orbit, 0, TAU, 128, Color(hue, power * 0.32), 8.0, true)
+		var count := 4 + rank * 2
+		for k in count:
+			var angle := TAU * k / count + (_t * 0.28 if not chain else -chain_time * (1.5 + rank))
+			draw_arc(c, orbit, angle - 1.8 / count, angle, 12, Color(hue, power), 2.6, true)
+			_star(c + Vector2.from_angle(angle) * orbit, 1.6 + rank * 0.25, power)
+		if chain:
+			draw_arc(c, lerpf(145.0, 40.0, power), 0, TAU, 96, Color(hue, power * 0.68), 2.0, true)
+	if omen_cell >= 0:
+		var point := cell_center(omen_cell)
+		var halo := cell_size(omen_cell) * 0.5 + 8.0
+		var omen_pulse := 0.7 + 0.25 * sin(_t * 2.0)
+		draw_arc(point, halo, 0, TAU, 56, Color(1.0, 0.64, 0.12, omen_pulse), 3.0, true)
+		for j in 4:
+			_star(point + Vector2.from_angle(PI * 0.25 + j * PI * 0.5) * halo, 2.1, omen_pulse)
+	for i in fate_cells:
+		var radius := cell_size(i) * 0.5 + 3.0
+		var cyan := Color(0.31, 1.0, 0.92, 0.78 + 0.2 * sin(_t * 4.0))
+		draw_arc(cell_center(i), radius, 0, TAU, 48, cyan, 2.5, true)
 	if sel_cell >= 0 and sel_cell <= 8:
 		var sc := cell_center(sel_cell)
 		var rr := cell_size(sel_cell) / 2.0 + 5.0
@@ -271,17 +318,19 @@ func _draw() -> void:
 		draw_arc(c, R - 24.0, -a * 1.3, -a * 1.3 + 0.6, 16, Color(1.0, 0.85, 0.5, 0.7), 2.0, true)
 
 
-func _draw_line_path(li: int, col: Color, w: float) -> void:
+func _draw_line_path(li: int, col: Color, w: float, progress := 1.0) -> void:
+	if progress <= 0.0:
+		return
 	var l: Array = Game.LINES[li]
 	if int(l[1]) == Game.CENTER: # đường xuyên tâm
-		draw_line(cell_center(l[0]), cell_center(l[2]), col, w, true)
+		var tip := cell_center(l[0]).lerp(cell_center(l[2]), progress)
+		draw_line(cell_center(l[0]), tip, col, w, true)
+		if progress < 1.0 and w < 4.0:
+			_star(tip, 2.5, 0.5 if soft_light else 1.0)
 		return
 	var a1: float = CELL_ANGLE[l[0]]
 	var a2: float = CELL_ANGLE[l[2]]
-	if fposmod(a2 - a1, 360.0) != 90.0:
-		var tmp := a1
-		a1 = a2
-		a2 = tmp
+	var turn := wrapf(a2 - a1, -180.0, 180.0) * progress
 	# hàng Bắc/Nam vẽ ngoài, cột Đông/Tây vẽ trong, cung quanh ô góc (vd Bắc–Đông Bắc–Đông) vẽ đúng trên vòng:
 	# 8 cung chồng nhau không trùng nét, đường trúng nào cũng thấy rõ
 	var rr := R
@@ -289,4 +338,6 @@ func _draw_line_path(li: int, col: Color, w: float) -> void:
 		rr += LINE_OFF
 	elif int(l[1]) in [3, 5]:
 		rr -= LINE_OFF
-	draw_arc(center(), rr, deg_to_rad(a1 - 90.0), deg_to_rad(a1), 24, col, w, true)
+	draw_arc(center(), rr, deg_to_rad(a1 - 90.0), deg_to_rad(a1 + turn - 90.0), 24, col, w, true)
+	if progress < 1.0 and w < 4.0:
+		_star(_polar(rr, a1 + turn), 2.5, 0.5 if soft_light else 1.0)

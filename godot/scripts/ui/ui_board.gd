@@ -55,19 +55,35 @@ func _set_el(i: int, el: String, hit := false, hit_col := C_GOLD) -> void:
 	c.pc.add_theme_stylebox_override("panel", sb)
 
 
+const EclipseReveal = preload("res://scripts/ui/eclipse_reveal.gd")
+var eclipse: EclipseReveal
+
+
 func do_spin() -> void:
-	if rolling or G == null or G.phase != "prep":
+	if rolling or G == null or G.phase != "prep" or not G.encounter.is_empty():
 		return
 	if G.stones < G.spin_cost():
 		act(G.spin)
 		return
 	var units_before: int = G.units.size()
 	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 and G.grid[Game.CENTER] != "tap" else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
+	var empowered: bool = G.spirit_ready()
 	G.spin()
+	if empowered:
+		sfx.play("summon_gather", 0.8)
+		_banner("Tụ Linh · Chắc trúng hàng giữa", Color("85ffdf"), 26)
+	reroll_sel = -1
+	dial.sel_cell = -1
+	dial.fate_cells = {}
+	fate_btn.hide()
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
+	roll_info.full_spin = true
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
+	sfx.play("summon_seal")
 	rolling = true
+	speed_btn.disabled = true
+	dial.rate = 3.0 if sfx.quick_spin else 1.0
 	_render_shop() # khoá nút Mua / Làm mới / Dùng đan khi bàn đang quay
 	_render_board_choices(false)
 	roll_t = 0.0
@@ -81,6 +97,11 @@ func do_spin() -> void:
 		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
 		_set_el(i, "")
+	# Chỉ xét hai ô đã dừng, không nhìn trước kết quả ô cuối.
+	var last := 0 if locked_idx == Game.CENTER else Game.CENTER
+	if not sfx.quick_spin and _near_last(roll_info.steps[0].grid, last):
+		roll_info.slow_from = float(roll_stop[last]) - 0.12
+		roll_stop[last] += 0.3
 	dial.hit_lines = []
 	dial.start_highlight(roll_info.new_units)
 	dial.advance_highlight(float(roll_stop.max()))
@@ -93,19 +114,30 @@ func do_spin() -> void:
 
 ## Cải vận: rút lại cung đang chọn (reroll_sel; miễn phí, G.reroll_max() lần mỗi đợt): chỉ cung đó nhảy hình rồi dừng ở ký hiệu mới,
 ## các cung khác đứng yên; viền hành cũng nhảy khi có ◇ Hoành Chuyển. Xong thì xét đường + combo như chiêu mộ.
-func do_reroll() -> void:
+func do_reroll(use_fate := false) -> void:
 	var i: int = reroll_sel
-	if rolling or G == null or i < 0 or not G.can_reroll(i) or bview.battle != null:
+	if rolling or G == null or i < 0 or bview.battle != null or not G.encounter.is_empty():
 		return
 	var units_before: int = G.units.size()
-	var keep_el: bool = not G.mods.get("respin_row", false)
-	G.reroll_cell(i)
+	var keep_el: bool = use_fate or not G.mods.get("respin_row", false)
+	if use_fate:
+		if not G.change_fate(i):
+			return
+		_banner("Nghịch Thiên Cải Mệnh", Color("64ffde"), 26)
+	elif not G.reroll_cell(i):
+		return
+	dial.omen_cell = -1
+	dial.fate_cells = {}
+	fate_btn.hide()
 	reroll_sel = -1
 	dial.sel_cell = -1
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "keep_el": keep_el}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
+	sfx.play("summon_seal")
 	rolling = true
+	speed_btn.disabled = true
+	dial.rate = 3.0 if sfx.quick_spin else 1.0
 	_render_shop()
 	_render_board_choices(false)
 	roll_t = 0.0
@@ -136,15 +168,33 @@ func _set_cell(i: int, s: String) -> void:
 		else "%s: 3 ô %s thẳng một đường → chiêu mộ 1 %s.\nHành ở viền ô quyết định linh căn (hành) của đệ tử." % [VK.SECT[s].name, VK.SECT[s].name, VK.SECT[s].name] if VK.SECT.has(s) else "")
 
 
+const COMBO_NOTES := [0, 2, 4, 7, 9, 12]
+var _bamboo_index := 0
+
+func _near_last(grid: Array, last: int) -> bool:
+	for li in (3 if Game.ONLY_ROWS else Game.LINES.size()):
+		var line: Array = Game.LINES[li]
+		var j := line.find(last)
+		if j < 0:
+			continue
+		var a: String = grid[line[(j + 1) % 3]]
+		if a != "tap" and a == grid[line[(j + 2) % 3]]:
+			return true
+	return false
+
+
 func _roll_process(dt: float) -> void:
+	dt *= dial.rate
 	roll_t += dt
 	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
 	var syms: Array = G.sects + ["tap"]
-	var flip := roll_tick >= 0.075
+	var slow := clampf((roll_t - float(roll_info.get("slow_from", 99.0))) / 0.42, 0.0, 1.0)
+	var flip := roll_tick >= lerpf(0.075, 0.21, slow)
 	if flip:
 		roll_tick = 0.0
-		sfx.play("wheel_tick", randf_range(1.0, 1.13))
+		_bamboo_index = (_bamboo_index + randi_range(1, 3)) % 4
+		sfx.play("summon_bamboo_%d" % _bamboo_index, randf_range(0.96, 1.04) - slow * 0.22, -3.0 if roll_t > 0.6 else 0.0)
 	var all_done := true
 	for i in 9:
 		if roll_done[i]:
@@ -157,8 +207,13 @@ func _roll_process(dt: float) -> void:
 			tr.modulate = Color.WHITE
 			tr.pivot_offset = tr.size / 2.0
 			tr.scale = Vector2(1.35, 1.35)
-			create_tween().tween_property(tr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			sfx.play("wheel_final" if not roll_done.has(false) else "wheel_stop")
+			create_tween().set_speed_scale(dial.rate).tween_property(tr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			if sfx.allow_shake:
+				dial.kick(not roll_done.has(false))
+			if roll_done.has(false):
+				sfx.play("summon_latch", 0.88 + 0.035 * roll_done.count(true))
+			else:
+				sfx.play("summon_lock")
 		else:
 			all_done = false
 			if flip:
@@ -173,23 +228,43 @@ func _roll_process(dt: float) -> void:
 
 
 func _wait(t: float) -> void:
-	await get_tree().create_timer(t).timeout
+	await get_tree().create_timer(t / dial.rate).timeout
 
 
 ## Chuỗi hiệu ứng sau khi quay: sáng ô của đường trúng (hàng, cột, chéo) → vỡ → rơi theo cột, ô mới rơi vào → xét combo.
 func _play_cascade() -> void:
+	var linked: bool = G.mods.get("max_combo_add", 0) > 0
 	var steps: Array = roll_info.steps
 	var run_g = G # chuỗi rơi gắn với ván này: bỏ ván / ván mới giữa chừng thì dừng
 	for si in steps.size():
+		var pace := maxf(0.56, pow(0.82, si)) if linked else 1.0
 		var st: Dictionary = steps[si]
 		var hits: Array = st.hits # chỉ số đường trúng (hàng, cột, chéo)
 		var hcells: Array = st.cells # các ô thuộc những đường đó
 		if hits.is_empty():
 			if si == 0:
-				sfx.play("miss")
-				_banner("Trượt · Khí vận đầy, lần sau chắc trúng" if G.miss >= G.qi_need() else "Trượt", Color(0.75, 0.69, 0.6), 22)
+				sfx.play("summon_wind")
+				if roll_info.get("full_spin", false) and G.mods.get("tu_linh", false):
+					var notice := "Tụ Linh đầy · Lượt kế miễn phí và chắc trúng" if G.spirit_ready() else "Trượt · Tụ Linh %d/%d" % [G.spirit, Game.SPIRIT_MAX]
+					if G.spirit_ready():
+						sfx.play("unlock")
+					elif G.miss >= G.qi_need():
+						notice += " · Khí vận đầy"
+					if G.fate_power > 0:
+						notice += "\n+1 linh lực · Chọn ô viền xanh để Cải Mệnh"
+					_banner(notice, Color("85ffdf"), 22)
+				elif G.fate_power > 0:
+					_banner("+1 linh lực · Chọn ô viền xanh để Cải Mệnh", Color("64ffde"), 23)
+				else:
+					_banner("Trượt · Khí vận đầy, lần sau chắc trúng" if G.miss >= G.qi_need() else "Trượt", Color(0.75, 0.69, 0.6), 22, false)
 			break
 		# 1. sáng các ô và đường trúng trên vòng (màu theo môn)
+		dial.trace = 0.0
+		dial.spirit_ready = false
+		if linked and si > 0:
+			dial.chain_level = si + 1
+			dial.chain_time = 0.85
+			sfx.play("summon_lock", 0.85 + 0.1 * si, -5.0)
 		dial.hit_lines = []
 		var cell_col := {}
 		for li in hits:
@@ -202,12 +277,12 @@ func _play_cascade() -> void:
 			var cell: Dictionary = cells[i]
 			_set_el(i, _cell_el(i), true, cell_col.get(i, C_GOLD))
 			var g: TextureRect = cell.glow
-			var tw := create_tween()
+			var tw := create_tween().set_speed_scale(dial.rate)
 			tw.set_loops(2)
-			tw.tween_property(g, "modulate:a", 1.0, 0.14)
-			tw.tween_property(g, "modulate:a", 0.5, 0.16)
+			tw.tween_property(g, "modulate:a", 1.0, 0.14 * pace)
+			tw.tween_property(g, "modulate:a", 0.5, 0.16 * pace)
 			var tr: TextureRect = cell.tr
-			var tb := create_tween()
+			var tb := create_tween().set_speed_scale(dial.rate)
 			tb.tween_interval(c * 0.05)
 			tb.tween_property(tr, "scale", Vector2(1.3, 1.3), 0.1)
 			tb.tween_property(tr, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
@@ -221,7 +296,7 @@ func _play_cascade() -> void:
 			var line: Array = Game.LINES[hits[mini(k, hits.size() - 1)]]
 			var from: Vector2 = to_field * cells[line[1]].pc.get_global_rect().get_center()
 			dial.flash_el(nu.el) # nút ngũ hành của linh căn vừa ra sáng lên
-			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from)
+			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from, int(nu.get("q", 0)), dial.rate)
 		# gộp theo môn: "Chiêu mộ 2 Kiếm tu, Lôi phù sư!"
 		var per_sect := {}
 		var order := []
@@ -235,16 +310,20 @@ func _play_cascade() -> void:
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
 		if st.recruit_ids.size() == 1: # một đệ tử mới: kèm tên tuyệt kĩ
 			var ru1 = run_g.get_unit(int(st.recruit_ids[0]))
-			if ru1 != null:
+			if ru1 != null and run_g.encounter.get("uid", -1) != ru1.id:
 				txt += " · " + Actives.tk_name(Actives.unit_tk(ru1))
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
-			sfx.play("tam_tai")
-		else:
-			sfx.play("hit_row", 1.0 + 0.12 * si)
+			sfx.play("summon_triad")
+		var semitones: int = COMBO_NOTES[mini(si, COMBO_NOTES.size() - 1)] if linked else 0
+		sfx.play("summon_win", pow(2.0, semitones / 12.0), -3.0 if tam_tai else 0.0)
 		if si > 0:
-			txt = "COMBO ×%d!  %s" % [si + 1, txt]
+			txt = "%s ×%d · %s" % ["LIÊN HOÀN" if linked else "Combo", si + 1, txt]
+		if st.get("omen_uid", -1) >= 0:
+			var promoted = run_g.get_unit(st.omen_uid)
+			if promoted != null:
+				txt += "\nThiên Cơ · %s thăng lên %s" % [VK.SECT[promoted.sect].name, VK.QUALITY[promoted.q].name]
 		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
 		# đệ tử ra Chân truyền/Thiên kiêu: báo riêng sau banner chiêu mộ (chọn phẩm cao nhất của bước)
 		var best = null
@@ -252,32 +331,54 @@ func _play_cascade() -> void:
 			var ru = run_g.get_unit(int(rid))
 			if ru != null and int(ru.get("q", 0)) >= 2 and (best == null or int(ru.q) > int(best.q)):
 				best = ru
-		if best != null:
+		var spectacle: bool = best != null and G.mods.get("di_tuong", false)
+		if spectacle:
+			var bq := int(best.q)
+			var cue := "summon_eclipse" if bq == 3 else "summon_moon"
+			sfx.play(cue + ("_fast" if dial.rate > 1.0 else ""))
+			if bq == 3:
+				if eclipse == null:
+					eclipse = EclipseReveal.new()
+					play.add_child(eclipse)
+				eclipse.begin(best, dial.rate, sfx.low_flash, caps_font, serif_font)
+			await _wait(0.7)
+			if G != run_g:
+				return
+			dial.flash_el(best.el)
+			if bq == 3:
+				_banner_tween.kill()
+				board_banner.modulate.a = 0.0
+				while eclipse.visible and G == run_g:
+					await get_tree().process_frame
+				if G != run_g:
+					return
+			else:
+				_banner("Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền %s" % VK.SECT[best.sect].name, VK.QUALITY[bq].color.lightened(0.28), 25)
+		elif best != null and st.get("omen_uid", -1) < 0:
 			await _wait(0.35)
 			if G != run_g:
 				return
-			var bq := int(best.q)
-			dial.flash_el(best.el)
-			sfx.play("unlock" if bq == 3 else "recruit", 1.2 if bq == 3 else 1.1)
-			_banner("%s %s!" % [VK.QUALITY[bq].name.to_upper(), VK.SECT[best.sect].name], VK.QUALITY[bq].color, 30 if bq == 3 else 24)
-		await _wait(0.65)
+			_banner("%s · %s" % [VK.QUALITY[best.q].name, VK.SECT[best.sect].name], VK.QUALITY[best.q].color, 26)
+		if not spectacle or best.q != 3:
+			await _wait(0.88 if spectacle else maxf(0.5, 0.65 * pace))
 		if G != run_g:
 			return
+		dial.omen_cell = -1
 		if si == steps.size() - 1:
 			break # đã tới giới hạn combo: hàng trúng cuối cùng giữ nguyên trên bàn
 		# 2. vỡ
-		sfx.play("pop")
+		sfx.play("pop", 1.0 / sqrt(pace))
 		dial.hit_lines = []
 		for i in hcells:
 			var cell: Dictionary = cells[i]
 			var tr: TextureRect = cell.tr
-			var tw := create_tween()
+			var tw := create_tween().set_speed_scale(dial.rate)
 			tw.set_parallel(true)
-			tw.tween_property(tr, "scale", Vector2(1.5, 1.5), 0.08)
-			tw.chain().tween_property(tr, "scale", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-			tw.tween_property(tr, "modulate:a", 0.0, 0.2)
-			create_tween().tween_property(cell.glow, "modulate:a", 0.0, 0.2)
-		await _wait(0.26)
+			tw.tween_property(tr, "scale", Vector2(1.5, 1.5), 0.08 * pace)
+			tw.chain().tween_property(tr, "scale", Vector2.ZERO, 0.16 * pace).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tw.tween_property(tr, "modulate:a", 0.0, 0.16 * pace)
+			create_tween().set_speed_scale(dial.rate).tween_property(cell.glow, "modulate:a", 0.0, 0.2 * pace)
+		await _wait(0.26 * pace)
 		if G != run_g:
 			return
 		# 3. rơi theo từng cột: ô còn lại dồn xuống, ô mới rơi vào từ trên
@@ -302,15 +403,25 @@ func _play_cascade() -> void:
 					continue
 				var rest: float = (cell.sz - round(cell.sz * 0.6)) / 2.0 # vị trí nghỉ = giữa cung (khớp ui_play)
 				tr.position.y = rest - drop * 26.0 # rơi từ phía trên cung (khoảng cách cố định trên vòng)
-				var tw := create_tween()
+				var tw := create_tween().set_speed_scale(dial.rate)
 				tw.set_parallel(true)
-				tw.tween_property(tr, "position:y", rest, 0.38 + c * 0.04).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+				tw.tween_property(tr, "position:y", rest, (0.38 + c * 0.04) * pace).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 				if is_new:
-					tw.tween_property(tr, "modulate:a", 1.0, 0.18)
-		get_tree().create_timer(0.3).timeout.connect(func(): sfx.play("stop", 0.8))
-		await _wait(0.5)
+					tw.tween_property(tr, "modulate:a", 1.0, 0.18 * pace)
+		get_tree().create_timer(0.3 * pace / dial.rate).timeout.connect(func():
+			if G == run_g:
+				sfx.play("stop", 0.8 / sqrt(pace)))
+		await _wait(0.5 * pace)
 		if G != run_g:
 			return
+	if not run_g.encounter.is_empty():
+		while bview.summon_fx.busy() and bview.summon_fx.reveal(run_g.encounter.uid) < 1.0:
+			await get_tree().process_frame
+			if G != run_g:
+				return
+		_banner_tween.kill()
+		board_banner.modulate.a = 0.0
+		sfx.play("unlock")
 	rolling = false
 	roll_t = 0.0
 	render_play()
@@ -319,18 +430,26 @@ func _play_cascade() -> void:
 		_field_banner("Vượt giới hạn %d/%d đệ tử — hợp thành hoặc giải tán trước khi vào trận" % [G.units.size(), G.unit_cap()], Color(0.95, 0.42, 0.36))
 
 
-func _banner(text: String, col: Color, fs: int) -> void:
+var _banner_tween: Tween
+
+func _banner(text: String, col: Color, fs: int, centered := true) -> void:
+	if _banner_tween != null:
+		_banner_tween.kill()
+	board_banner.scale = Vector2.ONE
 	board_banner.text = text
 	board_banner.add_theme_font_size_override("font_size", fs)
 	board_banner.add_theme_color_override("font_color", col)
-	var gr: Rect2 = board_grid.get_global_rect()
-	var w := maxf(340.0, gr.size.x + 60.0)
-	board_banner.size = Vector2(w, 48)
-	board_banner.pivot_offset = Vector2(w / 2.0, 24)
-	board_banner.global_position = gr.get_center() - Vector2(w / 2.0, 24)
+	var gr := get_viewport_rect() if centered else board_grid.get_global_rect()
+	board_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	board_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	board_banner.size = Vector2(gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0), 48)
+	board_banner.size.y = maxf(48.0, board_banner.get_minimum_size().y)
+	board_banner.pivot_offset = board_banner.size * 0.5
+	board_banner.global_position = gr.get_center() - board_banner.pivot_offset
 	board_banner.scale = Vector2(0.6, 0.6)
 	board_banner.modulate = Color(1, 1, 1, 0)
 	var tw := create_tween()
+	_banner_tween = tw
 	tw.set_parallel(true)
 	tw.tween_property(board_banner, "modulate:a", 1.0, 0.15)
 	tw.tween_property(board_banner, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -360,11 +479,10 @@ func _on_merge(target_id: int, donor_id: int) -> void:
 	bview.summon_fx.show_unit(target_id) # hợp thành giữa lúc triệu hồi: hiện đủ ngay
 	bview.summon_fx.show_unit(donor_id)
 	G.merge(target_id, donor_id)
-	render_play()
 	if t.realm > old_realm:
-		sfx.play("tam_tai")
-		_field_banner("%s đột phá %s!" % [VK.SECT[t.sect].name, VK.REALMS[t.realm]], Color(1, 0.85, 0.45))
+		_celebrate_breakthrough(t)
 	else:
+		render_play()
 		sfx.play("unlock")
 		_field_banner("Hợp thành! %s %s" % [VK.SECT[t.sect].name, Game.realm_name(t)], Color(0.94, 0.79, 0.42))
 

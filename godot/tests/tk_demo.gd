@@ -1,10 +1,11 @@
 extends SceneTree
-## Demo 12 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
+## Demo 21 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
 ## Mỗi chiêu một trận nhỏ dựng tay (~4 giây): người ra chiêu Lv1 + đồng đội phụ khi chiêu nhắm đồng đội, 3–5 yêu đặt sẵn
 ## cho chiêu trúng rõ. Chỉ là cảnh trình diễn: yêu rất trâu, gần như không gây sát thương, đi chậm — không đổi luật game.
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
 ## (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\tk_demo\).
 ## VK_DEMO_ONLY=9,2: chỉ diễn các cảnh này (số thứ tự 1-based trong SCENES), theo thứ tự đã cho.
+## VK_DEMO_QUICK=1: chỉ kiểm tra 2 giây mở đầu mỗi cảnh (boss: 5 giây).
 ## VK_DEMO_SPEED=4: tốc trận (mặc định 1). Mỗi cảnh in thời gian trận đứng hình (giây thật) và thời gian chạy chậm chờ đòn.
 
 const VK = preload("res://scripts/data.gd")
@@ -20,7 +21,7 @@ const ENEMY_DMG := 0.3
 const ENEMY_SP_K := 0.35
 ## Phần sân cắt ra (toạ độ bview 900×380): cổng → giữa sân, từ trên đầu người tới mép đất — nơi mọi cảnh diễn ra.
 const CROP := Rect2(20, 90, 580, 290)
-const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư"}
+const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư", "thu": "Ngự Thú sư", "tran": "Trận sư", "khoi": "Khôi lỗi sư"}
 
 ## Mỗi cảnh: id chiêu, hành người ra chiêu, chỗ đứng [pos, độ sâu], đồng đội [môn, hành, pos, độ sâu, phần máu],
 ## yêu [loại, hành, pos, độ sâu] (máu ×hp_k nếu có phần tử thứ 5).
@@ -33,7 +34,7 @@ const SCENES := [
 		"enemies": [["lang", "Hỏa", 3.7, 1.0], ["quy", "Kim", 4.5, 1.0], ["lang", "Mộc", 4.2, 0.2], ["lang", "Thổ", 4.2, 1.8]]},
 	{"id": "kiem.luu_tinh", "el": "Kim", "at": [1.0, 1.0], "allies": [],
 		"enemies": [["lang", "Mộc", 4.3, 1.0], ["ho", "Thủy", 5.0, 0.3], ["quy", "Thổ", 5.3, 1.7], ["lang", "Hỏa", 5.8, 1.0]]},
-	{"id": "kiem.dai_canh", "el": "Kim", "at": [1.4, 1.0], "allies": [], "t": SEG_T_ZONE,
+	{"id": "kiem.dai_canh", "el": "Kim", "at": [2.8, 1.0], "allies": [], "t": SEG_T_ZONE,
 		"enemies": [["lang", "Mộc", 4.2, 1.0], ["lang", "Thủy", 4.8, 1.0], ["ho", "Hỏa", 4.5, 0.3], ["ho", "Thổ", 4.5, 1.7], ["quy", "Mộc", 5.1, 0.6]]},
 	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 1.0], "allies": [],
 		"enemies": [["lang", "Hỏa", 4.4, 1.0], ["lang", "Mộc", 5.1, 1.0], ["ho", "Kim", 4.9, 0.3], ["quy", "Thổ", 4.9, 1.7]]},
@@ -68,6 +69,42 @@ const SCENES := [
 	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": 8.0,
 		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach", 0.5]],
 		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
+	{"id": "thu.thu_hong", "el": "Kim", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "thu.linh_khe", "el": "Mộc", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "thu.ho_anh", "el": "Thủy", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "tran.phong_an", "el": "Hỏa", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "tran.cam_lo", "el": "Thổ", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "tran.huyen_mon", "el": "Kim", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "khoi.thien_ti", "el": "Mộc", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "khoi.lien_no", "el": "Thủy", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "khoi.co_quan", "el": "Hỏa", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "dan.tu_linh", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
+		"enemies": [["lang_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
+	{"id": "loi.tich_ta", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
+		"enemies": [["ho_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
+	{"id": "dan.nhuyen_can", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
+		"enemies": [["huyen_quy", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
 ]
 
 var main
@@ -76,6 +113,8 @@ var idx := -1
 var seg_t := 0.0
 var cap_t := 0.0
 var cap_n := 0
+var quick := OS.get_environment("VK_DEMO_QUICK") == "1"
+var serial_before := 0
 var capture := OS.get_environment("VK_DEMO_CAPTURE") == "1"
 var title: Label
 var order: Array = [] # chỉ số cảnh sẽ diễn (VK_DEMO_ONLY), mặc định mọi cảnh
@@ -87,6 +126,8 @@ var slow_t := 0.0 # giây thật trận chạy chậm chờ đòn (0 < _slow < 1
 
 
 func _initialize() -> void:
+	if OS.get_environment("VK_DEMO_NO_FREEZE") == "1":
+		preload("res://scripts/play_ui.gd").TK_FREEZE_BUDGET = 0.0
 	for t in OS.get_environment("VK_DEMO_ONLY").split(",", false):
 		if t.strip_edges().is_valid_int() and int(t) >= 1 and int(t) <= SCENES.size():
 			order.append(int(t) - 1)
@@ -133,7 +174,15 @@ func _process(delta: float) -> bool:
 		if cap_t >= CAP_EVERY:
 			cap_t = fmod(cap_t, CAP_EVERY)
 			_snap(fr)
-	if seg_t >= float(SCENES[idx].get("t", SEG_T)) * maxf(0.55, 1.0 / sqrt(demo_speed)):
+	var duration := float(SCENES[idx].get("t", SEG_T)) * maxf(0.55, 1.0 / sqrt(demo_speed))
+	if quick:
+		duration = minf(duration, 5.0 if idx >= 25 else 2.0)
+	if seg_t >= duration:
+		for scene in main.bview._tk_live:
+			if scene.id == "kiem.luc_mach" and scene.wait == "beams" and not main.bview.battle.zones.any(func(z): return z.kind == "beams" and is_same(z.src, scene.u)):
+				push_error("Lục Mạch còn chờ sau khi hết tia: %s" % SCENES[idx].id)
+		if main.bview._tk_serial <= serial_before:
+			push_error("Không thi triển: %s" % SCENES[idx].id)
 		print("tk_demo:   đứng hình %.2fs · chạy chậm chờ đòn %.2fs (tốc %s×)" % [frz_t, slow_t, demo_speed])
 		if capture: # thời gian thật của cảnh: dựng GIF đúng nhịp dù máy chụp chậm hơn CAP_EVERY
 			var fi := FileAccess.open("%s/info.txt" % _dir(idx), FileAccess.WRITE)
@@ -141,6 +190,8 @@ func _process(delta: float) -> bool:
 		oi += 1
 		if oi >= order.size():
 			print("tk_demo: xong %d chiêu" % order.size())
+			main.bview._hl_reset()
+			main.queue_free()
 			return true
 		_start(order[oi])
 	return false
@@ -212,15 +263,20 @@ func _start(i: int) -> void:
 		e.max_hp = e.hp
 		e.dmg = ENEMY_DMG
 		e.sp = float(e.sp) * ENEMY_SP_K
+		if e.boss:
+			e.hp = e.max_hp * 0.25
+			e.s2_t = 0.8
+			e.s3_t = 3.0
 	for fu in b.units:
 		fu.act_next = CAST_AT if fu.u.id == caster.id else float(twins.get(fu.u.id, 999.0)) # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
 		fu.hp = float(fu.max_hp) * float(hp_k.get(fu.u.id, 1.0))
 	main.bview.speed = demo_speed
 	main.bview.start(b)
+	serial_before = main.bview._tk_serial
 	main.bview.banner_t = 0.0 # bỏ biểu ngữ "ĐỢT N"
 	main.render_play()
 	title.text = "%d/%d · %s (%s)" % [i + 1, SCENES.size(), String(a.name), SECT_NAME[a.sect]]
-	title.visible = true
+	title.visible = not capture
 	if capture:
 		DirAccess.make_dir_recursive_absolute(_dir(i))
 		for fn in DirAccess.get_files_at(_dir(i)): # xoá khung cũ của lần chạy trước

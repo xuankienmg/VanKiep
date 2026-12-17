@@ -28,7 +28,7 @@ func _process(_d: float) -> bool:
 	f += 1
 	if f == 3:
 		var sfx = main.sfx
-		for k in ["click", "tick", "stop", "hit_row", "tam_tai", "miss", "recruit", "drop", "pop", "unlock", "sword", "zap", "punch",
+		for k in sfx.SUMMON + ["click", "tick", "stop", "hit_row", "tam_tai", "miss", "recruit", "drop", "pop", "unlock", "sword", "zap", "punch",
 				"heal", "claw", "enemy_die", "unit_die", "leak", "wave_start", "win", "lose", "ult",
 				"khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:

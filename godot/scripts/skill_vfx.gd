@@ -10,15 +10,15 @@ extends Control
 const MAX_ITEMS := 40 # số hiệu ứng (nổ + đạn) hiện cùng lúc; vượt thì bỏ cái cũ nhất
 const MIN_SPEED := 1.6 # hiệu ứng ngắn vẫn phát nhanh 1,6× cho kịp nhịp trận
 ## Thời lượng thực tối đa một lần phát (giây): sheet dài hơn được tăng tốc thêm.
-const MAX_DUR := 1.2 # bị động skill_*
-const ATK_MAX_DUR := 0.45 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
+const MAX_DUR := 0.8 # bị động skill_*
+const ATK_MAX_DUR := 0.32 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
 const ACT_MAX_DUR := 1.0 # Vạn Kiếm, Thiên Lôi
 const TK_MAX_DUR := 1.0 # tuyệt kĩ tk_* (vùng/buff phát lặp theo v.hold, không bị giới hạn này)
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
 const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
 const UNTIL_FADE := 0.4 # giây hiệu lực (sim) cuối cùng: hiệu ứng px_until mờ dần
-const SCALE := 0.8 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
-const ATK_SCALE := 0.8 # cỡ riêng cho đòn đánh atk_*
+const SCALE := 0.72 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
+const ATK_SCALE := 0.68 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
 const EL_KEY := {"Kim": "kim", "Mộc": "moc", "Thủy": "thuy", "Hỏa": "hoa", "Thổ": "tho"}
 const VK = preload("res://scripts/data.gd") # VK.EL_COLOR: màu hành cho vệt kiếm
@@ -228,6 +228,18 @@ func play_paint(v: Dictionary, cfg: Dictionary) -> bool:
 ## trận (end_sim) chứ không theo giờ phát — đứng hình không ăn bớt thời gian hiệu lực.
 func _stamp(it: Dictionary, v: Dictionary) -> void:
 	it.cast = int(v.get("cast", 0))
+	# Hạ sáng hiệu ứng phụ cùng cụm, giữ nguyên đạn, vùng và khiên.
+	if view != null and float(it.hold) == 0 and not it.get("link", false):
+		var center := Vector2(view.xp(it.pos), view.gy(it.row))
+		for prev in items:
+			if is_same(prev, it) or float(prev.hold) > 0 or prev.get("link", false) or float(prev.t) > 0.18:
+				continue
+			if center.distance_squared_to(Vector2(view.xp(prev.pos), view.gy(prev.row))) < 3600:
+				if it.cast != 0 and prev.cast == 0:
+					prev.opacity = 0.48
+				else:
+					it.opacity = 0.48
+					break
 	if float(it.hold) > 0.0 and String(it.until) == "" and view != null and view.battle != null:
 		it.end_sim = float(view.battle.t) + float(it.hold)
 
@@ -262,7 +274,7 @@ func draw_paint(it: Dictionary, alpha := 1.0) -> void:
 	var sh: Dictionary = it.sh
 	var f: int = mini(_frame(it), int(sh.frames) - 1)
 	var src: Rect2 = sh.rects[f]
-	var a := float(it.alpha) * _fade(it)
+	var a := float(it.alpha) * _fade(it) * float(it.get("opacity", 1.0))
 	var hold := float(it.get("hold", 0.0))
 	if hold > 0.0 and String(it.get("until", "")) == "": # vùng/buff hết giờ: mờ dần thay vì tắt phụt
 		a *= clampf(_left(it) / UNTIL_FADE, 0.0, 1.0)
@@ -461,7 +473,7 @@ func _draw() -> void:
 		if it.get("body", false):
 			var mid := Vector2(x, view.ey(it.row) if it.enemy else view.uy(it.row))
 			rect.position = mid - Vector2(sh.fw, sh.fh) * sv * 0.5
-		var mod := Color(1, 1, 1, _fade(it))
+		var mod := Color(1, 1, 1, _fade(it) * float(it.get("opacity", 1.0)))
 		if it.flip:
 			# lật ngang quanh trục x = foot.x: x' = 2·foot.x − x
 			draw_set_transform(Vector2(2.0 * foot.x, 0.0), 0.0, Vector2(-1, 1))

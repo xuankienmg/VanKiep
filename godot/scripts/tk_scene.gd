@@ -53,6 +53,12 @@ const POSE := {
 ## Điểm trúng (số sát thương hiện) và hết pha đóng băng, giây demo. wait: chờ sự kiện sim tại giây demo ấy
 ## (từ giây demo sim_from trận chạy chậm wait_k — trước đó đứng hẳn): "strike" = thiên lôi giáng (vfx tk_ngu_loi, sim tụ
 ## lôi 0,5 s), "beams" = hết 6 đạo Lục Mạch (mỗi đạo 0,1 s trận). Hết chờ thì đóng băng thêm after giây.
+# Cùng cơ chế dùng chung cảnh và tên sự kiện, vẫn lấy chỉ số, tư thế từ chiêu gốc.
+const VISUAL := {
+	"thu.thu_hong": "the.su_tu_hong", "thu.linh_khe": "dan.dai_hoan", "thu.ho_anh": "kiem.luu_tinh",
+	"tran.phong_an": "loi.loi_tran", "tran.cam_lo": "dan.tu_linh", "tran.huyen_mon": "dan.nhuyen_can",
+	"khoi.thien_ti": "loi.tich_ta", "khoi.lien_no": "kiem.luc_mach", "khoi.co_quan": "kiem.dai_canh",
+}
 const TIMING := {
 	"thu.thu_hong": {"impact": 1.22, "end": 1.9},
 	"thu.linh_khe": {"impact": 1.28, "end": 1.65},
@@ -153,8 +159,9 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 		var tex: Texture2D = _load(POSE_DIR % q[0])
 		if tex != null:
 			poseq = {"tex": tex, "t0": float(q[1]) - SHIFT, "t1": float(q[2]) - SHIFT, "hand": q[3], "lean": float(q[4]), "hop": float(q[5])}
-	if has_method("_s_" + id.get_slice(".", 1)):
-		call("_s_" + id.get_slice(".", 1))
+	id = VISUAL.get(skill, skill)
+	if has_method("_s_" + skill.get_slice(".", 1)):
+		call("_s_" + skill.get_slice(".", 1))
 	for o in vfxs: # vfx không do cảnh vẽ (trận đồ, khiên, khói…): hẹn lúc hiện
 		if not OWNS.has(String(o.kind)):
 			var ov: Dictionary = o
@@ -164,11 +171,21 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 
 # ======================================================================= khung
 ## Tiến dt giây cảnh (dt_real: giờ thật cho ngưng khung). Đang chờ sự kiện sim thì t đứng ở wait_t, hiệu ứng vẫn chạy.
+# Chỉ tăng tốc đoạn trình diễn. Các nhịp duy trì vẫn theo đồng hồ trận.
+func intro_rate() -> float:
+	if id.begins_with("dan.") or a.sect == "tran":
+		return 4.6
+	return 3.4 if id == "loi.tich_ta" else 3.0
+
+
 func advance(dt: float, dt_real: float) -> void:
 	var d := dt
 	if hitstop > 0.0:
 		hitstop -= dt_real
 		d *= 0.04
+	if st.has("kt_fire"):
+		for shot in st.kt_fire.values():
+			shot.age += dt_real
 	var nt := t + d
 	if wait != "" and nt > wait_t:
 		nt = maxf(t, wait_t)
@@ -182,7 +199,7 @@ func advance(dt: float, dt_real: float) -> void:
 		for v in pend:
 			_beam(v)
 	for f in fx:
-		f.age = float(f.age) + d
+		f.age = float(f.age) + (dt_real if f.get("is_st", false) else d)
 	fx = fx.filter(func(f): return float(f.age) < float(f.life))
 	for p in parts:
 		p.age = float(p.age) + d
@@ -201,6 +218,16 @@ func advance(dt: float, dt_real: float) -> void:
 
 
 ## Bỏ node shader của cảnh (view gọi khi cảnh hết hoặc xoá trận).
+# Chỉ gọi khi bỏ hẳn cảnh. dispose() cũng được gọi giữa cảnh để tắt shader.
+func finish() -> void:
+	dispose()
+	rec.erase("scene")
+	ev.clear()
+	fx.clear()
+	looks.clear()
+	st.clear()
+
+
 func dispose() -> void:
 	ticks.clear()
 	for n in nodes:
@@ -259,9 +286,9 @@ func poll(battle) -> void:
 		for z in battle.zones:
 			if String(z.kind) == "beams" and is_same(z.src, u):
 				busy = true
-		if not busy or not u.alive:
+		if not busy or not u.alive or battle.over != "":
 			_wait_over()
-	if wait == "strike" and not u.alive:
+	if wait == "strike" and (not u.alive or battle.over != ""):
 		_wait_over()
 
 
@@ -527,7 +554,11 @@ func _draw_sheet(f: Dictionary, age: float, k: float) -> void:
 ## Chữ trạng thái (choáng / chậm / −% công…): lệch phải đích, thấp hơn số; trùng chữ trong 1 s thì bỏ; tránh băng tên.
 func status(e, text: String, cc: Color) -> void:
 	for f in fx:
-		if f.get("is_st", false) and is_same(f.ent, e) and String(f.txt) == text and float(f.age) < 1.0:
+		if f.get("is_st", false) and String(f.txt) == text and float(f.age) < 1.0:
+			var other := P(f.ent)
+			var here := P(e)
+			if absf(other.x - here.x) > 105.0 or absf(other.mid - here.mid) > 88.0:
+				continue
 			return
 	var n := 0
 	for f in fx:
@@ -538,7 +569,7 @@ func status(e, text: String, cc: Color) -> void:
 	var br: Rect2 = view._hl_name_rect()
 	if br.has_area() and Rect2(pos - Vector2(0, 12), Vector2(70, 16)).intersects(br):
 		pos.x = br.end.x + 4.0
-	add({"z": "ui", "is_st": true, "ent": e, "txt": text, "col": cc, "life": 1.3, "x": pos.x, "y": pos.y, "draw": _draw_status})
+	add({"z": "ui", "is_st": true, "ent": e, "txt": text, "col": cc, "life": 0.82, "x": pos.x, "y": pos.y, "draw": _draw_status})
 
 
 func _draw_status(f: Dictionary, _age: float, k: float) -> void:
@@ -546,6 +577,8 @@ func _draw_status(f: Dictionary, _age: float, k: float) -> void:
 	var al := 1.0 - (k - 0.7) / 0.3 if k > 0.7 else 1.0
 	var fnt: Font = view.font()
 	var cc: Color = f.col
+	var size := fnt.get_string_size(f.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+	y = view._place_text(Vector2(float(f.x) + size.x * 0.5, y), size).y
 	xf()
 	c.draw_string_outline(fnt, Vector2(float(f.x), y), String(f.txt), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0.12, 0.055, 0.03, 0.9 * al))
 	c.draw_string(fnt, Vector2(float(f.x), y), String(f.txt), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(cc, al))
@@ -578,7 +611,7 @@ func flash(amt: float, cc := Color.WHITE) -> void:
 
 
 func stop(d: float) -> void:
-	hitstop = maxf(hitstop, d)
+	hitstop = maxf(hitstop, minf(d, 0.045))
 
 
 func punch_at_p(p: Vector2, amt: float) -> void:
@@ -1043,7 +1076,7 @@ func _stu_nodes(r_x: float, r_y: float) -> void:
 	var mw := _sh_rect("su_tu_song", 0.9)
 	if mw != null:
 		st.stu_waves = mw
-	var sp := _sh_sprite("su_tu_linh", "su_tu_linh", 0.8)
+	var sp := _sh_sprite("su_tu_linh", "su_tu_linh", 0.67)
 	if sp != null:
 		st.stu_spirit = sp
 	st.stu_r = Vector2(r_x, r_y)
@@ -1061,8 +1094,8 @@ func _stu_tick() -> void:
 	var off: Vector2 = view._shake_off
 	var hh := smoothstep(1.09, 1.22, clk) * (1.0 - smoothstep(1.22, 1.69, clk))
 	var rise := smoothstep(0.53, 1.17, clk)
-	var w := 280.0 + 263.0 * rise + 32.0 * hh
-	var sp_pos := Vector2(p.x, p.g) + (Vector2(390.0 + 106.0 * rise + 28.0 * hh, 286.0 - 68.0 * rise + 9.0 * sin(clk * 29.0) * hh) - STU_FEET) * m
+	var w := (280.0 + 263.0 * rise + 32.0 * hh) * 0.78
+	var sp_pos := Vector2(p.x, p.g) + (Vector2(420.0 + 106.0 * rise + 28.0 * hh, 286.0 - 68.0 * rise + 9.0 * sin(clk * 29.0) * hh) - STU_FEET) * m
 	var mouth := sp_pos + Vector2(0.26 * w, 0.12 * w) * m
 	st.stu_mouth = mouth
 	if st.has("stu_spirit"):
@@ -1787,7 +1820,8 @@ func _s_luc_mach() -> void:
 			var nds: Array = []
 			for i in 6:
 				var an := i * TAU / 6.0 + clk * 0.6
-				var dt := clk - float(fired[i].t) if fired.has(i) else -1.0
+				# Tia đã bắn tự tắt dù đồng hồ tư thế đang chờ đạo kế tiếp.
+				var dt := float(fired[i].age) if fired.has(i) else -1.0
 				var s0 := 0.35 + i * 0.1
 				var pt := h + Vector2.from_angle(an) * 93.0 * m * (1.0 - smoothstep(-0.12, 0.0, dt))
 				var tint: Color = KT_SPECTRUM[i]
@@ -1839,7 +1873,7 @@ func _beam(v: Dictionary) -> void:
 	var ki: int = st.get("i", 0)
 	st.i = ki + 1
 	var p := P(tg)
-	var fd := {"t": t + SHIFT, "p": Vector2(p.x, p.chest)}
+	var fd := {"t": t + SHIFT, "age": 0.0, "p": Vector2(p.x, p.chest)}
 	var bh = null
 	for o in view.battle.enemies:
 		if not o.alive or is_same(o, tg) or absf(float(o.row) - float(tg.row)) > 0.5:
@@ -2031,13 +2065,13 @@ func _s_tich_ta() -> void:
 	tgs = tgs.slice(0, 3)
 	var k: float = P(u).k
 	for i in tgs.size():
-		rel[view._rkey(tgs[i])] = 1.18 + i * 0.09 - SHIFT
+		rel[view._rkey(tgs[i])] = 1.18 + i * 0.14 - SHIFT
 	at(0.3, func(): snd("arc", 0.4, 1.1); dim_to = 0.25)
 	at(0.82, func(): snd("arc", 0.4, 0.85))
 	at(1.7, func(): dim_to = 0.0)
 	for i in tgs.size():
 		var ii := i
-		at(1.18 + i * 0.09, func():
+		at(1.18 + i * 0.14, func():
 			var p := P(tgs[ii])
 			_lt_jet(Vector2(p.x, p.chest), 24, p.k)
 			shake(6.0)
@@ -2064,14 +2098,14 @@ func _s_tich_ta() -> void:
 			for i in tgs.size():
 				var p := P(tgs[i])
 				var mt := _kt_m(float(p.s))
-				var life := clk - 1.18 - 0.09 * i
+				var life := clk - 1.18 - 0.14 * i
 				var uu := smoothstep(0.8 + 0.03 * i, 1.12 + 0.03 * i, clk)
 				var p0 := h + Vector2(65.0 + i * 48.0, -92.0 + absf(i - 1) * 29.0 + sin(clk * 8.0 + i) * 7.0) * m
 				var pp := p0.lerp(Vector2(p.x, p.chest) - Vector2(0.0, 89.0 * mt), uu) - Vector2(0.0, 98.0 * sin(PI * uu) * m)
 				var al := smoothstep(0.15 + i * 0.1, 0.47 + i * 0.1, clk) * (1.0 - smoothstep(0.0, 0.17, life))
 				_lt_tag(i, pp, (i - 1) * 0.32 + sin(uu * PI) * 1.3, al, (97.0 - 23.0 * uu) * m, clk)
 				tagp.append([pp, al])
-				_lt_flash(i, Vector2(p.x, p.chest), life / 0.43, 154.0 * mt)
+				_lt_flash(i, Vector2(p.x, p.chest), life / 0.28, (112.0 if i == 0 else 78.0) * mt)
 			st.lt_tagp = tagp
 			var p0 := P(tgs[0])
 			var m0 := _kt_m(float(p0.s))
@@ -2086,11 +2120,11 @@ func _s_tich_ta() -> void:
 			var p := P(tgs[i])
 			var mt := _kt_m(float(p.s))
 			var ch := Vector2(p.x, p.chest)
-			var life := clk - 1.18 - 0.09 * i
-			var act := smoothstep(-0.04, 0.0, life) * (1.0 - smoothstep(0.07, 0.41, life))
+			var life := clk - 1.18 - 0.14 * i
+			var act := smoothstep(-0.04, 0.0, life) * (1.0 - smoothstep(0.045, 0.31, life))
 			var top := Vector2(p.x + 47.0 * sin(i * 3.75 + 1.2) * mt, p.g - 434.0 * mt)
-			_lt_bolt(top, ch, act, 4.6, 30 + i, clk, wm, 7)
-			_lt_bolt(ch, Vector2(p.x, p.g), act, 3.0, 80 + i, clk, wm, 2)
+			_lt_bolt(top, ch, act * (1.0 if i == 0 else 0.64), 3.1, 30 + i, clk, wm, 4)
+			_lt_bolt(ch, Vector2(p.x, p.g), act * 0.72, 2.2, 80 + i, clk, wm, 2)
 			if i < tagp.size() and float(tagp[i][1]) > 0.001:
 				_lt_light(tagp[i][0], LT_HUE[id], 0.31, 63.0 * mt)
 				if clk < 0.8:
@@ -2166,8 +2200,8 @@ func _s_loi_tran() -> void:
 			var power := smoothstep(-0.04, 0.16, dt) * (1.0 - smoothstep(fin - 0.3, fin, dt))
 			var pa: Array = pulse_of.call(dt)
 			var pulse: float = pa[0]
-			_lt_seal(0, fc, sr * smoothstep(-0.07, 0.23, dt), 0.395, power, pulse * 2.0, clk)
-			_lt_seal(1, fc - Vector2(0.0, 241.0 * mf), sr * 247.0 / 337.0, 0.26, power * 0.4, 1.0, clk)
+			_lt_seal(0, fc, sr * smoothstep(-0.07, 0.23, dt), 0.395, power * 0.56, pulse * 2.0, clk)
+			_lt_seal(1, fc - Vector2(0.0, 241.0 * mf), sr * 247.0 / 337.0, 0.26, power * 0.22, 1.0, clk)
 			if dt >= 0.0 and dt < fin:
 				var es: Array = in_zone.call()
 				for i in es.size():
@@ -2196,7 +2230,7 @@ func _s_loi_tran() -> void:
 			pts.append(tip)
 			_lt_light(pos, cc, live, 18.0 * mf)
 			_lt_light(tip, cc, live, 15.0 * mf)
-			_lt_bolt(pos, tip, live * 0.4 + beat * 0.46, 1.7, 20 + i, clk, wm, 1)
+			_lt_bolt(pos, tip, live * 0.24 + beat * 0.31, 1.7, 20 + i, clk, wm, 1)
 		for i in 8:
 			_lt_bolt(pts[i], pts[(i + 1) % 8], live * 0.48, 1.35, 33 + i, clk, wm)
 		if dt >= 0.0 and dt < fin:
@@ -2206,9 +2240,9 @@ func _s_loi_tran() -> void:
 				var mt := _kt_m(float(p.s))
 				var end := Vector2(p.x, p.chest)
 				var start := end - Vector2(36.0 * sin(j * 4.0 + float(pa[1])) * mt, 169.0 * mt)
-				_lt_bolt(start, end, beat, 4.5, 61 + j, clk, wm, 4)
+				_lt_bolt(start, end, beat * 0.72, 3.0, 61 + j, clk, wm, 2)
 				_lt_bolt(end, Vector2(p.x, p.g), beat * 0.85, 2.8, 130 + j, clk, wm, 2) # ngực → đất
-				_lt_bolt(pts[(j * 3 + int(pa[1])) % 8], end, beat * 0.82, 2.6, 87 + j, clk, wm)
+				_lt_bolt(pts[(j * 3 + int(pa[1])) % 8], end, beat * 0.46, 1.65, 87 + j, clk, wm)
 				_lt_light(end, cc, beat, 59.0 * mt)
 	)
 	focus = (Vector2(P(u).x, P(u).mid) + Vector2(fc.x, fc.y - 30.0)) * 0.5
@@ -2299,13 +2333,13 @@ func _s_ngu_loi() -> void:
 		var en := (1.0 - smoothstep(0.13, 0.57, dt)) * (0.74 + 0.26 * cos(48.0 * dt))
 		_lt_bolt(cc, ft, en, 8.5, 100, clk, wm, 12)
 		for i in [-1, 1]:
-			_lt_bolt(cc + Vector2(i * 108.0, -13.0) * mt, ch, en * 0.61, 3.5, 103 + i, clk, wm, 6)
+			_lt_bolt(cc + Vector2(i * 108.0, -13.0) * mt, ch, en * 0.42, 2.5, 103 + i, clk, wm, 6)
 		_lt_light(ch, LT_HUE[id], en, 110.0 * mt)
 		var spread := smoothstep(0.01, 0.09, dt) * (1.0 - smoothstep(0.19, 0.58, dt))
 		var ln: Array = st.lt_lan
 		for j in ln.size():
 			var q := P(ln[j])
-			_lt_bolt(ch, Vector2(q.x, q.chest), spread, 4.0, 120 + j, clk, wm, 4)
+			_lt_bolt(ch, Vector2(q.x, q.chest), spread * 0.52, 2.5, 120 + j, clk, wm, 2)
 		var gr := 1.0 - smoothstep(0.2, 0.95, dt)
 		for i in 13:
 			var line := PackedVector2Array([ft])
@@ -2627,12 +2661,12 @@ func _s_tu_linh() -> void:
 			var live := smoothstep(-0.04, 0.23, dt) * (1.0 - smoothstep(fin - 0.4, fin, dt))
 			var ba: float = beat_age.call(dt)
 			_ds_quad("ds_pill", "dan_vien", 1, 0, pt.call(clk), Vector2.ONE * 118.0 * m, smoothstep(0.18, 0.47, clk) * (1.0 - smoothstep(0.0, 0.14, dt)), dt)
-			_ds_quad("ds_ring", "dan_tran", 1, 0, fc, Vector2(2.0 * R, 2.0 * R * 0.423) * (0.08 + 0.92 * smoothstep(-0.16, 0.33, dt)), live, ba)
+			_ds_quad("ds_ring", "dan_tran", 1, 0, fc, Vector2(2.0 * R, 2.0 * R * 0.423) * (0.08 + 0.92 * smoothstep(-0.16, 0.33, dt)), live * (0.42 + 0.4 * (1.0 - smoothstep(0.08, 0.32, dt))), ba)
 			var es: Array = in_zone.call()
 			for i in es.size():
 				var q := P(es[i])
 				var mt := _kt_m(float(q.s))
-				_ds_quad("ds_veil", "dan_khi", 4, i, Vector2(q.x, q.g - 88.0 * mt), Vector2(209, 285) * mt, live * (0.38 + 0.25 * exp(-maxf(dt, 0.0) * 2.0)), ba, {"seed": i * 2.1})
+				_ds_quad("ds_veil", "dan_khi", 4, i, Vector2(q.x, q.g - 88.0 * mt), Vector2(209, 285) * mt, live * (0.14 + 0.16 * exp(-maxf(dt, 0.0) * 2.0)), ba, {"seed": i * 2.1})
 			st.ds_ba = ba
 			st.ds_live = live
 		)
@@ -2718,8 +2752,8 @@ func _s_nhuyen_can() -> void:
 			var m := _kt_m(float(P(u).s))
 			var zl := smoothstep(-0.04, 0.23, dt) * (1.0 - smoothstep(4.58, 5.0, dt - (t_end - IMP)))
 			_ds_quad("ds_pill", "dan_vien", 1, 0, pt.call(clk), Vector2.ONE * 91.0 * m, smoothstep(0.18, 0.47, clk) * (1.0 - smoothstep(0.0, 0.14, dt)), dt)
-			_ds_quad("ds_ring", "dan_tran", 1, 0, fc, Vector2(2.0 * R, 2.0 * R * 0.423) * (0.08 + 0.92 * smoothstep(-0.16, 0.33, dt)), zl, dt)
-			_ds_quad("ds_smoke", "dan_huong", 1, 0, fc - Vector2(0.0, 64.0 * f), Vector2(785, 395) * f * (0.26 + 0.74 * smoothstep(-0.07, 0.45, dt)), zl * (0.55 + 0.3 * exp(-maxf(dt, 0.0) * 2.0)), dt)
+			_ds_quad("ds_ring", "dan_tran", 1, 0, fc, Vector2(2.0 * R, 2.0 * R * 0.423) * (0.08 + 0.92 * smoothstep(-0.16, 0.33, dt)), zl * 0.55, dt)
+			_ds_quad("ds_smoke", "dan_huong", 1, 0, fc - Vector2(0.0, 64.0 * f), Vector2(785, 395) * f * (0.26 + 0.74 * smoothstep(-0.07, 0.45, dt)), zl * (0.16 + 0.32 * exp(-maxf(dt, 0.0) * 2.0)), dt)
 			if zl > 0.001:
 				any = true
 			for i in hits.size():
@@ -2728,7 +2762,7 @@ func _s_nhuyen_can() -> void:
 				var act := _ds_life(dt, left_of.call(hits[i]))
 				if act > 0.001:
 					any = true
-				_ds_quad("ds_veil", "dan_khi", 6, i, Vector2(q.x, q.g - 88.0 * mt), Vector2(209, 285) * mt, act * (0.42 + 0.44 * exp(-maxf(dt, 0.0) * 2.0)) / sqrt(maxf(1.0, hits.size() * 0.5)), dt, {"seed": i * 2.1})
+				_ds_quad("ds_veil", "dan_khi", 6, i, Vector2(q.x, q.g - 88.0 * mt), Vector2(209, 285) * mt, act * (0.18 + 0.26 * exp(-maxf(dt, 0.0) * 2.0)) / sqrt(maxf(1.0, hits.size() * 0.5)), dt, {"seed": i * 2.1})
 			var bl = st.get("ds_bloom")
 			if bl != null and dt > -0.1 and dt < 1.06:
 				var sp: Sprite2D = bl

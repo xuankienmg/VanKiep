@@ -824,8 +824,8 @@ func _draw() -> void:
 			13: # Vĩ Phong Quét: ba cung gió quét quanh thân
 				for i in 3:
 					var f := clampf((u + 0.32 - i * 0.045) / 0.82, 0.0, 1.0)
-					_arc(it.a, Vector2(239 - i * 10, 81 - i * 8), f * 6.0 - 1.4, f * 6.0 + 1.5, 32 - i * 4, sin(f * PI))
-				_burst(it.b, 159, hit)
+					_arc(it.a, Vector2(239 - i * 10, 81 - i * 8), f * 6.0 - 1.4, f * 6.0 + 1.5, 22 - i * 4, sin(f * PI) * (0.86 if i == 0 else 0.44))
+				_burst(it.b, 112, hit)
 			14: # Cửu Vĩ Hiệu Lệnh: chín luồng khí dựng lên như đuôi, ba cung sóng hú (hồ con thật do sim thả)
 				var a: Vector2 = it.a
 				for i in 9:

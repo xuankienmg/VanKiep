@@ -1439,6 +1439,96 @@ func _init() -> void:
 		print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
 
 	print("== Rút lại 1 cung (1 lần mỗi đợt)")
+	var spirit_game = Game.new(42, {"tu_linh": true, "preview_col": true, "hold_col": true})
+	spirit_game.stones = 9999
+	var misses := 0
+	for attempt in 80:
+		spirit_game.spin()
+		if spirit_game.steps[0].hits.is_empty():
+			misses += 1
+			if misses == 1:
+				spirit_game.reroll_cell(0)
+				spirit_game.finish_wave("win")
+		check(spirit_game.spirit == misses, "Tụ Linh cộng dồn qua lượt trúng, Cải vận và đổi đợt")
+		if spirit_game.spirit_ready():
+			break
+	check(misses == Game.SPIRIT_MAX and spirit_game.spin_cost() == 0, "Tụ Linh đầy miễn phí lượt kế")
+	var paid_before: int = spirit_game.paid_spins
+	spirit_game.stones = 0
+	var forecast: String = spirit_game.preview_center()
+	spirit_game.spin()
+	check(spirit_game.steps[0].hits.has(1) and spirit_game.steps[0].grid[4] == forecast, "Tụ Linh chắc trúng hàng giữa, đúng Tiên Tri")
+	check(spirit_game.spirit == 0 and spirit_game.paid_spins == paid_before and spirit_game.stones >= 0, "Tụ Linh dùng được khi hết đá, không đẩy giá")
+	spirit_game.spirit = Game.SPIRIT_MAX
+	spirit_game.grid[4] = spirit_game.sects[0]
+	spirit_game.stones = 0
+	check(spirit_game.toggle_hold_center() and spirit_game.spin_cost() == Game.HOLD_COST, "Tụ Linh vẫn thu phí Định Quẻ")
+	spirit_game.spin()
+	check(spirit_game.spirit_ready(), "Thiếu phụ phí không mất Tụ Linh")
+	spirit_game.stones = Game.HOLD_COST
+	spirit_game.spin()
+	check(spirit_game.steps[0].grid[4] == spirit_game.sects[0] and spirit_game.paid_spins == paid_before and not spirit_game.spirit_ready(), "Giữ trung cung, chỉ dùng Tụ Linh một lần")
+	var saw_omen := false
+	var saw_encounter := false
+	for event_seed in range(1, 101):
+		var marked = Game.new(event_seed, {"thien_co": true, "co_duyen": true})
+		var plain = Game.new(event_seed, {"thien_co": true, "co_duyen": true})
+		marked.omen_cell = 4
+		plain.omen_cell = -1
+		for run in [marked, plain]:
+			run.miss = run.qi_need()
+			run.stones = 99
+			run.spin()
+		check(marked.grid == plain.grid and marked.rng.state == plain.rng.state, "Thiên Cơ giữ kết quả bàn quay")
+		var upgrades := 0
+		for disciple in marked.units:
+			var original = plain.get_unit(disciple.id)
+			if disciple.q != original.q:
+				upgrades += 1
+				check(disciple.q == original.q + 1 and disciple.q <= 3 and disciple.id == marked.steps[0].omen_uid, "Thiên Cơ nâng đúng một phẩm ở bàn đầu")
+		check(upgrades <= 1, "Thiên Cơ không nâng lặp qua combo")
+		saw_omen = saw_omen or upgrades == 1
+		if not marked.encounter.is_empty():
+			var offer: Dictionary = marked.encounter
+			var chosen_unit = marked.get_unit(offer.uid)
+			var before_count: int = marked.units.size()
+			check(offer.options[0] != offer.options[1] and not marked.choose_encounter(offer.uid, ""), "Cơ Duyên chỉ nhận một trong hai tuyệt kỹ khác nhau")
+			check(marked.choose_encounter(offer.uid, offer.options[1]) and chosen_unit.tk == offer.options[1], "Cơ Duyên nhận đúng lựa chọn thứ hai")
+			check(not marked.choose_encounter(offer.uid, offer.options[0]) and marked.units.size() == before_count, "Cơ Duyên không chọn lại, không nhân đôi người")
+			saw_encounter = true
+		if saw_omen and saw_encounter:
+			break
+	check(saw_omen and saw_encounter, "Có thể gặp cả Thiên Cơ và Cơ Duyên")
+	var fate_results := {}
+	for seed_id in range(1, 201):
+		var fg = Game.new(seed_id, {"cai_menh": true})
+		fg.stones = 99
+		fg.spin()
+		if fg.fate_power == 0:
+			continue
+		var candidates: Dictionary = fg.near_cells()
+		check(fg.miss == 1 and not candidates.is_empty(), "Chỉ cấp linh lực khi trượt sát đường")
+		var old_grid: Array = fg.grid.duplicate()
+		var borders: Array = fg.els.duplicate()
+		var cost_before: int = fg.stones
+		var state_before: int = fg.rng.state
+		for ci in 9:
+			if not candidates.has(ci):
+				check(not fg.change_fate(ci), "Từ chối ô không thể khép đường")
+		check(not fg.change_fate(-1) and fg.rng.state == state_before, "Ô sai không tiêu lượt hoặc RNG")
+		var chosen: int = candidates.keys()[0]
+		check(fg.change_fate(chosen), "Dùng linh lực")
+		var first: Dictionary = fg.steps[0]
+		var won: bool = not first.hits.is_empty()
+		fate_results[won] = true
+		check(won == candidates[chosen].has(first.grid[chosen]), "Đúng môn mới khép đường")
+		old_grid[chosen] = first.grid[chosen]
+		check(old_grid == first.grid and fg.els == borders, "Chỉ đổi một ô trước combo")
+		check(fg.miss == 1 and fg.stats.spins == 1 and fg.rerolls_used == 0 and fg.stones >= cost_before, "Giữ Khí vận, lượt miễn phí và linh thạch")
+		check(fg.fate_power == 0 and not fg.change_fate(chosen), "Không dùng linh lực hai lần")
+		if fate_results.size() == 2:
+			break
+	check(fate_results.size() == 2, "Cải Mệnh có thể trúng hoặc trượt")
 	var gr0 = Game.new(7)
 	check(not gr0.can_reroll(), "Chưa chiêu mộ thì chưa rút lại cung được")
 	check(not gr0.reroll_cell(0), "Chưa có bàn: reroll_cell không làm gì")
@@ -1622,8 +1712,8 @@ func test_tree_v3_data() -> void:
 		else:
 			buy += 1
 			cost += int(n.cost)
-	check(buy == 112 and soon == 3, "112 nút mua được + 3 Sắp có (%d / %d)" % [buy, soon])
-	check(cost == 606, "Tổng giá 606 Đạo Vận (%d)" % cost)
+	check(buy == 117 and soon == 3, "117 nút mua được + 3 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 636, "Tổng giá 636 Đạo Vận (%d)" % cost)
 	var cap_nodes := 0
 	for n in mt.tree.nodes:
 		for e in n.get("effects", []):
@@ -1654,8 +1744,19 @@ func test_tree_v3_data() -> void:
 		for n in full.tree.nodes:
 			if full.unlock(n.id):
 				changed = true
-	check(full.owned.size() == 113, "Mở hết được 112 nút + gốc (%d)" % full.owned.size())
-	check(full.spent() == 606, "spent() = 606")
+	check(full.owned.size() == 118, "Mở hết được 117 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 636, "spent() = 636")
+	var novice = Meta.new("")
+	var basic_mods: Dictionary = novice.run_mods()
+	var all_mods: Dictionary = full.run_mods()
+	for flag in ["cai_menh", "tu_linh", "thien_co", "co_duyen", "di_tuong"]:
+		check(not basic_mods.get(flag, false) and all_mods.get(flag, false), "Chỉ mở qua cây Thiên Cơ · " + flag)
+	check(basic_mods.max_combo_add == 0 and all_mods.max_combo_add == 1, "Liên Hoàn cần nút tc.combo")
+	var basic_board = Game.new(7, basic_mods)
+	basic_board.stones = 99999
+	for j in 25:
+		basic_board.spin()
+		check(basic_board.omen_cell == -1 and basic_board.encounter.is_empty() and basic_board.fate_power == 0 and basic_board.spirit == 0, "Bàn cơ bản không kích hoạt cơ chế chưa học")
 	check(full.state("pt.mo_phap_bao") == "soon" and not full.can_unlock("pt.mo_phap_bao") and full.is_soon("pt.mo_phap_bao"), "Nút Sắp có: trạng thái soon, không mua được")
 	# hồ sơ v2 (không có paid): nút đổi yêu cầu / Sắp có được hoàn Đạo Vận
 	var p := ProjectSettings.globalize_path("res://../output/test-v2-%d.json" % Time.get_ticks_usec())
@@ -2417,7 +2518,7 @@ func test_paths() -> void:
 	for i in 8:
 		for node in mt.tree.nodes:
 			mt.unlock(node.id)
-	check(mt.peak == 112 and paths.rank(mt.peak) == 109,"Phi Thăng")
+	check(mt.peak == 117 and paths.rank(mt.peak) == 109,"Phi Thăng")
 	var choices := mt.owned.filter(func(id): return id.begins_with("kn."))
 	for name in paths.WAYS:
 		var variant := paths.configure(mt,name,choices,true,true)
@@ -2493,7 +2594,7 @@ func test_paths() -> void:
 	mt.way = "war"
 	mt.trials = choices
 	mt.reset_tree()
-	check(mt.peak==112 and mt.trials.is_empty() and mt.way=="war","Tẩy Tủy giữ cảnh giới, bỏ Kiếp mất điều kiện")
+	check(mt.peak==117 and mt.trials.is_empty() and mt.way=="war","Tẩy Tủy giữ cảnh giới, bỏ Kiếp mất điều kiện")
 	DirAccess.remove_absolute(profile)
 
 

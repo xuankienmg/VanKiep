@@ -22,6 +22,32 @@ func check(cond: bool, name: String) -> void:
 
 
 func _init() -> void:
+	print("== So sánh chỉ số kỹ năng")
+	var cards := preload("res://scripts/ui/ui_result.gd").new()
+	var next := "Lv3 · 2 mục tiêu · +53% công · 9 giây · 1,5 ô"
+	var marked := cards._skill_values(next, "Lv2 · 2 mục tiêu · +46% công · 9,5 giây · 1,5 ô")
+	check(marked.count("[u]") == 2 and marked.contains("[u]+53%[/u]") and marked.contains("[u]9[/u]"), "Chỉ nhấn mạnh mức tăng và hồi chiêu giảm")
+	var plain := cards._stat_tags.sub(marked, "", true).replace("\u00a0", " ")
+	check(plain == "Lv3 · 2 mục tiêu · +46% → +53% công · 9,5 → 9 giây · 1,5 ô", "So sánh trực tiếp, không lặp chỉ số giữ nguyên")
+	check(not cards._skill_values(next, next).contains("[u]"), "Chỉ số không đổi giữ màu cơ bản")
+	var swap := cards._buff_comparison({"tk":"thu.linh_khe", "tk_lv":2, "tk_buffs":[{"id":"cd"}]}, "pow", "cd")
+	check("#ff956b" in swap.sub and "#ff956b" in swap.detail and "#79ffb5" in swap.detail, "Phân biệt hồi chiêu lâu hơn và sức mạnh tăng khi thay Tốc Thành")
+	for id in VK.ACTIVES:
+		for buff in VK.TK_BUFFS:
+			if buff == "lv" or not cards.Actives.buff_ok(id, buff, 2):
+				continue
+			var hero := {"tk":id, "tk_lv":2, "tk_hoa":true, "tk_buffs":[{"id":"pow" if buff == "cd" else "cd"}]}
+			var offer := cards._buff_comparison(hero, buff)
+			hero.tk_buffs.append({"id":buff})
+			var snapshot := hero.duplicate(true)
+			var panel := cards._buff_comparison(hero, buff)
+			check(panel == offer and hero == snapshot, "Tăng lực khớp thẻ đột phá %s %s" % [id, buff])
+	var sword := {"tk":"kiem.dai_canh", "tk_lv":2, "tk_buffs":[{"id":"area","realm":1},{"id":"crit","realm":1}]}
+	var transformed := cards._transform_comparison(sword, "tkh", 2)
+	check("#ff956b" in transformed.detail and "Giữ lại · Quảng Vực, Bạo Phát" in transformed.detail, "Hoá đánh dấu bán kính bị giảm và tăng lực giữ lại")
+	var switched := cards._transform_comparison(sword, "tks:kiem.luu_tinh", 2)
+	check("Thay · Quảng Vực → Tốc Thành" in switched.detail and "4,32" in switched.sub, "Đổi chiêu cập nhật cả hồi chiêu và thay thế")
+	cards.free()
 	print("== Phóng sân")
 	check(is_equal_approx(PlayUI.field_scale(Vector2(1098, 600)), 1098.0 / 900.0), "giới hạn theo chiều rộng")
 	check(is_equal_approx(PlayUI.field_scale(Vector2(2000, 380)), 1.0), "giới hạn theo chiều cao")
@@ -77,7 +103,15 @@ func _init() -> void:
 	print("== Tooltip đệ tử")
 	var gt = Game.new(1)
 	var ut: Dictionary = gt.recruit("dan", Game.TRUC_CO_PTS, "Hỏa")
+	check(PlayUI.realm_badge(gt, ut) == PlayUI.BREAK_BUY, "Viên Mãn thiếu đan có badge vàng")
+	gt.shop.bag.append({"id": "ket_dan_dan"})
+	check(PlayUI.realm_badge(gt, ut) == PlayUI.BREAK_BUY, "Đan sai cảnh giới không đổi badge")
+	gt.shop.bag.append({"id": "truc_co_dan"})
+	check(PlayUI.realm_badge(gt, ut) == PlayUI.BREAK_READY, "Có đúng đan chuyển sang xanh ngọc")
+	gt.shop.bag.clear()
 	gt.breakthrough(ut)
+	check(PlayUI.realm_badge(gt, ut) == Color.TRANSPARENT, "Ẩn badge sau khi đột phá")
+	check(PlayUI.realm_badge(gt, {"realm": 2, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
 	var tip: Array = PlayUI.unit_tip(gt, ut)
 	check(tip.size() >= 4 and tip[0].begins_with(VK.SECT[ut.sect].name) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")

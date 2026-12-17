@@ -12,6 +12,12 @@ var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tôn
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var q_rng := RandomNumberGenerator.new() # luồng riêng rút phẩm chất: không làm lệch luồng của bàn quay
 var tk_rng := RandomNumberGenerator.new() # luồng riêng rút tuyệt kĩ khi chiêu mộ: không làm lệch luồng của bàn quay
+const OMEN_RATE := 0.30
+const ENCOUNTER_RATE := 0.20
+var omen_rng := RandomNumberGenerator.new()
+var encounter_rng := RandomNumberGenerator.new()
+var omen_cell := -1
+var encounter := {}
 var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt kĩ khi đột phá: không làm lệch tk_rng (chiêu mộ)
 ## Thẻ đột phá (Boon, spec 2026-12-16-bi-dong-ba-canh-gioi-v2): false = hành vi cũ (chỉ bảng chọn Trúc Cơ), dùng làm đối chứng khi đo.
 static var BOON_ON := true
@@ -61,6 +67,13 @@ var veins := 10
 var vein_max := VK.VEIN_MAX
 var wave := 1
 var miss := 0
+## Tụ Linh giữ tiến độ qua các đợt, chỉ tích khi quay cả bàn trượt.
+const SPIRIT_MAX := 3
+var spirit := 0
+
+
+func spirit_ready() -> bool:
+	return mods.get("tu_linh", false) and spirit >= SPIRIT_MAX
 var rerolls_used := 0 # số lượt Cải vận — rút lại 1 cung (reroll_cell) đã dùng trong đợt (tối đa reroll_max())
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
@@ -163,8 +176,11 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	skill_rng.seed = s ^ 0x5EED
 	q_rng.seed = s ^ 0x9A11
 	tk_rng.seed = s ^ 0x7C1D
+	omen_rng.seed = s ^ 0x42A7
+	encounter_rng.seed = s ^ 0xC0DE
 	boon_rng.seed = s ^ 0xB00E
 	mods = m
+	_next_omen()
 	sects = VK.available_sects(mods)
 	way = m.get("way","")
 	trials = m.get("trials",{})
@@ -464,7 +480,7 @@ func qi_need() -> int:
 ## Giá chiêu mộ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
 func spin_cost() -> int:
 	var hold := HOLD_COST if held_center else 0 # Định Quẻ: giữ trung cung tốn thêm
-	if bool(mods.get("first_spin_free", false)) and stats.spins == 0:
+	if spirit_ready() or (bool(mods.get("first_spin_free", false)) and stats.spins == 0):
 		return hold
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
 	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
@@ -539,7 +555,7 @@ func _draw_grid() -> Dictionary:
 	var e: Array = []
 	for i in 9:
 		e.append(VK.ELS[rng.randi_range(0, 4)])
-	if miss >= qi_need():
+	if miss >= qi_need() or spirit_ready():
 		var s: String = gr[CENTER] if keep else sects[rng.randi_range(0, sects.size()-1)] # không giữ được Tạp khí (toggle_hold_center)
 		gr[3] = s
 		gr[4] = s
@@ -583,17 +599,27 @@ func spin() -> void:
 		add_log("Không đủ linh thạch để chiêu mộ.")
 		return
 	stones -= cost
-	if cost > 0:
+	var empowered := spirit_ready()
+	if cost > 0 and not empowered:
 		paid_spins += 1
 	stats.spins += 1
 	wave_spins += 1
 	qi = miss >= qi_need()
 	var d := _draw_grid()
+	if empowered:
+		spirit = 0
+		add_log("Tụ Linh · Miễn phí chiêu mộ, chắc trúng hàng giữa.")
 	var gr: Array = d.grid
 	els = d.els
 	held_center = false
-	var any_hit := _resolve(gr)
+	var any_hit := _resolve(gr, omen_cell)
+	_next_omen()
+	fate_power = 0
 	if not any_hit:
+		if mods.get("tu_linh", false):
+			spirit = mini(SPIRIT_MAX, spirit + 1)
+		if mods.get("cai_menh", false) and not near_cells().is_empty():
+			fate_power = 1
 		miss += 1
 		if mods.get("trade",false):
 			shop.miss_discount = mini(3, shop.miss_discount + 1)
@@ -628,6 +654,47 @@ func can_reroll(i := -1) -> bool:
 
 ## Số lần thử tối đa để ký hiệu mới khác ký hiệu cũ (vẫn tất định: rút tiếp trên rng).
 const REROLL_TRIES := 16
+var fate_power := 0
+
+
+## Mỗi ô thiếu có thể khép nhiều đường. Hai ô Tạp khí không tạo cơ hội.
+func near_cells() -> Dictionary:
+	var targets := {}
+	if grid.size() != 9 or not line_hits(grid).is_empty():
+		return targets
+	for li in (3 if ONLY_ROWS else LINES.size()):
+		var line: Array = LINES[li]
+		for j in 3:
+			var sect: String = grid[line[(j + 1) % 3]]
+			if sect != "tap" and sect == grid[line[(j + 2) % 3]]:
+				var i: int = line[j]
+				if not targets.has(i):
+					targets[i] = []
+				if not targets[i].has(sect):
+					targets[i].append(sect)
+	return targets
+
+
+func can_change_fate(i: int) -> bool:
+	return phase == "prep" and mods.get("cai_menh", false) and fate_power > 0 and near_cells().has(i)
+
+
+func change_fate(i: int) -> bool:
+	if not can_change_fate(i):
+		return false
+	fate_power = 0
+	var won := _resolve(_redraw_cell(i))
+	add_log("Nghịch Thiên Cải Mệnh · " + ("Trúng!" if won else "Trượt."))
+	return true
+
+
+func _redraw_cell(i: int) -> Array:
+	var gr := grid.duplicate()
+	for attempt in REROLL_TRIES + 1:
+		gr[i] = roll_cell(i)
+		if gr[i] != grid[i]:
+			break
+	return gr
 
 
 ## Rút lại ký hiệu của cung i (0–8) trên rng của bàn, các cung khác giữ nguyên; ký hiệu mới luôn khác cũ
@@ -638,14 +705,8 @@ func reroll_cell(i: int) -> bool:
 		return false
 	rerolls_used += 1
 	stats["rerolls"] = int(stats.get("rerolls", 0)) + 1
-	var gr: Array = grid.duplicate()
-	var old: String = gr[i]
-	var s := roll_cell(i)
-	for t in REROLL_TRIES:
-		if s != old:
-			break
-		s = roll_cell(i)
-	gr[i] = s
+	fate_power = 0
+	var gr := _redraw_cell(i)
 	if bool(mods.get("respin_row", false)) and els.size() == 9:
 		var others: Array = VK.ELS.filter(func(x): return x != els[i])
 		els[i] = others[rng.randi_range(0, others.size() - 1)]
@@ -654,8 +715,25 @@ func reroll_cell(i: int) -> bool:
 	return true
 
 
-## Đánh giá bàn gr và chiêu mộ; ghi steps / grid / hits / hit_cells. Trả về có trúng đường nào không.
-func _resolve(gr: Array) -> bool:
+func _next_omen() -> void:
+	omen_cell = omen_rng.randi_range(0, 8) if mods.get("thien_co", false) and omen_rng.randf() < OMEN_RATE else -1
+
+
+## Hai ứng viên chia sẻ mọi thuộc tính ngoài tuyệt kĩ. Mặc định giữ người đầu trong mô phỏng.
+func choose_encounter(uid: int, tk: String) -> bool:
+	if phase != "prep" or encounter.is_empty() or encounter.uid != uid or not encounter.options.has(tk):
+		return false
+	var u = get_unit(uid)
+	if u == null or u.tk != encounter.options[0]:
+		return false
+	u.tk = tk
+	encounter = {}
+	add_log("Cơ Duyên · Đã chọn %s với %s." % [VK.SECT[u.sect].name, Actives.tk_name(tk)])
+	return true
+
+
+func _resolve(gr: Array, omen := -1) -> bool:
+	encounter = {}
 	# Đánh giá 12 đường (3 hàng, 3 cột, 2 chéo, 4 cung tròn quanh ô góc) + combo kiểu rơi: mọi ô thuộc đường trúng biến mất,
 	# trong từng cột ô còn lại dồn xuống, ô mới rơi vào từ trên. Tối đa MAX_COMBO lần rơi mỗi lần chiêu mộ.
 	# Ô mới rút trên luồng ngẫu nhiên của bàn (cột trái → phải) → vẫn tất định.
@@ -696,17 +774,35 @@ func _resolve(gr: Array) -> bool:
 				ng[r * 3 + c] = col[r]
 		cur = ng
 	# mỗi đường trúng (kể cả ở các bước combo) ra 1 đệ tử tu vi 1 của môn đó, theo thứ tự bước rơi rồi thứ tự đường
+	var candidate = null
 	for st in steps:
+		st.omen_uid = -1
 		for li in st.hits:
 			var s: String = st.grid[LINES[li][0]]
 			var n: int = st.grid.count(s) # số cung cùng môn ở bước rơi này
 			var q := roll_quality(n)
+			var upgraded: bool = omen >= 0 and LINES[li].has(omen) and q < VK.QUALITY.size() - 1
+			if upgraded:
+				q += 1
+				omen = -1
 			stats.q_counts[q] += 1
 			if wave <= 5:
 				stats.q_early = maxi(int(stats.q_early), q)
 			var nu := recruit(s, 1, "", null, line_el(li, els) if els.size() == 9 else "", q)
+			if upgraded:
+				st.omen_uid = nu.id
+				add_log("Thiên Cơ · %s thăng lên %s." % [VK.SECT[s].name, VK.QUALITY[q].name])
+			if candidate == null or nu.q > candidate.q:
+				candidate = nu
 			st.recruits.append(s)
 			st.recruit_ids.append(nu.id)
+		omen = -1 # chỉ bàn đầu tiên, không áp dụng lại sau khi các ô rơi
+	if candidate != null and mods.get("co_duyen", false) and encounter_rng.randf() < ENCOUNTER_RATE:
+		var options := Actives.pool(candidate.sect)
+		options.erase(candidate.tk)
+		if not options.is_empty():
+			var other: String = options[encounter_rng.randi_range(0, options.size() - 1)]
+			encounter = {"uid": candidate.id, "options": [candidate.tk, other]}
 	grid = cur
 	hits = h
 	hit_cells = cells
@@ -1384,10 +1480,13 @@ func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
 		return false
 	var realm := int(boon_head(u).realm)
 	var lv := Actives.unit_lv(u)
-	if card == "tkh":
-		u.tk_hoa = true
-		u.tk_hoa_realm = realm
-		add_log("%s hoá tuyệt kĩ thành %s." % [VK.SECT[u.sect].name, Actives.hoa_name(Actives.unit_tk(u))])
+	if card == "tkh" or card.begins_with("tks:"):
+		var result := Actives.transform_result(u, card, realm)
+		u.merge(result.state, true)
+		if card == "tkh":
+			add_log("%s hoá tuyệt kĩ thành %s." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u)])
+		else:
+			add_log("%s đổi tuyệt kĩ sang %s Lv%d." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u), int(u.tk_lv)])
 	elif card.begins_with("tkb:"):
 		var b := card.substr(4)
 		if b == "lv":
@@ -1399,15 +1498,6 @@ func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
 		else:
 			u.tk_buffs.append({"id": b, "realm": realm})
 		add_log("%s nhận %s cho %s." % [VK.SECT[u.sect].name, Actives.buff_name(b), Actives.tk_name(Actives.unit_tk(u))])
-	elif card.begins_with("tks:"):
-		var rest := card.substr(4)
-		var s := rest.get_slice("+", 0)
-		u.tk = s
-		u.tk_lv = mini(VK.TK_MAX_LV, lv + 1)
-		u.tk_buffs = Actives.fix_buffs(s, u.get("tk_buffs", []))
-		if rest.contains("+") and u.tk_buffs.size() < VK.TK_BUFF_SLOTS:
-			u.tk_buffs.append({"id": rest.get_slice("+", 1), "realm": realm})
-		add_log("%s đổi tuyệt kĩ sang %s Lv%d." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u), int(u.tk_lv)]) # đã Hoá thì giữ Hoá ở chiêu mới
 	else:
 		return false
 	u.choice = []
@@ -1648,6 +1738,8 @@ func update_surge(res: String, hp_ratio: float) -> void:
 
 func begin_battle():
 	phase = "battle"
+	encounter = {}
+	fate_power = 0
 	var b = Battle.new(self)
 	cur_battle = weakref(b)
 	return b
