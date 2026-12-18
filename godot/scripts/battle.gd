@@ -596,6 +596,18 @@ func credit(f, e, d: float) -> void:
 
 ## Hình tạm (dùng lại sprite bị động sk_*) cho cơ chế chưa có hình riêng (docs/hieu-ung-chua-co.md); mỗi cặp
 ## nguồn–đích phát lại sau cd giây. Chỉ hiển thị, mô phỏng không đọc.
+## Một trận đồ và các phản ứng trên đúng những người nhận hiệu ứng.
+func tran_fx(skill: String, src, anchor, radius: float, duration: float, targets: Array, cd := 0.0, delay := 0.0) -> void:
+	if show_fx(skill, src, anchor, cd, duration + delay):
+		var v: Dictionary = vfx[-1]
+		v.array_id = skill
+		v.floor_r = radius
+		v.targets = targets
+		v.delay_fx = delay
+		v.anchor = anchor
+		v.px = true
+
+
 func show_fx(kind: String, src, tgt, cd := 1.0, dur := 0.8) -> bool:
 	var key := "show:%s:%d:%d" % [kind, int(src.get("ord", 0)), int(tgt.get("ord", 0))]
 	if t < float(fxlast.get(key, -999.0)) + cd or vfx.size() >= PassiveFx.VFX_MAX:
@@ -1200,16 +1212,20 @@ func _school_ult(u, data: Dictionary, ev: Array) -> void:
 	u.next_ult += data.every
 	add_fx(u.pos,data.name,C_YEL,-22,true,true,u.row)
 	if u.sect == "tran":
+		var affected: Array = []
 		if u.ult == "dia_phuc":
 			for foe in in_range(u,enemies,u.range):
+				affected.append(foe)
 				foe.stun_t = maxf(foe.stun_t,0.4 if foe.boss else 1.0)
 		else:
 			for ally in units:
 				if ally.alive and dist(u,ally) <= 2.0:
+					affected.append(ally)
 					if u.ult == "thien_can":
 						ally.shield += ally.max_hp * 0.12
 					else:
 						ally.hp = minf(ally.max_hp,ally.hp+ally.max_hp*0.1)
+		tran_fx(u.ult, u, u, u.range if u.ult == "dia_phuc" else 2.0, {"dia_phuc":1.0,"thien_can":2.0,"sinh_mon":1.7}[u.ult], affected)
 		return
 	if u.ult == "bach_ho":
 		u.hp = minf(u.max_hp,u.hp+u.max_hp*0.08)

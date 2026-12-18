@@ -274,7 +274,11 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 			return dx < dy if absf(dx - dy) > EPS else x.ord < y.ord)
 		for i in mini(int(e.n), near.size()):
 			ev.append(strike_ev(b, u, near[i], base * float(e.dmg_pct)))
-			emit(b, "chain", u, near[i], 0.0, tg)
+			if e.src == "tran.lien_hoan":
+				callout(b, "chain", u)
+				b.tran_fx(e.src, u, near[i], 0.0, 0.68, [near[i]], 0.0, 0.28 * i)
+			else:
+				emit(b, "chain", u, near[i], 0.0, tg)
 	for e in fx(u, "pierce"):
 		if count(u, e.src + ":pierce", int(e.every)):
 			for o in in_r:
@@ -286,11 +290,19 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 			for o in b.enemies:
 				if o.alive and b.dist(o, tg) <= float(e.radius) + EPS:
 					ev.append(strike_ev(b, u, o, base * float(e.dmg_pct)))
-			emit(b, "blast", u, tg)
+			if e.src == "tran.phuc_hy":
+				callout(b, "blast", u)
+				b.tran_fx(e.src, u, tg, e.radius, 1.0, b.in_range(tg, b.enemies, e.radius))
+			else:
+				emit(b, "blast", u, tg)
 	for e in fx(u, "stun_on_hit"):
 		if proc(u, e.src + ":stun", eff_rate(u, e)):
 			tg.stun_t = maxf(tg.stun_t, float(e.boss_dur) if tg.boss else float(e.dur))
-			emit(b, "stun_on_hit", u, tg)
+			if e.src == "tran.dinh_an":
+				callout(b, "stun_on_hit", u)
+				b.tran_fx(e.src, u, tg, 0.56, e.boss_dur if tg.boss else e.dur, [tg])
+			else:
+				emit(b, "stun_on_hit", u, tg)
 	# độc: Đan sư có độc bẩm sinh (VK.DAN_POISON_PS); Mộc Linh Độc Đan cộng thêm (kế thừa sang môn khác: chỉ phần bị động)
 	var psn := 0.0
 	var pdur := 0.0
@@ -611,7 +623,11 @@ static func wave_start(b) -> void:
 	for u in b.units:
 		for e in fx(u, "shield_start"):
 			u.shield += u.max_hp * float(e.pct)
-			emit(b, "shield_start", u, u)
+			if e.get("src") == "tran.ho_phu":
+				callout(b, "shield_start", u)
+				b.tran_fx(e.src, u, u, 0.64, 1.8, [u])
+			else:
+				emit(b, "shield_start", u, u)
 		for e in fx(u, "wave_buff"):
 			u.buff_pct = maxf(float(u.buff_pct), float(e.pct))
 			u.buff_t = maxf(float(u.buff_t), float(e.dur))
@@ -652,7 +668,11 @@ static func tick(b, dt: float) -> void:
 			for o in alive:
 				if o.sect == s.sect and b.dist(s, o) <= float(e.radius) + EPS:
 					o.aura_aspd = maxf(float(o.aura_aspd), float(e.pct))
-			emit(b, "aura_aspd", s, s, 3.0)
+			if e.get("src") == "tran.sinh_khi":
+				callout(b, "aura_aspd", s)
+				b.tran_fx(e.src, s, s, e.radius, 2.5, [], 3.0)
+			else:
+				emit(b, "aura_aspd", s, s, 3.0)
 		for e in fx(s, "aura_power"):
 			for o in alive:
 				if b.dist(s, o) <= float(e.radius) + EPS:

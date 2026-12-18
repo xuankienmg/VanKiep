@@ -159,6 +159,7 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 		var tex: Texture2D = _load(POSE_DIR % q[0])
 		if tex != null:
 			poseq = {"tex": tex, "t0": float(q[1]) - SHIFT, "t1": float(q[2]) - SHIFT, "hand": q[3], "lean": float(q[4]), "hop": float(q[5])}
+			poseq.use_idle = String(q[0]).begins_with("../characters/")
 	id = VISUAL.get(skill, skill)
 	if has_method("_s_" + skill.get_slice(".", 1)):
 		call("_s_" + skill.get_slice(".", 1))
@@ -640,6 +641,8 @@ func look(e) -> Dictionary:
 			if hk >= 0.0 and hk <= 1.0:
 				hop = sin(PI * hk) * float(poseq.hop)
 		out.pose = {"tex": poseq.tex, "k": pk, "lean": float(poseq.lean), "hop": hop}
+		if poseq.use_idle:
+			out.pose.use_idle = true
 		if st.has("d25") and is_instance_valid(st.d25.sp): # tư thế 2.5D: view không vẽ ảnh tư thế, ghi chỗ vẽ vào d25.v
 			out.pose["d25"] = st.d25
 	return out
@@ -1768,16 +1771,17 @@ func _s_dai_canh() -> void:
 	var fc := Vector2(view.xp(cpos.x), view.gy(cpos.y))
 	var mf := _kt_m(view.sc(cpos.y))
 	var radius := float(tv[0].get("floor_r", a.r))
-	var fixed := id == "kiem.dai_canh" and bool(u.get("tk_hoa", false))
-	# Viền ngoài kiem_an ở 0,89 bán kính hình. Đổi ô sân theo xp và gy.
-	var rx: float = radius * 76.0 / 0.89 if fixed else radius * 76.0 * view.sc(cpos.y)
-	var aspect := ROW_PX / 76.0 if fixed else 0.38
+	var fixed: bool = u.tk == "kiem.dai_canh"
+	if fixed:
+		_open_array(tv[0], "kiem.dai_canh", 0.48)
+	# Vành phi kiếm khớp viền ngoài trận đồ V2.
+	var rx: float = radius * 76.0 / 0.88 if fixed else radius * 76.0 * view.sc(cpos.y)
 	var star: Color = KT_STAR[id]
 	st.kt_slash = []
 	st.kt_nhit = 0
 	# Chỉ Thiên La Cơ Trận dời tâm theo mục tiêu.
 	var cur_fc := func() -> Vector2:
-		if id == "kiem.dai_canh":
+		if fixed:
 			return fc
 		return Vector2(view.xp(float(tv[0].to)), view.gy(float(tv[0].get("tr", 1.0))))
 	var arr_pos := func(i: int, clk: float) -> Vector2:
@@ -1807,7 +1811,8 @@ func _s_dai_canh() -> void:
 			var fade := 1.0 - smoothstep(3.83, 4.22, clk)
 			var op := smoothstep(0.48, 0.95, clk)
 			var fcn: Vector2 = cur_fc.call()
-			_kt_seal(0, fcn, rx * op, aspect, fade * op, clk, true)
+			if not fixed:
+				_kt_seal(0, fcn, rx * op, 0.38, fade * op, clk, true)
 			_kt_seal(1, fcn - Vector2(0.0, 192.0 * mf), rx * 264.0 / 316.0 * op, 0.32, 0.37 * fade * op, clk, true)
 			for i in 8:
 				var s0 := 0.3 + i * 0.05
@@ -2919,16 +2924,46 @@ func _s_ho_anh() -> void:
 	_s_luu_tinh()
 
 
+func _open_array(v: Dictionary, skill: String, start: float) -> void:
+	at(start, func():
+		v.array_id = skill
+		v.upgraded = bool(u.get("tk_hoa", false))
+		v.rt = 0.0
+	)
+
+
+func _formation(kind: String, skill: String) -> void:
+	var events := _vfx(kind)
+	if events.is_empty():
+		return
+	var field: Dictionary = events[0]
+	field.targets = []
+	for mark_v in _vfx("tk_nhuyen_can"):
+		if mark_v.has("ent"):
+			field.targets.append(mark_v.ent)
+	var land := impact + SHIFT
+	_open_array(field, skill, land - 0.43)
+	var center := Vector2(view.xp(field.to), view.gy(field.tr))
+	focus = focus.lerp(center, 0.5)
+	at(0.2, func():
+		dim_to = 0.17
+		var hand: Vector2 = P(u).hand
+		burst(16, hand, {"col": Color("ffe3a1"), "shape": "spark", "sp0": 20, "sp1": 80, "l0": 0.2, "l1": 0.5, "s0": 1, "s1": 3})
+	)
+	at(land, func(): snd("heal" if skill == "tran.cam_lo" else "blade", 0.65, 0.85))
+	at(land + 0.22, func(): dim_to = 0.0)
+
+
 func _s_phong_an() -> void:
-	_s_loi_tran()
+	_formation("tk_loi_tran", "tran.phong_an")
 
 
 func _s_cam_lo() -> void:
-	_s_tu_linh()
+	_formation("tk_tu_linh", "tran.cam_lo")
 
 
 func _s_huyen_mon() -> void:
-	_s_nhuyen_can()
+	_formation("tk_nhuyen_can_rac", "tran.huyen_mon")
 
 
 func _s_thien_ti() -> void:

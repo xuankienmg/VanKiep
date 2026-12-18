@@ -265,6 +265,7 @@ var _tk_add: Control = null # lớp con hoà cộng sáng của cảnh
 var _tk_ui: Control = null # lớp con chữ trạng thái của cảnh
 var _yeu = null # lớp con (trong _atk_sh): kĩ năng yêu thú — hồn khí + dải khí theo output/Yeu-Thu-v3 (yeu_fx.gd)
 var _atk_sh: Node2D = null # lớp con: vòng chém shader của đánh thường Kiếm tu (_chem_update)
+var _arrays := preload("res://scripts/tran_fx.gd").new()
 var _chem: Array = [] # ColorRect dùng lại cho vòng chém
 var _kv_dom: Array = [] # ColorRect ranh giới vực thường trực quanh Kiếm tu Kiếm Vực (_kv_domain, v2)
 var _kv_mk: Array = [] # ColorRect (+ Label) dấu kiếm chéo "+20%" trên yêu trong vực (_kv_domain, v2)
@@ -1584,6 +1585,9 @@ func _draw_sel_aura(u, c: Vector2, s: float, alpha: float, front: bool) -> void:
 ## Đứng yên 2.5D (gói The-Tu-Godot-v2): ảnh tĩnh + relief qua shader, thay sheet idle. Khoá = tên file sprite môn.
 ## [relief, shader, charge nền] — Lôi tu cầm bùa: ánh lửa bùa luôn sáng nhẹ (charge 0,35 như demo Loi-Tu-2.5D).
 const D25_IDLE := {"the_tu.png": ["res://assets/characters_pose/relief/the_tu.png", "res://assets/fx/shader/the_motion.gdshader", 0.0],
+	"tran_su.png": ["", "res://assets/fx/shader/robe_motion.gdshader", 0.0],
+	"ngu_thu.png": ["", "res://assets/fx/shader/robe_motion.gdshader", 0.0],
+	"khoi_loi.png": ["", "res://assets/fx/shader/robe_motion.gdshader", 0.0],
 	"loi_phu_su.png": ["res://assets/characters_pose/relief/loi_phu_su.png", "res://assets/fx/shader/loi_motion.gdshader", 0.35],
 	"kiem_tu.png": ["res://assets/characters_pose/relief/kiem_tu.png", "res://assets/fx/shader/kiem_motion.gdshader", 0.0],
 	"dan_su.png": ["res://assets/characters_pose/relief/dan_su.png", "res://assets/fx/shader/dan_motion.gdshader", 0.25],
@@ -1601,9 +1605,10 @@ func _d25_idle(path: String) -> Array:
 		return _d25_vp[f]
 	var out: Array = []
 	var base: Texture2D = VK.tex(path)
-	var rel: Texture2D = load(D25_IDLE[f][0]) if ResourceLoader.exists(D25_IDLE[f][0]) else null
+	var relief_path: String = D25_IDLE[f][0]
+	var rel: Texture2D = load(relief_path) if not relief_path.is_empty() and ResourceLoader.exists(relief_path) else null
 	var src: Shader = load(D25_IDLE[f][1]) if ResourceLoader.exists(D25_IDLE[f][1]) else null
-	if base != null and rel != null and src != null:
+	if base != null and (relief_path.is_empty() or rel != null) and src != null:
 		var sh := Shader.new() # render vào nền trong suốt: tắt blend để màu không bị nhân alpha hai lần (viền tối)
 		sh.code = src.code.replace("render_mode unshaded;", "render_mode unshaded,blend_disabled;")
 		var vp := SubViewport.new()
@@ -1617,7 +1622,10 @@ func _d25_idle(path: String) -> Array:
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var mt := ShaderMaterial.new()
 		mt.shader = sh
-		mt.set_shader_parameter("relief", rel)
+		if rel != null:
+			mt.set_shader_parameter("relief", rel)
+		else:
+			mt.set_shader_parameter("style", ["tran_su.png", "ngu_thu.png", "khoi_loi.png"].find(f))
 		mt.set_shader_parameter("wind", 1.0)
 		mt.set_shader_parameter("lighting", 1.0)
 		mt.set_shader_parameter("cast_pose", 0.0)
@@ -2845,7 +2853,7 @@ const LT_DUR := 0.8
 const LT_SHADER := "res://assets/fx/shader/long_tuong.gdshader"
 
 
-## Người đang che tgt bằng Long Tượng (mức giảm cao nhất; như PassiveFx.guard_dr), null nếu không ai.
+## Người che và mã công pháp có mức giảm cao nhất, như PassiveFx.guard_dr.
 func _lt_guard(tgt):
 	var best = null
 	var g := 0.0
@@ -2856,7 +2864,7 @@ func _lt_guard(tgt):
 			if absf(float(s.row) - float(tgt.row)) <= float(e.depth) + 1e-6 and battle.dist(s, tgt) <= float(e.r) + 1e-6 \
 					and float(e.pct) > g:
 				g = float(e.pct)
-				best = s
+				best = [s, e.get("src", "")]
 	return best
 
 
@@ -2866,14 +2874,18 @@ func _lt_update() -> void:
 		for u in battle.units:
 			if not u.alive:
 				continue
-			var s = _lt_guard(u)
-			if s == null:
+			var guard = _lt_guard(u)
+			if guard == null:
 				continue
+			var s = guard[0]
 			var age := 99.0
 			for v in battle.vfx:
 				if v.kind == "long_tuong" and v.get("ent") == u:
 					age = minf(age, float(v.max) - float(v.life))
-			live.append([u, s, age])
+			if guard[1] == "tran.tran_nhan":
+				_arrays.guard(s, u, age)
+			else:
+				live.append([u, s, age])
 	while _lt.size() < live.size():
 		if not ResourceLoader.exists(LT_SHADER):
 			return
@@ -3556,7 +3568,8 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
 	if q > 0: # viền nhân vật theo màu bậc (bóng phẳng, xem sprite rim_sil)
 		rim_col = Color(VK.QUALITY[q].color, 0.95)
 		rim_w = Q_RIM_W[q]
-	if _pose.is_empty():
+	# Khi dùng lại tư thế đứng, giữ nguyên shader qua cả nhịp nghiêng và bật nhảy.
+	if _pose.is_empty() or _pose.get("use_idle", false):
 		sprite(unit_sprite(u), Vector2(x, g), size, mod, rim_col, rim_w, float(u.id) * 0.37, "idle", -1.0, q > 0)
 		return
 	# tuyệt kĩ: tư thế thi triển (ảnh 256², chân cùng chỗ ô idle) mờ chuyển với ô idle theo k
@@ -4093,6 +4106,7 @@ func _fx_dim() -> void:
 
 
 func _draw_battle() -> void:
+	_arrays.begin()
 	if not battle.lightning.is_empty():
 		var mark: Dictionary = battle.lightning
 		var origin := Vector2(xp(mark.pos),gy(mark.row))
@@ -4156,19 +4170,11 @@ func _draw_battle() -> void:
 	_lk_floor() # Lôi Kiếp: mây giông phủ trời, dưới nhân vật
 	_hg_floor() # Hộ Giáo: pháp tướng vàng sau lưng
 	_bt_floor() # Bàn Thạch Trấn Địa: đất nứt dưới chân
+	_arrays.floor_pass(self)
 	_yeu.draw_floor(self) # Huyết Trảo quầng đỏ, Địa Chấn đất nứt + đá nhô (Huyet-Trao-v3 / Dia-Chan-v3, yeu_fx.gd)
 	_xf(Vector2.ZERO)
 	var items: Array = []
 	for u in battle.units:
-		if u.alive and u.sect == "tran":
-			var center := Vector2(xp(u.pos),gy(u.row))
-			_xf(center,0,Vector2(xp(2)-xp(0),gy(2)-gy(0)))
-			draw_circle(Vector2.ZERO,1.0,Color(0.1,0.85,0.73,0.055))
-			draw_arc(Vector2.ZERO,1.0,0,TAU,64,Color(0.3,1,0.85,0.6),0.012,true)
-			for j in 8:
-				var angle := TAU*j/8 + clock*0.15
-				draw_line(Vector2.from_angle(angle)*0.87,Vector2.from_angle(angle+PI/2)*0.87,Color(0.9,0.8,0.4,0.44),0.009,true)
-			_xf(Vector2.ZERO)
 		items.append([float(u.row), 0, u])
 	for pet in battle.companions:
 		if pet.alive and pet.owner.alive:
@@ -4206,6 +4212,7 @@ func _draw_battle() -> void:
 	for v in battle.vfx:
 		_draw_vfx(v)
 	_phan_chan_update()
+	_arrays.top_pass(self)
 	_bt_rocks() # Bàn Thạch Trấn Địa: đá văng
 	_dk_stacks() # Độc Kinh: "Độc ×N" + giọt độc trên yêu
 	_ct_stacks() # Chưởng Tâm Lôi v3: "Lôi ấn ×N" trên thanh máu Lôi tu

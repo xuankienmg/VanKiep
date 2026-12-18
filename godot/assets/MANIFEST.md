@@ -569,6 +569,17 @@ Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng tr
 | fx/tk_art/chuong_an.png | 320×320 | One gigantic open palm of qi, five distinct fingers, front-facing angled slightly right. White glowing palm core, dragon scales on rim, elegant cloud curls. Grayscale only. | Kháng Long Hữu Hối (chưởng khí) |
 | fx/tk_art/huong_hoa.png | 256×256 | Exactly ten small separate individual loose petals, each clearly spaced with lots of empty space, scattered irregularly. Pink lilac #B57BD6 and pale mint #9FD8C8, two wispy incense smoke strands. No flowers or branches. | Thập Hương Nhuyễn Cân Tán (cánh hoa rắc) |
 
+## Trận pháp V2
+
+Hai shader từ `output/tran-phap-demo-v2/demo/` dùng trong `scripts/tran_fx.gd`. Bản chạy trong game không cần thư mục demo.
+
+| Tệp | Nguồn | Công dụng |
+| --- | --- | --- |
+| fx/shader/tran_phap.gdshader | array.gdshader | Trận đồ dưới chân, thêm họa tiết tám lưỡi kiếm cho Đại Canh thường và Hoá. |
+| fx/shader/tran_dap.gdshader | response.gdshader | Khiên, trói, hồi phục và nổ ấn trên mục tiêu. |
+
+`fx/shader/robe_motion.gdshader` dùng ảnh chibi gốc và ba vùng chuyển động riêng cho Trận sư, Ngự Thú sư và Khôi Lỗi sư. Shader chạy trong `battle_view.gd` khi đứng chờ và khi dùng lại tư thế đứng để thi triển.
+
 ## characters_pose/* — tư thế thi triển tuyệt kĩ (demo v4)
 
 256×256, chân ở y≈236 như ô idle `assets/anim/*_idle` (vẽ cùng cỡ, cùng chân với sprite trên sân). Codex chỉnh từ ảnh
