@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot Shader VFX"
+  short_description: "Tạo hiệu ứng 2D realtime bằng shader và hạt trong Godot"
+  default_prompt: "Dùng $godot-shader-vfx tạo hiệu ứng phi kiếm với đuôi sáng và hạt trong Godot 4."
