@@ -38,6 +38,7 @@ func _init() -> void:
 	test_bao_khi()
 	test_boons()
 	test_hoa()
+	test_tran_phap_v2()
 	test_gd3()
 	test_gd4()
 	print("== Kết quả: %d FAIL" % fails)
@@ -142,6 +143,46 @@ func at(b, pos: float, row: float):
 		if is_equal_approx(float(u.pos), pos) and is_equal_approx(float(u.row), row):
 			return u
 	return null
+
+
+func test_tran_phap_v2() -> void:
+	var fx = preload("res://scripts/tran_fx.gd")
+	for key in ["tran.phong_an", "tran.cam_lo", "tran.huyen_mon", "kiem.dai_canh"]:
+		for upgraded in [false,true]:
+			var b = arena([[VK.ACTIVES[key].sect,key,3.0,1.0]])
+			var u = b.units[0]
+			u.tk_hoa = upgraded
+			u.hp *= 0.5
+			dummy(b,3.8)
+			var ev := []
+			check(Actives.cast(b,u,ev), key + " mở trận")
+			ticks(b,1,ev)
+			var seals: Array = b.vfx.filter(func(v): return v.has("floor_r"))
+			var cfg := Actives.params(key,upgraded)
+			check(seals.size()==1 and is_equal_approx(seals[0].floor_r,cfg.r) and is_equal_approx(seals[0].max,cfg.dur), key + " đúng bán kính và thời lượng")
+			check(not b.vfx.any(func(v): return v.kind in ["loi_tran_pull","tu_linh_drain","nhuyen_can_mark"]), key + " không phát chồng hình cũ")
+	for key in VK.SECT_ULTS.tran:
+		var b = arena([["tran","tran.phong_an",3.0,1.0]])
+		var u = b.units[0]
+		u.ult = key
+		dummy(b,3.8)
+		b._school_ult(u,VK.ULTS[key],[])
+		check(vfx_n(b,key)==1 and fx.MODES.has(key),key + " phát trận một lần")
+	for key in ["tran.ho_phu","tran.dinh_an","tran.lien_hoan","tran.sinh_khi","tran.tran_nhan","tran.phuc_hy"]:
+		var b = arena([["tran","tran.phong_an",3.0,1.0,1,{key:5}],["kiem","kiem.dai_canh",2.0,1.0]])
+		var u = by_sect(b,"tran")
+		dummy(b,3.7)
+		dummy(b,4.0)
+		dummy(b,4.3)
+		PassiveFx.wave_start(b)
+		PassiveFx.tick(b,0.1)
+		u.acc["tran.dinh_an:stun"] = 0.99
+		u.cnt["tran.phuc_hy:blast"] = 3
+		PassiveFx.after_attack(b,u,b.enemies,[])
+		if key=="tran.tran_nhan":
+			check(PassiveFx.guard_dr(b,by_sect(b,"kiem"))>0.0 and fx.MODES.has(key),"Trận Nhãn che đồng đội phía sau")
+		else:
+			check(vfx_n(b,key)==(2 if key=="tran.lien_hoan" else 1) and fx.MODES.has(key),key+" phát đúng số hiệu ứng")
 
 
 func arena(specs: Array):

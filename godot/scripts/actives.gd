@@ -1200,7 +1200,8 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if c == null:
 		return false
 	var amt: float = minf(float(a.cap), float(a.amt) * pw)
-	_vfx(b, "nhuyen_can_rac", u, c, String(u.el), 0.6)
+	var seal := _vfx(b, "nhuyen_can_rac", u, c, String(u.el), float(a.dur) if u.tk == "tran.huyen_mon" else 0.6)
+	seal.floor_r = a.r
 	for e in b.enemies:
 		if e.alive and float(b.dist(e, c)) <= float(a.r) + EPS:
 			if float(e.get("nc_t", 0.0)) <= 0.0:
@@ -1209,7 +1210,7 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 			e.nc_t = maxf(float(e.nc_t), float(a.dur))
 			if a.has("amp"): # Nhuyễn Cân Thực Cốt
 				e.nc_amp = maxf(amp(e), float(a.amp))
-				if b.show_fx("nhuyen_can_mark", u, e, 0.0, float(e.nc_t)): # chỉ hình (battle_view._ncm_update): dấu dễ vỡ bám theo yêu
+				if u.tk != "tran.huyen_mon" and b.show_fx("nhuyen_can_mark", u, e, 0.0, float(e.nc_t)):
 					b.vfx[b.vfx.size() - 1].ent = e
 			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
 	return true
@@ -1245,7 +1246,7 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 							var mv: Vector2 = to_c.normalized() * step
 							o.pos = float(o.pos) + mv.x
 							o.row = float(o.row) + mv.y
-							if b.show_fx("loi_tran_pull", u, o, 0.9, 0.43): # chỉ hình (battle_view._ltp_update): tia sét kéo, bám hai đầu
+							if u.tk != "tran.phong_an" and b.show_fx("loi_tran_pull", u, o, 0.9, 0.43):
 								var pv: Dictionary = b.vfx[b.vfx.size() - 1]
 								pv.ent = u
 								pv.tgt = o
@@ -1259,7 +1260,7 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 				for e in b.enemies:
 					if e.alive and float(b.dist(e, z)) <= float(z.r) + EPS:
 						ev.append([u, e, float(z.drain)])
-						if b.show_fx("tu_linh_drain", u, e, 0.9, 0.77): # chỉ hình (battle_view._tld_update): hoa máu xoáy vào yêu, bám theo yêu
+						if u.tk != "tran.cam_lo" and b.show_fx("tu_linh_drain", u, e, 0.9, 0.77):
 							b.vfx[b.vfx.size() - 1].ent = e
 
 
