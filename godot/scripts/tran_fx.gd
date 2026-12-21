@@ -8,12 +8,25 @@ const MODES := {"tran.phong_an":0, "tran.cam_lo":2, "tran.huyen_mon":4,
 	"tran.lien_hoan":11, "tran.sinh_khi":12, "tran.tran_nhan":13, "tran.phuc_hy":14, "kiem.dai_canh":15}
 const TINT := ["ff913b","bb7aff","3ef4ad","43f7da","809aff","ff6766","ffca54","ff9848","72ff9a",
 	"ffcd62","e491ff","69caff","51edd6","68beff","ff963d","ffb334","ffce54"]
+## Mặt đất (2026-12-19): khung mặt trận rộng gấp EXT lần vòng để ánh lan ra cát (shader tran_phap: rãnh khắc, nứt, ánh tràn).
+const EXT := 1.45
+## Trận tắt để lại vết khắc cháy trên đất, mờ hết sau SCAR_T giây.
+const SCAR_T := 3.0
+## Người / yêu đứng trong trận nhuộm màu trận: modulate × (1 + LIT × màu × độ gần tâm), xem light_at.
+const LIT := 0.28
+## Chế độ có phi kiếm lơ lửng quanh vành (cảnh Đại Canh, tk_scene).
+const SWORD_MODES := [15, 16]
 var vp: SubViewport
 var seals: Array[ColorRect] = []
 var lights: Array[ColorRect] = []
 var guards := []
 var ornaments := []
 var marks := []
+var pools := [] # [tâm, nửa trục, độ sáng, màu] của mỗi mặt trận trên đất khung này (light_at)
+var scars := [] # [mode, tâm, bán kính, giây tắt, màu] trận vừa tắt (vết cháy)
+var live := {} # mã vfx → [mode, tâm, bán kính] khung trước, để biết trận nào vừa tắt
+var _b = null
+var _next_id := 0
 var count := 0
 var lit := 0
 
@@ -21,8 +34,24 @@ func begin() -> void:
 	guards.clear()
 	ornaments.clear()
 	marks.clear()
+	pools.clear()
 	count = 0
 	lit = 0
+
+
+## Ánh trận ở điểm p (toạ độ sân) khung này: Color cộng thêm (đã nhân LIT), đen = ngoài mọi trận.
+func light_at(p: Vector2) -> Color:
+	var acc := Color(0, 0, 0, 0)
+	for pl in pools:
+		var s: Vector2 = pl[1]
+		if s.x <= 0.0 or s.y <= 0.0:
+			continue
+		var c: Vector2 = pl[0]
+		var d := ((p - c) / s).length()
+		var k: float = float(pl[2]) * (1.0 - smoothstep(0.55, 1.15, d))
+		if k > 0.0:
+			acc += Color(pl[3]) * k * LIT
+	return acc
 
 func guard(src, target, age: float) -> void:
 	guards.append([src, target, age])
@@ -46,7 +75,7 @@ func _feet(view, e) -> Vector2:
 	var at: Vector2 = view._tk_place(e, Vector2(pos,row))
 	return Vector2(view.xp(at.x),view.gy(at.y))
 
-func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: float, overhead := false, tilt := 1.0) -> void:
+func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: float, overhead := false, tilt := 1.0, scar := 0.0) -> void:
 	if radius <= 0.0 or power <= 0.001 or count >= 12:
 		return
 	if vp == null:
@@ -77,7 +106,8 @@ func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: f
 	# Ấn trên cao: mặt ngang theo cùng phối cảnh sân. |tilt| = độ dẹt so với mặt đất;
 	# âm = nằm trên chân trời nên thấy mặt dưới (lật dọc).
 	span.y *= absf(tilt)
-	rect.size = span*(2.0/0.88)
+	var ext := 1.0 if overhead else EXT
+	rect.size = span*(2.0/0.88)*ext
 	rect.position = center-rect.size*0.5
 	rect.scale = Vector2(1.0,-1.0 if tilt < 0.0 else 1.0)
 	if tilt < 0.0:
@@ -87,10 +117,14 @@ func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: f
 	mat.set_shader_parameter("mode",mode)
 	mat.set_shader_parameter("age",age)
 	mat.set_shader_parameter("tint",color)
+	mat.set_shader_parameter("ext",ext)
+	mat.set_shader_parameter("ground",0.0 if overhead else 1.0)
+	mat.set_shader_parameter("scar",scar)
 	# Chỉ ấn Trận Nhãn thường trực cần giảm độ đậm.
 	mat.set_shader_parameter("strength",power*(0.30 if mode == MODES["tran.tran_nhan"] else 0.62))
-	if not overhead:
+	if not overhead and scar <= 0.0:
 		ornaments.append([mode,center,span,age,power,color])
+		pools.append([center,span,power*(0.4 if mode == MODES["tran.tran_nhan"] else 1.0),color])
 
 func _response(view, mode: int, e, age: float, power: float) -> void:
 	if not e.alive or power <= 0.001 or lit >= 32:
@@ -131,6 +165,11 @@ func _response(view, mode: int, e, age: float, power: float) -> void:
 func floor_pass(view) -> void:
 	var b = view.battle
 	var dim: float = view._fx_k
+	if b != _b: # trận mới: bỏ vết cháy của trận trước
+		_b = b
+		scars.clear()
+		live.clear()
+	var now := {}
 	for v in b.vfx:
 		if not v.has("array_id") or v.get("hid",false):
 			continue
@@ -165,6 +204,10 @@ func floor_pass(view) -> void:
 				ornaments.append([mode,crown,center-crown,t,glow,Color(TINT[mode])])
 		# Ấn đơn mục tiêu dưới chân dẹt hơn mặt trận thường.
 		_seal(view,mode,center,radius*(0.33+0.67*opening),t,power*opening,false,0.6 if mode in [9,10,11] else 1.0)
+		if not v.has("_tf_id"): # mã chỉ để vẽ (nhận ra trận vừa tắt)
+			_next_id += 1
+			v._tf_id = _next_id
+		now[v._tf_id] = [mode,center,radius]
 		if mode>=15:
 			continue
 		if mode<4 or mode==12:
@@ -190,6 +233,20 @@ func floor_pass(view) -> void:
 			_seal(view,13,_feet(view,src),0.7,b.t,dim)
 			seen[src.ord] = true
 		_response(view,13,g[1],b.t,dim*(0.27+flash*0.73))
+	# Trận vừa tắt (khung trước còn, khung này không) để lại vết khắc cháy, mờ dần SCAR_T giây.
+	for id in live:
+		if not now.has(id):
+			var o: Array = live[id]
+			scars.append([o[0],o[1],o[2],float(view.clock),Color(TINT[o[0]])])
+	live = now
+	var keep := []
+	for sc in scars:
+		var f := 1.0-(float(view.clock)-float(sc[3]))/SCAR_T
+		if f <= 0.0:
+			continue
+		keep.append(sc)
+		_seal(view,sc[0],sc[1],sc[2],SCAR_T,dim,false,1.0,f*f*(3.0-2.0*f))
+	scars = keep
 	for i in range(lit,lights.size()):
 		lights[i].visible = false
 	for i in range(count,seals.size()):
@@ -198,6 +255,29 @@ func floor_pass(view) -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		view._xf(Vector2.ZERO)
 		view.draw_texture(vp.get_texture(),Vector2.ZERO)
+	_ground_contact(view)
+
+
+## Chỗ vật dựng chạm đất (lớp sàn, dưới nhân vật): bóng + quầng ánh ở chân 8 cột ấn; vũng sáng dưới 8 phi kiếm Đại Canh.
+func _ground_contact(view) -> void:
+	for o in ornaments:
+		var mode: int = o[0]
+		var center: Vector2 = o[1]
+		var span: Vector2 = o[2]
+		var t: float = o[3]
+		var power: float = o[4]
+		var col: Color = o[5]
+		if mode in SWORD_MODES:
+			# góc kiếm như tk_scene._s_dai_canh (rt = 0 lúc giây 0,48 của cảnh, kiếm xoay từ giây 0,95)
+			var k := power*smoothstep(0.45,0.85,t)
+			if k <= 0.01:
+				continue
+			for i in 8:
+				var an := i*TAU/8.0+(t-0.47)*2.2
+				var p := center+Vector2(span.x*0.87*cos(an),span.y*0.84*sin(an))
+				view.foot(p,46.0,Color(col.lightened(0.3),0.38*k))
+				view.foot(p,16.0,Color(Color("fff3c0"),0.45*k))
+	view._xf(Vector2.ZERO)
 
 func top_pass(view) -> void:
 	for args in ornaments:
@@ -233,6 +313,28 @@ func _detail(o,mode:int,center:Vector2,span:Vector2,t:float,power:float,col:Colo
 			var pt := center+Vector2(x,18.0+f*maxf(12.0,span.y-68.0))
 			o.draw_line(pt,pt+Vector2(0,8),Color(col.lightened(0.45),power*sin(PI*f)),1.4,true)
 		return
+	if t < 0.9:
+		# Trận mở: cát ở vành bị hất lên rồi rơi xuống, bụi loang ra ngoài.
+		o._xf(Vector2.ZERO)
+		var sand := Color("c9ab78")
+		for j in 36:
+			var a := j*2.399+0.3
+			var f := clampf((t-0.025*fposmod(j*0.37,1.0)*4.0)/0.75,0.0,1.0)
+			if f <= 0.0 or f >= 1.0:
+				continue
+			var dir := Vector2(cos(a),sin(a))
+			var p0 := center+dir*span*0.9
+			var h := (30.0+22.0*fposmod(j*0.61,1.0))*(4.0*f*(1.0-f))
+			var p := p0+dir*span*0.22*f-Vector2(0,h)
+			var s := 1.6+1.4*fposmod(j*0.83,1.0)
+			o.draw_circle(p,s,Color(sand.darkened(0.25*fposmod(j*0.29,1.0)),power*(1.0-f)))
+		for j in 10:
+			var a := j*TAU/10.0+0.2
+			var f := clampf(t/0.9,0.0,1.0)
+			var p := center+Vector2(cos(a),sin(a))*span*(0.95+0.25*f)
+			o._xf(p,0.0,Vector2(1.0,0.45))
+			o.draw_circle(Vector2.ZERO,10.0+16.0*f,Color(sand,0.22*power*(1.0-f)))
+		o._xf(Vector2.ZERO)
 	if mode in [0,1,2,3,6,8,12,14]:
 		for j in 48:
 			var a=j*2.4
