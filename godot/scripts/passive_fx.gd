@@ -369,7 +369,9 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 		tgt["shield"] = sh - ab
 		tgt["tk_sh"] = maxf(0.0, float(tgt.get("tk_sh", 0.0)) - ab) # giáp Minh Vương hấp thụ trước
 		d -= ab
-		emit(b, "shield_start", tgt, tgt, 1.0)
+		# Khiên nuốt đòn: chỉ hiện tên bị động; hình là khiên lục giác của battle_view (react "armor").
+		# Sheet pixelfx sk_shield chồng lên thân trông như tấm lưới thô nên bỏ (2026-12-19).
+		callout(b, "shield_start", tgt)
 	return [d, pre]
 
 

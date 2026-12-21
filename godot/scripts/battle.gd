@@ -539,12 +539,15 @@ func separate(pool: Array) -> void:
 			b.row = clampf(float(b.row) + dir.y * push, 0.0, 2.0)
 
 
-func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_unit := false, row := 1.0) -> void:
+func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_unit := false, row := 1.0, hidden := false) -> void:
 	# nhiều chữ bật ra cùng lúc trên một mục tiêu: xếp tầng lên trên và so le trái/phải để không dính vào nhau
+	# (số ẩn không chiếm tầng và không đẩy chữ khác)
 	var n := 0
 	for i in range(fx.size() - 1, maxi(-1, fx.size() - 11), -1):
 		var o: Dictionary = fx[i]
-		if o.life > 0.65 and absf(float(o.pos) - pos) < 0.5 and absf(float(o.row) - row) < 0.5:
+		if hidden:
+			break
+		if o.life > 0.65 and not o.get("hide", false) and absf(float(o.pos) - pos) < 0.5 and absf(float(o.row) - row) < 0.5:
 			n += 1
 	var jx: float = randf_range(-8.0, 8.0) + (0.0 if n == 0 else (1.0 if n % 2 == 1 else -1.0) * (14.0 + 4.0 * n))
 	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy - 22.0 * n, "dy0": dy - 22.0 * n, "jx": jx, "big": big, "on_unit": on_unit, "row": row})
@@ -561,13 +564,34 @@ func add_num(tgt, val: float, kind: String, col: Color, dy := 0.0) -> void:
 			o.text = ("+%d" % roundi(o.val)) if kind == "heal" else dmg_text(o.val)
 			o.life = 0.9 # bật lại (phóng to) và giữ chỗ cũ
 			o.dy = o.dy0
+			o.hide = num_hidden(tgt, float(o.val), kind)
 			return
 	var text := ("+%d" % roundi(val)) if kind == "heal" else dmg_text(val)
-	add_fx(tgt.pos, text, col, dy, false, tgt.is_unit, tgt.row)
+	var hide := num_hidden(tgt, val, kind)
+	add_fx(tgt.pos, text, col, dy, false, tgt.is_unit, tgt.row, hide)
 	var f: Dictionary = fx[fx.size() - 1]
 	f.key = tgt
 	f.kind = kind
 	f.val = val
+	f.hide = hide
+
+
+## Số quá nhỏ thì không hiện (chỉ hình ảnh, 2026-12-19): vẫn cộng dồn ẩn, tổng đủ ngưỡng thì hiện như thường.
+## Yêu thường: dưới NUM_MIN_ENEMY máu tối đa; số "bị khắc" luôn ẩn; đệ tử mất máu: dưới NUM_MIN_UNIT máu tối đa.
+## Chí mạng / khắc hành / boss / hồi máu luôn hiện.
+static var NUM_MIN_ENEMY := 0.03
+static var NUM_MIN_UNIT := 0.05
+
+
+func num_hidden(tgt, total: float, kind: String) -> bool:
+	match kind:
+		"bi":
+			return true
+		"":
+			return not tgt.is_unit and not tgt.get("boss", false) and total < NUM_MIN_ENEMY * float(tgt.max_hp)
+		"hurt":
+			return total < NUM_MIN_UNIT * float(tgt.max_hp)
+	return false
 
 
 func add_vfx(kind: String, from: float, to: float, col := Color.WHITE, dur := 0.3, fr := 1.0, tr := 1.0, el := "") -> void:
