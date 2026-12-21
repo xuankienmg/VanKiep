@@ -575,10 +575,14 @@ func _build_play() -> void:
 	pill_hint.custom_minimum_size.x = 142
 	pill_hint.mouse_filter = MOUSE_FILTER_STOP
 	tab_extra["shop"].add_child(pill_hint)
-	merch_note = label("", 12, Color("ffdb82"))
+	merch_note = btn("", func():
+		merch_seen = "" # mở lại bảng Thương Nhân giữa màn
+		render_play())
+	merch_note.add_theme_font_size_override("font_size", 12)
 	merch_note.size_flags_vertical = SIZE_SHRINK_CENTER
 	merch_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	merch_note.custom_minimum_size.x = 200
+	merch_note.focus_mode = FOCUS_NONE
 	tab_extra["shop"].add_child(merch_note)
 	shop_refresh = btn("", func(): act(func(): G.shop.refresh(G)))
 	shop_refresh.focus_mode = FOCUS_NONE
@@ -1282,7 +1286,7 @@ func _empty_roster_shop() -> void:
 	visit.custom_minimum_size.y = 38
 	skin_button(visit, "btn_red", Color("fff1c9"))
 	intro.add_child(visit)
-	for slot in G.shop.slots + G.shop.merch:
+	for slot in G.shop.slots:
 		if slot.sold:
 			continue
 		var item := Shop.item(slot.id)
@@ -1298,7 +1302,7 @@ func _empty_roster_shop() -> void:
 		offer.add_theme_stylebox_override("normal", box(Color("362516"), Color("896532"), 1, 8, 8))
 		offer.add_theme_stylebox_override("hover", box(Color("51331c"), C_GOLD, 1, 8, 8))
 		offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		offer.custom_minimum_size = Vector2(82 if (G.shop.slots.size() + G.shop.merch.size()) > 5 else 102, 120)
+		offer.custom_minimum_size = Vector2(102, 120)
 		offer.size_flags_vertical = SIZE_SHRINK_CENTER
 		offer.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		offer.tooltip_text = item.name + "\n" + item.desc + "\nXem tại Phường Thị"
@@ -1979,14 +1983,16 @@ func _render_shop() -> void:
 			nw += 1
 		merch_note.visible = nw <= Game.WAVE_COUNT
 		merch_note.text = "Thương nhân trở lại đợt %d" % nw
-		merch_note.add_theme_color_override("font_color", Color(0.62, 0.58, 0.5))
+		merch_note.disabled = true
+		merch_note.flat = true
+		merch_note.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.5))
 	else:
 		merch_note.visible = true
-		merch_note.text = "Thương nhân · rời đi sau đợt này"
+		merch_note.text = "✦ Thương Nhân Thần Bí · xem hàng"
+		merch_note.tooltip_text = "Mở lại bảng Thương Nhân (rời đi sau đợt này)"
+		merch_note.disabled = G.phase != "prep" or rolling or bview.battle != null
+		merch_note.flat = false
 		merch_note.add_theme_color_override("font_color", Color("ffdb82"))
-		shop_list.add_child(_vline())
-		for i in sh.merch.size():
-			_shop_card(shop_list, "merch", i, needed)
 
 
 ## Bảng Thương Nhân Thần Bí giữa màn: hiện khi thương nhân ghé (đợt chia hết `Shop.MERCHANT_EVERY`), mua ngay
@@ -2011,9 +2017,9 @@ func _render_merchant() -> bool:
 	modal_box.add_child(row)
 	var needed: Dictionary = _breakthrough_hints().shop
 	for i in sh.merch.size():
-		_shop_card(row, "merch", i, needed, true)
+		_shop_card(row, "merch", i, needed)
 	var bought: bool = sh.merch.any(func(slot): return slot.sold)
-	var note := label("Hàng vẫn bày ở tab Phường Thị tới khi vào trận.", 12, Color(0.62, 0.58, 0.5))
+	var note := label("Đóng bảng rồi vẫn mở lại được ở tab Phường Thị tới khi vào trận.", 12, Color(0.62, 0.58, 0.5))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(note)
 	var skip := btn("Xong" if bought else "Bỏ qua", func():
@@ -2027,10 +2033,10 @@ func _render_merchant() -> bool:
 
 
 # Một lá hàng của Phường Thị (quầy đan hoặc kệ Thương Nhân)
-func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary, full := false) -> void:
+func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary) -> void:
 	var sh = G.shop
 	var arr: Array = sh.shelf(shelf_name)
-	var compact: bool = not full and not sh.merch.is_empty() # có thương nhân: 7 thẻ một hàng, gọn, không chữ mô tả; bảng Thương Nhân giữa màn (`full`) in đủ
+	var compact := false # tab chỉ còn Quầy Đan, bảng Thương Nhân giữa màn: thẻ luôn in đủ mô tả
 	var s: Dictionary = arr[i]
 	var it: Dictionary = Shop.item(s.id)
 	# lá phù: nền giấy, chữ mực, giá ở góc dưới

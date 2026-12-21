@@ -359,7 +359,7 @@ var spin_ico: TextureRect
 
 
 var shop_list: HBoxContainer # các lá phù Phường Thị (quầy + thương nhân, một hàng)
-var merch_note: Label # ghi chú Thương Nhân ở tiêu đề tab Phường Thị
+var merch_note: Button # tiêu đề tab Phường Thị: thương nhân đang ghé → bấm mở lại bảng; chưa ghé → ghi đợt trở lại
 var merch_seen := "" # "<ván>:<đợt>" đã bấm Bỏ qua bảng Thương Nhân (mỗi lần đến hiện một lần)
 
 

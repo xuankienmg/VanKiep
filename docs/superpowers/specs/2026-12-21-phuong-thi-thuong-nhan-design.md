@@ -50,7 +50,7 @@ Ngoài phạm vi: trang bị riêng từng đệ tử; chỉnh cây kĩ năng (c
 - 4 ô, chỉ cổ vật (§5), không trùng cổ vật đang bày ở Quầy Đan. Không bán đệ tử (2026-12-22); món `de_tu_*` còn trong `items.json` cho Admin; Tuyển Tú đổi thành "Cổ vật theo môn" (cờ `shop_relic_sect`): không bày cổ vật của môn không có trong đội; thương nhân chắc có 1 cổ vật của môn trong đội nếu kệ hai bên chưa có.
 - **Không làm mới.** Món không mua thì đi theo thương nhân; lần sau rút hàng mới. Hàng rút một lần ở `restock()` của đợt có thương nhân, đánh lại đợt (thua) thì giữ nguyên kệ.
 - Cổ vật đã sở hữu không lên kệ lại. Hỗn Độn không bao giờ lên kệ.
-- Đợt có thương nhân, tab Phường Thị hiện cả hai kệ trên một hàng với thẻ thu gọn (Quầy Đan bên trái, Thương Nhân bên phải); ghi chú "Thương nhân rời đi sau đợt này" nằm ở đầu tab. Đợt không có thì khối Thương Nhân hiện "Thương nhân trở lại ở đợt N".
+- Tab Phường Thị chỉ hiện Quầy Đan. Hàng thương nhân chỉ ở bảng giữa màn (hiện khi thương nhân ghé, có nút Bỏ qua); tiêu đề tab có nút "✦ Thương Nhân Thần Bí · xem hàng" mở lại bảng tới khi vào trận. Đợt không có thương nhân thì tiêu đề ghi "Thương nhân trở lại đợt N".
 
 ### 3.3 Tỉ lệ phẩm ở thương nhân
 
