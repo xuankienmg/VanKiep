@@ -15,7 +15,7 @@ Bốn môn gốc có sẵn từ đầu; các môn còn lại mở qua cây Truy�
   <h2 :id="s.id">{{ s.name }} <Badge v-if="!s.base" type="tip" text="Mở bằng cây" /></h2>
   <UnitCard :name="s.name" :img="s.img" :stats="{ 'Máu': s.hp, 'Công': s.dmg, 'Tốc đánh': s.aspd, 'Tầm': s.range }" />
   <h3>Tuyệt kĩ</h3>
-  <ul><li v-for="id in s.actives" :key="id"><b>{{ A[id].name }}</b> — {{ A[id].text }}</li></ul>
+  <ul><li v-for="id in s.actives" :key="id"><b>{{ A[id].name }}</b> — {{ A[id].text.replace(/^CD [^·]*·\s*/, '') }}</li></ul>
   <h3>Thần thông Kết Đan</h3>
   <ul><li v-for="id in s.ults" :key="id"><b>{{ U[id].name }}</b><span v-if="U[id].default"> (mặc định)</span> — {{ U[id].desc }}</li></ul>
   <h3>Bị động</h3>

@@ -32,7 +32,7 @@ const cell = (v: any, c: Col) => v === null || v === undefined || v === '' ? (c.
     <table>
       <thead><tr><th v-for="c in cols" :key="c.key">{{ c.label }}</th></tr></thead>
       <tbody>
-        <tr v-for="(r, i) in shown" :key="r.id ?? i">
+        <tr v-for="(r, i) in shown" :key="r.id ?? i" :id="r.id ? String(r.id).replace(/\./g, '-') : undefined">
           <td v-for="c in cols" :key="c.key">
             <img v-if="c.type === 'img' && r[c.key]" class="vk-img" :src="withBase('/' + r[c.key])" width="40" height="40" alt="" />
             <ElTag v-else-if="c.type === 'el' && r[c.key]" :el="r[c.key]" />

@@ -11,7 +11,7 @@ Chỉ số dưới đây là chỉ số gốc ở đợt 1; yêu mạnh dần th
 ## Boss
 
 <div class="vk-grid">
-  <UnitCard v-for="b in bosses" :key="b.id" :name="b.name" :img="b.img" :sub="'Đợt ' + b.waves.join(', ')"
+  <UnitCard v-for="b in bosses" :key="b.id" :id="b.id" :name="b.name" :img="b.img" :sub="'Đợt ' + b.waves.join(', ')"
     :stats="{ 'Máu': b.hp, 'Công': b.dmg, 'Tầm': b.range }">
     <p style="font-size:13px">{{ b.desc }}</p>
   </UnitCard>
