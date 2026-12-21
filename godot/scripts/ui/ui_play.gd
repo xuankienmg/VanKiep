@@ -93,13 +93,6 @@ func _build_play() -> void:
 	p_vein_bar.add_theme_stylebox_override("background", box(Color(0.23, 0.12, 0.1), Color(0, 0, 0, 0), 0, 5, 0))
 	p_vein_bar.add_theme_stylebox_override("fill", box(Color(0.86, 0.32, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
 	vrow.add_child(p_vein_bar)
-	# Thanh cổ vật: nổi ở góc trên trái, ngay dưới header (khe giữa header và bàn chiêu mộ); hover xem chi tiết
-	p_relics = HBoxContainer.new()
-	p_relics.add_theme_constant_override("separation", 4)
-	p_relics.custom_minimum_size.y = RELIC_ICON
-	p_relics.z_index = 6
-	play.add_child(p_relics)
-	hp.resized.connect(func(): p_relics.position = Vector2(28, hp.size.y - 4))
 	var sp1 := Control.new()
 	sp1.size_flags_horizontal = SIZE_EXPAND_FILL
 	hdr.add_child(sp1)
@@ -439,6 +432,11 @@ func _build_play() -> void:
 	field_btns.add_theme_constant_override("separation", 6)
 	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
 	field_wrap.add_child(field_btns)
+	# thanh cổ vật: nổi ở góc trên trái của sân (đặt chỗ trong _fit_field); hover xem chi tiết
+	p_relics = HBoxContainer.new()
+	p_relics.add_theme_constant_override("separation", 5)
+	p_relics.custom_minimum_size.y = RELIC_ICON
+	field_wrap.add_child(p_relics)
 	btn_go = primary(btn("⚔  Vào trận", start_battle), Color(0.9, 0.7, 0.32))
 	if VK.tex(UI + "btn_gold.png") != null:
 		skin_button(btn_go, "btn_gold", Color(0.14, 0.09, 0.04))
@@ -834,6 +832,7 @@ func _fit_field() -> void:
 	field_btns.reset_size()
 	var fs := field_btns.get_combined_minimum_size()
 	field_btns.position = Vector2(bview.position.x + PlayUI.FIELD_W * k - fs.x - 14, want - fs.y - 14) # góc dưới phải phần sân nhìn thấy
+	p_relics.position = Vector2(maxf(0.0, bview.position.x) + 12, 12) # góc trên trái phần sân nhìn thấy
 
 
 ## Hiện đúng nút theo pha: chuẩn bị → Vào trận; giao chiến → tốc độ; hết đợt → không nút (tự chuyển).
@@ -1046,7 +1045,7 @@ func _render_bag() -> void:
 
 
 ## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
-const RELIC_ICON := 26 # cỡ ô biểu tượng trên thanh cổ vật
+const RELIC_ICON := 34 # cỡ ô biểu tượng trên thanh cổ vật
 const RELIC_BAR_MAX := 14 # quá số này thì ô cuối ghi "+N"
 
 
@@ -1289,6 +1288,8 @@ func _empty_roster_shop() -> void:
 		var item := Shop.item(slot.id)
 		var offer := btn(item.name, _set_dock_tab.bind("shop"))
 		offer.icon = _shop_item_icon(slot.id)
+		if item.kind == "co_vat": # cổ vật chưa có ảnh: chữ glyph thay ảnh
+			offer.text = "%s\n%s" % [item.get("glyph", "◆"), item.name]
 		offer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		offer.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		offer.add_theme_constant_override("icon_max_width", 52)
@@ -1933,7 +1934,10 @@ const SHOP_ART_X := [0, 300, 565, 835, 1120, 1402]
 const SHOP_ART_Y := [0, 285, 565, 829, 1122]
 
 
+## Ảnh món trong atlas Phường Thị; cổ vật không dùng ảnh cũ (trả null) — hiện chữ glyph qua _relic_icon tới khi có bộ ảnh mới.
 func _shop_item_icon(id: String) -> Texture2D:
+	if Shop.item(id).kind == "co_vat":
+		return null
 	if BREAK_PILL_ART.has(id):
 		return BREAK_PILL_ART[id]
 	var index := SHOP_ART_IDS.find(id)
@@ -2053,14 +2057,20 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary,
 	details.add_theme_constant_override("separation", 6)
 	details.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(details)
-	var art := TextureRect.new()
-	art.texture = _shop_item_icon(it.id)
-	art.custom_minimum_size = Vector2(26, 26) if compact else Vector2(38, 38)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.size_flags_vertical = SIZE_SHRINK_CENTER
-	art.mouse_filter = MOUSE_FILTER_IGNORE
-	details.add_child(art)
+	if it.kind == "co_vat": # cổ vật: chữ glyph trên khung viền màu phẩm
+		var rart := _relic_icon(it.id, VK.RELIC_TIER[int(it.tier)].color, "", 28 if compact else 40)
+		rart.mouse_filter = MOUSE_FILTER_IGNORE
+		rart.size_flags_vertical = SIZE_SHRINK_CENTER
+		details.add_child(rart)
+	else:
+		var art := TextureRect.new()
+		art.texture = _shop_item_icon(it.id)
+		art.custom_minimum_size = Vector2(26, 26) if compact else Vector2(38, 38)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.size_flags_vertical = SIZE_SHRINK_CENTER
+		art.mouse_filter = MOUSE_FILTER_IGNORE
+		details.add_child(art)
 	details.add_child(nm)
 	var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 10 if compact else (11 if arr.size() > 5 else 12))
 	if highlight:
