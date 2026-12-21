@@ -1,0 +1,212 @@
+[
+  {
+    "id": "thu.thu_hong",
+    "name": "Sơn Lâm Hống",
+    "sect": "thu",
+    "cd": 7.0,
+    "first": 3.0,
+    "text": "CD 7s · Yêu trong bán kính 3,2 ô chịu 7 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Bách Thú Tranh Minh",
+    "hoa_text": "Sau 0,6 giây, gầm lần nữa, gây 50% sát thương lần đầu và choáng 0,4 giây."
+  },
+  {
+    "id": "thu.linh_khe",
+    "name": "Linh Khế",
+    "sect": "thu",
+    "cd": 10.0,
+    "first": 3.0,
+    "text": "CD 10s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +38% công và +22% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Đồng Tâm Vạn Thú",
+    "hoa_text": "Người nhận buff hồi 2% máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính 1,5 ô và kéo dài nửa thời gian."
+  },
+  {
+    "id": "thu.ho_anh",
+    "name": "Hồ Ảnh Truy Hồn",
+    "sect": "thu",
+    "cd": 6.5,
+    "first": 2.0,
+    "text": "CD 6,5s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 2,6 lần công. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Cửu Vĩ Phân Thân",
+    "hoa_text": "Giáng 3 kiếm lên tối đa 3 yêu nhiều máu nhất. Mỗi kiếm gây 55% sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với 35% sát thương gốc."
+  },
+  {
+    "id": "tran.phong_an",
+    "name": "Phong Ấn Trận",
+    "sect": "tran",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 9s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 2,4 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
+    "hoa_name": "Hấp Tinh Trận",
+    "hoa_text": "Mỗi nhịp kéo yêu về tâm 0,3 ô, riêng boss là 0,1 ô. Sát thương mỗi nhịp tăng lên 0,85 lần."
+  },
+  {
+    "id": "tran.cam_lo",
+    "name": "Cam Lộ Trận",
+    "sect": "tran",
+    "cd": 9.0,
+    "first": 4.0,
+    "text": "CD 9s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 3,4 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
+    "hoa_name": "Nghịch Chuyển Sinh Tử",
+    "hoa_text": "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng 50% lượng máu hồi mỗi nhịp."
+  },
+  {
+    "id": "tran.huyen_mon",
+    "name": "Huyền Môn Tỏa",
+    "sect": "tran",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 9s · Yêu trong bán kính 1,9 ô bị giảm 26% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
+    "hoa_name": "Bát Môn Phong Cấm",
+    "hoa_text": "Yêu bị suy yếu nhận thêm 15% sát thương từ mọi nguồn"
+  },
+  {
+    "id": "khoi.thien_ti",
+    "name": "Thiên Ti Dẫn",
+    "sect": "khoi",
+    "cd": 7.0,
+    "first": 3.0,
+    "text": "CD 7s · Đánh tối đa 4 yêu trong tầm, gây 8 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
+    "hoa_name": "Vạn Tuyến Liên Hoàn",
+    "hoa_text": "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Chỉ lan một lần."
+  },
+  {
+    "id": "khoi.lien_no",
+    "name": "Liên Hoàn Nỗ",
+    "sect": "khoi",
+    "cd": 9.0,
+    "first": 4.0,
+    "text": "CD 9s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,5 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
+    "hoa_name": "Xuyên Vân Nỗ",
+    "hoa_text": "Dồn 6 đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp 2 lần nếu cả 6 đạo đều trúng."
+  },
+  {
+    "id": "khoi.co_quan",
+    "name": "Cơ Quan Trận",
+    "sect": "khoi",
+    "cd": 8.0,
+    "first": 3.0,
+    "text": "CD 8s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,42 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
+    "hoa_name": "Thiên La Cơ Trận",
+    "hoa_text": "Kiếm trận đi theo mục tiêu và có bán kính gấp 0,85 lần. Khi mục tiêu bị hạ, trận đứng yên."
+  },
+  {
+    "id": "the.su_tu_hong",
+    "name": "Sư Tử Hống",
+    "sect": "the",
+    "cd": 7.0,
+    "first": 3.0,
+    "text": "CD 7s · Yêu trong bán kính 2 ô chịu 10 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
+    "hoa_name": "Hống Chấn Tam Giới",
+    "hoa_text": "Sau 0,6 giây, gầm lần nữa, gây 50% sát thương lần đầu và choáng 0,4 giây."
+  },
+  {
+    "id": "the.minh_vuong",
+    "name": "Bất Động Minh Vương",
+    "sect": "the",
+    "cd": 10.0,
+    "first": 2.0,
+    "text": "CD 10s · Trong 4 giây, nhận giáp bằng 30% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
+    "hoa_name": "Minh Vương Phản Chấn",
+    "hoa_text": "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính 1,2 ô. Sát thương bằng 50% lượng sát thương giáp đã chặn."
+  },
+  {
+    "id": "the.khang_long",
+    "name": "Long Trảo",
+    "sect": "the",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 9s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 2,5 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
+    "hoa_name": "Long Hành",
+    "hoa_text": "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với 40% sát thương ban đầu trong bán kính 1 ô."
+  },
+  {
+    "id": "kiem.luu_tinh",
+    "name": "Lưu Tinh Nhất Kiếm",
+    "sect": "kiem",
+    "cd": 6.0,
+    "first": 2.0,
+    "text": "CD 6s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3 lần công.",
+    "hoa_name": "Lưu Tinh Vũ",
+    "hoa_text": "Giáng 3 kiếm lên tối đa 3 yêu nhiều máu nhất. Mỗi kiếm gây 55% sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với 35% sát thương gốc."
+  },
+  {
+    "id": "kiem.dai_canh",
+    "name": "Đại Canh Kiếm Trận",
+    "sect": "kiem",
+    "cd": 8.0,
+    "first": 3.0,
+    "text": "CD 8s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,5 lần công.",
+    "hoa_name": "Kiếm Trận Di Hình",
+    "hoa_text": "Kiếm trận đứng yên, bán kính tăng từ 1,5 lên 2 ô. Nhốt yêu trong trận và chém lần lượt từng yêu."
+  },
+  {
+    "id": "kiem.luc_mach",
+    "name": "Lục Mạch Thần Kiếm",
+    "sect": "kiem",
+    "cd": 10.0,
+    "first": 4.0,
+    "text": "CD 10s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,6 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
+    "hoa_name": "Lục Mạch Quy Nhất",
+    "hoa_text": "Dồn 6 đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp 2 lần nếu cả 6 đạo đều trúng."
+  },
+  {
+    "id": "loi.tich_ta",
+    "name": "Tịch Tà Thần Lôi",
+    "sect": "loi",
+    "cd": 7.0,
+    "first": 3.0,
+    "text": "CD 7s · Đánh tối đa 3 yêu trong tầm, gây 12 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
+    "hoa_name": "Lôi Võng Lan",
+    "hoa_text": "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Chỉ lan một lần."
+  },
+  {
+    "id": "loi.loi_tran",
+    "name": "Lôi Trận",
+    "sect": "loi",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 9s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3 sát thương × hệ số tu vi và bị làm chậm 40%.",
+    "hoa_name": "Lôi Trận Hấp Dẫn",
+    "hoa_text": "Mỗi nhịp kéo yêu về tâm 0,3 ô, riêng boss là 0,1 ô. Sát thương mỗi nhịp tăng lên 0,85 lần."
+  },
+  {
+    "id": "loi.ngu_loi",
+    "name": "Ngự Lôi Chân Quyết",
+    "sect": "loi",
+    "cd": 12.0,
+    "first": 4.0,
+    "text": "CD 12s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 4 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
+    "hoa_name": "Song Lôi",
+    "hoa_text": "Tia sét thứ hai đánh yêu nhiều máu nhất còn lại, gây 60% sát thương của tia đầu."
+  },
+  {
+    "id": "dan.dai_hoan",
+    "name": "Đại Hoàn Đan",
+    "sect": "dan",
+    "cd": 10.0,
+    "first": 3.0,
+    "text": "CD 10s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +30% công và +25% tốc đánh trong 5 giây.",
+    "hoa_name": "Đại Hoàn Lưu Chuyển",
+    "hoa_text": "Người nhận buff hồi 2% máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính 1,5 ô và kéo dài nửa thời gian."
+  },
+  {
+    "id": "dan.tu_linh",
+    "name": "Tụ Linh Trận",
+    "sect": "dan",
+    "cd": 9.0,
+    "first": 4.0,
+    "text": "CD 9s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 3 máu × hệ số tu vi mỗi giây.",
+    "hoa_name": "Tụ Linh Phản Sát",
+    "hoa_text": "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng 50% lượng máu hồi mỗi nhịp."
+  },
+  {
+    "id": "dan.nhuyen_can",
+    "name": "Thập Hương Nhuyễn Cân Tán",
+    "sect": "dan",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 9s · Yêu trong bán kính 1,5 ô bị giảm 30% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
+    "hoa_name": "Nhuyễn Cân Thực Cốt",
+    "hoa_text": "Yêu bị suy yếu nhận thêm 15% sát thương từ mọi nguồn"
+  }
+]

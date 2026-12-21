@@ -121,6 +121,17 @@ node tools/export_skill_fx.mjs <đường-dẫn-pixelfx> --config tools/attack_f
 
 Sprite động đệ tử / yêu: xem [docs/sprite-dong.md](docs/sprite-dong.md).
 
+## Wiki người chơi
+
+Thư mục `wiki/` là site VitePress (tiếng Việt). Số liệu (môn phái, kĩ năng, yêu, đợt, Phường Thị, cây) xuất từ code game, không viết tay.
+
+```powershell
+& $godot --headless --path godot -s res://tools/export_wiki.gd   # cập nhật wiki/data/*.json + wiki/public/img — chạy lại khi đổi dữ liệu game rồi commit
+cd wiki; npm install; npm run dev                                 # xem thử ở http://localhost:5173/VanKiep/
+```
+
+Push lên `main` có thay đổi trong `wiki/` thì workflow `.github/workflows/wiki.yml` build và deploy lên GitHub Pages (`https://xuankienmg.github.io/VanKiep/`). Lần đầu cần bật: Settings → Pages → Source = **GitHub Actions**.
+
 ## Tài liệu
 
 - [van-kiep-dac-ta.md](van-kiep-dac-ta.md) — đặc tả cơ chế

@@ -1,0 +1,234 @@
+[
+  {
+    "id": "the",
+    "name": "Thể tu",
+    "short": "Thể",
+    "base": true,
+    "hp": 58.0,
+    "dmg": 4.2,
+    "aspd": 1.25,
+    "range": 1.0,
+    "img": "img/sects/the.png",
+    "portrait": "img/sects/the_portrait.png",
+    "actives": [
+      "the.su_tu_hong",
+      "the.minh_vuong",
+      "the.khang_long"
+    ],
+    "ults": [
+      "kim_than",
+      "ban_thach",
+      "ho_giao"
+    ],
+    "passives_lk": [
+      "the.a",
+      "the.b",
+      "the.thiet_bo",
+      "the.thiet_son"
+    ],
+    "passives_tc": [
+      "the.long_tuong",
+      "the.dich_can",
+      "the.phuc_ma",
+      "the.ho_phap"
+    ]
+  },
+  {
+    "id": "kiem",
+    "name": "Kiếm tu",
+    "short": "Kiếm",
+    "base": true,
+    "hp": 31.0,
+    "dmg": 10.8,
+    "aspd": 0.8,
+    "range": 1.6,
+    "img": "img/sects/kiem.png",
+    "portrait": "img/sects/kiem_portrait.png",
+    "actives": [
+      "kiem.luu_tinh",
+      "kiem.dai_canh",
+      "kiem.luc_mach"
+    ],
+    "ults": [
+      "van_kiem",
+      "doan_hon",
+      "kiem_vuc"
+    ],
+    "passives_lk": [
+      "kiem.a",
+      "kiem.b",
+      "kiem.doc_co",
+      "kiem.pha_giap"
+    ],
+    "passives_tc": [
+      "kiem.thanh_lien",
+      "kiem.lang_ba",
+      "kiem.tru_tien",
+      "kiem.van_hoa"
+    ]
+  },
+  {
+    "id": "loi",
+    "name": "Lôi phù sư",
+    "short": "Lôi",
+    "base": true,
+    "hp": 31.0,
+    "dmg": 4.2,
+    "aspd": 1.5,
+    "range": 3.0,
+    "img": "img/sects/loi.png",
+    "portrait": "img/sects/loi_portrait.png",
+    "actives": [
+      "loi.tich_ta",
+      "loi.loi_tran",
+      "loi.ngu_loi"
+    ],
+    "ults": [
+      "thien_loi",
+      "loi_kiep",
+      "loi_bao"
+    ],
+    "passives_lk": [
+      "loi.a",
+      "loi.b",
+      "loi.tu_tieu",
+      "loi.loi_hoa"
+    ],
+    "passives_tc": [
+      "loi.oanh_dinh",
+      "loi.dan_loi",
+      "loi.ho_the",
+      "loi.loi_nguc"
+    ]
+  },
+  {
+    "id": "dan",
+    "name": "Đan sư",
+    "short": "Đan",
+    "base": true,
+    "hp": 36.0,
+    "dmg": 3.6,
+    "aspd": 1.0,
+    "range": 3.0,
+    "img": "img/sects/dan.png",
+    "portrait": "img/sects/dan_portrait.png",
+    "actives": [
+      "dan.dai_hoan",
+      "dan.tu_linh",
+      "dan.nhuyen_can"
+    ],
+    "ults": [
+      "cuu_chuyen",
+      "van_linh",
+      "doc_kinh"
+    ],
+    "passives_lk": [
+      "dan.a",
+      "dan.doc_dan",
+      "dan.bo_de",
+      "dan.dieu_dan"
+    ],
+    "passives_tc": [
+      "dan.b",
+      "dan.hoa_huong",
+      "dan.bach_thao",
+      "dan.kim_dan"
+    ]
+  },
+  {
+    "id": "thu",
+    "name": "Ngự Thú sư",
+    "short": "Thú",
+    "base": false,
+    "hp": 31,
+    "dmg": 3.7,
+    "aspd": 1.1,
+    "range": 2.7,
+    "img": "img/sects/thu.png",
+    "portrait": "img/sects/thu_portrait.png",
+    "actives": [
+      "thu.thu_hong",
+      "thu.linh_khe",
+      "thu.ho_anh"
+    ],
+    "ults": [
+      "than_thu",
+      "bach_ho",
+      "da_liep"
+    ],
+    "passives_lk": [
+      "thu.linh_tuc",
+      "thu.liep_nha",
+      "thu.doc_trao"
+    ],
+    "passives_tc": [
+      "thu.huyet_khe",
+      "thu.bay_dan",
+      "thu.thu_tinh"
+    ]
+  },
+  {
+    "id": "tran",
+    "name": "Trận sư",
+    "short": "Trận",
+    "base": false,
+    "hp": 38,
+    "dmg": 4.6,
+    "aspd": 1.1,
+    "range": 2.6,
+    "img": "img/sects/tran.png",
+    "portrait": "img/sects/tran_portrait.png",
+    "actives": [
+      "tran.phong_an",
+      "tran.cam_lo",
+      "tran.huyen_mon"
+    ],
+    "ults": [
+      "thien_can",
+      "dia_phuc",
+      "sinh_mon"
+    ],
+    "passives_lk": [
+      "tran.ho_phu",
+      "tran.dinh_an",
+      "tran.lien_hoan"
+    ],
+    "passives_tc": [
+      "tran.sinh_khi",
+      "tran.tran_nhan",
+      "tran.phuc_hy"
+    ]
+  },
+  {
+    "id": "khoi",
+    "name": "Khôi Lỗi sư",
+    "short": "Khôi",
+    "base": false,
+    "hp": 34,
+    "dmg": 4.8,
+    "aspd": 1,
+    "range": 2.8,
+    "img": "img/sects/khoi.png",
+    "portrait": "img/sects/khoi_portrait.png",
+    "actives": [
+      "khoi.thien_ti",
+      "khoi.lien_no",
+      "khoi.co_quan"
+    ],
+    "ults": [
+      "thien_co_no",
+      "dong_giap",
+      "pha_quan"
+    ],
+    "passives_lk": [
+      "khoi.phi_luan",
+      "khoi.gai_dong",
+      "khoi.lien_kich"
+    ],
+    "passives_tc": [
+      "khoi.thiet_xuyen",
+      "khoi.hoa_duoc",
+      "khoi.xao_thu"
+    ]
+  }
+]
