@@ -65,6 +65,7 @@ Công cụ asset (chạy từ thư mục gốc):
 - `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/active_fx_config.json --prefix tk` — sheet tuyệt kĩ `godot/assets/fx/tk_<kind>_<hành>`.
 - `godot --headless --path godot -s res://tools/split_bg_lane.gd` — tách ảnh nền sân thành lớp trời/đất.
 - `godot --headless --path godot -s res://tools/make_callout_brush.gd` — sinh `assets/fx/callout_brush.png` (nét bút sau tên bị động nổi lên trong trận, `passive_fx.callout` → `battle_view._draw_callout`; mẫu `design/demo-net-but.html`).
+- `python tools/smooth_yeu.py` (5 loài mới: walk/bite/scratch từ `tools/anim/yeu_moi/poses.png`) và `python tools/smooth_legacy_yeu.py` (yêu cũ + boss: chèn khung trung gian, thêm move/strike/scratch) — cần `numpy` + `opencv-python-headless`; xem thử bằng `godot --path godot -s res://tests/motion_check.gd [-- --legacy]` (khung → `output/yeu_frames`) hoặc `tests/motion_live.gd` / `legacy_motion_live.gd` (trong trận thật).
 - `python tools/make_anim.py auto|split|puppet|pack|import …` — sprite động idle/walk cho đệ tử và yêu (`godot/assets/anim/`). Cách dùng, preset, đầu ra: xem `docs/sprite-dong.md` (chỉ đọc khi làm sprite động).
 
 ## Kiến trúc
