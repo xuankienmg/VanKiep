@@ -11,6 +11,13 @@ const UiPlay = preload("res://scripts/ui/ui_play.gd")
 static var images := {}
 
 
+## Chuỗi rỗng / thiếu → null (spec: trường chưa có dữ liệu để null).
+static func _nz(v) -> Variant:
+	if v == null or (v is String and v == ""):
+		return null
+	return v
+
+
 static func hex(c: Color) -> String:
 	return "#" + c.to_html(false)
 
@@ -78,7 +85,7 @@ static func actives() -> Array:
 	for id in VK.ACTIVES:
 		var a: Dictionary = VK.ACTIVES[id]
 		out.append({
-			"id": id, "name": a.name, "sect": a.sect, "kind": a.kind, "cd": a.cd, "first": a.first,
+			"id": id, "name": a.name, "sect": a.sect, "cd": a.cd, "first": a.first,
 			"text": Actives.text(id, 1),
 			"hoa_name": VK.TK_HOA[id].name, "hoa_text": Actives.hoa_text(id, 1),
 		})
@@ -90,8 +97,8 @@ static func passives() -> Array:
 	for id in VK.PASSIVES:
 		var p: Dictionary = VK.PASSIVES[id]
 		out.append({
-			"id": id, "name": p.name, "sect": p.get("sect", ""), "tier": p.tier,
-			"unlock": p.get("unlock", ""), "text": Passives.summary(id, 1, true),
+			"id": id, "name": p.name, "sect": _nz(p.get("sect")), "tier": p.tier,
+			"unlock": _nz(p.get("unlock")), "text": Passives.summary(id, 1, true),
 			"icon": _tex_img("img/passives/%s.png" % id.replace(".", "_"), Passives.icon(id)),
 		})
 	return out
@@ -114,13 +121,13 @@ static func enemies() -> Array:
 	for k in VK.ENEMY:
 		var e: Dictionary = VK.ENEMY[k]
 		var waves := []
-		for w in range(1, VK.WAVES.size() + 1):
+		for w in range(1, Game.WAVE_COUNT + 1):
 			if VK.WAVES[w - 1].any(func(g): return g[0] == k):
 				waves.append(w)
 		out.append({
 			"id": k, "name": e.n, "boss": VK.is_boss(k), "role": ROLE_NAME.get(VK.enemy_role(k), ""),
 			"hp": e.hp, "dmg": e.dmg, "aspd": e.aspd, "range": e.range, "speed": e.sp,
-			"desc": e.get("desc", ""), "waves": waves,
+			"desc": _nz(e.get("desc")), "waves": waves,
 			"img": _img("img/enemies/%s.png" % k, _sprite(VK.enemy_tex(k))),
 		})
 	return out
@@ -128,13 +135,14 @@ static func enemies() -> Array:
 
 static func waves() -> Dictionary:
 	var list := []
+	var boss_waves: Array = VK.boss_waves()
 	for w in range(1, Game.WAVE_COUNT + 1):
 		var groups := []
 		for g in VK.WAVES[w - 1]:
 			groups.append({"type": g[0], "name": VK.ENEMY[g[0]].n, "el": g[1], "n": VK.group_count(g, w),
 				"phase": VK.group_phase(g), "boss": VK.is_boss(g[0])})
 		var sc: Vector2 = VK.wave_scale(w)
-		list.append({"wave": w, "boss": VK.boss_waves().has(w), "groups": groups,
+		list.append({"wave": w, "boss": boss_waves.has(w), "groups": groups,
 			"hp_k": snappedf(sc.x, 0.01), "dmg_k": snappedf(sc.y, 0.01)})
 	return {"count": Game.WAVE_COUNT, "list": list}
 
@@ -153,12 +161,12 @@ static func items() -> Array:
 			icon = _img("img/items/%s.png" % it.id, UiPlay.BREAK_PILL_ART[it.id].resource_path)
 		elif idx >= 0:
 			var col: int = idx % 5
-			var row: int = idx / 5
+			var row: int = floori(idx / 5.0)
 			var r := Rect2(UiPlay.SHOP_ART_X[col], UiPlay.SHOP_ART_Y[row],
 				UiPlay.SHOP_ART_X[col + 1] - UiPlay.SHOP_ART_X[col], UiPlay.SHOP_ART_Y[row + 1] - UiPlay.SHOP_ART_Y[row])
 			icon = _img("img/items/%s.png" % it.id, UiPlay.SHOP_ART.resource_path, r)
 		out.append({"id": it.id, "name": it.name, "kind": KIND_NAME.get(it.kind, it.kind),
-			"rarity": RARITY_NAME.get(it.rarity, it.rarity), "price": it.price, "desc": it.get("desc", ""), "icon": icon})
+			"rarity": RARITY_NAME.get(it.rarity, it.rarity), "price": it.price, "desc": _nz(it.get("desc")), "icon": icon})
 	return out
 
 
@@ -166,8 +174,8 @@ static func skill_tree() -> Dictionary:
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_tree.json"))
 	var nodes := []
 	for n in j.nodes:
-		nodes.append({"id": n.id, "name": n.name, "region": n.region, "tier": n.get("tier", ""), "cost": n.get("cost", 0),
-			"ring": n.get("ring", 0), "desc": n.get("desc", ""), "choice": n.get("kind", "") == "choice",
+		nodes.append({"id": n.id, "name": n.name, "region": n.region, "tier": _nz(n.get("tier")), "cost": n.get("cost", 0),
+			"desc": _nz(n.get("desc")), "choice": n.get("kind", "") == "choice",
 			"soon": n.get("coming_soon", false),
 			"icon": _img("img/tree/%s.png" % n.icon, "res://assets/skills/%s.png" % n.icon) if n.has("icon") else null})
 	return {"regions": j.regions, "nodes": nodes}

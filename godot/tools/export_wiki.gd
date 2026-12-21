@@ -21,6 +21,11 @@ func _init() -> void:
 			continue
 		f.store_string(JSON.stringify(d[key], "  ", false) + "\n")
 		f.close()
+	for sub in ["sects", "enemies", "items", "passives", "tree"]:
+		var dir := out.path_join("public/img").path_join(sub)
+		for fn in DirAccess.get_files_at(dir):
+			if fn.ends_with(".png"):
+				DirAccess.remove_absolute(dir.path_join(fn))
 	for dst in d.images:
 		var src: Dictionary = d.images[dst]
 		var tex: Texture2D = load(src.path)

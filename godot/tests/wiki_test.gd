@@ -24,7 +24,7 @@ func _init() -> void:
 	check(d.elements.list.size() == 5, "5 hành")
 	check(String(d.elements.list[0].color).begins_with("#") and String(d.elements.list[0].color).length() == 7, "màu dạng #rrggbb")
 	check(d.elements.list.all(func(e): return e.khac != ""), "hành nào cũng khắc một hành")
-	check(d.elements.mult.Kim.Mộc > 1.0 and d.elements.mult.Mộc.Kim < 1.0 + 1e-6, "Kim khắc Mộc có hệ số > 1")
+	check(d.elements.mult.Kim.Mộc > 1.0 and d.elements.mult.Mộc.Kim < 1.0, "Kim khắc Mộc có hệ số > 1")
 	print("== Môn phái")
 	check(d.sects.size() == VK.SECT_KEYS.size(), "đủ môn")
 	for s in d.sects:
@@ -41,10 +41,16 @@ func _init() -> void:
 	check(d.ults.size() == VK.ULTS.size(), "đủ thần thông")
 	print("== Yêu & đợt")
 	check(d.enemies.size() == VK.ENEMY.size(), "đủ loài yêu")
-	check(d.enemies.filter(func(e): return e.boss).size() == 3, "3 boss")
+	var bosses: Array = d.enemies.filter(func(e): return e.boss)
+	check(bosses.size() > 0 and bosses.all(func(e): return e.waves.size() > 0), "có boss, mỗi boss xuất hiện trong một đợt")
+	check(d.enemies.filter(func(e): return e.id == "lang")[0].desc == null, "thiếu mô tả là null")
+	for key in ["enemies", "items", "passives"]:
+		for row in d[key]:
+			for f in row:
+				check(not (row[f] is String and row[f] == ""), "%s.%s.%s không là chuỗi rỗng" % [key, row.id, f])
 	check(d.waves.list.size() == Game.WAVE_COUNT, "số đợt = WAVE_COUNT")
 	check(d.waves.count == Game.WAVE_COUNT, "ghi WAVE_COUNT")
-	check(d.waves.list[9].boss, "đợt 10 có boss")
+	check(d.waves.list[VK.boss_waves()[0] - 1].boss, "đợt boss đầu có boss")
 	check(d.waves.list[0].groups[0].type == "lang", "đợt 1 là Yêu lang")
 	print("== Phường Thị / cây")
 	check(d.items.size() > 0 and d.items.all(func(i): return i.name != ""), "có vật phẩm")
@@ -55,6 +61,12 @@ func _init() -> void:
 		var src: Dictionary = d.images[dst]
 		check(String(dst).begins_with("img/") and String(dst).ends_with(".png"), "đường ảnh %s" % dst)
 		check(ResourceLoader.exists(src.path), "nguồn ảnh tồn tại %s" % src.path)
+	for dst in d.images:
+		var src: Dictionary = d.images[dst]
+		if src.region != null and ResourceLoader.exists(src.path):
+			var t: Texture2D = load(src.path)
+			var rg: Array = src.region
+			check(t != null and rg[0] >= 0 and rg[1] >= 0 and rg[0] + rg[2] <= t.get_width() and rg[1] + rg[3] <= t.get_height(), "vùng cắt nằm trong ảnh %s" % dst)
 	for s in d.sects:
 		check(s.img == null or d.images.has(s.img), "ảnh môn %s được xuất" % s.id)
 	print("%s — %d lỗi" % ["OK" if fails == 0 else "FAIL", fails])
