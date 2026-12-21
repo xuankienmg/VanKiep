@@ -186,7 +186,7 @@ func _build_admin() -> void:
 	tk_on.toggled.connect(func(on): Battle.TK_ON = on; _adm_say("Tuyệt kĩ chủ động: %s." % ("bật" if on else "tắt")))
 	v.add_child(tk_on)
 
-	if gear != null:
+	if gear != null and admin_allowed():
 		var pm := gear.get_popup()
 		pm.add_item("Bảng Admin (F1)", 90)
 		pm.id_pressed.connect(func(id): if id == 90: _admin_toggle())
@@ -234,7 +234,14 @@ func _adm_fill_tk() -> void:
 
 
 # ---------- bật/tắt, làm mới ----------
+## Build có feature tag "no_admin" (preset xuất bản QA/người chơi) thì khoá bảng Admin.
+func admin_allowed() -> bool:
+	return not OS.has_feature("no_admin")
+
+
 func _input(ev: InputEvent) -> void:
+	if not admin_allowed():
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F1:
 		_admin_toggle()
 		get_viewport().set_input_as_handled()
