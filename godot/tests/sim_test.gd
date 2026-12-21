@@ -2285,20 +2285,23 @@ func test_tree_shop() -> void:
 	gp.shop.bag.append({"id": "tay_tuy_dan"})
 	var st0: int = gp.stones
 	check(gp.shop.sell_pill(gp, 0) and gp.stones == st0 + int(Shop.item("tay_tuy_dan").price) / 2 and gp.shop.bag.is_empty(), "Đan Thương: bán lấy nửa giá")
-	# Vạn Bảo Lâu: thắng boss → lần thương nhân kế có 1 cổ vật giá 0
+	# Thưởng boss: thắng đợt boss → chọn 1 trong 3 cổ vật (Vạn Bảo Lâu: 4); chưa chọn thì chưa vào trận được
+	var gb = Game.new(46)
+	gb.wave = 10
+	gb.finish_wave("win")
+	var offer: Array = gb.shop.relic_offer.duplicate()
+	check(offer.size() == 3 and offer.all(func(id): return Shop.item(id).kind == "co_vat" and not gb.shop.relics.has(id)), "Thắng boss: bảng 3 cổ vật chưa có")
+	check(not gb.can_begin_battle(), "Chưa chọn cổ vật thưởng boss thì chưa vào trận")
+	check(not gb.choose_relic("khong_co"), "Không chọn được món ngoài bảng")
+	check(gb.choose_relic(offer[1]) and gb.shop.relics.has(offer[1]) and gb.shop.relic_offer.is_empty(), "Chọn cổ vật: nhận món, đóng bảng")
+	var gnb = Game.new(46)
+	gnb.wave = 9
+	gnb.finish_wave("win")
+	check(gnb.shop.relic_offer.is_empty(), "Đợt thường: không có bảng cổ vật")
 	var gv = Game.new(46, {"boss_free_rare": true})
 	gv.wave = 10
 	gv.finish_wave("win")
-	check(gv.shop.boss_bonus or gv.shop.merch.any(func(s): return s.get("free", false)), "Vạn Bảo Lâu: cờ quà giữ tới thương nhân")
-	gv.wave = 12
-	gv.shop.wave = 12
-	gv.shop.restock()
-	var gifts: Array = gv.shop.merch.filter(func(s): return s.get("free", false))
-	check(gifts.size() == 1 and Shop.item(gifts[0].id).kind == "co_vat" and gv.shop.price(gv.shop.merch.find(gifts[0]), "merch") == 0 and not gv.shop.boss_bonus, "Vạn Bảo Lâu: đúng 1 cổ vật giá 0, dùng xong xoá cờ")
-	if not gifts.is_empty():
-		gv.stones = 99
-		gv.shop.buy(gv, gv.shop.merch.find(gifts[0]), "merch")
-		check(gv.shop.bought_this_wave == 0, "Mua quà 0 đồng không tính lần mua đầu")
+	check(gv.shop.relic_offer.size() == 4, "Vạn Bảo Lâu: thưởng boss thêm 1 lựa chọn")
 	# Bảo Các: tăng trọng số Tiên/Thần ở thương nhân
 	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
 	var w0: Array = Shop.new(47).merchant_tier_w(5)

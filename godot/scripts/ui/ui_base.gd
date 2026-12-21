@@ -256,7 +256,7 @@ var p_stones: Label
 var p_veins: Label
 
 
-var p_relics: Label
+var p_relics: HBoxContainer # thanh cổ vật/bùa đang hiệu lực (biểu tượng, hover xem chi tiết)
 
 
 var gear: MenuButton
@@ -683,6 +683,10 @@ func _render_shop() -> void:
 
 
 func _render_merchant() -> bool:
+	return false
+
+
+func _render_relic_pick() -> bool:
 	return false
 
 

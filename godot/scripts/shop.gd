@@ -13,6 +13,8 @@ static var MERCHANT_EVERY := 3
 const RELIC_TIER_W := [[60, 35, 5, 0], [35, 40, 20, 5], [20, 35, 30, 15]]
 ## Mỗi ô Quầy Đan có xác suất này thành cổ vật (chỉ Phàm/Linh khí, trọng số như thương nhân). 0 = tắt.
 static var COUNTER_RELIC_CHANCE := 0.1
+## Trọng số phẩm cổ vật thưởng boss (Phàm, Linh, Tiên, Thần, Hỗn Độn).
+const BOSS_RELIC_W := [5, 30, 40, 20, 5]
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
@@ -37,7 +39,7 @@ var mods: Dictionary = {}
 var held := -1 # ô thương nhân đang ghim (Ký Gửi), -1 = không
 var bought_this_wave := 0
 var wave := 1 # đợt mà hàng đang phục vụ (Game đặt trước restock) — dùng cho Tuyển Tú
-var boss_bonus := false # Vạn Bảo Lâu: lần thương nhân kế có 1 cổ vật miễn phí
+var relic_offer: Array = [] # thắng boss: id cổ vật để chọn 1 (choose_relic); rỗng = không có bảng chọn
 ## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
 ## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
 var need_pills: Array = []
@@ -86,7 +88,7 @@ func shelf(name: String) -> Array:
 	return merch if name == "merch" else slots
 
 
-## Giá ô idx của kệ: gốc × k (cổ vật × thuế sưu tầm) → Thiên Cơ Thương Đạo → Khách Quen → miss_discount; sàn 1, quà = 0.
+## Giá ô idx của kệ: giá gốc (cổ vật × thuế sưu tầm) → Thiên Cơ Thương Đạo → Khách Quen → miss_discount; sàn 1, quà = 0.
 func price(idx: int, sh := "counter") -> int:
 	var s: Dictionary = shelf(sh)[idx]
 	if s.get("free", false):
@@ -190,14 +192,25 @@ func _roll_merch() -> void:
 			break
 		taken.append(pick)
 		merch.append(_relic_slot(pick))
-	if boss_bonus:
-		var best := -1
-		for i in merch.size():
-			if item(merch[i].id).kind == "co_vat" and (best < 0 or int(item(merch[i].id).tier) > int(item(merch[best].id).tier)):
-				best = i
-		if best >= 0:
-			merch[best].free = true
-			boss_bonus = false
+
+
+## Thắng boss (không phải đợt cuối): rút n cổ vật khác nhau chưa sở hữu, nghiêng về phẩm cao (BOSS_RELIC_W).
+func roll_relic_offer(n: int) -> void:
+	relic_offer = []
+	for i in n:
+		var pick := _pick_relic(BOSS_RELIC_W, relic_offer)
+		if pick == "":
+			break
+		relic_offer.append(pick)
+
+
+## Chọn 1 cổ vật trong bảng thưởng boss; các món còn lại mất.
+func choose_relic(id: String) -> bool:
+	if not relic_offer.has(id):
+		return false
+	relics.add(id)
+	relic_offer = []
+	return true
 
 
 ## Tuyển Tú (`shop_relic_sect`): cổ vật của môn không có trong đội không được bày.
@@ -213,7 +226,7 @@ func _relic_ok(id: String, sect_only := false) -> bool:
 func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
 	var by_tier := []
 	var total := 0
-	for t in 4:
+	for t in tw.size():
 		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id) and _relic_ok(id, sect_only))
 		by_tier.append(ids)
 		if not ids.is_empty():
@@ -222,7 +235,7 @@ func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
 		return ""
 	var r := rng.randi_range(0, total - 1)
 	var tier := 0
-	for t in 4:
+	for t in tw.size():
 		if by_tier[t].is_empty():
 			continue
 		r -= int(tw[t])

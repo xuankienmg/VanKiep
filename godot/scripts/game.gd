@@ -1539,7 +1539,7 @@ func over_cap_ids() -> Array:
 
 ## Vào trận được khi: đang chuẩn bị, không còn bảng chọn chờ, không vượt giới hạn đệ tử.
 func can_begin_battle() -> bool:
-	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0
+	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0 and shop.relic_offer.is_empty()
 
 
 ## Kế hoạch "Tự sắp xếp" để về đúng giới hạn: mỗi bước {"op": "merge", "t", "d"} hoặc {"op": "tan", "id"}.
@@ -1606,6 +1606,14 @@ func fit_cap() -> void:
 
 
 ## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
+## Chọn cổ vật thưởng boss (bảng chọn sau đợt boss).
+func choose_relic(id: String) -> bool:
+	if not shop.choose_relic(id):
+		return false
+	add_log("Thưởng boss: nhận %s." % shop.item(id).name)
+	return true
+
+
 func pending_choice_ids() -> Array:
 	return units.filter(func(u): return has_pending(u)).map(func(u): return u.id)
 
@@ -1824,8 +1832,8 @@ func finish_wave(res: String) -> void:
 	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
 	shop.max_realm = max_realm()
 	shop.team_sects = team_sects()
-	if res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1):
-		shop.boss_bonus = true # Vạn Bảo Lâu: giữ tới lần thương nhân kế tiếp (Shop._roll_merch dùng rồi xoá)
+	if res == "win" and VK.boss_waves().has(wave - 1):
+		shop.roll_relic_offer(3 + (1 if bool(mods.get("boss_free_rare", false)) else 0)) # thưởng boss: chọn 1 cổ vật (Vạn Bảo Lâu +1 lựa chọn)
 	shop.need_pills = needed_pills()
 	shop.on_wave_end()
 	phase = "prep"

@@ -354,4 +354,4 @@ Cây trống đạt mục tiêu (~20%); cây đầy vẫn quá dễ (mục tiêu
 
 Phường Thị v2 giai đoạn 1: giá × k theo đợt, thuế sưu tầm 0,15, thương nhân mỗi 3 đợt, Quầy Đan 3 ô, 5 đan mới theo cảnh giới, bot để dành tiền chờ thương nhân. Chưa đo — cần chạy lại `balance.gd`.
 
-2026-12-22: bỏ hệ số giá theo đợt (mọi món về giá gốc, chỉ cổ vật còn thuế sưu tầm); thương nhân chỉ bán cổ vật, Quầy Đan 10% ô ra cổ vật Phàm/Linh; Tuyển Tú thành cổ vật theo môn. Chưa đo.
+2026-12-22: bỏ hệ số giá theo đợt (mọi món về giá gốc, chỉ cổ vật còn thuế sưu tầm); thương nhân chỉ bán cổ vật, Quầy Đan 10% ô ra cổ vật Phàm/Linh; Tuyển Tú thành cổ vật theo môn. Chưa đo. Thắng boss đợt 10/20 chọn 1 trong 3 cổ vật (thay quà miễn phí ở thương nhân).

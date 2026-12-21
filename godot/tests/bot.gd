@@ -29,6 +29,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 	var guard := 0
 	while G.phase != "end" and guard < 50:
 		guard += 1
+		pick_relic(G)
 		if do_shop:
 			shop_turn(G)
 			if do_merge: # đan đột phá trước chiêu mộ: người Viên Mãn kẹt lâu hơn đáng giá hơn một lần quay
@@ -258,6 +259,18 @@ static func _reserve(G) -> int:
 
 
 ## Thương nhân: mua cổ vật phẩm cao nhất mua được (cùng phẩm thì rẻ hơn trước), rồi đệ tử nếu đội < giới hạn.
+## Thưởng boss: chọn cổ vật phẩm cao nhất trong bảng.
+static func pick_relic(G) -> void:
+	var offer: Array = G.shop.relic_offer
+	if offer.is_empty():
+		return
+	var best: String = offer[0]
+	for id in offer:
+		if int(Shop.item(id).tier) > int(Shop.item(best).tier):
+			best = id
+	G.choose_relic(best)
+
+
 static func merchant_turn(G) -> void:
 	var sh = G.shop
 	var bought := true

@@ -93,13 +93,13 @@ func _build_play() -> void:
 	p_vein_bar.add_theme_stylebox_override("background", box(Color(0.23, 0.12, 0.1), Color(0, 0, 0, 0), 0, 5, 0))
 	p_vein_bar.add_theme_stylebox_override("fill", box(Color(0.86, 0.32, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
 	vrow.add_child(p_vein_bar)
-	p_relics = label("", 13, C_GOLD)
-	p_relics.custom_minimum_size.x = 0
-	p_relics.size_flags_vertical = SIZE_SHRINK_CENTER
-	p_relics.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	p_relics.mouse_filter = MOUSE_FILTER_STOP
-	p_relics.clip_text = true
-	cv.add_child(p_relics) # dưới thanh linh mạch, cắt "…" theo bề ngang cột: không tràn sang dải đợt giữa header
+	# Thanh cổ vật: nổi ở góc trên trái, ngay dưới header (khe giữa header và bàn chiêu mộ); hover xem chi tiết
+	p_relics = HBoxContainer.new()
+	p_relics.add_theme_constant_override("separation", 4)
+	p_relics.custom_minimum_size.y = RELIC_ICON
+	p_relics.z_index = 6
+	play.add_child(p_relics)
+	hp.resized.connect(func(): p_relics.position = Vector2(28, hp.size.y - 4))
 	var sp1 := Control.new()
 	sp1.size_flags_horizontal = SIZE_EXPAND_FILL
 	hdr.add_child(sp1)
@@ -1046,6 +1046,113 @@ func _render_bag() -> void:
 
 
 ## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
+const RELIC_ICON := 26 # cỡ ô biểu tượng trên thanh cổ vật
+const RELIC_BAR_MAX := 14 # quá số này thì ô cuối ghi "+N"
+
+
+## Thanh cổ vật (góc trên trái, dưới linh mạch): cổ vật viền màu phẩm, rồi bùa đang hiệu lực viền xám; hover xem chi tiết.
+func _render_relic_bar() -> void:
+	clear(p_relics)
+	var items: Array = []
+	for id in G.shop.relics.owned:
+		var it: Dictionary = Shop.item(id)
+		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
+		items.append({"id": id, "col": tier.color, "tip": "%s · %s\n%s" % [it.name, tier.name, it.desc]})
+	for a in G.shop.active:
+		items.append({"id": a.id, "col": Color(0.6, 0.58, 0.52), "tip": "%s\n%s" % [_active_label(a), Shop.item(a.id).desc]})
+	p_relics.visible = not items.is_empty()
+	var more := items.size() - RELIC_BAR_MAX
+	for i in mini(items.size(), RELIC_BAR_MAX if more <= 0 else RELIC_BAR_MAX - 1):
+		p_relics.add_child(_relic_icon(items[i].id, items[i].col, items[i].tip, RELIC_ICON))
+	if more > 0:
+		var rest := items.slice(RELIC_BAR_MAX - 1)
+		var mp := PanelContainer.new()
+		mp.add_theme_stylebox_override("panel", box(Color(0.12, 0.09, 0.06), C_GOLD, 1, 4, 2))
+		mp.custom_minimum_size = Vector2(RELIC_ICON, RELIC_ICON)
+		mp.tooltip_text = "\n\n".join(rest.map(func(x): return x.tip))
+		var ml := label("+%d" % rest.size(), 11, C_GOLD)
+		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ml.mouse_filter = MOUSE_FILTER_IGNORE
+		mp.add_child(ml)
+		p_relics.add_child(mp)
+
+
+## Ô biểu tượng cổ vật: nền tối, viền màu phẩm, ảnh món (thiếu ảnh thì chữ glyph), tooltip chi tiết.
+func _relic_icon(id: String, col: Color, tip: String, size_px: int) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(0.1, 0.08, 0.06), col, 2 if size_px < 40 else 3, 5, 1))
+	p.custom_minimum_size = Vector2(size_px, size_px)
+	p.tooltip_text = tip
+	p.mouse_filter = MOUSE_FILTER_STOP
+	var tex := _shop_item_icon(id)
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = MOUSE_FILTER_IGNORE
+		p.add_child(tr)
+	else:
+		var gl := label(String(Shop.item(id).get("glyph", "◆")), int(size_px * 0.55), col.lightened(0.3))
+		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		gl.mouse_filter = MOUSE_FILTER_IGNORE
+		p.add_child(gl)
+	return p
+
+
+## Bảng chọn cổ vật thưởng boss (giữa màn): bấm một thẻ để nhận; không có nút bỏ qua.
+func _render_relic_pick() -> bool:
+	var offer: Array = G.shop.relic_offer
+	if offer.is_empty():
+		return false
+	var title := heading("✦   CHIẾN LỢI PHẨM   ✦", 26)
+	title.add_theme_font_override("font", caps_font)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(title)
+	var sub := label("Hạ boss đợt %d · chọn 1 cổ vật mang theo cả ván" % (G.wave - 1), 15, Color("ffdb82"))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	modal_box.add_child(row)
+	var run_g = G
+	for id in offer:
+		var rid: String = id
+		var it: Dictionary = Shop.item(rid)
+		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", box(C_PAPER, tier.color, 3, 12, 12))
+		card.custom_minimum_size = Vector2(210, 250)
+		row.add_child(card)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		card.add_child(v)
+		var ic := _relic_icon(rid, tier.color, "", 64)
+		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
+		v.add_child(ic)
+		var nm := label(it.name, 17, C_INK)
+		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(nm)
+		var tl := label(tier.name, 12, tier.color.darkened(0.35))
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(tl)
+		var d := rich("[center][color=#3a2c1a]%s[/color][/center]" % it.desc, 13)
+		d.size_flags_vertical = SIZE_EXPAND_FILL
+		v.add_child(d)
+		var b := btn("Chọn", func():
+			if G == run_g and G.choose_relic(rid):
+				sfx.play("unlock")
+				render_play()
+				bview.show_banner("Nhận cổ vật · " + it.name, tier.color, 1.4))
+		primary(b)
+		b.focus_mode = FOCUS_NONE
+		v.add_child(b)
+	return true
+
+
 func _effect_labels() -> Array:
 	return G.shop.relics.owned.map(func(id): return Shop.item(id).name) + G.shop.active.map(func(a): return _active_label(a))
 
@@ -1779,10 +1886,7 @@ func _render_header() -> void:
 		p_phase.add_theme_color_override("font_color", pcol)
 		p_phase.add_theme_stylebox_override("normal", psb)
 		p_veins.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5) if low else C_TEXT)
-	var act_labels: Array = _effect_labels()
-	p_relics.text = " · ".join(act_labels)
-	p_relics.tooltip_text = "Cổ vật và phù đang hiệu lực:\n" + "\n".join(act_labels)
-	p_relics.visible = p_relics.text != ""
+	_render_relic_bar()
 	# nháy khi tài nguyên đổi; rung thanh linh mạch khi mất linh mạch
 	if last_stones >= 0 and G.stones != last_stones:
 		p_stones.modulate = Color(0.5, 1.0, 0.6) if G.stones > last_stones else Color(1.0, 0.5, 0.45)

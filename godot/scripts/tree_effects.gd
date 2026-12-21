@@ -185,7 +185,7 @@ static func summary(m: Dictionary) -> Array:
 	var choice_names := {"cai_menh": "Nghịch Thiên Cải Mệnh", "tu_linh": "Tụ Linh", "thien_co": "Thiên Cơ", "co_duyen": "Cơ Duyên",
 		"respin_row": "Cải vận đổi cả hành viền", "favored_sect": "Chọn môn ưu tiên", "preview_col": "Xem trước trung cung", "hold_col": "Giữ trung cung",
 		"first_refresh_free": "Làm mới đầu trận miễn phí", "shop_hold": "Ký gửi hàng", "sell_pill": "Bán đan", "shop_relic_sect": "Cổ vật theo môn",
-		"boss_free_rare": "Món hiếm miễn phí sau boss", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
+		"boss_free_rare": "Thưởng boss thêm 1 lựa chọn cổ vật", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
 		"truyen_cong": "Truyền Công", "offer_reroll": "Rút lại bảng chọn", "cross_merge_two": "Hợp khác môn học 2 bị động"}
 	for key in m.get("sects_unlocked",[]):
 		out.append(["Mở " + SECT_NAME[key],"✓"])
