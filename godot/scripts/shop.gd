@@ -11,7 +11,8 @@ const MERCHANT_SLOTS := 4
 static var MERCHANT_EVERY := 3
 ## Trọng số phẩm cổ vật (Phàm, Linh, Tiên, Thần) theo nhóm lần đến: 1–3, 4–6, 7+.
 const RELIC_TIER_W := [[60, 35, 5, 0], [35, 40, 20, 5], [20, 35, 30, 15]]
-const UNIT_W := {"thuong": 3, "hiem": 1}
+## Mỗi ô Quầy Đan có xác suất này thành cổ vật (chỉ Phàm/Linh khí, trọng số như thương nhân). 0 = tắt.
+static var COUNTER_RELIC_CHANCE := 0.1
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
@@ -175,34 +176,13 @@ func _roll_merch() -> void:
 			merch.append(merch_keep)
 		merch_keep = {}
 	var tw := merchant_tier_w(visit_of(wave))
-	var taken := merch.map(func(x): return x.id)
-	var n_relic := merch.filter(func(x): return item(x.id).kind == "co_vat").size()
-	while n_relic < MERCHANT_SLOTS - 1:
-		var by_tier := []
-		var total := 0
-		for t in 4:
-			var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id))
-			by_tier.append(ids)
-			if not ids.is_empty():
-				total += int(tw[t])
-		if total <= 0:
+	var taken: Array = merch.map(func(x): return x.id) + slots.map(func(x): return x.id) # không trùng Quầy Đan
+	while merch.size() < MERCHANT_SLOTS:
+		var pick := _pick_relic(tw, taken)
+		if pick == "":
 			break
-		var r := rng.randi_range(0, total - 1)
-		var tier := 0
-		for t in 4:
-			if by_tier[t].is_empty():
-				continue
-			r -= int(tw[t])
-			if r < 0:
-				tier = t
-				break
-		var pick: String = by_tier[tier][rng.randi_range(0, by_tier[tier].size() - 1)]
 		taken.append(pick)
 		merch.append(_relic_slot(pick))
-		n_relic += 1
-	# đệ tử ghim thay cho ô đệ tử mới: kệ luôn đúng 1 ô đệ tử
-	if not merch.any(func(x): return item(x.id).kind == "de_tu"):
-		merch.append(_unit_slot())
 	if boss_bonus:
 		var best := -1
 		for i in merch.size():
@@ -213,24 +193,27 @@ func _roll_merch() -> void:
 			boss_bonus = false
 
 
-## Ô đệ tử ở cuối kệ thương nhân: chọn món theo UNIT_W, gán môn và linh căn (Tuyển Tú: khắc hành đợt).
-func _unit_slot() -> Dictionary:
-	var ids: Array = items().keys().filter(func(id): return items()[id].kind == "de_tu")
+## Rút một cổ vật chưa sở hữu, không nằm trong taken, theo trọng số phẩm tw (Phàm..Thần); "" nếu hết.
+func _pick_relic(tw: Array, taken: Array) -> String:
+	var by_tier := []
 	var total := 0
-	for id in ids:
-		total += int(UNIT_W[item(id).rarity])
+	for t in 4:
+		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id))
+		by_tier.append(ids)
+		if not ids.is_empty():
+			total += int(tw[t])
+	if total <= 0:
+		return ""
 	var r := rng.randi_range(0, total - 1)
-	var pick: String = ids[0]
-	for id in ids:
-		r -= int(UNIT_W[item(id).rarity])
+	var tier := 0
+	for t in 4:
+		if by_tier[t].is_empty():
+			continue
+		r -= int(tw[t])
 		if r < 0:
-			pick = id
+			tier = t
 			break
-	var fs := _free_sects(pick)
-	var s := {"id": pick, "sect": fs[rng.randi_range(0, fs.size() - 1)], "el": VK.ELS[rng.randi_range(0, 4)], "sold": false, "free": false}
-	if mods.get("shop_unit_khac", false):
-		s.el = VK.counter_of(VK.wave_els(wave)[0])
-	return s
+	return by_tier[tier][rng.randi_range(0, by_tier[tier].size() - 1)]
 
 
 ## Hàng mới cho đợt mới: rút lại Quầy Đan, giá làm mới về gốc; Thương Nhân rút ở _roll_merch (Task 4).
@@ -241,11 +224,21 @@ func restock() -> void:
 	_roll_merch()
 
 
-## Rút đều slot_count() ô từ _counter_pool (không trùng), rồi đảm bảo đan đột phá đang cần.
+## Rút slot_count() ô: mỗi ô COUNTER_RELIC_CHANCE ra cổ vật, còn lại rút đều từ _counter_pool (không trùng);
+## rồi đảm bảo đan đột phá đang cần.
 func _roll_counter() -> void:
 	slots = []
 	var pool := _counter_pool()
+	var tw := merchant_tier_w(maxi(1, visit_of(wave)))
+	tw = [tw[0], tw[1], 0, 0] # Quầy Đan chỉ ra cổ vật Phàm/Linh khí
+	var taken: Array = merch.map(func(x): return x.id)
 	for i in slot_count():
+		if rng.randf() < COUNTER_RELIC_CHANCE:
+			var rel := _pick_relic(tw, taken)
+			if rel != "":
+				taken.append(rel)
+				slots.append(_relic_slot(rel))
+				continue
 		if pool.is_empty():
 			break
 		var pick: String = pool[rng.randi_range(0, pool.size() - 1)]

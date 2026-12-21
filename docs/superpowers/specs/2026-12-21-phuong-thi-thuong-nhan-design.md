@@ -21,6 +21,7 @@ Ngoài phạm vi: trang bị riêng từng đệ tử; chỉnh cây kĩ năng (c
 ### 3.1 Quầy Đan — mọi pha chuẩn bị
 
 - 3 ô (`Shop.COUNTER_SLOTS`, + `slots_add` của cây). Trước đây kệ chung 5 ô.
+- Mỗi ô có xác suất `Shop.COUNTER_RELIC_CHANCE` (0,1) thành cổ vật Phàm/Linh khí (trọng số như thương nhân, chỉ 2 phẩm đầu); còn lại là đan hoặc bùa (2026-12-22, theo yêu cầu người chơi).
 - Hàng: 6 đan (`hoi_linh_dan`, `tay_tuy_dan`, `truc_co_dan`, `ket_dan_dan`, `cuong_bao_dan`, `ho_the_dan`) và bùa có thời hạn (`cuong_phong_phu`, `huyet_chien_phu`, `tu_khi_phu`, `nhat_mon_phu`). Không có độ hiếm: rút đều.
 - `need_pills` giữ nguyên luật: đan đột phá đang có người Viên Mãn cần luôn được bày (`_ensure_pills`).
 - **Đan theo cảnh giới:** mỗi đan có `realm` (0 Luyện Khí · 1 Trúc Cơ · 2 Kết Đan). Quầy chỉ rút đan có `realm ≤ cảnh giới cao nhất trong đội` (`Game.max_realm()`, tính lúc `restock`/`refresh`). Đội chưa có ai Trúc Cơ thì không thấy đan bậc 1 trở lên; người Trúc Cơ đầu tiên đột phá xong thì lần làm mới kế tiếp đã có đan bậc 1. Đan đột phá bày qua `need_pills` không bị chặn bởi luật này.
@@ -46,7 +47,7 @@ Ngoài phạm vi: trang bị riêng từng đệ tử; chỉnh cây kĩ năng (c
 ### 3.2 Thương Nhân Thần Bí — mỗi `MERCHANT_EVERY` đợt
 
 - Đến ở pha chuẩn bị của đợt `w` khi `w % MERCHANT_EVERY == 0`; `static var MERCHANT_EVERY := 3` → đợt 3, 6, …, 30 (10 lần). `merchant_visit(w) = w / MERCHANT_EVERY` (1..10).
-- 4 ô: 3 ô cổ vật (§5) + ô cuối là món đệ tử (`de_tu_luyen_khi` / `de_tu_tu_vi_3`, trọng số 3 : 1, giữ ở `items.json`).
+- 4 ô, chỉ cổ vật (§5), không trùng cổ vật đang bày ở Quầy Đan. Không bán đệ tử (2026-12-22); món `de_tu_*` còn trong `items.json` cho Admin; Tuyển Tú tạm không tác dụng, chờ đổi nghĩa.
 - **Không làm mới.** Món không mua thì đi theo thương nhân; lần sau rút hàng mới. Hàng rút một lần ở `restock()` của đợt có thương nhân, đánh lại đợt (thua) thì giữ nguyên kệ.
 - Cổ vật đã sở hữu không lên kệ lại. Hỗn Độn không bao giờ lên kệ.
 - Đợt có thương nhân, tab Phường Thị hiện cả hai kệ trên một hàng với thẻ thu gọn (Quầy Đan bên trái, Thương Nhân bên phải); ghi chú "Thương nhân rời đi sau đợt này" nằm ở đầu tab. Đợt không có thì khối Thương Nhân hiện "Thương nhân trở lại ở đợt N".
