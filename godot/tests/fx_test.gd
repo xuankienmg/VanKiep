@@ -114,6 +114,13 @@ func _init() -> void:
 			check(ok, "Đạn %s_%s có sprite%s" % [proj, SkillVfx.EL_KEY[el], "" if proj == "missile" else " lặp"])
 	check(View.ATTACK_FX.dan.get("custom", false) and View.ATTACK_FX.heal.get("hit", true), "Đan: đánh thường tự vẽ (Tam-Tu-Thuong), heal vẫn hiện sprite hồi máu")
 	print("== Sprite động idle / walk (assets/anim)")
+	for sect in VK.SECT:
+		for action in ["step", "attack"]:
+			var clip := VK.anim(VK.SECT[sect].sprite, action)
+			var count := 36 if action == "step" else 24
+			check(clip.get("n") == count and clip.get("fps") == 60.0, "%s đủ khung %s" % [sect, action])
+			if not clip.is_empty():
+				check(clip.tex.get_width() == clip.w * clip.cols and clip.tex.get_height() == clip.h * count / clip.cols, "%s đúng lưới %s" % [sect, action])
 	var kiem: Dictionary = VK.idle_anim(VK.SECT.kiem.sprite)
 	check(not kiem.is_empty(), "Kiếm tu có sheet idle")
 	check(VK.idle_anim(VK.SECT.kiem.sprite.get_basename() + "_khong_co.png").is_empty(), "Không có sheet thì trả {} (vẽ ảnh tĩnh)")
