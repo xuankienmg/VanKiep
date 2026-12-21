@@ -41,8 +41,6 @@ var boss_bonus := false # Vạn Bảo Lâu: lần thương nhân kế có 1 cổ
 ## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
 ## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
 var need_pills: Array = []
-## Hệ số giá theo đợt (Game.price_k), Game đặt trước restock.
-var k := 1.0
 ## Cảnh giới cao nhất trong đội (Game.max_realm), Game đặt trước restock; refresh tự đọc.
 var max_realm := 0
 ## Kệ Thương Nhân Thần Bí: {"id", "sect", "el", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
@@ -94,17 +92,17 @@ func price(idx: int, sh := "counter") -> int:
 	if s.get("free", false):
 		return 0
 	var it := item(s.id)
-	var raw := float(it.price) * k
+	var raw := float(it.price) # giá gốc, không nhân theo đợt
 	if it.kind == "co_vat":
 		raw *= 1.0 + RELIC_TAX * relics.owned.size()
 	var p := maxi(1, roundi(raw))
 	if mods.get("way", "") == "trade":
 		p = maxi(1, roundi(p * 0.7))
-	var disc := roundi(float(mods.get("first_buy_discount", 0)) * k)
+	var disc := int(mods.get("first_buy_discount", 0))
 	if disc > 0 and bought_this_wave == 0:
 		p = maxi(1, p - disc)
 	if miss_discount > 0:
-		p = maxi(1, p - roundi(miss_discount * k))
+		p = maxi(1, p - miss_discount)
 	return p
 
 
@@ -286,7 +284,7 @@ func refresh_cost() -> int:
 	if refreshes == 0 and mods.get("first_refresh_free", false):
 		return 0
 	var base := maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
-	return maxi(1, roundi(base * k))
+	return base
 
 
 ## Làm mới Quầy Đan (Thương Nhân không làm mới được).
@@ -350,7 +348,7 @@ func sell_pill(g, bag_idx: int) -> bool:
 	if not mods.get("sell_pill", false) or bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
 		return false
 	var it := item(bag[bag_idx].id)
-	var gain := roundi(float(it.price) * k) / 2
+	var gain := int(it.price) / 2
 	g.stones += gain
 	bag.remove_at(bag_idx)
 	g.add_log("Bán %s: +%d linh thạch." % [it.name, gain])

@@ -64,6 +64,9 @@ Bảng `Shop.RELIC_TIER_W` theo lần đến (Phàm / Linh / Tiên / Thần):
 
 Rút: chọn phẩm theo trọng số rồi chọn đều một món chưa sở hữu trong phẩm đó; phẩm hết hàng thì bỏ khỏi lần rút. Luồng ngẫu nhiên vẫn là `Shop.rng` (không làm lệch bàn quay).
 
+
+> **Đổi 2026-12-22 (người chơi yêu cầu):** bỏ hệ số `k` — mọi giá (mua, làm mới, Khách Quen, bán đan) là giá gốc ở mọi đợt; cổ vật vẫn × thuế sưu tầm. Phần dưới về `k` chỉ còn giá trị lịch sử.
+
 ## 4. Giá theo đợt
 
 ```

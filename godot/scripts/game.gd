@@ -232,7 +232,6 @@ func _init(s: int, m: Dictionary = {}) -> void:
 			var r: String = pool[shop.rng.randi_range(0, pool.size() - 1)]
 			shop.grant(r)
 			add_log("Trấn Sơn Chi Bảo: khởi đầu với %s." % Shop.item(r).name)
-	shop.k = price_k()
 	shop.max_realm = max_realm()
 	shop.team_sects = team_sects()
 	shop.restock()
@@ -1047,11 +1046,6 @@ func interest_gain() -> int:
 
 ## Thưởng vượt đợt hiện tại. Phần gốc (BASE + PER × đợt) nhân reward_mult() — co theo sức đội; cộng thêm từ
 ## Phường Thị / cây kĩ năng giữ nguyên.
-## Hệ số giá Phường Thị theo đợt (spec Phường Thị v2 §4): trượt theo thưởng gốc, không nhân yêu triều.
-func price_k() -> float:
-	return float(WAVE_REWARD_BASE + WAVE_REWARD_PER * wave) / float(WAVE_REWARD_BASE + WAVE_REWARD_PER)
-
-
 ## Cảnh giới cao nhất trong đội (0 Luyện Khí .. 2 Kết Đan) — Quầy Đan chỉ bày đan có realm ≤ giá trị này.
 ## Các môn đang có trong đội (không trùng) — Tuyển Tú lọc cổ vật theo môn.
 func team_sects() -> Array:
@@ -1828,7 +1822,6 @@ func finish_wave(res: String) -> void:
 	hit_cells = []
 	qi = false
 	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
-	shop.k = price_k()
 	shop.max_realm = max_realm()
 	shop.team_sects = team_sects()
 	if res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1):

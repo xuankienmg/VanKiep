@@ -164,7 +164,7 @@ static func buy_pills(G) -> void:
 			continue
 		var cheapest := 1 << 30
 		for p in short:
-			cheapest = mini(cheapest, roundi(float(Shop.item(p).price) * sh.k))
+			cheapest = mini(cheapest, int(Shop.item(p).price))
 		if G.stones < sh.refresh_cost() + cheapest or not sh.refresh(G):
 			return
 
@@ -254,8 +254,7 @@ static func _reserve(G) -> int:
 			cheapest = mini(cheapest, int(Shop.item(id).price))
 	if cheapest == 1 << 30:
 		return 0
-	var k_next := float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * nw) / float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER)
-	return roundi(cheapest * k_next * (1.0 + Shop.RELIC_TAX * G.shop.relics.owned.size()))
+	return roundi(cheapest * (1.0 + Shop.RELIC_TAX * G.shop.relics.owned.size()))
 
 
 ## Thương nhân: mua cổ vật phẩm cao nhất mua được (cùng phẩm thì rẻ hơn trước), rồi đệ tử nếu đội < giới hạn.

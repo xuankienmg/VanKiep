@@ -1096,36 +1096,28 @@ func _init() -> void:
 			nm_ok = false
 	check(nm_ok, "Nhất Môn Phù không bày bán lại cho môn đang hiệu lực")
 
-	# Giá theo đợt: k = (BASE + PER × đợt) / (BASE + PER)
-	var gk1 = Game.new(300)
-	check(is_equal_approx(gk1.price_k(), 1.0), "k đợt 1 = 1")
-	gk1.wave = 12
-	check(is_equal_approx(gk1.price_k(), float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * 12) / float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER)), "k đợt 12 theo công thức thưởng")
+	# Giá gốc, không nhân theo đợt; cổ vật chịu thuế sưu tầm
 	var spk = Shop.new(300)
 	spk.slots = [{"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false, "free": false}]
-	spk.k = 3.0
-	check(spk.price(0) == 9, "Giá đan × k (3 × 3 = 9)")
+	spk.wave = 25
+	check(spk.price(0) == 3, "Giá đan = giá gốc ở mọi đợt")
 	spk.refreshes = 0
-	check(spk.refresh_cost() == 9, "Giá làm mới × k (3 × 3)")
+	check(spk.refresh_cost() == Shop.REFRESH_BASE, "Giá làm mới gốc")
 	spk.merch = [{"id": "huyen_thiet_lenh", "sect": "", "el": "", "sold": false, "free": false}]
-	check(spk.price(0, "merch") == 30, "Cổ vật 10 × k 3, chưa có cổ vật nào: 30")
+	check(spk.price(0, "merch") == 10, "Cổ vật giá gốc khi chưa có cổ vật nào")
 	spk.relics.add("kiem_y_phu")
 	spk.relics.add("loi_an")
-	check(spk.price(0, "merch") == roundi(10 * 3.0 * (1.0 + Shop.RELIC_TAX * 2)), "Thuế sưu tầm: +RELIC_TAX mỗi cổ vật đang có")
-	check(spk.price(0) == 9, "Đan không chịu thuế sưu tầm")
+	check(spk.price(0, "merch") == roundi(10 * (1.0 + Shop.RELIC_TAX * 2)), "Thuế sưu tầm: +RELIC_TAX mỗi cổ vật đang có")
+	check(spk.price(0) == 3, "Đan không chịu thuế sưu tầm")
 	var old_tax: float = Shop.RELIC_TAX
 	Shop.RELIC_TAX = 0.0
-	check(spk.price(0, "merch") == 30, "RELIC_TAX = 0: tắt thuế")
+	check(spk.price(0, "merch") == 10, "RELIC_TAX = 0: tắt thuế")
 	Shop.RELIC_TAX = old_tax
 	var gsell = Game.new(301, {"sell_pill": true})
-	gsell.shop.k = 3.0
+	gsell.wave = 20
 	gsell.shop.bag = [{"id": "tay_tuy_dan"}]
 	var st_sell: int = gsell.stones
-	check(gsell.shop.sell_pill(gsell, 0) and gsell.stones == st_sell + 15 / 2, "Bán đan: nửa giá hiện tại (5 × 3 = 15 → 7)")
-	var gkw = Game.new(302)
-	gkw.wave = 4
-	gkw.finish_wave("win")
-	check(is_equal_approx(gkw.shop.k, gkw.price_k()), "finish_wave đặt shop.k theo đợt mới")
+	check(gsell.shop.sell_pill(gsell, 0) and gsell.stones == st_sell + 5 / 2, "Bán đan: nửa giá gốc")
 
 	# Bot: có mua cổ vật ở thương nhân trong một ván
 	var bought_any := false
