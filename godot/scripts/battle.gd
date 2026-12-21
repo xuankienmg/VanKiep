@@ -999,6 +999,7 @@ func step() -> void:
 				u.sword_target = in_r[0].ord
 			u[ck] = 1.0 / (u.aspd * (1.0 + 0.03 * u.sword_hits + float(u.aura_aspd) + Actives.haste(u) + PassiveFx.aspd_bonus(self, u)))
 			u.atk_t = 0.28
+			u.attack_started = t
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
@@ -1107,6 +1108,7 @@ func step() -> void:
 		PassiveFx.heal_round(self, u, c, low_mul)
 		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd) + Actives.haste(u)))
 		u.atk_t = 0.28
+		u.attack_started = t
 
 	# hồi sinh: Cửu Chuyển (Đan sư) trước, rồi Bất Diệt Đan
 	for d in units:

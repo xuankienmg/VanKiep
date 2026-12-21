@@ -160,6 +160,7 @@ var summon_fx = null # hiệu ứng triệu hồi (summon_fx.gd), vẽ đè lên
 var skill_vfx = null # hiệu ứng pixelfx (skill_vfx.gd): bị động sk_* và đòn đánh ATTACK_FX, vẽ đè lên sân
 ## Đồng hồ bước của từng yêu (khoá = e.ord): chỉ chạy khi yêu đang di chuyển, theo tốc độ trận × tốc độ yêu.
 var _walk_t := {}
+var _unit_stride := {}
 var _last_stride := {}
 const WALK_REF_SP := 1.5 # yêu tốc độ này phát sheet walk đúng fps gốc
 var sfx = null
@@ -346,6 +347,7 @@ func start(b) -> void:
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	_walk_t.clear()
+	_unit_stride.clear()
 	_last_stride.clear()
 	for k in _boss_vp: # boss trận trước: bỏ SubViewport chuyển động
 		_boss_vp[k][0].queue_free()
@@ -491,6 +493,7 @@ func _process(delta: float) -> void:
 		_tick_react(nt)
 		for u in battle.units:
 			u.atk_t = maxf(0.0, u.atk_t - srt * speed)
+			_tick_unit_stride(u, srt * speed)
 		for e in battle.enemies:
 			e.atk_t = maxf(0.0, e.atk_t - srt * speed)
 			if not _tk_dead.has(_rkey(e)):
@@ -2062,7 +2065,7 @@ func unit_sprite(u) -> String:
 
 ## Vẽ đệ tử theo cảnh giới: vòng trận pháp xoay chậm sau lưng (Trúc Cơ: vòng mây bạc ngọc; Kết Đan: vòng vàng + quả đan), vòng khí dưới chân (Trúc Cơ trở lên),
 ## rồi sprite chung của môn, cùng cỡ và viền tối mảnh như Luyện Khí.
-func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
+func draw_unit_body(u, x: float, g: float, s: float, mod: Color, action := "idle", at := -1.0) -> void:
 	var rl: int = clampi(int(u.realm), 0, 2)
 	var size: float = 88.0 * s * REALM_SCALE[rl]
 	var a: float = mod.a
@@ -2089,7 +2092,7 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color) -> void:
 		rim_w = Q_RIM_W[q]
 	# Khi dùng lại tư thế đứng, giữ nguyên shader qua cả nhịp nghiêng và bật nhảy.
 	if _pose.is_empty() or _pose.get("use_idle", false):
-		sprite(unit_sprite(u), Vector2(x, g), size, mod, rim_col, rim_w, float(u.id) * 0.37, "idle", -1.0, q > 0)
+		sprite(unit_sprite(u), Vector2(x, g), size, mod, rim_col, rim_w, float(u.id) * 0.37, action, at, q > 0)
 		return
 	# tuyệt kĩ: tư thế thi triển (ảnh 256², chân cùng chỗ ô idle) mờ chuyển với ô idle theo k
 	var pk := clampf(float(_pose.k), 0.0, 1.0)
@@ -2808,10 +2811,26 @@ func _draw_companion(p) -> void:
 	draw_rect(Rect2(foot+Vector2(-14,3),Vector2(28*p.hp/p.max_hp,2)),tint)
 
 
+## x: đồng hồ bước theo quãng đường, y: thời điểm di chuyển cuối cùng.
+func _tick_unit_stride(u, dt: float) -> void:
+	if not u.alive or dt <= 0.0:
+		return
+	var delta := Vector2(u.pos - u.prev_pos, u.row - u.prev_row)
+	var rate := minf(delta.length() / (Battle.DT * VK.UNIT_SPEED), 1.25)
+	if rate < 0.04:
+		return
+	var step: Vector2 = _unit_stride.get(u.ord, Vector2.ZERO)
+	if _vt() - step.y > 0.1:
+		step.x = 0.0
+	_unit_stride[u.ord] = Vector2(step.x + dt * rate, _vt())
+
+
 func _draw_battle_unit(u, alpha := 1.0) -> void:
 	if not u.alive:
 		return # bị hạ: biến mất hẳn (cả bóng, vòng hành, thanh máu); hiệu ứng unit_die đã phát lúc gục
 	# nội suy giữa hai bước mô phỏng: đệ tử giờ chạy trên sân
+	if battle.n == claw_tick and battle.over == "":
+		alpha = clampf(acc / Battle.DT, 0.0, 1.0)
 	var pl := _tk_place(u, Vector2(lerpf(float(u.get("prev_pos", u.pos)), float(u.pos), alpha), lerpf(float(u.get("prev_row", u.row)), float(u.row), alpha)))
 	var d: float = pl.y
 	var s := sc(d)
@@ -2863,10 +2882,29 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		_sq *= Vector2(1.0 + sq * 0.6, 1.0 - sq)
 	_rot = -0.1 * sin((1.0 - st.ln / LEAN_T) * PI) if st.ln > 0.0 else 0.0 # ngả ra sau, xoay quanh chân
 	_pose = lk.get("pose", {})
-	if _pose.is_empty() and float(chem[0]) > 0.022 and float(chem[0]) < 0.33:
-		_pose = _chem_pose(float(chem[1]))
-	if _pose.is_empty() and u.sect == "dan" and float(tam[0]) > 0.0 and float(tam[0]) < 0.38:
-		_pose = _tam_pose()
+	var action := "idle"
+	var at := -1.0
+	if _pose.is_empty() and VK.USE_CHIBI:
+		var elapsed := _vt() - float(u.get("attack_started", -1000.0))
+		var step: Vector2 = _unit_stride.get(u.ord, Vector2(0.0, -1000.0))
+		var stopped := _vt() - step.y
+		if elapsed >= 0.0 and elapsed < 0.4:
+			action = "attack"
+			at = elapsed
+			var intent := smoothstep(0.0, 0.12, at) * (1.0 - smoothstep(0.15, 0.38, at))
+			_rot += (0.075 if melee else 0.042) * intent
+			_sq *= Vector2(1.0 + 0.025 * intent, 1.0 - 0.02 * intent)
+		elif stopped < 0.09:
+			action = "step"
+			at = lerpf(step.x, snappedf(step.x, 0.30), smoothstep(0.0, 0.09, stopped))
+			var stride := sin(TAU * at / 0.60)
+			_rot += 0.032 * stride
+			by -= body * 0.02 * stride * stride
+	elif _pose.is_empty():
+		if float(chem[0]) > 0.022 and float(chem[0]) < 0.33:
+			_pose = _chem_pose(float(chem[1]))
+		elif u.sect == "dan" and float(tam[0]) > 0.0 and float(tam[0]) < 0.38:
+			_pose = _tam_pose()
 	if not _pose.is_empty():
 		_rot += float(_pose.lean) * float(_pose.k)
 	draw_unit_body(u.u, cx, by, s, haze(d, _tran_lit(mod, Vector2(cx, by))))
