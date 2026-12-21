@@ -1,0 +1,60 @@
+extends SceneTree
+## Test bộ dữ liệu wiki (tools/wiki_data.gd): đủ mục, đúng kiểu, ảnh trỏ tới file có thật.
+
+const W = preload("res://tools/wiki_data.gd")
+const VK = preload("res://scripts/data.gd")
+const Game = preload("res://scripts/game.gd")
+
+var fails := 0
+var verbose := OS.get_environment("VK_VERBOSE") == "1"
+
+
+func check(cond: bool, name: String) -> void:
+	if cond:
+		if verbose:
+			print("PASS ", name)
+	else:
+		fails += 1
+		print("FAIL ", name)
+
+
+func _init() -> void:
+	var d: Dictionary = W.all()
+	print("== Ngũ hành")
+	check(d.elements.list.size() == 5, "5 hành")
+	check(String(d.elements.list[0].color).begins_with("#") and String(d.elements.list[0].color).length() == 7, "màu dạng #rrggbb")
+	check(d.elements.list.all(func(e): return e.khac != ""), "hành nào cũng khắc một hành")
+	check(d.elements.mult.Kim.Mộc > 1.0 and d.elements.mult.Mộc.Kim < 1.0 + 1e-6, "Kim khắc Mộc có hệ số > 1")
+	print("== Môn phái")
+	check(d.sects.size() == VK.SECT_KEYS.size(), "đủ môn")
+	for s in d.sects:
+		check(s.actives.size() == 3, "môn %s có 3 tuyệt kĩ" % s.id)
+		check(s.ults.size() == 3, "môn %s có 3 thần thông" % s.id)
+		check(s.hp > 0 and s.dmg > 0, "môn %s có chỉ số" % s.id)
+	check(d.sects.filter(func(s): return s.base).size() == VK.BASE_SECTS.size(), "đánh dấu môn gốc")
+	print("== Tuyệt kĩ / bị động / thần thông")
+	check(d.actives.size() == VK.ACTIVES.size(), "đủ tuyệt kĩ")
+	check(d.actives.all(func(a): return a.text != "" and a.hoa_name != ""), "tuyệt kĩ có mô tả + tên Hoá")
+	check(d.passives.size() == VK.PASSIVES.size(), "đủ bị động")
+	check(d.passives.all(func(p): return p.levels.size() == VK.MAX_LV), "bị động có mô tả 5 cấp")
+	check(d.ults.size() == VK.ULTS.size(), "đủ thần thông")
+	print("== Yêu & đợt")
+	check(d.enemies.size() == VK.ENEMY.size(), "đủ loài yêu")
+	check(d.enemies.filter(func(e): return e.boss).size() == 3, "3 boss")
+	check(d.waves.list.size() == Game.WAVE_COUNT, "số đợt = WAVE_COUNT")
+	check(d.waves.count == Game.WAVE_COUNT, "ghi WAVE_COUNT")
+	check(d.waves.list[9].boss, "đợt 10 có boss")
+	check(d.waves.list[0].groups[0].type == "lang", "đợt 1 là Yêu lang")
+	print("== Phường Thị / cây")
+	check(d.items.size() > 0 and d.items.all(func(i): return i.name != ""), "có vật phẩm")
+	check(d.skill_tree.nodes.size() > 0 and d.skill_tree.regions.size() > 0, "có cây")
+	print("== Ảnh")
+	check(d.images.size() > 0, "có ảnh cần xuất")
+	for dst in d.images:
+		var src: Dictionary = d.images[dst]
+		check(String(dst).begins_with("img/") and String(dst).ends_with(".png"), "đường ảnh %s" % dst)
+		check(ResourceLoader.exists(src.path), "nguồn ảnh tồn tại %s" % src.path)
+	for s in d.sects:
+		check(s.img == null or d.images.has(s.img), "ảnh môn %s được xuất" % s.id)
+	print("%s — %d lỗi" % ["OK" if fails == 0 else "FAIL", fails])
+	quit(1 if fails > 0 else 0)
