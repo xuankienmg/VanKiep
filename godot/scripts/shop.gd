@@ -3,6 +3,7 @@ extends RefCounted
 ## Thuần logic (không Node, không UI). Luồng ngẫu nhiên riêng nên không làm lệch bàn quay.
 
 const VK = preload("res://scripts/data.gd")
+const Relics = preload("res://scripts/relics.gd")
 const ITEMS_PATH := "res://data/items.json"
 const SLOTS := 5
 const BAG_MAX := 3
@@ -19,6 +20,8 @@ var slots: Array = []
 var active: Array = []
 ## Đan dược chưa dùng: {"id"}.
 var bag: Array = []
+## Cổ vật đang sở hữu (relics.gd).
+var relics = Relics.new()
 var refreshes := 0
 var mods: Dictionary = {}
 var held := -1 # ô đang ghim (Ký Gửi), -1 = không
@@ -30,11 +33,14 @@ var boss_bonus := false # Vạn Bảo Lâu: lần restock kế có 1 món hiếm
 var need_pills: Array = []
 
 
+## Mọi món tra được bằng id: items.json (đan, bùa có thời hạn, đệ tử) + relics.json (cổ vật, kind "co_vat").
 static func items() -> Dictionary:
 	if _items.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
 		for it in j.items:
 			_items[it.id] = it
+		for id in Relics.all():
+			_items[id] = Relics.all()[id]
 	return _items
 
 
@@ -77,7 +83,7 @@ func price(idx: int) -> int:
 
 
 func has_active(id: String) -> bool:
-	return active.any(func(a): return a.id == id)
+	return relics.has(id) or active.any(func(a): return a.id == id)
 
 
 ## Món có thể bày bán: bỏ cổ vật/bùa đang hiệu lực; bùa gán môn (Nhất Môn Phù) chỉ bỏ khi môn nào cũng đang có.
@@ -85,7 +91,9 @@ func _eligible() -> Array:
 	var out := []
 	for id in items():
 		var it: Dictionary = items()[id]
-		if it.kind == "co_vat" or it.kind == "bua":
+		if it.kind == "co_vat":
+			continue # cổ vật do thương nhân bán (Task 4)
+		if it.kind == "bua":
 			if it.get("sect_pick", false):
 				if _free_sects(id).is_empty():
 					continue
@@ -267,8 +275,11 @@ func sell_pill(g, bag_idx: int) -> bool:
 	return true
 
 
-## Thêm món vào danh sách hiệu lực (mua, hoặc Trấn Sơn Chi Bảo tặng lúc vào ván).
+## Thêm món vào danh sách hiệu lực (mua, hoặc Trấn Sơn Chi Bảo tặng lúc vào ván). Cổ vật vào relics.
 func grant(id: String, sect := "") -> void:
+	if item(id).kind == "co_vat":
+		relics.add(id)
+		return
 	var d: Dictionary = item(id).duration
 	var left := -1
 	if d.type == "waves" or d.type == "spins":
@@ -343,7 +354,7 @@ func eff(stat: String, sect := "") -> float:
 				es = a.sect
 			if es == "" or es == sect:
 				tot += float(e.value)
-	return tot
+	return tot + relics.eff(stat, sect)
 
 
 func on_wave_end() -> void:
