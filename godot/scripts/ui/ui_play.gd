@@ -1028,7 +1028,7 @@ func _render_bag() -> void:
 		br.add_theme_constant_override("separation", 4)
 		ub.size_flags_horizontal = SIZE_EXPAND_FILL
 		br.add_child(ub)
-		var sb := btn("Bán +%d◆" % (int(pit.price) / 2), func(): act(func(): G.shop.sell_pill(G, bi)))
+		var sb := btn("Bán +%d◆" % (roundi(float(pit.price) * G.shop.k) / 2), func(): act(func(): G.shop.sell_pill(G, bi)))
 		sb.focus_mode = FOCUS_NONE
 		sb.add_theme_font_size_override("font_size", 12)
 		sb.tooltip_text = "Đan Thương: bán %s lấy nửa giá" % pit.name

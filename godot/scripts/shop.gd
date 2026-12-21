@@ -9,6 +9,8 @@ const SLOTS := 5
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
+## Thuế sưu tầm: giá cổ vật × (1 + RELIC_TAX × số cổ vật đang có). 0 = tắt.
+static var RELIC_TAX := 0.15
 const RARITY_WEIGHT := {"thuong": 3, "hiem": 1}
 
 static var _items: Dictionary = {}
@@ -31,6 +33,12 @@ var boss_bonus := false # Vạn Bảo Lâu: lần restock kế có 1 món hiếm
 ## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
 ## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
 var need_pills: Array = []
+## Hệ số giá theo đợt (Game.price_k), Game đặt trước restock.
+var k := 1.0
+## Cảnh giới cao nhất trong đội (Game.max_realm), Game đặt trước restock; refresh tự đọc.
+var max_realm := 0
+## Kệ Thương Nhân Thần Bí: {"id", "sect", "el", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
+var merch: Array = []
 
 
 ## Mọi món tra được bằng id: items.json (đan, bùa có thời hạn, đệ tử) + relics.json (cổ vật, kind "co_vat").
@@ -68,18 +76,28 @@ func rarity_weight(r: String) -> int:
 var miss_discount := 0
 
 
-## Giảm giá Khách Quen và Thiên Cơ Thương Đạo cộng dồn, giá sàn 1 trừ món tặng.
-func price(idx: int) -> int:
-	var s: Dictionary = slots[idx]
+func shelf(name: String) -> Array:
+	return merch if name == "merch" else slots
+
+
+## Giá ô idx của kệ: gốc × k (cổ vật × thuế sưu tầm) → Thiên Cơ Thương Đạo → Khách Quen → miss_discount; sàn 1, quà = 0.
+func price(idx: int, sh := "counter") -> int:
+	var s: Dictionary = shelf(sh)[idx]
 	if s.get("free", false):
 		return 0
-	var p := int(item(s.id).price)
-	if mods.get("way","") == "trade":
-		p = maxi(1,roundi(p * 0.7))
-	var disc := int(mods.get("first_buy_discount", 0))
+	var it := item(s.id)
+	var raw := float(it.price) * k
+	if it.kind == "co_vat":
+		raw *= 1.0 + RELIC_TAX * relics.owned.size()
+	var p := maxi(1, roundi(raw))
+	if mods.get("way", "") == "trade":
+		p = maxi(1, roundi(p * 0.7))
+	var disc := roundi(float(mods.get("first_buy_discount", 0)) * k)
 	if disc > 0 and bought_this_wave == 0:
 		p = maxi(1, p - disc)
-	return maxi(1,p - miss_discount) if miss_discount > 0 else p
+	if miss_discount > 0:
+		p = maxi(1, p - roundi(miss_discount * k))
+	return p
 
 
 func has_active(id: String) -> bool:
@@ -207,7 +225,8 @@ func _ensure_pills() -> void:
 func refresh_cost() -> int:
 	if refreshes == 0 and mods.get("first_refresh_free", false):
 		return 0
-	return maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
+	var base := maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
+	return maxi(1, roundi(base * k))
 
 
 func refresh(g) -> bool:
@@ -269,9 +288,10 @@ func sell_pill(g, bag_idx: int) -> bool:
 	if not mods.get("sell_pill", false) or bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
 		return false
 	var it := item(bag[bag_idx].id)
-	g.stones += int(it.price) / 2
+	var gain := roundi(float(it.price) * k) / 2
+	g.stones += gain
 	bag.remove_at(bag_idx)
-	g.add_log("Bán %s: +%d linh thạch." % [it.name, int(it.price) / 2])
+	g.add_log("Bán %s: +%d linh thạch." % [it.name, gain])
 	return true
 
 
