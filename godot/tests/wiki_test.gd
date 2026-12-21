@@ -54,6 +54,7 @@ func _init() -> void:
 	check(d.waves.list[0].groups[0].type == "lang", "đợt 1 là Yêu lang")
 	print("== Phường Thị / cây")
 	check(d.items.size() > 0 and d.items.all(func(i): return i.name != ""), "có vật phẩm")
+	check(d.items.any(func(i): return i.id == "huyen_thiet_lenh" and i.rarity == "Linh khí"), "cổ vật có trong wiki, phẩm theo tier")
 	check(d.skill_tree.nodes.size() > 0 and d.skill_tree.regions.size() > 0, "có cây")
 	print("== Ảnh")
 	check(d.images.size() > 0, "có ảnh cần xuất")
