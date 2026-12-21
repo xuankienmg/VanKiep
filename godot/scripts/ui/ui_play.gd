@@ -1581,19 +1581,15 @@ func _tab_skill(body: Control, u) -> void:
 	var current_tk := Actives.unit_preview(u, tk_lv)
 	var cooldown := _skill_values(current_tk.cd)
 	var tk_details := _skill_values(current_tk.detail)
-	# kĩ năng không còn cấp: mạnh dần theo cảnh giới — so với cảnh giới kế tiếp
+	# thẻ kĩ năng chỉ hiện số ở cảnh giới hiện tại (không so với cảnh giới kế tiếp)
 	var realm := int(u.realm)
 	var tk_header := "%s · Hồi chiêu %s" % [VK.REALMS[realm], cooldown]
-	if realm + 1 < VK.REALMS.size():
-		var next_tk := Actives.unit_preview(u, mini(VK.TK_MAX_LV, tk_lv + 1))
-		tk_header = "%s → %s · Hồi chiêu %s" % [VK.REALMS[realm], VK.REALMS[realm + 1], _skill_values(next_tk.cd, current_tk.cd)]
-		tk_details = _skill_values(next_tk.detail, current_tk.detail)
 	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kỹ:[/color] [b]%s[/b]%s · Hồi %s" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", cooldown],
 		current_tk.detail, tk_details,
 		_cast_image(u, tk), Actives.unit_tk_name(u), "Tuyệt kỹ · Hoá" if hoa else "Tuyệt kỹ",
 		tk_header, false, Color("d7a4ff" if hoa else "88d5ff"))
 	for b in Actives.unit_buffs(u): # buff thẻ đột phá
-		var preview := _buff_comparison(u, b)
+		var preview := _buff_comparison(u, b, "", false)
 		_skill_line(body, "[color=#f0c96a]✦ %s[/color]" % preview.title, preview.summary,
 			preview.detail, _skill_art(b), preview.title, preview.badge, preview.sub)
 	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
@@ -1610,10 +1606,6 @@ func _tab_skill(body: Control, u) -> void:
 		var summary := Passives.summary(id, lvl, own, evolved)
 		var details := _skill_values(summary)
 		var level_text: String = VK.REALMS[realm]
-		if realm + 1 < VK.REALMS.size():
-			var next_effect := Passives.summary(id, Passives.realm_lv(realm + 1), own, evolved)
-			level_text = "%s → %s" % [VK.REALMS[realm], VK.REALMS[realm + 1]]
-			details = _skill_values(next_effect, summary)
 		_skill_line(body, "[b]%s[/b]%s" % [Game.skill_name(id), " [color=#f0c96a]Tiến hóa[/color]" if evolved else ""],
 
 			summary, details,

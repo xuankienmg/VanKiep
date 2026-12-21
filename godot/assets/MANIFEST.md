@@ -575,7 +575,7 @@ Hai shader từ `output/tran-phap-demo-v2/demo/` dùng trong `scripts/tran_fx.gd
 
 | Tệp | Nguồn | Công dụng |
 | --- | --- | --- |
-| fx/shader/tran_phap.gdshader | array.gdshader | Trận đồ dưới chân, thêm họa tiết tám lưỡi kiếm cho Đại Canh thường và Hoá. |
+| fx/shader/tran_phap.gdshader | array.gdshader | Trận đồ dưới chân, thêm họa tiết tám lưỡi kiếm cho Đại Canh thường và Hoá. 2026-12-19: ăn vào mặt đất — rãnh khắc, nứt toả lúc mở, ánh tràn ra cát (khung `ext`), vết cháy khi tắt (`scar`); ghi viewport kiểu premultiplied. |
 | fx/shader/tran_dap.gdshader | response.gdshader | Khiên, trói, hồi phục và nổ ấn trên mục tiêu. |
 
 `fx/shader/robe_motion.gdshader` dùng ảnh chibi gốc và ba vùng chuyển động riêng cho Trận sư, Ngự Thú sư và Khôi Lỗi sư. Shader chạy trong `battle_view.gd` khi đứng chờ và khi dùng lại tư thế đứng để thi triển.
