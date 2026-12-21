@@ -30,19 +30,19 @@ func _init() -> void:
 	var plain := cards._stat_tags.sub(marked, "", true).replace("\u00a0", " ")
 	check(plain == "Lv3 · 2 mục tiêu · +46% → +53% công · 9,5 → 9 giây · 1,5 ô", "So sánh trực tiếp, không lặp chỉ số giữ nguyên")
 	check(not cards._skill_values(next, next).contains("[u]"), "Chỉ số không đổi giữ màu cơ bản")
-	var swap := cards._buff_comparison({"tk":"thu.linh_khe", "tk_lv":2, "tk_buffs":[{"id":"cd"}]}, "pow", "cd")
+	var swap := cards._buff_comparison({"tk":"thu.linh_khe", "realm":0, "tk_buffs":[{"id":"cd"}]}, "pow", "cd")
 	check("#ff956b" in swap.sub and "#ff956b" in swap.detail and "#79ffb5" in swap.detail, "Phân biệt hồi chiêu lâu hơn và sức mạnh tăng khi thay Tốc Thành")
 	for id in VK.ACTIVES:
 		for buff in VK.TK_BUFFS:
-			if buff == "lv" or not cards.Actives.buff_ok(id, buff, 2):
+			if buff == "lv" or not cards.Actives.buff_ok(id, buff, 0):
 				continue
-			var hero := {"tk":id, "tk_lv":2, "tk_hoa":true, "tk_buffs":[{"id":"pow" if buff == "cd" else "cd"}]}
+			var hero := {"tk":id, "realm":0, "tk_hoa":true, "tk_buffs":[{"id":"pow" if buff == "cd" else "cd"}]}
 			var offer := cards._buff_comparison(hero, buff)
 			hero.tk_buffs.append({"id":buff})
 			var snapshot := hero.duplicate(true)
 			var panel := cards._buff_comparison(hero, buff)
 			check(panel == offer and hero == snapshot, "Tăng lực khớp thẻ đột phá %s %s" % [id, buff])
-	var sword := {"tk":"kiem.dai_canh", "tk_lv":2, "tk_buffs":[{"id":"area","realm":1},{"id":"crit","realm":1}]}
+	var sword := {"tk":"kiem.dai_canh", "realm":0, "tk_buffs":[{"id":"area","realm":1},{"id":"crit","realm":1}]}
 	var transformed := cards._transform_comparison(sword, "tkh", 2)
 	# Hoá Đại Canh (trận cố định, bán kính 2) làm bán kính tăng so với chiêu gốc 1,5.
 	check("#79ffb5" in transformed.detail and "Giữ lại · Quảng Vực, Bạo Phát" in transformed.detail, "Hoá đánh dấu bán kính tăng và tăng lực giữ lại")
@@ -217,16 +217,15 @@ func _init() -> void:
 	for key in plan.edges:
 		plan_cost += int(mt.nodes[key].cost)
 	check(plan.cost == plan_cost and plan.edges.has("kim.tu_bao"), "Điều kiện chung chỉ tính một lần")
-	mt.dao_van = 30
-	check(mt.unlock("kim.thien_co") and mt.unlock("tc.tap_hoan") and mt.unlock("kim.dai_dien"), "Mở lộ trình")
-	check(not mt.refund_node("tc.tap_hoan"), "Giữ tiền đề duy nhất")
-	mt.store_preset("1")
-	check(mt.unlock("tc.tam_tai") and mt.refund_node("tc.tap_hoan"), "Hoàn khi có điều kiện thay thế")
-	mt.reset_tree()
-	check(mt.apply_preset("1") and mt.dao_van == 17 and mt.is_owned("tc.tap_hoan"), "Khôi phục bộ và số dư")
-	mt.presets["2"] = ["goc", "kim.dai_dien"]
-	check(not mt.apply_preset("2") and mt.dao_van == 17 and mt.is_owned("tc.tap_hoan"), "Không áp dụng bộ thiếu tiền đề")
-	mt.reset_tree()
-	check(mt.dao_van == 30, "Bảo toàn Đạo Vận")
+	mt.dao_van = plan.cost - 1
+	check(not mt.unlock_route("hs.dao_van") and mt.owned == ["goc"] and mt.dao_van == plan.cost - 1, "Thiếu điểm không mở dở")
+	mt.dao_van = plan.cost
+	mt.target = "hs.dao_van"
+	check(mt.unlock_route("hs.dao_van") and mt.dao_van == 0 and mt.target == "", "Mở trọn đường Đạo Tâm")
+	check(mt.spent() == plan.cost and mt.owned.all(func(id): return mt.reqs_met(id)), "Đúng tiền đề và tổng giá")
+	check(not mt.unlock_route("hs.dao_van") and not mt.unlock_route("pt.mo_phap_bao"), "Không mua trùng hoặc mua nút sắp có")
+	mt = Meta.new("")
+	mt.dao_van = 13
+	check(mt.unlock("kim.thien_co") and mt.unlock_route("kim.dai_dien") and mt.dao_van == 0, "Không tính lại tiền đề đã mở")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

@@ -28,7 +28,13 @@ func arena(specs: Array) -> Array:
 	for s in specs:
 		var u = g.make_unit(s[0])
 		u.skills = s[1]
+		# kĩ năng không còn cấp riêng: số cấp ghi trong spec (3..5) đổi thành cảnh giới cho bậc tương ứng (Lv4 = Trúc Cơ, Lv5 = Kết Đan)
+		var top := 0
+		for k in s[1]:
+			top = maxi(top, int(s[1][k]))
+		u.realm = clampi(top - VK.SKILL_BASE_LV, 0, 2)
 		u.el = "Thổ"
+
 		u.pos = float(s[2])
 		u.row = float(s[3])
 		g.units.append(u)
@@ -125,21 +131,20 @@ func test_data() -> void:
 
 func test_passives() -> void:
 	print("== Passives: hiệu ứng đang hiệu lực")
-	var lv1 := {"sect": "kiem", "skills": {"kiem.doc_co": 2}}
-	var e2: Array = Passives.effects(lv1)
-	check(e2.size() == 1 and is_equal_approx(e2[0].rate, 0.20 * 2.0 / 3.0) and is_equal_approx(e2[0].dmg_pct, 0.60), "Lv2: đã có hiệu ứng, xác suất = 2/3 mức Lv3")
-	var lv1b := {"sect": "kiem", "skills": {"kiem.doc_co": 1}}
-	check(is_equal_approx(Passives.effects(lv1b)[0].rate, 0.20 / 3.0), "Lv1: hiệu ứng mở từ Lv1, xác suất = 1/3 mức Lv3")
-	var lv3 := {"sect": "kiem", "skills": {"kiem.doc_co": 3}}
+	check(is_equal_approx(Passives.fx_at("kiem.doc_co", 2)[0].rate, 0.20 * 2.0 / 3.0) and is_equal_approx(Passives.fx_at("kiem.doc_co", 2)[0].dmg_pct, 0.60), "fx_at Lv2: xác suất = 2/3 mức Lv3")
+	check(is_equal_approx(Passives.fx_at("kiem.doc_co", 1)[0].rate, 0.20 / 3.0), "fx_at Lv1: xác suất = 1/3 mức Lv3")
+	# kĩ năng không còn cấp riêng: bậc theo cảnh giới (Luyện Khí = Lv3, Trúc Cơ = Lv4, Kết Đan = Lv5), giá trị trong skills bỏ qua
+	check([Passives.realm_lv(0), Passives.realm_lv(1), Passives.realm_lv(2)] == [3, 4, 5], "Bậc bị động theo cảnh giới: 3 / 4 / 5")
+	var lv3 := {"sect": "kiem", "realm": 0, "skills": {"kiem.doc_co": 1}}
 	var e3: Array = Passives.effects(lv3)
-	check(e3.size() == 1 and e3[0].type == "extra_strike" and is_equal_approx(e3[0].rate, 0.20) and e3[0].src == "kiem.doc_co", "Lv3: hiệu ứng Lv3, gắn id nguồn")
-	var lv4 := {"sect": "kiem", "skills": {"kiem.doc_co": 4}}
-	check(is_equal_approx(Passives.effects(lv4)[0].rate, 0.25) and is_equal_approx(Passives.effects(lv4)[0].dmg_pct, 0.70), "Lv4: giữa Lv3 và Lv5")
+	check(e3.size() == 1 and e3[0].type == "extra_strike" and is_equal_approx(e3[0].rate, 0.20) and e3[0].src == "kiem.doc_co", "Luyện Khí: hiệu ứng Lv3, gắn id nguồn")
+	check(is_equal_approx(Passives.effects({"sect": "kiem", "realm": 0, "skills": {"kiem.doc_co": 9}})[0].rate, 0.20), "Giá trị cấp cũ trong skills không ảnh hưởng")
+	var lv4 := {"sect": "kiem", "realm": 1, "skills": {"kiem.doc_co": 1}}
+	check(is_equal_approx(Passives.effects(lv4)[0].rate, 0.25) and is_equal_approx(Passives.effects(lv4)[0].dmg_pct, 0.70), "Trúc Cơ: giữa Lv3 và Lv5")
 	check(Passives.fx_at("kiem.b", 4)[0].n == 1 and Passives.fx_at("kiem.b", 5)[0].n == 2, "Số mục tiêu (nguyên) chỉ đổi ở Lv5")
 	check(Passives.fx_at("dan.b", 1)[0].n == 2, "heal_targets: Lv1 đã hồi 2 người như Lv3")
-	var lv5 := {"sect": "kiem", "skills": {"kiem.doc_co": 5}}
-	check(is_equal_approx(Passives.effects(lv5)[0].rate, 0.30) and is_equal_approx(Passives.effects(lv5)[0].dmg_pct, 0.8), "Lv5 THAY Lv3 (không cộng chồng)")
-	check(Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 9}})[0].rate == 0.30, "Cấp quá 5 vẫn tính như Lv5")
+	var lv5 := {"sect": "kiem", "realm": 2, "skills": {"kiem.doc_co": 1}}
+	check(is_equal_approx(Passives.effects(lv5)[0].rate, 0.30) and is_equal_approx(Passives.effects(lv5)[0].dmg_pct, 0.8), "Kết Đan: Lv5 THAY Lv3 (không cộng chồng, không còn Đại Thành)")
 	var cross := {"sect": "the", "skills": {"kiem.doc_co": 5}}
 	check(Passives.effects(cross).size() == 1, "Bị động kế thừa từ môn khác vẫn có hiệu ứng")
 	var hanh := {"sect": "dan", "skills": {"hanh.kim": 3}}
@@ -148,13 +153,13 @@ func test_passives() -> void:
 	print("== Passives: phẩm Chân truyền / Thiên kiêu mạnh bị động")
 	check(Passives.Q_SKILL == [1.0, 1.0, 1.2, 1.4], "Hệ số bị động theo phẩm: Ngoại/Nội ×1, Chân truyền ×1,2, Thiên kiêu ×1,4")
 	for q in 4:
-		var uq := {"sect": "kiem", "q": q, "skills": {"kiem.doc_co": 5}}
+		var uq := {"sect": "kiem", "q": q, "realm": 2, "skills": {"kiem.doc_co": 1}}
 		var eq: Dictionary = Passives.effects(uq)[0]
 		check(is_equal_approx(eq.rate, 0.30 * Passives.Q_SKILL[q]) and is_equal_approx(eq.dmg_pct, 0.8),
 			"Phẩm %d: xác suất (trường chính) × hệ số phẩm, trường phụ giữ nguyên" % q)
-	var stun := {"sect": "kiem", "q": 3, "skills": {}}
+	var stun := {"sect": "kiem", "q": 3, "realm": 2, "skills": {}}
 	for id in VK.PASSIVES:
-		stun.skills[id] = 5
+		stun.skills[id] = 1
 	var capped := true
 	for e in Passives.effects(stun):
 		if e.has("rate") and float(e.rate) > 1.0 + 1e-6:
@@ -167,7 +172,7 @@ func test_passives() -> void:
 		check(is_equal_approx(float(tk_thorns[0].get("pct", 0.0)), float(base_thorns[0].get("pct", 0.0)) * 1.4)
 			and is_equal_approx(float(tk_thorns[0].get("flat", 0.0)), float(base_thorns[0].get("flat", 0.0)) * 1.4),
 			"Phản đòn (thorns) Thiên kiêu: pct/flat ×1,4")
-	var no_q: Array = Passives.effects({"sect": "kiem", "skills": {"kiem.doc_co": 5}})
+	var no_q: Array = Passives.effects({"sect": "kiem", "realm": 2, "skills": {"kiem.doc_co": 1}})
 	check(is_equal_approx(no_q[0].rate, 0.30), "Thiếu trường q = Ngoại môn (không đổi)")
 	check(not Passives.stat_active(cross, "kiem.doc_co") and Passives.stat_active(hanh, "hanh.kim") and Passives.stat_active(lv5, "kiem.doc_co"), "stat_active: cùng môn / ngũ hành có, kế thừa khác môn không")
 
@@ -205,8 +210,9 @@ func test_passives() -> void:
 	check(all_text, "Mọi hiệu ứng đều có mô tả")
 	check(Passives.fx_text({"type": "extra_strike", "rate": 0.2, "dmg_pct": 0.6}) == "Khoảng mỗi 5 lần đánh, tung thêm một đòn gây 60% sát thương.", "Mô tả theo nhịp, không theo phần trăm xác suất")
 	check(Passives.fx_text({"type": "extra_strike", "rate": 0.35, "dmg_pct": 1.0}) == "Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 100% sát thương.", "Nhịp làm tròn: 0,35 → mỗi 3 lần")
-	var tip: String = Passives.tooltip("kiem.doc_co", 3)
-	check(tip.contains("▸ Lv3:") and tip.contains("Lv1:") and tip.contains("Lv5:"), "Tooltip liệt kê hiệu ứng Lv1–Lv5, đánh dấu cấp hiện tại")
+	var tip: String = Passives.tooltip("kiem.doc_co", 1)
+	check(tip.contains("▸ Trúc Cơ:") and tip.contains("Luyện Khí:") and tip.contains("Kết Đan:") and not tip.contains("Lv"), "Tooltip liệt kê hiệu ứng theo cảnh giới, đánh dấu cảnh giới hiện tại, không ghi Lv")
+
 	check(Passives.summary("the.a", 2, true) == Passives.fx_text(Passives.fx_at("the.a", 2)[0]), "Tóm tắt Lv2: bị động không chỉ số chỉ ghi hiệu ứng Lv2")
 	check(Passives.summary("kiem.doc_co", 3, true).contains(Passives.fx_text(VK.PASSIVES["kiem.doc_co"].fx3[0])), "Tóm tắt Lv3: ghi hiệu ứng Lv3")
 	var inh: String = Passives.summary("kiem.doc_co", 5, false)
@@ -220,20 +226,22 @@ func test_game_stats() -> void:
 	u.skills = {"kiem.doc_co": 2}
 	u.pts = 1
 	check(is_equal_approx(g.u_dmg(u), VK.SECT.kiem.dmg * g.pts_mult(u)), "Công: bị động không cộng công phẳng")
-	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.10), "Tốc đánh: +5% mỗi cấp, 2 cấp = ×1,10")
-	u.skills = {"kiem.lang_ba": 5, "kiem.doc_co": 5, "loi.dan_loi": 5, "loi.tu_tieu": 5}
+	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.15), "Tốc đánh: +5% mỗi bậc, Luyện Khí bậc 3 = ×1,15")
+	u.skills = {"kiem.lang_ba": 1, "kiem.doc_co": 1, "loi.dan_loi": 1, "loi.tu_tieu": 1}
+	u.realm = 2
 	check(is_equal_approx(g.u_aspd(u), VK.SECT.kiem.aspd * 1.75), "Tốc đánh: bị động kế thừa (Lôi) không cộng, môn mình +75%")
 	var gc = Game.new(5, {"sect_stats": {"kiem": {"aspd_pct": 50.0}}})
 	check(is_equal_approx(gc.u_aspd(u), VK.SECT.kiem.aspd * 2.0), "Tốc đánh: tổng %% bị chặn ở +100%% (FX_CAPS)")
 	var d = g.make_unit("dan")
 	d.skills = {"dan.a": 2, "dan.hoa_huong": 1}
-	check(is_equal_approx(g.u_heal(d), (VK.DAN_HEAL_BASE + 10.0) * VK.DAN_HEAL_MULT * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi (chỉ từ bị động: 4×2 + 2)")
+	check(is_equal_approx(g.u_heal(d), (VK.DAN_HEAL_BASE + 18.0) * VK.DAN_HEAL_MULT * g.pts_mult(d)), "Đan sư hồi 70% tổng chỉ số hồi (chỉ từ bị động, bậc 3: 4×3 + 2×3)")
 	var d0 = g.make_unit("dan")
 	d0.skills = {"dan.doc_dan": 1}
 	check(is_equal_approx(g.u_heal(d0), 0.0), "Đan sư không có bị động hồi máu: hồi = 0 (không có hồi mặc định)")
 	check(is_equal_approx(g.u_max_hp(d), VK.SECT.dan.hp * g.pts_mult(d)), "Bị động không cộng máu phẳng")
-	var cap := {"sect": "dan", "skills": {"dan.a": 9}}
-	check(Game.skill_bonus(cap, "heal") == 4 * 5, "Cấp quá 5 chỉ tính 5 cấp")
+	var cap := {"sect": "dan", "realm": 2, "skills": {"dan.a": 9}}
+	check(Game.skill_bonus(cap, "heal") == 4 * 5, "Kết Đan: chỉ số bị động × bậc 5 (giá trị cũ trong skills bỏ qua)")
+
 	check(Game.skill_name("kiem.doc_co") == "Độc Cô Cửu Kiếm", "skill_name đọc từ PASSIVES")
 
 	print("== Game: chiêu mộ rút trong 3 skill Luyện Khí")
@@ -256,25 +264,18 @@ func test_game_stats() -> void:
 		seq_b.append(gb.rng.randi())
 	check(seq_a == seq_b, "rng của bàn vẫn tất định theo seed")
 
-	print("== Game: hợp thành, cấp tối đa 5")
+	print("== Game: hợp thành không tăng cấp bị động")
 	var gm = Game.new(11)
 	var t = gm.make_unit("the")
 	var dn = gm.make_unit("the")
-	t.skills = {"the.a": 5}
-	dn.skills = {"the.a": 1}
+	t.skills = {"the.a": 1}
+	dn.skills = {"the.a": 1, "the.b": 1}
 	gm.units.append_array([t, dn])
 	var pv: Dictionary = gm.merge_preview(t.id, dn.id)
-	check(pv.capped == ["the.a"], "Xem trước: báo skill đã đạt cấp tối đa")
+	check(pv.learned == [["the.b", 1]] and not pv.has("leveled"), "Xem trước: chỉ báo bị động học mới, không có lên cấp")
+	check(not Game.merge_preview_lines(pv).any(func(l): return String(l).contains("Lv")), "Dòng xem trước không ghi Lv")
 	gm.merge(t.id, dn.id)
-	check(t.skills == {"the.a": 5} and t.pts == 2, "Hợp thành vượt Lv5: giữ Lv5, vẫn cộng tu vi")
-	var t2 = gm.make_unit("the")
-	var d2 = gm.make_unit("the")
-	t2.skills = {"the.a": 2}
-	d2.skills = {"the.a": 1}
-	gm.units.append_array([t2, d2])
-	var pv2: Dictionary = gm.merge_preview(t2.id, d2.id)
-	check(pv2.unlocks == [["the.a", 3]], "Xem trước: Lv2→3 báo mở hiệu ứng Lv3")
-	check(Game.merge_preview_lines(pv2).has("Bất Hoại Thể: mở hiệu ứng Lv3"), "Dòng xem trước 'mở hiệu ứng Lv3'")
+	check(t.skills == {"the.a": 1, "the.b": 1} and t.pts == 2, "Hợp thành: bị động trùng giữ nguyên, học bị động mới, vẫn cộng tu vi")
 	var t3 = gm.make_unit("kiem")
 	var d3 = gm.make_unit("the")
 	t3.skills = {"kiem.a": 1}
@@ -283,21 +284,21 @@ func test_game_stats() -> void:
 	check(not gm.can_merge(t3.id, d3.id) and gm.merge_block_reason(t3.id, d3.id) == "Chỉ hợp được đệ tử cùng môn", "Khác môn không hợp được (luật 2026-12-11)")
 	# nhánh khác môn của merged_skills (giữ cho Song Truyền) — kiểm tra trực tiếp hàm thuần
 	t3.skills = Game.merged_skills(t3, d3)
-	check(t3.skills == {"kiem.a": 1, "the.a": 1}, "Khác môn: học 1 skill của người bị hợp ở cấp 1; hoà cấp (the.a Lv2, hanh.kim Lv2) thì lấy the.a đứng trước trong kho")
+	check(t3.skills == {"kiem.a": 1, "the.a": 1}, "Khác môn: học 1 skill của người bị hợp, lấy skill đứng trước trong kho (the.a trước hanh.kim)")
 	var t4 = gm.make_unit("kiem")
 	var d4 = gm.make_unit("the")
-	t4.skills = {"kiem.a": 1}
+	t4.skills = {"kiem.a": 1, "the.a": 1}
 	d4.skills = {"the.a": 2, "hanh.kim": 3}
 	gm.units.append_array([t4, d4])
 	t4.skills = Game.merged_skills(t4, d4)
-	check(t4.skills.has("hanh.kim") and t4.skills["hanh.kim"] == 1 and not t4.skills.has("the.a"), "Khác môn: chọn skill cấp cao nhất ở MỌI tầng (kể cả ngũ hành)")
+	check(t4.skills.has("hanh.kim") and t4.skills["hanh.kim"] == 1 and t4.skills["the.a"] == 1, "Khác môn: bỏ qua skill đã có, học skill kế (kể cả ngũ hành)")
 	var t5 = gm.make_unit("kiem")
 	var d5 = gm.make_unit("the")
 	t5.skills = {"kiem.a": 1}
 	d5.skills = {"the.b": 2, "the.a": 2}
 	gm.units.append_array([t5, d5])
 	t5.skills = Game.merged_skills(t5, d5)
-	check(t5.skills.has("the.a") and not t5.skills.has("the.b"), "Khác môn: hoà cấp thì lấy skill đứng trước trong kho (a trước b)")
+	check(t5.skills.has("the.a") and not t5.skills.has("the.b"), "Khác môn: lấy skill đứng trước trong kho (a trước b)")
 
 
 func test_truc_co() -> void:
@@ -337,12 +338,10 @@ func test_truc_co() -> void:
 	g4.breakthrough(h)
 	h.choice = ["kiem.tru_tien"]
 	g4.merge(h.id, h3.id)
-	check(h.skills.get("kiem.tru_tien", 0) == 2, "Hợp thành xong: đã có kiem.tru_tien Lv2")
-	check(g4.choose_passive(h.id, "kiem.tru_tien") and h.skills["kiem.tru_tien"] == 3, "Chọn skill đã có Lv2 → Lv3 (không bị đặt lại Lv1)")
-	h.skills["kiem.tru_tien"] = VK.MAX_LV
-	h.choice = ["kiem.tru_tien"]
-	g4.choose_passive(h.id, "kiem.tru_tien")
-	check(h.skills["kiem.tru_tien"] == VK.MAX_LV, "Đã Lv tối đa thì giữ nguyên")
+	check(h.skills.has("kiem.tru_tien"), "Hợp thành xong: đã có kiem.tru_tien")
+	var n_before: int = h.skills.size()
+	check(g4.choose_passive(h.id, "kiem.tru_tien") and h.skills["kiem.tru_tien"] == 1 and h.skills.size() == n_before, "Chọn skill đã có: giữ nguyên, không thêm")
+
 
 	print("== Trúc Cơ: tự chọn cho bot")
 	var g2 = Game.new(22)
@@ -455,9 +454,9 @@ func test_fx_attack() -> void:
 	var a1c := arena([["kiem", {"kiem.doc_co": 5}, 3.0, 1.0]])
 	run_attacks(a1c[0], a1c[0].units[0], 12)
 	check(vfx_count(a1c[0], "sk_double_slash") == 3, "Lv5 (30%): 12 đòn → 3 lần đánh thêm")
-	var a1d := arena([["kiem", {"kiem.doc_co": 2}, 3.0, 1.0]])
+	var a1d := arena([["kiem", {"kiem.doc_co": 1}, 3.0, 1.0]])
 	run_attacks(a1d[0], a1d[0].units[0], 10)
-	check(vfx_count(a1d[0], "sk_double_slash") == 1, "Lv2 (~13%): 10 đòn → 1 lần đánh thêm")
+	check(vfx_count(a1d[0], "sk_double_slash") == 2, "Luyện Khí (Lv3, 20%): 10 đòn → 2 lần đánh thêm")
 	var a1e := arena([["the", {"kiem.doc_co": 5}, 3.0, 1.0]])
 	run_attacks(a1e[0], a1e[0].units[0], 10)
 	check(vfx_count(a1e[0], "sk_double_slash") == 3, "Kế thừa: Thể tu giữ Độc Cô Lv5 có hiệu ứng đánh thêm")
@@ -529,10 +528,12 @@ func test_fx_attack() -> void:
 	check(is_equal_approx(a7[1].stun_t, 0.5) and vfx_count(a7[0], "sk_stun") == 1, "Đòn 7 (15% × 7 ≥ 1): choáng 0,5s")
 
 	print("== Hiệu ứng: làm chậm (Định Thân Phù)")
-	for pair in [[1, 0.25 + 0.20 / 3.0], [2, 0.25 + 0.40 / 3.0], [3, 0.45], [4, 0.525], [5, 0.60]]:
+	for pair in [[3, 0.45], [4, 0.525], [5, 0.60]]: # bậc 3/4/5 = Luyện Khí / Trúc Cơ / Kết Đan
 		var a8 := arena([["loi", {"loi.a": pair[0]}, 3.0, 1.0]])
 		a8[0].step()
-		check(is_equal_approx(a8[1].slow_amt, pair[1]), "Định Thân Phù Lv%d: chậm %d%%" % [pair[0], int(pair[1] * 100)])
+		check(is_equal_approx(a8[1].slow_amt, pair[1]), "Định Thân Phù bậc %d: chậm %d%%" % [pair[0], int(pair[1] * 100)])
+	check(is_equal_approx(Passives.fx_at("loi.a", 1)[0].amt, 0.25 + 0.20 / 3.0), "fx_at Lv1 vẫn nội suy từ làm chậm gốc")
+
 
 	print("== Hiệu ứng: sát thương theo trạng thái mục tiêu")
 	var a9 := arena([["the", {}, 3.0, 1.0]])

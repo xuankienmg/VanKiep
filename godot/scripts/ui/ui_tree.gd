@@ -6,7 +6,6 @@ extends "res://scripts/ui/ui_home.gd"
 const BonusTree = preload("res://scripts/tree_effects.gd")
 var tree_search: LineEdit
 var tree_filter: OptionButton
-var tree_slot: OptionButton
 var tree_hits: Label
 var tree_pin: Button
 var tree_status: Label
@@ -22,40 +21,6 @@ func _matches_sect(n: Dictionary, sect: String) -> bool:
 	return String(n.desc).to_lower().contains(TREE_SECTS[sect].to_lower())
 
 
-func _tree_confirm(message: String, action: Callable) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "Thiên Bàn"
-	dialog.dialog_text = message
-	dialog.ok_button_text = "Đồng ý"
-	dialog.cancel_button_text = "Hủy"
-	tree_scr.add_child(dialog)
-	dialog.confirmed.connect(action)
-	dialog.visibility_changed.connect(func():
-		if not dialog.visible:
-			dialog.queue_free())
-	dialog.popup_centered()
-
-
-func _tree_slot_action(store: bool) -> void:
-	var slot := str(tree_slot.selected + 1)
-	var exists: bool = meta.presets.has(slot)
-	if not store and not exists:
-		tree_status.text = "Bộ %s chưa có dữ liệu." % slot
-		return
-	var action := func():
-		if store:
-			meta.store_preset(slot)
-		elif not meta.apply_preset(slot):
-			tree_status.text = "Bộ đã cũ hoặc thiếu Đạo Vận."
-			return
-		render_tree()
-		tree_status.text = ("Đã lưu bộ " if store else "Đã dùng bộ ") + slot
-	if exists:
-		_tree_confirm(("Ghi đè bộ %s?" if store else "Thay cây đang dùng bằng bộ %s?") % slot, action)
-	else:
-		action.call()
-
-
 func _tree_filter_update() -> void:
 	tree_results.clear()
 	tv.matches_filter.clear()
@@ -65,7 +30,7 @@ func _tree_filter_update() -> void:
 	for n in meta.tree.nodes:
 		if n.id == "goc" or (query != "" and not String(n.name).to_lower().contains(query)):
 			continue
-		if idx == 1 and not meta.can_unlock(n.id):
+		if idx == 1 and not meta.can_unlock_route(n.id):
 			continue
 		if idx == 2 and not meta.is_owned(n.id):
 			continue
@@ -148,22 +113,6 @@ func _build_tree() -> void:
 	sm_pad.add_child(t_summary)
 	tree_status = label("", 12, C_GOLD)
 	lv.add_child(tree_status)
-	var slots := HBoxContainer.new()
-	lv.add_child(slots)
-	tree_slot = OptionButton.new()
-	for i in 3:
-		tree_slot.add_item("Bộ %d" % (i + 1))
-	tree_slot.size_flags_horizontal = SIZE_EXPAND_FILL
-	slots.add_child(tree_slot)
-	slots.add_child(btn("Lưu", func(): _tree_slot_action(true)))
-	slots.add_child(btn("Dùng", func(): _tree_slot_action(false)))
-	var reset := btn("Tẩy Tủy", func():
-		_tree_confirm("Hoàn toàn bộ Đạo Vận đã dùng trên cây?", func():
-			meta.reset_tree()
-			render_tree()))
-	reset.tooltip_text = "Đặt lại cây và hoàn toàn bộ Đạo Vận"
-	reset.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5))
-	slots.add_child(reset)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -217,8 +166,13 @@ func _build_tree() -> void:
 	bar.add_child(btn("Về gốc", func(): tv.reset_view()))
 	tv = TreeView.new()
 	tv.meta = meta
+	tv.unlock_beat.connect(sfx.play_unlock_beat)
 	tv.size_flags_vertical = SIZE_EXPAND_FILL
 	tv.size_flags_horizontal = SIZE_EXPAND_FILL
+	tv.pin_requested.connect(func(id: String):
+		meta.target = "" if meta.target == id else id
+		meta.save_profile()
+		render_tree())
 	tv.node_selected.connect(func(_id): render_tree())
 	var backdrop := TextureRect.new()
 	backdrop.texture = preload("res://assets/backgrounds/bg_inheritance_tree.png")
@@ -230,7 +184,7 @@ func _build_tree() -> void:
 	backdrop.add_child(full(tv))
 	var foot := HBoxContainer.new()
 	right.add_child(foot)
-	foot.add_child(label("   Kéo để di chuyển  ·  Cuộn để thu phóng  ·  Nhấn tên nhánh để xem gần", 12))
+	foot.add_child(label("   Kéo để di chuyển  ·  Cuộn để thu phóng  ·  Chuột phải để ghim hoặc bỏ ghim", 12))
 	foot.add_spacer(false)
 	tree_pin = btn("", func(): _tree_jump(meta.target))
 	tree_pin.clip_text = true
@@ -314,18 +268,18 @@ func render_tree() -> void:
 		t_detail.add_child(rich("Nguyên Anh · 50 nút mở Đại Đạo\nHóa Thần · 70 nút bật Vạn Kiếp\nLuyện Hư · 90 nút mở biến thể Đại Đạo\nĐại Thừa · 100 nút mở Nhất Mạch\nPhi Thăng · 109 nút mở hào quang",12))
 		t_detail.add_child(rich("[color=#ffda83]Giá vàng · Đủ điểm[/color]    [color=#ff9484]Giá đỏ · Thiếu điểm[/color]", 12))
 		t_detail.add_child(rich("Vòng đơn · Tiểu    Vòng đôi · Trung    Thoi · Đại", 11))
-	if st == "avail":
+	if st in ["avail", "locked"] and route.cost >= 0:
 		# Dùng cùng giới hạn và cách gộp với ván chơi, kể cả khi đã có bonus cùng loại.
 		var before := {}
 		for line in meta.summary():
 			before[line[0]] = line[1]
-		for line in BonusTree.summary(BonusTree.mods(meta.tree, meta.owned + [n.id])):
+		for line in BonusTree.summary(BonusTree.mods(meta.tree, meta.owned + route.edges.keys().filter(func(key): return not meta.is_owned(key)))):
 			if before.has(line[0]) and before[line[0]] != line[1]:
 				t_detail.add_child(rich("%s  ·  %s → [color=#ffda83]%s[/color]" % [line[0], before[line[0]], line[1]], 12))
 	if unlock_pid != "" and VK.PASSIVES.has(unlock_pid): # nói luôn bị động mới làm gì
-		t_detail.add_child(rich("[color=%s]%s[/color]" % [MUTED, Passives.tooltip(unlock_pid, 0)], 11))
+		t_detail.add_child(rich("[color=%s]%s[/color]" % [MUTED, Passives.tooltip(unlock_pid)], 11))
 	if n.id != "goc":
-		if st != "soon" and st != "owned":
+		if st == "locked" and route.cost >= 0:
 			var gap := maxi(0, route.cost - meta.dao_van)
 			var cost_text := "Cả lộ trình · %d Đạo Vận" % route.cost
 			if gap > 0:
@@ -338,43 +292,28 @@ func render_tree() -> void:
 			parts.append("[color=%s]%s %s[/color]" % [GOOD if meta.is_owned(r) else BAD, "✓" if meta.is_owned(r) else "✗", meta.nodes[r].name])
 		var joiner := " và " if req.has("all") else " hoặc "
 		t_detail.add_child(rich("[color=%s]Yêu cầu:[/color] %s" % [MUTED, joiner.join(parts)], 12))
-		if st == "locked":
-			for key in route.edges:
-				if not meta.is_owned(key) and meta.reqs_met(key):
-					var step := btn("Đến " + meta.nodes[key].name, _tree_jump.bind(key))
-					step.clip_text = true
-					t_detail.add_child(step)
-					break
 		var b: Button
 		if st == "owned":
-			b = btn("Hoàn %d Đạo Vận" % n.cost, func():
-				meta.refund_node(n.id)
-				render_tree(), meta.can_refund(n.id))
-			if b.disabled:
-				b.text = "Đã mở · Có nút phụ thuộc"
-		elif st == "soon":
+			b = btn("Đã mở", func(): pass, false)
+		elif st == "soon" or route.cost < 0:
 			b = btn("Sắp có", func(): pass, false)
 		else:
 			var nid: String = n.id
 			var do_unlock := func():
-				if meta.unlock(nid):
-					tv.flash_id = nid
-					tv.flash = 1.0
-					sfx.play("unlock")
+				var previous := {}
+				for key in route.edges:
+					if not meta.is_owned(key):
+						previous[key] = meta.state(key)
+				if meta.unlock_route(nid):
+					tv.play_unlock(nid, route.edges, previous, sfx.low_flash)
 				render_tree()
-			b = btn("Mở · %d Đạo Vận" % int(n.cost), do_unlock, meta.can_unlock(nid))
+			var text := "Mở cả lộ trình" if st == "locked" else "Mở"
+			b = btn("%s · %d Đạo Vận" % [text, route.cost], do_unlock, route.cost <= meta.dao_van)
+			b.tooltip_text = "Đã mở sẽ không thể hoàn Đạo Vận."
 			if not b.disabled:
 				primary(b, Color(reg.color), Color(0.06, 0.05, 0.04))
 		b.custom_minimum_size.y = 44
-		var actions := HBoxContainer.new()
-		t_detail.add_child(actions)
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		actions.add_child(b)
-		if st != "soon" and (st != "owned" or meta.target == n.id):
-			actions.add_child(btn("Bỏ ghim" if meta.target == n.id else "Ghim", func():
-				meta.target = "" if meta.target == n.id else n.id
-				meta.save_profile()
-				render_tree()))
+		t_detail.add_child(b)
 	# tổng hợp
 	for c in t_summary.get_children():
 		t_summary.remove_child(c)

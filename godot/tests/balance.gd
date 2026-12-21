@@ -12,10 +12,10 @@ var skill_stats := {} # id → [số ván có skill, số ván thắng] (chỉ p
 const VARIANTS := [
 	# tên, HP yêu, sát thương yêu, thưởng gốc, thưởng mỗi đợt, cây đầy?, phẩm bật?
 	# (số yêu theo đợt dùng mặc định VK.COUNT_PER_WAVE). Nền = tắt phẩm (mọi đệ tử Ngoại môn).
-	["Nền (tắt phẩm), cây trống", 4.2, 1.26, 15, 4, false, false],
-	["Nền (tắt phẩm), cây đầy", 4.2, 1.26, 15, 4, true, false],
-	["Có phẩm, cây trống", 4.2, 1.26, 15, 4, false, true],
-	["Có phẩm, cây đầy", 4.2, 1.26, 15, 4, true, true],
+	["Nền (tắt phẩm), cây trống", 3.8, 1.15, 15, 4, false, false],
+	["Nền (tắt phẩm), cây đầy", 3.8, 1.15, 15, 4, true, false],
+	["Có phẩm, cây trống", 3.8, 1.15, 15, 4, false, true],
+	["Có phẩm, cây đầy", 3.8, 1.15, 15, 4, true, true],
 ]
 
 

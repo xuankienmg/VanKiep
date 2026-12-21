@@ -32,36 +32,43 @@ static func unit_tk(u) -> String:
 	return id if VK.ACTIVES.has(id) else String(pool(String(u.sect))[0])
 
 
+## Bậc tuyệt kĩ của u: theo cảnh giới (VK.SKILL_BASE_LV + realm) + 1 nếu đã nhận thẻ Thăng Cấp (u.tk_up). Không còn cấp
+## riêng tăng qua hợp thành (2026-12-21).
 static func unit_lv(u) -> int:
-	return clampi(int(u.get("tk_lv", 1)), 1, VK.TK_MAX_LV)
+	return clampi(VK.SKILL_BASE_LV + int(u.get("realm", 0)) + int(u.get("tk_up", 0)), 1, VK.TK_MAX_LV)
+
+
+## Số bậc cộng thêm từ thẻ Thăng Cấp (0/1).
+static func unit_up(u) -> int:
+	return clampi(int(u.get("tk_up", 0)), 0, 1)
 
 
 static func tk_name(id: String) -> String:
 	return String(VK.ACTIVES[id].name)
 
 
-## Hệ số sức mạnh theo cấp: +20% mỗi cấp trên 1.
+## Hệ số sức mạnh theo bậc: +20% mỗi bậc trên 1 (Luyện Khí = bậc 3 = ×1,4).
 static func power(lv: int) -> float:
 	return 1.0 + 0.2 * float(clampi(lv, 1, VK.TK_MAX_LV) - 1)
 
 
-## Hồi chiêu theo cấp: −5% mỗi cấp trên 1.
+## Hồi chiêu theo bậc: −5% mỗi bậc trên 1.
 static func cd(id: String, lv: int) -> float:
 	return float(VK.ACTIVES[id].cd) * (1.0 - 0.05 * float(clampi(lv, 1, VK.TK_MAX_LV) - 1))
 
 
-## Tuyệt kĩ sau khi d hợp vào t: [id, cấp]. Cùng chiêu → lên 1 cấp từ cấp cao hơn (trần TK_MAX_LV);
-## khác chiêu → giữ chiêu cấp cao hơn, bằng cấp giữ của người nhận t.
+## Tuyệt kĩ sau khi d hợp vào t: [id, tk_up]. Hợp thành không tăng bậc. Cùng chiêu → giữ Thăng Cấp nếu một bên có;
+## khác chiêu → giữ chiêu của t, trừ khi chỉ d đã Thăng Cấp thì lấy chiêu (và Thăng Cấp) của d.
 static func merged(t, d) -> Array:
 	var ta: String = unit_tk(t)
-	var la: int = unit_lv(t)
+	var ua: int = unit_up(t)
 	var tb: String = unit_tk(d)
-	var lb: int = unit_lv(d)
+	var ub: int = unit_up(d)
 	if ta == tb:
-		return [ta, mini(VK.TK_MAX_LV, maxi(la, lb) + 1)]
-	if lb > la:
-		return [tb, lb]
-	return [ta, la]
+		return [ta, maxi(ua, ub)]
+	if ub > ua:
+		return [tb, ub]
+	return [ta, ua]
 
 
 # ---------- Hoá tuyệt kĩ (VK.TK_HOA) ----------
@@ -143,11 +150,11 @@ static func unit_buffs(u) -> Array:
 	return u.get("tk_buffs", []).map(func(e): return String(e.id))
 
 
-## Buff b có tác dụng với chiêu tk ở cấp lv không (Thăng Cấp cần chưa tối đa; Quảng Vực / Bạo Phát theo kind).
-static func buff_ok(tk: String, b: String, lv: int) -> bool:
+## Buff b có tác dụng với chiêu tk không; up = số Thăng Cấp đã nhận (Thăng Cấp chỉ một lần; Quảng Vực / Bạo Phát theo kind).
+static func buff_ok(tk: String, b: String, up: int) -> bool:
 	var kind := String(VK.ACTIVES[tk].kind)
 	match b:
-		"lv": return lv < VK.TK_MAX_LV
+		"lv": return up < 1
 		"area": return VK.TKB_AREA_FIELDS.has(kind)
 		"crit": return VK.TKB_CRIT_KINDS.has(kind)
 	return VK.TK_BUFFS.has(b)
@@ -156,7 +163,7 @@ static func buff_ok(tk: String, b: String, lv: int) -> bool:
 ## Buff hợp lệ đầu tiên (thứ tự VK.TK_BUFFS, bỏ lv) chưa có trong own; "" nếu hết.
 static func _first_free_buff(tk: String, own: Array) -> String:
 	for b in VK.TK_BUFFS:
-		if b != "lv" and not own.has(b) and buff_ok(tk, b, 1):
+		if b != "lv" and not own.has(b) and buff_ok(tk, b, 0):
 			return b
 	return ""
 
@@ -173,12 +180,12 @@ static func _resolve_buffs(tk: String, buffs: Array) -> Dictionary:
 	var kept := PackedStringArray()
 	var own: Array = []
 	for e in buffs:
-		if buff_ok(tk, String(e.id), 1):
+		if buff_ok(tk, String(e.id), 0):
 			out.append(e.duplicate())
 			own.append(String(e.id))
 			kept.append(String(e.id))
 	for e in buffs:
-		if buff_ok(tk, String(e.id), 1):
+		if buff_ok(tk, String(e.id), 0):
 			continue
 		var nb := _first_free_buff(tk, own)
 		replacements[String(e.id)] = nb
@@ -199,7 +206,7 @@ static func transform_result(u, card: String, realm: int) -> Dictionary:
 	if gift != "":
 		result.buffs.append({"id": gift, "realm": realm})
 	var state := {
-		"tk": target, "tk_lv": mini(VK.TK_MAX_LV, unit_lv(u) + int(change)),
+		"tk": target, "tk_up": unit_up(u), "realm": int(u.get("realm", 0)),
 		"tk_hoa": not change or is_hoa(u), "tk_hoa_realm": u.get("tk_hoa_realm", 0) if change else realm,
 		"tk_buffs": result.buffs,
 	}
@@ -209,7 +216,7 @@ static func transform_result(u, card: String, realm: int) -> Dictionary:
 static func transform_preview(u, card: String, realm: int) -> Dictionary:
 	var result := transform_result(u, card, realm)
 	var state: Dictionary = result.state
-	var stats := unit_preview(state, state.tk_lv)
+	var stats := unit_preview(state, unit_lv(state))
 	var notes := PackedStringArray()
 	if card != "tkh" and is_hoa(u):
 		notes.append("Vẫn giữ Hoá")
@@ -226,7 +233,7 @@ static func transform_preview(u, card: String, realm: int) -> Dictionary:
 			notes.append("Thay · %s → %s" % [buff_name(old), buff_name(replacement)])
 	if result.gift != "":
 		notes.append("Nhận thêm · " + buff_name(result.gift))
-	return {"title": unit_tk_name(state), "lv": state.tk_lv, "cd": stats.cd, "detail": stats.detail, "notes": notes}
+	return {"title": unit_tk_name(state), "lv": unit_lv(state), "cd": stats.cd, "detail": stats.detail, "notes": notes}
 
 
 ## Buff sau khi d hợp vào t (luật cách (a)): nguồn chỉ góp buff nhận ở mốc ≤ cảnh giới của đích; giữ buff đích trước,
@@ -252,14 +259,14 @@ static func merged_buffs(t, d, tk: String) -> Dictionary:
 
 ## Thẻ tuyệt kĩ của một lượt đột phá (rút bằng r = Game.boon_rng): Tăng lực · Hoá ("tkh"; đã Hoá thì Tăng lực khác) ·
 ## Đổi chiêu. Thiếu buff thì bù bằng Đổi chiêu sang chiêu còn lại. Thẻ: "tkb:<buff>", "tkh", "tks:<tk>" hoặc
-## "tks:<tk>+<buff>" (đổi chiêu khi đã tối đa cấp và còn ô: tặng thêm buff). Không trùng thẻ.
+## "tks:<tk>+<buff>" (đổi chiêu khi còn ô: tặng thêm buff). Không trùng thẻ.
 static func offer_tk(u, r: RandomNumberGenerator) -> Array:
 	var tk := unit_tk(u)
-	var lv := unit_lv(u)
+	var up := unit_up(u)
 	var own := unit_buffs(u)
 	var cand: Array = []
 	for b in VK.TK_BUFFS:
-		if own.has(b) or not buff_ok(tk, b, lv):
+		if own.has(b) or not buff_ok(tk, b, up):
 			continue
 		cand.append(b) # đủ ô buff vẫn rút được: chọn thì thay một buff cũ (Game.pick_boon replace)
 	var cards: Array = []
@@ -278,12 +285,11 @@ static func offer_tk(u, r: RandomNumberGenerator) -> Array:
 		var s: String = others[k]
 		others.remove_at(k)
 		var c := "tks:" + s
-		if lv >= VK.TK_MAX_LV:
-			var kept: Array = fix_buffs(s, u.get("tk_buffs", [])).map(func(e): return String(e.id))
-			if kept.size() < VK.TK_BUFF_SLOTS:
-				var g := _first_free_buff(s, kept)
-				if g != "":
-					c += "+" + g
+		var kept: Array = fix_buffs(s, u.get("tk_buffs", [])).map(func(e): return String(e.id))
+		if kept.size() < VK.TK_BUFF_SLOTS: # đổi chiêu còn ô thì tặng thêm buff
+			var g := _first_free_buff(s, kept)
+			if g != "":
+				c += "+" + g
 		cards.append(c)
 	if cards.size() > 3:
 		cards.resize(3)
@@ -298,7 +304,7 @@ static func buff_name(b: String) -> String:
 ## Mô tả một buff với chiêu tk.
 static func buff_text(b: String, tk: String) -> String:
 	match b:
-		"lv": return "Tăng một cấp tuyệt kỹ."
+		"lv": return "Tuyệt kỹ mạnh thêm một bậc: +%s sức mạnh, −%s hồi chiêu. Chỉ nhận một lần." % [_pct(0.2), _pct(0.05)]
 		"cd": return "Giảm %s thời gian hồi chiêu. Đầu trận, dùng tuyệt kỹ sớm hơn %s giây." % [_pct(1.0 - VK.TKB_CD), num(VK.TKB_FIRST)]
 		"pow":
 			var effect: String = {
@@ -322,8 +328,8 @@ static func buff_text(b: String, tk: String) -> String:
 ## Tiêu đề + mô tả một thẻ tuyệt kĩ cho đệ tử u: [tiêu đề, mô tả].
 static func card_text(card: String, u) -> Array:
 	var tk := unit_tk(u)
-	var lv := unit_lv(u)
 	if card == "tkh" or card.begins_with("tks:"):
+
 		var preview := transform_preview(u, card, int(u.get("realm", 0)))
 		var tag := "Hoá" if card == "tkh" else "Đổi chiêu"
 		return [tag + " · " + preview.title, "\n".join(preview.notes) + ("\n" if not preview.notes.is_empty() else "") + preview.detail]
@@ -331,7 +337,7 @@ static func card_text(card: String, u) -> Array:
 		var b := card.substr(4)
 		var title := "Tăng lực · %s" % buff_name(b)
 		if b == "lv":
-			return [title, "%s Lv%d → Lv%d" % [unit_tk_name(u), lv, lv + 1]]
+			return [title, buff_text(b, tk)]
 		if unit_buffs(u).size() >= VK.TK_BUFF_SLOTS:
 			return [title, buff_text(b, tk) + "\nĐã đủ %d tăng lực. Chọn một tăng lực để thay." % VK.TK_BUFF_SLOTS]
 		return [title, buff_text(b, tk)]
@@ -399,11 +405,11 @@ static func text(id: String, lv: int) -> String:
 	return "CD %ss · %s" % [num(cd(id, lv)), effect_text(id, lv)]
 
 
-## Tooltip: tên, rồi từng cấp Lv1–5 (▸ đánh dấu cấp hiện tại).
-static func tooltip(id: String, lv: int) -> String:
+## Tooltip: tên, rồi từng cảnh giới (▸ đánh dấu cảnh giới hiện tại; realm < 0: không đánh dấu).
+static func tooltip(id: String, realm := -1) -> String:
 	var lines := [tk_name(id)]
-	for l in range(1, VK.TK_MAX_LV + 1):
-		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, text(id, l)])
+	for r in VK.REALMS.size():
+		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.REALMS[r], text(id, VK.SKILL_BASE_LV + r)])
 	return "\n".join(lines)
 
 
@@ -485,7 +491,8 @@ static func buff_preview(u, added: String, removed := "") -> Array:
 	var preview := []
 	for upgraded in [false, true]:
 		var buffs: Array = after if upgraded else before
-		var lv := mini(VK.TK_MAX_LV, unit_lv(u) + int(upgraded and added == "lv"))
+		var lv := mini(VK.TK_MAX_LV, unit_lv(u) + int(upgraded and added == "lv" and unit_up(u) == 0))
+
 		var a := _area(params(id, is_hoa(u)), buffs)
 		var first := added == "first_power"
 		var pw := _preview_power(a, lv, buffs, first, added == "crit" and upgraded)

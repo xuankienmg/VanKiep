@@ -19,6 +19,36 @@ func _initialize() -> void:
 	root.add_child(main)
 
 
+func check_skill_chimes() -> void:
+	var sfx = main.sfx
+	var tv = main.tv
+	var profile = preload("res://scripts/meta.gd").new("")
+	var edges: Dictionary = profile.route("hs.dao_van").edges
+	main.show_screen("tree")
+	# Tua thời gian của cây trong một khung, bỏ giới hạn 45 ms của bộ trộn.
+	var pitch := 0.0
+	for i in 7:
+		sfx.last_played.erase("skill_chime")
+		var index: int = sfx.next_player
+		if i == 0:
+			tv.play_unlock("hs.dao_van", edges, {"hs.dao_van": "locked", "kim.tu_bao": "avail"}, false)
+		else:
+			tv._process(tv.STEP_TIME)
+		var player: AudioStreamPlayer = sfx.players[index]
+		check(player.stream == sfx.streams.skill_chime and player.bus == "UI", "Thiếu tiếng ngọc ở bước %d" % i)
+		check(player.pitch_scale > pitch, "Cao độ phải tăng ở bước %d" % i)
+		pitch = player.pitch_scale
+		check(sfx.last_played.has("skill_finish") == (i == 6), "Chỉ phát âm kết ở đích")
+		check(not sfx.last_played.has("unlock"), "Cây không dùng lại tiếng chiêu mộ")
+		for p in sfx.players:
+			p.stop()
+	sfx.last_played.erase("skill_chime")
+	sfx.last_played.erase("skill_finish")
+	tv.play_unlock("kim.tu_bao", {}, {"kim.tu_bao": "avail"}, false)
+	check(sfx.last_played.has("skill_finish") and sfx.last_played.has("skill_chime") and not sfx.last_played.has("unlock"), "Mở lẻ dùng âm riêng")
+	main.show_screen("home")
+
+
 func _process(_d: float) -> bool:
 	if cleaning_up:
 		if f >= 2010:
@@ -37,6 +67,7 @@ func _process(_d: float) -> bool:
 				check(sfx.streams[k].resource_path.begins_with("res://assets/sfx/"), "âm %s không nạp từ file" % k)
 		check(sfx.get_child_count() == sfx.players.size() + 2, "Sai số player")
 		check(sfx.players.size() == 12, "Thiếu player hiệu ứng")
+		check_skill_chimes()
 		check(sfx.music.size() == 2 and sfx.music[0].playing, "Thiếu nhạc chuẩn bị")
 		for track in sfx.music:
 			check(track.bus == "Music" and track.stream.loop_end > 0, "Sai bus hoặc vòng lặp")

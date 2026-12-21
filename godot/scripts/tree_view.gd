@@ -2,6 +2,8 @@ extends Control
 ## Cây kĩ năng Tông Môn Truyền Thừa: 1 nút gốc giữa, 8 hướng. Kéo để di chuyển, cuộn để phóng to.
 
 signal node_selected(id: String)
+signal pin_requested(id: String)
+signal unlock_beat(step: int, last_step: int)
 
 const VK = preload("res://scripts/data.gd")
 const CAPTION_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
@@ -12,8 +14,16 @@ var selected := "goc"
 var route_edges: Dictionary = {}
 var matches_filter: Dictionary = {}
 var filtering := false
-var flash := 0.0
-var flash_id := ""
+const STEP_TIME := 0.23
+const BURST_TIME := 0.85
+var _arrivals := {}
+var _links := {}
+var _previous := {}
+var _destination := ""
+var _elapsed := 0.0
+var _beat := 0
+var _last_beat := 0
+var _low_flash := false
 var clock := 0.0
 var branch_boxes := {}
 const GOLD := Color("#ffda83")
@@ -106,17 +116,22 @@ func _gui_input(ev: InputEvent) -> void:
 			_zoom_at(ev.position, 1.1)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
 			_zoom_at(ev.position, 1.0 / 1.1)
+		elif ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed and not dragging:
+			_pick(ev.position, true)
 		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed:
 				dragging = true
 				drag_moved = 0.0
 			else:
 				dragging = false
+				mouse_default_cursor_shape = CURSOR_ARROW
 				if drag_moved < 6.0:
 					_pick(ev.position)
 	elif ev is InputEventMouseMotion and dragging:
 		offset += ev.relative
 		drag_moved += ev.relative.length()
+		if drag_moved >= 6.0:
+			mouse_default_cursor_shape = CURSOR_DRAG
 
 
 func focus_point(point: Vector2, scale_factor := 1.1) -> void:
@@ -124,23 +139,68 @@ func focus_point(point: Vector2, scale_factor := 1.1) -> void:
 	offset = (CENTER - point) * zoom
 
 
-func _pick(p: Vector2) -> void:
+func _pick(p: Vector2, pin := false) -> void:
 	for key in branch_boxes:
-		if branch_boxes[key].has_point(p):
+		if not pin and branch_boxes[key].has_point(p):
 			focus_point(layout_pos(meta.regions[key].angle, 3.6, 0.0), 1.0)
 			return
 	for n in meta.tree.nodes:
 		if to_screen(node_pos(n)).distance_to(p) <= node_size(n) * zoom / 2.0:
-			selected = n.id
-			node_selected.emit(n.id)
+			if pin:
+				if meta.target == n.id or meta.state(n.id) in ["locked", "avail"]:
+					pin_requested.emit(n.id)
+			else:
+				selected = n.id
+				node_selected.emit(n.id)
 			return
+
+
+## Chỉ trì hoãn phần hiển thị. Hồ sơ đã lưu toàn bộ các nút trước khi chạy.
+func play_unlock(id: String, edges: Dictionary, previous: Dictionary, low_flash: bool) -> void:
+	_destination = id
+	_previous = previous
+	_low_flash = low_flash
+	_elapsed = 0.0
+	_arrivals.clear()
+	_links = edges if previous.size() > 1 else {id: []}
+	_last_beat = roundi(_schedule(id) / STEP_TIME)
+	_beat = 0
+	unlock_beat.emit(0, _last_beat)
+	# Khi đang phóng to, chỉ chỉnh khung nếu đường sáng bị khuất.
+	var bounds := Rect2(node_pos(meta.nodes[id]), Vector2.ZERO)
+	for key in _arrivals:
+		bounds = bounds.expand(node_pos(meta.nodes[key]))
+	bounds = bounds.grow(68)
+	if size.x > 0 and size.y > 0 and not Rect2(Vector2.ZERO, size).encloses(Rect2(to_screen(bounds.position), bounds.size * zoom)):
+		focus_point(bounds.get_center(), minf(zoom, minf(size.x / bounds.size.x, size.y / bounds.size.y)))
+	queue_redraw()
+
+
+## Hai nhánh sáng song song. Nút giao đợi nhánh dài nhất đi tới.
+func _schedule(id: String) -> float:
+	if _arrivals.has(id):
+		return _arrivals[id]
+	var arrival := 0.0
+	for parent in _links[id]:
+		arrival = maxf(arrival, _schedule(parent) + STEP_TIME)
+	_arrivals[id] = arrival
+	return arrival
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
+		_arrivals.clear()
 		return
 	clock += delta
-	flash = maxf(0.0, flash - delta)
+	if not _arrivals.is_empty():
+		_elapsed += delta
+		# Các nhánh cùng sáng dùng chung một nốt, tránh chồng tiếng.
+		var step := mini(_last_beat, floori(_elapsed / STEP_TIME))
+		if step > _beat:
+			_beat = step
+			unlock_beat.emit(step, _last_beat)
+		if _elapsed >= _arrivals[_destination] + BURST_TIME:
+			_arrivals.clear()
 	if fit_pending and meta != null and size.x > 0.0 and size.y > 0.0:
 		reset_view()
 	queue_redraw()
@@ -154,7 +214,11 @@ func _get_tooltip(at_position: Vector2) -> String:
 		return ""
 	for n in meta.tree.nodes:
 		if to_screen(node_pos(n)).distance_to(at_position) <= node_size(n) * zoom / 2.0:
-			return "%s\n%s · %d Đạo Vận" % [n.name, n.desc, int(n.cost)]
+			var plan: Dictionary = meta.route(n.id)
+			if meta.is_owned(n.id) or plan.cost < 0:
+				return "%s\n%s" % [n.name, n.desc]
+			var hint := "bỏ ghim" if meta.target == n.id else "ghim"
+			return "%s\n%s\nCả lộ trình · %d Đạo Vận · Chuột phải để %s" % [n.name, n.desc, plan.cost, hint]
 	return ""
 
 
@@ -276,7 +340,17 @@ func _draw() -> void:
 			var q := to_screen(node_pos(meta.nodes[src]))
 			var active: bool = src in route_edges.get(n.id, [])
 			var tint := color_of(n)
-			if String(n.id).begins_with("ch.") and not active:
+			if _arrivals.has(n.id) and src in _links[n.id]:
+				var progress := clampf((_elapsed - float(_arrivals[src])) / STEP_TIME, 0, 1)
+				var head := q.lerp(p, progress)
+				draw_line(q, p, Color(GOLD, .25), 1.5, true)
+				if progress > 0:
+					draw_line(q, head, Color(GOLD, .24), 11 * zoom, true)
+					draw_line(q, head, GOLD, 3 * zoom, true)
+				if progress > 0 and progress < 1:
+					draw_line(q.lerp(p, maxf(0, progress - .35)), head, Color("#fff9da"), 4 * zoom, true)
+					draw_circle(head, 5 * zoom, Color("#fff6c4"))
+			elif String(n.id).begins_with("ch.") and not active:
 				draw_dashed_line(q, p, Color(GOLD, 0.5 if meta.is_owned(n.id) else 0.15), 1.3, 5)
 			elif meta.is_soon(n.id):
 				draw_dashed_line(q, p, Color(tint, 0.37), 1.3, 5)
@@ -306,14 +380,20 @@ func _draw_skill(n: Dictionary) -> void:
 	if not Rect2(Vector2.ZERO, size).grow(145).has_point(p):
 		return
 	var st: String = meta.state(n.id)
+	var animating := _arrivals.has(n.id)
+	var age := _elapsed - float(_arrivals.get(n.id, 0))
+	if animating and age < 0:
+		st = _previous.get(n.id, st)
 	var ready: bool = meta.can_unlock(n.id)
-	var missing: bool = st == "avail" and not ready
-	var muted: bool = filtering and not matches_filter.has(n.id) and n.id != "goc"
+	var missing: bool = not animating and st == "avail" and not ready
+	var muted: bool = not animating and filtering and not matches_filter.has(n.id) and n.id != "goc"
 	var alpha := 0.19 if muted else (0.46 if st == "soon" else 1.0)
 	var r := node_size(n) * zoom / 2
 	var tint := color_of(n)
 	var edge := Color("#697782") if st == "locked" or st == "soon" else (GOLD if ready else tint)
-	if n.id in route_edges and n.id != "goc":
+	if animating and age < 0:
+		edge = edge.darkened(.4)
+	elif animating or (n.id in route_edges and n.id != "goc"):
 		edge = GOLD
 	var diamond: bool = n.tier == "dai" and n.id != "goc"
 	if not muted and (ready or st == "owned"):
@@ -344,5 +424,24 @@ func _draw_skill(n: Dictionary) -> void:
 			draw_arc(p, r + 5 * zoom, angle, angle + 1.12, 20, Color.WHITE, 1.8, true)
 	if n.id == meta.target:
 		draw_colored_polygon(_polygon(p - Vector2(0, r + 9), 5, 4).slice(0, -1), GOLD)
-	if n.id == flash_id and flash > 0:
-		draw_arc(p, r + (1 - flash) * 58 * zoom, 0, TAU, 64, Color(GOLD, flash), 3 * flash, true)
+	if animating and age >= 0:
+		_draw_unlock(p, r, age, n.id == _destination)
+
+
+func _draw_unlock(p: Vector2, r: float, age: float, final_node: bool) -> void:
+	var progress := age / (BURST_TIME if final_node else .46)
+	if progress >= 1:
+		return
+	var fade := (1.0 - progress) * (.4 if _low_flash else 1.0)
+	var spread := (1.0 - pow(1.0 - progress, 3)) * (52 if final_node else 23) * zoom
+	draw_circle(p, r + 8 * zoom, Color(GOLD, .32 * fade))
+	draw_arc(p, r + spread, 0, TAU, 56, Color(GOLD, fade), 2.5 * zoom, true)
+	draw_arc(p, r + spread * .5, 0, TAU, 48, Color("#fff9d0", fade), 1.4, true)
+	if _low_flash:
+		return
+	var count := 16 if final_node else 8
+	for i in count:
+		var dir := Vector2.from_angle(TAU * i / count + .3 * progress)
+		var point := p + dir * (r + spread * (.8 + .28 * sin(i * 7.0)))
+		draw_line(point - dir * 9 * zoom * fade, point, Color(GOLD, fade), 1.5, true)
+		draw_circle(point, 2.3 * zoom * fade, Color("#fffce0", fade))

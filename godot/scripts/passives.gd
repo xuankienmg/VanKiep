@@ -98,6 +98,7 @@ static func fx_at(id: String, lv: int) -> Array:
 				for k in ["pct", "flat"]:
 					if a.has(k):
 						c[k] = float(a[k]) * f
+		c.erase("dai_thanh") # dữ liệu Đại Thành cũ trong fx5: không còn dùng
 		out.append(c)
 	return out
 
@@ -107,60 +108,17 @@ static func fx_at(id: String, lv: int) -> Array:
 static var Q_SKILL := [1.0, 1.0, 1.2, 1.4]
 
 
-## Bình cảnh cấp bị động (spec v2 §5.3) theo cảnh giới [Luyện Khí, Trúc Cơ, Kết Đan]: cấp lưu trong u.skills vẫn tăng
-## khi hợp thành, nhưng cấp có hiệu lực = min(cấp, LV_CAP[realm]). Mặc định [5, 5, 5] = tắt; nhóm thử nghiệm [3, 5, 5].
-## (Spec đặt tên Game.PASSIVE_LV_CAP; đặt ở đây để trận, UI, xem trước và Game.skill_bonus dùng chung một hàm.)
-static var LV_CAP := [5, 5, 5]
-## Trường không nhân khi Đại Thành dù nằm trong PRIMARY (ngưỡng kích hoạt giữ nguyên, §5.4).
-const DAI_THANH_SKIP := ["threshold"]
+## Bậc bị động theo cảnh giới (kĩ năng không còn cấp riêng, 2026-12-21): Luyện Khí = VK.SKILL_BASE_LV (mức Lv3 cũ),
+## mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5), trần MAX_LV.
+static func realm_lv(realm: int) -> int:
+	return clampi(VK.SKILL_BASE_LV + realm, 1, VK.MAX_LV)
 
 
-## Cấp có hiệu lực của bị động id trên u (0 nếu không có).
+## Bậc có hiệu lực của bị động id trên u (0 nếu không sở hữu): theo cảnh giới, không theo số lần hợp thành.
 static func eff_lv(u, id: String) -> int:
-	var lv: int = mini(VK.MAX_LV, int(u.get("skills", {}).get(id, 0)))
-	return mini(lv, int(LV_CAP[clampi(int(u.get("realm", 0)), 0, LV_CAP.size() - 1)]))
-
-
-## Bị động id của u đang Đại Thành: u đã Kết Đan và cấp hiệu lực = Lv5.
-static func is_dai_thanh(u, id: String) -> bool:
-	return int(u.get("realm", 0)) >= 2 and eff_lv(u, id) >= VK.MAX_LV
-
-
-## Hiệu ứng ở cấp lv, có Đại Thành (dt) nếu lv = 5: trường chính × VK.DAI_THANH_K (trừ DAI_THANH_SKIP, trường số nguyên),
-## hoặc giá trị "dai_thanh" khai báo riêng trong fx5. Xác suất ≤ 100%, làm chậm ≤ 90% (trần cộng dồn áp lúc dùng).
-static func fx_dt(id: String, lv: int, dt: bool) -> Array:
-	var out: Array = fx_at(id, lv)
-	var raw: Array = VK.PASSIVES[id].fx5
-	for i in out.size():
-		var c: Dictionary = out[i]
-		var over: Dictionary = c.get("dai_thanh", {})
-		c.erase("dai_thanh")
-		if not dt or lv < VK.MAX_LV:
-			continue
-		if over.is_empty() and i < raw.size():
-			over = raw[i].get("dai_thanh", {})
-		dt_apply(c, over)
-	return out
-
-
-## Áp Đại Thành lên một hiệu ứng c (Lv5): over không rỗng thì đè giá trị khai báo, rỗng thì nhân trường chính.
-static func dt_apply(c: Dictionary, over: Dictionary) -> void:
-	if not over.is_empty():
-		for k in over:
-			c[k] = over[k]
-		return
-	var keys: Array = PRIMARY.get(c.type, [])
-	if c.type == "thorns":
-		keys = ["pct", "flat"]
-	elif c.type == "slow_override":
-		keys = ["amt"]
-	for k in keys:
-		if c.has(k) and not INT_KEYS.has(k) and not DAI_THANH_SKIP.has(k):
-			c[k] = float(c[k]) * VK.DAI_THANH_K
-	if c.has("rate"):
-		c.rate = minf(float(c.rate), 1.0)
-	if c.type in ["slow_override", "hit_slow_attacker"] and c.has("amt"):
-		c.amt = minf(float(c.amt), 0.9)
+	if not u.get("skills", {}).has(id):
+		return 0
+	return realm_lv(int(u.get("realm", 0)))
 
 
 static func effects(u) -> Array:
@@ -172,7 +130,7 @@ static func effects(u) -> Array:
 		var lv: int = eff_lv(u, id)
 		if lv <= 0:
 			continue
-		for e in fx_dt(id, lv, is_dai_thanh(u, id)):
+		for e in fx_at(id, lv):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
 			var factor := qm * (1.25 if u.get("evolved","") == id else 1.0)
@@ -341,16 +299,15 @@ static func fx_text(e: Dictionary) -> String:
 	return ""
 
 
-## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng đang có
-## ở cấp lv (fx_at). own = Passives.stat_active(u, id).
-## dt = đang Đại Thành (is_dai_thanh): mô tả theo giá trị thật sau khi nhân.
-static func summary(id: String, lv: int, own: bool, dt := false, evolved := false) -> String:
+## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng ở bậc lv
+## (bậc = realm_lv(cảnh giới), xem fx_at). own = Passives.stat_active(u, id). evolved = đã Tiến hoá (×1,25).
+static func summary(id: String, lv: int, own: bool, evolved := false) -> String:
 	var parts := []
 	var st := stat_note(id, lv, own)
 	if st != "":
 		parts.append(st)
 	var texts := []
-	for e in fx_dt(id, lv, dt):
+	for e in fx_at(id, lv):
 		if evolved:
 			_q_scale(e, 1.25)
 		texts.append(fx_text(e))
@@ -358,20 +315,19 @@ static func summary(id: String, lv: int, own: bool, dt := false, evolved := fals
 	return " · ".join(parts)
 
 
-## Chữ mô tả đủ của skill id ở cấp lv (dùng cho tooltip): chỉ số mỗi cấp + hiệu ứng từng cấp (đánh dấu cấp hiện tại).
-static func tooltip(id: String, lv: int) -> String:
+## Chữ mô tả đủ của skill id (tooltip): hiệu ứng ở từng cảnh giới, đánh dấu cảnh giới hiện tại (realm < 0: không đánh dấu).
+static func tooltip(id: String, realm := -1) -> String:
 	var p: Dictionary = VK.PASSIVES[id]
-	var per := stat_text(id, 1)
-	var lines := (["Mỗi cấp: %s" % per] if per != "" else []) + ["Hiệu ứng mạnh dần theo cấp:"]
-	for l in range(1, VK.MAX_LV + 1):
+	var lines := ["Mạnh dần theo cảnh giới:"]
+	var has_stat := false
+	for r in VK.REALMS.size():
+		var lv := realm_lv(r)
+		var st := stat_text(id, lv)
+		has_stat = has_stat or st != ""
 		var texts := []
-		for e in fx_at(id, l):
+		for e in fx_at(id, lv):
 			texts.append(fx_text(e))
-		lines.append("%s Lv%d: %s" % ["▸" if l == lv else "  ", l, "; ".join(texts)])
-	var dtt := []
-	for e in fx_dt(id, VK.MAX_LV, true):
-		dtt.append(fx_text(e))
-	lines.append("%s Đại Thành (Lv5 khi Kết Đan): %s" % ["▸" if lv > VK.MAX_LV else "  ", "; ".join(dtt)])
-	if p.tier != "truc_co_hanh" and per != "":
+		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.REALMS[r], "; ".join(([st] if st != "" else []) + texts)])
+	if p.tier != "truc_co_hanh" and has_stat:
 		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
 	return "\n".join(lines)

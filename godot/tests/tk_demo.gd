@@ -221,7 +221,6 @@ func _unit(G, sect: String, el: String, tk: String, pos: float, row: float) -> D
 	u.pts = 2
 	u.skills = {} # không bị động: chỉ thấy tuyệt kĩ
 	u.tk = tk
-	u.tk_lv = 1
 	u.pos = pos
 	u.row = row
 	return u

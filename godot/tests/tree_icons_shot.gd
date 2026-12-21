@@ -55,36 +55,71 @@ func capture() -> void:
 	main.tv.reset_view()
 	await snap("tree-overview.png")
 	if "--dial" in OS.get_cmdline_user_args():
-		main._tree_slot_action(true)
-		var restored := Meta.new(test_path)
-		assert(restored.presets["1"] == main.meta.owned)
+		main.meta.dao_van = 100
 		main.tree_search.text = "Đạo Tâm"
 		main._tree_filter_update()
 		main._tree_next()
 		assert(main.tv.selected == "hs.dao_van")
 		main.tree_search.text = ""
-		main.meta.target = "hs.dao_van"
+		var right := InputEventMouseButton.new()
+		right.button_index = MOUSE_BUTTON_RIGHT
+		right.pressed = true
+		right.position = main.tv.to_screen(main.tv.node_pos(main.meta.nodes["hs.dao_van"]))
+		main.tv._gui_input(right)
+		assert(main.meta.target == "hs.dao_van")
+		main.tv._gui_input(right)
+		assert(main.meta.target == "")
+		main.tv._gui_input(right)
 		main.tv.reset_view()
 		main.render_tree()
 		await snap("tree-route.png")
-		main.meta.reset_tree()
-		main._tree_slot_action(false)
-		var dialog = main.tree_scr.get_child(-1)
-		assert(dialog is ConfirmationDialog)
-		dialog.confirmed.emit()
-		dialog.hide()
-		assert(main.meta.owned.size() == 7 and main.meta.dao_van == 7)
-		main.meta.target = ""
+		var buy = main.t_detail.get_child(-1)
+		assert(buy is Button and not buy.disabled)
+		buy.pressed.emit()
+		main.tv.set_process(false)
+		var times: Dictionary = main.tv._arrivals
+		assert(times["goc"] == 0.0)
+		for key in main.tv._links:
+			for parent in main.tv._links[key]:
+				assert(times[parent] < times[key])
+		main.tv._process(main.tv.STEP_TIME * 2.5)
+		await snap("tree-light-path.png")
+		main.tv._process(times["hs.dao_van"] - main.tv._elapsed + 0.18)
+		await snap("tree-light-final.png")
+		main.tv._process(1.0)
+		assert(times.is_empty())
+		main.tv.set_process(true)
+		var restored := Meta.new(test_path)
+		assert(restored.is_owned("hs.dao_van") and restored.target == "")
 		main.tree_filter.select(1)
 		main._tree_filter_update()
 		assert(main.tree_results.size() > 0)
 		for key in main.tree_results:
-			assert(main.meta.can_unlock(key))
+			assert(main.meta.can_unlock_route(key))
+		for key in main.tree_results:
+			if main.meta.can_unlock(key):
+				main.tv.selected = key
+				main.render_tree()
+				main.t_detail.get_child(-1).pressed.emit()
+				assert(main.tv._arrivals.size() == 1 and main.tv._arrivals[key] == 0.0)
+				main.tv._process(1.0)
+				break
 		main.tree_filter.select(0)
 		for n in main.meta.tree.nodes:
 			main.tv.selected = n.id
 			main.render_tree()
-		print("Thiên Bàn: đã kiểm tra 116 nút, tìm kiếm, lọc và đổi bộ.")
+		var left := InputEventMouseButton.new()
+		left.button_index = MOUSE_BUTTON_LEFT
+		left.pressed = true
+		main.tv._gui_input(left)
+		var motion := InputEventMouseMotion.new()
+		motion.relative = Vector2(12, 0)
+		main.tv._gui_input(motion)
+		assert(main.tv.mouse_default_cursor_shape == Control.CURSOR_DRAG)
+		left.pressed = false
+		main.tv._gui_input(left)
+		assert(main.tv.mouse_default_cursor_shape == Control.CURSOR_ARROW)
+		print("Thiên Bàn: đã kiểm tra tìm kiếm, lọc, kéo, ghim và mở lộ trình.")
 	main.tv.zoom = 1.2
 	main.tv.selected = "cc.kiem_toc"
 	main.tv.offset = -(main.tv.node_pos(main.meta.nodes["cc.kiem_toc"]) - main.tv.CENTER) * main.tv.zoom
@@ -124,7 +159,7 @@ func capture() -> void:
 		main.meta.trials = ["kn.blood","kn.storm","kn.boss"]
 		main.meta.save_profile()
 		var loaded := Meta.new(test_path)
-		assert(loaded.variant and loaded.peak == 112 and loaded.way == "arts" and loaded.run_mods().trial_bonus == 90)
+		assert(loaded.variant and loaded.peak == loaded.tree.nodes.filter(func(n): return n.id != "goc" and not loaded.is_soon(n.id)).size() and loaded.way == "arts" and loaded.run_mods().trial_bonus == 90)
 		main.show_screen("home")
 		main._open_paths()
 		await snap("tree-paths.png")
@@ -166,4 +201,7 @@ func capture() -> void:
 		for tick in 7:
 			main.bview.battle.step()
 		await snap("tree-companions.png")
+	main.queue_free()
+	await process_frame
+	await process_frame
 	quit()

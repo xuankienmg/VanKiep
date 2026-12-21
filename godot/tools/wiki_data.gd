@@ -86,8 +86,8 @@ static func actives() -> Array:
 		var a: Dictionary = VK.ACTIVES[id]
 		out.append({
 			"id": id, "name": a.name, "sect": a.sect, "cd": a.cd, "first": a.first,
-			"text": Actives.text(id, 1),
-			"hoa_name": VK.TK_HOA[id].name, "hoa_text": Actives.hoa_text(id, 1),
+			"text": Actives.text(id, VK.SKILL_BASE_LV), # mức Luyện Khí (kĩ năng không còn cấp riêng)
+			"hoa_name": VK.TK_HOA[id].name, "hoa_text": Actives.hoa_text(id, VK.SKILL_BASE_LV),
 		})
 	return out
 
@@ -98,7 +98,7 @@ static func passives() -> Array:
 		var p: Dictionary = VK.PASSIVES[id]
 		out.append({
 			"id": id, "name": p.name, "sect": _nz(p.get("sect")), "tier": p.tier,
-			"unlock": _nz(p.get("unlock")), "text": Passives.summary(id, 1, true),
+			"unlock": _nz(p.get("unlock")), "text": Passives.summary(id, Passives.realm_lv(0), true),
 			"icon": _tex_img("img/passives/%s.png" % id.replace(".", "_"), Passives.icon(id)),
 		})
 	return out
