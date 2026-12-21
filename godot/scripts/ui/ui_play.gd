@@ -1881,11 +1881,48 @@ func _render_shop() -> void:
 			_shop_card(shop_list, "merch", i, needed)
 
 
+## Bảng Thương Nhân Thần Bí giữa màn: hiện khi thương nhân ghé (đợt chia hết `Shop.MERCHANT_EVERY`), mua ngay
+## trên bảng; Bỏ qua thì đóng tới lần ghé sau (hàng vẫn ở tab Phường Thị tới hết đợt). Trả true nếu đã dựng bảng.
+func _render_merchant() -> bool:
+	var sh = G.shop
+	var key := "%d:%d" % [G.get_instance_id(), G.wave]
+	if sh.merch.is_empty() or merch_seen == key:
+		return false
+	var title := heading("✦   THƯƠNG NHÂN THẦN BÍ   ✦", 26)
+	title.add_theme_font_override("font", caps_font)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(title)
+	var nw: int = G.wave + Shop.MERCHANT_EVERY
+	var sub := label("Ghé qua đợt %d · rời đi sau đợt này%s  ·  Linh thạch: %d ◆" % [G.wave,
+		(" · trở lại đợt %d" % nw) if nw <= Game.WAVE_COUNT else "", G.stones], 15, Color("ffdb82"))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.custom_minimum_size = Vector2(820, 190)
+	modal_box.add_child(row)
+	var needed: Dictionary = _breakthrough_hints().shop
+	for i in sh.merch.size():
+		_shop_card(row, "merch", i, needed, true)
+	var bought: bool = sh.merch.any(func(slot): return slot.sold)
+	var note := label("Hàng vẫn bày ở tab Phường Thị tới khi vào trận.", 12, Color(0.62, 0.58, 0.5))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(note)
+	var skip := btn("Xong" if bought else "Bỏ qua", func():
+		merch_seen = key
+		render_play())
+	primary(skip)
+	skip.custom_minimum_size = Vector2(180, 40)
+	skip.size_flags_horizontal = SIZE_SHRINK_CENTER
+	modal_box.add_child(skip)
+	return true
+
+
 # Một lá hàng của Phường Thị (quầy đan hoặc kệ Thương Nhân)
-func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary) -> void:
+func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary, full := false) -> void:
 	var sh = G.shop
 	var arr: Array = sh.shelf(shelf_name)
-	var compact: bool = not sh.merch.is_empty() # có thương nhân: 7 thẻ một hàng, gọn, không chữ mô tả
+	var compact: bool = not full and not sh.merch.is_empty() # có thương nhân: 7 thẻ một hàng, gọn, không chữ mô tả; bảng Thương Nhân giữa màn (`full`) in đủ
 	var s: Dictionary = arr[i]
 	var it: Dictionary = Shop.item(s.id)
 	# lá phù: nền giấy, chữ mực, giá ở góc dưới

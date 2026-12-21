@@ -173,6 +173,7 @@ func _render_overlay() -> void:
 		G.encounter = {}
 	var ids: Array = G.pending_choice_ids()
 	if ids.is_empty():
+		overlay.visible = _render_merchant() # Thương Nhân Thần Bí ghé: bảng hàng giữa màn, có nút Bỏ qua
 		return
 	var uid: int = ids[0]
 	var u = G.get_unit(uid)

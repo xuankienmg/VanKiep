@@ -360,6 +360,7 @@ var spin_ico: TextureRect
 
 var shop_list: HBoxContainer # các lá phù Phường Thị (quầy + thương nhân, một hàng)
 var merch_note: Label # ghi chú Thương Nhân ở tiêu đề tab Phường Thị
+var merch_seen := "" # "<ván>:<đợt>" đã bấm Bỏ qua bảng Thương Nhân (mỗi lần đến hiện một lần)
 
 
 var shop_refresh: Button
@@ -679,6 +680,10 @@ func _render_header() -> void:
 
 func _render_shop() -> void:
 	pass
+
+
+func _render_merchant() -> bool:
+	return false
 
 
 func render_play() -> void:
