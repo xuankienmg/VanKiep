@@ -1046,7 +1046,7 @@ func _init() -> void:
 	gtr.finish_wave("win")
 	check(gtr.stones == st_tr + Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * 1 + 3 and gtr.phase == "prep", "Tụ Linh Trận +3 thưởng đợt; không còn màn chọn cổ vật")
 	var gsb = Game.new(83, {"start_relic": 1})
-	check(gsb.shop.relics.owned.size() == 1 and Shop.item(gsb.shop.relics.owned[0]).kind == "co_vat", "Trấn Sơn Chi Bảo: vào ván có 1 cổ vật")
+	check(gsb.shop.relics.owned.size() == 1 and Shop.item(gsb.shop.relics.owned[0]).tier == 1, "Trấn Sơn Chi Bảo: vào ván có 1 cổ vật Linh khí")
 	var ghp = Game.new(84)
 	ghp.wave = 2
 	var slots_before := JSON.stringify(ghp.shop.slots)
@@ -1112,6 +1112,19 @@ func _init() -> void:
 	gkw.wave = 4
 	gkw.finish_wave("win")
 	check(is_equal_approx(gkw.shop.k, gkw.price_k()), "finish_wave đặt shop.k theo đợt mới")
+
+	# Bot: có mua cổ vật ở thương nhân trong một ván
+	var bought_any := false
+	for s in [11, 12, 13]:
+		var gb = Bot.play(s, {})
+		if gb.shop.relics.owned.size() > 0:
+			bought_any = true
+	check(bought_any, "Bot mua được cổ vật ở thương nhân")
+	var gres = Game.new(308)
+	gres.wave = Shop.MERCHANT_EVERY - 1
+	check(Bot._reserve(gres) > 0, "Bot để dành tiền khi đợt kế có thương nhân")
+	gres.wave = Shop.MERCHANT_EVERY
+	check(Bot._reserve(gres) == 0, "Không để dành khi đợt kế không có thương nhân")
 
 	print("== Hợp thành & cảnh giới")
 	var h = Game.new(11)

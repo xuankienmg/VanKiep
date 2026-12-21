@@ -6,6 +6,7 @@ const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
 const VK = preload("res://scripts/data.gd")
 const Actives = preload("res://scripts/actives.gd")
+const Relics = preload("res://scripts/relics.gd")
 
 ## Chiến lược chọn thẻ đột phá (spec v2 §7):
 ## "first" = ưu tiên Tăng lực (thẻ đầu mọi lượt); "hoa" = Hoá nếu có, còn lại thẻ đầu;
@@ -30,6 +31,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 		guard += 1
 		if do_shop:
 			shop_turn(G)
+			merchant_turn(G)
 			if do_merge: # đan đột phá trước chiêu mộ: người Viên Mãn kẹt lâu hơn đáng giá hơn một lần quay
 				buy_pills(G)
 				if use_pills(G):
@@ -100,7 +102,8 @@ static func _cp_type(id: String) -> String:
 ## Chiêu mộ hết tiền. Lần quay không ra ai: Cải Mệnh (cây) rồi Cải vận (miễn phí mỗi đợt) vào cung thiếu một ô
 ## để khép đường; tiêu hết tiền mà còn lượt Cải vận thì dùng nốt trên bàn cuối.
 static func recruit_turn(G) -> void:
-	while G.stones >= G.spin_cost() and G.stones > 0:
+	var keep := _reserve(G)
+	while G.stones >= G.spin_cost() and G.stones - G.spin_cost() >= keep and G.stones > 0:
 		var n0: int = G.units.size()
 		G.spin()
 		if G.units.size() == n0:
@@ -161,7 +164,7 @@ static func buy_pills(G) -> void:
 			continue
 		var cheapest := 1 << 30
 		for p in short:
-			cheapest = mini(cheapest, int(Shop.item(p).price))
+			cheapest = mini(cheapest, roundi(float(Shop.item(p).price) * sh.k))
 		if G.stones < sh.refresh_cost() + cheapest or not sh.refresh(G):
 			return
 
@@ -236,3 +239,50 @@ static func use_pills(G) -> bool:
 		if sh.use_pill(G, i, best.id if best != null else -1) and best != null and int(best.realm) > r0:
 			broke = true
 	return broke
+
+
+## Tiền giữ lại khi chiêu mộ nếu đợt kế có thương nhân: giá cổ vật Phàm rẻ nhất × k(đợt kế) × thuế hiện tại.
+static func _reserve(G) -> int:
+	var nw: int = G.wave + 1
+	if not Shop.is_merchant_wave(nw):
+		return 0
+	var cheapest := 1 << 30
+	for id in Relics.ids_of_tier(0):
+		if not G.shop.relics.has(id):
+			cheapest = mini(cheapest, int(Shop.item(id).price))
+	if cheapest == 1 << 30:
+		return 0
+	var k_next := float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * nw) / float(Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER)
+	return roundi(cheapest * k_next * (1.0 + Shop.RELIC_TAX * G.shop.relics.owned.size()))
+
+
+## Thương nhân: mua cổ vật phẩm cao nhất mua được (cùng phẩm thì rẻ hơn trước), rồi đệ tử nếu đội < giới hạn.
+static func merchant_turn(G) -> void:
+	var sh = G.shop
+	var bought := true
+	while bought:
+		bought = false
+		var order := []
+		for i in sh.merch.size():
+			if not sh.merch[i].sold:
+				order.append(i)
+		order.sort_custom(func(a, b):
+			var ia: Dictionary = Shop.item(sh.merch[a].id)
+			var ib: Dictionary = Shop.item(sh.merch[b].id)
+			var ta := int(ia.get("tier", -1))
+			var tb := int(ib.get("tier", -1))
+			return ta > tb if ta != tb else sh.price(a, "merch") < sh.price(b, "merch"))
+		for i in order:
+			var it: Dictionary = Shop.item(sh.merch[i].id)
+			if it.kind == "de_tu" and G.units.size() >= G.unit_cap():
+				continue
+			if it.kind == "co_vat":
+				var sect_need := ""
+				for e in it.effects:
+					if e.has("sect"):
+						sect_need = e.sect
+				if sect_need != "" and not G.units.any(func(u): return u.sect == sect_need):
+					continue
+			if sh.buy(G, i, "merch"):
+				bought = true
+				break
