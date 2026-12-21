@@ -7,7 +7,6 @@ export default defineConfig({
   base: '/VanKiep/',
   cleanUrls: true,
   lastUpdated: true,
-  ignoreDeadLinks: true, // tạm: bỏ khi đủ trang
   head: [['link', { rel: 'icon', href: '/VanKiep/img/sects/kiem.png' }]],
   themeConfig: {
     logo: '/img/sects/kiem.png',
