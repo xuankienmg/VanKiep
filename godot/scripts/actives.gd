@@ -470,7 +470,7 @@ static func unit_preview(u, lv: int) -> Dictionary:
 	if is_hoa(u):
 		# Hệ số bán kính và sát thương Hoá đã nằm trong các số ở trên.
 		match String(a.kind):
-			"sword_array": lines.append("◈ Hoá · Kiếm trận đi theo mục tiêu cho đến khi mục tiêu bị hạ.")
+			"sword_array": lines.append("◈ Hoá · Trận đi theo mục tiêu cho đến khi mục tiêu bị hạ." if a.get("follow", false) else "◈ Hoá · Kiếm trận đứng yên và nhốt yêu trong phạm vi rộng hơn.")
 			"field": lines.append("◈ Hoá · Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô." % [num(a.pull), num(a.boss_pull)])
 			"sky_strike": pass # Đã mô tả từng kiếm của bản Hoá.
 			_: lines.append("◈ Hoá · " + hoa_text(id, lv))

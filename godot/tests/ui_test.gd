@@ -24,6 +24,18 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	print("== So sánh chỉ số kỹ năng")
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
+	for ult_id in VK.ULTS:
+		var image := cards._skill_art(ult_id)
+		var path := "res://assets/skills/%s_ult_cast.png" % ult_id
+		check(image != null and image.resource_path == path and image.get_width() > image.get_height(), "Tranh thần thông " + ult_id)
+	for skill_id in VK.ACTIVES:
+		var sect_id := String(skill_id).get_slice(".", 0)
+		var figure := cards._cast_image({"sect": sect_id}, skill_id)
+		var expected := "res://assets/skills/%s_cast.png" % String(skill_id).replace(".", "_")
+		check(figure != null and figure.resource_path == expected and figure.get_width() > figure.get_height(), "Tranh tuyệt kỹ " + skill_id)
+		var evolved := cards._cast_image({"sect": sect_id, "tk_hoa": true}, skill_id)
+		check(evolved != null and evolved.resource_path == expected.replace("_cast.png", "_hoa_cast.png") and evolved.get_width() > evolved.get_height(), "Tranh Hoá " + skill_id)
+		check(cards._cast_image({"sect": sect_id}, skill_id, true) == evolved, "Xem trước Hoá " + skill_id)
 	var next := "Lv3 · 2 mục tiêu · +53% công · 9 giây · 1,5 ô"
 	var marked := cards._skill_values(next, "Lv2 · 2 mục tiêu · +46% công · 9,5 giây · 1,5 ô")
 	check(marked.count("[u]") == 2 and marked.contains("[u]+53%[/u]") and marked.contains("[u]9[/u]"), "Chỉ nhấn mạnh mức tăng và hồi chiêu giảm")

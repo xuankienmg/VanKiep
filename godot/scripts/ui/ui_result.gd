@@ -216,14 +216,18 @@ func _render_ult_boon(u, step: String) -> void:
 	var cards := _skill_row(u, "Chọn một thần thông", "Kết Đan" + step)
 	for card in u.choice:
 		var cid: String = card
-		var d: Dictionary = VK.ULTS[cid.substr(4)]
 		var uv: int = Game.choice_ver(u)
 		var b := btn("", func():
 			G.choose_passive(uid, cid, uv)
 			sfx.play("unlock")
 			render_play())
-		cards.add_child(_choice_card(b, d.name, "Thần thông", C_GOLD, _skill_art(cid.substr(4)),
-			VK.SECT[u.sect].name, _skill_values(d.desc), "Lĩnh ngộ", 368, false, true))
+		cards.add_child(_ult_card(cid.substr(4), b))
+
+
+func _ult_card(id: String, pick: Button) -> Control:
+	var d: Dictionary = VK.ULTS[id]
+	return _choice_card(pick, d.name, "Thần thông", C_GOLD, _skill_art(id),
+		VK.SECT[d.sect].name, _skill_values(d.desc), "Lĩnh ngộ", 368, false, true)
 
 
 ## Lượt tuyệt kĩ của thẻ đột phá: Tăng lực / Đổi chiêu (spec 2026-12-16-bi-dong-ba-canh-gioi-v2, giai đoạn 1).
@@ -266,7 +270,7 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 			if Game.needs_replace(u, card):
 				detail += "\n\nTạm tính khi giữ các tăng lực cũ. Chọn để xem từng phương án thay."
 		b.accessibility_description = _stat_tags.sub(preview.sub + "\n" + detail, "", true)
-		var art := _skill_art(id) if buff else _cast_image(u, target)
+		var art := _skill_art(id) if buff else _cast_image(u, target, card == "tkh")
 		cards.add_child(_choice_card(b, preview.title, preview.badge, accent, art, preview.sub, detail, action, 398, false, buff))
 	if G.can_reroll_offer(uid):
 		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
@@ -434,6 +438,10 @@ const SKILL_EDGES := [
 
 
 func _skill_art(id: String) -> Texture2D:
+	if VK.ULTS.has(id):
+		var portrait := VK.tex("res://assets/skills/%s_ult_cast.png" % id)
+		if portrait != null:
+			return portrait
 	for row in SKILL_ROWS.size():
 		var col: int = SKILL_ROWS[row].find(id)
 		if col < 0:
@@ -493,14 +501,31 @@ func _encounter_card(u: Dictionary, tk: String, right: bool) -> Control:
 		"Hồi chiêu  ·  %s giây" % Actives.num(Actives.cd(tk, 1)), _skill_values(Actives.effect_text(tk, 1)), "Chọn đệ tử", 372, right, false, 228)
 
 
-func _cast_image(u: Dictionary, tk: String) -> Texture2D:
+func _cast_image(u: Dictionary, tk: String, preview_hoa := false) -> Texture2D:
+	var key := tk.replace(".", "_")
+	# Khi đổi chiêu, đệ tử đã Hoá vẫn giữ Hoá trên chiêu mới.
+	if preview_hoa or Actives.is_hoa(u):
+		var evolved := VK.tex("res://assets/skills/%s_hoa_cast.png" % key)
+		if evolved != null:
+			return evolved
+	var art := VK.tex("res://assets/skills/%s_cast.png" % key)
+	if art != null:
+		return art
+	# Bộ tư thế thi triển chỉ có tranh cũ. Dùng cùng sprite chibi với đệ tử trên sân.
+	if VK.USE_CHIBI:
+		return VK.tex(VK.SECT[u.sect].sprite)
 	var pose: String = EncounterPose.POSE[tk][0]
 	var path: String = VK.SECT[u.sect].sprite if pose.begins_with("../") else EncounterPose.POSE_DIR % pose
 	return VK.tex(path)
 
 
+func _is_cast_art(image: Texture2D) -> bool:
+	return image != null and image.resource_path.ends_with("_cast.png")
+
+
 func _draw_skill_art(art: Control, image: Texture2D, accent: Color, right: bool, illustration: bool) -> void:
-	if not illustration:
+	var cast_art := _is_cast_art(image)
+	if not illustration and not cast_art:
 		var landscape := texrect("res://assets/backgrounds/bg_lane.png", 0)
 		landscape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		landscape.flip_h = right
@@ -510,7 +535,7 @@ func _draw_skill_art(art: Control, image: Texture2D, accent: Color, right: bool,
 	var figure := TextureRect.new()
 	figure.texture = image
 	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if illustration else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if illustration and not cast_art else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	figure.flip_h = right
 	figure.mouse_filter = MOUSE_FILTER_IGNORE
 	art.add_child(full(figure))
@@ -553,13 +578,21 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	frame.add_child(body)
 	var art := Control.new()
 	art.custom_minimum_size.y = 155 if compact else art_height
+	if _is_cast_art(image):
+		# Tranh toàn cảnh có mục tiêu ở cả hai mép, kể cả trên thẻ Cơ Duyên hẹp.
+		var inner_width := width - frame.get_theme_stylebox("panel").get_minimum_size().x
+		art.custom_minimum_size.y = ceilf(inner_width * image.get_height() / image.get_width())
 	art.clip_contents = true
 	body.add_child(art)
 	_draw_skill_art(art, image, accent, right, illustration)
 	var badge := label(tag, 12, accent)
 	badge.add_theme_stylebox_override("normal", box(Color("181515ed"), accent.darkened(0.35), 1, 6, 6))
-	art.add_child(badge)
-	badge.position = Vector2(9, 9)
+	if _is_cast_art(image):
+		badge.size_flags_horizontal = SIZE_SHRINK_CENTER
+		body.add_child(badge)
+	else:
+		art.add_child(badge)
+		badge.position = Vector2(9, 9)
 	var title := heading(name_text, 17 if compact else 20)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

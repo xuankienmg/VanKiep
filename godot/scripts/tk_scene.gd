@@ -156,10 +156,12 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 	focus = Vector2(pu.x, pu.mid)
 	if POSE.has(id):
 		var q: Array = POSE[id]
-		var tex: Texture2D = _load(POSE_DIR % q[0])
+		# Giữ nhịp nghiêng, nhảy và điểm phát chiêu trên sprite đang dùng ngoài sân.
+		var use_idle := VK.USE_CHIBI or String(q[0]).begins_with("../characters/")
+		var tex: Texture2D = VK.tex(VK.SECT[u.sect].sprite) if use_idle else _load(POSE_DIR % q[0])
 		if tex != null:
 			poseq = {"tex": tex, "t0": float(q[1]) - SHIFT, "t1": float(q[2]) - SHIFT, "hand": q[3], "lean": float(q[4]), "hop": float(q[5])}
-			poseq.use_idle = String(q[0]).begins_with("../characters/")
+			poseq.use_idle = use_idle
 	id = VISUAL.get(skill, skill)
 	if has_method("_s_" + skill.get_slice(".", 1)):
 		call("_s_" + skill.get_slice(".", 1))
@@ -1552,7 +1554,7 @@ func _kt_jet(p: Vector2, n: int, cc: Color, k: float) -> void:
 ## Lục Mạch (kiem_chi, relief tự nướng bằng bake.gd của gói): nguồn sáng ở đầu ngón tay, mỗi đạo kiếm (st.kt_fire) loé một nhịp.
 ## Minh Vương (the_an, gói The-Tu-Godot-v2): shader the_motion, đồng hồ _mv_clock, 3 nhịp chuông.
 func _d25(pose: String, src := Vector2(0.5, 0.03), shader := "kiem_motion") -> void:
-	if poseq.is_empty() or view._tk_sh == null:
+	if poseq.is_empty() or poseq.use_idle or view._tk_sh == null:
 		return
 	var rel_tex: Texture2D = _load("res://assets/characters_pose/relief/%s.png" % pose)
 	var sh := _shader(shader)
