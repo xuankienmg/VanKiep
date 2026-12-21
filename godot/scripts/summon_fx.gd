@@ -5,7 +5,6 @@ extends Control
 const PILLAR = preload("res://assets/fx/shader/summon_pillar.gdshader")
 const SKY = preload("res://assets/fx/shader/summon_sky.gdshader")
 const SKY_END := 1.82
-var sky_enabled := false
 var sky: ColorRect
 const VK = preload("res://scripts/data.gd")
 const FLY := 0.4
@@ -41,9 +40,6 @@ func _ready() -> void:
 ## Dùng chung một bầu trời. Ưu tiên phẩm cao, rồi đến đợt triệu hồi mới hơn.
 func _update_sky() -> void:
 	if sky == null or view == null:
-		return
-	if not sky_enabled:
-		sky.hide()
 		return
 	var best = null
 	for it in items:
@@ -159,9 +155,9 @@ func _process(delta: float) -> void:
 			it.sounded = true
 			best_quality = maxi(best_quality, it.quality)
 	if view != null:
-		if gather and not (sky_enabled and items.any(func(it): return it.quality >= 2 and not it.sounded)):
+		if gather and not items.any(func(it): return it.quality >= 2 and not it.sounded):
 			view.snd("summon_gather")
-		if best_quality >= 0 and not (sky_enabled and best_quality >= 2):
+		if best_quality >= 0 and best_quality < 2:
 			view.snd("summon_q%d" % best_quality)
 	for it in items:
 		if it.t >= duration(it.el):

@@ -24,7 +24,8 @@ const STAMP_OFF := Vector2(-90, 2)
 ## Nhịp sóng nứt lan theo khoảng cách (giây / px demo).
 const QUAKE_LAG := 0.00069
 ## Đánh thường: loài → mã demo (0..8), màu, rộng khung bite demo; 3 Hắc Nha / 5 Yêu Vu bắn xa, 2 / 8 nặng (rung đất).
-const ATK := {"lang": 0, "ho": 1, "quy": 2, "nha": 3, "thi": 4, "vu": 5, "lang_vuong": 6, "ho_vuong": 7, "huyen_quy": 8}
+const ATK := {"lang": 0, "ho": 1, "quy": 2, "nha": 3, "thi": 4, "vu": 5, "lang_vuong": 6, "ho_vuong": 7, "huyen_quy": 8,
+	"bang_lang": 0, "hoa_ho": 0, "ngoc_quy": 0, "tu_lang": 0, "kim_ho": 0}
 const ATK_COL := [Color("ff5932"), Color("35efcf"), Color("ffab38"), Color("9951ff"), Color("ed5322"), Color("8cff39"),
 	Color("ff1645"), Color("46ffd9"), Color("ffbc43")]
 const ATK_W := [180.0, 221.0, 216.0, 166.0, 153.0, 164.0, 257.0, 253.0, 269.0]
@@ -102,30 +103,36 @@ static func u_of(v) -> float:
 
 ## Tư thế thân boss theo output/Boss-Motion-v2 (boss.gd sample, mục 11–16): [lệch x px demo (âm = lao về trái), nhấc y px demo,
 ## xoay rad, khung bite 0..3 hoặc −1, effort (lực ra đòn cho shader boss_motion; âm = thu cổ vào mai)]. u = giây demo so lúc trúng.
+static func _jaw_phase(u: float, start: float, hit: float, release: float, end: float) -> float:
+	if u <= start or u >= end:
+		return -1.0
+	return smoothstep(start, start + 0.10, u) + smoothstep(hit - 0.06, hit + 0.06, u) + smoothstep(release, release + 0.15, u)
+
+
 static func body_pose(kind: String, u: float) -> Array:
 	match kind:
 		"huyet_trao":
 			var spring := smoothstep(-0.25, -0.015, u) * (1.0 - smoothstep(0.1, 0.56, u))
 			var prep := smoothstep(-0.48, -0.28, u) * (1.0 - smoothstep(-0.28, -0.16, u))
 			var dy := 9.0 * prep - 45.0 * sin(PI * clampf((u + 0.245) / 0.31, 0.0, 1.0)) - 13.0 * sin(PI * smoothstep(0.13, 0.5, u))
-			var idx := (1 if u < -0.12 else (2 if u < 0.13 else 3)) if u > -0.31 and u < 0.51 else -1
+			var idx := _jaw_phase(u, -0.31, -0.12, 0.13, 0.51)
 			return [24.0 * prep - 99.0 * spring, -dy, 0.13 * prep - 0.13 * spring + 0.13 * sin(PI * smoothstep(-0.25, 0.0, u)), idx, spring]
 		"lang_beam": # tụ khí −1,4 s → phun (0) → thu miệng
 			var recoil := smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.06, 0.31, u))
-			var idx := (1 if u < -0.08 else (2 if u < 0.65 else 3)) if u > -1.4 and u < 0.94 else -1
+			var idx := _jaw_phase(u, -1.4, -0.08, 0.65, 0.94)
 			return [9.0 * recoil + 7.0 * sin(PI * smoothstep(-1.4, -0.1, u)), 0.0,
 				0.077 * sin(PI * smoothstep(-1.35, -0.12, u)) - 0.028 * recoil, idx,
 				smoothstep(-1.4, -0.1, u) * (1.0 - smoothstep(0.51, 1.0, u))]
 		"vi_phong":
 			var ef := smoothstep(-0.43, -0.06, u) * (1.0 - smoothstep(0.23, 0.73, u))
-			var idx := (1 if u < -0.12 else (2 if u < 0.19 else 3)) if u > -0.33 and u < 0.52 else -1
+			var idx := _jaw_phase(u, -0.33, -0.12, 0.19, 0.52)
 			return [-45.0 * ef, 20.0 * sin(PI * smoothstep(-0.29, 0.21, u)), 0.16 * sin((u + 0.3) * 9.0) * exp(-u * u * 5.0), idx, ef]
 		"ho_hieu_lenh": # dáng hú (ảnh ho_vuong_hu) do battle_view chọn; ở đây chỉ nghiêng + effort
 			var ef := smoothstep(-0.7, -0.06, u) * (1.0 - smoothstep(0.44, 1.13, u))
 			return [0.0, 0.0, 0.012 * ef, -1, ef]
 		"dia_chan":
 			var ef := smoothstep(-0.7, -0.14, u) * (1.0 - smoothstep(-0.14, 0.0, u))
-			var idx := (1 if u < -0.07 else (2 if u < 0.17 else 3)) if u > -0.68 and u < 0.55 else -1
+			var idx := _jaw_phase(u, -0.68, -0.07, 0.17, 0.55)
 			return [12.0 * ef, 4.0 * ef, 0.025 * ef - 0.044 * exp(-pow((u - 0.057) * 15.0, 2.0)), idx, ef]
 		"huyen_giap": # thu cổ vào mai suốt 4 s
 			var ef := -smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(3.62, 4.0, u))
@@ -182,7 +189,7 @@ func _item(v, u: float) -> Dictionary:
 		"claw", "enemy_bolt": # đánh thường: toạ độ demo theo đệ tử bị đánh (151 px demo)
 			if e == null or not ATK.has(String(e.type)):
 				return {}
-			var kd: int = ATK[String(e.type)]
+			var kd: int = 4 if e.get("scratch", false) else ATK[String(e.type)]
 			var k: float = 88.0 * view.sc(tr) / 151.0
 			var b := Vector2(view.ux(float(v.to)), view.gy(tr)) / k - Vector2(0, 63)
 			var it := {"s": 100 + kd, "u": u, "k": k, "b": b}

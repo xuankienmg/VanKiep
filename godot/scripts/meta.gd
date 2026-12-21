@@ -197,6 +197,8 @@ func summary() -> Array:
 # Mỗi phương án lưu các cạnh thực sự cần đi. Ghép trước khi tính giá
 # để hai điều kiện cùng dùng một tiền đề chỉ trả tiền một lần.
 func _paths(id: String) -> Array:
+	if not nodes.has(id) or is_soon(id):
+		return []
 	var req: Dictionary = nodes[id].requires
 	var options: Array = req.get("all", req.get("any", []))
 	if options.is_empty():
@@ -222,7 +224,7 @@ func _paths(id: String) -> Array:
 
 func route(id: String) -> Dictionary:
 	var best := {"cost": -1, "edges": {}}
-	if is_soon(id):
+	if not nodes.has(id) or is_soon(id):
 		return best
 	for path in _paths(id):
 		var cost := 0
@@ -234,56 +236,22 @@ func route(id: String) -> Dictionary:
 	return best
 
 
-func can_refund(id: String) -> bool:
-	if id == ROOT or not is_owned(id):
+func can_unlock_route(id: String) -> bool:
+	var cost := int(route(id).cost)
+	return not is_owned(id) and cost >= 0 and cost <= dao_van
+
+
+## Tính lại lúc bấm, chỉ trừ điểm và lưu một lần cho toàn bộ lộ trình.
+func unlock_route(id: String) -> bool:
+	var plan := route(id)
+	if is_owned(id) or plan.cost < 0 or plan.cost > dao_van:
 		return false
-	for other in owned:
-		var req: Dictionary = nodes[other].requires
-		if id in req.get("all", []):
-			return false
-		if id in req.get("any", []) and not req.any.any(func(x): return x != id and is_owned(x)):
-			return false
-	return true
-
-
-func refund_node(id: String) -> bool:
-	if not can_refund(id):
-		return false
-	dao_van += int(paid.get(id, nodes[id].cost))
-	paid.erase(id)
-	owned.erase(id)
-	save_profile()
-	return true
-
-
-func store_preset(slot: String) -> void:
-	presets[slot] = owned.duplicate()
-	save_profile()
-
-
-# Kiểm tra toàn bộ cấu hình trước khi thay đổi hồ sơ.
-func apply_preset(slot: String) -> bool:
-	var ids = presets.get(slot)
-	if typeof(ids) != TYPE_ARRAY or not ids.has(ROOT):
-		return false
-	var budget := dao_van + spent()
-	var prices := {}
-	for id in ids:
-		if id == ROOT:
-			continue
-		if not nodes.has(id) or is_soon(id) or prices.has(id):
-			return false
-		var req: Dictionary = nodes[id].requires
-		if not req.get("all", []).all(func(x): return ids.has(x)):
-			return false
-		if req.has("any") and not req.any.any(func(x): return ids.has(x)):
-			return false
-		prices[id] = int(nodes[id].cost)
-		budget -= prices[id]
-	if budget < 0:
-		return false
-	paid = prices
-	owned = ids.duplicate()
-	dao_van = budget
+	for key in plan.edges:
+		if not is_owned(key):
+			owned.append(key)
+			paid[key] = int(nodes[key].cost)
+	dao_van -= int(plan.cost)
+	if is_owned(target):
+		target = ""
 	save_profile()
 	return true

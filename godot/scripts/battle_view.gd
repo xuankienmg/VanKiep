@@ -176,9 +176,11 @@ var battle = null:
 		battle = v
 ## Đồng hồ bước của từng yêu (khoá = e.ord): chỉ chạy khi yêu đang di chuyển, theo tốc độ trận × tốc độ yêu.
 var _walk_t := {}
+var _last_stride := {}
 const WALK_REF_SP := 1.5 # yêu tốc độ này phát sheet walk đúng fps gốc
 var sfx = null
 var forest_map := VK.BG_DEFAULT_FOREST
+var _ink_scene := preload("res://scripts/ink_forest.gd").new()
 var speed := 1.0
 var acc := 0.0
 var claw_tick := -1
@@ -399,6 +401,7 @@ func start(b) -> void:
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
 	battle = b
 	_walk_t.clear()
+	_last_stride.clear()
 	for k in _boss_vp: # boss trận trước: bỏ SubViewport chuyển động
 		_boss_vp[k][0].queue_free()
 	_boss_vp.clear()
@@ -410,6 +413,7 @@ func start(b) -> void:
 	acc = 0.0
 	claw_tick = -1
 	notified = false
+	_bb_t = 0.0
 	show_banner("ĐỢT %d" % game.wave)
 	snd("wave_start")
 
@@ -439,11 +443,13 @@ func _process(delta: float) -> void:
 	shake = maxf(0.0, shake - rdt * 2.5)
 	_flash = maxf(0.0, _flash - rdt / STRIKE_FLASH_T)
 	banner_t = maxf(0.0, banner_t - rdt)
+	_bb_t = maxf(0.0, _bb_t - rdt)
 	# parallax: theo chuột khi ở trong khung, cộng lắc rất chậm; làm mượt để không giật
 	var target := Vector2(sin(clock * 0.21) * PARALLAX_SWAY, 0.0)
 	var mp := get_local_mouse_position()
 	if Rect2(Vector2.ZERO, Vector2(W, H)).has_point(mp):
 		target.x += clampf(mp.x / W * 2.0 - 1.0, -1.0, 1.0) * (1.0 - PARALLAX_SWAY)
+		target.y = mp.y / H * 2.0 - 1.0
 	par = par.lerp(target, 1.0 - exp(-rdt * 2.5))
 	_sync_drag_preview()
 	if battle == null:
@@ -474,8 +480,13 @@ func _process(delta: float) -> void:
 				v.new = false
 				if v.kind == "claw":
 					claw_tick = battle.n
-				_vfx_sound(v)
-				if String(v.kind).begins_with("sk_"):
+				var mute: bool = not PASSIVE_FX and is_passive_vfx(String(v.kind))
+				if not mute:
+					_vfx_sound(v)
+				if mute:
+					v.hid = true # tắt hình + âm bị động: các hàm _xx_update / tran_fx bỏ qua v.hid
+					v.px = true # _draw_vfx cũng bỏ
+				elif String(v.kind).begins_with("sk_"):
 					skill_vfx.play(v)
 				elif ACTIVE_FX.has(v.kind):
 					_play_active(v)
@@ -525,7 +536,7 @@ func _process(delta: float) -> void:
 				snd(s)
 				for e in battle.enemies:
 					if e.boss and e.alive:
-						show_banner(String(e.name).to_upper(), Color(1, 0.4, 0.35), 2.0)
+						_boss_intro(e)
 						break
 			elif s != "":
 				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ khắc hệ: nhỏ hơn đòn chính
@@ -541,6 +552,7 @@ func _process(delta: float) -> void:
 			# Đang đi thì bước theo tốc độ; dừng (cắn, choáng, chết) thì về khung đứng.
 			if _enemy_moving(e):
 				_walk_t[e.ord] = float(_walk_t.get(e.ord, 0.0)) + srt * speed * float(e.sp) / WALK_REF_SP
+				_last_stride[e.ord] = Vector2(_vt(), _walk_t[e.ord])
 			else:
 				_walk_t[e.ord] = 0.0
 		_alpha = clampf(acc / 0.1, 0.0, 1.0) if battle.over == "" else 1.0
@@ -1412,10 +1424,10 @@ func _can_drop_data(at: Vector2, data) -> bool:
 	if tgt != null:
 		drop_hover = {"mode": "merge", "id": tgt.id, "unit": did}
 		return true
-	var blk = blocked_candidate(at, did) # bình cảnh chặn: nhận thả nhưng không làm gì, hiện lý do
+	var blk = blocked_candidate(at, did) # Giữ lý do khi rê chuột, báo con trỏ không thể thả.
 	if blk != null:
 		drop_hover = {"mode": "blocked", "id": blk.id, "unit": did}
-		return true
+		return false
 	if zone_rect().has_point(at):
 		drop_hover = {"mode": "place", "pos": game.snap_pos(pos_from_x(at.x)), "row": depth_from_y(at.y), "unit": did}
 		return true
@@ -1427,8 +1439,6 @@ func _drop_data(at: Vector2, data) -> void:
 		return
 	var h := drop_hover
 	drop_hover = {}
-	if h.mode == "blocked":
-		return # đệ tử về chỗ cũ
 	if h.mode == "merge":
 		unit_merged.emit(int(h.id), int(h.unit))
 	else:
@@ -1509,12 +1519,47 @@ func _uses_damage_font(text: String) -> bool:
 	return t.is_valid_float() and not t.containsn("e")
 
 
-## ghost > f: vệt máu trễ (phần vừa mất, sáng) nằm sau phần máu còn lại.
-func bar(x: float, y: float, w: float, f: float, col: Color, h := 5.0, ghost := -1.0, canvas: CanvasItem = self) -> void:
-	canvas.draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.65))
-	if ghost > f:
-		canvas.draw_rect(Rect2(x, y, w * clampf(ghost, 0.0, 1.0), h), Color(1.0, 0.95, 0.85, 0.9))
-	canvas.draw_rect(Rect2(x, y, w * clampf(f, 0.0, 1.0), h), col)
+## Khung mực kéo thành ngòi bút bên phải. Phần trang trí nằm ngoài đoạn đo HP.
+func _hp_bar(canvas: CanvasItem, track: Rect2, fraction: float, ghost: float, pigment: Color, boss := false) -> void:
+	var ink := Color("#211c19")
+	var gold := Color("#ffdb84") if boss else Color("#e6c792")
+	var x := track.position.x
+	var y := track.position.y
+	var end := track.end.x
+	var bottom := track.end.y
+	var mid := track.get_center().y
+	var tip := 8.0 if boss else 5.0
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(x-3,y-1), Vector2(x+5,y-1.7), Vector2(end-6,y-1.1),
+		Vector2(end+tip,y-2), Vector2(end+1,mid), Vector2(end+tip-1,mid-.3),
+		Vector2(end-1,bottom+1), Vector2(x+4,bottom+1.2), Vector2(x-5,bottom)
+	]), ink)
+	var seal := Vector2(x-2,mid)
+	var radius := 5.5 if boss else 4.2
+	# Đặt điểm 0 sau đỉnh ấn để vẫn thấy vạch máu cuối cùng.
+	x = seal.x + radius + 1.3
+	var width := end - x
+	canvas.draw_rect(Rect2(x,y,width,track.size.y), Color("#524238"))
+	var fill := clampf(fraction, 0, 1) * width
+	if ghost > fraction:
+		canvas.draw_rect(Rect2(x, y, width * clampf(ghost, 0, 1), track.size.y), Color("#ffecc6"))
+	if fill > 0:
+		# Sắc đậm ở chân, mép trên loang sáng như mực trên giấy.
+		canvas.draw_rect(Rect2(x,y,fill,track.size.y), pigment.darkened(.34))
+		canvas.draw_colored_polygon(PackedVector2Array([
+			Vector2(x,y), Vector2(x+fill,y), Vector2(x+fill,bottom-1.4),
+			Vector2(x+fill*.42,bottom-.6), Vector2(x,bottom-1.1)
+		]), pigment)
+		canvas.draw_colored_polygon(PackedVector2Array([
+			Vector2(x,y), Vector2(x+fill,y), Vector2(x+fill*.32,y+1.2), Vector2(x,y+.8)
+		]), pigment.lightened(.54))
+	canvas.draw_line(Vector2(x-2,y-.8), Vector2(end+2,y-.8), gold, .7, true)
+	for size in [radius+1.3, radius, radius-1.6]:
+		var r := float(size)
+		canvas.draw_colored_polygon(PackedVector2Array([
+			seal - Vector2(r,0), seal - Vector2(0,r), seal + Vector2(r,0), seal + Vector2(0,r)
+		]), gold if r == radius else ink)
+	canvas.draw_circle(seal, 1.7 if boss else 1.1, pigment.lightened(.2))
 
 
 func foot(c: Vector2, w: float, col: Color) -> void:
@@ -1969,7 +2014,7 @@ func _dc_update() -> void:
 	var rings: Array = []
 	if battle != null:
 		for v in battle.vfx:
-			if v.kind != "dich_can" or v.get("ent") == null:
+			if v.kind != "dich_can" or v.get("ent") == null or v.get("hid", false):
 				continue
 			var age: float = float(v.max) - float(v.life)
 			rings.append(v)
@@ -2527,7 +2572,7 @@ const VH_MAX := 6 # tối đa số ấn hiện cùng lúc (chống rối hình)
 
 func _vh_update() -> void:
 	var spots: Array = [] # [đệ tử, pha]
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		var seen := {}
 		for u in battle.units:
 			if not u.alive:
@@ -2715,7 +2760,7 @@ func _ct_stacks() -> void:
 func _lv_update() -> void:
 	var live: Array = [] # [đệ tử, giây từ nhịp gần nhất, giây từ lần né gần nhất, độ hiện]
 	var now: float = float(battle.t) if battle != null else 0.0
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		var seen := {}
 		for u in battle.units:
 			if not u.alive:
@@ -2870,7 +2915,7 @@ func _lt_guard(tgt):
 
 func _lt_update() -> void:
 	var live: Array = [] # [người được che, người che, giây từ lần đỡ đòn gần nhất]
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		for u in battle.units:
 			if not u.alive:
 				continue
@@ -3663,7 +3708,7 @@ func _draw_forest_atmosphere() -> void:
 		_draw_forest_mist(mist, Vector2(396, 53), 80.0, 37.0, 26.0, 0.38, 10.0)
 		_draw_forest_mist(mist, Vector2(459, 57), 117.0, 30.0, 15.0, 0.22, 14.0)
 	var cranes := VK.tex(VK.BG_FOREST_CRANES)
-	if cranes == null or forest_map == "ink": # tranh thuỷ mặc đã vẽ sẵn đàn hạc
+	if cranes == null:
 		return
 	var progress := fposmod(clock + 11.0, 38.0) / 38.0
 	var flock := Vector2(lerpf(-108.0, W + 72.0, progress), 51.0 - sin(progress * PI) * 17.0)
@@ -3695,8 +3740,13 @@ func _draw() -> void:
 	var bg_full := false
 	if forest != null:
 		bg_full = true
-		draw_texture_rect(forest, rect, false)
-		_draw_forest_atmosphere()
+		if forest_map == "ink":
+			var frame := _cam * Transform2D(0.0, Vector2(W / 720.0, H / 297.0), 0.0, off)
+			_ink_scene.draw(self, forest, frame, clock, par)
+			_xf(Vector2.ZERO)
+		else:
+			draw_texture_rect(forest, rect, false)
+			_draw_forest_atmosphere()
 		_draw_footer()
 	elif not layers.is_empty():
 		# nhiều lớp, xa → gần; mỗi lớp lệch theo par (chuột + lắc nhẹ) nhân biên độ của lớp, mây trôi liên tục
@@ -3821,6 +3871,7 @@ func _draw_tip_line(fnt: Font, at: Vector2, text: String, fs: int, col: Color) -
 
 
 func _draw_banner() -> void:
+	_draw_boss_banner()
 	if banner_t <= 0.0 or banner_text == "":
 		return
 	var p := 1.0 - banner_t / banner_max
@@ -4061,6 +4112,15 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 ## Hệ số chung đặt vào biến shader toàn cục vk_fx_k (project.godot [shader_globals]); đổi mượt FX_DIM_RATE/giây.
 const FX_CAP := {"ho_giao": 3, "loi_kiep": 4, "van_linh": 2, "van_linh_heal": 5, "doan_hon": 3, "ban_thach": 2, "chuong_tam_loi": 2, "tru_tien": 2, "tru_tien_cut": 3, "bao_khi": 2, "phuc_ma": 3, "doc_kinh": 3, "loi_bao_hit": 3, "kiem_vuc": 3, "ho_phap": 3}
 static var FX_GUARD := true # tắt = hành vi cũ (chụp so sánh trước/sau)
+## Hình bị động (chỉ hiển thị, luật vẫn chạy): false = không phát sprite sk_*, hình riêng công pháp Trúc Cơ (PASSIVE_VFX),
+## trận đồ bị động Trận tu (kind "tran.*") và các hình thường trực Vạn Hoa / Lăng Ba / Long Tượng / Trận Nhãn / Phục Ma /
+## Dịch Cân. Giữ: tên bị động nét bút, chữ "Lôi ấn ×N", thần thông Kết Đan.
+static var PASSIVE_FX := false
+const PASSIVE_VFX := ["phuc_ma", "lang_ba", "long_tuong", "ho_phap", "dich_can", "bao_khi", "chuong_tam_loi", "loi_nguc", "tru_tien", "tru_tien_cut"]
+
+
+static func is_passive_vfx(kind: String) -> bool:
+	return kind.begins_with("sk_") or kind.begins_with("tran.") or kind in PASSIVE_VFX
 const FX_DIM_N := 3
 const FX_DIM_MIN := 0.4
 const FX_TK_K := 0.3
@@ -4157,6 +4217,7 @@ func _draw_battle() -> void:
 	var dim := 0.0
 	for sc_ in scenes:
 		dim = maxf(dim, float(sc_.dim))
+	dim = maxf(dim, _boss_dim()) # boss sắp ra / đang vào sân: trời tối dần
 	if dim > 0.01: # tuyệt kĩ tối sân (Ngự Lôi tụ mây)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_rect(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.06, dim))
@@ -4309,8 +4370,9 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	if st.dg > 0.0: # né: bóng mờ ở chỗ cũ, người lướt lùi ra sau rồi về
 		sprite(unit_sprite(u.u), Vector2(cx, by), body, Color(0.75, 0.9, 1.0, 0.35 * (1.0 - dodge_p)), Color.TRANSPARENT, 0.0)
 		cx -= sin(dodge_p * PI) * 16.0 * s
-	bar(base_x - 26 * s, g - 98 * s * rs, 52 * s, _disp_hp(u) / u.max_hp, Color(0.44, 0.81, 0.54), 5.0, st.gh)
-	_draw_tk_bar(u, base_x - 26 * s, g - 98 * s * rs + 6.0, 52 * s, a)
+	var hp_track := Rect2(base_x - 26 * s, g - 98 * s * rs - 2, 52 * s, 5)
+	_hp_bar(self, hp_track, _disp_hp(u) / u.max_hp, st.gh, Color("#50d9a1"))
+	_draw_tk_bar(u, hp_track.position.x, hp_track.end.y + 2, hp_track.size.x, a)
 	q_ring(u.u, Vector2(cx, g), s, a)
 	if u.hp < u.max_hp * 0.3: # máu thấp: quầng đỏ nhịp tim dưới chân
 		var pu := 0.5 + 0.5 * sin(clock * 6.0)
@@ -4367,53 +4429,175 @@ func _enemy_depth(e, alpha: float) -> float:
 	return lerpf(e.prev_row, e.row, alpha) if e.alive else e.row
 
 
+# ---------------- yêu xuất hiện (chỉ hình, không đụng sim) ----------------
+## Yêu chạy vào từ ngoài mép phải màn hình, không cổng/khe nứt: SPAWN_RUN giây đầu thân vẽ lệch sang phải (xuất phát ngoài
+## mép W) rồi chạy về chỗ thật ở pos 10 (ease-out); trong bầy con sau chờ thêm SPAWN_STAG giây ngoài màn theo thứ tự hàng
+## (Battle.ROW_CYCLE) nên vào sân nối đuôi. Boss: trời tối dần BOSS_WARN giây trước, rung màn, băng tên nét bút.
+## Mốc thời gian đọc e.born / e.born_row (battle.gd ghi lúc spawn, chỉ để vẽ).
+const SPAWN_RUN := 0.45
+const SPAWN_RUN_BOSS := 0.8
+const SPAWN_STAG := 0.12
+const BOSS_WARN := 1.4
+const BOSS_ENTRY := 1.1
+const BOSS_DIM := 0.5
+const BOSS_BANNER_T := 2.6
+const BOSS_TITLE := {"lang_vuong": "Huyết Nguyệt Chi Chủ", "ho_vuong": "Cửu Vĩ Yêu Hậu", "huyen_quy": "Trấn Địa Cổ Thú"}
+const BOSS_SUB_COL := Color(0.86, 0.72, 1.0)
+var _bb_name := ""
+var _bb_sub := ""
+var _bb_t := 0.0
+
+
+func _vt() -> float:
+	return float(battle.t) + acc
+
+
+## Giây kể từ lúc yêu ra (sim); yêu không có "born" coi như đã ra lâu.
+func _spawn_age(e) -> float:
+	if battle == null or not e.has("born"):
+		return 99.0
+	return _vt() - float(e.born)
+
+
+## Lệch ngang (px) lúc chạy vào sân: chờ ngoài mép phải (lệch nhịp trong bầy), rồi chạy về 0 trong SPAWN_RUN giây.
+func _spawn_dx(e, sa: float, sz: float, cx: float) -> float:
+	var stag := 0.0 if e.boss else SPAWN_STAG * float(maxi(0, Battle.ROW_CYCLE.find(int(roundf(float(e.born_row))))))
+	var dur := SPAWN_RUN_BOSS if e.boss else SPAWN_RUN
+	var k := clampf((sa - stag) / dur, 0.0, 1.0)
+	if k >= 1.0:
+		return 0.0
+	return (maxf(0.0, W - cx) + sz * 0.6) * pow(1.0 - k, 2.0)
+
+
+## Trời tối dần khi boss sắp ra, sáng lại sau khi vào sân xong (nền tối, nhân vật vẽ sau nên vẫn rõ).
+func _boss_dim() -> float:
+	if battle == null:
+		return 0.0
+	var vt := _vt()
+	var d := 0.0
+	for sp in battle.q:
+		if float(sp.t) > vt + BOSS_WARN:
+			break
+		if VK.is_boss(sp.type):
+			d = maxf(d, BOSS_DIM * clampf((vt - float(sp.t) + BOSS_WARN) / BOSS_WARN, 0.0, 1.0))
+	for e in battle.enemies:
+		if e.boss and e.has("born"):
+			var ag := vt - float(e.born)
+			if ag >= 0.0 and ag < BOSS_ENTRY + 0.8:
+				d = maxf(d, BOSS_DIM * (1.0 - clampf((ag - BOSS_ENTRY) / 0.8, 0.0, 1.0)))
+	return d
+
+
+func _boss_intro(e) -> void:
+	_bb_name = String(e.name).to_upper()
+	_bb_sub = String(BOSS_TITLE.get(String(e.type), ""))
+	_bb_t = BOSS_BANNER_T
+	shake = maxf(shake, 1.0 if e.type == "huyen_quy" else 0.7)
+
+
+## Băng tên boss kiểu nét bút mực (dùng CALLOUT_BRUSH): nét quét trái → phải, tên serif vàng ngà, danh hiệu tím.
+func _draw_boss_banner() -> void:
+	if _bb_t <= 0.0 or _bb_name == "":
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var age := BOSS_BANNER_T - _bb_t
+	var a := clampf(minf(age / 0.15, _bb_t / 0.45), 0.0, 1.0)
+	var cf := callout_font()
+	var fs := 34
+	var tw: float = cf.get_string_size(_bb_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var bw := tw + 190.0
+	var bh := 104.0
+	var c := Vector2(W / 2.0, H * 0.3)
+	var wipe := clampf(age / 0.32, 0.0, 1.0)
+	var ts: Vector2 = CALLOUT_BRUSH.get_size()
+	draw_texture_rect_region(CALLOUT_BRUSH, Rect2(c.x - bw * 0.5, c.y - bh * 0.5, bw * wipe, bh),
+		Rect2(0, 0, ts.x * wipe, ts.y), Color(1, 1, 1, a))
+	var ta := a * clampf((age - 0.14) / 0.2, 0.0, 1.0)
+	var tx := lerpf(-10.0, 0.0, clampf((age - 0.14) / 0.2, 0.0, 1.0))
+	var o := Vector2(c.x - 350 + tx, c.y + 8)
+	draw_string_outline(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, 4, Color(0.05, 0.02, 0.01, 0.7 * ta))
+	draw_string(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, Color(CALLOUT_TXT, ta))
+	if _bb_sub != "":
+		var sa := a * clampf((age - 0.3) / 0.25, 0.0, 1.0)
+		var so := Vector2(c.x - 350, c.y + 32)
+		draw_string_outline(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, 4, Color(0.04, 0.02, 0.01, 0.8 * sa))
+		draw_string(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, Color(BOSS_SUB_COL, sa))
+
+
 func _draw_enemy(e, alpha: float) -> void:
 	var d = VK.ENEMY[e.type]
+	# Đòn cào của con khác không được kéo con đang chạy tới cuối bước mô phỏng.
+	if battle.n == claw_tick and battle.over == "" and _enemy_moving(e):
+		alpha = clampf(acc / 0.1, 0.0, 1.0)
 	var held_dead := _tk_dead.has(_rkey(e)) # gục vì tuyệt kĩ: vẽ như còn sống tới lúc đòn trúng trong cảnh
 	var vis := bool(e.alive) or held_dead
+	var sa := _spawn_age(e)
 	var pl := _tk_place(e, Vector2(lerpf(e.prev_pos, e.pos, alpha) if e.alive else e.pos, _enemy_depth(e, alpha)))
 	var pos: float = pl.x
 	var depth: float = pl.y
 	var s := sc(depth)
 	var sz: float = float(d.size) * s
 	var st := _rst(e)
-	var cx := ex(pos) + _lunge(e.atk_t, -1.0, 14.0) + _recoil(st) * s
+	var cx := ex(pos) + _recoil(st) * s
+	if not d.has("gait"):
+		cx += _lunge(e.atk_t, -1.0, 14.0)
 	var by := gy(depth)
 	var path := VK.enemy_tex(e.type)
 	var kind := "walk"
 	var at := _walk_at(e)
-	if e.type in ["nha", "thi", "vu"]:
+	var swipe := 0.0
+	var bounce := 0.0
+	var body_lift := 0.0
+	if d.has("gait"):
 		var elapsed := float(battle.t) + acc - float(e.get("bite_started", -1000.0))
-		var bite := VK.anim(path, "bite")
-		if e.alive and e.stun_t <= 0.0 and not bite.is_empty() and elapsed < float(bite.n) / bite.fps:
-			kind = "bite"
-			at = elapsed
-		elif not _enemy_moving(e):
+		var attack: String = "scratch" if e.get("scratch", false) else d.get("attack", "bite")
+		var clip := VK.anim(path, attack)
+		var stride: Vector2 = _last_stride.get(e.ord, Vector2(-1.0, 0.0))
+		var since_step := _vt() - stride.x
+		var active: bool = e.alive and e.stun_t <= 0.0
+		var striking: bool = active and not clip.is_empty() and elapsed < float(clip.n) / clip.fps
+		# Hai lần đặt chân mỗi chu kỳ. Hãm về lần gần nhất trước khi vồ, không trộn hai hình.
+		if active and since_step < 0.075 and (not striking or elapsed < 0.06):
+			kind = d.gait
+			var cycle := VK.anim(path, kind)
+			if not cycle.is_empty():
+				var half_step := 0.5 * float(cycle.n) / float(cycle.fps)
+				at = lerpf(stride.y, snappedf(stride.y, half_step), smoothstep(0.0, 0.075, since_step))
+				bounce = sin(PI * at / half_step)
+				body_lift = sz * 0.025 * bounce * bounce
+		elif striking:
+			kind = attack
+			at = maxf(0.0, elapsed)
+			var phase := at * float(clip.fps) / float(clip.n)
+			var reach := smoothstep(0.0, 0.42, phase) * (1.0 - smoothstep(0.42, 0.96, phase))
+			cx -= 14.0 * reach
+			if attack == "scratch":
+				swipe = smoothstep(0.0, 0.28, phase) * (1.0 - smoothstep(0.28, 0.78, phase))
+				body_lift = sz * 0.065 * swipe
+		else:
 			kind = "idle"
 			at = -1.0
-	elif e.boss or e.type in ["lang", "ho", "quy"]:
-		if e.alive and e.stun_t <= 0.0 and e.cd > 0.0 and (e.atk_t > 0.0 or not _enemy_moving(e)):
-			var bite := VK.anim(path, "bite")
-			if not bite.is_empty():
-				kind = "bite"
-				at = clampf(1.0 / e.aspd - e.cd + acc, 0.0, (bite.n - 1.0) / bite.fps)
+	elif e.boss:
+		at = _vt() - float(e.get("bite_started", -1000.0))
+		if e.alive and e.stun_t <= 0.0 and at >= 0.0 and at < 0.4:
+			kind = "strike"
 		elif _enemy_moving(e):
-			if not e.boss:
-				kind = "stride" if e.type == "quy" else "run"
+			kind = "move"
+			at = float(_walk_t.get(e.ord, 0.0))
 		else:
 			kind = "idle"
 			at = -1.0
 	var bp: Array = _yeu_pose(e) if e.alive and e.boss else [0.0, 0.0, 0.0, -1, 0.0] # Huyết Trảo lao, Lang Quang, Vĩ Phong lắc, Địa Chấn nhấc…
-	if int(bp[3]) >= 0:
-		var bite3 := VK.anim(path, "bite")
-		if not bite3.is_empty():
-			kind = "bite"
-			at = (float(bp[3]) + 0.5) / float(bite3.fps)
+	if float(bp[3]) >= 0.0:
+		kind = "strike"
+		at = float(bp[3]) * 8.0 / 60.0
 	var kb := sz / float(YeuFx.DEMO_W.get(String(e.type), 260.0)) # px sân / px demo Yêu Thú v3
-	var bm: Dictionary = _boss_motion(e, kind, at, bp, kb) if BOSS_SP.has(String(e.type)) and _boss_shader() != null else {}
+	var bm: Dictionary = _boss_motion(e, kind, at, bp) if BOSS_SP.has(String(e.type)) and _boss_shader() != null else {}
 	if not bm.is_empty():
 		bp = [float(bp[0]) + float(bm.dx), float(bp[1]) + float(bm.lift), float(bp[2]) + float(bm.rot), bp[3], bp[4]]
 	cx += float(bp[0]) * kb
+	if e.alive:
+		cx += _spawn_dx(e, sa, sz, cx) # chạy vào từ ngoài mép phải
 	if _enemy_moving(e) and VK.anim(path, kind).is_empty():
 		by -= absf(sin(clock * 7.0 + e.ord)) * 2.5
 	var mod := Color.WHITE
@@ -4432,8 +4616,11 @@ func _draw_enemy(e, alpha: float) -> void:
 		mod = Color(FLASH_MOD, mod.a)
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], minf(mod.a, 1.0)))
 	_sq = _squash(st)
-	var lift: float = float(bp[1]) * kb
+	var lift: float = float(bp[1]) * kb + body_lift
 	_rot = float(bp[2])
+	if d.has("gait"):
+		_rot += 0.04 * bounce - 0.22 * swipe
+		_sq *= Vector2(1.0 + swipe * 0.09, 1.0 - swipe * 0.06)
 	var howl = _ent_fx(e, "ho_hieu_lenh") if e.alive and e.boss else null
 	if not bm.is_empty():
 		if bm.walking:
@@ -4446,17 +4633,20 @@ func _draw_enemy(e, alpha: float) -> void:
 	_rot = 0.0
 	if vis:
 		var top_y := by - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
-		var track := Rect2(cx - sz * 0.3, top_y - 5, sz * 0.6, 6 if e.boss else 4)
+		var height := 6.0 if e.boss else 4.0
+		var track := Rect2(cx - sz * 0.3, top_y - height - 4, sz * 0.6, height)
+		var bounds := track.grow_individual(9, 4, 8, 4)
 		for lane in 5:
 			var occupied := false
 			for other in _enemy_bars:
-				if track.grow(1).intersects(other):
+				if bounds.intersects(other):
 					occupied = true
 					break
 			if not occupied or track.position.y < 12:
 				break
-			track.position.y -= 8
-		_enemy_bars.append(track)
+			track.position.y -= bounds.size.y
+			bounds.position.y -= bounds.size.y
+		_enemy_bars.append(bounds)
 		_ebar_y[_rkey(e)] = track.position.y
 		_enemy_labels.append([e, track, st.gh])
 		if e.alive and not _tk_hp0.has(_rkey(e)):
@@ -4476,11 +4666,10 @@ func _draw_enemy_labels() -> void:
 		var track: Rect2 = entry[1]
 		var cx := track.get_center().x
 		var top_y := track.position.y
-		_tk_ui.draw_rect(track.grow(1), Color("#311b19"))
-		bar(track.position.x, track.position.y, track.size.x, _disp_hp(e) / e.max_hp,
-			Color("#ffbc48") if e.boss else Color("#ff7560"), track.size.y, entry[2], _tk_ui)
+		_hp_bar(_tk_ui, track, _disp_hp(e) / e.max_hp, entry[2],
+			Color("#ffb132") if e.boss else Color("#f0523f"), e.boss)
 		if float(e.get("nc_t", 0.0)) > 0.0 and not _tk_hp0.has(_rkey(e)): # Giảm công và tốc đánh
-			var p := Vector2(track.end.x + 7, top_y + 2)
+			var p := Vector2(track.end.x + 12, track.get_center().y)
 			_tk_ui.draw_circle(p, 6, Color("#352043"))
 			_tk_ui.draw_line(p + Vector2(0,-4), p + Vector2(0,3), Color("#efbaff"), 2)
 			_tk_ui.draw_polyline(PackedVector2Array([p + Vector2(-3,0), p + Vector2(0,3), p + Vector2(3,0)]), Color("#efbaff"), 2)
@@ -4491,9 +4680,9 @@ func _draw_enemy_labels() -> void:
 
 
 ## ── Chuyển động boss (port output/Boss-Motion-v2.zip boss.gd + boss.gdshader) — chỉ hình ảnh ──
-## Mỗi boss một SubViewport render đúng ô sheet đang cần (idle 4×4, walk/bite 2×2, ảnh hú 1×1, Huyền Quy 4 tư thế snap 2×2)
+## Mỗi boss một SubViewport render đúng ô sheet đang cần (idle 4×4, move/strike 5×5, ảnh hú 1×1, Huyền Quy nghỉ dùng snap 2×2)
 ## qua shader boss_motion (bờm/đuôi/cổ lay theo vùng thân, effort khi ra đòn, vá mõm sói); rồi vẽ lại như sprite() để giữ thứ tự sâu.
-## Đi: nhịp bước theo đồng hồ bước _walk_at (4 khung / bước), nhún + lắc thân, bụi chân. Đánh thường: khung bite theo u = giây so lúc
+## Đi: 24 khung mỗi bước, nhún + lắc thân, bụi chân. Đánh thường: khung strike theo thời gian so lúc
 ## trúng (đòn sim ghi lúc ra đòn, vệt trúng yeu_fx ở 0,1 s), hết đòn về đứng chờ. Chiêu: YeuFx.body_pose (bp[3] khung, bp[4] effort).
 const BOSS_SP := {"lang_vuong": 0, "ho_vuong": 1, "huyen_quy": 2}
 const BOSS_SHADER := "res://assets/fx/shader/boss_motion.gdshader"
@@ -4512,8 +4701,8 @@ func _boss_shader() -> Shader:
 	return _boss_sh
 
 
-## {action idle|walk|bite|hu, idx, effort, stride, walking, dx, lift, rot} theo trạng thái boss (thêm vào tư thế chiêu bp).
-func _boss_motion(e, kind: String, at: float, bp: Array, kb: float) -> Dictionary:
+## {action idle|move|strike|hu, idx, effort, stride, walking, dx, lift, rot} theo trạng thái boss (thêm vào tư thế chiêu bp).
+func _boss_motion(e, kind: String, at: float, bp: Array) -> Dictionary:
 	var i: int = BOSS_SP[String(e.type)]
 	var r := {"action": "idle", "idx": posmod(int(floor((clock + float(e.get("ord", 0)) * 0.53) * 8.0)), 16), "effort": float(bp[4]) if bp.size() > 4 else 0.0,
 		"stride": 0.0, "walking": false, "dx": 0.0, "lift": 0.0, "rot": 0.0}
@@ -4522,26 +4711,25 @@ func _boss_motion(e, kind: String, at: float, bp: Array, kb: float) -> Dictionar
 	if not is_nan(hu) and hu > -0.61 and hu < 1.01:
 		r.action = "hu"
 		r.idx = 0
-	elif int(bp[3]) >= 0:
-		r.action = "bite"
-		r.idx = int(bp[3])
-	elif _enemy_moving(e):
-		var wt := _walk_at(e) * 10.0 # sheet walk 10 khung/s, 4 khung một bước
-		var gait := wt / 4.0 * TAU
-		r.action = "walk"
-		r.idx = posmod(int(floor(wt)), 4)
+	elif kind == "strike":
+		r.action = "strike"
+		if float(bp[3]) >= 0.0:
+			r.idx = clampi(roundi(float(bp[3]) * 8.0), 0, 24)
+		else:
+			# Đòn thường: mở hàm đúng lúc vệt trúng xuất hiện, sau đó thu về.
+			var phase := smoothstep(0.0, 0.055, at) + smoothstep(0.055, 0.12, at) + smoothstep(0.16, 0.4, at)
+			r.idx = roundi(phase * 8.0)
+			var impact := sin(PI * smoothstep(0.0, 0.32, at))
+			r.rot = impact * (-0.022 if i == 2 else -0.046)
+			r.effort = maxf(float(r.effort), impact)
+	elif kind == "move":
+		var gait := at * TAU / 0.4
+		r.action = "move"
+		r.idx = posmod(roundi(at * 60.0), 24)
 		r.stride = gait
 		r.walking = true
-		r.lift = absf(sin(gait)) * BOSS_BOB[i]
+		r.lift = pow(sin(gait), 2.0) * BOSS_BOB[i]
 		r.rot = sin(gait) * BOSS_SWAY[i]
-	elif e.alive and e.stun_t <= 0.0 and e.cd > 0.0:
-		var cd0 := 1.0 / (float(e.aspd) * (1.0 - Actives.weak(e)))
-		var u := cd0 - float(e.cd) + acc - 0.1
-		if u > -0.31 and u < 0.39:
-			r.action = "bite"
-			r.idx = 0 if u < -0.15 else (1 if u < -0.065 else (2 if u < 0.091 else 3))
-			r.rot = sin(PI * smoothstep(-0.21, 0.18, u)) * (-0.022 if i == 2 else -0.046)
-			r.effort = maxf(float(r.effort), exp(-u * u * 20.0))
 	return r
 
 
@@ -4597,14 +4785,13 @@ func _boss_sprite(e, bm: Dictionary, foot: Vector2, sz: float, kb: float, mod: C
 	var h := sz
 	var bottom := foot.y
 	if i == 2:
-		tex = VK.tex(BOSS_SNAP)
-		match String(bm.action):
-			"walk": idx = 1 if idx == 1 or idx == 2 else 0
-			"bite": idx = 2 if idx == 1 else (3 if idx == 2 else 0)
-			_: idx = 0
+		# Hai sheet mới đã căn chân theo cùng một mốc với tư thế nghỉ.
 		w = 305.0 * kb
 		h = w * 512.0 / 768.0
-		bottom = foot.y - 0.085 * sz + (0.14 if idx < 2 else 0.1) * h
+		bottom = foot.y - 0.085 * sz + 0.14 * h
+	if i == 2 and bm.action == "idle":
+		tex = VK.tex(BOSS_SNAP)
+		idx = 0
 	elif bm.action == "hu":
 		tex = VK.tex(HOWL_PATH)
 		grid = 1

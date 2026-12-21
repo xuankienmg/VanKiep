@@ -46,7 +46,7 @@ func _feet(view, e) -> Vector2:
 	var at: Vector2 = view._tk_place(e, Vector2(pos,row))
 	return Vector2(view.xp(at.x),view.gy(at.y))
 
-func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: float, overhead := false) -> void:
+func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: float, overhead := false, tilt := 1.0) -> void:
 	if radius <= 0.0 or power <= 0.001 or count >= 12:
 		return
 	if vp == null:
@@ -74,8 +74,14 @@ func _seal(view, mode: int, center: Vector2, radius: float, age: float, power: f
 		half_h = minf(half_h,maxf(0.0,(near_y-far_y)*0.5))
 		span.y = half_h*0.88
 		center.y = clampf(center.y,far_y+half_h,near_y-half_h)
+	# Ấn trên cao: mặt ngang theo cùng phối cảnh sân. |tilt| = độ dẹt so với mặt đất;
+	# âm = nằm trên chân trời nên thấy mặt dưới (lật dọc).
+	span.y *= absf(tilt)
 	rect.size = span*(2.0/0.88)
 	rect.position = center-rect.size*0.5
+	rect.scale = Vector2(1.0,-1.0 if tilt < 0.0 else 1.0)
+	if tilt < 0.0:
+		rect.position.y += rect.size.y
 	var color := Color(TINT[mode])
 	var mat: ShaderMaterial = rect.material
 	mat.set_shader_parameter("mode",mode)
@@ -149,10 +155,16 @@ func floor_pass(view) -> void:
 			if mode == MODES["tran.lien_hoan"]:
 				# Mỗi đích kế tiếp cách 0,28 giây. Giữ dư âm ở chân khi ấn trên cao tắt.
 				glow *= 1.0-smoothstep(0.20,0.28,t)
+			# Độ dẹt theo phối cảnh: khoảng cách tới chân trời so với của chân người.
+			var horizon: float = view.HORIZON_Y
+			var tilt := clampf(absf(crown.y-horizon)/maxf(center.y-horizon,1.0),0.22,1.0)
+			if crown.y < horizon:
+				tilt = -tilt
 			if glow > 0.001:
-				_seal(view,mode,crown,radius*(0.6+0.4*opening),t,glow,true)
+				_seal(view,mode,crown,radius*(0.6+0.4*opening),t,glow,true,tilt)
 				ornaments.append([mode,crown,center-crown,t,glow,Color(TINT[mode])])
-		_seal(view,mode,center,radius*(0.33+0.67*opening),t,power*opening)
+		# Ấn đơn mục tiêu dưới chân dẹt hơn mặt trận thường.
+		_seal(view,mode,center,radius*(0.33+0.67*opening),t,power*opening,false,0.6 if mode in [9,10,11] else 1.0)
 		if mode>=15:
 			continue
 		if mode<4 or mode==12:
@@ -221,34 +233,6 @@ func _detail(o,mode:int,center:Vector2,span:Vector2,t:float,power:float,col:Colo
 			var pt := center+Vector2(x,18.0+f*maxf(12.0,span.y-68.0))
 			o.draw_line(pt,pt+Vector2(0,8),Color(col.lightened(0.45),power*sin(PI*f)),1.4,true)
 		return
-	if mode in [0,1,4,5,7]:
-		for i in 8:
-			var a=i*PI/4+.3927
-			var foot=center+Vector2(cos(a),sin(a))*span*.94
-			var rise=.63*power*((96.+6.*sin(t*2.+i)) if mode in [4,5] else 50.+9.*sin(t*3.+i))
-			var top=foot-Vector2(0,rise)
-			var gold=Color(Color("ffe3a1"),power)
-			var tint=Color(col,power*.88)
-			var dark=Color(col.darkened(.79),power*.73)
-			var w := 8.0
-			if mode in [4,5]:
-				o.draw_colored_polygon(PackedVector2Array([top+Vector2(-w,0),top+Vector2(w,0),foot+Vector2(w,0),foot+Vector2(-w,0)]),dark)
-				for j in [-1,1]:
-					o.draw_line(foot+Vector2(w*j,0),top+Vector2(w*j,0),tint,2.,true)
-					o.draw_line(foot+Vector2((w-4)*j,-5),top+Vector2((w-4)*j,0),Color(col,power*.53),1.,true)
-					var base=foot+Vector2(0,-6)
-					o.draw_line(base,base+Vector2((w+4)*j,0),gold,1.7,true)
-					o.draw_polyline(PackedVector2Array([top+Vector2(0,-10),top+Vector2(w*j,-2),top+Vector2((w+9)*j,-5),top+Vector2((w+3)*j,2),top+Vector2(0,2)]),gold,1.4,true)
-				o.draw_line(top+Vector2(0,4),foot-Vector2(0,5),Color(col,power*.6),1.,true)
-				for j in 3:
-					o.draw_line(top+Vector2(-5,44+j*6),top+Vector2(5,40+j*6),gold,1.,true)
-			o._xf(top+Vector2(0,12),0.,Vector2.ONE*.63)
-			var outline=PackedVector2Array([Vector2(0,-16),Vector2(w,0),Vector2(0,16),Vector2(-w,0),Vector2(0,-16)])
-			o.draw_colored_polygon(outline.slice(0,4),dark)
-			o.draw_polyline(outline,gold,1.2,true)
-			o.draw_polyline(outline*Transform2D(0.,Vector2(1.65,1.45),0.,Vector2.ZERO),tint,1.6,true)
-			o.draw_circle(Vector2.ZERO,2.7,gold)
-			o._xf(Vector2.ZERO)
 	if mode in [0,1,2,3,6,8,12,14]:
 		for j in 48:
 			var a=j*2.4

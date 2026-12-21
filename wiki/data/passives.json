@@ -5,7 +5,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Hồi 0.4% máu tối đa mỗi giây.",
+    "text": "Hồi 1.2% máu tối đa mỗi giây.",
     "icon": "img/passives/thu_linh_tuc.png"
   },
   {
@@ -14,7 +14,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 47% sát thương.",
+    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 140% sát thương.",
     "icon": "img/passives/thu_liep_nha.png"
   },
   {
@@ -23,7 +23,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đánh gây độc, khiến mục tiêu mất 0.6 máu mỗi giây trong 3.5 giây.",
+    "text": "Đòn đánh gây độc, khiến mục tiêu mất 1.8 máu mỗi giây trong 3.5 giây.",
     "icon": "img/passives/thu_doc_trao.png"
   },
   {
@@ -32,7 +32,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Khi dùng tuyệt kỹ, hồi 4% máu tối đa và nhận lượng giáp tương đương.",
+    "text": "Khi dùng tuyệt kỹ, hồi 12% máu tối đa và nhận lượng giáp tương đương.",
     "icon": "img/passives/thu_huyet_khe.png"
   },
   {
@@ -41,7 +41,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 3% công và giảm 1% sát thương phải chịu. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 8% công và giảm 4% sát thương phải chịu. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/thu_bay_dan.png"
   },
   {
@@ -50,7 +50,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 5% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 7% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
+    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 16% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 20% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
     "icon": "img/passives/thu_thu_tinh.png"
   },
   {
@@ -59,7 +59,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đầu trận, nhận giáp bằng 6% máu tối đa.",
+    "text": "Đầu trận, nhận giáp bằng 18% máu tối đa.",
     "icon": "img/passives/tran_ho_phu.png"
   },
   {
@@ -68,7 +68,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Khoảng mỗi 25 lần đánh, làm mục tiêu choáng 0.7 giây.",
+    "text": "Khoảng mỗi 8 lần đánh, làm mục tiêu choáng 0.7 giây.",
     "icon": "img/passives/tran_dinh_an.png"
   },
   {
@@ -77,7 +77,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 8% sát thương mỗi lần.",
+    "text": "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 24% sát thương mỗi lần.",
     "icon": "img/passives/tran_lien_hoan.png"
   },
   {
@@ -86,7 +86,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
+    "text": "Bản thân và đồng môn trong 2.5 ô được tăng 14% tốc đánh.",
     "icon": "img/passives/tran_sinh_khi.png"
   },
   {
@@ -95,7 +95,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 6% sát thương.",
+    "text": "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 18% sát thương.",
     "icon": "img/passives/tran_tran_nhan.png"
   },
   {
@@ -104,7 +104,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 17% sát thương.",
+    "text": "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 50% sát thương.",
     "icon": "img/passives/tran_phuc_hy.png"
   },
   {
@@ -113,7 +113,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đánh nảy sang 1 yêu khác, gây 18% sát thương ban đầu.",
+    "text": "Đòn đánh nảy sang 1 yêu khác, gây 55% sát thương ban đầu.",
     "icon": "img/passives/khoi_phi_luan.png"
   },
   {
@@ -122,7 +122,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 22% sát thương.",
+    "text": "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 65% sát thương.",
     "icon": "img/passives/khoi_thiet_xuyen.png"
   },
   {
@@ -131,7 +131,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Phản lại 8% sát thương phải chịu.",
+    "text": "Phản lại 24% sát thương phải chịu.",
     "icon": "img/passives/khoi_gai_dong.png"
   },
   {
@@ -140,7 +140,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Khoảng mỗi 13 lần đánh, tung thêm một đòn gây 75% sát thương.",
+    "text": "Khoảng mỗi 4 lần đánh, tung thêm một đòn gây 75% sát thương.",
     "icon": "img/passives/khoi_lien_kich.png"
   },
   {
@@ -149,7 +149,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 24% sát thương.",
+    "text": "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 72% sát thương.",
     "icon": "img/passives/khoi_hoa_duoc.png"
   },
   {
@@ -158,7 +158,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Khi không có đồng đội trong 1 ô, tăng 6% tỉ lệ né và 7% tốc đánh.",
+    "text": "Khi không có đồng đội trong 1 ô, tăng 17% tỉ lệ né và 21% tốc đánh.",
     "icon": "img/passives/khoi_xao_thu.png"
   },
   {
@@ -167,7 +167,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Hồi 0.33% máu tối đa mỗi giây.",
+    "text": "Hồi 1% máu tối đa mỗi giây.",
     "icon": "img/passives/the_a.png"
   },
   {
@@ -176,7 +176,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đầu trận, nhận giáp bằng 7% máu tối đa.",
+    "text": "Đầu trận, nhận giáp bằng 20% máu tối đa.",
     "icon": "img/passives/the_b.png"
   },
   {
@@ -185,7 +185,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Phản lại 7% sát thương phải chịu.",
+    "text": "Phản lại 20% sát thương phải chịu.",
     "icon": "img/passives/the_thiet_bo.png"
   },
   {
@@ -194,7 +194,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 5% sát thương.",
+    "text": "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 15% sát thương.",
     "icon": "img/passives/the_long_tuong.png"
   },
   {
@@ -203,7 +203,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Khi dùng tuyệt kỹ, hồi 3% máu tối đa và nhận lượng giáp tương đương.",
+    "text": "Khi dùng tuyệt kỹ, hồi 10% máu tối đa và nhận lượng giáp tương đương.",
     "icon": "img/passives/the_dich_can.png"
   },
   {
@@ -212,7 +212,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 2% công và giảm 2% sát thương phải chịu. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 6% công và giảm 6% sát thương phải chịu. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/the_phuc_ma.png"
   },
   {
@@ -221,7 +221,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 40% sát thương.",
+    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 120% sát thương.",
     "icon": "img/passives/kiem_a.png"
   },
   {
@@ -230,7 +230,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đánh nảy sang 1 yêu khác, gây 20% sát thương ban đầu.",
+    "text": "Đòn đánh nảy sang 1 yêu khác, gây 60% sát thương ban đầu.",
     "icon": "img/passives/kiem_b.png"
   },
   {
@@ -239,7 +239,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "+5% tốc đánh · Khoảng mỗi 15 lần đánh, tung thêm một đòn gây 60% sát thương.",
+    "text": "+15% tốc đánh · Khoảng mỗi 5 lần đánh, tung thêm một đòn gây 60% sát thương.",
     "icon": "img/passives/kiem_doc_co.png"
   },
   {
@@ -248,7 +248,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 27% sát thương.",
+    "text": "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 80% sát thương.",
     "icon": "img/passives/kiem_thanh_lien.png"
   },
   {
@@ -257,7 +257,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+10% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 7% tỉ lệ né và 5% tốc đánh.",
+    "text": "+30% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 20% tỉ lệ né và 15% tốc đánh.",
     "icon": "img/passives/kiem_lang_ba.png"
   },
   {
@@ -266,7 +266,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 7% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 5% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
+    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 20% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 15% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
     "icon": "img/passives/kiem_tru_tien.png"
   },
   {
@@ -275,7 +275,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Làm chậm mục tiêu 32%.",
+    "text": "Làm chậm mục tiêu 45%.",
     "icon": "img/passives/loi_a.png"
   },
   {
@@ -284,7 +284,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 10% sát thương mỗi lần.",
+    "text": "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 30% sát thương mỗi lần.",
     "icon": "img/passives/loi_b.png"
   },
   {
@@ -293,7 +293,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "+5% tốc đánh · Khoảng mỗi 20 lần đánh, làm mục tiêu choáng 0.5 giây.",
+    "text": "+15% tốc đánh · Khoảng mỗi 7 lần đánh, làm mục tiêu choáng 0.5 giây.",
     "icon": "img/passives/loi_tu_tieu.png"
   },
   {
@@ -302,7 +302,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 20% sát thương.",
+    "text": "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 60% sát thương.",
     "icon": "img/passives/loi_oanh_dinh.png"
   },
   {
@@ -311,7 +311,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+6% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
+    "text": "+18% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 15% tốc đánh.",
     "icon": "img/passives/loi_dan_loi.png"
   },
   {
@@ -320,7 +320,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+8% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 1.67% sát thương tuyệt kỹ.",
+    "text": "+24% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 5% sát thương tuyệt kỹ.",
     "icon": "img/passives/loi_ho_the.png"
   },
   {
@@ -329,7 +329,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "+4 hồi máu · Tăng 5% tốc độ hồi máu.",
+    "text": "+12 hồi máu · Tăng 15% tốc độ hồi máu.",
     "icon": "img/passives/dan_a.png"
   },
   {
@@ -338,7 +338,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "Đòn đánh gây độc, khiến mục tiêu mất 0.67 máu mỗi giây trong 3 giây.",
+    "text": "Đòn đánh gây độc, khiến mục tiêu mất 2 máu mỗi giây trong 3 giây.",
     "icon": "img/passives/dan_doc_dan.png"
   },
   {
@@ -347,7 +347,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": null,
-    "text": "+2 hồi máu · Người được hồi máu nhận thêm 0.47 máu mỗi giây trong 3 giây.",
+    "text": "+6 hồi máu · Người được hồi máu nhận thêm 1.4 máu mỗi giây trong 3 giây.",
     "icon": "img/passives/dan_bo_de.png"
   },
   {
@@ -356,7 +356,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+2 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
+    "text": "+6 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
     "icon": "img/passives/dan_b.png"
   },
   {
@@ -365,7 +365,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+2 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 3% sát thương.",
+    "text": "+6 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 10% sát thương.",
     "icon": "img/passives/dan_hoa_huong.png"
   },
   {
@@ -374,7 +374,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": null,
-    "text": "+3 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 3.33 giáp.",
+    "text": "+9 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 10 giáp.",
     "icon": "img/passives/dan_bach_thao.png"
   },
   {
@@ -383,7 +383,7 @@
     "sect": null,
     "tier": "truc_co_hanh",
     "unlock": null,
-    "text": "Đầu trận, tăng 8% công và lượng máu hồi trong 6 giây.",
+    "text": "Đầu trận, tăng 25% công và lượng máu hồi trong 6 giây.",
     "icon": "img/passives/hanh_kim.png"
   },
   {
@@ -392,7 +392,7 @@
     "sect": null,
     "tier": "truc_co_hanh",
     "unlock": null,
-    "text": "+2 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 2% máu tối đa.",
+    "text": "+6 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 5% máu tối đa.",
     "icon": "img/passives/hanh_moc.png"
   },
   {
@@ -401,7 +401,7 @@
     "sect": null,
     "tier": "truc_co_hanh",
     "unlock": null,
-    "text": "Kẻ tấn công bị làm chậm 8% trong 2 giây.",
+    "text": "Kẻ tấn công bị làm chậm 25% trong 2 giây.",
     "icon": "img/passives/hanh_thuy.png"
   },
   {
@@ -410,7 +410,7 @@
     "sect": null,
     "tier": "truc_co_hanh",
     "unlock": null,
-    "text": "+2 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 3% công và lượng máu hồi.",
+    "text": "+6 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 10% công và lượng máu hồi.",
     "icon": "img/passives/hanh_hoa.png"
   },
   {
@@ -419,7 +419,7 @@
     "sect": null,
     "tier": "truc_co_hanh",
     "unlock": null,
-    "text": "Khi còn dưới 50% máu, chịu ít hơn 5% sát thương.",
+    "text": "Khi còn dưới 50% máu, chịu ít hơn 15% sát thương.",
     "icon": "img/passives/hanh_tho.png"
   },
   {
@@ -428,7 +428,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": "cp.the_lk",
-    "text": "Khoảng mỗi 30 lần đánh, làm mục tiêu choáng 0.4 giây.",
+    "text": "Khoảng mỗi 10 lần đánh, làm mục tiêu choáng 0.4 giây.",
     "icon": "img/passives/the_thiet_son.png"
   },
   {
@@ -437,7 +437,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": "cp.the_tc",
-    "text": "Cứ mất 10% máu tối đa, giảm 0.13 giây hồi tuyệt kỹ.",
+    "text": "Cứ mất 10% máu tối đa, giảm 0.4 giây hồi tuyệt kỹ.",
     "icon": "img/passives/the_ho_phap.png"
   },
   {
@@ -446,7 +446,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": "cp.kiem_lk",
-    "text": "Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
+    "text": "Gây thêm 25% sát thương lên yêu đang choáng hoặc bị làm chậm.",
     "icon": "img/passives/kiem_pha_giap.png"
   },
   {
@@ -455,7 +455,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": "cp.kiem_tc",
-    "text": "Mỗi đồng môn trong 2 ô tăng 1.67% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 2 ô tăng 5% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/kiem_van_hoa.png"
   },
   {
@@ -464,7 +464,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": "cp.loi_lk",
-    "text": "+5% tốc đánh · Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
+    "text": "+15% tốc đánh · Gây thêm 25% sát thương lên yêu đang choáng hoặc bị làm chậm.",
     "icon": "img/passives/loi_loi_hoa.png"
   },
   {
@@ -473,7 +473,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": "cp.loi_tc",
-    "text": "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 10% công.",
+    "text": "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 30% công.",
     "icon": "img/passives/loi_loi_nguc.png"
   },
   {
@@ -482,7 +482,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": "cp.dan_lk",
-    "text": "+2 hồi máu · Khoảng mỗi 20 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
+    "text": "+6 hồi máu · Khoảng mỗi 7 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
     "icon": "img/passives/dan_dieu_dan.png"
   },
   {
@@ -491,7 +491,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": "cp.dan_tc",
-    "text": "+1 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 0.33 giây hồi tuyệt kỹ.",
+    "text": "+3 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 1 giây hồi tuyệt kỹ.",
     "icon": "img/passives/dan_kim_dan.png"
   }
 ]

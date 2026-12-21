@@ -45,27 +45,28 @@ const QUALITY := [
 	{"name": "Chân truyền", "short": "Chân truyền", "color": Color("b46cff")},
 	{"name": "Thiên kiêu", "short": "Thiên kiêu", "color": Color("ffc83d")},
 ]
+## Chỉ số gốc môn phái: 2026-12-21 máu/công +20% (bù bị động bỏ công/máu phẳng từ 2026-12-14).
 const SECT := {
-	"thu": {"name": "Ngự Thú sư", "short": "Thú", "hp": 26, "dmg": 3.1, "aspd": 1.1, "range": 2.7, "sprite": "res://assets/characters/ngu_thu.png", "portrait": "res://assets/characters/portrait_ngu_thu.png", "ult": ["Thần Thú Giáng Lâm", "Mỗi 12s, linh hồ gây gấp đôi sát thương trong 8s"]},
-	"tran": {"name": "Trận sư", "short": "Trận", "hp": 32, "dmg": 3.8, "aspd": 1.1, "range": 2.6, "sprite": "res://assets/characters/tran_su.png", "portrait": "res://assets/characters/portrait_tran_su.png", "ult": ["Thiên Cang Trận", "Mỗi 6s đồng đội trong 2 ô nhận khiên bằng 12% máu"]},
-	"khoi": {"name": "Khôi Lỗi sư", "short": "Khôi", "hp": 28, "dmg": 4.0, "aspd": 1, "range": 2.8, "sprite": "res://assets/characters/khoi_loi.png", "portrait": "res://assets/characters/portrait_khoi_loi.png", "ult": ["Thiên Cơ Nỗ", "Mỗi 5s mộc ngẫu bắn 4 phát, mỗi phát 80% công"]},
+	"thu": {"name": "Ngự Thú sư", "short": "Thú", "hp": 31, "dmg": 3.7, "aspd": 1.1, "range": 2.7, "sprite": "res://assets/characters/ngu_thu.png", "portrait": "res://assets/characters/portrait_ngu_thu.png", "ult": ["Thần Thú Giáng Lâm", "Mỗi 12s, linh hồ gây gấp đôi sát thương trong 8s"]},
+	"tran": {"name": "Trận sư", "short": "Trận", "hp": 38, "dmg": 4.6, "aspd": 1.1, "range": 2.6, "sprite": "res://assets/characters/tran_su.png", "portrait": "res://assets/characters/portrait_tran_su.png", "ult": ["Thiên Cang Trận", "Mỗi 6s đồng đội trong 2 ô nhận khiên bằng 12% máu"]},
+	"khoi": {"name": "Khôi Lỗi sư", "short": "Khôi", "hp": 34, "dmg": 4.8, "aspd": 1, "range": 2.8, "sprite": "res://assets/characters/khoi_loi.png", "portrait": "res://assets/characters/portrait_khoi_loi.png", "ult": ["Thiên Cơ Nỗ", "Mỗi 5s mộc ngẫu bắn 4 phát, mỗi phát 80% công"]},
 	"the": {
-		"name": "Thể tu", "short": "Thể", "hp": 48.0, "dmg": 3.5, "aspd": 1.25, "range": 1.0,
+		"name": "Thể tu", "short": "Thể", "hp": 58.0, "dmg": 4.2, "aspd": 1.25, "range": 1.0,
 		"sprite": A + "characters/the_tu.png", "portrait": A + "characters/portrait_the_tu.png",
 		"ult": ["Kim Thân Bất Diệt", "Lần đầu mỗi đợt HP về 0: còn 1 HP, miễn sát thương 2s"],
 	},
 	"kiem": {
-		"name": "Kiếm tu", "short": "Kiếm", "hp": 26.0, "dmg": 9.0, "aspd": 0.8, "range": 1.6, # cận chiến, tầm dài hơn Thể tu (1,0)
+		"name": "Kiếm tu", "short": "Kiếm", "hp": 31.0, "dmg": 10.8, "aspd": 0.8, "range": 1.6, # cận chiến, tầm dài hơn Thể tu (1,0)
 		"sprite": A + "characters/kiem_tu.png", "portrait": A + "characters/portrait_kiem_tu.png",
 		"ult": ["Vạn Kiếm Quy Tông", "Mỗi 5s: 12 sát thương mọi yêu trong tầm"],
 	},
 	"loi": {
-		"name": "Lôi phù sư", "short": "Lôi", "hp": 26.0, "dmg": 3.5, "aspd": 1.5, "range": 3.0,
+		"name": "Lôi phù sư", "short": "Lôi", "hp": 31.0, "dmg": 4.2, "aspd": 1.5, "range": 3.0,
 		"sprite": A + "characters/loi_phu_su.png", "portrait": A + "characters/portrait_loi_phu_su.png",
 		"ult": ["Thiên Lôi Dẫn", "Mỗi 6s (từ giây 3): choáng 1,5s yêu gần tông môn nhất"],
 	},
 	"dan": {
-		"name": "Đan sư", "short": "Đan", "hp": 30.0, "dmg": 3.0, "aspd": 1.0, "range": 3.0,
+		"name": "Đan sư", "short": "Đan", "hp": 36.0, "dmg": 3.6, "aspd": 1.0, "range": 3.0,
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
 		"ult": ["Cửu Chuyển Hoàn Hồn Đan", "Mỗi đợt 1 lần: hồi sinh đồng môn bị hạ với 50% HP, miễn sát thương 1,5s"],
 	},
@@ -119,11 +120,15 @@ static func ult_name(id: String) -> String:
 
 
 ## ---- Tuyệt kĩ chủ động (spec docs/superpowers/specs/2026-12-14-tuyet-ky-chu-dong-design.md) ----
-## Mỗi đệ tử có 1 tuyệt kĩ (u.tk, cấp u.tk_lv 1..TK_MAX_LV) rút trong 3 chiêu của môn lúc chiêu mộ; trong trận tự dùng
+## Mỗi đệ tử có 1 tuyệt kĩ (u.tk) rút trong 3 chiêu của môn lúc chiêu mộ; trong trận tự dùng
 ## lần đầu sau `first` giây rồi mỗi Actives.cd(id, lv) giây. Sát thương / hồi / giáp / % buff, debuff nhân Actives.power(lv).
+## Kĩ năng không còn cấp riêng (2026-12-21): bậc lv = SKILL_BASE_LV + cảnh giới (+1 nếu đã nhận thẻ Thăng Cấp, u.tk_up),
+## xem Actives.unit_lv / Passives.realm_lv. Hợp thành không tăng bậc kĩ năng.
 ## Thứ tự khai báo = thứ tự kho (Actives.pool); chiêu đầu kho là mặc định cho đệ tử không có trường tk.
 ## Tham số theo kind — xem actives.gd (_roar, _guard, ...). dmg = sát thương phẳng × hệ số tu vi; mult = × công.
-const TK_MAX_LV := 5
+const TK_MAX_LV := 6
+## Bậc kĩ năng ở Luyện Khí (= mức Lv3 cũ); mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5). Núm cân bằng.
+static var SKILL_BASE_LV := 3
 const ACTIVES := {
 	"thu.thu_hong": {"name": "Sơn Lâm Hống", "sect": "thu", "kind": "roar", "cd": 7.0, "first": 3.0, "r": 3.2, "dmg": 7.0, "stun": 0.6, "push": 0.4},
 	"thu.linh_khe": {"name": "Linh Khế", "sect": "thu", "kind": "buff", "cd": 10.0, "first": 3.0, "n": 2, "r": 3.0, "dur": 5.0, "atk": 0.38, "aspd": 0.22},
@@ -177,7 +182,7 @@ const TK_HOA := {
 const AMP_CAP := 0.35
 ## ---- Thẻ đột phá (Boon) — spec docs/superpowers/specs/2026-12-16-bi-dong-ba-canh-gioi-v2-design.md ----
 ## Nâng cấp tuyệt kĩ của thẻ Tăng lực. Thứ tự khai báo = thứ tự thay khi buff không hợp chiêu (bỏ lv: không chiếm ô).
-## lv: +1 cấp tức thời (không lưu). cd: hồi chiêu ×TKB_CD, lần đầu sớm TKB_FIRST giây. pow: ×TKB_POW mọi đại lượng.
+## lv (Thăng Cấp): +1 bậc tuyệt kĩ, một lần (u.tk_up = 1, không chiếm ô). cd: hồi chiêu ×TKB_CD, lần đầu sớm TKB_FIRST giây. pow: ×TKB_POW mọi đại lượng.
 ## area: bán kính / thời gian / số mục tiêu theo TKB_AREA_FIELDS. crit: TKB_CRIT_RATE cơ hội ×TKB_CRIT_MULT (bộ tích luỹ).
 ## first_power: lần thi triển thành công đầu mỗi đợt ×TKB_FIRST_POWER.
 const TK_BUFFS := {
@@ -233,9 +238,6 @@ const LK_TYPES := [
 ## Tru Tiên Kiếm Ý: mỗi lần ra tuyệt kĩ hoàn tối đa TK_REFUND_CAP hồi chiêu; mọi nguồn giảm hồi không đưa lần kế
 ## về trước lần thi triển gần nhất + TK_CD_FLOOR giây (spec v2 §5.4).
 const TK_REFUND_CAP := 0.5
-## Đại Thành (spec v2 §5.2): người sở hữu đã Kết Đan → mọi bị động Lv5 (cấp hiệu lực) nhân trường chính × hệ số này
-## (Passives.fx_dt); hiệu ứng có trường "dai_thanh" trong fx5 thì dùng giá trị đó thay vì nhân. Vẫn chịu FX_CAPS.
-static var DAI_THANH_K := 1.25
 const TK_CD_FLOOR := 1.5
 ## Trần cộng dồn (theo kiểu hiệu ứng; tỉ lệ tính 0–1, aspd_pct tính %, dr = tổng giảm sát thương nhận).
 const FX_CAPS := {
@@ -390,15 +392,20 @@ const BQ_TEX := {
 const REALMS := ["Luyện Khí", "Trúc Cơ", "Kết Đan"]
 
 const ENEMY := {
-	"lang": {"n": "Yêu lang", "hp": 16.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies/yeu_lang.png", "size": 60.0},
-	"ho": {"n": "Phong hồ", "hp": 13.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "tex": A + "enemies/phong_ho.png", "size": 52.0},
-	"quy": {"n": "Thạch quy", "hp": 32.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "tex": A + "enemies/thach_quy.png", "size": 68.0},
+	"bang_lang": {"n": "Băng Lang", "hp": 15.0, "sp": 1.7, "dmg": 4.0, "aspd": 1.05, "range": 0.8, "tex": A + "enemies_chibi/bang_lang.png", "size": 62.0, "gait": "walk", "desc": "Lao nhanh vào tuyến trước, ngoạm rồi vung vuốt."},
+	"hoa_ho": {"n": "Hỏa Hồ", "hp": 12.0, "sp": 2.7, "dmg": 3.0, "aspd": 1.5, "range": 0.8, "tex": A + "enemies_chibi/hoa_ho.png", "size": 54.0, "gait": "walk", "desc": "Áp sát rất nhanh, liên tiếp cắn và cào."},
+	"ngoc_quy": {"n": "Ngọc Quy", "hp": 35.0, "sp": 0.75, "dmg": 7.0, "aspd": 0.55, "range": 0.8, "tex": A + "enemies_chibi/ngoc_quy.png", "size": 72.0, "gait": "walk", "desc": "Mai dày, bước chậm, cắn mạnh."},
+	"tu_lang": {"n": "Tử Lang", "hp": 18.0, "sp": 1.35, "dmg": 5.0, "aspd": 0.78, "range": 0.8, "tex": A + "enemies_chibi/tu_lang.png", "size": 76.0, "gait": "walk", "desc": "Chịu đòn tốt, vung vuốt chậm và mạnh."},
+	"kim_ho": {"n": "Kim Hồ", "hp": 14.0, "sp": 2.2, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies_chibi/kim_ho.png", "size": 70.0, "gait": "walk", "desc": "Bám sát tuyến trước, xen kẽ cắn và cào."},
+	"lang": {"n": "Yêu lang", "hp": 16.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_lang.png", "size": 60.0},
+	"ho": {"n": "Phong hồ", "hp": 13.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/phong_ho.png", "size": 52.0},
+	"quy": {"n": "Thạch quy", "hp": 32.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/thach_quy.png", "size": 68.0},
 	# Loài mới (2026-12-11): chưa có ảnh thì dùng ảnh loài "alt" (VK.enemy_tex). Luật ở battle.gd (_enemy_target, _vu_heal, _thi_boom).
-	"nha": {"n": "Hắc Nha", "hp": 8.0, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back",
+	"nha": {"n": "Hắc Nha", "hp": 8.0, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "gait": "move", "attack": "strike", "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back",
 		"desc": "Quạ yêu bay, đứng xa (tầm 2,6) mổ đệ tử ít máu tối đa nhất — thường là Đan sư / Lôi phù sư hàng sau."},
-	"thi": {"n": "Bạo Thi", "hp": 12.0, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true,
+	"thi": {"n": "Bạo Thi", "hp": 12.0, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true,
 		"desc": "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi đệ tử trong bán kính 1."},
-	"vu": {"n": "Yêu Vu", "hp": 16.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true,
+	"vu": {"n": "Yêu Vu", "hp": 16.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true,
 		"desc": "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa cho yêu quanh mình (bán kính 2,5). Mỗi yêu chỉ nhận một lần hồi mỗi 4 giây."},
 	"lang_vuong": {"n": "Lang Vương", "hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam",
 		"desc": "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."},
@@ -407,6 +414,23 @@ const ENEMY := {
 	"huyen_quy": {"n": "Huyền Quy", "hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell",
 		"desc": "BOSS · Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."},
 }
+## Vai trò từng loài, quyết định nhịp ra trong một pha (Battle.ROLE_DELAY): "khien" mai dày đi đầu làm tường, "chu_luc" cận chiến
+## thường theo sau tường, "ho_tro" Yêu Vu nấp sau tường hồi máu, "bao" Bạo Thi lao vào lúc hai bên đã xáp lá cà, "nhanh" yêu
+## lao nhanh ập vào khi đội đã vướng trận (boss ra cùng nhịp này), "rinh" Hắc Nha tới sau cùng rỉa hàng sau đã lộ.
+const ENEMY_ROLE := {
+	"quy": "khien", "ngoc_quy": "khien", "tu_lang": "khien",
+	"lang": "chu_luc", "bang_lang": "chu_luc",
+	"vu": "ho_tro", "thi": "bao",
+	"ho": "nhanh", "hoa_ho": "nhanh", "kim_ho": "nhanh",
+	"nha": "rinh",
+	"lang_vuong": "boss", "ho_vuong": "boss", "huyen_quy": "boss",
+}
+
+
+static func enemy_role(type: String) -> String:
+	return String(ENEMY_ROLE.get(type, "chu_luc"))
+
+
 ## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu: [loại, hành, số lượng, pha?].
 ## Pha (mặc định 0, đọc qua group_phase): nhóm pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + Battle.PHASE_GAP.
 ## Đừng để hai nhóm cùng loại + hành trong một đợt (PlayUI.wave_groups đếm yêu còn sống theo loại + hành).
@@ -419,29 +443,29 @@ const WAVES := [
 	[["lang", "Kim", 4], ["ho", "Thủy", 3, 1]],
 	[["quy", "Thổ", 2], ["ho", "Hỏa", 4, 1]],
 	[["lang", "Thủy", 5], ["nha", "Kim", 2, 1]], # dạy Hắc Nha
-	[["quy", "Mộc", 3], ["lang", "Hỏa", 4, 1]],
+	[["ngoc_quy", "Mộc", 3], ["lang", "Hỏa", 4, 1]],
 	[["ho", "Thủy", 5], ["quy", "Thổ", 2], ["nha", "Kim", 2, 1]],
-	[["lang", "Kim", 6], ["ho", "Kim", 4, 1]], # ★ đơn hành Kim
+	[["lang", "Kim", 6], ["kim_ho", "Kim", 4, 1]], # ★ đơn hành Kim
 	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 3], ["ho", "Mộc", 3, 1]],
-	[["ho", "Hỏa", 5], ["quy", "Thủy", 3], ["nha", "Thổ", 2, 1]],
-	[["lang", "Thổ", 6], ["thi", "Hỏa", 3, 1]], # dạy Bạo Thi
-	[["quy", "Kim", 4], ["ho", "Hỏa", 4], ["thi", "Hỏa", 2, 1]],
+	[["hoa_ho", "Hỏa", 5], ["quy", "Thủy", 3], ["nha", "Thổ", 2, 1]],
+	[["tu_lang", "Thổ", 6], ["thi", "Hỏa", 3, 1]], # dạy Bạo Thi
+	[["quy", "Kim", 4], ["hoa_ho", "Hỏa", 4], ["thi", "Hỏa", 2, 1]],
 	[["quy", "Mộc", 4], ["ho", "Thủy", 4], ["vu", "Thổ", 1, 1]], # dạy Yêu Vu
 	[["lang", "Hỏa", 5], ["nha", "Hỏa", 3], ["thi", "Hỏa", 2, 1]], # ★ đơn hành Hỏa
-	[["ho", "Mộc", 7], ["quy", "Thổ", 3, 1]],
-	[["lang", "Thủy", 6], ["thi", "Thổ", 3, 1]],
+	[["ho", "Mộc", 7], ["ngoc_quy", "Thổ", 3, 1]],
+	[["bang_lang", "Thủy", 6], ["thi", "Thổ", 3, 1]],
 	[["ho", "Mộc", 6], ["nha", "Kim", 4]], # mưa quạ
 	[["quy", "Thổ", 4], ["vu", "Hỏa", 1], ["lang", "Thủy", 6, 1]],
 	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 4], ["nha", "Hỏa", 2, 1]],
-	[["quy", "Thủy", 4], ["lang", "Kim", 5], ["thi", "Thủy", 2, 1]],
+	[["quy", "Thủy", 4], ["tu_lang", "Kim", 5], ["thi", "Thủy", 2, 1]],
 	[["ho", "Mộc", 7], ["quy", "Thổ", 3], ["vu", "Mộc", 1, 1]],
-	[["lang", "Hỏa", 7], ["nha", "Kim", 4, 1]],
+	[["tu_lang", "Hỏa", 7], ["nha", "Kim", 4, 1]],
 	[["quy", "Thủy", 5], ["vu", "Thủy", 1], ["thi", "Thủy", 3, 1]], # ★ đơn hành Thủy
-	[["ho", "Thổ", 7], ["quy", "Mộc", 4], ["nha", "Hỏa", 3, 1]],
-	[["lang", "Kim", 7], ["thi", "Thủy", 4, 1]],
+	[["ho", "Thổ", 7], ["ngoc_quy", "Mộc", 4], ["nha", "Hỏa", 3, 1]],
+	[["tu_lang", "Kim", 7], ["thi", "Thủy", 4, 1]],
 	[["quy", "Hỏa", 5], ["vu", "Hỏa", 1], ["ho", "Mộc", 6, 1]],
-	[["lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["thi", "Kim", 3, 1]],
-	[["ho", "Hỏa", 8], ["quy", "Kim", 3], ["vu", "Mộc", 2, 1]],
+	[["bang_lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["thi", "Kim", 3, 1]],
+	[["hoa_ho", "Hỏa", 8], ["quy", "Kim", 3], ["vu", "Mộc", 2, 1]],
 	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["nha", "Thủy", 4, 1]],
 ]
 ## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1) + LATE_HP × max(0, đợt − LATE_WAVE), công tương tự.

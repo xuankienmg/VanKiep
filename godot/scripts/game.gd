@@ -40,7 +40,7 @@ func evolve_passive(uid: int, key: String) -> bool:
 	var u = get_unit(uid)
 	if phase != "prep" or not mods.get("evolve",false) or u == null or u.realm < 1:
 		return false
-	if not u.get("evolved","").is_empty() or not VK.PASSIVES.has(key) or Passives.eff_lv(u,key) < 3:
+	if not u.get("evolved","").is_empty() or not VK.PASSIVES.has(key) or not u.skills.has(key):
 		return false
 	u.evolved = key
 	add_log("Tiến hóa công pháp · " + skill_name(key))
@@ -243,14 +243,14 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	var el: String = VK.ELS[r.randi_range(0, 4)]
 	var pool: Array = VK.pool(sect, "luyen_khi", mods.get("passives_unlocked", []))
 	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
-	# skills: id bị động → cấp (1..MAX_LV); có thể sở hữu bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill).
-	# swap: bị động mới chờ quyết (đã đủ MAX_PASSIVES) — mảng [id, cấp].
-	# tk / tk_lv: tuyệt kĩ chủ động (VK.ACTIVES) và cấp 1..TK_MAX_LV, rút bằng tk_rng.
+	# skills: id bị động đang sở hữu → 1 (kĩ năng không còn cấp riêng: bậc theo cảnh giới, Passives.eff_lv); có thể sở hữu
+	# bị động của môn khác. choice: bảng chọn Trúc Cơ đang chờ (id skill). swap: bị động mới chờ quyết (đã đủ MAX_PASSIVES) — [id, 1].
+	# tk / tk_up: tuyệt kĩ chủ động (VK.ACTIVES, rút bằng tk_rng) và số thẻ Thăng Cấp đã nhận (0/1); bậc = Actives.unit_lv.
 	# boons: lượt chọn thẻ đột phá còn chờ [{realm, kind: "tk"|"pas"}] — lượt đầu đang hiện thì thẻ nằm ở choice.
 	# tk_buffs: buff tuyệt kĩ thường trực [{id, realm}] (realm = cảnh giới của lượt đã nhận, cho luật hợp thành).
 	# ult: thần thông Kết Đan đã chọn (id VK.ULTS, rỗng = chưa chọn; Kết Đan chưa chọn dùng mặc định — unit_ult).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
-		"tk": Actives.roll(sect, tk_rng), "tk_lv": 1, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0, "ult": ""}
+		"tk": Actives.roll(sect, tk_rng), "tk_up": 0, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0, "ult": ""}
 	u["arts"] = way == "arts"
 	u["no_pills"] = trial("pills")
 	if u.arts and pool.size() > 1:
@@ -342,14 +342,14 @@ static func unit_ult(u) -> String:
 	return ""
 
 
-## Tổng chỉ số cộng từ bị động: stat = "atk" | "hp" | "heal" | "aspd_pct". Mỗi skill tính tối đa MAX_LV cấp.
+## Tổng chỉ số cộng từ bị động: stat = "atk" | "hp" | "heal" | "aspd_pct". Mỗi skill cộng stats × bậc theo cảnh giới.
 ## Bị động kế thừa từ môn khác không cộng chỉ số (Passives.stat_active).
 static func skill_bonus(u, stat: String) -> int:
 	var tot := 0
 	for id in u.skills:
 		if not Passives.stat_active(u, id):
 			continue
-		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * Passives.eff_lv(u, id) # cấp hiệu lực (bình cảnh cấp bị động)
+		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * Passives.eff_lv(u, id) # bậc theo cảnh giới
 	return tot
 
 
@@ -1014,14 +1014,22 @@ func tan_cong(id: int, truyen := false) -> void:
 	add_log("Giải tán %s (%s): +%d linh thạch." % [VK.SECT[u.sect].name, u.el, gain])
 
 
-## Linh thạch nhận khi phế bỏ u (không tính cây).
+## Hệ số linh thạch giải tán theo phẩm q (0 Ngoại môn → 3 Thiên kiêu). Núm kinh tế.
+static var DISCARD_Q := [1.0, 1.25, 1.5, 2.0]
+
+
+static func discard_q(u) -> float:
+	return float(DISCARD_Q[clampi(int(u.get("q", 0)), 0, DISCARD_Q.size() - 1)])
+
+
+## Linh thạch nhận khi phế bỏ u (không tính cây): tu vi × giá mỗi tu vi × hệ số phẩm.
 static func discard_value(u) -> int:
-	return DISCARD_PER_PTS * int(u.pts)
+	return roundi(DISCARD_PER_PTS * int(u.pts) * discard_q(u))
 
 
-## Linh thạch nhận khi phế bỏ u (2/tu vi + cây Hoàn Nguyên).
+## Linh thạch nhận khi phế bỏ u (2/tu vi + cây Hoàn Nguyên) × hệ số phẩm `DISCARD_Q`.
 func discard_gain(u) -> int:
-	return (DISCARD_PER_PTS + int(mods.get("discard_add", 0))) * int(u.pts)
+	return roundi((DISCARD_PER_PTS + int(mods.get("discard_add", 0))) * int(u.pts) * discard_q(u))
 
 
 ## Lãi cuối đợt (Sinh Lợi): +1 mỗi `per` linh thạch đang giữ, tối đa `max`.
@@ -1166,29 +1174,21 @@ func merge_gain(d) -> int:
 	return gain
 
 
-## Bị động sau khi d hợp vào t (không đổi trạng thái). Cấp tối đa MAX_LV.
-## Cùng môn: bị động cả hai cùng có → max(cấp hai bên) + 1; chỉ d có → học ở cấp của d; chỉ t có → giữ nguyên.
-## Khác môn (game không còn cho hợp khác môn — can_merge chặn; nhánh này giữ cho Song Truyền, xem docs/TODO.md): t học 1 bị động của d (cấp cao nhất ở MỌI tầng; hoà → đứng trước trong kho): cấp 1 nếu mới, có rồi thì +1 cấp.
+## Bị động sau khi d hợp vào t (không đổi trạng thái). Kĩ năng không còn cấp: hợp thành không tăng bậc bị động.
+## Cùng môn: t học mọi bị động của d mà t chưa có (dư MAX_PASSIVES thì vào hàng chờ, cap_skills).
+## Khác môn (game không còn cho hợp khác môn — can_merge chặn; nhánh này giữ cho Song Truyền, xem docs/TODO.md): t học 1 bị động
+## của d mà t chưa có (đứng trước trong kho).
 static func merged_skills(t, d, two := false) -> Dictionary:
 	var out: Dictionary = t.skills.duplicate()
 	if t.sect == d.sect:
 		for id in d.skills:
-			var lv_d: int = int(d.skills[id])
-			if out.has(id):
-				out[id] = mini(VK.MAX_LV, maxi(int(out[id]), lv_d) + 1)
-			else:
-				out[id] = mini(VK.MAX_LV, lv_d)
+			out[id] = 1
 	else:
-		var picks := []
-		for k in (2 if two else 1):
-			var best := ""
-			for id in VK.PASSIVES:
-				if d.skills.has(id) and not picks.has(id) and (best == "" or int(d.skills[id]) > int(d.skills[best])):
-					best = id
-			if best != "":
-				picks.append(best)
-		for best in picks:
-			out[best] = mini(VK.MAX_LV, int(out.get(best, 0)) + 1)
+		var n := 0
+		for id in VK.PASSIVES:
+			if n < (2 if two else 1) and d.skills.has(id) and not out.has(id):
+				out[id] = 1
+				n += 1
 	return out
 
 
@@ -1201,9 +1201,9 @@ static func merged_q_el(t, d) -> Array:
 
 ## Xem trước kết quả hợp thành, không đổi trạng thái. Rỗng nếu không hợp được.
 ## Trả về: pts_from/pts_to, pct_from/pct_to (% chỉ số cộng thêm), realm_from/realm_to,
-## name_to (tên cảnh giới sau khi hợp), leveled ([id, cấp mới] bị động lên cấp), learned ([id, cấp] bị động học mới),
+## name_to (tên cảnh giới sau khi hợp), learned ([id, 1] bị động học mới),
 ## inherit (tên bị động học mới), d_atk/d_hp (công/máu cộng thêm từ bị động, chưa nhân tu vi),
-## tk_from/tk_lv_from, tk_to/tk_lv_to (tuyệt kĩ trước/sau), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
+## tk_from, tk_to (tuyệt kĩ trước/sau), tk_up_to (Thăng Cấp sau khi hợp), ult (tên thần thông mở), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
 ## q_from/q_to, el_from/el_to (phẩm, linh căn sau khi hợp).
 func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	if not can_merge(target_id, donor_id):
@@ -1218,26 +1218,12 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
 	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
 	var after: Dictionary = split.kept
-	var leveled := []
 	var learned := []
 	var inherit := []
 	for id in after:
-		if t.skills.has(id):
-			if int(after[id]) > int(t.skills[id]):
-				leveled.append([id, int(after[id])])
-		else:
-			learned.append([id, int(after[id])])
+		if not t.skills.has(id):
+			learned.append([id, 1])
 			inherit.append(skill_name(id))
-	var unlocks := []
-	var capped := []
-	for id in after:
-		var before_lv: int = int(t.skills.get(id, 0))
-		var lv: int = int(after[id])
-		for mark in [3, 5]:
-			if before_lv < mark and lv >= mark and Passives.effect_active(t, id):
-				unlocks.append([id, mark])
-		if before_lv >= VK.MAX_LV and t.sect == d.sect and d.skills.has(id):
-			capped.append(id)
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
 	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
 	var left: int = maxi(0, unit_threshold(sim) - pts_to)
@@ -1254,14 +1240,13 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"pct_to": int(round((pts_mult({"pts": pts_to}) - 1.0) * 100.0)),
 		"realm_from": int(t.realm), "realm_to": realm_to,
 		"name_to": realm_name({"realm": realm_to, "pts": pts_to}),
-		"leveled": leveled, "learned": learned, "inherit": inherit, "over": split.over,
-		"unlocks": unlocks, "capped": capped,
+		"learned": learned, "inherit": inherit, "over": split.over,
 		"truc_co": int(t.realm) < 1 and realm_to >= 1,
 		"d_atk": skill_bonus({"sect": t.sect, "skills": after}, "atk") - skill_bonus(t, "atk"),
 		"d_hp": skill_bonus({"sect": t.sect, "skills": after}, "hp") - skill_bonus(t, "hp"),
 		"hp_from": ceili(u_max_hp(t)), "hp_to": ceili(u_max_hp(sim)),
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
-		"tk_from": Actives.unit_tk(t), "tk_lv_from": Actives.unit_lv(t), "tk_to": tk[0], "tk_lv_to": tk[1],
+		"tk_from": Actives.unit_tk(t), "tk_to": tk[0], "tk_up_to": tk[1],
 		"ult": VK.ult_name(merged_ult(t, d)) if int(t.realm) >= 2 and String(t.get("ult", "")) == "" and String(d.get("ult", "")) != "" else "",
 		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item(pill).name if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
@@ -1299,11 +1284,8 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 	else:
 		lines.append(p.name_to)
 	var tk_to := String(p.get("tk_to", ""))
-	if tk_to != "" and (tk_to != String(p.tk_from) or int(p.tk_lv_to) != int(p.tk_lv_from)):
-		if tk_to == String(p.tk_from):
-			lines.append("Tuyệt kĩ %s → Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
-		else:
-			lines.append("Tuyệt kĩ đổi: %s Lv%d" % [Actives.tk_name(tk_to), int(p.tk_lv_to)])
+	if tk_to != "" and tk_to != String(p.tk_from):
+		lines.append("Tuyệt kĩ đổi: %s" % Actives.tk_name(tk_to))
 	if bool(p.get("hoa_to", false)) and not bool(p.get("hoa_from", false)) and tk_to != "":
 		lines.append("Nhận Hoá: %s" % Actives.hoa_name(tk_to))
 	if String(p.get("ult", "")) != "":
@@ -1315,18 +1297,11 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 	if not lost.is_empty():
 		lines.append("Mất: " + ", ".join(lost))
 	var owner := {"sect": String(p.get("sect", ""))}
-	for e in p.get("leveled", []):
-		var st: String = Passives.stat_note(e[0], 1, Passives.stat_active(owner, e[0]))
-		lines.append("%s → Lv%d%s" % [skill_name(e[0]), e[1], " (%s)" % st if st != "" else ""])
 	for e in p.get("learned", []):
-		var st: String = Passives.stat_note(e[0], e[1], Passives.stat_active(owner, e[0]))
-		lines.append("Học %s Lv%d%s" % [skill_name(e[0]), e[1], " (%s)" % st if st != "" else ""])
-	for e in p.get("unlocks", []):
-		lines.append("%s: mở hiệu ứng Lv%d" % [skill_name(e[0]), e[1]])
+		var st: String = Passives.stat_note(e[0], Passives.realm_lv(int(p.get("realm_to", 0))), Passives.stat_active(owner, e[0]))
+		lines.append("Học %s%s" % [skill_name(e[0]), " (%s)" % st if st != "" else ""])
 	for e in p.get("over", []):
-		lines.append("Đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s Lv%d" % [MAX_PASSIVES, skill_name(e[0]), e[1]])
-	if not p.get("capped", []).is_empty():
-		lines.append("Đã đạt cấp tối đa: " + ", ".join(p.capped.map(func(id): return skill_name(id))))
+		lines.append("Đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s" % [MAX_PASSIVES, skill_name(e[0])])
 	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)) or String(p.get("el_to", "")) != String(p.get("el_from", "")):
 		lines.append("Phẩm %s · linh căn %s" % [VK.QUALITY[int(p.q_to)].name, p.el_to])
 	return lines
@@ -1349,15 +1324,13 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var changes := []
 	for id in after:
 		if not t.skills.has(id):
-			changes.append("học %s Lv%d" % [skill_name(id), int(after[id])])
-		elif int(after[id]) > int(t.skills[id]):
-			changes.append("%s Lv%d" % [skill_name(id), int(after[id])])
+			changes.append("học %s" % skill_name(id))
 	t.skills = after
 	var tk: Array = Actives.merged(t, d)
 	var mb: Dictionary = Actives.merged_buffs(t, d, tk[0]) # cách (a): buff của nguồn nhận ở mốc cao hơn đích bị bỏ
 	var mh: Dictionary = Actives.merged_hoa(t, d, tk[0]) # Hoá đi theo chiêu; cách (a) như buff
 	t.tk = tk[0]
-	t.tk_lv = tk[1]
+	t.tk_up = tk[1]
 	t.tk_buffs = mb.buffs
 	if bool(mh.hoa) and not Actives.is_hoa(t):
 		changes.append("nhận Hoá %s" % Actives.hoa_name(tk[0]))
@@ -1479,18 +1452,17 @@ func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
 	if needs_replace(u, card) and not Actives.unit_buffs(u).has(replace):
 		return false
 	var realm := int(boon_head(u).realm)
-	var lv := Actives.unit_lv(u)
 	if card == "tkh" or card.begins_with("tks:"):
 		var result := Actives.transform_result(u, card, realm)
 		u.merge(result.state, true)
 		if card == "tkh":
 			add_log("%s hoá tuyệt kĩ thành %s." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u)])
 		else:
-			add_log("%s đổi tuyệt kĩ sang %s Lv%d." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u), int(u.tk_lv)])
+			add_log("%s đổi tuyệt kĩ sang %s." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u)])
 	elif card.begins_with("tkb:"):
 		var b := card.substr(4)
 		if b == "lv":
-			u.tk_lv = mini(VK.TK_MAX_LV, lv + 1)
+			u.tk_up = 1
 		elif needs_replace(u, card):
 			var i: int = Actives.unit_buffs(u).find(replace)
 			u.tk_buffs[i] = {"id": b, "realm": realm}
@@ -1514,7 +1486,7 @@ static func needs_replace(u, card: String) -> bool:
 ## Phiên bản bảng chọn đang hiện của u: đổi khi rút / rút lại / sang lượt. Giao diện gửi kèm khi chọn để chặn
 ## nhấn kép hoặc thẻ của bảng đã thay (pick_boon / choose_passive tham số ver).
 static func choice_ver(u) -> int:
-	return hash([u.get("choice", []), u.get("boons", []).size(), u.get("swap", []).size(), u.get("skills", {}).size(), u.get("tk_buffs", []).size(), int(u.get("tk_lv", 1))])
+	return hash([u.get("choice", []), u.get("boons", []).size(), u.get("swap", []).size(), u.get("skills", {}).size(), u.get("tk_buffs", []).size(), int(u.get("tk_up", 0))])
 
 
 ## Còn lựa chọn (thẻ đột phá, bảng chọn, giữ/thay) chưa xong.
@@ -1650,7 +1622,7 @@ func queue_swap(u: Dictionary, over: Array) -> void:
 				found = true
 		if not found:
 			u.swap.append([e[0], int(e[1])])
-		add_log("%s đã đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s Lv%d." % [VK.SECT[u.sect].name, MAX_PASSIVES, skill_name(e[0]), int(e[1])])
+		add_log("%s đã đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s." % [VK.SECT[u.sect].name, MAX_PASSIVES, skill_name(e[0])])
 
 
 ## Quyết bị động đầu hàng chờ: replace_id "" = giữ bị động hiện có (bỏ bị động mới); khác "" = bỏ replace_id, học bị động mới.
@@ -1667,13 +1639,13 @@ func resolve_swap(unit_id: int, replace_id: String) -> bool:
 		if u.get("evolved","") == replace_id:
 			u.evolved = ""
 		u.skills.erase(replace_id)
-		u.skills[e[0]] = mini(VK.MAX_LV, int(e[1]))
-		add_log("%s bỏ %s, học %s Lv%d." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0]), int(e[1])])
+		u.skills[e[0]] = 1
+		add_log("%s bỏ %s, học %s." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0])])
 	_advance_boons(u)
 	return true
 
 
-## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử; skill mới nhận Lv1, đã có thì +1 cấp. False nếu không hợp lệ.
+## Chọn skill_id trong bảng chọn Trúc Cơ của đệ tử (đã có thì không đổi gì). False nếu không hợp lệ.
 func choose_passive(unit_id: int, skill_id: String, ver := -1) -> bool:
 	var u = get_unit(unit_id)
 	if u == null or not u.choice.has(skill_id) or String(boon_head(u).get("kind", "pas")) != "pas":
@@ -1692,14 +1664,14 @@ func choose_passive(unit_id: int, skill_id: String, ver := -1) -> bool:
 	if not u.skills.has(skill_id) and u.skills.size() >= MAX_PASSIVES:
 		queue_swap(u, [[skill_id, 1]]) # đủ bị động: hỏi giữ nguyên hay thay (xong mới rút lượt kế)
 		return true
-	u.skills[skill_id] = mini(VK.MAX_LV, int(u.skills.get(skill_id, 0)) + 1) # đã có (do hợp thành giữa chừng) thì +1 cấp
+	u.skills[skill_id] = 1
 	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
 	_advance_boons(u)
 	return true
 
 
 ## Bot/test: mọi bảng chọn đang chờ → chọn phần tử đầu (skill Trúc Cơ theo môn đầu tiên trong bảng);
-## hàng chờ giữ/thay: thay bị động cấp thấp nhất nếu bị động mới cấp cao hơn, không thì giữ nguyên.
+## hàng chờ giữ/thay: giữ nguyên bị động đang có (kĩ năng không còn cấp để so).
 func auto_choose_all() -> void:
 	for u in units:
 		var guard := 0
@@ -1712,12 +1684,8 @@ func auto_choose_all() -> void:
 				else:
 					choose_passive(u.id, u.choice[0])
 			while not u.get("swap", []).is_empty():
-				var e: Array = u.swap[0]
-				var low := ""
-				for id in u.skills:
-					if low == "" or int(u.skills[id]) < int(u.skills[low]):
-						low = id
-				resolve_swap(u.id, low if low != "" and int(e[1]) > int(u.skills[low]) else "")
+				resolve_swap(u.id, "")
+
 
 
 # ---------- trận ----------

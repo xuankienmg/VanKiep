@@ -227,8 +227,9 @@ func _roll_process(dt: float) -> void:
 		_play_cascade()
 
 
-func _wait(t: float) -> void:
-	await get_tree().create_timer(t / dial.rate).timeout
+## rate < 0: theo nhịp quay (dial.rate, nút ×3); dị tượng truyền 1.0 để luôn chạy tốc độ thường.
+func _wait(t: float, rate := -1.0) -> void:
+	await get_tree().create_timer(t / (dial.rate if rate < 0.0 else rate)).timeout
 
 
 ## Chuỗi hiệu ứng sau khi quay: sáng ô của đường trúng (hàng, cột, chéo) → vỡ → rơi theo cột, ô mới rơi vào → xét combo.
@@ -308,10 +309,6 @@ func _play_cascade() -> void:
 		for s in order:
 			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
 		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
-		if st.recruit_ids.size() == 1: # một đệ tử mới: kèm tên tuyệt kĩ
-			var ru1 = run_g.get_unit(int(st.recruit_ids[0]))
-			if ru1 != null and run_g.encounter.get("uid", -1) != ru1.id:
-				txt += " · " + Actives.tk_name(Actives.unit_tk(ru1))
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
 			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
@@ -331,17 +328,17 @@ func _play_cascade() -> void:
 			var ru = run_g.get_unit(int(rid))
 			if ru != null and int(ru.get("q", 0)) >= 2 and (best == null or int(ru.q) > int(best.q)):
 				best = ru
-		var spectacle: bool = best != null and G.mods.get("di_tuong", false)
+		var spectacle: bool = best != null
 		if spectacle:
 			var bq := int(best.q)
 			var cue := "summon_eclipse" if bq == 3 else "summon_moon"
-			sfx.play(cue + ("_fast" if dial.rate > 1.0 else ""))
+			sfx.play(cue) # dị tượng không theo nút ×3 (chỉ vòng quay nhanh)
 			if bq == 3:
 				if eclipse == null:
 					eclipse = EclipseReveal.new()
 					play.add_child(eclipse)
-				eclipse.begin(best, dial.rate, sfx.low_flash, caps_font, serif_font)
-			await _wait(0.7)
+				eclipse.begin(best, 1.0, sfx.low_flash, caps_font, serif_font)
+			await _wait(0.7, 1.0)
 			if G != run_g:
 				return
 			dial.flash_el(best.el)
@@ -354,13 +351,11 @@ func _play_cascade() -> void:
 					return
 			else:
 				_banner("Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền %s" % VK.SECT[best.sect].name, VK.QUALITY[bq].color.lightened(0.28), 25)
-		elif best != null and st.get("omen_uid", -1) < 0:
-			await _wait(0.35)
-			if G != run_g:
-				return
-			_banner("%s · %s" % [VK.QUALITY[best.q].name, VK.SECT[best.sect].name], VK.QUALITY[best.q].color, 26)
 		if not spectacle or best.q != 3:
-			await _wait(0.88 if spectacle else maxf(0.5, 0.65 * pace))
+			if spectacle:
+				await _wait(0.88, 1.0)
+			else:
+				await _wait(maxf(0.5, 0.65 * pace))
 		if G != run_g:
 			return
 		dial.omen_cell = -1
@@ -439,7 +434,7 @@ func _banner(text: String, col: Color, fs: int, centered := true) -> void:
 	board_banner.text = text
 	board_banner.add_theme_font_size_override("font_size", fs)
 	board_banner.add_theme_color_override("font_color", col)
-	var gr := get_viewport_rect() if centered else board_grid.get_global_rect()
+	var gr := field_wrap.get_global_rect() if centered else board_grid.get_global_rect()
 	board_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	board_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	board_banner.size = Vector2(gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0), 48)
