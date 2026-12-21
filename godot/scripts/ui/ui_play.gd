@@ -577,20 +577,20 @@ func _build_play() -> void:
 	pill_hint.custom_minimum_size.x = 142
 	pill_hint.mouse_filter = MOUSE_FILTER_STOP
 	tab_extra["shop"].add_child(pill_hint)
+	merch_note = label("", 12, Color("ffdb82"))
+	merch_note.size_flags_vertical = SIZE_SHRINK_CENTER
+	merch_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	merch_note.custom_minimum_size.x = 200
+	tab_extra["shop"].add_child(merch_note)
 	shop_refresh = btn("", func(): act(func(): G.shop.refresh(G)))
 	shop_refresh.focus_mode = FOCUS_NONE
 	tab_extra["shop"].add_child(shop_refresh)
-	# hai khối (Quầy Đan + Thương Nhân) trong khung cuộn dọc: dock không phình khi thương nhân đến
-	var shop_scroll := ScrollContainer.new()
-	shop_scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	shop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tbody.add_child(shop_scroll)
-	shop_list = VBoxContainer.new()
-	shop_list.add_theme_constant_override("separation", 6)
-	shop_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	# một hàng ngang: quầy đan (+ vạch vàng + kệ Thương Nhân khi có)
+	shop_list = HBoxContainer.new()
+	shop_list.add_theme_constant_override("separation", 8)
 	shop_list.size_flags_vertical = SIZE_EXPAND_FILL
-	shop_scroll.add_child(shop_list)
-	tab_panes["shop"] = shop_scroll
+	tbody.add_child(shop_list)
+	tab_panes["shop"] = shop_list
 	# tab Túi đan
 	var bag_box := VBoxContainer.new()
 	bag_box.add_theme_constant_override("separation", 6)
@@ -1858,41 +1858,36 @@ func _render_shop() -> void:
 	shop_refresh.text = "Làm mới · %d◆" % sh.refresh_cost()
 	shop_refresh.tooltip_text = pill_hint.tooltip_text if pill_hint.visible else ""
 	shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
-	var counter_row := HBoxContainer.new()
-	counter_row.add_theme_constant_override("separation", 8)
-	counter_row.size_flags_vertical = SIZE_EXPAND_FILL
-	shop_list.add_child(counter_row)
 	for i in sh.slots.size():
-		_shop_card(counter_row, "counter", i, needed)
-	var mh := label("", 13, Color("ffdb82"))
-	shop_list.add_child(mh)
+		_shop_card(shop_list, "counter", i, needed)
 	if sh.merch.is_empty():
 		var nw: int = G.wave
 		while not Shop.is_merchant_wave(nw) and nw <= Game.WAVE_COUNT:
 			nw += 1
-		mh.text = "Thương Nhân Thần Bí trở lại ở đợt %d" % nw if nw <= Game.WAVE_COUNT else "Thương Nhân Thần Bí không trở lại nữa"
+		merch_note.visible = nw <= Game.WAVE_COUNT
+		merch_note.text = "Thương nhân trở lại đợt %d" % nw
+		merch_note.add_theme_color_override("font_color", Color(0.62, 0.58, 0.5))
 	else:
-		mh.text = "Thương Nhân Thần Bí · rời đi sau đợt này"
-		var merch_row := HBoxContainer.new()
-		merch_row.add_theme_constant_override("separation", 8)
-		merch_row.size_flags_vertical = SIZE_EXPAND_FILL
-		shop_list.add_child(merch_row)
+		merch_note.visible = true
+		merch_note.text = "Thương nhân · rời đi sau đợt này"
+		merch_note.add_theme_color_override("font_color", Color("ffdb82"))
+		shop_list.add_child(_vline())
 		for i in sh.merch.size():
-			_shop_card(merch_row, "merch", i, needed)
+			_shop_card(shop_list, "merch", i, needed)
 
 
 # Một lá hàng của Phường Thị (quầy đan hoặc kệ Thương Nhân)
 func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary) -> void:
 	var sh = G.shop
 	var arr: Array = sh.shelf(shelf_name)
-	var compact: bool = not sh.merch.is_empty() # có thương nhân: hai hàng, thẻ gọn hơn
+	var compact: bool = not sh.merch.is_empty() # có thương nhân: 7 thẻ một hàng, gọn, không chữ mô tả
 	var s: Dictionary = arr[i]
 	var it: Dictionary = Shop.item(s.id)
 	# lá phù: nền giấy, chữ mực, giá ở góc dưới
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = SIZE_EXPAND_FILL
 	card.size_flags_stretch_ratio = 1.0
-	card.custom_minimum_size.x = 120
+	card.custom_minimum_size.x = 96 if compact else 120
 	card.add_theme_stylebox_override("panel", skin("shop_ink_paper", 22, 9, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 9)))
 	card.tooltip_text = it.desc
 	var highlight: bool = needed.has(it.id) and not s.sold
@@ -1903,7 +1898,7 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	card.add_child(v)
-	var nm := label(it.name, 14, C_INK)
+	var nm := label(it.name, 12 if compact else 14, C_INK)
 	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nm.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1926,9 +1921,15 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 		desc.text = "[color=#8a290c][b]✦ Đột phá[/b]\n%s[/color]" % needed[it.id]
 	desc.fit_content = false
 	desc.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(desc)
+	if compact:
+		desc.free() # thẻ gọn không in mô tả (đã có ở tooltip)
+		var gap := Control.new() # đẩy dòng chân thẻ xuống đáy
+		gap.size_flags_vertical = SIZE_EXPAND_FILL
+		gap.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(gap)
+	else:
+		v.add_child(desc)
 	var foot := HBoxContainer.new()
-	v.add_child(foot)
 	var tag := ""
 	if s.sect != "":
 		tag = VK.SECT[s.sect].name
@@ -1939,7 +1940,14 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	tl.size_flags_vertical = SIZE_SHRINK_CENTER
 	tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	tl.tooltip_text = tag
-	foot.add_child(tl)
+	if compact:
+		foot.alignment = BoxContainer.ALIGNMENT_END
+		tl.add_theme_font_size_override("font_size", 10)
+		v.add_child(tl)
+		v.add_child(foot)
+	else:
+		v.add_child(foot)
+		foot.add_child(tl)
 	if it.kind == "co_vat":
 		card.add_theme_stylebox_override("panel", box(C_PAPER, VK.RELIC_TIER[int(it.tier)].color, 2, 10, 9))
 		tl.text = VK.RELIC_TIER[int(it.tier)].name

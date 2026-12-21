@@ -358,7 +358,8 @@ var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; ch�
 var spin_ico: TextureRect
 
 
-var shop_list: VBoxContainer # các lá phù Phường Thị
+var shop_list: HBoxContainer # các lá phù Phường Thị (quầy + thương nhân, một hàng)
+var merch_note: Label # ghi chú Thương Nhân ở tiêu đề tab Phường Thị
 
 
 var shop_refresh: Button
