@@ -1,0 +1,845 @@
+{
+  "count": 30,
+  "list": [
+    {
+      "wave": 1,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Mộc",
+          "n": 3,
+          "phase": 0,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.0,
+      "dmg_k": 1.0
+    },
+    {
+      "wave": 2,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Mộc",
+          "n": 3,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Thủy",
+          "n": 3,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.08,
+      "dmg_k": 1.05
+    },
+    {
+      "wave": 3,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Hỏa",
+          "n": 5,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Kim",
+          "n": 3,
+          "phase": 0,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.16,
+      "dmg_k": 1.1
+    },
+    {
+      "wave": 4,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Kim",
+          "n": 6,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Thủy",
+          "n": 4,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.24,
+      "dmg_k": 1.15
+    },
+    {
+      "wave": 5,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thổ",
+          "n": 3,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Hỏa",
+          "n": 6,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.32,
+      "dmg_k": 1.2
+    },
+    {
+      "wave": 6,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Thủy",
+          "n": 9,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Kim",
+          "n": 4,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.4,
+      "dmg_k": 1.25
+    },
+    {
+      "wave": 7,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ngoc_quy",
+          "name": "Ngọc Quy",
+          "el": "Mộc",
+          "n": 6,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Hỏa",
+          "n": 8,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.48,
+      "dmg_k": 1.3
+    },
+    {
+      "wave": 8,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Thủy",
+          "n": 10,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thổ",
+          "n": 4,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Kim",
+          "n": 4,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.56,
+      "dmg_k": 1.35
+    },
+    {
+      "wave": 9,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Kim",
+          "n": 13,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "kim_ho",
+          "name": "Kim Hồ",
+          "el": "Kim",
+          "n": 9,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.64,
+      "dmg_k": 1.4
+    },
+    {
+      "wave": 10,
+      "boss": true,
+      "groups": [
+        {
+          "type": "lang_vuong",
+          "name": "Lang Vương",
+          "el": "Mộc",
+          "n": 1,
+          "phase": 0,
+          "boss": true
+        },
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Mộc",
+          "n": 7,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Mộc",
+          "n": 7,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 1.72,
+      "dmg_k": 1.45
+    },
+    {
+      "wave": 11,
+      "boss": false,
+      "groups": [
+        {
+          "type": "hoa_ho",
+          "name": "Hỏa Hồ",
+          "el": "Hỏa",
+          "n": 13,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thủy",
+          "n": 8,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Thổ",
+          "n": 5,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 2.2,
+      "dmg_k": 1.7
+    },
+    {
+      "wave": 12,
+      "boss": false,
+      "groups": [
+        {
+          "type": "tu_lang",
+          "name": "Tử Lang",
+          "el": "Thổ",
+          "n": 16,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Hỏa",
+          "n": 8,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 2.68,
+      "dmg_k": 1.95
+    },
+    {
+      "wave": 13,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Kim",
+          "n": 11,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "hoa_ho",
+          "name": "Hỏa Hồ",
+          "el": "Hỏa",
+          "n": 11,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Hỏa",
+          "n": 6,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 3.16,
+      "dmg_k": 2.2
+    },
+    {
+      "wave": 14,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Mộc",
+          "n": 12,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Thủy",
+          "n": 12,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Thổ",
+          "n": 3,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 3.64,
+      "dmg_k": 2.45
+    },
+    {
+      "wave": 15,
+      "boss": false,
+      "groups": [
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Hỏa",
+          "n": 16,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Hỏa",
+          "n": 9,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Hỏa",
+          "n": 6,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 4.12,
+      "dmg_k": 2.7
+    },
+    {
+      "wave": 16,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Mộc",
+          "n": 23,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ngoc_quy",
+          "name": "Ngọc Quy",
+          "el": "Thổ",
+          "n": 10,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 4.6,
+      "dmg_k": 2.95
+    },
+    {
+      "wave": 17,
+      "boss": false,
+      "groups": [
+        {
+          "type": "bang_lang",
+          "name": "Băng Lang",
+          "el": "Thủy",
+          "n": 20,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Thổ",
+          "n": 10,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 5.08,
+      "dmg_k": 3.2
+    },
+    {
+      "wave": 18,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Mộc",
+          "n": 21,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Kim",
+          "n": 14,
+          "phase": 0,
+          "boss": false
+        }
+      ],
+      "hp_k": 5.56,
+      "dmg_k": 3.45
+    },
+    {
+      "wave": 19,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thổ",
+          "n": 15,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Hỏa",
+          "n": 4,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "lang",
+          "name": "Yêu lang",
+          "el": "Thủy",
+          "n": 22,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 6.04,
+      "dmg_k": 3.7
+    },
+    {
+      "wave": 20,
+      "boss": true,
+      "groups": [
+        {
+          "type": "ho_vuong",
+          "name": "Hồ Vương",
+          "el": "Hỏa",
+          "n": 1,
+          "phase": 0,
+          "boss": true
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Hỏa",
+          "n": 15,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Hỏa",
+          "n": 8,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 6.52,
+      "dmg_k": 3.95
+    },
+    {
+      "wave": 21,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thủy",
+          "n": 16,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "tu_lang",
+          "name": "Tử Lang",
+          "el": "Kim",
+          "n": 20,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Thủy",
+          "n": 8,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 7.0,
+      "dmg_k": 4.2
+    },
+    {
+      "wave": 22,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Mộc",
+          "n": 29,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thổ",
+          "n": 12,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Mộc",
+          "n": 4,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 7.48,
+      "dmg_k": 4.45
+    },
+    {
+      "wave": 23,
+      "boss": false,
+      "groups": [
+        {
+          "type": "tu_lang",
+          "name": "Tử Lang",
+          "el": "Hỏa",
+          "n": 30,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Kim",
+          "n": 17,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 7.96,
+      "dmg_k": 4.7
+    },
+    {
+      "wave": 24,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thủy",
+          "n": 22,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Thủy",
+          "n": 4,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Thủy",
+          "n": 13,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 8.44,
+      "dmg_k": 4.95
+    },
+    {
+      "wave": 25,
+      "boss": false,
+      "groups": [
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Thổ",
+          "n": 32,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ngoc_quy",
+          "name": "Ngọc Quy",
+          "el": "Mộc",
+          "n": 18,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Hỏa",
+          "n": 14,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 8.92,
+      "dmg_k": 5.2
+    },
+    {
+      "wave": 26,
+      "boss": false,
+      "groups": [
+        {
+          "type": "tu_lang",
+          "name": "Tử Lang",
+          "el": "Kim",
+          "n": 33,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Thủy",
+          "n": 19,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 9.4,
+      "dmg_k": 5.45
+    },
+    {
+      "wave": 27,
+      "boss": false,
+      "groups": [
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Hỏa",
+          "n": 25,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Hỏa",
+          "n": 5,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "ho",
+          "name": "Phong hồ",
+          "el": "Mộc",
+          "n": 29,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 9.88,
+      "dmg_k": 5.7
+    },
+    {
+      "wave": 28,
+      "boss": false,
+      "groups": [
+        {
+          "type": "bang_lang",
+          "name": "Băng Lang",
+          "el": "Thủy",
+          "n": 35,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Thổ",
+          "n": 20,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "thi",
+          "name": "Bạo Thi",
+          "el": "Kim",
+          "n": 15,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 10.36,
+      "dmg_k": 5.95
+    },
+    {
+      "wave": 29,
+      "boss": false,
+      "groups": [
+        {
+          "type": "hoa_ho",
+          "name": "Hỏa Hồ",
+          "el": "Hỏa",
+          "n": 42,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Kim",
+          "n": 16,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "vu",
+          "name": "Yêu Vu",
+          "el": "Mộc",
+          "n": 10,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 10.84,
+      "dmg_k": 6.2
+    },
+    {
+      "wave": 30,
+      "boss": true,
+      "groups": [
+        {
+          "type": "huyen_quy",
+          "name": "Huyền Quy",
+          "el": "Thổ",
+          "n": 1,
+          "phase": 0,
+          "boss": true
+        },
+        {
+          "type": "quy",
+          "name": "Thạch quy",
+          "el": "Thổ",
+          "n": 21,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "nha",
+          "name": "Hắc Nha",
+          "el": "Thủy",
+          "n": 21,
+          "phase": 1,
+          "boss": false
+        }
+      ],
+      "hp_k": 11.32,
+      "dmg_k": 6.45
+    }
+  ]
+}

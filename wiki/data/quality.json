@@ -1,0 +1,26 @@
+[
+  {
+    "id": 0,
+    "name": "Ngoại môn",
+    "color": "#9aa0a6",
+    "mult": 1.0
+  },
+  {
+    "id": 1,
+    "name": "Nội môn",
+    "color": "#4fa3ff",
+    "mult": 1.15
+  },
+  {
+    "id": 2,
+    "name": "Chân truyền",
+    "color": "#b46cff",
+    "mult": 1.45
+  },
+  {
+    "id": 3,
+    "name": "Thiên kiêu",
+    "color": "#ffc83d",
+    "mult": 1.9
+  }
+]
