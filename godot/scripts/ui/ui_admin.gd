@@ -314,6 +314,7 @@ func _adm_jump(w: int) -> String:
 	G.shop.wave = w
 	G.shop.k = G.price_k()
 	G.shop.max_realm = G.max_realm()
+	G.shop.team_sects = G.team_sects()
 	G.shop.merch_wave = -1
 	G.shop.restock()
 	adm_wave.value = w

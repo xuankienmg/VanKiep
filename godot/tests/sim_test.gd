@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Relics = preload("res://scripts/relics.gd")
 ## Chạy: godot --headless --path godot -s res://tests/sim_test.gd
 
 const VK = preload("res://scripts/data.gd")
@@ -2268,6 +2270,24 @@ func test_tree_shop() -> void:
 	gn.shop.wave = gn.wave
 	gn.shop.restock()
 	check(not gn.shop.toggle_hold(1), "Không có nút: không ghim được")
+	# Tuyển Tú: cổ vật theo môn — không bày cổ vật của môn vắng mặt, thương nhân chắc có 1 cổ vật của môn trong đội
+	var ts_ok := true
+	var ts_has := true
+	for sd in 8:
+		var gts = Game.new(500 + sd, {"shop_relic_sect": true})
+		gts.units.append(gts.make_unit("kiem"))
+		gts.wave = Shop.MERCHANT_EVERY
+		gts.shop.wave = gts.wave
+		gts.shop.team_sects = gts.team_sects()
+		gts.shop.restock()
+		for x in gts.shop.merch + gts.shop.slots:
+			var rs: String = Relics.sect_of(x.id) if Shop.item(x.id).kind == "co_vat" else ""
+			if rs != "" and not gts.team_sects().has(rs):
+				ts_ok = false
+		if not (gts.shop.merch + gts.shop.slots).any(func(x): return gts.team_sects().has(Relics.sect_of(x.id))):
+			ts_has = false
+	check(ts_ok, "Tuyển Tú: không bày cổ vật của môn không có trong đội")
+	check(ts_has, "Tuyển Tú: chắc có cổ vật của môn trong đội (thương nhân hoặc Quầy Đan)")
 	# bán đan
 	var gp = Game.new(44, {"sell_pill": true})
 	gp.shop.bag.append({"id": "tay_tuy_dan"})

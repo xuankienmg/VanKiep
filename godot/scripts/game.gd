@@ -234,6 +234,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 			add_log("Trấn Sơn Chi Bảo: khởi đầu với %s." % Shop.item(r).name)
 	shop.k = price_k()
 	shop.max_realm = max_realm()
+	shop.team_sects = team_sects()
 	shop.restock()
 
 
@@ -1052,6 +1053,15 @@ func price_k() -> float:
 
 
 ## Cảnh giới cao nhất trong đội (0 Luyện Khí .. 2 Kết Đan) — Quầy Đan chỉ bày đan có realm ≤ giá trị này.
+## Các môn đang có trong đội (không trùng) — Tuyển Tú lọc cổ vật theo môn.
+func team_sects() -> Array:
+	var out := []
+	for u in units:
+		if not out.has(u.sect):
+			out.append(u.sect)
+	return out
+
+
 func max_realm() -> int:
 	var r := 0
 	for u in units:
@@ -1820,6 +1830,7 @@ func finish_wave(res: String) -> void:
 	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
 	shop.k = price_k()
 	shop.max_realm = max_realm()
+	shop.team_sects = team_sects()
 	if res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1):
 		shop.boss_bonus = true # Vạn Bảo Lâu: giữ tới lần thương nhân kế tiếp (Shop._roll_merch dùng rồi xoá)
 	shop.need_pills = needed_pills()

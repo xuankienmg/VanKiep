@@ -1,9 +1,9 @@
 {
   "relics": [
-    {"id": "kiem_y_phu", "name": "Kiếm Ý Phù", "kind": "co_vat", "tier": 0, "price": 7, "glyph": "劍", "duration": {"type": "forever"}, "effects": [{"stat": "aspd_pct", "value": 20, "sect": "kiem"}], "desc": "+20% tốc đánh Kiếm tu"},
-    {"id": "kim_cang_phu", "name": "Kim Cang Phù", "kind": "co_vat", "tier": 0, "price": 7, "glyph": "剛", "duration": {"type": "forever"}, "effects": [{"stat": "hp_pct", "value": 25, "sect": "the"}], "desc": "+25% máu Thể tu"},
-    {"id": "loi_an", "name": "Lôi Ấn", "kind": "co_vat", "tier": 0, "price": 6, "glyph": "雷", "duration": {"type": "forever"}, "effects": [{"stat": "range_add", "value": 1, "sect": "loi"}], "desc": "+1 tầm Lôi phù sư"},
-    {"id": "dan_huong_phu", "name": "Đan Hương Phù", "kind": "co_vat", "tier": 0, "price": 6, "glyph": "香", "duration": {"type": "forever"}, "effects": [{"stat": "heal_pct", "value": 30}], "desc": "+30% hồi máu của Đan sư"},
+    {"id": "kiem_y_phu", "sect": "kiem", "name": "Kiếm Ý Phù", "kind": "co_vat", "tier": 0, "price": 7, "glyph": "劍", "duration": {"type": "forever"}, "effects": [{"stat": "aspd_pct", "value": 20, "sect": "kiem"}], "desc": "+20% tốc đánh Kiếm tu"},
+    {"id": "kim_cang_phu", "sect": "the", "name": "Kim Cang Phù", "kind": "co_vat", "tier": 0, "price": 7, "glyph": "剛", "duration": {"type": "forever"}, "effects": [{"stat": "hp_pct", "value": 25, "sect": "the"}], "desc": "+25% máu Thể tu"},
+    {"id": "loi_an", "sect": "loi", "name": "Lôi Ấn", "kind": "co_vat", "tier": 0, "price": 6, "glyph": "雷", "duration": {"type": "forever"}, "effects": [{"stat": "range_add", "value": 1, "sect": "loi"}], "desc": "+1 tầm Lôi phù sư"},
+    {"id": "dan_huong_phu", "sect": "dan", "name": "Đan Hương Phù", "kind": "co_vat", "tier": 0, "price": 6, "glyph": "香", "duration": {"type": "forever"}, "effects": [{"stat": "heal_pct", "value": 30}], "desc": "+30% hồi máu của Đan sư"},
     {"id": "tu_linh_tran", "name": "Tụ Linh Trận", "kind": "co_vat", "tier": 1, "price": 10, "glyph": "聚", "duration": {"type": "forever"}, "effects": [{"stat": "wave_reward_add", "value": 3}], "desc": "+3 linh thạch thưởng mỗi đợt"},
     {"id": "luyen_hu_dinh", "name": "Luyện Hư Đỉnh", "kind": "co_vat", "tier": 1, "price": 10, "glyph": "鼎", "duration": {"type": "forever"}, "effects": [{"stat": "qi_need_minus", "value": 1}], "desc": "Khí vận chỉ cần 1 lần trượt"},
     {"id": "huyen_thiet_lenh", "name": "Huyền Thiết Lệnh", "kind": "co_vat", "tier": 1, "price": 10, "glyph": "令", "duration": {"type": "forever"}, "effects": [{"stat": "atk_pct", "value": 10}], "desc": "+10% công cả đội"},

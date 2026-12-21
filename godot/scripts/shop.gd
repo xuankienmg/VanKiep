@@ -30,6 +30,8 @@ var active: Array = []
 var bag: Array = []
 ## Cổ vật đang sở hữu (relics.gd).
 var relics = Relics.new()
+## Môn đang có trong đội (Game đặt trước khi rút hàng) — Tuyển Tú lọc cổ vật theo môn.
+var team_sects: Array = []
 var refreshes := 0
 var mods: Dictionary = {}
 var held := -1 # ô thương nhân đang ghim (Ký Gửi), -1 = không
@@ -177,8 +179,15 @@ func _roll_merch() -> void:
 		merch_keep = {}
 	var tw := merchant_tier_w(visit_of(wave))
 	var taken: Array = merch.map(func(x): return x.id) + slots.map(func(x): return x.id) # không trùng Quầy Đan
+	var want_sect: bool = mods.get("shop_relic_sect", false) # Tuyển Tú: chắc có 1 cổ vật của môn trong đội
 	while merch.size() < MERCHANT_SLOTS:
-		var pick := _pick_relic(tw, taken)
+		var pick := ""
+		if want_sect:
+			want_sect = false
+			if not merch.any(func(x): return Relics.sect_of(x.id) != "" and team_sects.has(Relics.sect_of(x.id))):
+				pick = _pick_relic([1, 1, 1, 1], taken, true)
+		if pick == "":
+			pick = _pick_relic(tw, taken)
 		if pick == "":
 			break
 		taken.append(pick)
@@ -193,12 +202,21 @@ func _roll_merch() -> void:
 			boss_bonus = false
 
 
+## Tuyển Tú (`shop_relic_sect`): cổ vật của môn không có trong đội không được bày.
+func _relic_ok(id: String, sect_only := false) -> bool:
+	var s := Relics.sect_of(id)
+	if sect_only:
+		return s != "" and team_sects.has(s)
+	return s == "" or not mods.get("shop_relic_sect", false) or team_sects.has(s)
+
+
 ## Rút một cổ vật chưa sở hữu, không nằm trong taken, theo trọng số phẩm tw (Phàm..Thần); "" nếu hết.
-func _pick_relic(tw: Array, taken: Array) -> String:
+## sect_only: chỉ cổ vật của môn đang có trong đội.
+func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
 	var by_tier := []
 	var total := 0
 	for t in 4:
-		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id))
+		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id) and _relic_ok(id, sect_only))
 		by_tier.append(ids)
 		if not ids.is_empty():
 			total += int(tw[t])
@@ -280,6 +298,7 @@ func refresh(g) -> bool:
 	refreshes += 1
 	need_pills = g.needed_pills()
 	max_realm = g.max_realm()
+	team_sects = g.team_sects()
 	_roll_counter()
 	return true
 

@@ -47,7 +47,7 @@ Ngoài phạm vi: trang bị riêng từng đệ tử; chỉnh cây kĩ năng (c
 ### 3.2 Thương Nhân Thần Bí — mỗi `MERCHANT_EVERY` đợt
 
 - Đến ở pha chuẩn bị của đợt `w` khi `w % MERCHANT_EVERY == 0`; `static var MERCHANT_EVERY := 3` → đợt 3, 6, …, 30 (10 lần). `merchant_visit(w) = w / MERCHANT_EVERY` (1..10).
-- 4 ô, chỉ cổ vật (§5), không trùng cổ vật đang bày ở Quầy Đan. Không bán đệ tử (2026-12-22); món `de_tu_*` còn trong `items.json` cho Admin; Tuyển Tú tạm không tác dụng, chờ đổi nghĩa.
+- 4 ô, chỉ cổ vật (§5), không trùng cổ vật đang bày ở Quầy Đan. Không bán đệ tử (2026-12-22); món `de_tu_*` còn trong `items.json` cho Admin; Tuyển Tú đổi thành "Cổ vật theo môn" (cờ `shop_relic_sect`): không bày cổ vật của môn không có trong đội; thương nhân chắc có 1 cổ vật của môn trong đội nếu kệ hai bên chưa có.
 - **Không làm mới.** Món không mua thì đi theo thương nhân; lần sau rút hàng mới. Hàng rút một lần ở `restock()` của đợt có thương nhân, đánh lại đợt (thua) thì giữ nguyên kệ.
 - Cổ vật đã sở hữu không lên kệ lại. Hỗn Độn không bao giờ lên kệ.
 - Đợt có thương nhân, tab Phường Thị hiện cả hai kệ trên một hàng với thẻ thu gọn (Quầy Đan bên trái, Thương Nhân bên phải); ghi chú "Thương nhân rời đi sau đợt này" nằm ở đầu tab. Đợt không có thì khối Thương Nhân hiện "Thương nhân trở lại ở đợt N".

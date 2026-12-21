@@ -22,6 +22,11 @@ static func relic(id: String) -> Dictionary:
 	return all()[id]
 
 
+## Môn của cổ vật (chỉ có ích cho môn đó); "" = dùng chung.
+static func sect_of(id: String) -> String:
+	return String(relic(id).get("sect", ""))
+
+
 static func tier_of(id: String) -> int:
 	return int(relic(id).tier)
 
