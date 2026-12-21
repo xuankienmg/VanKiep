@@ -81,7 +81,8 @@ func _init() -> void:
 	check(d.actives.size() == VK.ACTIVES.size(), "đủ tuyệt kĩ")
 	check(d.actives.all(func(a): return a.text != "" and a.hoa_name != ""), "tuyệt kĩ có mô tả + tên Hoá")
 	check(d.passives.size() == VK.PASSIVES.size(), "đủ bị động")
-	check(d.passives.all(func(p): return p.levels.size() == VK.MAX_LV), "bị động có mô tả 5 cấp")
+	check(d.passives.all(func(p): return p.text != "" and not p.has("levels")), "bị động có một mô tả, không chia cấp")
+	check(d.actives.all(func(a): return not a.has("levels")), "tuyệt kĩ không chia cấp")
 	check(d.ults.size() == VK.ULTS.size(), "đủ thần thông")
 	print("== Yêu & đợt")
 	check(d.enemies.size() == VK.ENEMY.size(), "đủ loài yêu")
@@ -192,12 +193,9 @@ static func actives() -> Array:
 	var out := []
 	for id in VK.ACTIVES:
 		var a: Dictionary = VK.ACTIVES[id]
-		var levels := []
-		for lv in range(1, VK.TK_MAX_LV + 1):
-			levels.append(Actives.text(id, lv))
 		out.append({
 			"id": id, "name": a.name, "sect": a.sect, "kind": a.kind, "cd": a.cd, "first": a.first,
-			"text": Actives.text(id, 1), "levels": levels,
+			"text": Actives.text(id, 1),
 			"hoa_name": VK.TK_HOA[id].name, "hoa_text": Actives.hoa_text(id, 1),
 		})
 	return out
@@ -207,13 +205,9 @@ static func passives() -> Array:
 	var out := []
 	for id in VK.PASSIVES:
 		var p: Dictionary = VK.PASSIVES[id]
-		var levels := []
-		for lv in range(1, VK.MAX_LV + 1):
-			levels.append(Passives.summary(id, lv, true))
 		out.append({
 			"id": id, "name": p.name, "sect": p.get("sect", ""), "tier": p.tier,
-			"unlock": p.get("unlock", ""), "levels": levels,
-			"dai_thanh": Passives.summary(id, VK.MAX_LV, true, true),
+			"unlock": p.get("unlock", ""), "text": Passives.summary(id, 1, true),
 			"icon": _tex_img("img/passives/%s.png" % id.replace(".", "_"), Passives.icon(id)),
 		})
 	return out
@@ -561,7 +555,7 @@ defineProps<{ el: string }>()
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-export interface Col { key: string; label: string; type?: 'text' | 'img' | 'el' | 'list' }
+export interface Col { key: string; label: string; type?: 'text' | 'img' | 'el' }
 const props = defineProps<{ rows: Record<string, any>[]; cols: Col[]; filterKey?: string; filterLabel?: string }>()
 
 const q = ref('')
@@ -593,7 +587,6 @@ const cell = (v: any) => v === null || v === undefined || v === '' ? '—' : v
           <td v-for="c in cols" :key="c.key">
             <img v-if="c.type === 'img' && r[c.key]" class="vk-img" :src="withBase('/' + r[c.key])" width="40" height="40" alt="" />
             <ElTag v-else-if="c.type === 'el' && r[c.key]" :el="r[c.key]" />
-            <ol v-else-if="c.type === 'list'" class="dt-list"><li v-for="(x, j) in r[c.key]" :key="j">{{ x }}</li></ol>
             <span v-else>{{ cell(r[c.key]) }}</span>
           </td>
         </tr>
@@ -606,7 +599,6 @@ const cell = (v: any) => v === null || v === undefined || v === '' ? '—' : v
 .dt-bar { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
 .dt-bar input, .dt-bar select { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 4px 8px; background: var(--vp-c-bg-soft); }
 .dt-n { margin-left: auto; color: var(--vp-c-text-2); font-size: 13px; }
-.dt-list { margin: 0; padding-left: 18px; font-size: 13px; }
 </style>
 ```
 
@@ -756,11 +748,11 @@ const rows = actives.map(a => ({ ...a, mon: name[a.sect], hoi: a.cd + ' giây', 
 
 # Tuyệt kĩ
 
-Tuyệt kĩ tự thi triển trong trận: lần đầu sau vài giây, sau đó theo hồi chiêu. Hợp thành hai đệ tử cùng tuyệt kĩ thì tuyệt kĩ lên cấp. Thẻ đột phá có thể **Tăng lực**, **Hoá** (đổi cơ chế) hoặc **Đổi chiêu**.
+Tuyệt kĩ tự thi triển trong trận: lần đầu sau vài giây, sau đó theo hồi chiêu. Thẻ đột phá có thể **Tăng lực**, **Hoá** (đổi cơ chế) hoặc **Đổi chiêu**.
 
 <DataTable :rows="rows" filter-key="mon" filter-label="Mọi môn" :cols="[
   { key: 'name', label: 'Tên' }, { key: 'mon', label: 'Môn' }, { key: 'hoi', label: 'Hồi chiêu' },
-  { key: 'levels', label: 'Theo cấp', type: 'list' }, { key: 'hoa', label: 'Hoá' } ]" />
+  { key: 'text', label: 'Tác dụng' }, { key: 'hoa', label: 'Hoá' } ]" />
 ```
 
 `wiki/bi-dong.md`:
@@ -776,12 +768,11 @@ const rows = passives.map(p => ({ ...p, mon: name[p.sect] ?? 'Chung', tang: TIER
 
 # Bị động
 
-Mỗi bị động có 5 cấp, mạnh dần theo cấp. Đệ tử đã Kết Đan có bị động cấp 5 đạt **Đại Thành**, mạnh hơn nữa.
+Bị động tự có hiệu lực trong trận khi đệ tử sở hữu.
 
 <DataTable :rows="rows" filter-key="mon" filter-label="Mọi môn" :cols="[
   { key: 'icon', label: '', type: 'img' }, { key: 'name', label: 'Tên' }, { key: 'mon', label: 'Môn' },
-  { key: 'tang', label: 'Tầng' }, { key: 'levels', label: 'Lv1 → Lv5', type: 'list' },
-  { key: 'dai_thanh', label: 'Đại Thành' }, { key: 'mo', label: '' } ]" />
+  { key: 'tang', label: 'Tầng' }, { key: 'text', label: 'Tác dụng' }, { key: 'mo', label: '' } ]" />
 ```
 
 `wiki/than-thong.md`:
@@ -950,7 +941,7 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu tràn vào từ phải san
 
 ## Hợp thành & cảnh giới
 
-- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn; tuyệt kĩ trùng thì lên cấp.
+- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn.
 - Cảnh giới: {{ realms.join(' → ') }}. Đủ tu vi thì đệ tử **Viên Mãn**: không hợp thành thêm được tới khi dùng **đan đột phá** (Trúc Cơ Đan, Kết Đan Đan — mua ở [Phường Thị](./phuong-thi)).
 - Mỗi lần đột phá, chọn **thẻ đột phá**: tăng lực / hoá / đổi [tuyệt kĩ](./tuyet-ky), chọn [bị động](./bi-dong) Trúc Cơ, hoặc [thần thông](./than-thong) khi lên Kết Đan.
 

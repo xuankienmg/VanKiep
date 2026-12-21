@@ -5,14 +5,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Hồi 0.4% máu tối đa mỗi giây.",
-      "Hồi 0.8% máu tối đa mỗi giây.",
-      "Hồi 1.2% máu tối đa mỗi giây.",
-      "Hồi 1.7% máu tối đa mỗi giây.",
-      "Hồi 2.2% máu tối đa mỗi giây."
-    ],
-    "dai_thanh": "Hồi 2.75% máu tối đa mỗi giây.",
+    "text": "Hồi 0.4% máu tối đa mỗi giây.",
     "icon": "img/passives/thu_linh_tuc.png"
   },
   {
@@ -21,14 +14,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 47% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 93% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 140% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 180% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 220% sát thương."
-    ],
-    "dai_thanh": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 275% sát thương.",
+    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 47% sát thương.",
     "icon": "img/passives/thu_liep_nha.png"
   },
   {
@@ -37,14 +23,7 @@
     "sect": "thu",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đánh gây độc, khiến mục tiêu mất 0.6 máu mỗi giây trong 3.5 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 1.2 máu mỗi giây trong 3.5 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 1.8 máu mỗi giây trong 3.5 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 2.8 máu mỗi giây trong 3.5 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 3.8 máu mỗi giây trong 3.5 giây."
-    ],
-    "dai_thanh": "Đòn đánh gây độc, khiến mục tiêu mất 4.75 máu mỗi giây trong 3.5 giây.",
+    "text": "Đòn đánh gây độc, khiến mục tiêu mất 0.6 máu mỗi giây trong 3.5 giây.",
     "icon": "img/passives/thu_doc_trao.png"
   },
   {
@@ -53,14 +32,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Khi dùng tuyệt kỹ, hồi 4% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 8% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 12% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 16% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 20% máu tối đa và nhận lượng giáp tương đương."
-    ],
-    "dai_thanh": "Khi dùng tuyệt kỹ, hồi 25% máu tối đa và nhận lượng giáp tương đương.",
+    "text": "Khi dùng tuyệt kỹ, hồi 4% máu tối đa và nhận lượng giáp tương đương.",
     "icon": "img/passives/thu_huyet_khe.png"
   },
   {
@@ -69,14 +41,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 3% công và giảm 1% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 5% công và giảm 3% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 8% công và giảm 4% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 10% công và giảm 6% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 12% công và giảm 7% sát thương phải chịu. Tính tối đa 3 đồng môn."
-    ],
-    "dai_thanh": "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 15% công và giảm 9% sát thương phải chịu. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 2.5 ô giúp bản thân tăng 3% công và giảm 1% sát thương phải chịu. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/thu_bay_dan.png"
   },
   {
@@ -85,14 +50,7 @@
     "sect": "thu",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 5% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 7% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 11% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 13% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 16% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 20% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 20% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 26% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 24% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 32% thời gian hồi chiêu, tối đa 50% mỗi lần dùng."
-    ],
-    "dai_thanh": "Tuyệt kỹ hạ ngay yêu thường còn dưới 24% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 40% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
+    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 5% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 7% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
     "icon": "img/passives/thu_thu_tinh.png"
   },
   {
@@ -101,14 +59,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đầu trận, nhận giáp bằng 6% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 12% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 18% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 25% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 32% máu tối đa."
-    ],
-    "dai_thanh": "Đầu trận, nhận giáp bằng 40% máu tối đa.",
+    "text": "Đầu trận, nhận giáp bằng 6% máu tối đa.",
     "icon": "img/passives/tran_ho_phu.png"
   },
   {
@@ -117,14 +68,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Khoảng mỗi 25 lần đánh, làm mục tiêu choáng 0.7 giây.",
-      "Khoảng mỗi 13 lần đánh, làm mục tiêu choáng 0.7 giây.",
-      "Khoảng mỗi 8 lần đánh, làm mục tiêu choáng 0.7 giây.",
-      "Khoảng mỗi 6 lần đánh, làm mục tiêu choáng 0.7 giây.",
-      "Khoảng mỗi 5 lần đánh, làm mục tiêu choáng 0.7 giây."
-    ],
-    "dai_thanh": "Khoảng mỗi 4 lần đánh, làm mục tiêu choáng 0.7 giây.",
+    "text": "Khoảng mỗi 25 lần đánh, làm mục tiêu choáng 0.7 giây.",
     "icon": "img/passives/tran_dinh_an.png"
   },
   {
@@ -133,14 +77,7 @@
     "sect": "tran",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 8% sát thương mỗi lần.",
-      "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 16% sát thương mỗi lần.",
-      "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 24% sát thương mỗi lần.",
-      "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 32% sát thương mỗi lần.",
-      "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 40% sát thương mỗi lần."
-    ],
-    "dai_thanh": "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 50% sát thương mỗi lần.",
+    "text": "Sét lan 2 lần giữa các yêu gần mục tiêu, gây 8% sát thương mỗi lần.",
     "icon": "img/passives/tran_lien_hoan.png"
   },
   {
@@ -149,14 +86,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
-      "Bản thân và đồng môn trong 2.5 ô được tăng 9% tốc đánh.",
-      "Bản thân và đồng môn trong 2.5 ô được tăng 14% tốc đánh.",
-      "Bản thân và đồng môn trong 2.5 ô được tăng 21% tốc đánh.",
-      "Bản thân và đồng môn trong 2.5 ô được tăng 28% tốc đánh."
-    ],
-    "dai_thanh": "Bản thân và đồng môn trong 2.5 ô được tăng 35% tốc đánh.",
+    "text": "Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
     "icon": "img/passives/tran_sinh_khi.png"
   },
   {
@@ -165,14 +95,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 6% sát thương.",
-      "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 12% sát thương.",
-      "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 18% sát thương.",
-      "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 23% sát thương.",
-      "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 28% sát thương."
-    ],
-    "dai_thanh": "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 35% sát thương.",
+    "text": "Đồng đội đứng sau trong 1.8 ô và lệch tối đa 1 hàng chịu ít hơn 6% sát thương.",
     "icon": "img/passives/tran_tran_nhan.png"
   },
   {
@@ -181,14 +104,7 @@
     "sect": "tran",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 17% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 33% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 50% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 65% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 80% sát thương."
-    ],
-    "dai_thanh": "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 100% sát thương.",
+    "text": "Cứ 4 đòn, sét nổ trong bán kính 1.3 ô, gây 17% sát thương.",
     "icon": "img/passives/tran_phuc_hy.png"
   },
   {
@@ -197,14 +113,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đánh nảy sang 1 yêu khác, gây 18% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 37% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 55% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 60% sát thương ban đầu.",
-      "Đòn đánh nảy sang 2 yêu khác, gây 65% sát thương ban đầu."
-    ],
-    "dai_thanh": "Đòn đánh nảy sang 2 yêu khác, gây 81% sát thương ban đầu.",
+    "text": "Đòn đánh nảy sang 1 yêu khác, gây 18% sát thương ban đầu.",
     "icon": "img/passives/khoi_phi_luan.png"
   },
   {
@@ -213,14 +122,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 22% sát thương.",
-      "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 43% sát thương.",
-      "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 65% sát thương.",
-      "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 78% sát thương.",
-      "Cứ 4 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 90% sát thương."
-    ],
-    "dai_thanh": "Cứ 4 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 113% sát thương.",
+    "text": "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 22% sát thương.",
     "icon": "img/passives/khoi_thiet_xuyen.png"
   },
   {
@@ -229,14 +131,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Phản lại 8% sát thương phải chịu.",
-      "Phản lại 16% sát thương phải chịu.",
-      "Phản lại 24% sát thương phải chịu.",
-      "Phản lại 34% sát thương phải chịu.",
-      "Phản lại 44% sát thương phải chịu."
-    ],
-    "dai_thanh": "Phản lại 55% sát thương phải chịu.",
+    "text": "Phản lại 8% sát thương phải chịu.",
     "icon": "img/passives/khoi_gai_dong.png"
   },
   {
@@ -245,14 +140,7 @@
     "sect": "khoi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Khoảng mỗi 13 lần đánh, tung thêm một đòn gây 75% sát thương.",
-      "Khoảng mỗi 6 lần đánh, tung thêm một đòn gây 75% sát thương.",
-      "Khoảng mỗi 4 lần đánh, tung thêm một đòn gây 75% sát thương.",
-      "Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 85% sát thương.",
-      "Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 95% sát thương."
-    ],
-    "dai_thanh": "Khoảng mỗi 2 lần đánh, tung thêm một đòn gây 95% sát thương.",
+    "text": "Khoảng mỗi 13 lần đánh, tung thêm một đòn gây 75% sát thương.",
     "icon": "img/passives/khoi_lien_kich.png"
   },
   {
@@ -261,14 +149,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 24% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 48% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 72% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 91% sát thương.",
-      "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 110% sát thương."
-    ],
-    "dai_thanh": "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 138% sát thương.",
+    "text": "Cứ 4 đòn, sét nổ trong bán kính 0.9 ô, gây 24% sát thương.",
     "icon": "img/passives/khoi_hoa_duoc.png"
   },
   {
@@ -277,14 +158,7 @@
     "sect": "khoi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Khi không có đồng đội trong 1 ô, tăng 6% tỉ lệ né và 7% tốc đánh.",
-      "Khi không có đồng đội trong 1 ô, tăng 11% tỉ lệ né và 14% tốc đánh.",
-      "Khi không có đồng đội trong 1 ô, tăng 17% tỉ lệ né và 21% tốc đánh.",
-      "Khi không có đồng đội trong 1 ô, tăng 23% tỉ lệ né và 27% tốc đánh.",
-      "Khi không có đồng đội trong 1 ô, tăng 28% tỉ lệ né và 32% tốc đánh."
-    ],
-    "dai_thanh": "Khi không có đồng đội trong 1 ô, tăng 35% tỉ lệ né và 40% tốc đánh.",
+    "text": "Khi không có đồng đội trong 1 ô, tăng 6% tỉ lệ né và 7% tốc đánh.",
     "icon": "img/passives/khoi_xao_thu.png"
   },
   {
@@ -293,14 +167,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Hồi 0.33% máu tối đa mỗi giây.",
-      "Hồi 0.67% máu tối đa mỗi giây.",
-      "Hồi 1% máu tối đa mỗi giây.",
-      "Hồi 1.5% máu tối đa mỗi giây.",
-      "Hồi 2% máu tối đa mỗi giây."
-    ],
-    "dai_thanh": "Hồi 2.5% máu tối đa mỗi giây.",
+    "text": "Hồi 0.33% máu tối đa mỗi giây.",
     "icon": "img/passives/the_a.png"
   },
   {
@@ -309,14 +176,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đầu trận, nhận giáp bằng 7% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 13% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 20% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 28% máu tối đa.",
-      "Đầu trận, nhận giáp bằng 35% máu tối đa."
-    ],
-    "dai_thanh": "Đầu trận, nhận giáp bằng 44% máu tối đa.",
+    "text": "Đầu trận, nhận giáp bằng 7% máu tối đa.",
     "icon": "img/passives/the_b.png"
   },
   {
@@ -325,14 +185,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Phản lại 7% sát thương phải chịu.",
-      "Phản lại 13% sát thương phải chịu.",
-      "Phản lại 20% sát thương phải chịu.",
-      "Phản lại 30% sát thương phải chịu.",
-      "Phản lại 40% sát thương phải chịu."
-    ],
-    "dai_thanh": "Phản lại 50% sát thương phải chịu.",
+    "text": "Phản lại 7% sát thương phải chịu.",
     "icon": "img/passives/the_thiet_bo.png"
   },
   {
@@ -341,14 +194,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 5% sát thương.",
-      "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 10% sát thương.",
-      "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 15% sát thương.",
-      "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 20% sát thương.",
-      "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 25% sát thương."
-    ],
-    "dai_thanh": "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 31% sát thương.",
+    "text": "Đồng đội đứng sau trong 1.5 ô và lệch tối đa 0.6 hàng chịu ít hơn 5% sát thương.",
     "icon": "img/passives/the_long_tuong.png"
   },
   {
@@ -357,14 +203,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Khi dùng tuyệt kỹ, hồi 3% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 7% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 10% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 14% máu tối đa và nhận lượng giáp tương đương.",
-      "Khi dùng tuyệt kỹ, hồi 18% máu tối đa và nhận lượng giáp tương đương."
-    ],
-    "dai_thanh": "Khi dùng tuyệt kỹ, hồi 22% máu tối đa và nhận lượng giáp tương đương.",
+    "text": "Khi dùng tuyệt kỹ, hồi 3% máu tối đa và nhận lượng giáp tương đương.",
     "icon": "img/passives/the_dich_can.png"
   },
   {
@@ -373,14 +212,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 2% công và giảm 2% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 4% công và giảm 4% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 6% công và giảm 6% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 8% công và giảm 8% sát thương phải chịu. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 10% công và giảm 10% sát thương phải chịu. Tính tối đa 3 đồng môn."
-    ],
-    "dai_thanh": "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 13% công và giảm 13% sát thương phải chịu. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 1.5 ô giúp bản thân tăng 2% công và giảm 2% sát thương phải chịu. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/the_phuc_ma.png"
   },
   {
@@ -389,14 +221,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 40% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 80% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 120% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 160% sát thương.",
-      "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 200% sát thương."
-    ],
-    "dai_thanh": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 250% sát thương.",
+    "text": "Đòn đầu tiên đánh trúng mỗi yêu gây thêm 40% sát thương.",
     "icon": "img/passives/kiem_a.png"
   },
   {
@@ -405,14 +230,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đánh nảy sang 1 yêu khác, gây 20% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 40% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 60% sát thương ban đầu.",
-      "Đòn đánh nảy sang 1 yêu khác, gây 57% sát thương ban đầu.",
-      "Đòn đánh nảy sang 2 yêu khác, gây 55% sát thương ban đầu."
-    ],
-    "dai_thanh": "Đòn đánh nảy sang 2 yêu khác, gây 69% sát thương ban đầu.",
+    "text": "Đòn đánh nảy sang 1 yêu khác, gây 20% sát thương ban đầu.",
     "icon": "img/passives/kiem_b.png"
   },
   {
@@ -421,14 +239,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "+5% tốc đánh · Khoảng mỗi 15 lần đánh, tung thêm một đòn gây 60% sát thương.",
-      "+10% tốc đánh · Khoảng mỗi 8 lần đánh, tung thêm một đòn gây 60% sát thương.",
-      "+15% tốc đánh · Khoảng mỗi 5 lần đánh, tung thêm một đòn gây 60% sát thương.",
-      "+20% tốc đánh · Khoảng mỗi 4 lần đánh, tung thêm một đòn gây 70% sát thương.",
-      "+25% tốc đánh · Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 80% sát thương."
-    ],
-    "dai_thanh": "+25% tốc đánh · Khoảng mỗi 3 lần đánh, tung thêm một đòn gây 80% sát thương.",
+    "text": "+5% tốc đánh · Khoảng mỗi 15 lần đánh, tung thêm một đòn gây 60% sát thương.",
     "icon": "img/passives/kiem_doc_co.png"
   },
   {
@@ -437,14 +248,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 27% sát thương.",
-      "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 53% sát thương.",
-      "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 80% sát thương.",
-      "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 90% sát thương.",
-      "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 100% sát thương."
-    ],
-    "dai_thanh": "Cứ 5 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 125% sát thương.",
+    "text": "Cứ 6 đòn, một đòn xuyên qua mọi yêu cùng hàng và gây 27% sát thương.",
     "icon": "img/passives/kiem_thanh_lien.png"
   },
   {
@@ -453,14 +257,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+10% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 7% tỉ lệ né và 5% tốc đánh.",
-      "+20% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 13% tỉ lệ né và 10% tốc đánh.",
-      "+30% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 20% tỉ lệ né và 15% tốc đánh.",
-      "+40% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 30% tỉ lệ né và 20% tốc đánh.",
-      "+50% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 40% tỉ lệ né và 25% tốc đánh."
-    ],
-    "dai_thanh": "+50% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 50% tỉ lệ né và 31% tốc đánh.",
+    "text": "+10% tốc đánh · Khi không có đồng đội trong 1 ô, tăng 7% tỉ lệ né và 5% tốc đánh.",
     "icon": "img/passives/kiem_lang_ba.png"
   },
   {
@@ -469,14 +266,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 7% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 5% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 13% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 10% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 20% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 15% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 25% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 20% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
-      "Tuyệt kỹ hạ ngay yêu thường còn dưới 30% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 25% thời gian hồi chiêu, tối đa 50% mỗi lần dùng."
-    ],
-    "dai_thanh": "Tuyệt kỹ hạ ngay yêu thường còn dưới 30% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 31% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
+    "text": "Tuyệt kỹ hạ ngay yêu thường còn dưới 7% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm 5% thời gian hồi chiêu, tối đa 50% mỗi lần dùng.",
     "icon": "img/passives/kiem_tru_tien.png"
   },
   {
@@ -485,14 +275,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Làm chậm mục tiêu 32%.",
-      "Làm chậm mục tiêu 38%.",
-      "Làm chậm mục tiêu 45%.",
-      "Làm chậm mục tiêu 53%.",
-      "Làm chậm mục tiêu 60%."
-    ],
-    "dai_thanh": "Làm chậm mục tiêu 75%.",
+    "text": "Làm chậm mục tiêu 32%.",
     "icon": "img/passives/loi_a.png"
   },
   {
@@ -501,14 +284,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 10% sát thương mỗi lần.",
-      "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 20% sát thương mỗi lần.",
-      "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 30% sát thương mỗi lần.",
-      "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 40% sát thương mỗi lần.",
-      "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 50% sát thương mỗi lần."
-    ],
-    "dai_thanh": "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 63% sát thương mỗi lần.",
+    "text": "Sét lan 1 lần giữa các yêu gần mục tiêu, gây 10% sát thương mỗi lần.",
     "icon": "img/passives/loi_b.png"
   },
   {
@@ -517,14 +293,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "+5% tốc đánh · Khoảng mỗi 20 lần đánh, làm mục tiêu choáng 0.5 giây.",
-      "+10% tốc đánh · Khoảng mỗi 10 lần đánh, làm mục tiêu choáng 0.5 giây.",
-      "+15% tốc đánh · Khoảng mỗi 7 lần đánh, làm mục tiêu choáng 0.5 giây.",
-      "+20% tốc đánh · Khoảng mỗi 6 lần đánh, làm mục tiêu choáng 0.55 giây.",
-      "+25% tốc đánh · Khoảng mỗi 5 lần đánh, làm mục tiêu choáng 0.6 giây."
-    ],
-    "dai_thanh": "+25% tốc đánh · Khoảng mỗi 4 lần đánh, làm mục tiêu choáng 0.6 giây.",
+    "text": "+5% tốc đánh · Khoảng mỗi 20 lần đánh, làm mục tiêu choáng 0.5 giây.",
     "icon": "img/passives/loi_tu_tieu.png"
   },
   {
@@ -533,14 +302,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 20% sát thương.",
-      "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 40% sát thương.",
-      "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 60% sát thương.",
-      "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 75% sát thương.",
-      "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 90% sát thương."
-    ],
-    "dai_thanh": "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 113% sát thương.",
+    "text": "Cứ 5 đòn, sét nổ trong bán kính 1 ô, gây 20% sát thương.",
     "icon": "img/passives/loi_oanh_dinh.png"
   },
   {
@@ -549,14 +311,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+6% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
-      "+12% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 10% tốc đánh.",
-      "+18% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 15% tốc đánh.",
-      "+24% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 22% tốc đánh.",
-      "+30% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 30% tốc đánh."
-    ],
-    "dai_thanh": "+30% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 38% tốc đánh.",
+    "text": "+6% tốc đánh · Bản thân và đồng môn trong 2.5 ô được tăng 5% tốc đánh.",
     "icon": "img/passives/loi_dan_loi.png"
   },
   {
@@ -565,14 +320,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+8% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 1.67% sát thương tuyệt kỹ.",
-      "+16% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 3.33% sát thương tuyệt kỹ.",
-      "+24% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 5% sát thương tuyệt kỹ.",
-      "+32% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 6.5% sát thương tuyệt kỹ.",
-      "+40% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 8% sát thương tuyệt kỹ."
-    ],
-    "dai_thanh": "+40% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 10% sát thương tuyệt kỹ.",
+    "text": "+8% tốc đánh · Mỗi đòn đánh thường tích một lôi ấn, tối đa 10 ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng 1.67% sát thương tuyệt kỹ.",
     "icon": "img/passives/loi_ho_the.png"
   },
   {
@@ -581,14 +329,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "+4 hồi máu · Tăng 5% tốc độ hồi máu.",
-      "+8 hồi máu · Tăng 10% tốc độ hồi máu.",
-      "+12 hồi máu · Tăng 15% tốc độ hồi máu.",
-      "+16 hồi máu · Tăng 22% tốc độ hồi máu.",
-      "+20 hồi máu · Tăng 30% tốc độ hồi máu."
-    ],
-    "dai_thanh": "+20 hồi máu · Tăng 38% tốc độ hồi máu.",
+    "text": "+4 hồi máu · Tăng 5% tốc độ hồi máu.",
     "icon": "img/passives/dan_a.png"
   },
   {
@@ -597,14 +338,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "Đòn đánh gây độc, khiến mục tiêu mất 0.67 máu mỗi giây trong 3 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 1.33 máu mỗi giây trong 3 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 2 máu mỗi giây trong 3 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 3 máu mỗi giây trong 3 giây.",
-      "Đòn đánh gây độc, khiến mục tiêu mất 4 máu mỗi giây trong 3 giây."
-    ],
-    "dai_thanh": "Đòn đánh gây độc, khiến mục tiêu mất 5 máu mỗi giây trong 3 giây.",
+    "text": "Đòn đánh gây độc, khiến mục tiêu mất 0.67 máu mỗi giây trong 3 giây.",
     "icon": "img/passives/dan_doc_dan.png"
   },
   {
@@ -613,14 +347,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": "",
-    "levels": [
-      "+2 hồi máu · Người được hồi máu nhận thêm 0.47 máu mỗi giây trong 3 giây.",
-      "+4 hồi máu · Người được hồi máu nhận thêm 0.93 máu mỗi giây trong 3 giây.",
-      "+6 hồi máu · Người được hồi máu nhận thêm 1.4 máu mỗi giây trong 3 giây.",
-      "+8 hồi máu · Người được hồi máu nhận thêm 2.1 máu mỗi giây trong 3 giây.",
-      "+10 hồi máu · Người được hồi máu nhận thêm 2.8 máu mỗi giây trong 3 giây."
-    ],
-    "dai_thanh": "+10 hồi máu · Người được hồi máu nhận thêm 3.5 máu mỗi giây trong 3 giây.",
+    "text": "+2 hồi máu · Người được hồi máu nhận thêm 0.47 máu mỗi giây trong 3 giây.",
     "icon": "img/passives/dan_bo_de.png"
   },
   {
@@ -629,14 +356,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+2 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
-      "+4 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
-      "+6 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
-      "+8 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
-      "+10 hồi máu · Mỗi lần hồi máu có thể hồi cho 3 người."
-    ],
-    "dai_thanh": "+10 hồi máu · Mỗi lần hồi máu có thể hồi cho 3 người.",
+    "text": "+2 hồi máu · Mỗi lần hồi máu có thể hồi cho 2 người.",
     "icon": "img/passives/dan_b.png"
   },
   {
@@ -645,14 +365,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+2 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 3% sát thương.",
-      "+4 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 7% sát thương.",
-      "+6 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 10% sát thương.",
-      "+8 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 15% sát thương.",
-      "+10 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 20% sát thương."
-    ],
-    "dai_thanh": "+10 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 25% sát thương.",
+    "text": "+2 hồi máu · Yêu trong phạm vi 2 ô gây ít hơn 3% sát thương.",
     "icon": "img/passives/dan_hoa_huong.png"
   },
   {
@@ -661,14 +374,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": "",
-    "levels": [
-      "+3 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 3.33 giáp.",
-      "+6 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 6.67 giáp.",
-      "+9 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 10 giáp.",
-      "+12 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 15 giáp.",
-      "+15 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 20 giáp."
-    ],
-    "dai_thanh": "+15 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 25 giáp.",
+    "text": "+3 hồi máu · Cứ 5 giây, đồng đội trong tầm nhận 3.33 giáp.",
     "icon": "img/passives/dan_bach_thao.png"
   },
   {
@@ -677,14 +383,7 @@
     "sect": "",
     "tier": "truc_co_hanh",
     "unlock": "",
-    "levels": [
-      "Đầu trận, tăng 8% công và lượng máu hồi trong 6 giây.",
-      "Đầu trận, tăng 17% công và lượng máu hồi trong 6 giây.",
-      "Đầu trận, tăng 25% công và lượng máu hồi trong 6 giây.",
-      "Đầu trận, tăng 38% công và lượng máu hồi trong 7 giây.",
-      "Đầu trận, tăng 50% công và lượng máu hồi trong 8 giây."
-    ],
-    "dai_thanh": "Đầu trận, tăng 63% công và lượng máu hồi trong 8 giây.",
+    "text": "Đầu trận, tăng 8% công và lượng máu hồi trong 6 giây.",
     "icon": "img/passives/hanh_kim.png"
   },
   {
@@ -693,14 +392,7 @@
     "sect": "",
     "tier": "truc_co_hanh",
     "unlock": "",
-    "levels": [
-      "+2 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 2% máu tối đa.",
-      "+4 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 3% máu tối đa.",
-      "+6 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 5% máu tối đa.",
-      "+8 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 8% máu tối đa.",
-      "+10 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 10% máu tối đa."
-    ],
-    "dai_thanh": "+10 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 13% máu tối đa.",
+    "text": "+2 hồi máu · Mỗi khi có người trong đội hạ một yêu, bản thân hồi 2% máu tối đa.",
     "icon": "img/passives/hanh_moc.png"
   },
   {
@@ -709,14 +401,7 @@
     "sect": "",
     "tier": "truc_co_hanh",
     "unlock": "",
-    "levels": [
-      "Kẻ tấn công bị làm chậm 8% trong 2 giây.",
-      "Kẻ tấn công bị làm chậm 17% trong 2 giây.",
-      "Kẻ tấn công bị làm chậm 25% trong 2 giây.",
-      "Kẻ tấn công bị làm chậm 35% trong 2.5 giây.",
-      "Kẻ tấn công bị làm chậm 45% trong 3 giây."
-    ],
-    "dai_thanh": "Kẻ tấn công bị làm chậm 56% trong 3 giây.",
+    "text": "Kẻ tấn công bị làm chậm 8% trong 2 giây.",
     "icon": "img/passives/hanh_thuy.png"
   },
   {
@@ -725,14 +410,7 @@
     "sect": "",
     "tier": "truc_co_hanh",
     "unlock": "",
-    "levels": [
-      "+2 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 3% công và lượng máu hồi.",
-      "+4 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 7% công và lượng máu hồi.",
-      "+6 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 10% công và lượng máu hồi.",
-      "+8 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 15% công và lượng máu hồi.",
-      "+10 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 20% công và lượng máu hồi."
-    ],
-    "dai_thanh": "+10 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 25% công và lượng máu hồi.",
+    "text": "+2 hồi máu · Bản thân và đồng đội trong 1.5 ô được tăng 3% công và lượng máu hồi.",
     "icon": "img/passives/hanh_hoa.png"
   },
   {
@@ -741,14 +419,7 @@
     "sect": "",
     "tier": "truc_co_hanh",
     "unlock": "",
-    "levels": [
-      "Khi còn dưới 50% máu, chịu ít hơn 5% sát thương.",
-      "Khi còn dưới 50% máu, chịu ít hơn 10% sát thương.",
-      "Khi còn dưới 50% máu, chịu ít hơn 15% sát thương.",
-      "Khi còn dưới 50% máu, chịu ít hơn 20% sát thương.",
-      "Khi còn dưới 50% máu, chịu ít hơn 25% sát thương."
-    ],
-    "dai_thanh": "Khi còn dưới 50% máu, chịu ít hơn 31% sát thương.",
+    "text": "Khi còn dưới 50% máu, chịu ít hơn 5% sát thương.",
     "icon": "img/passives/hanh_tho.png"
   },
   {
@@ -757,14 +428,7 @@
     "sect": "the",
     "tier": "luyen_khi",
     "unlock": "cp.the_lk",
-    "levels": [
-      "Khoảng mỗi 30 lần đánh, làm mục tiêu choáng 0.4 giây.",
-      "Khoảng mỗi 15 lần đánh, làm mục tiêu choáng 0.4 giây.",
-      "Khoảng mỗi 10 lần đánh, làm mục tiêu choáng 0.4 giây.",
-      "Khoảng mỗi 7 lần đánh, làm mục tiêu choáng 0.5 giây.",
-      "Khoảng mỗi 5 lần đánh, làm mục tiêu choáng 0.6 giây."
-    ],
-    "dai_thanh": "Khoảng mỗi 4 lần đánh, làm mục tiêu choáng 0.6 giây.",
+    "text": "Khoảng mỗi 30 lần đánh, làm mục tiêu choáng 0.4 giây.",
     "icon": "img/passives/the_thiet_son.png"
   },
   {
@@ -773,14 +437,7 @@
     "sect": "the",
     "tier": "truc_co_mon",
     "unlock": "cp.the_tc",
-    "levels": [
-      "Cứ mất 10% máu tối đa, giảm 0.13 giây hồi tuyệt kỹ.",
-      "Cứ mất 10% máu tối đa, giảm 0.27 giây hồi tuyệt kỹ.",
-      "Cứ mất 10% máu tối đa, giảm 0.4 giây hồi tuyệt kỹ.",
-      "Cứ mất 10% máu tối đa, giảm 0.55 giây hồi tuyệt kỹ.",
-      "Cứ mất 10% máu tối đa, giảm 0.7 giây hồi tuyệt kỹ."
-    ],
-    "dai_thanh": "Cứ mất 10% máu tối đa, giảm 0.88 giây hồi tuyệt kỹ.",
+    "text": "Cứ mất 10% máu tối đa, giảm 0.13 giây hồi tuyệt kỹ.",
     "icon": "img/passives/the_ho_phap.png"
   },
   {
@@ -789,14 +446,7 @@
     "sect": "kiem",
     "tier": "luyen_khi",
     "unlock": "cp.kiem_lk",
-    "levels": [
-      "Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "Gây thêm 17% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "Gây thêm 25% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "Gây thêm 38% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "Gây thêm 50% sát thương lên yêu đang choáng hoặc bị làm chậm."
-    ],
-    "dai_thanh": "Gây thêm 63% sát thương lên yêu đang choáng hoặc bị làm chậm.",
+    "text": "Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
     "icon": "img/passives/kiem_pha_giap.png"
   },
   {
@@ -805,14 +455,7 @@
     "sect": "kiem",
     "tier": "truc_co_mon",
     "unlock": "cp.kiem_tc",
-    "levels": [
-      "Mỗi đồng môn trong 2 ô tăng 1.67% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2 ô tăng 3.33% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2 ô tăng 5% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2 ô tăng 6.5% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
-      "Mỗi đồng môn trong 2 ô tăng 8% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn."
-    ],
-    "dai_thanh": "Mỗi đồng môn trong 2 ô tăng 10% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
+    "text": "Mỗi đồng môn trong 2 ô tăng 1.67% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp 2.5 lần. Tính tối đa 3 đồng môn.",
     "icon": "img/passives/kiem_van_hoa.png"
   },
   {
@@ -821,14 +464,7 @@
     "sect": "loi",
     "tier": "luyen_khi",
     "unlock": "cp.loi_lk",
-    "levels": [
-      "+5% tốc đánh · Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "+10% tốc đánh · Gây thêm 17% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "+15% tốc đánh · Gây thêm 25% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "+20% tốc đánh · Gây thêm 38% sát thương lên yêu đang choáng hoặc bị làm chậm.",
-      "+25% tốc đánh · Gây thêm 50% sát thương lên yêu đang choáng hoặc bị làm chậm."
-    ],
-    "dai_thanh": "+25% tốc đánh · Gây thêm 63% sát thương lên yêu đang choáng hoặc bị làm chậm.",
+    "text": "+5% tốc đánh · Gây thêm 8% sát thương lên yêu đang choáng hoặc bị làm chậm.",
     "icon": "img/passives/loi_loi_hoa.png"
   },
   {
@@ -837,14 +473,7 @@
     "sect": "loi",
     "tier": "truc_co_mon",
     "unlock": "cp.loi_tc",
-    "levels": [
-      "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 10% công.",
-      "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 20% công.",
-      "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 30% công.",
-      "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 40% công.",
-      "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 50% công."
-    ],
-    "dai_thanh": "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 63% công.",
+    "text": "Khi có Lôi phù sư khác trong 2.5 ô, cứ 1 giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng 10% công.",
     "icon": "img/passives/loi_loi_nguc.png"
   },
   {
@@ -853,14 +482,7 @@
     "sect": "dan",
     "tier": "luyen_khi",
     "unlock": "cp.dan_lk",
-    "levels": [
-      "+2 hồi máu · Khoảng mỗi 20 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
-      "+4 hồi máu · Khoảng mỗi 10 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
-      "+6 hồi máu · Khoảng mỗi 7 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
-      "+8 hồi máu · Khoảng mỗi 4 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
-      "+10 hồi máu · Khoảng mỗi 3 lần hồi máu, một lần hồi gấp 2 lần bình thường."
-    ],
-    "dai_thanh": "+10 hồi máu · Khoảng mỗi 3 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
+    "text": "+2 hồi máu · Khoảng mỗi 20 lần hồi máu, một lần hồi gấp 2 lần bình thường.",
     "icon": "img/passives/dan_dieu_dan.png"
   },
   {
@@ -869,14 +491,7 @@
     "sect": "dan",
     "tier": "truc_co_mon",
     "unlock": "cp.dan_tc",
-    "levels": [
-      "+1 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 0.33 giây hồi tuyệt kỹ.",
-      "+2 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 0.67 giây hồi tuyệt kỹ.",
-      "+3 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 1 giây hồi tuyệt kỹ.",
-      "+4 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 1.4 giây hồi tuyệt kỹ.",
-      "+5 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 1.8 giây hồi tuyệt kỹ."
-    ],
-    "dai_thanh": "+5 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 2.25 giây hồi tuyệt kỹ.",
+    "text": "+1 hồi máu · Khi dùng tuyệt kỹ, giúp đồng đội trong 2 ô giảm 0.33 giây hồi tuyệt kỹ.",
     "icon": "img/passives/dan_kim_dan.png"
   }
 ]

@@ -77,12 +77,9 @@ static func actives() -> Array:
 	var out := []
 	for id in VK.ACTIVES:
 		var a: Dictionary = VK.ACTIVES[id]
-		var levels := []
-		for lv in range(1, VK.TK_MAX_LV + 1):
-			levels.append(Actives.text(id, lv))
 		out.append({
 			"id": id, "name": a.name, "sect": a.sect, "kind": a.kind, "cd": a.cd, "first": a.first,
-			"text": Actives.text(id, 1), "levels": levels,
+			"text": Actives.text(id, 1),
 			"hoa_name": VK.TK_HOA[id].name, "hoa_text": Actives.hoa_text(id, 1),
 		})
 	return out
@@ -92,13 +89,9 @@ static func passives() -> Array:
 	var out := []
 	for id in VK.PASSIVES:
 		var p: Dictionary = VK.PASSIVES[id]
-		var levels := []
-		for lv in range(1, VK.MAX_LV + 1):
-			levels.append(Passives.summary(id, lv, true))
 		out.append({
 			"id": id, "name": p.name, "sect": p.get("sect", ""), "tier": p.tier,
-			"unlock": p.get("unlock", ""), "levels": levels,
-			"dai_thanh": Passives.summary(id, VK.MAX_LV, true, true),
+			"unlock": p.get("unlock", ""), "text": Passives.summary(id, 1, true),
 			"icon": _tex_img("img/passives/%s.png" % id.replace(".", "_"), Passives.icon(id)),
 		})
 	return out

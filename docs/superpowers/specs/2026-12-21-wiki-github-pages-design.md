@@ -33,8 +33,9 @@ Chọn **commit JSON** (không chạy Godot trong CI): CI nhanh, không phụ th
 - File ra (mỗi file một mảng/dict, khoá ổn định, sắp xếp để diff gọn):
   - `elements.json` — `ELS`, `EL_COLOR` (hex), `KHAC`, hệ số khắc từ `VK.mult`.
   - `sects.json` — `SECT` (tên, chỉ số gốc, mô tả), ảnh chibi, thần thông theo `SECT_ULTS`.
-  - `actives.json` — `ACTIVES` theo môn, `TK_HOA`, `TK_BUFFS`, `TK_MAX_LV`.
-  - `passives.json` — `PASSIVES` (tên, môn, tầng, mô tả theo cấp nếu có hàm sinh chữ).
+  - `actives.json` — `ACTIVES` theo môn, `TK_HOA`, `TK_BUFFS`.
+  - `passives.json` — `PASSIVES` (tên, môn, tầng, mô tả).
+  - Kĩ năng (bị động, tuyệt kĩ) **không chia theo cấp**: mỗi kĩ năng một mô tả (chữ ở cấp 1), không xuất bảng theo cấp hay Đại Thành.
   - `ults.json` — `ULTS`.
   - `enemies.json` — `ENEMY` + `ENEMY_ROLE`, ảnh, chiêu boss.
   - `waves.json` — `WAVES` (đợt → nhóm loài/hành/số/pha), `Game.WAVE_COUNT`.

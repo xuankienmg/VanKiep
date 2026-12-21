@@ -7,13 +7,6 @@
     "cd": 7.0,
     "first": 3.0,
     "text": "CD 7s · Yêu trong bán kính 3,2 ô chịu 7 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-    "levels": [
-      "CD 7s · Yêu trong bán kính 3,2 ô chịu 7 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 6,65s · Yêu trong bán kính 3,2 ô chịu 8,4 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 6,3s · Yêu trong bán kính 3,2 ô chịu 9,8 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 5,95s · Yêu trong bán kính 3,2 ô chịu 11,2 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 5,6s · Yêu trong bán kính 3,2 ô chịu 12,6 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây."
-    ],
     "hoa_name": "Bách Thú Tranh Minh",
     "hoa_text": "Sau 0,6 giây, gầm lần nữa, gây 50% sát thương lần đầu và choáng 0,4 giây."
   },
@@ -25,13 +18,6 @@
     "cd": 10.0,
     "first": 3.0,
     "text": "CD 10s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +38% công và +22% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-    "levels": [
-      "CD 10s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +38% công và +22% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 9,5s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +46% công và +26% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 9s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +53% công và +31% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 8,5s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +61% công và +35% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 8s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +68% công và +40% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây."
-    ],
     "hoa_name": "Đồng Tâm Vạn Thú",
     "hoa_text": "Người nhận buff hồi 2% máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính 1,5 ô và kéo dài nửa thời gian."
   },
@@ -43,13 +29,6 @@
     "cd": 6.5,
     "first": 2.0,
     "text": "CD 6,5s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 2,6 lần công. · Gọi thêm linh hồ trong 5 giây.",
-    "levels": [
-      "CD 6,5s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 2,6 lần công. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 6,18s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3,12 lần công. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 5,85s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3,64 lần công. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 5,52s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 4,16 lần công. · Gọi thêm linh hồ trong 5 giây.",
-      "CD 5,2s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 4,68 lần công. · Gọi thêm linh hồ trong 5 giây."
-    ],
     "hoa_name": "Cửu Vĩ Phân Thân",
     "hoa_text": "Giáng 3 kiếm lên tối đa 3 yêu nhiều máu nhất. Mỗi kiếm gây 55% sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với 35% sát thương gốc."
   },
@@ -61,13 +40,6 @@
     "cd": 9.0,
     "first": 3.0,
     "text": "CD 9s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 2,4 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-    "levels": [
-      "CD 9s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 2,4 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,55s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 2,88 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,1s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3,36 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,65s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3,84 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,2s · Tạo trận sét bán kính 1,6 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 4,32 sát thương × hệ số tu vi và bị làm chậm 45%. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa."
-    ],
     "hoa_name": "Hấp Tinh Trận",
     "hoa_text": "Mỗi nhịp kéo yêu về tâm 0,3 ô, riêng boss là 0,1 ô. Sát thương mỗi nhịp tăng lên 0,85 lần."
   },
@@ -79,13 +51,6 @@
     "cd": 9.0,
     "first": 4.0,
     "text": "CD 9s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 3,4 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-    "levels": [
-      "CD 9s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 3,4 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,55s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 4,08 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,1s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 4,76 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,65s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 5,44 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,2s · Tạo vùng hồi máu bán kính 2,1 ô trong 5 giây. Đồng đội bên trong hồi 6,12 máu × hệ số tu vi mỗi giây. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa."
-    ],
     "hoa_name": "Nghịch Chuyển Sinh Tử",
     "hoa_text": "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng 50% lượng máu hồi mỗi nhịp."
   },
@@ -97,13 +62,6 @@
     "cd": 9.0,
     "first": 3.0,
     "text": "CD 9s · Yêu trong bán kính 1,9 ô bị giảm 26% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-    "levels": [
-      "CD 9s · Yêu trong bán kính 1,9 ô bị giảm 26% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,55s · Yêu trong bán kính 1,9 ô bị giảm 31% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 8,1s · Yêu trong bán kính 1,9 ô bị giảm 36% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,65s · Yêu trong bán kính 1,9 ô bị giảm 42% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.",
-      "CD 7,2s · Yêu trong bán kính 1,9 ô bị giảm 47% công, tốc chạy và tốc đánh trong 5,5 giây. Mức giảm với boss chỉ bằng một nửa. · Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa."
-    ],
     "hoa_name": "Bát Môn Phong Cấm",
     "hoa_text": "Yêu bị suy yếu nhận thêm 15% sát thương từ mọi nguồn"
   },
@@ -115,13 +73,6 @@
     "cd": 7.0,
     "first": 3.0,
     "text": "CD 7s · Đánh tối đa 4 yêu trong tầm, gây 8 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-    "levels": [
-      "CD 7s · Đánh tối đa 4 yêu trong tầm, gây 8 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 6,65s · Đánh tối đa 4 yêu trong tầm, gây 9,6 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 6,3s · Đánh tối đa 4 yêu trong tầm, gây 11,2 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 5,95s · Đánh tối đa 4 yêu trong tầm, gây 12,8 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 5,6s · Đánh tối đa 4 yêu trong tầm, gây 14,4 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát."
-    ],
     "hoa_name": "Vạn Tuyến Liên Hoàn",
     "hoa_text": "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Chỉ lan một lần."
   },
@@ -133,13 +84,6 @@
     "cd": 9.0,
     "first": 4.0,
     "text": "CD 9s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,5 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
-    "levels": [
-      "CD 9s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,5 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 8,55s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,6 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 8,1s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,7 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 7,65s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,8 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 7,2s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,9 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát."
-    ],
     "hoa_name": "Xuyên Vân Nỗ",
     "hoa_text": "Dồn 6 đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp 2 lần nếu cả 6 đạo đều trúng."
   },
@@ -151,13 +95,6 @@
     "cd": 8.0,
     "first": 3.0,
     "text": "CD 8s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,42 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-    "levels": [
-      "CD 8s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,42 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 7,6s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,5 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 7,2s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,59 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 6,8s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,67 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-      "CD 6,4s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,76 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát."
-    ],
     "hoa_name": "Thiên La Cơ Trận",
     "hoa_text": "Kiếm trận đi theo mục tiêu và có bán kính gấp 0,85 lần. Khi mục tiêu bị hạ, trận đứng yên."
   },
@@ -169,13 +106,6 @@
     "cd": 7.0,
     "first": 3.0,
     "text": "CD 7s · Yêu trong bán kính 2 ô chịu 10 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
-    "levels": [
-      "CD 7s · Yêu trong bán kính 2 ô chịu 10 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
-      "CD 6,65s · Yêu trong bán kính 2 ô chịu 12 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
-      "CD 6,3s · Yêu trong bán kính 2 ô chịu 14 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
-      "CD 5,95s · Yêu trong bán kính 2 ô chịu 16 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi.",
-      "CD 5,6s · Yêu trong bán kính 2 ô chịu 18 sát thương × hệ số tu vi và choáng 0,8 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi."
-    ],
     "hoa_name": "Hống Chấn Tam Giới",
     "hoa_text": "Sau 0,6 giây, gầm lần nữa, gây 50% sát thương lần đầu và choáng 0,4 giây."
   },
@@ -187,13 +117,6 @@
     "cd": 10.0,
     "first": 2.0,
     "text": "CD 10s · Trong 4 giây, nhận giáp bằng 30% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
-    "levels": [
-      "CD 10s · Trong 4 giây, nhận giáp bằng 30% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
-      "CD 9,5s · Trong 4 giây, nhận giáp bằng 36% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
-      "CD 9s · Trong 4 giây, nhận giáp bằng 42% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
-      "CD 8,5s · Trong 4 giây, nhận giáp bằng 48% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình.",
-      "CD 8s · Trong 4 giây, nhận giáp bằng 54% máu tối đa, giảm 30% sát thương phải chịu và buộc yêu trong bán kính 2 ô tấn công mình."
-    ],
     "hoa_name": "Minh Vương Phản Chấn",
     "hoa_text": "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính 1,2 ô. Sát thương bằng 50% lượng sát thương giáp đã chặn."
   },
@@ -205,13 +128,6 @@
     "cd": 9.0,
     "first": 3.0,
     "text": "CD 9s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 2,5 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
-    "levels": [
-      "CD 9s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 2,5 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
-      "CD 8,55s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 3 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
-      "CD 8,1s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 3,5 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
-      "CD 7,65s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 4 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này.",
-      "CD 7,2s · Lao tới yêu gần nhất trong 3 ô, gây sát thương bằng 4,5 lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong 1 ô chịu 50% sát thương của đòn này."
-    ],
     "hoa_name": "Long Hành",
     "hoa_text": "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với 40% sát thương ban đầu trong bán kính 1 ô."
   },
@@ -223,13 +139,6 @@
     "cd": 6.0,
     "first": 2.0,
     "text": "CD 6s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3 lần công.",
-    "levels": [
-      "CD 6s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3 lần công.",
-      "CD 5,7s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3,6 lần công.",
-      "CD 5,4s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 4,2 lần công.",
-      "CD 5,1s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 4,8 lần công.",
-      "CD 4,8s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 5,4 lần công."
-    ],
     "hoa_name": "Lưu Tinh Vũ",
     "hoa_text": "Giáng 3 kiếm lên tối đa 3 yêu nhiều máu nhất. Mỗi kiếm gây 55% sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với 35% sát thương gốc."
   },
@@ -241,13 +150,6 @@
     "cd": 8.0,
     "first": 3.0,
     "text": "CD 8s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,5 lần công.",
-    "levels": [
-      "CD 8s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,5 lần công.",
-      "CD 7,6s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,6 lần công.",
-      "CD 7,2s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,7 lần công.",
-      "CD 6,8s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,8 lần công.",
-      "CD 6,4s · Nhốt yêu trong kiếm trận bán kính 1,5 ô suốt 3 giây, làm chậm 30%. Cứ 0,3 giây, chém lần lượt một yêu với sát thương bằng 0,9 lần công."
-    ],
     "hoa_name": "Kiếm Trận Di Hình",
     "hoa_text": "Kiếm trận đứng yên, bán kính tăng từ 1,5 lên 2 ô. Nhốt yêu trong trận và chém lần lượt từng yêu."
   },
@@ -259,13 +161,6 @@
     "cd": 10.0,
     "first": 4.0,
     "text": "CD 10s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,6 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
-    "levels": [
-      "CD 10s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,6 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
-      "CD 9,5s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,72 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
-      "CD 9s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,84 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
-      "CD 8,5s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,96 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu.",
-      "CD 8s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 1,08 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu."
-    ],
     "hoa_name": "Lục Mạch Quy Nhất",
     "hoa_text": "Dồn 6 đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp 2 lần nếu cả 6 đạo đều trúng."
   },
@@ -277,13 +172,6 @@
     "cd": 7.0,
     "first": 3.0,
     "text": "CD 7s · Đánh tối đa 3 yêu trong tầm, gây 12 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
-    "levels": [
-      "CD 7s · Đánh tối đa 3 yêu trong tầm, gây 12 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
-      "CD 6,65s · Đánh tối đa 3 yêu trong tầm, gây 14,4 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
-      "CD 6,3s · Đánh tối đa 3 yêu trong tầm, gây 16,8 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
-      "CD 5,95s · Đánh tối đa 3 yêu trong tầm, gây 19,2 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
-      "CD 5,6s · Đánh tối đa 3 yêu trong tầm, gây 21,6 sát thương × hệ số tu vi và làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần."
-    ],
     "hoa_name": "Lôi Võng Lan",
     "hoa_text": "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Chỉ lan một lần."
   },
@@ -295,13 +183,6 @@
     "cd": 9.0,
     "first": 3.0,
     "text": "CD 9s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3 sát thương × hệ số tu vi và bị làm chậm 40%.",
-    "levels": [
-      "CD 9s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3 sát thương × hệ số tu vi và bị làm chậm 40%.",
-      "CD 8,55s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 3,6 sát thương × hệ số tu vi và bị làm chậm 40%.",
-      "CD 8,1s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 4,2 sát thương × hệ số tu vi và bị làm chậm 40%.",
-      "CD 7,65s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 4,8 sát thương × hệ số tu vi và bị làm chậm 40%.",
-      "CD 7,2s · Tạo trận sét bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 5,4 sát thương × hệ số tu vi và bị làm chậm 40%."
-    ],
     "hoa_name": "Lôi Trận Hấp Dẫn",
     "hoa_text": "Mỗi nhịp kéo yêu về tâm 0,3 ô, riêng boss là 0,1 ô. Sát thương mỗi nhịp tăng lên 0,85 lần."
   },
@@ -313,13 +194,6 @@
     "cd": 12.0,
     "first": 4.0,
     "text": "CD 12s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 4 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
-    "levels": [
-      "CD 12s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 4 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
-      "CD 11,4s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 4,8 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
-      "CD 10,8s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 5,6 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
-      "CD 10,2s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 6,4 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan.",
-      "CD 9,6s · Tụ sét 0,5 giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm 1 ô. Gây sát thương bằng 7,2 lần công và choáng 1 giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính 1 ô chịu 50% sát thương lan."
-    ],
     "hoa_name": "Song Lôi",
     "hoa_text": "Tia sét thứ hai đánh yêu nhiều máu nhất còn lại, gây 60% sát thương của tia đầu."
   },
@@ -331,13 +205,6 @@
     "cd": 10.0,
     "first": 3.0,
     "text": "CD 10s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +30% công và +25% tốc đánh trong 5 giây.",
-    "levels": [
-      "CD 10s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +30% công và +25% tốc đánh trong 5 giây.",
-      "CD 9,5s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +36% công và +30% tốc đánh trong 5 giây.",
-      "CD 9s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +42% công và +35% tốc đánh trong 5 giây.",
-      "CD 8,5s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +48% công và +40% tốc đánh trong 5 giây.",
-      "CD 8s · Buff cho 3 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +54% công và +45% tốc đánh trong 5 giây."
-    ],
     "hoa_name": "Đại Hoàn Lưu Chuyển",
     "hoa_text": "Người nhận buff hồi 2% máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính 1,5 ô và kéo dài nửa thời gian."
   },
@@ -349,13 +216,6 @@
     "cd": 9.0,
     "first": 4.0,
     "text": "CD 9s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 3 máu × hệ số tu vi mỗi giây.",
-    "levels": [
-      "CD 9s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 3 máu × hệ số tu vi mỗi giây.",
-      "CD 8,55s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 3,6 máu × hệ số tu vi mỗi giây.",
-      "CD 8,1s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 4,2 máu × hệ số tu vi mỗi giây.",
-      "CD 7,65s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 4,8 máu × hệ số tu vi mỗi giây.",
-      "CD 7,2s · Tạo vùng hồi máu bán kính 2,5 ô trong 5 giây. Đồng đội bên trong hồi 5,4 máu × hệ số tu vi mỗi giây."
-    ],
     "hoa_name": "Tụ Linh Phản Sát",
     "hoa_text": "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng 50% lượng máu hồi mỗi nhịp."
   },
@@ -367,13 +227,6 @@
     "cd": 9.0,
     "first": 3.0,
     "text": "CD 9s · Yêu trong bán kính 1,5 ô bị giảm 30% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
-    "levels": [
-      "CD 9s · Yêu trong bán kính 1,5 ô bị giảm 30% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
-      "CD 8,55s · Yêu trong bán kính 1,5 ô bị giảm 36% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
-      "CD 8,1s · Yêu trong bán kính 1,5 ô bị giảm 42% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
-      "CD 7,65s · Yêu trong bán kính 1,5 ô bị giảm 48% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa.",
-      "CD 7,2s · Yêu trong bán kính 1,5 ô bị giảm 54% công, tốc chạy và tốc đánh trong 5 giây. Mức giảm với boss chỉ bằng một nửa."
-    ],
     "hoa_name": "Nhuyễn Cân Thực Cốt",
     "hoa_text": "Yêu bị suy yếu nhận thêm 15% sát thương từ mọi nguồn"
   }
