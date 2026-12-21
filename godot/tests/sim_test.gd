@@ -1121,6 +1121,8 @@ func _init() -> void:
 			bought_any = true
 	check(bought_any, "Bot mua được cổ vật ở thương nhân")
 	var gres = Game.new(308)
+	for _i in 3:
+		gres.units.append(gres.make_unit("kiem"))
 	gres.wave = Shop.MERCHANT_EVERY - 1
 	check(Bot._reserve(gres) > 0, "Bot để dành tiền khi đợt kế có thương nhân")
 	gres.wave = Shop.MERCHANT_EVERY
@@ -2237,6 +2239,31 @@ func test_tree_shop() -> void:
 	gh.shop.wave = gh.wave
 	gh.shop.restock()
 	check(gh.shop.merch[0].id == held_id and gh.shop.held == -1, "Lần đến sau: món ghim ở ô đầu, bỏ ghim")
+	# Ký Gửi đệ tử: thay ô đệ tử mới, kệ vẫn 1 ô đệ tử + đủ MERCHANT_SLOTS ô
+	var gd = Game.new(46, {"shop_hold": true})
+	gd.wave = Shop.MERCHANT_EVERY
+	gd.shop.wave = gd.wave
+	gd.shop.restock()
+	var du_i: int = gd.shop.merch.size() - 1
+	var du_slot: Dictionary = gd.shop.merch[du_i].duplicate()
+	check(Shop.item(du_slot.id).kind == "de_tu" and gd.shop.toggle_hold(du_i), "Ký Gửi: ghim ô đệ tử")
+	gd.wave = Shop.MERCHANT_EVERY * 2
+	gd.shop.wave = gd.wave
+	gd.shop.restock()
+	var n_du: int = gd.shop.merch.filter(func(x): return Shop.item(x.id).kind == "de_tu").size()
+	check(gd.shop.merch[0].id == du_slot.id and gd.shop.merch[0].sect == du_slot.sect and n_du == 1 and gd.shop.merch.size() == Shop.MERCHANT_SLOTS, "Ký Gửi đệ tử: ở ô đầu, kệ đúng 1 ô đệ tử, đủ ô")
+	# Ký Gửi cổ vật đã sở hữu thì không lặp lại
+	var gry = Game.new(47, {"shop_hold": true})
+	gry.wave = Shop.MERCHANT_EVERY
+	gry.shop.wave = gry.wave
+	gry.shop.restock()
+	var rvid: String = gry.shop.merch[0].id
+	check(Shop.item(rvid).kind == "co_vat" and gry.shop.toggle_hold(0), "Ký Gửi: ghim cổ vật")
+	gry.shop.relics.add(rvid)
+	gry.wave = Shop.MERCHANT_EVERY * 2
+	gry.shop.wave = gry.wave
+	gry.shop.restock()
+	check(not gry.shop.merch.any(func(x): return x.id == rvid), "Ký Gửi: cổ vật đã sở hữu không lặp lại")
 	var gn = Game.new(43)
 	gn.wave = Shop.MERCHANT_EVERY
 	gn.shop.wave = gn.wave

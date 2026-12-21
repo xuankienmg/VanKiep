@@ -31,11 +31,11 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 		guard += 1
 		if do_shop:
 			shop_turn(G)
-			merchant_turn(G)
 			if do_merge: # đan đột phá trước chiêu mộ: người Viên Mãn kẹt lâu hơn đáng giá hơn một lần quay
 				buy_pills(G)
 				if use_pills(G):
 					choose_boons(G)
+			merchant_turn(G) # cổ vật sau đan đột phá
 		recruit_turn(G)
 		if do_merge:
 			merge_all(G)
@@ -243,6 +243,8 @@ static func use_pills(G) -> bool:
 
 ## Tiền giữ lại khi chiêu mộ nếu đợt kế có thương nhân: giá cổ vật Phàm rẻ nhất × k(đợt kế) × thuế hiện tại.
 static func _reserve(G) -> int:
+	if G.units.size() < 3:
+		return 0
 	var nw: int = G.wave + 1
 	if not Shop.is_merchant_wave(nw):
 		return 0
@@ -277,6 +279,11 @@ static func merchant_turn(G) -> void:
 			if it.kind == "de_tu" and G.units.size() >= G.unit_cap():
 				continue
 			if it.kind == "co_vat":
+				if G.units.size() < 3:
+					continue
+				var pr: int = sh.price(i, "merch")
+				if pr > 0 and G.stones - pr < G.spin_cost():
+					continue
 				var sect_need := ""
 				for e in it.effects:
 					if e.has("sect"):

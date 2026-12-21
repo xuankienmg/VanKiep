@@ -169,11 +169,15 @@ func _roll_merch() -> void:
 		return
 	merch_wave = wave
 	if not merch_keep.is_empty():
-		merch.append(merch_keep)
+		var kd: Dictionary = item(merch_keep.id)
+		# cổ vật ghim đã sở hữu rồi thì bỏ (không lặp lại)
+		if not (kd.kind == "co_vat" and relics.has(merch_keep.id)):
+			merch.append(merch_keep)
 		merch_keep = {}
 	var tw := merchant_tier_w(visit_of(wave))
 	var taken := merch.map(func(x): return x.id)
-	while merch.size() < MERCHANT_SLOTS - 1:
+	var n_relic := merch.filter(func(x): return item(x.id).kind == "co_vat").size()
+	while n_relic < MERCHANT_SLOTS - 1:
 		var by_tier := []
 		var total := 0
 		for t in 4:
@@ -195,7 +199,10 @@ func _roll_merch() -> void:
 		var pick: String = by_tier[tier][rng.randi_range(0, by_tier[tier].size() - 1)]
 		taken.append(pick)
 		merch.append(_relic_slot(pick))
-	merch.append(_unit_slot())
+		n_relic += 1
+	# đệ tử ghim thay cho ô đệ tử mới: kệ luôn đúng 1 ô đệ tử
+	if not merch.any(func(x): return item(x.id).kind == "de_tu"):
+		merch.append(_unit_slot())
 	if boss_bonus:
 		var best := -1
 		for i in merch.size():

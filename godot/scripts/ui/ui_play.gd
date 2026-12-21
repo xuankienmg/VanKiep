@@ -1041,8 +1041,13 @@ func _render_bag() -> void:
 		sb.disabled = G.phase != "prep" or rolling
 		br.add_child(sb)
 		v.add_child(br)
-	var names: Array = sh.active.map(func(a): return _active_label(a))
+	var names: Array = _effect_labels()
 	bag_active.text = "[color=%s]Đang hiệu lực:[/color] %s" % [MUTED, "—" if names.is_empty() else " · ".join(names)]
+
+
+## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
+func _effect_labels() -> Array:
+	return G.shop.relics.owned.map(func(id): return Shop.item(id).name) + G.shop.active.map(func(a): return _active_label(a))
 
 
 ## Tab Thống kê: sát thương mỗi đệ tử (thanh màu hành, dài theo người cao nhất), Đợt này / Cả ván.
@@ -1774,7 +1779,7 @@ func _render_header() -> void:
 		p_phase.add_theme_color_override("font_color", pcol)
 		p_phase.add_theme_stylebox_override("normal", psb)
 		p_veins.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5) if low else C_TEXT)
-	var act_labels: Array = G.shop.relics.owned.map(func(id): return Shop.item(id).name) + G.shop.active.map(func(a): return _active_label(a))
+	var act_labels: Array = _effect_labels()
 	p_relics.text = " · ".join(act_labels)
 	p_relics.tooltip_text = "Cổ vật và phù đang hiệu lực:\n" + "\n".join(act_labels)
 	p_relics.visible = p_relics.text != ""
