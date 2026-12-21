@@ -358,7 +358,7 @@ var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; ch�
 var spin_ico: TextureRect
 
 
-var shop_list: HBoxContainer # các lá phù Phường Thị
+var shop_list: VBoxContainer # các lá phù Phường Thị
 
 
 var shop_refresh: Button
