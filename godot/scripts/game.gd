@@ -4,6 +4,7 @@ extends RefCounted
 const VK = preload("res://scripts/data.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Shop = preload("res://scripts/shop.gd")
+const Relics = preload("res://scripts/relics.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Actives = preload("res://scripts/actives.gd")
 
@@ -226,7 +227,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 			shop.bag.append({"id": id})
 			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
 	for i in int(mods.get("start_relic", 0)):
-		var pool := Shop.items().keys().filter(func(id): return Shop.item(id).kind == "co_vat" and not shop.has_active(id))
+		var pool: Array = Relics.ids_of_tier(1).filter(func(id): return not shop.relics.has(id))
 		if not pool.is_empty():
 			var r: String = pool[shop.rng.randi_range(0, pool.size() - 1)]
 			shop.grant(r)
