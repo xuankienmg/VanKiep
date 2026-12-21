@@ -322,19 +322,21 @@ func _buff_title(id: String, tk: String) -> String:
 	return Actives.buff_name(id)
 
 
-func _buff_comparison(u, added: String, removed := "") -> Dictionary:
+## compare = false: chỉ hiện số sau khi có buff (thẻ kĩ năng ở tab Nhân vật), không "cũ → mới".
+func _buff_comparison(u, added: String, removed := "", compare := true) -> Dictionary:
 	var pair := Actives.buff_preview(u, added, removed)
 	var level: String = VK.REALMS[int(u.get("realm", 0))] + (" · Thăng Cấp" if added == "lv" else "")
 	var intro := Actives.buff_text(added, Actives.unit_tk(u)) if removed.is_empty() else "Hiệu ứng bị mất · " + _buff_title(removed, Actives.unit_tk(u)).to_lower()
 	var timing := ""
+	var base: Dictionary = pair[0] if compare else pair[1]
 	if pair[1].first != pair[0].first:
-		timing = "Dùng lần đầu sau %s.\n" % _skill_values(pair[1].first, pair[0].first, -1)
+		timing = "Dùng lần đầu sau %s.\n" % _skill_values(pair[1].first, base.first, -1)
 	return {
 		"title": _buff_title(added, Actives.unit_tk(u)),
 		"badge": "Tăng lực · " + Actives.buff_name(added),
 		"summary": intro,
-		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(pair[1].cd, pair[0].cd, -1)],
-		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, pair[0].detail, 1),
+		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(pair[1].cd, base.cd, -1)],
+		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, base.detail, 1),
 	}
 
 
@@ -452,7 +454,6 @@ func _skill_art(id: String) -> Texture2D:
 
 
 const EncounterPose = preload("res://scripts/tk_scene.gd")
-const ENCOUNTER_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
 const ENCOUNTER_TYPES := {
 	"roar": ["Choáng diện rộng", "ffbc74"], "guard": ["Phòng thủ", "80d6ff"],
 	"dash": ["Đẩy lùi", "ff9581"], "sky_strike": ["Đơn mục tiêu", "ffb36e"],
@@ -556,7 +557,6 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	body.add_child(art)
 	_draw_skill_art(art, image, accent, right, illustration)
 	var badge := label(tag, 12, accent)
-	badge.add_theme_font_override("font", ENCOUNTER_FONT)
 	badge.add_theme_stylebox_override("normal", box(Color("181515ed"), accent.darkened(0.35), 1, 6, 6))
 	art.add_child(badge)
 	badge.position = Vector2(9, 9)
@@ -571,12 +571,8 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	cooldown.add_theme_color_override("default_color", accent)
 	cooldown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cooldown.visible = not sub.is_empty()
-	cooldown.add_theme_font_override("normal_font", ENCOUNTER_FONT)
-	cooldown.add_theme_font_override("bold_font", F_BOLD)
 	body.add_child(cooldown)
 	var desc := rich(description, 13 if compact or pick == null else 14)
-	desc.add_theme_font_override("normal_font", ENCOUNTER_FONT)
-	desc.add_theme_font_override("bold_font", F_BOLD)
 	desc.add_theme_color_override("default_color", C_TEXT)
 	desc.add_theme_stylebox_override("normal", box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0, 12))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
