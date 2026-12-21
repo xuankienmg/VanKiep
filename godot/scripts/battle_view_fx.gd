@@ -25,6 +25,15 @@ var clock := 0.0
 var _atk_sh: Node2D = null # lớp con: vòng chém shader của đánh thường Kiếm tu (_chem_update)
 var _arrays := preload("res://scripts/tran_fx.gd").new()
 var _ebar_y := {} # _rkey(yêu) → toạ độ y thanh máu khung trước (dấu Kiếm Vực đặt ngay trên)
+## Hình bị động (chỉ hiển thị, luật vẫn chạy): false = không phát sprite sk_*, hình riêng công pháp Trúc Cơ (PASSIVE_VFX),
+## trận đồ bị động Trận tu (kind "tran.*") và các hình thường trực Vạn Hoa / Lăng Ba / Long Tượng / Trận Nhãn / Phục Ma /
+## Dịch Cân. Giữ: tên bị động nét bút, chữ "Lôi ấn ×N", thần thông Kết Đan.
+static var PASSIVE_FX := false
+const PASSIVE_VFX := ["phuc_ma", "lang_ba", "long_tuong", "ho_phap", "dich_can", "bao_khi", "chuong_tam_loi", "loi_nguc", "tru_tien", "tru_tien_cut"]
+
+
+static func is_passive_vfx(kind: String) -> bool:
+	return kind.begins_with("sk_") or kind.begins_with("tran.") or kind in PASSIVE_VFX
 
 # ---------------- hình bị động / thần thông ----------------
 const _PFX = preload("res://scripts/passive_fx.gd") # chỉ đọc (kin_count) cho hình Vạn Hoa Kiếm Trận
@@ -369,7 +378,7 @@ func _dc_update() -> void:
 	var rings: Array = []
 	if battle != null:
 		for v in battle.vfx:
-			if v.kind != "dich_can" or v.get("ent") == null:
+			if v.kind != "dich_can" or v.get("ent") == null or v.get("hid", false):
 				continue
 			var age: float = float(v.max) - float(v.life)
 			rings.append(v)
@@ -900,7 +909,7 @@ const VH_MAX := 6 # tối đa số ấn hiện cùng lúc (chống rối hình)
 
 func _vh_update() -> void:
 	var spots: Array = [] # [đệ tử, pha]
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		var seen := {}
 		for u in battle.units:
 			if not u.alive:
@@ -1088,7 +1097,7 @@ func _ct_stacks() -> void:
 func _lv_update() -> void:
 	var live: Array = [] # [đệ tử, giây từ nhịp gần nhất, giây từ lần né gần nhất, độ hiện]
 	var now: float = float(battle.t) if battle != null else 0.0
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		var seen := {}
 		for u in battle.units:
 			if not u.alive:
@@ -1236,7 +1245,7 @@ func _lt_guard(tgt):
 
 func _lt_update() -> void:
 	var live: Array = [] # [người được che, người che, giây từ lần đỡ đòn gần nhất]
-	if battle != null:
+	if battle != null and PASSIVE_FX:
 		for u in battle.units:
 			if not u.alive:
 				continue

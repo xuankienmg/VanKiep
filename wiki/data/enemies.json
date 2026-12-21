@@ -1,0 +1,286 @@
+[
+  {
+    "id": "bang_lang",
+    "name": "Băng Lang",
+    "boss": false,
+    "role": "Chủ lực",
+    "hp": 15.0,
+    "dmg": 4.0,
+    "aspd": 1.05,
+    "range": 0.8,
+    "speed": 1.7,
+    "desc": "Lao nhanh vào tuyến trước, ngoạm rồi vung vuốt.",
+    "waves": [
+      17,
+      28
+    ],
+    "img": "img/enemies/bang_lang.png"
+  },
+  {
+    "id": "hoa_ho",
+    "name": "Hỏa Hồ",
+    "boss": false,
+    "role": "Nhanh",
+    "hp": 12.0,
+    "dmg": 3.0,
+    "aspd": 1.5,
+    "range": 0.8,
+    "speed": 2.7,
+    "desc": "Áp sát rất nhanh, liên tiếp cắn và cào.",
+    "waves": [
+      11,
+      13,
+      29
+    ],
+    "img": "img/enemies/hoa_ho.png"
+  },
+  {
+    "id": "ngoc_quy",
+    "name": "Ngọc Quy",
+    "boss": false,
+    "role": "Khiên",
+    "hp": 35.0,
+    "dmg": 7.0,
+    "aspd": 0.55,
+    "range": 0.8,
+    "speed": 0.75,
+    "desc": "Mai dày, bước chậm, cắn mạnh.",
+    "waves": [
+      7,
+      16,
+      25
+    ],
+    "img": "img/enemies/ngoc_quy.png"
+  },
+  {
+    "id": "tu_lang",
+    "name": "Tử Lang",
+    "boss": false,
+    "role": "Khiên",
+    "hp": 18.0,
+    "dmg": 5.0,
+    "aspd": 0.78,
+    "range": 0.8,
+    "speed": 1.35,
+    "desc": "Chịu đòn tốt, vung vuốt chậm và mạnh.",
+    "waves": [
+      12,
+      21,
+      23,
+      26
+    ],
+    "img": "img/enemies/tu_lang.png"
+  },
+  {
+    "id": "kim_ho",
+    "name": "Kim Hồ",
+    "boss": false,
+    "role": "Nhanh",
+    "hp": 14.0,
+    "dmg": 4.0,
+    "aspd": 1.0,
+    "range": 0.8,
+    "speed": 2.2,
+    "desc": "Bám sát tuyến trước, xen kẽ cắn và cào.",
+    "waves": [
+      9
+    ],
+    "img": "img/enemies/kim_ho.png"
+  },
+  {
+    "id": "lang",
+    "name": "Yêu lang",
+    "boss": false,
+    "role": "Chủ lực",
+    "hp": 16.0,
+    "dmg": 4.0,
+    "aspd": 1.0,
+    "range": 0.8,
+    "speed": 1.5,
+    "desc": null,
+    "waves": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10,
+      15,
+      19
+    ],
+    "img": "img/enemies/lang.png"
+  },
+  {
+    "id": "ho",
+    "name": "Phong hồ",
+    "boss": false,
+    "role": "Nhanh",
+    "hp": 13.0,
+    "dmg": 3.0,
+    "aspd": 1.4,
+    "range": 0.8,
+    "speed": 2.5,
+    "desc": null,
+    "waves": [
+      3,
+      4,
+      5,
+      8,
+      10,
+      14,
+      16,
+      18,
+      20,
+      22,
+      25,
+      27
+    ],
+    "img": "img/enemies/ho.png"
+  },
+  {
+    "id": "quy",
+    "name": "Thạch quy",
+    "boss": false,
+    "role": "Khiên",
+    "hp": 32.0,
+    "dmg": 7.0,
+    "aspd": 0.6,
+    "range": 0.8,
+    "speed": 0.8,
+    "desc": null,
+    "waves": [
+      5,
+      8,
+      11,
+      13,
+      14,
+      19,
+      21,
+      22,
+      24,
+      27,
+      29,
+      30
+    ],
+    "img": "img/enemies/quy.png"
+  },
+  {
+    "id": "nha",
+    "name": "Hắc Nha",
+    "boss": false,
+    "role": "Rình",
+    "hp": 8.0,
+    "dmg": 3.5,
+    "aspd": 0.8,
+    "range": 2.6,
+    "speed": 2.0,
+    "desc": "Quạ yêu bay, đứng xa (tầm 2,6) mổ đệ tử ít máu tối đa nhất — thường là Đan sư / Lôi phù sư hàng sau.",
+    "waves": [
+      6,
+      8,
+      11,
+      15,
+      18,
+      20,
+      23,
+      25,
+      28,
+      30
+    ],
+    "img": "img/enemies/nha.png"
+  },
+  {
+    "id": "thi",
+    "name": "Bạo Thi",
+    "boss": false,
+    "role": "Tự bạo",
+    "hp": 12.0,
+    "dmg": 4.0,
+    "aspd": 0.8,
+    "range": 0.8,
+    "speed": 2.2,
+    "desc": "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi đệ tử trong bán kính 1.",
+    "waves": [
+      12,
+      13,
+      15,
+      17,
+      21,
+      24,
+      26,
+      28
+    ],
+    "img": "img/enemies/thi.png"
+  },
+  {
+    "id": "vu",
+    "name": "Yêu Vu",
+    "boss": false,
+    "role": "Hỗ trợ",
+    "hp": 16.0,
+    "dmg": 2.0,
+    "aspd": 0.6,
+    "range": 2.2,
+    "speed": 1.0,
+    "desc": "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa cho yêu quanh mình (bán kính 2,5). Mỗi yêu chỉ nhận một lần hồi mỗi 4 giây.",
+    "waves": [
+      14,
+      19,
+      22,
+      24,
+      27,
+      29
+    ],
+    "img": "img/enemies/vu.png"
+  },
+  {
+    "id": "lang_vuong",
+    "name": "Lang Vương",
+    "boss": true,
+    "role": "Boss",
+    "hp": 160.0,
+    "dmg": 10.0,
+    "aspd": 1.0,
+    "range": 1.0,
+    "speed": 1.2,
+    "desc": "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn.",
+    "waves": [
+      10
+    ],
+    "img": "img/enemies/lang_vuong.png"
+  },
+  {
+    "id": "ho_vuong",
+    "name": "Hồ Vương",
+    "boss": true,
+    "role": "Boss",
+    "hp": 220.0,
+    "dmg": 9.0,
+    "aspd": 1.2,
+    "range": 1.0,
+    "speed": 1.4,
+    "desc": "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt.",
+    "waves": [
+      20
+    ],
+    "img": "img/enemies/ho_vuong.png"
+  },
+  {
+    "id": "huyen_quy",
+    "name": "Huyền Quy",
+    "boss": true,
+    "role": "Boss",
+    "hp": 360.0,
+    "dmg": 16.0,
+    "aspd": 0.6,
+    "range": 1.2,
+    "speed": 0.6,
+    "desc": "BOSS · Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây.",
+    "waves": [
+      30
+    ],
+    "img": "img/enemies/huyen_quy.png"
+  }
+]

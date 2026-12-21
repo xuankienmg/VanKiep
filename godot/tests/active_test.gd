@@ -60,14 +60,17 @@ func test_data() -> void:
 	print("== Cấp và hồi chiêu")
 	check(is_equal_approx(Actives.power(1), 1.0) and is_equal_approx(Actives.power(5), 1.8), "Sức mạnh Lv1 = 1, Lv5 = 1,8")
 	check(is_equal_approx(Actives.cd("kiem.luu_tinh", 1), 6.0) and is_equal_approx(Actives.cd("kiem.luu_tinh", 5), 4.8), "CD Lv1 = 6s, Lv5 = 4,8s (−5%/cấp)")
-	check(is_equal_approx(Actives.power(9), 1.8), "Cấp vượt 5 tính như 5")
+	check(is_equal_approx(Actives.power(9), 2.0) and VK.TK_MAX_LV == 6, "Bậc tối đa 6 (Kết Đan + Thăng Cấp) = ×2")
+	print("== Bậc theo cảnh giới (kĩ năng không còn cấp riêng)")
+	check(Actives.unit_lv({"realm": 0}) == 3 and Actives.unit_lv({"realm": 1}) == 4 and Actives.unit_lv({"realm": 2}) == 5, "Bậc tuyệt kĩ = 3 + cảnh giới")
+	check(Actives.unit_lv({"realm": 2, "tk_up": 1}) == 6 and Actives.unit_lv({"realm": 0, "tk_lv": 5}) == 3, "Thăng Cấp +1 bậc; trường tk_lv cũ bỏ qua")
 	print("== Hợp thành")
-	var a1 := {"sect": "kiem", "tk": "kiem.dai_canh", "tk_lv": 2}
-	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.dai_canh", "tk_lv": 1}) == ["kiem.dai_canh", 3], "Cùng chiêu: lên 1 cấp từ cấp cao hơn")
-	check(Actives.merged({"sect": "kiem", "tk": "kiem.dai_canh", "tk_lv": 5}, {"sect": "kiem", "tk": "kiem.dai_canh", "tk_lv": 5}) == ["kiem.dai_canh", 5], "Trần Lv5")
-	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.luc_mach", "tk_lv": 3}) == ["kiem.luc_mach", 3], "Khác chiêu: giữ chiêu cấp cao hơn")
-	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.luc_mach", "tk_lv": 2}) == ["kiem.dai_canh", 2], "Khác chiêu bằng cấp: giữ của người nhận")
-	check(Actives.unit_tk({"sect": "loi"}) == "loi.tich_ta" and Actives.unit_lv({"sect": "loi"}) == 1, "Đệ tử không có trường tk: chiêu đầu kho, Lv1")
+	var a1 := {"sect": "kiem", "tk": "kiem.dai_canh", "tk_up": 0}
+	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.dai_canh", "tk_up": 0}) == ["kiem.dai_canh", 0], "Cùng chiêu: không lên bậc")
+	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.dai_canh", "tk_up": 1}) == ["kiem.dai_canh", 1], "Cùng chiêu: giữ Thăng Cấp nếu một bên có")
+	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.luc_mach", "tk_up": 1}) == ["kiem.luc_mach", 1], "Khác chiêu: chỉ nguồn đã Thăng Cấp thì lấy chiêu nguồn")
+	check(Actives.merged(a1, {"sect": "kiem", "tk": "kiem.luc_mach", "tk_up": 0}) == ["kiem.dai_canh", 0], "Khác chiêu ngang nhau: giữ của người nhận")
+	check(Actives.unit_tk({"sect": "loi"}) == "loi.tich_ta" and Actives.unit_lv({"sect": "loi"}) == 3, "Đệ tử không có trường tk: chiêu đầu kho, bậc Luyện Khí")
 	print("== Chữ mô tả")
 	var all_text := true
 	for id in VK.ACTIVES:
@@ -77,8 +80,8 @@ func test_data() -> void:
 	check(all_text, "Mọi tuyệt kĩ có mô tả ở mọi cấp")
 	check(Actives.effect_text("dan.dai_hoan", 1).contains("+30% công") and Actives.effect_text("dan.dai_hoan", 5).contains("+54% công"), "Mô tả nhân sức mạnh theo cấp")
 	check(Actives.text("kiem.luu_tinh", 3).begins_with("CD 5,4s"), "Chữ CD dùng dấu phẩy thập phân")
-	var tip: String = Actives.tooltip("loi.loi_tran", 2)
-	check(tip.contains("▸ Lv2") and tip.contains("Lv5") and tip.begins_with("Lôi Trận"), "Tooltip: tên + Lv1–5, đánh dấu cấp hiện tại")
+	var tip: String = Actives.tooltip("loi.loi_tran", 1)
+	check(tip.contains("▸ Trúc Cơ") and tip.contains("Kết Đan") and tip.begins_with("Lôi Trận") and not tip.contains("Lv"), "Tooltip: tên + theo cảnh giới, đánh dấu cảnh giới hiện tại")
 
 
 func test_game() -> void:
@@ -91,7 +94,7 @@ func test_game() -> void:
 	r.randi_range(0, 4) # linh căn
 	r.randi_range(0, VK.pool("kiem", "luyen_khi").size() - 1) # bị động
 	check(g0.rng.state == r.state, "Rút tuyệt kĩ không làm lệch luồng ngẫu nhiên của bàn quay")
-	check(Actives.pool("kiem").has(u0.tk) and u0.tk_lv == 1, "Đệ tử mới có tuyệt kĩ Lv1 thuộc kho môn")
+	check(Actives.pool("kiem").has(u0.tk) and int(u0.tk_up) == 0 and not u0.has("tk_lv"), "Đệ tử mới có tuyệt kĩ thuộc kho môn, chưa Thăng Cấp")
 	var ga = Game.new(5)
 	var gb = Game.new(5)
 	var same := true
@@ -108,20 +111,17 @@ func test_game() -> void:
 	var t = gm.make_unit("kiem")
 	var d = gm.make_unit("kiem")
 	t.tk = "kiem.dai_canh"
-	t.tk_lv = 1
 	d.tk = "kiem.dai_canh"
-	d.tk_lv = 2
 	t.pos = 3.0
 	d.pos = 4.0
 	gm.units.append_array([t, d])
 	var pre: Dictionary = gm.merge_preview(t.id, d.id)
-	check(pre.tk_to == "kiem.dai_canh" and int(pre.tk_lv_to) == 3, "Xem trước: Đại Canh Kiếm Trận lên Lv3")
-	check(Game.merge_preview_lines(pre).has("Tuyệt kĩ Đại Canh Kiếm Trận → Lv3"), "Xem trước có dòng tuyệt kĩ lên cấp")
+	check(pre.tk_to == "kiem.dai_canh" and int(pre.tk_up_to) == 0, "Xem trước: Đại Canh Kiếm Trận giữ nguyên, không lên cấp")
+	check(not "\n".join(Game.merge_preview_lines(pre)).contains("Tuyệt kĩ"), "Xem trước không có dòng tuyệt kĩ lên cấp")
 	gm.merge(t.id, d.id)
-	check(t.tk == "kiem.dai_canh" and int(t.tk_lv) == 3, "Hợp thành thật: tuyệt kĩ Lv3")
+	check(t.tk == "kiem.dai_canh" and Actives.unit_lv(t) == 3, "Hợp thành thật: tuyệt kĩ vẫn bậc Luyện Khí")
 	var u2 = gm.make_unit("kiem")
 	u2.tk = "kiem.luc_mach"
-	u2.tk_lv = 1
 	u2.pos = 5.0
 	gm.units.append(u2)
 	var pre2: Dictionary = gm.merge_preview(t.id, u2.id)
@@ -190,15 +190,24 @@ func arena(specs: Array):
 	for s in specs:
 		var u = g.make_unit(s[0])
 		u.skills = s[5] if s.size() > 5 else {}
+		# bị động không còn cấp: số cấp ghi trong spec (3..5) đổi thành cảnh giới cho bậc tương ứng
+		var top := 0
+		for key in u.skills:
+			top = maxi(top, int(u.skills[key]))
+		u.realm = clampi(top - VK.SKILL_BASE_LV, 0, 2)
 		u.el = "Thổ"
+
 		u.tk = s[1]
-		u.tk_lv = int(s[4]) if s.size() > 4 else 1
 		u.pos = float(s[2])
 		u.row = float(s[3])
 		g.units.append(u)
 	var b = g.begin_battle()
 	b.q.clear()
+	# kĩ năng không còn cấp (bậc theo cảnh giới): test đo công thức sức mạnh theo bậc nên đặt thẳng bậc của đệ tử trong trận
+	for i in specs.size():
+		b.units[i].tk_lv = int(specs[i][4]) if specs[i].size() > 4 else 1
 	return b
+
 
 
 ## Yêu đứng im, không đánh, máu khổng lồ (cùng hành Thổ với đệ tử: không khắc).
@@ -592,7 +601,7 @@ func test_boons() -> void:
 	var lv0: int = Actives.unit_lv(u)
 	check(g.pick_boon(u.id, card), "Chọn thẻ Tăng lực")
 	if b == "lv":
-		check(int(u.tk_lv) == lv0 + 1 and u.tk_buffs.is_empty(), "Thăng Cấp: +1 cấp, không chiếm ô")
+		check(Actives.unit_lv(u) == lv0 + 1 and int(u.tk_up) == 1 and u.tk_buffs.is_empty(), "Thăng Cấp: +1 bậc, không chiếm ô")
 	else:
 		check(Actives.unit_buffs(u) == [b] and int(u.tk_buffs[0].realm) == 1, "Buff ghi kèm mốc nhận (Trúc Cơ)")
 	check(u.boons.size() == 1 and u.boons[0].kind == "pas" and u.choice.size() > 0 and VK.PASSIVES.has(String(u.choice[0])), "Sang lượt bị động: thẻ là công pháp Trúc Cơ")
@@ -607,7 +616,7 @@ func test_boons() -> void:
 	check(w.realm == 2 and seq == ["tk1", "pas1", "tk2", "pas2"], "Nhảy thẳng Kết Đan: lượt tk1, pas1, tk2, pas2")
 	g2.auto_choose_all()
 	check(String(w.ult) == String(VK.SECT_ULTS.loi[0]) and g2.stats.ket_dan == [VK.ult_name(w.ult)], "Lượt pas2: chọn thần thông đầu, ghi thống kê lúc chọn")
-	check(w.boons.is_empty() and w.choice.is_empty() and Actives.unit_buffs(w).size() + int(w.tk_lv) - 1 == 2, "auto_choose_all đi hết các lượt (chọn thẻ đầu: 2 Tăng lực)")
+	check(w.boons.is_empty() and w.choice.is_empty() and Actives.unit_buffs(w).size() + Actives.unit_up(w) == 2, "auto_choose_all đi hết các lượt (chọn thẻ đầu: 2 Tăng lực)")
 	# ---- Đổi chiêu ----
 	var g3 = Game.new(23)
 	var k = _boon_unit(g3, "kiem", "kiem.dai_canh")
@@ -618,18 +627,20 @@ func test_boons() -> void:
 		if String(c).begins_with("tks:"):
 			sw = c
 	var to_tk := sw.substr(4).get_slice("+", 0)
-	check(sw != "" and g3.pick_boon(k.id, sw) and k.tk == to_tk and int(k.tk_lv) == 2, "Đổi chiêu: sang chiêu khác cùng môn, +1 cấp")
+	check(sw != "" and g3.pick_boon(k.id, sw) and k.tk == to_tk and Actives.unit_up(k) == 0, "Đổi chiêu: sang chiêu khác cùng môn, không cộng bậc")
 	if to_tk == "kiem.luu_tinh" or to_tk == "kiem.luc_mach":
-		check(not Actives.unit_buffs(k).has("area") and Actives.unit_buffs(k).size() == 1, "Quảng Vực không hợp chiêu mới: đổi sang buff hợp lệ")
+		check(not Actives.unit_buffs(k).has("area") and Actives.unit_buffs(k).size() >= 1, "Quảng Vực không hợp chiêu mới: đổi sang buff hợp lệ (đổi chiêu còn ô thì được tặng thêm buff)")
+
 	check(Actives.fix_buffs("kiem.luu_tinh", [{"id": "area", "realm": 1}]) == [{"id": "cd", "realm": 1}], "fix_buffs: Quảng Vực → buff hợp lệ đầu tiên (Tốc Thành), giữ mốc")
-	# ---- chiêu tối đa cấp ----
-	var mx = {"sect": "dan", "tk": "dan.tu_linh", "tk_lv": VK.TK_MAX_LV, "tk_buffs": []}
+	# ---- đã Thăng Cấp ----
+	var mx = {"sect": "dan", "tk": "dan.tu_linh", "tk_up": 1, "tk_buffs": []}
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var mc: Array = Actives.offer_tk(mx, r)
-	check(not mc.has("tkb:lv") and not mc.has("tkb:crit"), "Tối đa cấp: không rút Thăng Cấp; chiêu hồi máu không rút Bạo Phát")
-	check(mc.any(func(c): return String(c).begins_with("tks:") and String(c).contains("+")), "Đổi chiêu khi đã tối đa cấp và còn ô: tặng buff")
-	var full = {"sect": "the", "tk": "the.su_tu_hong", "tk_lv": 2, "tk_buffs": [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 2}]}
+	check(not mc.has("tkb:lv") and not mc.has("tkb:crit"), "Đã Thăng Cấp: không rút lại; chiêu hồi máu không rút Bạo Phát")
+	check(mc.any(func(c): return String(c).begins_with("tks:") and String(c).contains("+")), "Đổi chiêu khi còn ô: tặng buff")
+	var full = {"sect": "the", "tk": "the.su_tu_hong", "tk_buffs"
+: [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 2}]}
 	var fc: Array = Actives.offer_tk(full, r)
 	check(fc.size() == 3 and fc.filter(func(c): return String(c).begins_with("tkb:")).size() == 1 and not fc.has("tkb:cd") and not fc.has("tkb:pow"), "Hết ô buff: vẫn 1 thẻ Tăng lực (buff chưa có → thay buff cũ) + Hoá + Đổi chiêu")
 	# ---- hợp thành cách (a) ----
@@ -1101,6 +1112,27 @@ func test_gd3() -> void:
 		tot += PassiveFx.strike(b5, vh, e5, 10.0)[0]
 	check(is_equal_approx(tot, 6 * 10.0 + 25.0), "Vạn Hoa Lv5 với 2 đồng môn: 16% → đòn thứ 7 bạo ×2,5")
 
+	print("== Luật chung: bị đánh giảm hồi tuyệt kĩ (Battle.HURT_CDR)")
+	var bh = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0]])
+	var eh = dummy(bh, 6.0)
+	var uh = bh.units[0]
+	uh.max_hp = 100.0
+	uh.hp = 100.0
+	uh.act_next = 10.0
+	uh.tk_last = 0.0
+	bh.hit(eh, uh, 10.0)
+	check(is_equal_approx(uh.act_next, 10.0 - Battle.HURT_CDR * 0.1), "Mất 10% máu: hồi chiêu giảm HURT_CDR × 10% (không cần bị động)")
+	uh.tk_last = 9.5
+	uh.act_next = 11.1
+	bh.hit(eh, uh, 50.0)
+	check(is_equal_approx(uh.act_next, 11.0), "Vẫn chịu sàn lần thi triển + TK_CD_FLOOR")
+	var keep_h := Battle.HURT_CDR
+	Battle.HURT_CDR = 0.0
+	uh.hp = 100.0
+	uh.act_next = 20.0
+	bh.hit(eh, uh, 10.0)
+	check(is_equal_approx(uh.act_next, 20.0), "HURT_CDR = 0: tắt")
+
 	print("== GĐ3: Hộ Pháp Kim Thân (tk_charge_on_hurt) + sàn hồi chiêu")
 	var b6 = arena([["the", "the.su_tu_hong", 3.0, 1.0, 1, {"the.ho_phap": 5}]])
 	var e6 = dummy(b6, 6.0)
@@ -1117,6 +1149,8 @@ func test_gd3() -> void:
 	hp6.act_next = 10.6
 	b6.hit(e6, hp6, 20.0)
 	check(is_equal_approx(hp6.act_next, 10.5), "Không về trước lần thi triển + 1,5s")
+	Battle.HURT_CDR = keep_h
+
 
 	print("== GĐ3: Lăng Ba Vi Bộ (alone_bonus)")
 	var b7 = arena([["kiem", "kiem.luu_tinh", 3.0, 1.0, 1, {"kiem.lang_ba": 5}], ["the", "the.su_tu_hong", 1.0, 1.0]])
@@ -1325,57 +1359,25 @@ func _pid(t: String) -> String:
 
 
 func test_gd4() -> void:
-	print("== GĐ4: Đại Thành")
+	print("== GĐ4: bậc bị động theo cảnh giới (thay Đại Thành / bình cảnh cấp)")
 	var es := _pid("extra_strike")
 	var r5: float = float(Passives.fx_at(es, 5)[0].rate)
-	var u := {"sect": String(VK.PASSIVES[es].get("sect", "the")), "realm": 2, "q": 0, "skills": {es: 5}}
-	check(Passives.is_dai_thanh(u, es), "Kết Đan + Lv5: Đại Thành")
+	var u := {"sect": String(VK.PASSIVES[es].get("sect", "the")), "realm": 2, "q": 0, "skills": {es: 1}}
 	var eff: Array = Passives.effects(u).filter(func(e): return e.src == es)
-	check(is_equal_approx(float(eff[0].rate), minf(1.0, r5 * VK.DAI_THANH_K)), "Đại Thành nhân trường chính ×DAI_THANH_K")
-	check(is_equal_approx(float(eff[0].dmg_pct), float(Passives.fx_at(es, 5)[0].dmg_pct)), "Trường phụ giữ nguyên")
+	check(is_equal_approx(float(eff[0].rate), r5), "Kết Đan: hiệu ứng Lv5, không nhân Đại Thành")
 	u.realm = 1
-	check(not Passives.is_dai_thanh(u, es) and is_equal_approx(float(Passives.effects(u).filter(func(e): return e.src == es)[0].rate), r5), "Trúc Cơ: không Đại Thành")
-	u.realm = 2
-	u.skills[es] = 4
-	check(not Passives.is_dai_thanh(u, es), "Lv4: không Đại Thành")
-	var th := _pid("thorns")
-	var dt: Array = Passives.fx_dt(th, 5, true)
-	check(float(dt[0].rate) <= 1.0 + 1e-9, "Đại Thành: xác suất tối đa 100%")
-	var ex := _pid("tk_execute")
-	var dte: Dictionary = Passives.fx_dt(ex, 5, true)[0]
-	check(is_equal_approx(float(dte.threshold), float(Passives.fx_at(ex, 5)[0].threshold)) and is_equal_approx(float(dte.refund), float(Passives.fx_at(ex, 5)[0].refund) * VK.DAI_THANH_K), "Ngưỡng kết liễu không nhân, phần hoàn nhân")
-	var kb := _pid("kin_bond")
-	check(int(Passives.fx_dt(kb, 5, true)[0].max) == int(Passives.fx_at(kb, 5)[0].max), "Trường số nguyên (max) không nhân")
-	var ov: Dictionary = Passives.fx_at(es, 5)[0].duplicate()
-	Passives.dt_apply(ov, {"rate": 0.9})
-	check(is_equal_approx(float(ov.rate), 0.9) and is_equal_approx(float(ov.dmg_pct), float(Passives.fx_at(es, 5)[0].dmg_pct)), "Khai báo dai_thanh riêng thay cho phép nhân")
-	check(Passives.tooltip(es, 6).contains("▸ Đại Thành") and Passives.tooltip(es, 5).contains("Đại Thành"), "Tooltip có dòng Đại Thành, đánh dấu khi đang Đại Thành")
-
-	print("== GĐ4: bình cảnh cấp bị động")
+	check(is_equal_approx(float(Passives.effects(u).filter(func(e): return e.src == es)[0].rate), float(Passives.fx_at(es, 4)[0].rate)), "Trúc Cơ: hiệu ứng Lv4")
+	check(not Passives.fx_at(_pid("tk_execute"), 5)[0].has("dai_thanh"), "fx_at bỏ trường dai_thanh cũ")
 	var st := ""
 	for id in VK.PASSIVES:
 		if int(VK.PASSIVES[id].stats.get("aspd_pct", 0)) > 0 and VK.PASSIVES[id].has("sect"):
 			st = id
 			break
 	var w := {"sect": String(VK.PASSIVES[st].get("sect", "")), "realm": 0, "q": 0, "skills": {st: 5}}
-	if w.sect == "":
-		w.sect = "the"
-	check(Passives.eff_lv(w, st) == 5, "Mặc định [5,5,5]: cấp hiệu lực = cấp")
-	var hp5 := Game.skill_bonus(w, "aspd_pct")
-	Passives.LV_CAP = [3, 5, 5]
-	check(Passives.eff_lv(w, st) == 3 and int(w.skills[st]) == 5, "Luyện Khí giới hạn Lv3, cấp lưu vẫn 5")
-	check(hp5 > 0 and Game.skill_bonus(w, "aspd_pct") * 5 == hp5 * 3, "Chỉ số bị động theo cấp hiệu lực")
-	w.realm = 1
-	check(Passives.eff_lv(w, st) == 5, "Trúc Cơ: hết giới hạn")
-	w.realm = 0
-	var lim := Passives.effects(w).filter(func(e): return e.src == st)
-	var ref := Passives.fx_at(st, 3)
-	var same := lim.size() == ref.size()
-	for i in mini(lim.size(), ref.size()):
-		for key in ref[i]:
-			same = same and str(lim[i].get(key)) == str(ref[i][key])
-	check(same and not ref.is_empty(), "Hiệu ứng trong trận theo cấp hiệu lực")
-	Passives.LV_CAP = [5, 5, 5]
+	check(Passives.eff_lv(w, st) == 3 and Passives.eff_lv(w, "khong_co") == 0, "Luyện Khí: bậc 3 dù giá trị cũ là 5; không sở hữu = 0")
+	var a0 := Game.skill_bonus(w, "aspd_pct")
+	w.realm = 2
+	check(a0 > 0 and Game.skill_bonus(w, "aspd_pct") * 3 == a0 * 5, "Chỉ số bị động × bậc theo cảnh giới")
 
 	print("== GĐ4: thay buff khi đủ ô")
 	var g = Game.new(41)
@@ -1386,7 +1388,7 @@ func test_gd4() -> void:
 	k.boons = [{"realm": 2, "kind": "tk"}]
 	var free := ""
 	for b in VK.TK_BUFFS:
-		if b != "lv" and not ["cd", "pow"].has(b) and Actives.buff_ok("kiem.dai_canh", b, 1):
+		if b != "lv" and not ["cd", "pow"].has(b) and Actives.buff_ok("kiem.dai_canh", b, 0):
 			free = b
 			break
 	var card := "tkb:" + free
@@ -1431,25 +1433,25 @@ func test_gd4() -> void:
 
 func test_buff_preview() -> void:
 	print("== So sánh thẻ tăng lực")
-	var u := {"tk":"thu.linh_khe", "tk_lv":2, "tk_buffs":[]}
+	var u := {"tk":"thu.linh_khe", "realm":0, "tk_buffs":[]} # Luyện Khí = bậc 3
 	var pair := Actives.buff_preview(u, "pow")
-	check("+46%" in pair[0].detail and "+59%" in pair[1].detail, "Uy Lực nhân chỉ số đúng cấp")
+	check("+53%" in pair[0].detail and "+69%" in pair[1].detail, "Uy Lực nhân chỉ số đúng bậc")
 	pair = Actives.buff_preview(u, "area")
 	check("3 đồng đội" in pair[1].detail and "3,75 ô" in pair[1].detail and "6,25 giây" in pair[1].detail, "Quảng Vực tăng mục tiêu, bán kính và thời gian")
 	pair = Actives.buff_preview(u, "cd")
-	check(pair[0].cd == "9,5 giây" and pair[1].cd == "7,6 giây" and pair[0].first == "3 giây" and pair[1].first == "2 giây", "Tốc Thành giảm cả hai mốc thời gian")
+	check(pair[0].cd == "9 giây" and pair[1].cd == "7,2 giây" and pair[0].first == "3 giây" and pair[1].first == "2 giây", "Tốc Thành giảm cả hai mốc thời gian")
 	u.tk_buffs = [{"id":"cd"}, {"id":"pow"}]
 	var snapshot := u.duplicate(true)
 	pair = Actives.buff_preview(u, "lv")
-	check(pair[1].cd == "7,2 giây" and "+69%" in pair[1].detail, "Thăng Cấp giữ các tăng lực cũ")
+	check(pair[1].cd == "6,8 giây" and "+79%" in pair[1].detail, "Thăng Cấp (+1 bậc) giữ các tăng lực cũ")
 	pair = Actives.buff_preview(u, "area", "pow")
-	check("+59%" in pair[0].detail and "+46%" in pair[1].detail and pair[1].cd == "7,6 giây", "Bỏ đúng tăng lực bị thay")
+	check("+69%" in pair[0].detail and "+53%" in pair[1].detail and pair[1].cd == "7,2 giây", "Bỏ đúng tăng lực bị thay")
 	check(u == snapshot, "Xem trước không đổi đệ tử")
-	u = {"tk":"the.khang_long", "tk_lv":1}
+	u = {"tk":"the.khang_long", "realm":0}
 	pair = Actives.buff_preview(u, "crit")
-	check("20%" in pair[1].detail and "3,75 lần công" in pair[1].detail, "Bạo Phát tính đòn bạo kích")
+	check("20%" in pair[1].detail and "5,25 lần công" in pair[1].detail, "Bạo Phát tính đòn bạo kích")
 	pair = Actives.buff_preview(u, "first_power")
-	check("4 lần công" in pair[1].detail, "Tiên Cơ tính lần đầu")
+	check("5,6 lần công" in pair[1].detail, "Tiên Cơ tính lần đầu")
 
 func test_unit_preview() -> void:
 	print("== Tuyệt kỹ trong panel Nhân vật")
@@ -1477,17 +1479,17 @@ func test_unit_preview() -> void:
 		check(plain.detail == Actives.effect_text(id, 1), "Giữ nguyên mô tả gốc khi chưa có tăng lực %s" % id)
 
 func test_transform_preview() -> void:
-	var hero := {"tk":"kiem.dai_canh", "tk_lv":2, "tk_buffs":[{"id":"area","realm":1},{"id":"pow","realm":1}]}
+	var hero := {"tk":"kiem.dai_canh", "realm":0, "tk_buffs":[{"id":"area","realm":1},{"id":"pow","realm":1}]}
 	var snapshot := hero.duplicate(true)
 	var hoa := Actives.transform_preview(hero, "tkh", 2)
-	check(hoa.title == "Kiếm Trận Di Hình" and "2,5 ô" in hoa.detail and "0,78 lần công" in hoa.detail, "Hoá tính bán kính và sát thương đã tăng")
+	check(hoa.title == "Kiếm Trận Di Hình" and "2,5 ô" in hoa.detail and "0,91 lần công" in hoa.detail, "Hoá tính bán kính và sát thương đã tăng")
 	check("Giữ lại · Quảng Vực, Uy Lực" in hoa.notes, "Hoá giữ cả hai tăng lực")
 	var swap := Actives.transform_preview(hero, "tks:kiem.luu_tinh", 2)
 	check("Giữ lại · Uy Lực" in swap.notes and "Thay · Quảng Vực → Tốc Thành" in swap.notes, "Nêu rõ tăng lực thay thế")
-	check(swap.lv == 3 and swap.cd == "4,32 giây" and "5,46 lần công" in swap.detail, "Đổi chiêu tính cả tăng lực giữ lại và thay thế")
+	check(swap.lv == 3 and swap.cd == "4,32 giây" and "5,46 lần công" in swap.detail, "Đổi chiêu tính cả tăng lực giữ lại và thay thế (không cộng bậc)")
 	check(hero == snapshot, "Xem thẻ không đổi dữ liệu gốc")
-	hero.tk_lv = 5
+	hero.realm = 2
 	hero.tk_hoa = true
 	hero.tk_buffs.pop_back()
 	var maxed := Actives.transform_preview(hero, "tks:kiem.luu_tinh+pow", 2)
-	check(maxed.title == "Lưu Tinh Vũ" and maxed.lv == 5 and "Nhận thêm · Uy Lực" in maxed.notes and "3,86 lần công" in maxed.detail, "Đổi chiêu cấp tối đa giữ Hoá và tính quà tặng")
+	check(maxed.title == "Lưu Tinh Vũ" and maxed.lv == 5 and "Nhận thêm · Uy Lực" in maxed.notes and "3,86 lần công" in maxed.detail, "Đổi chiêu ở Kết Đan giữ Hoá và tính quà tặng")

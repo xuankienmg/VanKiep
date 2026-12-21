@@ -71,7 +71,7 @@ func render_result() -> void:
 		h.add_child(portrait(u, 46))
 		var sk_list := []
 		for sk in u.skills:
-			sk_list.append("%s Lv%d" % [Game.skill_name(sk), int(u.skills[sk])])
+			sk_list.append(Game.skill_name(sk))
 		var extra: String = ", ".join(sk_list) if not sk_list.is_empty() else "—"
 		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.SECT[u.sect].name, Game.realm_name(u), GOLD if u.realm == 2 else MUTED, u.el, extra], 13))
 		p3.add_child(h)
@@ -201,7 +201,7 @@ func _render_overlay() -> void:
 			G.choose_passive(uid, skill_id, pv)
 			sfx.play("unlock")
 			render_play())
-		cards.add_child(_passive_card(u, b, skill_id, 1, tag, "Lĩnh ngộ", u.choice.size()))
+		cards.add_child(_passive_card(u, b, skill_id, tag, "Lĩnh ngộ", u.choice.size()))
 	if G.can_reroll_offer(uid): # ◇ Tái Ngộ: rút lại bảng chọn, 1 lần mỗi ván
 		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
 			G.reroll_offer(uid)
@@ -236,7 +236,7 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 	var name_now := Actives.unit_tk_name(u)
 	var can_switch: bool = u.choice.any(func(c): return String(c).begins_with("tks:"))
 	var title := "Nâng cấp hoặc đổi %s" % name_now if can_switch else "Chọn cách nâng cấp %s" % name_now
-	var info := "%s · Bước 1/2   |   Tuyệt kỹ cấp %d" % [VK.REALMS[realm], Actives.unit_lv(u)]
+	var info := "%s · Bước 1/2" % VK.REALMS[realm]
 	if not own.is_empty():
 		info += "   |   Đang dùng " + ", ".join(own.map(func(b): return Actives.buff_name(b)))
 	var cards := _skill_row(u, title, info)
@@ -278,11 +278,8 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 
 func _transform_comparison(u, card: String, realm: int) -> Dictionary:
 	var result := Actives.transform_preview(u, card, realm)
-	var lv := Actives.unit_lv(u)
-	var current := Actives.unit_preview(u, lv)
-	var level := "Lv%d" % lv
-	if result.lv != lv:
-		level += " → Lv%d" % result.lv
+	var current := Actives.unit_preview(u, Actives.unit_lv(u))
+	var level: String = VK.REALMS[int(u.get("realm", 0))]
 	var lines := PackedStringArray()
 	for note in result.notes:
 		var color := "#87e7bd"
@@ -303,7 +300,7 @@ func _transform_comparison(u, card: String, realm: int) -> Dictionary:
 func _buff_title(id: String, tk: String) -> String:
 	var kind: String = VK.ACTIVES[tk].kind
 	match id:
-		"lv": return "Tăng 1 cấp tuyệt kỹ"
+		"lv": return "Tuyệt kỹ mạnh thêm một bậc"
 		"cd": return "Giảm thời gian hồi chiêu"
 		"first_power": return "Tăng sức mạnh lần dùng đầu"
 		"crit": return "Thêm cơ hội bạo kích"
@@ -325,21 +322,21 @@ func _buff_title(id: String, tk: String) -> String:
 	return Actives.buff_name(id)
 
 
-func _buff_comparison(u, added: String, removed := "") -> Dictionary:
+## compare = false: chỉ hiện số sau khi có buff (thẻ kĩ năng ở tab Nhân vật), không "cũ → mới".
+func _buff_comparison(u, added: String, removed := "", compare := true) -> Dictionary:
 	var pair := Actives.buff_preview(u, added, removed)
-	var level := "Lv%d" % Actives.unit_lv(u)
-	if added == "lv":
-		level += " → Lv%d" % (Actives.unit_lv(u) + 1)
+	var level: String = VK.REALMS[int(u.get("realm", 0))] + (" · Thăng Cấp" if added == "lv" else "")
 	var intro := Actives.buff_text(added, Actives.unit_tk(u)) if removed.is_empty() else "Hiệu ứng bị mất · " + _buff_title(removed, Actives.unit_tk(u)).to_lower()
 	var timing := ""
+	var base: Dictionary = pair[0] if compare else pair[1]
 	if pair[1].first != pair[0].first:
-		timing = "Dùng lần đầu sau %s.\n" % _skill_values(pair[1].first, pair[0].first, -1)
+		timing = "Dùng lần đầu sau %s.\n" % _skill_values(pair[1].first, base.first, -1)
 	return {
 		"title": _buff_title(added, Actives.unit_tk(u)),
 		"badge": "Tăng lực · " + Actives.buff_name(added),
 		"summary": intro,
-		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(pair[1].cd, pair[0].cd, -1)],
-		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, pair[0].detail, 1),
+		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(pair[1].cd, base.cd, -1)],
+		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, base.detail, 1),
 	}
 
 
@@ -384,10 +381,13 @@ func _skill_row(u, title: String, detail := "") -> HBoxContainer:
 	return cards
 
 
-func _passive_card(u, b: Button, id: String, lv: int, tag: String, action: String, count: int) -> Control:
+## Thẻ bị động: hiệu ứng ở bậc theo cảnh giới hiện tại của u (kĩ năng không còn cấp riêng).
+func _passive_card(u, b: Button, id: String, tag: String, action: String, count: int) -> Control:
 	var art := _skill_art(id)
-	b.tooltip_text = Passives.tooltip(id, lv)
-	return _choice_card(b, Game.skill_name(id), tag, Color("8ce0c2"), art, "Cấp %d" % lv,
+	var realm := int(u.realm)
+	var lv := Passives.realm_lv(realm)
+	b.tooltip_text = Passives.tooltip(id, realm)
+	return _choice_card(b, Game.skill_name(id), tag, Color("8ce0c2"), art, VK.REALMS[realm],
 		_skill_values(Passives.summary(id, lv, Passives.stat_active(u, id) if u.skills.has(id) else true)), action, mini(368, int(1260.0 / count)), false, true)
 
 
@@ -454,7 +454,6 @@ func _skill_art(id: String) -> Texture2D:
 
 
 const EncounterPose = preload("res://scripts/tk_scene.gd")
-const ENCOUNTER_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
 const ENCOUNTER_TYPES := {
 	"roar": ["Choáng diện rộng", "ffbc74"], "guard": ["Phòng thủ", "80d6ff"],
 	"dash": ["Đẩy lùi", "ff9581"], "sky_strike": ["Đơn mục tiêu", "ffb36e"],
@@ -558,7 +557,6 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	body.add_child(art)
 	_draw_skill_art(art, image, accent, right, illustration)
 	var badge := label(tag, 12, accent)
-	badge.add_theme_font_override("font", ENCOUNTER_FONT)
 	badge.add_theme_stylebox_override("normal", box(Color("181515ed"), accent.darkened(0.35), 1, 6, 6))
 	art.add_child(badge)
 	badge.position = Vector2(9, 9)
@@ -573,12 +571,8 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	cooldown.add_theme_color_override("default_color", accent)
 	cooldown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cooldown.visible = not sub.is_empty()
-	cooldown.add_theme_font_override("normal_font", ENCOUNTER_FONT)
-	cooldown.add_theme_font_override("bold_font", F_BOLD)
 	body.add_child(cooldown)
 	var desc := rich(description, 13 if compact or pick == null else 14)
-	desc.add_theme_font_override("normal_font", ENCOUNTER_FONT)
-	desc.add_theme_font_override("bold_font", F_BOLD)
 	desc.add_theme_color_override("default_color", C_TEXT)
 	desc.add_theme_stylebox_override("normal", box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0, 12))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -609,9 +603,8 @@ func _render_swap(u) -> void:
 	var uid: int = u.id
 	var e: Array = u.swap[0]
 	var new_id: String = e[0]
-	var new_lv: int = int(e[1])
-	var cards := _skill_row(u, "Thay bị động để nhận %s Lv%d" % [Game.skill_name(new_id), new_lv],
-		Passives.summary(new_id, new_lv, true))
+	var cards := _skill_row(u, "Thay bị động để nhận %s" % Game.skill_name(new_id),
+		Passives.summary(new_id, Passives.realm_lv(int(u.realm)), true))
 	var keep := btn("Giữ bị động hiện có (bỏ %s)" % Game.skill_name(new_id), func():
 		G.resolve_swap(uid, "")
 		render_play())
@@ -624,5 +617,6 @@ func _render_swap(u) -> void:
 			G.resolve_swap(uid, old_id)
 			sfx.play("unlock")
 			render_play())
-		cards.add_child(_passive_card(u, b, old_id, mini(VK.MAX_LV, int(u.skills[old_id])),
-			"Đang có" + note, "Thay bị động này", u.skills.size()))
+		cards.add_child(_passive_card(u, b, old_id,
+			"Đang có" + note,
+ "Thay bị động này", u.skills.size()))

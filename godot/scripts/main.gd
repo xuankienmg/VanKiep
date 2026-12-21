@@ -21,6 +21,10 @@ func _ready() -> void:
 	_build_result()
 	_build_overlay()
 	_build_admin() # bảng Admin (F1)
+	var pointer_layer := CanvasLayer.new()
+	pointer_layer.layer = 100
+	add_child(pointer_layer)
+	pointer_layer.add_child(preload("res://scripts/ui/ink_pointer.gd").new())
 	bview.sfx = sfx
 	show_screen("home")
 

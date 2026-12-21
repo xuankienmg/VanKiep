@@ -98,7 +98,8 @@ func _build_play() -> void:
 	p_relics.size_flags_vertical = SIZE_SHRINK_CENTER
 	p_relics.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	p_relics.mouse_filter = MOUSE_FILTER_STOP
-	res.add_child(p_relics)
+	p_relics.clip_text = true
+	cv.add_child(p_relics) # dưới thanh linh mạch, cắt "…" theo bề ngang cột: không tràn sang dải đợt giữa header
 	var sp1 := Control.new()
 	sp1.size_flags_horizontal = SIZE_EXPAND_FILL
 	hdr.add_child(sp1)
@@ -881,7 +882,7 @@ func _render_wave_strip() -> void:
 		row.add_theme_constant_override("separation", 6)
 		row.add_child(label("%s %s" % [cnt, d.n], 15))
 		row.add_child(el_pill(grp.el, 12))
-		var pc := _strip_card(VK.enemy_tex(grp.type), "☠ Boss đợt này" if grp.boss else ("▸ Theo sau" if grp.phase == 1 else "Yêu triều đợt này"), row, border, 2 if (mark != 0 or grp.boss) else 1)
+		var pc := _strip_card(grp.type, "☠ Boss đợt này" if grp.boss else ("▸ Theo sau" if grp.phase == 1 else ""), row, border, 2 if (mark != 0 or grp.boss) else 1)
 		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(st.x), float(d.sp), int(st.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")] + ("\n▸ Theo sau: ra trận khi các nhóm đầu đã ra hết." if grp.phase == 1 else "")
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
@@ -900,7 +901,7 @@ func _render_wave_strip() -> void:
 		r2.add_theme_constant_override("separation", 6)
 		r2.add_child(label(nx.text, 15))
 		r2.add_child(el_pill(nx.el, 12))
-		_strip_card(VK.enemy_tex(nx.type), "Đợt sau", r2, C_LINE, 1).modulate.a = 0.85
+		_strip_card(nx.type, "Đợt sau", r2, C_LINE, 1).modulate.a = 0.85
 	var bw: int = PlayUI.next_boss_wave(G.wave + 1)
 	if bw > 0 and not groups.any(func(x): return x.boss):
 		var sp := Control.new()
@@ -908,11 +909,11 @@ func _render_wave_strip() -> void:
 		wave_strip.add_child(sp)
 		var bg: Dictionary = PlayUI.wave_groups(bw).filter(func(x): return x.boss)[0]
 		var r3 := label("%s · còn %d đợt" % [bg.name, bw - G.wave], 15, Color(1.0, 0.72, 0.64))
-		_strip_card(VK.enemy_tex(bg.type), "Boss đợt %d" % bw, r3, Color(C_RED, 0.7), 1)
+		_strip_card(bg.type, "Boss đợt %d" % bw, r3, Color(C_RED, 0.7), 1)
 
 
-## Một thẻ trong dải dự báo: ảnh yêu + dòng chú thích nhỏ + nội dung.
-func _strip_card(tex_path: String, caption: String, content: Control, border: Color, bw: int) -> PanelContainer:
+## Một thẻ trong dải dự báo: ảnh yêu + dòng chú thích nhỏ (rỗng = bỏ) + nội dung.
+func _strip_card(enemy_type: String, caption: String, content: Control, border: Color, bw: int) -> PanelContainer:
 	var pc := PanelContainer.new()
 	var sb := box(Color(0.09, 0.075, 0.058), border, bw, 10, 4)
 	sb.content_margin_left = 6
@@ -932,12 +933,14 @@ func _strip_card(tex_path: String, caption: String, content: Control, border: Co
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = MOUSE_FILTER_IGNORE
 	pc.add_child(h)
-	h.add_child(texrect(tex_path, 42))
+	var icon := texrect(VK.enemy_tex(enemy_type), 42)
+	h.add_child(icon)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
-	v.add_child(label(caption, 15, Color(0.8, 0.74, 0.64)))
+	if caption != "": # nhóm yêu thường của đợt này: bỏ chú thích cho gọn, chỉ một dòng
+		v.add_child(label(caption, 15, Color(0.8, 0.74, 0.64)))
 	v.add_child(content)
 	return pc
 
@@ -1485,10 +1488,9 @@ func _char_tree_actions(body: VBoxContainer, u) -> void:
 			body.add_child(label("Đã tiến hóa · " + Game.skill_name(u.evolved),11,C_GOLD))
 		else:
 			for key in u.skills:
-				if Passives.eff_lv(u,key) >= 3:
-					var upgrade := _small_btn("Tiến hóa · " + Game.skill_name(key),func(): act(func(): G.evolve_passive(uid,key)))
-					upgrade.tooltip_text = "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · " + {"thu":"+25% công linh hồ","tran":"+6 điểm % tốc đánh vùng","khoi":"+25% công mộc ngẫu","the":"+12% máu","kiem":"+12% công","dan":"+15% hồi","loi":"+10 điểm % làm chậm"}[u.sect]
-					body.add_child(upgrade)
+				var upgrade := _small_btn("Tiến hóa · " + Game.skill_name(key),func(): act(func(): G.evolve_passive(uid,key)))
+				upgrade.tooltip_text = "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · " + {"thu":"+25% công linh hồ","tran":"+6 điểm % tốc đánh vùng","khoi":"+25% công mộc ngẫu","the":"+12% máu","kiem":"+12% công","dan":"+15% hồi","loi":"+10 điểm % làm chậm"}[u.sect]
+				body.add_child(upgrade)
 	if G.mods.get("heir",false) and G.phase == "prep":
 		var choose := _small_btn("Bỏ Chân Truyền" if G.heir_id == uid else "Chọn Chân Truyền", func(): act(func(): G.choose_heir(uid)))
 		choose.tooltip_text = "+15% máu và công cho một đệ tử"
@@ -1579,17 +1581,15 @@ func _tab_skill(body: Control, u) -> void:
 	var current_tk := Actives.unit_preview(u, tk_lv)
 	var cooldown := _skill_values(current_tk.cd)
 	var tk_details := _skill_values(current_tk.detail)
-	var tk_header := "Tối đa · Lv%d · Hồi chiêu %s" % [tk_lv, cooldown]
-	if tk_lv < VK.TK_MAX_LV:
-		var next_tk := Actives.unit_preview(u, tk_lv + 1)
-		tk_header = "Lv%d → Lv%d · Hồi chiêu %s" % [tk_lv, tk_lv + 1, _skill_values(next_tk.cd, current_tk.cd)]
-		tk_details = _skill_values(next_tk.detail, current_tk.detail)
-	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kỹ:[/color] [b]%s[/b]%s Lv%d · Hồi %s" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", tk_lv, cooldown],
+	# thẻ kĩ năng chỉ hiện số ở cảnh giới hiện tại (không so với cảnh giới kế tiếp)
+	var realm := int(u.realm)
+	var tk_header := "%s · Hồi chiêu %s" % [VK.REALMS[realm], cooldown]
+	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kỹ:[/color] [b]%s[/b]%s · Hồi %s" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", cooldown],
 		current_tk.detail, tk_details,
 		_cast_image(u, tk), Actives.unit_tk_name(u), "Tuyệt kỹ · Hoá" if hoa else "Tuyệt kỹ",
 		tk_header, false, Color("d7a4ff" if hoa else "88d5ff"))
 	for b in Actives.unit_buffs(u): # buff thẻ đột phá
-		var preview := _buff_comparison(u, b)
+		var preview := _buff_comparison(u, b, "", false)
 		_skill_line(body, "[color=#f0c96a]✦ %s[/color]" % preview.title, preview.summary,
 			preview.detail, _skill_art(b), preview.title, preview.badge, preview.sub)
 	# chỉ bị động đã có: bị động cùng môn / ngũ hành trước, rồi bị động kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số)
@@ -1600,22 +1600,14 @@ func _tab_skill(body: Control, u) -> void:
 		var oy: bool = Passives.stat_active(u, y)
 		return ox if ox != oy else order.find(x) < order.find(y))
 	for id in ids:
-		var raw: int = mini(VK.MAX_LV, int(u.skills[id]))
 		var lvl: int = Passives.eff_lv(u, id)
 		var own: bool = Passives.stat_active(u, id)
-		var dt: bool = Passives.is_dai_thanh(u, id)
-		var lv_txt := ("Tiến hóa · " if u.get("evolved","") == id else "") + "Lv%d/%d" % [raw, VK.MAX_LV] + (" (hiệu lực Lv%d)" % lvl if lvl < raw else "")
 		var evolved: bool = u.get("evolved", "") == id
-		var summary := Passives.summary(id, lvl, own, dt, evolved)
+		var summary := Passives.summary(id, lvl, own, evolved)
 		var details := _skill_values(summary)
-		var level_text := "Tối đa · Lv%d" % lvl + (" · Đại Thành" if dt else "")
-		if lvl < VK.MAX_LV:
-			var next_lv := lvl + 1
-			var next_dt: bool = next_lv == VK.MAX_LV and u.realm >= 2
-			var next_effect := Passives.summary(id, next_lv, own, next_dt, evolved)
-			level_text = "Lv%d → Lv%d" % [lvl, next_lv] + (" · Đại Thành" if next_dt else "")
-			details = _skill_values(next_effect, summary)
-		_skill_line(body, "[b]%s[/b] [color=#f0c96a]%s[/color]%s" % [Game.skill_name(id), lv_txt, " [color=#ffd76a][b]✦ Đại Thành[/b][/color]" if dt else ""],
+		var level_text: String = VK.REALMS[realm]
+		_skill_line(body, "[b]%s[/b]%s" % [Game.skill_name(id), " [color=#f0c96a]Tiến hóa[/color]" if evolved else ""],
+
 			summary, details,
 			_skill_art(id), Game.skill_name(id), "Bị động" if own else "Bị động · Kế thừa",
 			level_text + (" · Tiến hoá" if evolved else ""), true, Color("8ce0c2"))
@@ -1639,7 +1631,6 @@ func start_run() -> void:
 		m["starter_sect"] = starter_sect if starter_sect != "" else "the"
 	G = Game.new(randi() % 1000000, m)
 	bview.game = G
-	bview.summon_fx.sky_enabled = m.get("di_tuong", false)
 	bview.battle = null
 	bview.banner_t = 0.0
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
@@ -1779,7 +1770,7 @@ func _render_header() -> void:
 		p_veins.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5) if low else C_TEXT)
 	p_relics.text = " · ".join(G.shop.active.map(func(a): return _active_label(a)))
 	p_relics.tooltip_text = "Phù đang hiệu lực:\n" + "\n".join(G.shop.active.map(func(a): return _active_label(a)))
-	p_relics.custom_minimum_size.x = 0.0 if p_relics.text == "" else 240.0
+	p_relics.visible = p_relics.text != ""
 	# nháy khi tài nguyên đổi; rung thanh linh mạch khi mất linh mạch
 	if last_stones >= 0 and G.stones != last_stones:
 		p_stones.modulate = Color(0.5, 1.0, 0.6) if G.stones > last_stones else Color(1.0, 0.5, 0.45)

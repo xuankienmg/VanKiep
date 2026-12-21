@@ -1,5 +1,5 @@
 extends RefCounted
-## Bot dùng chung cho sim_test và balance: (mua hàng) → chiêu mộ hết tiền → hợp thành → đánh.
+## Bot dùng chung cho sim_test và balance: (mua hàng) → chiêu mộ hết tiền (+ Cải vận / Cải Mệnh khi trượt) → hợp thành ⇄ đan đột phá (làm mới kệ khi thiếu) → đánh.
 ## Tất định: chỉ dùng luồng ngẫu nhiên của Game.
 
 const Game = preload("res://scripts/game.gd")
@@ -30,11 +30,19 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 		guard += 1
 		if do_shop:
 			shop_turn(G)
-		while G.stones >= G.spin_cost() and G.stones > 0:
-			G.spin()
+			if do_merge: # đan đột phá trước chiêu mộ: người Viên Mãn kẹt lâu hơn đáng giá hơn một lần quay
+				buy_pills(G)
+				if use_pills(G):
+					choose_boons(G)
+		recruit_turn(G)
 		if do_merge:
 			merge_all(G)
-			if do_shop and use_pills(G): # đột phá xong lại hợp tiếp được
+			for _k in 3: # hợp xong có thể thêm người Viên Mãn → tìm đan, đột phá, hợp tiếp
+				if not do_shop:
+					break
+				buy_pills(G)
+				if not use_pills(G):
+					break
 				choose_boons(G) # chọn thẻ đột phá trước: còn lượt thì không hợp thành được
 				merge_all(G)
 		G.fit_cap() # vượt giới hạn đệ tử: hợp cùng môn / tán công người yếu nhất
@@ -59,13 +67,9 @@ static func choose_boons(G) -> void:
 					G.pick_boon(u.id, c, Actives.unit_buffs(u)[0] if Game.needs_replace(u, c) else "")
 				else:
 					G.choose_passive(u.id, c)
-			while not u.get("swap", []).is_empty(): # như Game.auto_choose_all: thay bị động cấp thấp nhất nếu bị động mới cao hơn
-				var e: Array = u.swap[0]
-				var low := ""
-				for id in u.skills:
-					if low == "" or int(u.skills[id]) < int(u.skills[low]):
-						low = id
-				G.resolve_swap(u.id, low if low != "" and int(e[1]) > int(u.skills[low]) else "")
+			while not u.get("swap", []).is_empty(): # như Game.auto_choose_all: giữ nguyên bị động đang có
+				G.resolve_swap(u.id, "")
+
 
 
 ## Thẻ bot chọn ở lượt h của u theo BOON_PICK / ULT_PICK.
@@ -93,8 +97,78 @@ static func _cp_type(id: String) -> String:
 	return String(VK.PASSIVES[id].fx3[0].type) if VK.PASSIVES.has(id) else ""
 
 
+## Chiêu mộ hết tiền. Lần quay không ra ai: Cải Mệnh (cây) rồi Cải vận (miễn phí mỗi đợt) vào cung thiếu một ô
+## để khép đường; tiêu hết tiền mà còn lượt Cải vận thì dùng nốt trên bàn cuối.
+static func recruit_turn(G) -> void:
+	while G.stones >= G.spin_cost() and G.stones > 0:
+		var n0: int = G.units.size()
+		G.spin()
+		if G.units.size() == n0:
+			_fix_board(G)
+	var guard := 0
+	while guard < 8 and G.can_reroll() and _fix_board(G):
+		guard += 1
+
+
+## Đổi một cung thiếu đúng một ô để khép đường (ưu tiên cung khép được nhiều môn). Trả true nếu đã đổi.
+static func _fix_board(G) -> bool:
+	var near: Dictionary = G.near_cells()
+	if near.is_empty():
+		return false
+	var best := -1
+	for i in near:
+		if best < 0 or near[i].size() > near[best].size():
+			best = i
+	if G.can_change_fate(best):
+		return G.change_fate(best)
+	if G.can_reroll(best):
+		return G.reroll_cell(best)
+	return false
+
+
+## Số viên mỗi loại đan đột phá còn thiếu (người Viên Mãn cần trừ số đã có trong túi).
+static func _pill_short(G) -> Dictionary:
+	var out := {}
+	for u in G.units:
+		var p: String = Game.break_pill(u)
+		if p != "":
+			out[p] = int(out.get(p, 0)) + 1
+	for b in G.shop.bag:
+		if out.has(b.id):
+			out[b.id] = int(out[b.id]) - 1
+	for p in out.keys():
+		if int(out[p]) <= 0:
+			out.erase(p)
+	return out
+
+
+## Mua đan đột phá còn thiếu; kệ không có thì làm mới kệ (kệ luôn bày đan đang cần) khi đủ tiền làm mới + mua.
+static func buy_pills(G) -> void:
+	var sh = G.shop
+	if G.trial("pills"):
+		return
+	for _k in 6:
+		var short := _pill_short(G)
+		if short.is_empty():
+			return
+		var bought := false
+		for i in sh.slots.size():
+			var s: Dictionary = sh.slots[i]
+			if not s.sold and short.has(s.id) and sh.buy(G, i):
+				bought = true
+				break
+		if bought:
+			continue
+		var cheapest := 1 << 30
+		for p in short:
+			cheapest = mini(cheapest, int(Shop.item(p).price))
+		if G.stones < sh.refresh_cost() + cheapest or not sh.refresh(G):
+			return
+
+
 ## Luật mua đơn giản: dùng đan có sẵn; mua món đắt nhất còn giữ được tiền cho 1 lần quay;
 ## đệ tử chỉ mua khi đội < 3 người; Hồi Linh Đan chỉ khi máu ≤ 6; bùa theo môn chỉ khi có người môn đó.
+## Đội chưa đủ 3 người: chỉ mua đệ tử / đan đột phá / Hồi Linh Đan, còn lại dồn tiền chiêu mộ.
 static func shop_turn(G) -> void:
 	var sh = G.shop
 	use_pills(G)
@@ -111,6 +185,9 @@ static func shop_turn(G) -> void:
 			if it.kind == "de_tu" and G.units.size() >= 3:
 				continue
 			if s.id == "hoi_linh_dan" and G.veins > 6:
+				continue
+			var is_core: bool = it.kind == "de_tu" or s.id == "hoi_linh_dan" or it.effects.any(func(e): return e.stat == "breakthrough")
+			if G.units.size() < 3 and not is_core:
 				continue
 			var is_break: bool = it.effects.any(func(e): return e.stat == "breakthrough")
 			if is_break and not G.needed_pills().has(s.id):

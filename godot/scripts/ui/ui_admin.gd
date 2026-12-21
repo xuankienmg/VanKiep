@@ -59,7 +59,6 @@ func _build_admin() -> void:
 	_adm_row(v, [
 		["+50 Đạo Vận", func(): meta.add_dao_van(50); return "+50 Đạo Vận (còn %d)." % meta.dao_van],
 		["Mở cả cây", _adm_unlock_tree],
-		["Đặt lại cây", func(): meta.reset_tree(); return "Đã đặt lại cây, hoàn Đạo Vận."],
 	])
 	_adm_row(v, [["Ván mới (theo cây hiện tại)", func(): start_run(); return "Bắt đầu ván mới."]])
 
@@ -100,8 +99,8 @@ func _build_admin() -> void:
 	_adm_field(g1, "Tu vi", adm_pts)
 	adm_tk = OptionButton.new()
 	_adm_field(g1, "Tuyệt kĩ", adm_tk)
-	adm_tklv = _adm_spin(1, VK.TK_MAX_LV, 1)
-	_adm_field(g1, "Cấp tuyệt kĩ", adm_tklv)
+	adm_tklv = _adm_spin(0, 1, 0)
+	_adm_field(g1, "Thăng Cấp (0/1)", adm_tklv)
 	_adm_fill_tk()
 	_adm_row(v, [["Thêm đệ tử", _adm_add_unit], ["Đủ 4 môn (mỗi môn 1)", _adm_add_team]])
 
@@ -115,8 +114,7 @@ func _build_admin() -> void:
 		["→ Kết Đan", _adm_unit_op.bind("ket_dan", 0)],
 	])
 	_adm_row(v, [
-		["TK cấp −1", _adm_unit_op.bind("tk_lv", -1)],
-		["TK cấp +1", _adm_unit_op.bind("tk_lv", 1)],
+		["Bật/tắt Thăng Cấp", _adm_unit_op.bind("tk_up", 0)],
 		["Đổi tuyệt kĩ", _adm_unit_op.bind("tk_next", 0)],
 		["Bật/tắt Hoá", _adm_unit_op.bind("tk_hoa", 0)],
 	])
@@ -124,7 +122,6 @@ func _build_admin() -> void:
 		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
 		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
 		["Thần thông kế", _adm_unit_op.bind("ult_next", 0)],
-		["Bị động max cấp", _adm_unit_op.bind("passive_max", 0)],
 	])
 	var pr := HBoxContainer.new()
 	adm_passive = OptionButton.new()
@@ -186,7 +183,7 @@ func _build_admin() -> void:
 	tk_on.toggled.connect(func(on): Battle.TK_ON = on; _adm_say("Tuyệt kĩ chủ động: %s." % ("bật" if on else "tắt")))
 	v.add_child(tk_on)
 
-	if gear != null:
+	if gear != null and admin_allowed():
 		var pm := gear.get_popup()
 		pm.add_item("Bảng Admin (F1)", 90)
 		pm.id_pressed.connect(func(id): if id == 90: _admin_toggle())
@@ -234,7 +231,14 @@ func _adm_fill_tk() -> void:
 
 
 # ---------- bật/tắt, làm mới ----------
+## Build có feature tag "no_admin" (preset xuất bản QA/người chơi) thì khoá bảng Admin.
+func admin_allowed() -> bool:
+	return not OS.has_feature("no_admin")
+
+
 func _input(ev: InputEvent) -> void:
+	if not admin_allowed():
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F1:
 		_admin_toggle()
 		get_viewport().set_input_as_handled()
@@ -320,8 +324,8 @@ func _adm_add_unit() -> String:
 	var u: Dictionary = G.recruit(sect, int(adm_pts.value), VK.ELS[adm_el.selected], null, "", adm_q.selected)
 	if adm_tk.selected >= 0:
 		u.tk = String(adm_tk.get_item_metadata(adm_tk.selected))
-	u.tk_lv = int(adm_tklv.value)
-	return "Thêm %s tu vi %d, %s cấp %d." % [VK.SECT[sect].name, int(u.pts), VK.ACTIVES[u.tk].name, int(u.tk_lv)]
+	u.tk_up = int(adm_tklv.value)
+	return "Thêm %s tu vi %d, %s%s." % [VK.SECT[sect].name, int(u.pts), VK.ACTIVES[u.tk].name, " (Thăng Cấp)" if u.tk_up > 0 else ""]
 
 
 func _adm_add_team() -> String:
@@ -361,8 +365,8 @@ func _adm_unit_op(op: String, d: int) -> String:
 			G.set_pts(u, maxi(1, int(u.pts) + d))
 		"ket_dan":
 			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS), true)
-		"tk_lv":
-			u.tk_lv = clampi(int(u.get("tk_lv", 1)) + d, 1, VK.TK_MAX_LV)
+		"tk_up":
+			u.tk_up = 1 - Actives.unit_up(u)
 		"tk_next":
 			var pool: Array = Actives.pool(u.sect)
 			u.tk = pool[(pool.find(Actives.unit_tk(u)) + 1) % pool.size()]
@@ -386,14 +390,11 @@ func _adm_unit_op(op: String, d: int) -> String:
 			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":
 			u.q = (int(u.q) + 1) % VK.QUALITY.size()
-		"passive_max":
-			for id in u.skills:
-				u.skills[id] = VK.MAX_LV
 		"passive_add":
 			var id: String = adm_passive_ids[adm_passive.selected]
 			if not u.skills.has(id) and u.skills.size() >= Game.MAX_PASSIVES:
-				return "! Đã đủ %d bị động — tăng cấp hoặc chọn bị động đã có." % Game.MAX_PASSIVES
-			u.skills[id] = mini(VK.MAX_LV, int(u.skills.get(id, 0)) + 1)
+				return "! Đã đủ %d bị động — chọn bị động đã có." % Game.MAX_PASSIVES
+			u.skills[id] = 1
 		"remove":
 			G.remove_unit(u.id)
 			return "Đã xoá đệ tử."
@@ -433,11 +434,12 @@ func _adm_render_unit() -> void:
 		return
 	var ps: Array = []
 	for id in u.skills:
-		ps.append("%s %d" % [VK.PASSIVES[id].name, int(u.skills[id])])
+		ps.append(VK.PASSIVES[id].name)
 	var tk := Actives.unit_tk(u)
-	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nTuyệt kĩ: %s cấp %d\nBị động: %s" % [
+	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nTuyệt kĩ: %s%s\nBị động: %s" % [
 		int(u.id), VK.SECT[u.sect].name, u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.QUALITY[int(u.q)].name,
-		VK.ACTIVES[tk].name, Actives.unit_lv(u), ", ".join(ps)]
+		VK.ACTIVES[tk].name, " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
+
 
 
 var _adm_sel_last := -2

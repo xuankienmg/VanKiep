@@ -12,8 +12,8 @@ const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
-static var ENEMY_HP_MULT := 4.2 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2)
-static var ENEMY_DMG_MULT := 1.26 # 2026-12-08: 1 → 1,1 → 1,2; 2026-12-11: 1,2 → 1,26
+static var ENEMY_HP_MULT := 3.8 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2; 2026-12-21: 4,2 → 3,8)
+static var ENEMY_DMG_MULT := 1.15 # 2026-12-08: 1 → 1,1 → 1,2; 2026-12-11: 1,2 → 1,26; 2026-12-21: 1,26 → 1,15
 ## Hệ số riêng cho boss (nhân thêm sau ENEMY_*_MULT): boss không được nhân số lượng theo đợt nên tụt sau yêu thường.
 static var BOSS_HP_MULT := 2.2 # 2026-12-07: 1 → 2; 2026-12-08: 2 → 2,2
 static var BOSS_DMG_MULT := 1.65 # 2026-12-07: 1 → 1,5; 2026-12-08: 1,5 → 1,65
@@ -23,11 +23,20 @@ static var SPAWN_PACK := 3
 static var SPAWN_EVERY := 1.5
 ## Nhóm pha 1 trong VK.WAVES ra sau khi con cuối của pha 0 xuất hiện PHASE_GAP giây (2026-12-11).
 static var PHASE_GAP := 2.0
+## Nhịp ra theo vai trò (VK.enemy_role), giây kể từ đầu pha: tường khiên mở màn, cận chiến theo sau, Yêu Vu nấp sau tường,
+## Bạo Thi vào lúc xáp lá cà, yêu nhanh + boss ập vào khi đội đã vướng trận, Hắc Nha tới sau cùng (2026-12-21).
+## Mỗi pha dời cả lịch cho vai trò sớm nhất có mặt ra ở giây 0 (pha chỉ có yêu nhanh thì vẫn ra ngay).
+static var ROLE_DELAY := {"khien": 0.0, "chu_luc": 0.8, "ho_tro": 1.5, "bao": 2.0, "nhanh": 2.5, "boss": 2.5, "rinh": 3.0}
+## Vai trò đứng hàng giữa (được che hai bên); vai trò khác rải đều 3 hàng theo ROW_CYCLE trong từng nhóm.
+const ROLE_MID := ["ho_tro", "boss"]
 ## Hồi chiêu nền giữa hai nhịp hồi máu của Đan sư (giây, ở tốc đánh 1,0). Tốc đánh / Hồi Xuân Đan / aura chia nhỏ mức này.
 ## 2026-12-07: trước là 1/tốc đánh (~1 s) → 2 s.
 static var HEAL_CD := 2.0
 ## Bật tuyệt kĩ chủ động (Actives). Test đo bị động / số liệu cũ tắt để khỏi lệch (passive_test).
 static var TK_ON := true
+## Luật chung (2026-12-21): đệ tử mất máu thì hồi tuyệt kĩ giảm HURT_CDR giây cho mỗi 100% máu tối đa đã mất
+## (mất 10% máu → −0,4 s), qua Actives.cdr (sàn TK_CD_FLOOR). Cộng thêm với Hộ Pháp Kim Thân. 0 = tắt. Núm cân bằng.
+static var HURT_CDR := 4.0
 const EPS := 1e-6
 const C_GOOD := Color(0.37, 0.78, 0.48)
 const C_BAD := Color(0.95, 0.45, 0.4)
@@ -61,6 +70,12 @@ const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (
 ## là "body" (bán kính thân): tầm đánh của yêu cộng thêm body, đệ tử đánh/tiếp cận yêu tính tới mép thân (trừ body).
 const UNIT_GAP := 0.6
 const GAP_DEPTH_K := 0.2
+## Trần dịch chuyển mỗi bước của keep_gap: yêu bị đẩy dần ra khỏi thân đệ tử, không bao giờ "nhảy" (boss to từng bị đẩy
+## xuyên cả hàng đệ tử). Lớn hơn bước đi nhanh nhất của yêu (sp 2,5 × DT) để vẫn chặn được yêu đang lao vào.
+## sim_test "Vị trí yêu không nhảy" giữ bất biến này.
+const KEEP_GAP_STEP := 0.3
+## Trần tổng dịch chuyển mỗi bước của separate (đẩy tách người cùng phe), cùng lí do.
+const SEP_STEP := 0.2
 ## ── Boss: 3 chiêu ── (1) đánh thường cào/cắn; (2) chiêu hồi chiêu mạnh hơn đánh thường ("s2" trong VK.ENEMY);
 ## (3) chiêu riêng chỉ dùng khi còn ≤ BOSS_LOW máu, có hồi chiêu, lần đầu ngay khi tụt xuống ("skill").
 ## Chiêu 2 thay một lượt đánh thường khi đã hồi và có đệ tử trong tầm; lần đầu sau S2_FIRST giây kể từ khi boss ra.
@@ -161,26 +176,35 @@ func _init(game) -> void:
 	for owner in units:
 		if owner.sect in ["thu","khoi"]:
 			_summon(owner)
-	# pha 0 ra từ giây 0; pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + PHASE_GAP (tự giãn theo số yêu)
+	_build_queue()
+
+
+## Hàng đợi ra yêu của đợt: pha 0 từ giây 0, pha 1 sau khi con cuối pha 0 ra + PHASE_GAP. Trong pha, mỗi nhóm bắt đầu
+## theo vai trò (ROLE_DELAY, dời để vai trò sớm nhất ra ở giây 0) rồi thả bầy SPAWN_PACK con mỗi SPAWN_EVERY giây;
+## mỗi bầy rải 3 hàng giữa → trên → dưới, Yêu Vu và boss đứng hàng giữa (ROLE_MID).
+func _build_queue() -> void:
+	q.clear()
 	var idx := 0
 	var p0_end := 0.0
 	for ph in 2:
+		var grps: Array = VK.WAVES[g.wave - 1].filter(func(gr): return VK.group_phase(gr) == ph)
+		if grps.is_empty():
+			continue
+		var lead := INF
+		for grp in grps:
+			lead = minf(lead, float(ROLE_DELAY.get(VK.enemy_role(grp[0]), 0.0)))
 		var base: float = 0.0 if ph == 0 else p0_end + PHASE_GAP
-		for grp in VK.WAVES[g.wave - 1]:
-			if VK.group_phase(grp) != ph:
-				continue
-			var i := 0
-			for c in VK.group_count(grp, g.wave, g.surge):
-				var ts: float = base + (2.0 if VK.is_boss(grp[0]) else floorf(float(i) / SPAWN_PACK) * SPAWN_EVERY)
-				q.append({"t": ts, "type": grp[0], "el": grp[1], "i": idx})
+		for grp in grps:
+			var role := VK.enemy_role(grp[0])
+			var start: float = base + float(ROLE_DELAY.get(role, 0.0)) - lead
+			for i in VK.group_count(grp, g.wave, g.surge):
+				var ts: float = start + floorf(float(i) / SPAWN_PACK) * SPAWN_EVERY
+				var row: float = 1.0 if role in ROLE_MID else float(ROW_CYCLE[i % 3])
+				q.append({"t": ts, "type": grp[0], "el": grp[1], "i": idx, "row": row, "role": role})
 				if ph == 0:
 					p0_end = maxf(p0_end, ts)
-				i += 1
 				idx += 1
 	q.sort_custom(func(a, b): return a.t < b.t if a.t != b.t else a.i < b.i)
-	# chia yêu đều 3 hàng theo thứ tự xuất hiện: giữa → trên → dưới; boss đi hàng giữa
-	for k in q.size():
-		q[k].row = 1.0 if VK.is_boss(q[k].type) else float(ROW_CYCLE[k % 3])
 
 
 ## (máu, công) thật của một yêu loại `type` ở đợt `wave`: gốc × ENEMY_*_MULT × VK.wave_scale × (BOSS_*_MULT × surge nếu boss).
@@ -229,6 +253,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
 		"nc_t": 0.0, "nc_amt": 0.0, "nc_amp": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak / amp)
 		"ln_t": 0.0, "ln_ok": false, # Lôi Võng Lan: lưới còn bao lâu, còn lan được không
+		"born": t, "born_row": float(sp.get("row", 1.0)), # chỉ hiển thị: lúc/hàng xuất hiện (battle_view khe nứt + hiện thân)
 	}
 	ord += 1
 	enemies.append(e)
@@ -503,6 +528,7 @@ func keep_gap(pool_u: Array, pool_e: Array) -> void:
 		if not e.alive:
 			continue
 		var gp := eff_gap(e)
+		var p0 := float(e.pos)
 		for u in pool_u:
 			if not u.alive:
 				continue
@@ -514,13 +540,28 @@ func keep_gap(pool_u: Array, pool_e: Array) -> void:
 			if absf(dx) >= need - EPS:
 				continue
 			var side := 1.0 if dx >= 0.0 else -1.0
-			if float(u.pos) + side * need > 10.0:
-				side = -1.0
+			# Sát mép phải (đệ tử cận chiến đuổi tới pos > 10 − gap): giữ yêu ở mép, chấp nhận chồng thân.
+			# Trước đây lật sang phía cổng → boss to bị đẩy xuyên cả hàng đệ tử, "nhảy" ra sau lưng đội hình.
 			e.pos = clampf(float(u.pos) + side * need, 0.0, 10.0)
+		e.pos = clampf(float(e.pos), p0 - KEEP_GAP_STEP, p0 + KEEP_GAP_STEP)
 
 
-## Đẩy nhẹ những người cùng phe đứng quá sát nhau (tất định).
+## Đẩy nhẹ những người cùng phe đứng quá sát nhau (tất định). Tổng dịch chuyển mỗi người mỗi bước ≤ SEP_STEP:
+## bầy đông dồn ở mép (đợt cuối) cộng dồn lực đẩy qua mọi cặp từng dồn một con lùi cả ô trong một bước.
 func separate(pool: Array) -> void:
+	var p0: Array = []
+	for f in pool:
+		p0.append(Vector2(float(f.pos), float(f.row)))
+	_separate_pairs(pool)
+	for i in pool.size():
+		var f = pool[i]
+		var o: Vector2 = p0[i]
+		var mv := (Vector2(float(f.pos), float(f.row)) - o).limit_length(SEP_STEP)
+		f.pos = o.x + mv.x
+		f.row = o.y + mv.y
+
+
+func _separate_pairs(pool: Array) -> void:
 	for i in pool.size():
 		for j in range(i + 1, pool.size()):
 			var a = pool[i]
@@ -697,6 +738,9 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 	react(tgt, "hit", src.el, src.get("boss", false))
 	tgt.hp -= d
 	PassiveFx.on_hurt(self, tgt, d)
+	if HURT_CDR > 0.0 and float(tgt.max_hp) > 0.0: # bị đánh thì tuyệt kĩ hồi nhanh hơn
+		tk_cdr(tgt, HURT_CDR * d / float(tgt.max_hp))
+
 	if tgt.hp <= 0.0 and String(tgt.ult) == "kim_than" and not tgt.kt_used:
 		tgt.hp = 1.0
 		tgt.inv_t = 2.0
@@ -985,12 +1029,13 @@ func step() -> void:
 			b = nearest(e, units) # mục tiêu hàng sau còn ngoài tầm: mổ người gần nhất trong lúc chờ
 		if b != null and dist(e, b) <= e.range + EPS and e.cd <= EPS:
 			e.cd = 1.0 / (e.aspd * (1.0 - Actives.weak(e)))
-			if e.type in ["nha", "thi", "vu"]:
-				e.bite_started = t
 			e.atk_t = 0.28
 			if s2_ready(e): # chiêu 2 boss thay lượt đánh thường
 				_boss_s2(e, b, ev)
 				continue
+			e.bite_started = t
+			if not e.boss and e.ai == "":
+				e.scratch = not e.get("scratch", true)
 			ev.append([e, b, e.dmg])
 			if e.ai != "":
 				add_vfx("enemy_bolt", e.pos, b.pos, VK.EL_COLOR[e.el], 0.3, e.row, b.row, e.el)

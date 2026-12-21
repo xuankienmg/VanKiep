@@ -139,7 +139,19 @@ func _ready() -> void:
 
 
 static func cat_of(name: String) -> String:
-	return "ui" if name in SUMMON else String(CAT.get(name, "fx"))
+	return "ui" if name in SUMMON or name in ["skill_chime", "skill_finish"] else String(CAT.get(name, "fx"))
+
+
+# Ngũ cung đi lên, kết ở Mi với tiếng gảy ngắn riêng của Thiên Bàn.
+const SKILL_SCALE := [0, 2, 4, 7, 9]
+
+
+func play_unlock_beat(step: int, last_step: int) -> void:
+	var degree := step - last_step + 2
+	var semitones := 12 * floori(degree / 5.0) + int(SKILL_SCALE[posmod(degree, 5)])
+	play("skill_chime", pow(2.0, semitones / 12.0))
+	if step == last_step:
+		play("skill_finish")
 
 
 func _prune(now: int) -> void:
@@ -299,6 +311,17 @@ func _arp(freqs: Array, step: float, dur: float, wave := "sine", vol := 0.35) ->
 
 func _build() -> void:
 	var defs := {
+		"skill_finish": _mix([
+			_note(.32, 334, 329.63, "sine", .21, .002),
+			_note(.24, 994, 987.77, "sine", .12, .003),
+			_note(.19, 1320, 1318.51, "sine", .085, .002),
+			_note(.10, 1975.53, 1975.53, "sine", .035, .002)
+		], [0.0, .024, .065, .078]),
+		"skill_chime": _mix([
+			_note(.36, 523.25, 523.25, "sine", .33, .004),
+			_note(.19, 1047, 1047, "sine", .12, .002),
+			_note(.09, 1573, 1573, "sine", .055, .002)
+		], [0.0, 0.0, 0.0]),
 		"click": _note(0.05, 900, 700, "square", 0.18),
 		"tick": _note(0.03, 2400, 1800, "square", 0.08),
 		"stop": _mix([_note(0.09, 420, 300, "sine", 0.4), _note(0.05, 3000, 3000, "noise", 0.12)], [0.0, 0.0]),
