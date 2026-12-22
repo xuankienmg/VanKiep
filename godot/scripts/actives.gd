@@ -126,6 +126,11 @@ static func hoa_text(id: String, lv: int) -> String:
 	var h: Dictionary = VK.TK_HOA[id]
 	var a: Dictionary = VK.ACTIVES[id]
 	match String(a.kind):
+		"puppet": return "Tăng máu hộ vệ thêm 50%." if a.role == "guard" else "Tăng hệ số sát thương mỗi phát lên 130% công trước các hệ số tăng lực."
+		"overdrive": return "Kéo dài 7 giây, giảm 40% sát thương nhận vào."
+		"tame": return "Tăng xác suất thu phục cơ bản lên 80%, tối đa 90%."
+		"hunt": return "Linh hồ săn đuổi trong 6 giây, đòn thường khi săn gây thêm 50% sát thương."
+		"stampede": return "Sau %s giây, đàn thú thứ hai lao qua cùng đường, gây %s sát thương và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
 		"roar": return "Sau %s giây, gầm lần nữa, gây %s sát thương lần đầu và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
 		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
 		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
@@ -309,7 +314,7 @@ static func buff_text(b: String, tk: String) -> String:
 		"pow":
 			var effect: String = {
 				"guard": "lượng giáp nhận được", "heal_array": "lượng máu hồi",
-				"buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
+				"puppet": "máu và sát thương khôi lỗi", "overdrive": "mức cộng công cho khôi lỗi", "tame": "xác suất thu phục (tối đa 90%)", "buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
 			}.get(VK.ACTIVES[tk].kind, "sát thương tuyệt kỹ")
 			return "Tăng %s %s." % [_pct(VK.TKB_POW - 1.0), effect]
 		"first_power": return "Lần dùng tuyệt kỹ đầu tiên trong trận mạnh gấp %s lần." % num(VK.TKB_FIRST_POWER)
@@ -361,14 +366,25 @@ static func effect_text(id: String, lv: int) -> String:
 
 
 static func _describe_effect(a: Dictionary, pw: float) -> String:
-	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":"Mộc ngẫu bắn thêm 3 phát."}
+	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":""}
 	var detail := _effect_text(a, pw)
 	var sect: String = a.sect
-	return detail + " · " + extra[sect] if extra.has(sect) else detail
+	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in ["tame", "puppet", "overdrive"] else detail
 
 
 static func _effect_text(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
+		"puppet":
+			var role := "hộ vệ tuyến đầu, thu hút yêu thường trong 2 ô" if a.role == "guard" else "xạ thủ tuyến sau, bắn mỗi 0,7 giây"
+			return "Gọi %s trong %s giây. Máu bằng %s máu tối đa của chủ, mỗi đòn gây %s công của chủ. Gọi lại sẽ thay thế con cũ." % [role, num(a.dur), _pct(a.hp * pw), _pct(a.mult * pw)]
+		"overdrive":
+			return "Trong %s giây, toàn bộ khôi lỗi phe ta, kể cả con mới gọi, tăng %s công và giảm %s sát thương nhận vào." % [num(a.dur), _pct(a.atk * pw), _pct(a.dr)]
+		"tame":
+			return "Có %s cơ hội thu phục yêu thường gần nhất trong %s ô. Yêu chiến đấu cho mình %s giây rồi trở về phe địch nếu còn sống. Thất bại vẫn hồi chiêu." % [_pct(tame_chance(a, pw)), num(a.r), num(a.dur)]
+		"hunt":
+			return "Lệnh cho linh hồ vồ yêu ít máu nhất, gây %s lần công và tập trung săn mục tiêu đó trong %s giây." % [num(a.mult * pw), num(a.dur)]
+		"stampede":
+			return "Đàn linh thú lao thẳng %s ô về phía trước trên dải rộng %s ô, gây %s sát thương × hệ số tu vi, choáng %s giây và đẩy lùi yêu thường. Boss chỉ choáng nửa thời gian." % [num(a.r), num(2.0 * a.half_width), num(a.dmg * pw), num(a.stun)]
 		"roar":
 			return "Yêu trong bán kính %s ô chịu %s sát thương × hệ số tu vi và choáng %s giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi." % [num(a.r), num(a.dmg * pw), num(a.stun)]
 		"guard":
@@ -444,7 +460,9 @@ static func _conditional_effect(a: Dictionary, pw: float) -> String:
 		"buff": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
 		"debuff": return "Giảm %s công, tốc chạy và tốc đánh." % _pct(minf(float(a.cap), a.amt * pw))
 		"heal_array": return "Hồi %s máu × hệ số tu vi mỗi giây." % num(a.hps * pw)
-		"roar", "net": return "%s sát thương × hệ số tu vi." % num(a.dmg * pw)
+		"puppet", "overdrive": return _effect_text(a, pw)
+		"tame": return "Xác suất thu phục %s." % _pct(tame_chance(a, pw))
+		"stampede", "roar", "net": return "%s sát thương × hệ số tu vi." % num(a.dmg * pw)
 		"field": return "%s sát thương × hệ số tu vi mỗi nhịp." % num(a.dmg * pw)
 		"six_beams": return "%s lần công mỗi đạo." % num(a.mult * pw)
 		"sword_array": return "%s lần công mỗi nhịp." % num(a.mult * pw)
@@ -642,6 +660,17 @@ static func cast(b, u, ev: Array) -> bool:
 	var ok := false
 	_caster = u
 	match String(a.kind):
+		"puppet":
+			var p = b.deploy_puppet(u, a, pw)
+			_vfx(b, String(u.tk).get_slice(".", 1), u, p, String(u.el), 0.75, false, p)
+			ok = true
+		"overdrive":
+			b.empower_puppets(a, pw)
+			_vfx(b, "co_quan", u, u, String(u.el), a.dur)
+			ok = true
+		"tame": ok = _tame(b, u, a, pw)
+		"hunt": ok = _hunt(b, u, a, pw, ev)
+		"stampede": ok = _stampede(b, u, a, pw, ev)
 		"roar": ok = _roar(b, u, a, pw, ev)
 		"guard": ok = _guard(b, u, a, pw, ev)
 		"dash": ok = _dash(b, u, a, pw, ev)
@@ -655,7 +684,8 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
-		b.school_cast(u,ev)
+		if a.kind not in ["tame", "hunt", "puppet", "overdrive"]:
+			b.school_cast(u,ev)
 		u.tk_n = int(u.get("tk_n", 0)) + 1
 		if u.has("fxt"):
 			PassiveFx.on_tk_cast(b, u) # công pháp nhóm tuyệt kĩ (Dịch Cân, Bạo Khí, Chưởng Tâm Lôi)
@@ -742,6 +772,13 @@ static func _zone_step(b, z: Dictionary, ev: Array, dt: float, u) -> bool:
 				return true
 			if u.alive:
 				_smite_fire(b, u, z.a, float(z.pw), ev)
+			return false
+		"stampede_echo":
+			z.left = float(z.left) - dt
+			if float(z.left) > EPS:
+				return true
+			if u.alive:
+				_stampede(b, u, z.a, z.pw, ev, z.origin)
 			return false
 		"echo": # Hống Chấn Tam Giới: tiếng gầm thứ hai
 			z.left = float(z.left) - dt
@@ -938,6 +975,68 @@ static func _dh_tick(b, u, dt: float) -> void:
 
 
 # ---- từng kiểu chiêu (Task 4–7 viết thân hàm) ----
+
+static func tame_chance(a: Dictionary, pw: float) -> float:
+	return minf(0.9, float(a.chance) * pw / power(VK.SKILL_BASE_LV))
+
+
+static func _tame(b, u, a: Dictionary, pw: float) -> bool:
+	for e in b.in_range(u, b.enemies, a.r):
+		if e.boss or e.hp <= 0:
+			continue
+		var success: bool = b.tame_rng.randf() < tame_chance(a, pw)
+		var v := _vfx(b, "linh_khe", u, e, String(u.el), 0.7, false, e)
+		v.success = success
+		if success:
+			b.tame(u, e, a.dur)
+		b.note(("Thu phục thành công: " if success else "Thu phục thất bại: ") + e.name)
+		return true
+	return false
+
+
+static func _hunt(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var target = null
+	for e in b.enemies:
+		if e.alive and (target == null or e.hp < target.hp):
+			target = e
+	if target == null:
+		return false
+	# Gọi hoặc làm mới linh hồ phụ trước khi phát lệnh, kể cả lúc hồ chính đang hồi sinh.
+	b.school_cast(u, ev)
+	u.hunt_target = target
+	u.hunt_until = b.t + float(a.dur)
+	u.hunt_k = a.get("hunt_k", 1.0)
+	ev.append([u, target, float(u.dmg) * float(a.mult) * pw])
+	_vfx(b, "ho_anh", u, target, String(u.el), 0.6, false, target)
+	return true
+
+
+# Lưu tâm từ lúc xuất chiêu để đàn thứ hai chạy đúng đường cũ.
+static func _stampede(b, u, a: Dictionary, pw: float, ev: Array, origin = null) -> bool:
+	var echo := origin != null
+	if not echo:
+		origin = {"pos": float(u.pos), "row": float(u.row)}
+	var hits := []
+	for e in b.enemies:
+		var dx := float(e.pos) - float(origin.pos)
+		var dy := absf(float(e.row) - float(origin.row))
+		if not e.alive or dx < 0.0 or dx > float(a.r) + float(e.get("body", 0.0)) + EPS or dy > float(a.half_width) + EPS:
+			continue
+		hits.append([e, clampf(dx / float(a.r), 0, 1)])
+		ev.append([u, e, float(a.dmg) * float(u.pm) * pw * (float(a.echo_k) if echo else 1.0)])
+		_stun(e, float(a.echo_stun) if echo else float(a.stun))
+		if not echo and not e.boss:
+			e.pos = minf(10.0, float(e.pos) + float(a.push))
+	if hits.is_empty() and not echo:
+		return false
+	var v := _vfx(b, "thu_hong_echo" if echo else "thu_hong", u, origin, String(u.el), 0.7)
+	v.hits = hits
+	v.reach = float(a.r)
+	if not echo and a.has("echo_t"):
+		b.zones.append({"kind":"stampede_echo", "src":u, "origin":origin, "left":a.echo_t, "a":a, "pw":pw})
+	return true
+
+
 ## Sư Tử Hống: yêu trong bán kính r (tới mép thân) chịu dmg × tu vi, choáng (boss nửa), yêu thường bị đẩy lùi.
 static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	var hit: Array = []

@@ -139,6 +139,7 @@ var log_lines: Array = []
 
 func _init(game) -> void:
 	g = game
+	tame_rng.seed = int(game.seed_val) ^ (int(game.wave) * 7919) ^ 0x7ABE
 	m = game.mods
 	var field: Array = g.on_field()
 	var bonuses := preload("res://scripts/formations.gd").bonuses(field,m,g.heir_id,g.formation_focus)
@@ -272,6 +273,15 @@ func _enemy_target(e, pool: Array):
 	var tn = Actives.taunter(self, e, pool) # Bất Động Minh Vương khiêu khích
 	if tn != null:
 		return tn
+	if not e.boss:
+		var guard = null
+		var closest := 2.0 + EPS
+		for p in companions:
+			if p.alive and p.get("role", "") == "guard" and dist(e, p) <= closest:
+				guard = p
+				closest = dist(e, p)
+		if guard != null:
+			return guard
 	if e.ai != "back":
 		if not companions.is_empty() and not e.boss and e.ai == "":
 			return nearest(e, pool + companions)
@@ -758,6 +768,8 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 
 ## tk ≥ 0: đòn của tuyệt kĩ (số lần thi triển của src, Battle._tag_tk).
 func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
+	if tgt.get("tamed", false):
+		return
 	var mul: float = VK.mult(src.el, tgt.el)
 	if src.is_unit and mul > 1.0:
 		mul = minf(1.6, mul + float(m.get("khac_add", 0.0)))
@@ -765,10 +777,19 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 	if tgt.get("pet",false):
 		if not tgt.alive:
 			return
+		if tgt.owner.sect == "khoi":
+			d *= 1.0 - puppet_bonus("dr")
 		tgt.hp -= d * PassiveFx.weaken_mult(self,src) * (1.0-Actives.weak(src))
 		if tgt.hp <= 0:
 			tgt.alive = false
-			tgt.respawn = t+5.0
+			if tgt.has("beast"):
+				tgt.beast.hp = 0.0
+				tgt.beast.tamed = false
+				tgt.until = t
+			elif tgt.has("role"):
+				tgt.until = t
+			else:
+				tgt.respawn = t+5.0
 			add_fx(tgt.pos,"Tán linh",C_YEL,-12,false,true,tgt.row)
 		return
 	if m.get("storm",false) and src.is_unit and src.sect == "loi" and tgt.get("slow_t",0.0) > 0:
@@ -923,6 +944,7 @@ func step() -> void:
 	fxdup.clear()
 	while not q.is_empty() and q[0].t <= t + EPS:
 		spawn(q.pop_front(), 10.0)
+	_release_beasts()
 	var alive_u := units.filter(func(u): return u.alive)
 	var alive_e := enemies.filter(func(e): return e.alive)
 	for f in units + enemies:
@@ -1142,7 +1164,7 @@ func step() -> void:
 
 	n += 1
 	t = n / 10.0
-	if q.is_empty() and enemies.all(func(e): return not e.alive):
+	if q.is_empty() and enemies.all(func(e): return not e.alive and not e.get("tamed", false)):
 		over = "win"
 	elif units.all(func(u): return not u.alive) or t >= TIME_LIMIT - EPS:
 		_lose()
@@ -1155,7 +1177,7 @@ func _lose() -> void:
 	survivors = 0
 	var loss := 0
 	for e in enemies:
-		if e.alive:
+		if e.alive or e.get("tamed", false):
 			survivors += 1
 			loss += VK.BOSS_LOSS if e.boss else 1
 	for sp in q:
@@ -1203,6 +1225,70 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 ## không theo nhịp: móc ở hit, step, _loi_splash, hồi sinh, PassiveFx.
 ## Linh thú và mộc ngẫu nằm ngoài danh sách đệ tử, không chiếm chỗ,
 ## không nhận thẻ, không giữ trận sau khi chủ bị hạ.
+var tame_rng := RandomNumberGenerator.new()
+var puppet_buffs: Array = []
+
+
+func tame(owner, e, duration: float) -> void:
+	e.alive = false
+	e.tamed = true
+	companions.append({"owner":owner, "beast":e, "pet":true, "is_unit":true, "alive":true,
+		"ord":ord, "el":e.el, "pos":e.pos, "row":e.row, "hp":e.hp, "max_hp":e.max_hp,
+		"until":t + duration, "respawn":INF, "cd":t, "power_until":0.0, "fox":false, "range":e.range})
+	ord += 1
+
+
+func _release_beasts() -> void:
+	for i in range(companions.size() - 1, -1, -1):
+		var p = companions[i]
+		if not p.has("beast") or p.until > t + EPS:
+			continue
+		companions.remove_at(i)
+		var e = p.beast
+		e.tamed = false
+		e.alive = p.alive and p.hp > 0
+		e.hp = maxf(0, p.hp)
+		e.pos = p.pos
+		e.row = p.row
+		e.prev_pos = e.pos
+		e.prev_row = e.row
+		e.stun_t = 0.0
+		e.slow_t = 0.0
+		e.cd = maxf(0, p.cd - t)
+		if e.alive:
+			add_fx(e.pos, "Thoát khế", C_YEL, -16, false, false, e.row)
+
+
+func deploy_puppet(owner, a: Dictionary, pw: float) -> Dictionary:
+	var tank: bool = a.role == "guard"
+	for i in range(companions.size() - 1, -1, -1):
+		var old = companions[i]
+		if old.owner.ord == owner.ord and old.get("role", "") == a.role:
+			companions.remove_at(i)
+	var hp := float(owner.max_hp) * float(a.hp) * pw
+	var p := {"owner":owner, "role":a.role, "pet":true, "is_unit":true, "alive":true,
+		"ord":ord, "el":owner.el, "pos":clampf(owner.pos + (1.05 if tank else -0.65), 0, 10),
+		"row":clampf(owner.row + (0.28 if tank else -0.28), 0, 2), "hp":hp, "max_hp":hp,
+		"until":t + float(a.dur), "duration":float(a.dur), "respawn":INF, "cd":t, "power_until":0.0, "fox":false,
+		"range":0.85 if tank else 4.6, "mult":float(a.mult) * pw, "interval":1.4 if tank else 0.7}
+	ord += 1
+	companions.append(p)
+	return p
+
+
+func empower_puppets(a: Dictionary, pw: float) -> void:
+	puppet_buffs = puppet_buffs.filter(func(buff): return buff.until > t)
+	puppet_buffs.append({"until":t + float(a.dur), "atk":float(a.atk) * pw, "dr":float(a.dr)})
+
+
+func puppet_bonus(stat: String) -> float:
+	var best := 0.0
+	for buff in puppet_buffs:
+		if buff.until > t + EPS:
+			best = maxf(best, buff[stat])
+	return best
+
+
 var companions: Array = []
 
 
@@ -1220,10 +1306,14 @@ func _summon(owner, temporary := false) -> void:
 func _companion_strike(p, foe, multiplier: float, ev: Array) -> void:
 	var owner = p.owner
 	var power := 1.25 if owner.u.get("evolved","") != "" else 1.0
+	if owner.sect == "khoi":
+		power *= 1.0 + puppet_bonus("atk")
 	if p.power_until > t:
 		power *= 2.0
 	ev.append([owner,foe,owner.dmg * multiplier * power,false])
 	add_vfx(owner.sect,p.pos,foe.pos,VK.EL_COLOR[owner.el],0.26,p.row,foe.row,owner.el)
+	if p.has("role"):
+		vfx.back().puppet = p.role
 
 
 func _tick_companions(foes: Array) -> void:
@@ -1234,7 +1324,21 @@ func _tick_companions(foes: Array) -> void:
 		if p.until <= t:
 			companions.remove_at(i)
 			continue
+		if p.has("beast"):
+			var enemy = nearest(p, foes)
+			if enemy != null and p.alive:
+				var e = p.beast
+				approach(p, enemy, e.sp, p.range)
+				if t + EPS >= p.cd and dist(p, enemy) <= p.range + EPS:
+					p.cd = t + 1.0 / maxf(0.01, e.aspd)
+					p.strike = t
+					ev.append([owner, enemy, e.dmg])
+					add_vfx("thu", p.pos, enemy.pos, C_BLUE, 0.24, p.row, enemy.row, p.el)
+			continue
 		if not owner.alive:
+			if p.has("role"):
+				companions.remove_at(i)
+				continue
 			p.alive = false
 			p.respawn = t + 1.0
 			continue
@@ -1245,13 +1349,18 @@ func _tick_companions(foes: Array) -> void:
 			p.row = owner.row
 			p.hp = p.max_hp
 			p.alive = true
-		var foe = nearest(p,foes)
+		var hunt = owner.get("hunt_target")
+		var hunting: bool = p.fox and t < owner.get("hunt_until", 0.0) and hunt != null and hunt.alive
+		var foe = hunt if hunting else nearest(p,foes)
 		if foe == null:
 			continue
-		approach(p,foe,2.6 if p.fox else 1.6,p.range)
-		if t >= p.cd and dist(p,foe) <= p.range + EPS:
-			p.cd = t + (1.1 if p.fox else 1.4)
-			_companion_strike(p,foe,0.78 if p.fox else 0.9,ev)
+		var speed := 3.8 if hunting or p.get("role", "") == "guard" else (2.6 if p.fox else 1.6)
+		approach(p,foe,speed,p.range)
+		if t + EPS >= p.cd and dist(p,foe) <= p.range + EPS:
+			p.cd = t + float(p.get("interval", 1.1 if p.fox else 1.4))
+			p.strike = t
+			var mult := float(p.get("mult", 0.78 if p.fox else 0.9))
+			_companion_strike(p,foe,mult * (float(owner.hunt_k) if hunting else 1.0),ev)
 	for event in ev:
 		hit(event[0],event[1],event[2])
 
@@ -1260,7 +1369,7 @@ func school_cast(u, ev: Array) -> void:
 	match u.sect:
 		"thu":
 			for p in companions:
-				if p.owner.ord == u.ord and p.until < INF:
+				if p.owner.ord == u.ord and p.fox and p.until < INF:
 					p.until = t + 5.0
 					p.alive = true
 					p.hp = p.max_hp
@@ -1301,7 +1410,7 @@ func _school_ult(u, data: Dictionary, ev: Array) -> void:
 	if u.ult == "bach_ho":
 		u.hp = minf(u.max_hp,u.hp+u.max_hp*0.08)
 	for p in companions:
-		if not p.alive or p.owner.ord != u.ord:
+		if not p.alive or p.owner.ord != u.ord or p.has("beast") or p.has("role"):
 			continue
 		var target = nearest(p,enemies)
 		match u.ult:

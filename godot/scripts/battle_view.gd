@@ -228,7 +228,7 @@ const TK_FREEZE_MAX := 0.72 # trần một lần đứng hình (giây thật)
 const TK_FREEZE_MAX_FAST := 0.36 # trần ở 4×
 const TK_FREEZE_MIN := 0.12
 ## vfx tới sau lúc ra chiêu mà cảnh vẽ thay (đạo Lục Mạch, thiên lôi giáng, tia lan).
-const TK_FOLLOW := ["tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_canh_hit"]
+const TK_FOLLOW := ["tk_thu_hong_echo", "tk_luc_mach", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_canh_hit"]
 const STRIKE_FLASH_T := 0.3 # giây thật: chớp sáng cả sân tắt dần
 var _flash := 0.0 # 1 → 0: chớp sáng cả sân (tuyệt kĩ trúng)
 var _flash_col := Color.WHITE
@@ -2706,7 +2706,7 @@ func _draw_battle() -> void:
 	for u in battle.units:
 		items.append([float(u.row), 0, u])
 	for pet in battle.companions:
-		if pet.alive and pet.owner.alive:
+		if pet.alive and (pet.owner.alive or pet.has("beast")):
 			items.append([float(pet.row),4,pet])
 	for e in battle.enemies:
 		if not e.alive and e.death_t <= 0.0:
@@ -2799,16 +2799,43 @@ func _draw_combat_ui() -> void:
 
 
 func _draw_companion(p) -> void:
-	var foot := Vector2(xp(p.pos),gy(p.row))
-	var height := (72.0 if p.power_until > battle.t else 49.0) * sc(p.row)
-	var path := "res://assets/characters/linh_ho.png" if p.fox else "res://assets/characters/moc_ngau.png"
-	var tint := Color("#83ffd5") if p.fox else Color("#ffd284")
-	if not p.fox:
-		draw_line(foot-Vector2(0,height*0.8),Vector2(xp(p.owner.pos),gy(p.owner.row)-53),Color(tint,0.48),1.0,true)
-	var rect := Rect2(foot-Vector2(height*0.5,height),Vector2.ONE*height)
-	draw_texture_rect(VK.tex(path),rect,false)
-	draw_rect(Rect2(foot+Vector2(-15,2),Vector2(30,4)),Color("#241e1e"))
-	draw_rect(Rect2(foot+Vector2(-14,3),Vector2(28*p.hp/p.max_hp,2)),tint)
+	var foot_pos := Vector2(xp(p.pos), gy(p.row))
+	var role := String(p.get("role", ""))
+	var tank := role == "guard"
+	var powered: bool = p.owner.sect == "khoi" and battle.puppet_bonus("atk") > 0
+	var height := (88.0 if tank else (50.0 if role == "archer" else (72.0 if p.power_until > battle.t else 49.0))) * sc(p.row)
+	var tint := Color("83ffd5") if p.fox or p.has("beast") else Color("ffd284")
+	var phase := float(battle.t) + acc
+	var strike := phase - float(p.get("strike", -100.0))
+	if p.has("beast"):
+		var e = p.beast
+		height = float(VK.ENEMY[e.type].size) * sc(p.row)
+		_sq = Vector2(-1, 1)
+		sprite(VK.enemy_tex(e.type), foot_pos, height, Color("aaffdc"), tint, 1.6, p.ord * 0.31, "strike" if strike < 0.3 else "walk", strike if strike < 0.3 else phase)
+		_sq = Vector2.ONE
+		ctext("Khế %d" % ceili(p.until - battle.t), foot_pos + Vector2(0, 15), 11, tint)
+	else:
+		var path := "res://assets/characters/linh_ho.png" if p.fox else "res://assets/characters/moc_ngau.png"
+		match role:
+			"guard": path = "res://assets/characters/thiet_giap_ve.png"
+			"archer": path = "res://assets/characters/lien_no_khoi.png"
+		var texture := VK.tex(path)
+		var width := height * texture.get_width() / float(texture.get_height())
+		var bob := (0.65 if tank else 1.6) * sin(phase * 5 + p.ord)
+		var impulse := sin(PI * strike / 0.3) if strike >= 0.0 and strike < 0.3 else 0.0
+		var offset := -4.0 if role == "archer" else (8.0 if tank else 5.0)
+		var anchor := foot_pos + Vector2(offset * impulse, bob)
+		draw_texture_rect(texture, Rect2(anchor - Vector2(width * 0.5, height), Vector2(width, height)), false)
+	if powered or p.has("beast"):
+		_xf(foot_pos, 0.0, Vector2(1, 0.38))
+		for i in 3:
+			var a := phase * 2 + i * TAU / 3
+			draw_arc(Vector2.ZERO, height * 0.43, a, a + 1.72, 18, Color("69ffde"), 2, true)
+		_xf(Vector2.ZERO)
+	draw_rect(Rect2(foot_pos + Vector2(-15,2),Vector2(30,4)),Color("#241e1e"))
+	draw_rect(Rect2(foot_pos + Vector2(-14,3),Vector2(28*p.hp/p.max_hp,2)),tint)
+	if p.has("role"):
+		draw_rect(Rect2(foot_pos + Vector2(-14,6), Vector2(28 * clampf((p.until - battle.t) / p.duration, 0, 1), 1.5)), Color("4ceae3"))
 
 
 ## x: đồng hồ bước theo quãng đường, y: thời điểm di chuyển cuối cùng.
@@ -3519,6 +3546,16 @@ func _draw_vfx(v) -> void:
 			var tip := Vector2(ex(v.to),ey(tr))
 			var tint := Color({"thu":"81ffb7","tran":"72e9ff","khoi":"ffb454"}[v.kind])
 			var point := start.lerp(tip,p)
+			if v.get("puppet", "") == "archer":
+				var axis := start.direction_to(tip)
+				var wing := axis.orthogonal() * 5.0
+				draw_line(point - axis * 32, point, Color(0.16, 0.97, 0.93, a * 0.38), 6, true)
+				draw_line(point - axis * 25, point, Color(0.89, 1, 1, a), 1.8, true)
+				draw_polyline([point - axis * 10 + wing, point, point - axis * 10 - wing], Color(tint, a), 2.5, true)
+				return
+			if v.get("puppet", "") == "guard":
+				draw_arc(tip, 7 + 20 * p, 1.9, 4.4, 18, Color(tint, a), 4 * (1 - p), true)
+				return
 			draw_line(start.lerp(tip,maxf(0,p-0.28)),point,Color(tint,a),3.0,true)
 			draw_circle(point,4.0,tint)
 		"kiem": # chém ngang (demo Chem-Ngang-v4): tia toé + loé sao ở đích; vòng chém là shader (_chem_update)
