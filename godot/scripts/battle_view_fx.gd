@@ -604,19 +604,28 @@ func _ncm_update() -> void:
 		var sz: float = float(VK.ENEMY[e.type].size) * sc(tr) if VK.ENEMY.has(String(e.type)) else 88.0 * sc(tr)
 		var k := sz / 199.0
 		var amber: bool = v.kind == "an_hon_mark"
-		cr.visible = t > 0.001 if amber else t >= 0.0 # Ấn Hồn: chờ cảnh ra chiêu xong (trận đứng hình thì t = 0)
+		cr.visible = t >= 0.0 and not (amber and _tk_pending(e, "thu.an_hon"))
 		cr.size = Vector2(326, 374) * k
 		cr.position = Vector2(ex(float(e.pos)), gy(tr) - 0.32 * sz) - Vector2(163, 210) * k
 		var mt: ShaderMaterial = cr.material
 		mt.set_shader_parameter("age", t)
 		mt.set_shader_parameter("life", float(v.max))
+		mt.set_shader_parameter("gem_dy", 48.0 if amber and e.boss else 0.0)
 		mt.set_shader_parameter("main_col", Vector3(1.0, 0.56, 0.08) if amber else Vector3(0.65, 0.13, 1.0))
 		mt.set_shader_parameter("hot_col", Vector3(1.0, 0.8, 0.36) if amber else Vector3(1.0, 0.42, 0.84))
 		mt.set_shader_parameter("dark_col", Vector3(0.3, 0.13, 0.02) if amber else Vector3(0.18, 0.025, 0.32))
 
 
+## Cảnh ra chiêu skill đang diễn mà chưa tới lúc trúng yêu e: hình thường trực trên e phải chờ.
+func _tk_pending(e, skill: String) -> bool:
+	for s in _tk_scenes():
+		if s.id == skill and s.t < float(s.rel.get(_rkey(e), -1.0)):
+			return true
+	return false
+
+
 ## Thiên Ti Khiên Hồn: tơ ngọc nối các yêu cùng nhóm (e.kh_*) theo ord; loé khi san sát thương (e.kh_hit), mờ dần 0,3 s cuối.
-## Lúc cảnh ra chiêu đứng hình thì kh_t còn đầy nên tơ chưa hiện.
+## Đang diễn cảnh ra chiêu thì tơ chờ tới lúc trúng (_tk_pending).
 func _kh_draw() -> void:
 	if battle == null:
 		return
@@ -633,6 +642,8 @@ func _kh_draw() -> void:
 		for i in g.size() - 1:
 			var x = g[i]
 			var y = g[i + 1]
+			if _tk_pending(x, "khoi.khien_hon") or _tk_pending(y, "khoi.khien_hon"):
+				continue
 			var left := minf(float(x.kh_t), float(y.kh_t))
 			var alpha := clampf((float(x.kh_dur) - left) / 0.2, 0.0, 1.0) * clampf(left / 0.3, 0.0, 1.0)
 			var hit := maxf(float(x.kh_hit), float(y.kh_hit))
@@ -1621,6 +1632,10 @@ func _xf(_pos: Vector2, _rot := 0.0, _scl := Vector2.ONE) -> void:
 
 func _rkey(_f) -> String:
 	return ""
+
+
+func _tk_scenes() -> Array:
+	return []
 
 
 func font() -> Font:

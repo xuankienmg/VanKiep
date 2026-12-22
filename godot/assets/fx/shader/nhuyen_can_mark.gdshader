@@ -5,6 +5,7 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform float age;
 uniform float life = 5.;
+uniform float gem_dy = 0.; // hạ viên ấn xuống (px demo), để không che thanh máu boss
 uniform vec3 main_col = vec3(.65,.13,1.);
 uniform vec3 hot_col = vec3(1.,.42,.84);
 uniform vec3 dark_col = vec3(.18,.025,.32);
@@ -38,7 +39,7 @@ void fragment(){
 	float pulse=.7+.22*sin(t*5.);
 	spark+=violet*pulse*glow(length(foot)-79.+5.*sin(atan(foot.y,foot.x)*5.+t*3.),4.);
 	float size=.74+.52*exp(-t*3.);
-	vec2 q=(p+vec2(0.,97.+3.*sin(4.*t)))/size;
+	vec2 q=(p+vec2(0.,97.-gem_dy+3.*sin(4.*t)))/size;
 	float gap=3.+5.*glow(t-.23,.12);
 	float cut=min(seg(q,vec2(7,-36),vec2(-5,2)),seg(q,vec2(-5,2),vec2(5,-2)));
 	cut=min(cut,seg(q,vec2(5,-2),vec2(-7,36)));
