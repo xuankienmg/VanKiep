@@ -412,12 +412,15 @@ func _process(delta: float) -> void:
 				battle.step()
 				if _tk_after_step(): # vừa có tuyệt kĩ / đòn chờ vừa giáng: dừng bước, đứng hình ngay khung này
 					break
+		else: # hết trận: đi nốt bước cuối, không nhảy tới đích
+			acc = minf(acc + srt * speed, 0.1)
 		var showing: bool = _tk_cur != null
 		var vt := srt * minf(speed, 2.0)
 		var nt := rdt * minf(speed, 2.0) if showing else vt # số, phản ứng, tia: chạy theo giờ thật lúc đứng hình
 		var ft := rdt if showing else srt
 		for f in battle.fx:
 			f.life -= ft
+			f.age = float(f.get("age", 0.0)) + ft
 			f.dy -= ft * (52.0 if _uses_damage_font(f.text) else 26.0) # số bay nhanh hơn để đòn liên tiếp không đè nhau
 		battle.fx = battle.fx.filter(func(f): return f.life > 0.0)
 		_tk_release()
@@ -509,7 +512,7 @@ func _process(delta: float) -> void:
 				_last_stride[e.ord] = Vector2(_vt(), _walk_t[e.ord])
 			else:
 				_walk_t[e.ord] = 0.0
-		_alpha = clampf(acc / 0.1, 0.0, 1.0) if battle.over == "" else 1.0
+		_alpha = clampf(acc / 0.1, 0.0, 1.0)
 		if battle.n == claw_tick:
 			_alpha = 1.0
 		if battle.over != "" and not notified and _tk_cur == null and _tk_q.is_empty(): # trình diễn xong tuyệt kĩ cuối mới báo
@@ -646,8 +649,11 @@ func _tk_skill_of(kind: String) -> String:
 func _tk_after_step() -> bool:
 	var stop := false
 	var charges: Array = battle.vfx.filter(func(v): return v.new and String(v.kind) == "tk_charge" and not v.has("cast"))
-	for ch in charges:
-		_tk_record(ch)
+	if not charges.is_empty():
+		var recs: Array = charges.map(func(ch): return _tk_record(ch))
+		_tk_own_push(recs)
+		while _tk_q.size() > HL_MAX_Q:
+			_tk_start(_tk_q.pop_front(), false)
 		stop = true
 	for v in battle.vfx:
 		if v.new and not v.has("cast") and not v.has("extra") and TK_FOLLOW.has(String(v.kind)): # extra = nhịp phụ Hoá: phát riêng
@@ -695,7 +701,7 @@ func _tk_same_caster(rec: Dictionary, v: Dictionary) -> bool:
 
 ## Ghi một lần ra chiêu (vfx tk_charge, from/fr = chỗ người ra chiêu): giữ vfx của chiêu (tk_wait), số sát thương mới,
 ## phản ứng nhận đòn, yêu gục trong khung này tới lúc cảnh nhả.
-func _tk_record(ch: Dictionary) -> void:
+func _tk_record(ch: Dictionary) -> Dictionary:
 	var cu = null
 	var best := 1.0
 	for u in battle.units:
@@ -712,7 +718,7 @@ func _tk_record(ch: Dictionary) -> void:
 			cu = u
 	_tk_serial += 1
 	var rec := {"serial": _tk_serial, "u": cu, "skill": String(cu.tk) if cu != null else "", "vfx": [ch], "fx": [], "hits": [],
-		"dvfx": [], "st": [], "t_sim": float(battle.t)}
+		"dvfx": [], "st": [], "push": {}, "t_sim": float(battle.t)}
 	ch.cast = _tk_serial
 	ch.tk_wait = true
 	for v in battle.vfx:
@@ -749,12 +755,33 @@ func _tk_record(ch: Dictionary) -> void:
 			var k := _rkey(it[0])
 			if not _tk_hp0.has(k):
 				_tk_hp0[k] = float(_hp_snap[k][0]) if _hp_snap.has(k) else float(it[0].hp)
-	for f in battle.units + battle.enemies: # khung đứng hình vẽ đúng chỗ sau bước (sim tự đặt lại prev_* ở bước sau)
-		f.prev_pos = f.pos
-		f.prev_row = f.row
 	_tk_q.append(rec)
-	while _tk_q.size() > HL_MAX_Q:
-		_tk_start(_tk_q.pop_front(), false)
+	return rec
+
+
+## Người bị chiêu dời chỗ trong bước vừa chạy (yêu bị đẩy lùi, Thể tu lướt): ghi độ dời vào bản ghi gây ra (rec.push).
+## _tk_place giữ họ ở chỗ cũ tới khi cảnh dựng, rồi cảnh trượt / lướt từ đó — không hiện chỗ mới rồi giật về.
+## Người khác giữ nguyên nội suy của bước.
+const TK_PUSH_KINDS := ["roar", "dash", "stampede"]
+const TK_JUMP := 0.3 # ô mỗi bước: xa hơn thế không phải đi bộ
+
+
+func _tk_own_push(recs: Array) -> void:
+	var pushers: Array = recs.filter(func(r): return VK.ACTIVES.has(r.skill) and TK_PUSH_KINDS.has(String(VK.ACTIVES[r.skill].kind)))
+	for f in battle.units + battle.enemies:
+		var d := Vector2(float(f.pos) - float(f.prev_pos), float(f.row) - float(f.prev_row))
+		var owner_rec = null
+		if f.get("is_unit", false):
+			if d.length() > TK_JUMP:
+				for r in recs:
+					if is_same(r.u, f):
+						owner_rec = r
+		elif not pushers.is_empty() and (d.x > 0.02 or d.length() > TK_JUMP): # yêu đi về bên trái: dời sang phải là bị đẩy
+			owner_rec = pushers[0]
+		if owner_rec != null:
+			owner_rec.push[_rkey(f)] = [f, d]
+			f.prev_pos = f.pos # độ dời do cảnh diễn, không nội suy nữa
+			f.prev_row = f.row
 
 
 ## Giữ số sát thương mới và phản ứng nhận đòn của bước vừa chạy vào bản ghi (nhả theo điểm trúng của cảnh).
@@ -785,6 +812,15 @@ func _tk_start(rec: Dictionary, freeze: bool) -> void:
 	var s = TkScene.new(self, cu, String(rec.skill), rec.vfx, int(rec.serial), keys)
 	s.rec = rec
 	rec.scene = s
+	for k in s.kbs.keys(): # cảnh đẩy lùi theo số của chiêu: dùng đúng độ dời đã ghi, không có thì thôi
+		if not rec.push.has(k):
+			s.kbs.erase(k)
+	for k in rec.push:
+		var f = rec.push[k][0]
+		if s.kbs.has(k):
+			s.kbs[k].d = rec.push[k][1]
+		elif not (s.looks.has(k) and s.looks[k].call(0.0).has("at")): # chiêu không có hình đẩy riêng: trượt lúc trúng
+			s.knock(f, rec.push[k][1], s.impact_for(f) + TkScene.SHIFT)
 	for v in rec.vfx:
 		if TkScene.OWNS.has(String(v.kind)):
 			v.px = true
@@ -799,8 +835,7 @@ func _tk_start(rec: Dictionary, freeze: bool) -> void:
 		if _zk <= 0.01:
 			_cam_c = s.focus
 		_hl = {"u": cu, "name": Actives.hoa_name(String(rec.skill)) if bool(cu.get("tk_hoa", false)) else String(VK.ACTIVES[rec.skill].name), "t": 0.0, "out": -1.0}
-	else:
-		_tk_flush(rec)
+	else: # không đóng băng: cảnh chạy theo giờ trận, số / phản ứng vẫn chờ điểm trúng của cảnh (_tk_release)
 		_tk_live.append(s)
 
 
@@ -847,6 +882,8 @@ func _tk_release_rec(rec: Dictionary, s) -> void:
 func _tk_release() -> void:
 	if _tk_cur != null:
 		_tk_release_rec(_tk_cur.rec, _tk_cur)
+	for s in _tk_live:
+		_tk_release_rec(s.rec, s)
 
 
 ## Cảnh hẹn hiện một vfx không do cảnh vẽ (trận đồ, khiên, khói…).
@@ -881,7 +918,7 @@ func _tk_tick(rdt: float) -> void:
 			if not _tk_flog.is_empty(): # ghi số giây thật đã đứng
 				_tk_flog[_tk_flog.size() - 1][2] = _tk_rt
 			_tk_cur = null
-			_tk_flush(s.rec)
+			_tk_release_rec(s.rec, s) # phần chưa tới điểm trúng (cảnh bị cắt sớm) nhả dần khi cảnh vẽ nốt (_tk_release)
 			_tk_live.append(s)
 			if _hl != null:
 				_hl.out = 0.0
@@ -931,6 +968,11 @@ func _tk_scenes() -> Array:
 
 ## Chỗ vẽ (pos, độ sâu) của người sau dịch chuyển của cảnh (lướt Kháng Long, đẩy lùi chờ điểm trúng).
 func _tk_place(e, base: Vector2) -> Vector2:
+	if not _tk_q.is_empty():
+		var key := _rkey(e)
+		for rec in _tk_q: # cảnh chưa dựng: còn đứng ở chỗ trước khi bị dời
+			if rec.push.has(key):
+				base -= rec.push[key][1]
 	for s in _tk_scenes():
 		base = s.place(e, base)
 	return base
@@ -1555,43 +1597,75 @@ func q_ring(u, c: Vector2, s: float, alpha := 1.0, front := false) -> void:
 	draw_circle(c + Vector2(0, -44.0 * s), 26.0 * s, Color(hi, (0.10 + 0.05 * pulse) * alpha))
 
 
-## Đệ tử đang chọn: vòng ngoài dưới chân sáng lên theo nhịp + linh khí (hạt sáng màu linh căn) bốc lên từ vòng, mờ dần.
-## Gọi hai lần quanh sprite: front = false vẽ vòng sáng + hạt nửa sau vòng (sau lưng), front = true vẽ hạt nửa trước.
+## Đệ tử đang chọn: vũng sáng + vành linh khí + màn khí sau lưng (shader select_aura) và ít đốm sáng bốc lên, màu linh căn.
+## Gọi hai lần quanh sprite: front = false vẽ ánh sáng + đốm nửa sau vành (sau lưng), front = true vẽ đốm nửa trước.
 ## Chỉ hình ảnh, chạy theo clock của view (không đụng mô phỏng).
-const SEL_MOTES := 18
+const SEL_MOTES := 10
+const SEL_BOX := Rect2(-1.9, -2.3, 3.8, 3.1) # vùng shader, đơn vị bán kính vành (khớp uniform box)
+const SEL_PX := 100.0 # px mỗi bán kính trong SubViewport
+var _sel_vp: SubViewport
+var _sel_mat: ShaderMaterial
+var _sel_dot: GradientTexture2D
+var _sel_id := -1
+var _sel_t0 := 0.0 # clock lúc bắt đầu chọn
+var _sel_seen := -1.0 # clock lần vẽ gần nhất (đứt quãng = chọn lại)
+
+
+## Render ánh sáng chọn vào SubViewport (cần xen giữa nền và đệ tử nên không dùng ColorRect con được).
+func _sel_glow(u, tint: Color) -> Texture2D:
+	if _sel_vp == null:
+		_sel_vp = SubViewport.new()
+		_sel_vp.transparent_bg = true
+		_sel_vp.disable_3d = true
+		_sel_vp.size = Vector2i(SEL_BOX.size * SEL_PX)
+		_sel_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var cr := ColorRect.new()
+		cr.size = SEL_BOX.size * SEL_PX
+		_sel_mat = ShaderMaterial.new()
+		_sel_mat.shader = preload("res://assets/fx/shader/select_aura.gdshader")
+		cr.material = _sel_mat
+		_sel_vp.add_child(cr)
+		add_child(_sel_vp)
+	if int(u.id) != _sel_id or clock - _sel_seen > 0.25:
+		_sel_id = int(u.id)
+		_sel_t0 = clock
+	_sel_seen = clock
+	_sel_mat.set_shader_parameter("tint", tint)
+	_sel_mat.set_shader_parameter("t", clock)
+	_sel_mat.set_shader_parameter("born", clock - _sel_t0)
+	_sel_vp.render_target_update_mode = SubViewport.UPDATE_ONCE # chỉ tốn khi có người được chọn
+	return _sel_vp.get_texture()
 
 
 func _draw_sel_aura(u, c: Vector2, s: float, alpha: float, front: bool) -> void:
-	var el_col: Color = VK.EL_COLOR[u.el]
-	var glow := el_col.lerp(Color(1.0, 0.95, 0.75), 0.45) # sáng hơn màu hành, ngả vàng
-	var pulse := 0.5 + 0.5 * sin(clock * 4.0)
-	var rx := 30.0 * s
-	var ry_k := 0.3 # elip dẹt như bóng chân
+	var glow: Color = VK.EL_COLOR[u.el].lerp(Color(1.0, 0.9, 0.62), 0.3) # màu hành, ngả vàng nhẹ
+	if u.el == "Thổ":
+		glow = Color(1.0, 0.66, 0.2) # nâu đất chìm vào nền cát: dùng hổ phách
+	var rx := 31.0 * s
+	c.y -= 7.0 * s # tâm vành ngay dưới bàn chân
 	if not front:
-		_xf(c, 0.0, Vector2(1.0, ry_k))
-		# quầng sáng: nhiều vòng dày → mảnh, mờ → đậm
-		for k in 3:
-			var w: float = [14.0, 8.0, 3.0][k] * s
-			var al: float = [0.18, 0.32, 0.95][k] * (0.7 + 0.3 * pulse) * alpha
-			draw_arc(Vector2.ZERO, rx + 2.0 * s * pulse, 0, TAU, 48, Color(glow, al), w, true)
-		# vòng sóng toả ra, lặp mỗi 1,2 s
-		var wv := fposmod(clock / 1.2, 1.0)
-		draw_arc(Vector2.ZERO, rx * (1.0 + 0.45 * wv), 0, TAU, 48, Color(glow, 0.6 * (1.0 - wv) * alpha), 2.0 * s, true)
-	_xf(Vector2.ZERO, 0.0, Vector2.ONE)
-	# linh khí: mỗi hạt có góc cố định trên vòng (góc vàng), bay lên theo chu kì riêng
+		draw_texture_rect(_sel_glow(u, glow), Rect2(c + SEL_BOX.position * rx, SEL_BOX.size * rx), false, Color(1, 1, 1, alpha))
+	if _sel_dot == null:
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.14, 0.35, 1.0])
+		gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
+		_sel_dot = GradientTexture2D.new()
+		_sel_dot.gradient = gr
+		_sel_dot.fill = GradientTexture2D.FILL_RADIAL
+		_sel_dot.fill_from = Vector2(0.5, 0.5)
+		_sel_dot.fill_to = Vector2(1.0, 0.5)
+	# đốm linh khí: góc cố định trên vành (góc vàng), bay lên theo chu kì riêng, nhỏ và tắt dần
 	for i in SEL_MOTES:
 		var ang := float(i) * 2.39996 + float(u.id)
-		var is_front := sin(ang) > 0.0 # nửa dưới elip = gần người xem
-		if is_front != front:
+		if (sin(ang) > 0.0) != front: # nửa dưới elip = gần người xem
 			continue
-		var period := 1.6 + 0.5 * fposmod(float(i) * 0.37, 1.0)
-		var ph := fposmod(clock / period + float(i) / SEL_MOTES, 1.0)
-		var base := c + Vector2(cos(ang) * rx * 0.9, sin(ang) * rx * 0.9 * ry_k)
-		var p := base + Vector2(sin(clock * 2.0 + float(i)) * 4.0 * s * ph, -ph * 78.0 * s)
-		var fade := sin(ph * PI) * alpha
-		var r := (3.4 - 1.6 * ph) * s
-		draw_circle(p, r * 2.4, Color(glow, 0.45 * fade)) # quầng màu linh căn
-		draw_circle(p, r, Color(glow.lightened(0.7), fade)) # lõi gần trắng
+		var k := fposmod(float(i) * 0.37, 1.0)
+		var ph := fposmod(clock / (2.2 + 1.2 * k) + float(i) / SEL_MOTES, 1.0)
+		var p := c + Vector2(cos(ang) * rx, sin(ang) * rx * 0.3 - ph * (38.0 + 30.0 * k) * s)
+		p.x += sin(clock * 1.3 + float(i) * 1.7) * 5.0 * s * ph
+		var a := smoothstep(0.0, 0.15, ph) * pow(1.0 - ph, 1.5) * alpha
+		var r := (3.6 + 2.2 * k) * (1.0 - 0.45 * ph) * s
+		draw_texture_rect(_sel_dot, Rect2(p - Vector2(r, r * 1.35), Vector2(r, r * 1.35) * 2.0), false, Color(glow.lightened(0.55), a))
 
 
 ## Vẽ sprite (đáy giữa ở center_bottom). Có viền tối mảnh quanh bóng nhân vật để chibi áo sáng không chìm vào nền cỏ.
@@ -2696,7 +2770,7 @@ func _draw_battle() -> void:
 	_bt_update()
 	_tam_update()
 	_yeu.update()
-	var alpha := clampf(acc / 0.1, 0.0, 1.0) if battle.over == "" else 1.0
+	var alpha := clampf(acc / 0.1, 0.0, 1.0)
 	# Sát thương cận chiến và hiệu ứng dùng vị trí ở bước vừa xử lý.
 	if battle.n == claw_tick:
 		alpha = 1.0
@@ -2781,19 +2855,51 @@ var _text_boxes: Array[Rect2] = []
 
 
 # Dùng chung cho số sát thương, hồi máu và chữ trạng thái. p là chân chữ.
-func _place_text(p: Vector2, size: Vector2) -> Vector2:
-	var box := Rect2(p - Vector2(size.x * 0.5, size.y - 3), size)
-	for lane in 6:
-		var blocked := false
-		for prev in _text_boxes:
-			if prev.intersects(box):
-				blocked = true
+var _text_top := 0.0 # mép trên phần sân nhìn thấy (toạ độ vẽ chữ)
+
+
+## Chỗ trống gần p nhất cho khung chữ: lên từng tầng, hết chỗ phía trên thì sang cột bên cạnh. Trả độ lệch so với p.
+## rise = quãng chữ còn bay lên (chừa sẵn để không trôi khỏi mép trên).
+func _free_offset(p: Vector2, size: Vector2, rise := 0.0) -> Vector2:
+	var home := Rect2(p - Vector2(size.x * 0.5, size.y - 3), size)
+	var off := Vector2.ZERO
+	for col in [0, 1, -1, 2, -2, 3, -3]:
+		for lane in 6:
+			off = Vector2(col * (size.x + 2.0), -lane * size.y)
+			var box := Rect2(home.position + off, size)
+			if lane > 0 and box.position.y - rise < _text_top:
 				break
-		if not blocked or box.position.y < size.y + 5 or lane == 5:
-			break
-		box.position.y -= size.y
+			if col != 0 and (box.position.x < 0.0 or box.end.x > W):
+				break
+			if not _text_blocked(box):
+				return off
+	return Vector2(0.0, -minf(size.y * 5.0, maxf(0.0, home.position.y - rise - _text_top))) # kín chỗ: đành chồng
+
+
+func _text_blocked(box: Rect2, from := 0) -> bool:
+	for i in range(from, _text_boxes.size()):
+		if _text_boxes[i].intersects(box):
+			return true
+	return false
+
+
+func _place_text(p: Vector2, size: Vector2) -> Vector2:
+	p += _free_offset(p, size)
+	_text_boxes.append(Rect2(p - Vector2(size.x * 0.5, size.y - 3), size))
+	return p
+
+
+## Như _place_text cho chữ nổi f, nhưng giữ chỗ đã chọn qua các khung (mọi số bay cùng tốc độ) — số cũ tắt thì số
+## còn lại không tụt xuống. Chỉ tìm chỗ mới khi bị số khác đè; thanh máu chỉ tránh lúc mới hiện.
+func _place_fx(f: Dictionary, p: Vector2, size: Vector2, bars: int) -> Vector2:
+	var box := Rect2(p - Vector2(size.x * 0.5, size.y - 3), size)
+	if not f.has("off") or _text_blocked(Rect2(box.position + Vector2(f.off), size), bars):
+		f.off = _free_offset(p, size, 52.0 * minf(float(f.life), 0.5))
+	box.position += Vector2(f.off)
 	_text_boxes.append(box)
-	return Vector2(p.x, box.end.y - 3)
+	# đổi chỗ thì trượt sang (~0,1 giây), không nhảy
+	f.shown = Vector2(f.get("shown", f.off)).lerp(f.off, 1.0 - exp(-get_process_delta_time() * 20.0))
+	return p + Vector2(f.shown)
 
 
 func _draw_combat_ui() -> void:
@@ -2802,6 +2908,9 @@ func _draw_combat_ui() -> void:
 	_text_boxes.assign(_enemy_bars)
 	if _hl != null:
 		_text_boxes.append(_hl_name_rect())
+	var bars := _text_boxes.size()
+	var clip := get_parent_control()
+	_text_top = ((get_global_transform() * _cam).affine_inverse() * clip.get_global_rect().position).y if clip != null else 0.0
 	for f in battle.fx:
 		var r: float = float(f.get("row", 1.0))
 		var on_u: bool = f.get("on_unit", false)
@@ -2814,11 +2923,11 @@ func _draw_combat_ui() -> void:
 		if _uses_damage_font(f.text):
 			var size := int(DAMAGE_SIZE.get(f.get("kind", ""), 22))
 			var width := DAMAGE_FONT.get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			p = _place_text(p, Vector2(width * 1.22 + 5, size + 2))
+			p = _place_fx(f, p, Vector2(width * 1.22 + 5, size + 2), bars)
 			_draw_damage_number(f.text, p, color, float(f.life), size)
 		else:
 			var size := 16 if f.big else 13
-			p = _place_text(p, font().get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size))
+			p = _place_fx(f, p, font().get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size), bars)
 			_tk_ui.draw_string_outline(font(), p - Vector2(140,0), f.text, HORIZONTAL_ALIGNMENT_CENTER, 280, size, 4, Color(0,0,0,color.a))
 			_tk_ui.draw_string(font(), p - Vector2(140,0), f.text, HORIZONTAL_ALIGNMENT_CENTER, 280, size, color)
 

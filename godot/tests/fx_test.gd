@@ -43,6 +43,40 @@ func _init() -> void:
 	var box := Vector2(32, 24)
 	var label_pos := Vector2(100, 180)
 	check(view._place_text(label_pos, box) == label_pos and view._place_text(label_pos, box).y == label_pos.y - box.y, "Số trùng tâm tách hai dòng")
+	# chữ nổi: 20 số bật cùng một chỗ không đè nhau; số cũ tắt thì số còn lại đứng yên
+	view._text_boxes.clear()
+	var nums: Array = range(20).map(func(_i): return {"life": 0.9})
+	for n in nums:
+		view._place_fx(n, Vector2(450, 220), Vector2(40, 24), 0)
+	var clash := 0
+	for i in 20:
+		for j in i:
+			clash += int(view._text_boxes[i].intersects(view._text_boxes[j]))
+	check(clash == 0, "20 số cùng chỗ không đè nhau (đè %d)" % clash)
+	var kept: Vector2 = nums[1].off
+	view._text_boxes.clear()
+	view._place_fx(nums[1], Vector2(450, 215), Vector2(40, 24), 0)
+	check(nums[1].off == kept, "Số cũ tắt, số còn lại giữ chỗ")
+	# yêu bị Sư Tử Hống đẩy: còn trong hàng đợi thì đứng ở chỗ cũ, không hiện chỗ mới
+	var pushed := {"is_unit": false, "ord": 7, "pos": 3.4, "prev_pos": 3.0, "row": 1.0, "prev_row": 1.0}
+	var roar := {"skill": "the.su_tu_hong", "u": {"is_unit": true, "ord": 1}, "push": {}}
+	view.battle = {"units": [], "enemies": [pushed]}
+	view._tk_own_push([roar])
+	view._tk_q = [roar]
+	check(view._tk_place(pushed, Vector2(3.4, 1.0)).is_equal_approx(Vector2(3.0, 1.0)) and pushed.prev_pos == 3.4, "Yêu bị đẩy đứng chỗ cũ tới khi cảnh dựng")
+	view._tk_q = []
+	view.battle = null
+	# số gộp trên boss chốt sau BOSS_NUM_SEC; yêu thường vẫn gộp tiếp
+	var sim = Battle.new(Game.new(1))
+	for boss in [true, false]:
+		var foe := {"is_unit": false, "boss": boss, "pos": 3.0, "row": 1.0, "max_hp": 100.0}
+		sim.fx.clear()
+		sim.add_num(foe, 10.0, "", Color.WHITE)
+		sim.add_num(foe, 10.0, "", Color.WHITE)
+		sim.fx[0].age = Battle.BOSS_NUM_SEC
+		sim.add_num(foe, 5.0, "", Color.WHITE)
+		var got: Array = sim.fx.map(func(x): return x.text)
+		check(got == (["20", "5"] if boss else ["25"]), "Gộp số %s: %s" % ["boss" if boss else "yêu thường", got])
 	var layer := SkillVfx.new()
 	layer.view = view
 	for x in [2.0, 2.2, 5.0]:
