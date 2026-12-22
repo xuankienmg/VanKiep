@@ -3,7 +3,8 @@ extends Control
 signal finished
 
 const VK = preload("res://scripts/data.gd")
-const FACE = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
+const Txt = preload("res://scripts/text.gd")
+const FACE = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 const JADE := Color("55ffd9")
 const GOLD := Color("ffbf37")
 var foot: Vector2
@@ -27,7 +28,7 @@ func cancel() -> void:
 func begin(u, low_flash: bool) -> void:
 	var field = get_parent()
 	foot = Vector2(field.xp(u.pos), field.gy(u.row))
-	caption = "%s  ·  Đột phá %s" % [VK.SECT[u.sect].name, VK.REALMS[u.realm]]
+	caption = Txt.t("ui.reveal.realm", {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(u.realm)})
 	golden = u.realm == 2
 	reduced = low_flash
 	age = 0.0

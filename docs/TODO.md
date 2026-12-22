@@ -6,9 +6,9 @@ Danh sách ý tưởng và việc đã bàn nhưng chưa làm. Lỗi và chỗ l
 
 Ngày 2026-12-04 đã đổi tên "Khai quẻ" thành "Chiêu mộ" trong game và tài liệu hiện hành. `skill_tree.json` và `meta.gd` đã đổi xong; chỉ còn `cay-ky-nang-dac-ta.md` (3 chỗ: bảng nút Đại Diễn, ví dụ trần giảm giá, bảng modifier `board.cost`).
 
-## Nút Song Truyền vô dụng sau khi chỉ cho hợp cùng môn (cho ticket cây)
+## Nút Song Truyền đang khoá, chờ hiệu ứng mới (cho ticket cây)
 
-Từ 2026-12-11 chỉ hợp được đệ tử cùng môn (`Game.can_merge`), nên nút `cp.hop_hai` Song Truyền (cờ `cross_merge_two`: hợp khác môn học 2 bị động) không còn tác dụng. Nhánh khác môn của `Game.merged_skills` vẫn giữ (có test hàm thuần) để ticket cây quyết: đổi hiệu ứng nút hoặc đánh dấu `coming_soon`, rồi xoá nhánh đó cùng màu viền "khác môn" trong `battle_view.gd`.
+Từ 2026-12-11 chỉ hợp được đệ tử cùng môn (`Game.can_merge`), nên `cp.hop_hai` Song Truyền (cờ `cross_merge_two`) không còn tác dụng. 2026-12-22: đánh dấu `coming_soon`; người đã mua được hoàn 8 Đạo Vận khi nạp hồ sơ. Còn lại: nghĩ hiệu ứng mới cho nút, rồi xoá nhánh khác môn của `Game.merged_skills` (có test hàm thuần) cùng màu viền "khác môn" trong `battle_view.gd`.
 
 ## Phần còn lại của việc định hình vai 4 môn (2026-12-07)
 

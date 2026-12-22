@@ -3,6 +3,7 @@ extends RefCounted
 ## Hàm thuần (static), không giữ trạng thái — dùng chung cho game.gd, battle.gd và giao diện.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const ICON_ATLAS = preload("res://assets/skills/passive_icons.png")
 const ICON_ROWS := [
 	["the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can", "the.phuc_ma"],
@@ -178,19 +179,19 @@ static func offer_ult(u) -> Array:
 	return VK.SECT_ULTS.get(String(u.sect), []).map(func(id): return "ult:" + id)
 
 
-## Chữ số gọn: 3.0 → "3", 0.25 → "0.25".
+## Chữ số gọn theo ngôn ngữ: 3.0 → "3", 0.25 → "0,25".
 static func num(x: float) -> String:
-	return str(int(round(x))) if is_equal_approx(x, round(x)) else str(snappedf(x, 0.01))
+	return Txt.num(x)
 
 
 ## Chỉ số cộng ở cấp lv, vd "+1 công +8 máu".
 static func stat_text(id: String, lv: int) -> String:
 	var st: Dictionary = VK.PASSIVES[id].stats
 	var parts := []
-	for k in [["atk", "công", ""], ["hp", "máu", ""], ["heal", "hồi máu", ""], ["aspd_pct", "tốc đánh", "%"]]:
-		var v: int = int(st.get(k[0], 0))
+	for k in ["atk", "hp", "heal", "aspd_pct"]:
+		var v: int = int(st.get(k, 0))
 		if v != 0:
-			parts.append("+%d%s %s" % [v * lv, k[2], k[1]])
+			parts.append(Txt.t("passive.stat." + k, {"n": v * lv}))
 	return " ".join(parts)
 
 
@@ -200,102 +201,108 @@ static func stat_note(id: String, lv: int, own: bool) -> String:
 	var st := stat_text(id, lv)
 	if st == "" or own:
 		return st
-	return "kế thừa: không cộng chỉ số"
+	return Txt.t("passive.inherited")
 
 
-static func _nhip(rate: float) -> String:
-	return "Khoảng mỗi %d lần" % maxi(1, roundi(1.0 / rate))
+## Xác suất hiển thị theo nhịp: 0,2 → 5 (khoảng mỗi 5 lần).
+static func _nhip(rate: float) -> int:
+	return maxi(1, roundi(1.0 / rate))
 
 
-## Mô tả một hiệu ứng (xác suất hiển thị theo nhịp).
+static func _pct(x: float) -> String:
+	return "%d%%" % roundi(x * 100.0)
+
+
+## Mô tả một hiệu ứng. Mẫu câu ở locale/vi.po, khoá passive.<type>;
+## thêm kiểu hiệu ứng mới thì thêm câu trọn vẹn vào đó, không ghép câu từ các mảnh.
 static func fx_text(e: Dictionary) -> String:
 	match e.type:
 		"extra_strike":
-			return "%s đánh, tung thêm một đòn gây %d%% sát thương." % [_nhip(e.rate), roundi(e.dmg_pct * 100.0)]
+			return Txt.t("passive.extra_strike", {"n": _nhip(e.rate), "dmg": _pct(e.dmg_pct)})
 		"bounce":
-			return "Đòn đánh nảy sang %d yêu khác, gây %d%% sát thương ban đầu." % [e.n, roundi(e.dmg_pct * 100.0)]
+			return Txt.t("passive.bounce", {"n": int(e.n), "dmg": _pct(e.dmg_pct)})
 		"chain":
-			return "Sét lan %d lần giữa các yêu gần mục tiêu, gây %d%% sát thương mỗi lần." % [e.n, roundi(e.dmg_pct * 100.0)]
+			return Txt.t("passive.chain", {"n": int(e.n), "dmg": _pct(e.dmg_pct)})
 		"crit":
-			return "%s đánh có một đòn bạo kích, gây sát thương gấp %s lần." % [_nhip(e.rate), num(e.mult)]
+			return Txt.t("passive.crit", {"n": _nhip(e.rate), "mult": num(e.mult)})
 		"pierce":
-			return "Cứ %d đòn, một đòn xuyên qua mọi yêu cùng hàng và gây %d%% sát thương." % [e.every, roundi(e.dmg_pct * 100.0)]
+			return Txt.t("passive.pierce", {"n": int(e.every), "dmg": _pct(e.dmg_pct)})
 		"blast":
-			return "Cứ %d đòn, sét nổ trong bán kính %s ô, gây %d%% sát thương." % [e.every, num(e.radius), roundi(e.dmg_pct * 100.0)]
+			return Txt.t("passive.blast", {"n": int(e.every), "r": num(e.radius), "dmg": _pct(e.dmg_pct)})
 		"stun_on_hit":
-			return "%s đánh, làm mục tiêu choáng %s giây." % [_nhip(e.rate), num(e.dur)]
+			return Txt.t("passive.stun_on_hit", {"n": _nhip(e.rate), "dur": num(e.dur), "boss": num(e.get("boss_dur", e.dur))})
 		"slow_override":
-			return "Làm chậm mục tiêu %d%%." % roundi(e.amt * 100.0)
+			return Txt.t("passive.slow_override", {"pct": _pct(e.amt)})
 		"thorns":
 			if e.has("pct"):
-				return "Phản lại %d%% sát thương phải chịu." % roundi(e.pct * 100.0)
-			return "%s bị đánh, gây lại %s sát thương và làm chậm kẻ tấn công." % [_nhip(e.rate), num(e.flat)]
+				return Txt.t("passive.thorns_pct", {"pct": _pct(e.pct)})
+			return Txt.t("passive.thorns_flat", {"n": _nhip(e.rate), "dmg": num(e.flat)})
 		"shield_start":
-			return "Đầu trận, nhận giáp bằng %d%% máu tối đa." % roundi(e.pct * 100.0)
+			return Txt.t("passive.shield_start", {"pct": _pct(e.pct)})
 		"dodge":
-			return "%s bị tấn công, né được một đòn." % _nhip(e.rate)
+			return Txt.t("passive.dodge", {"n": _nhip(e.rate)})
 		"regen":
-			return "Hồi %s%% máu tối đa mỗi giây." % num(e.pct * 100.0)
+			return Txt.t("passive.regen", {"pct": num(e.pct * 100.0)})
 		"on_hit_heal":
-			return "Mỗi đòn đánh trúng hồi cho bản thân %s máu." % num(e.flat)
+			return Txt.t("passive.on_hit_heal", {"hp": num(e.flat)})
 		"bonus_vs_status":
-			return "Gây thêm %d%% sát thương lên yêu đang choáng hoặc bị làm chậm." % roundi(e.pct * 100.0)
+			return Txt.t("passive.bonus_vs_status", {"pct": _pct(e.pct)})
 		"execute":
-			return "Gây thêm %d%% sát thương lên yêu còn dưới %d%% máu." % [roundi(e.pct * 100.0), roundi(e.threshold * 100.0)]
+			return Txt.t("passive.execute", {"pct": _pct(e.pct), "hp": _pct(e.threshold)})
 		"aura_aspd":
-			return "Bản thân và đồng môn trong %s ô được tăng %d%% tốc đánh." % [num(e.radius), roundi(e.pct * 100.0)]
+			return Txt.t("passive.aura_aspd", {"r": num(e.radius), "pct": _pct(e.pct)})
 		"heal_speed":
-			return "Tăng %d%% tốc độ hồi máu." % roundi(e.pct * 100.0)
+			return Txt.t("passive.heal_speed", {"pct": _pct(e.pct)})
 		"heal_targets":
-			return "Mỗi lần hồi máu có thể hồi cho %d người." % e.n
+			return Txt.t("passive.heal_targets", {"n": int(e.n)})
 		"heal_crit":
-			return "%s hồi máu, một lần hồi gấp %s lần bình thường." % [_nhip(e.rate), num(e.mult)]
+			return Txt.t("passive.heal_crit", {"n": _nhip(e.rate), "mult": num(e.mult)})
 		"heal_hot":
-			return "Người được hồi máu nhận thêm %s máu mỗi giây trong %s giây." % [num(e.per_sec), num(e.dur)]
+			return Txt.t("passive.heal_hot", {"hp": num(e.per_sec), "dur": num(e.dur)})
 		"heal_dr":
-			return "Người được hồi máu chịu ít hơn %d%% sát thương trong %s giây." % [roundi(e.pct * 100.0), num(e.dur)]
+			return Txt.t("passive.heal_dr", {"pct": _pct(e.pct), "dur": num(e.dur)})
 		"team_shield_pulse":
-			return "Cứ %s giây, đồng đội trong tầm nhận %s giáp." % [num(e.every), num(e.amt)]
+			return Txt.t("passive.team_shield_pulse", {"every": num(e.every), "amt": num(e.amt)})
 		"wave_buff":
-			return "Đầu trận, tăng %d%% công và lượng máu hồi trong %s giây." % [roundi(e.pct * 100.0), num(e.dur)]
+			return Txt.t("passive.wave_buff", {"dur": num(e.dur), "pct": _pct(e.pct)})
 		"on_kill_heal":
-			return "Mỗi khi có người trong đội hạ một yêu, bản thân hồi %d%% máu tối đa." % roundi(e.pct * 100.0)
+			return Txt.t("passive.on_kill_heal", {"pct": _pct(e.pct)})
 		"hit_slow_attacker":
-			return "Kẻ tấn công bị làm chậm %d%% trong %s giây." % [roundi(e.amt * 100.0), num(e.dur)]
+			return Txt.t("passive.hit_slow_attacker", {"pct": _pct(e.amt), "dur": num(e.dur)})
 		"aura_power":
-			return "Bản thân và đồng đội trong %s ô được tăng %d%% công và lượng máu hồi." % [num(e.radius), roundi(e.pct * 100.0)]
+			return Txt.t("passive.aura_power", {"r": num(e.radius), "pct": _pct(e.pct)})
 		"low_hp_dr":
-			return "Khi còn dưới %d%% máu, chịu ít hơn %d%% sát thương." % [roundi(e.threshold * 100.0), roundi(e.pct * 100.0)]
+			return Txt.t("passive.low_hp_dr", {"hp": _pct(e.threshold), "pct": _pct(e.pct)})
 		"poison_on_hit":
-			return "Đòn đánh gây độc, khiến mục tiêu mất %s máu mỗi giây trong %s giây." % [num(e.per_sec), num(e.dur)]
+			return Txt.t("passive.poison_on_hit", {"hp": num(e.per_sec), "dur": num(e.dur)})
 		"weaken_aura":
-			return "Yêu trong phạm vi %s ô gây ít hơn %d%% sát thương." % [num(e.radius), roundi(e.pct * 100.0)]
+			return Txt.t("passive.weaken_aura", {"r": num(e.radius), "pct": _pct(e.pct)})
 		"splash_up":
-			return "Chỉ Lôi phù sư được tăng %s ô bán kính nổ và %d%% sát thương lan." % [num(e.r), roundi(e.pct * 100.0)]
+			return Txt.t("passive.splash_up", {"r": num(e.r), "pct": _pct(e.pct)})
 		"first_strike":
-			return "Đòn đầu tiên đánh trúng mỗi yêu gây thêm %d%% sát thương." % roundi(e.pct * 100.0)
+			return Txt.t("passive.first_strike", {"pct": _pct(e.pct)})
 		"guard_behind":
-			return "Đồng đội đứng sau trong %s ô và lệch tối đa %s hàng chịu ít hơn %d%% sát thương." % [num(e.r), num(e.depth), roundi(e.pct * 100.0)]
+			return Txt.t("passive.guard_behind", {"r": num(e.r), "depth": num(e.depth), "pct": _pct(e.pct)})
 		"tk_cast_heal":
-			return "Khi dùng tuyệt kỹ, hồi %d%% máu tối đa và nhận lượng giáp tương đương." % roundi(e.pct * 100.0)
+			return Txt.t("passive.tk_cast_heal", {"pct": _pct(e.pct)})
 		"kin_bond":
 			if e.has("crit"):
-				return "Mỗi đồng môn trong %s ô tăng %s%% tỉ lệ bạo kích cho bản thân. Bạo kích gây sát thương gấp %s lần. Tính tối đa %d đồng môn." % [num(e.r), num(e.crit * 100.0), num(e.mult), int(e.max)]
-			return "Mỗi đồng môn trong %s ô giúp bản thân tăng %d%% công và giảm %d%% sát thương phải chịu. Tính tối đa %d đồng môn." % [num(e.r), roundi(e.atk * 100.0), roundi(e.dr * 100.0), int(e.max)]
+				return Txt.t("passive.kin_bond_crit", {"r": num(e.r), "crit": num(e.crit * 100.0), "max": int(e.max), "mult": num(e.mult)})
+			return Txt.t("passive.kin_bond", {"r": num(e.r), "atk": _pct(e.atk), "dr": _pct(e.dr), "max": int(e.max)})
 		"tk_charge_on_hurt":
-			return "Cứ mất %d%% máu tối đa, giảm %s giây hồi tuyệt kỹ." % [roundi(e.step * 100.0), num(e.secs)]
+			return Txt.t("passive.tk_charge_on_hurt", {"step": _pct(e.step), "secs": num(e.secs)})
 		"alone_bonus":
-			return "Khi không có đồng đội trong %s ô, tăng %d%% tỉ lệ né và %d%% tốc đánh." % [num(e.r), roundi(e.dodge * 100.0), roundi(e.aspd * 100.0)]
+			return Txt.t("passive.alone_bonus", {"r": num(e.r), "dodge": _pct(e.dodge), "aspd": _pct(e.aspd)})
 		"tk_execute":
-			return "Tuyệt kỹ hạ ngay yêu thường còn dưới %d%% máu. Mỗi yêu bị tuyệt kỹ hạ giúp giảm %d%% thời gian hồi chiêu, tối đa %d%% mỗi lần dùng." % [roundi(e.threshold * 100.0), roundi(e.refund * 100.0), roundi(VK.TK_REFUND_CAP * 100.0)]
+			return Txt.t("passive.tk_execute", {"hp": _pct(e.threshold), "refund": _pct(e.refund), "cap": _pct(VK.TK_REFUND_CAP)})
 		"tk_charge_stacks":
-			return "Mỗi đòn đánh thường tích một lôi ấn, tối đa %d ấn. Tuyệt kỹ dùng hết số ấn đã tích. Mỗi ấn tăng %s%% sát thương tuyệt kỹ." % [int(e.max), num(e.pct * 100.0)]
+			return Txt.t("passive.tk_charge_stacks", {"max": int(e.max), "pct": num(e.pct * 100.0)})
 		"kin_link":
-			return "Khi có Lôi phù sư khác trong %s ô, cứ %s giây, một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng %d%% công." % [num(e.r), num(e.every), roundi(e.pct * 100.0)]
+			return Txt.t("passive.kin_link", {"r": num(e.r), "every": num(e.every), "dmg": _pct(e.pct)})
 		"tk_ally_cdr":
-			return "Khi dùng tuyệt kỹ, giúp đồng đội trong %s ô giảm %s giây hồi tuyệt kỹ." % [num(e.r), num(e.secs)]
+			return Txt.t("passive.tk_ally_cdr", {"r": num(e.r), "secs": num(e.secs)})
 		"lo_power":
-			return "Khi Đan sư dùng tuyệt kỹ, đồng đội xung quanh được tăng %d%% công trong %s giây. Riêng Tụ Linh Trận, hiệu ứng áp dụng quanh tâm trận." % [roundi(e.pct * 100.0), num(VK.BAO_KHI_DUR)]
+			return Txt.t("passive.lo_power", {"pct": _pct(e.pct), "dur": num(VK.BAO_KHI_DUR)})
 	return ""
 
 
@@ -318,16 +325,16 @@ static func summary(id: String, lv: int, own: bool, evolved := false) -> String:
 ## Chữ mô tả đủ của skill id (tooltip): hiệu ứng ở từng cảnh giới, đánh dấu cảnh giới hiện tại (realm < 0: không đánh dấu).
 static func tooltip(id: String, realm := -1) -> String:
 	var p: Dictionary = VK.PASSIVES[id]
-	var lines := ["Mạnh dần theo cảnh giới:"]
+	var lines := [Txt.t("passive.tip_head")]
 	var has_stat := false
-	for r in VK.REALMS.size():
+	for r in VK.REALM_COUNT:
 		var lv := realm_lv(r)
 		var st := stat_text(id, lv)
 		has_stat = has_stat or st != ""
 		var texts := []
 		for e in fx_at(id, lv):
 			texts.append(fx_text(e))
-		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.REALMS[r], "; ".join(([st] if st != "" else []) + texts)])
+		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.realm_name(r), "; ".join(([st] if st != "" else []) + texts)])
 	if p.tier != "truc_co_hanh" and has_stat:
-		lines.append("Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng.")
+		lines.append(Txt.t("passive.tip_stat"))
 	return "\n".join(lines)

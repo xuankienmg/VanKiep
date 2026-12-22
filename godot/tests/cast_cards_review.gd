@@ -49,8 +49,8 @@ func review():
 			if d.sect != sect:
 				continue
 			var pick := ui._ult_card(id, Button.new())
-			var preview := ui._choice_card(null,d.name,"Thần thông",ui.C_GOLD,ui._skill_art(id),
-				VK.SECT[sect].name,ui._skill_values(d.desc),"",484,false,true,214)
+			var preview := ui._choice_card(null,VK.ult_name(id),"Thần thông",ui.C_GOLD,ui._skill_art(id),
+				VK.sect_name(sect),ui._skill_values(VK.ult_desc(id)),"",484,false,true,214)
 			for card in [pick, preview]:
 				group.add_child(card)
 				card.position = Vector2(col*500 + (500-card.custom_minimum_size.x)/2, 2410 if card==pick else 2970)

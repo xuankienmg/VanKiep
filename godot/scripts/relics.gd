@@ -2,6 +2,8 @@ extends RefCounted
 ## Cổ vật: nạp data/relics.json, giữ cổ vật đang sở hữu trong ván, gộp hiệu ứng. Thuần logic.
 ## Mọi món ở đây có kind "co_vat" và tier 0..4 (VK.RELIC_TIER). Shop.item(id) tra được cả các món này.
 
+const Txt = preload("res://scripts/text.gd")
+
 const PATH := "res://data/relics.json"
 
 static var _all: Dictionary = {}
@@ -56,6 +58,15 @@ static func pairs() -> Dictionary:
 
 static func pair(id: String) -> Dictionary:
 	return pairs()[id]
+
+
+static func pair_name(id: String) -> String:
+	return Txt.t("name.pair." + id)
+
+
+## Mô tả cặp cộng hưởng (locale/vi.po, khoá relic_pair.<id>).
+static func pair_desc(id: String) -> String:
+	return Txt.t("relic_pair." + id)
 
 
 static func pairs_of(id: String) -> Array:

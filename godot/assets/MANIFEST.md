@@ -389,10 +389,13 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 
 | File | Nguồn | Ghi chú |
 |---|---|---|
+| `godot/assets/fonts/AlegreyaSans-Medium.ttf`, `AlegreyaSans-Bold.ttf` | github.com/google/fonts `ofl/alegreyasans`, chỉnh bằng `tools/make_fonts.py` | chữ thường, nút, nhãn trên sân, Thiên Bàn (`ui_base.gd` F_TEXT / F_TEXT_BOLD) từ 2026-12-22; giấy phép `OFL-AlegreyaSans.txt` |
+| `godot/assets/fonts/Alegreya-Variable.ttf` | github.com/google/fonts `ofl/alegreya` (`Alegreya[wght].ttf`), chỉnh bằng `tools/make_fonts.py` | tiêu đề, số đợt, tên bị động nổi (wght 700, `ui_base.gd` F_TITLE) từ 2026-12-22; giấy phép `OFL-Alegreya.txt` |
+| `godot/assets/fonts/Charm-Bold.ttf` | github.com/google/fonts `ofl/charm` | logo "Vạn Kiếp" (`ui_base.gd` F_LOGO) từ 2026-12-22; giấy phép `OFL-Charm.txt` |
 | `godot/assets/fonts/BeVietnamPro-Regular.ttf`, `BeVietnamPro-Bold.ttf` | github.com/google/fonts `ofl/bevietnampro` | không còn dùng làm chữ mặc định từ 2026-12-04 (giữ cho bản cũ); giấy phép `OFL-BeVietnamPro.txt` |
-| `godot/assets/fonts/NotoSerif-Variable.ttf` | github.com/google/fonts `ofl/notoserif` (`NotoSerif[wdth,wght].ttf`) | không còn dùng từ 2026-12-04 (tiêu đề chuyển sang Dancing Script); giấy phép `OFL-NotoSerif.txt` |
-| `godot/assets/fonts/PatrickHand-Regular.ttf` | github.com/google/fonts `ofl/patrickhand` | chữ giao diện mặc định từ UI thuỷ mặc 2026-12-04 (`ui_base.gd` F_HAND, bản làm đậm cho chữ đậm); giấy phép `OFL-PatrickHand.txt` |
-| `godot/assets/fonts/DancingScript-Variable.ttf` | github.com/google/fonts `ofl/dancingscript` (`DancingScript[wght].ttf`) | tiêu đề, logo, nút chính (wght 700, `serif_font` trong `ui_base.gd`); thay Noto Serif từ 2026-12-04; giấy phép `OFL-DancingScript.txt` |
+| `godot/assets/fonts/NotoSerif-Variable.ttf` | github.com/google/fonts `ofl/notoserif` (`NotoSerif[wdth,wght].ttf`) | không còn dùng từ 2026-12-22 (tiêu đề và tên bị động chuyển sang Alegreya); giấy phép `OFL-NotoSerif.txt` |
+| `godot/assets/fonts/PatrickHand-Regular.ttf` | github.com/google/fonts `ofl/patrickhand` | không còn dùng từ 2026-12-22 (thay bằng Alegreya Sans); giấy phép `OFL-PatrickHand.txt` |
+| `godot/assets/fonts/DancingScript-Variable.ttf` | github.com/google/fonts `ofl/dancingscript` (`DancingScript[wght].ttf`) | không còn dùng từ 2026-12-22 (thay bằng Alegreya và Charm); giấy phép `OFL-DancingScript.txt` |
 | `godot/assets/fonts/LilitaOne-Regular.ttf` | github.com/google/fonts `ofl/lilitaone` | số sát thương trên sân (`battle_view.gd` DAMAGE_FONT); giấy phép `OFL-LilitaOne.txt`. Font bitmap cũ `damage_numbers.fnt` không còn dùng |
 
 

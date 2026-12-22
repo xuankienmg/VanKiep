@@ -1,27 +1,20 @@
 extends RefCounted
 ## Mỗi ván nhận một bản sao luật. Mở Kiếp chỉ cho phép chọn, không tự tăng độ khó.
-const RANKS := {0:"Phàm Môn", 5:"Luyện Khí", 15:"Trúc Cơ", 30:"Kết Đan", 50:"Nguyên Anh", 70:"Hóa Thần", 90:"Luyện Hư", 100:"Đại Thừa", 109:"Phi Thăng"}
-const WAYS := {
-	"fate":["Thiên Cơ Đạo","Thêm 2 Cải vận mỗi đợt · Giá chiêu mộ +20%"],
-	"trade":["Thương Đạo","Giá hàng −30% · Thưởng đợt −20%"],
-	"body":["Bá Thể Đạo","Máu +40% · Tốc đánh và tốc hồi thường −15%"],
-	"arts":["Vạn Pháp Đạo","Thêm 1 bị động bẩm sinh · Mốc đột phá tăng 1 tu vi"],
-	"one":["Độc Tôn Đạo","Chân Truyền +100% máu và công · Tối đa 5 người"],
-	"array":["Trận Đạo","Hiệu quả trận pháp +80% · Ngoài trận giảm 15% công"],
-	"life":["Trường Sinh Đạo","Thắng hồi 1 linh mạch · Thưởng đợt và lãi −25%"],
-	"war":["Tu La Đạo","Công +40% · Không hồi linh mạch"]
-}
-const VARIANTS := {
-	"fate":"Hoàn thêm 2 linh thạch khi trượt",
-	"trade":"Món đầu mỗi đợt giảm thêm 2",
-	"body":"Toàn đội thêm 10 máu",
-	"arts":"Thêm 1 lựa chọn bị động",
-	"one":"Chân Truyền thêm 25% máu và công",
-	"array":"Các thế trận mạnh thêm 20 điểm %",
-	"life":"Linh mạch đầu ván và tối đa +2",
-	"war":"Toàn đội thêm 10% công"
-}
+## Mốc số nút đã mở của từng cảnh giới cây (tên: name.rank.<mốc>).
+const RANKS := [0, 5, 15, 30, 50, 70, 90, 100, 109]
+## Id các Đại Đạo. Chữ ở locale/vi.po: name.way.<id>, way.<id>, way_variant.<id>.
+const WAYS := ["fate", "trade", "body", "arts", "one", "array", "life", "war"]
 const MAX_REWARD := 150
+const Txt = preload("res://scripts/text.gd")
+
+
+static func way_name(id: String) -> String:
+	return Txt.t("name.way." + id)
+
+
+## Tên cảnh giới cây theo mốc trong RANKS.
+static func rank_name(threshold: int) -> String:
+	return Txt.t("name.rank.%d" % threshold)
 
 
 static func rank(peak: int) -> int:
@@ -33,11 +26,11 @@ static func rank(peak: int) -> int:
 
 
 static func progress(peak: int) -> String:
-	var title: String = RANKS[rank(peak)]
+	var title := rank_name(rank(peak))
 	for threshold in RANKS:
 		if threshold > peak:
-			return "%s · %d/%d → %s" % [title, peak, threshold, RANKS[threshold]]
-	return title + " · Viên mãn"
+			return Txt.t("ui.rank_progress", {"rank": title, "n": peak, "need": threshold, "next": rank_name(threshold)})
+	return Txt.t("ui.rank_max", {"rank": title})
 
 
 static func configure(meta, way: String, trials: Array, variant := false, ultimate := false) -> Dictionary:

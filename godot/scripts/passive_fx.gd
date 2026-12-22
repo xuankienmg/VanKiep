@@ -4,6 +4,7 @@ extends RefCounted
 ## chỉ phát sự kiện vfx cho lớp hiển thị (skill_vfx.gd), mô phỏng không đọc kết quả hình ảnh.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const EPS := 1e-6
 const VFX_MAX := 300 # trần số sự kiện vfx tồn đọng (bot chạy nhanh không có lớp hiển thị tiêu thụ)
 const C_YEL := Color(1.0, 0.84, 0.42)
@@ -127,7 +128,7 @@ static func callout(b, type: String, src) -> void:
 	if b.t < float(b.fxlast.get(key, -999.0)) + CALLOUT_CD:
 		return
 	b.fxlast[key] = b.t
-	b.add_fx(src.pos, VK.PASSIVES[sid].name, VK.EL_COLOR[src.el], -6.0, true, src.is_unit, src.row)
+	b.add_fx(src.pos, VK.passive_name(sid), VK.EL_COLOR[src.el], -6.0, true, src.is_unit, src.row)
 	var f: Dictionary = b.fx[b.fx.size() - 1]
 	# nhiều bị động cùng lúc trên một đệ tử: xếp tầng theo chiều cao nét bút (battle_view._draw_callout), không so le
 	var n := 0
@@ -343,12 +344,12 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 	if not transfer:
 		for e in fx(tgt, "dodge"):
 			if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
-				b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+				b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
 				emit(b, "dodge", tgt, tgt, 1.0)
 				return []
 		for e in fx(tgt, "alone_bonus"):
 			if is_alone(b, tgt, float(e.r)) and proc(tgt, e.src + ":alone", minf(float(VK.FX_CAPS.dodge), float(e.dodge))):
-				b.add_fx(tgt.pos, "né", C_YEL, 0.0, false, true, tgt.row)
+				b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
 				lang_ba(b, tgt, 1.0, true)
 				return []
 	var dr := 0.0
@@ -432,7 +433,7 @@ static func on_tk_cast(b, u) -> void:
 		for o in b.units:
 			if o != u and o.alive and b.dist(o, u) <= float(e.r) + EPS:
 				b.tk_cdr(o, float(e.secs))
-				b.add_fx(o.pos, "−%s giây hồi chiêu" % str(float(e.secs)).trim_suffix(".0").replace(".", ","), Color("acffdd"), -8.0, false, true, o.row)
+				b.add_fx(o.pos, Txt.t("fx.cdr", {"n": Txt.num(float(e.secs))}), Color("acffdd"), -8.0, false, true, o.row)
 				got = true
 		if got: # chỉ hình (battle_view._bk_update): hương đan toả quanh Đan sư
 			callout(b, "tk_ally_cdr", u)
@@ -731,7 +732,7 @@ static func heal_round(b, u, c: Array, low_mul: float) -> void:
 		for e in fx(u, "heal_crit"):
 			if proc(u, e.src + ":hcrit", eff_rate(u, e)):
 				base *= float(e.mult)
-				b.add_fx(o.pos, "Bạo!", C_YEL, -20.0, true, true, o.row)
+				b.add_fx(o.pos, Txt.t("fx.crit"), C_YEL, -20.0, true, true, o.row)
 				emit(b, "heal_crit", u, o, 1.0)
 				break
 		var amt: float = minf(base, o.max_hp - o.hp)

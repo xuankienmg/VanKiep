@@ -1,6 +1,6 @@
 # Cân bằng Vận Kiếp
 
-Cập nhật: 2026-12-05. Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
+Cập nhật: 2026-12-22 (mốc hiện hành ở cuối mục lịch sử; bảng mục 2 là mốc 2026-12-05). Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
 
 ## 1. Mục tiêu
 
@@ -355,3 +355,18 @@ Cây trống đạt mục tiêu (~20%); cây đầy vẫn quá dễ (mục tiêu
 Phường Thị v2 giai đoạn 1: giá × k theo đợt, thuế sưu tầm 0,15, thương nhân mỗi 3 đợt, Quầy Đan 3 ô, 5 đan mới theo cảnh giới, bot để dành tiền chờ thương nhân. Chưa đo — cần chạy lại `balance.gd`.
 
 2026-12-22: bỏ hệ số giá theo đợt (mọi món về giá gốc, chỉ cổ vật còn thuế sưu tầm); thương nhân chỉ bán cổ vật, Quầy Đan 10% ô ra cổ vật Phàm/Linh; Tuyển Tú thành cổ vật theo môn. Chưa đo. Thắng boss đợt 10/20 chọn 1 trong 3 cổ vật (thay quà miễn phí ở thương nhân).
+
+### Mốc hiện hành (2026-12-22, đã được chấp nhận)
+
+`main` f1b9089, không đổi núm: yêu ×3,8 / ×1,15, boss ×2,2 / ×1,65, `LATE_*` 10 / 0,4 / 0,2. Dùng `tests/bot.gd`, seed 1–300, chia seed chạy song song (cùng bot, núm và cách tính như `balance.gd`).
+
+| Phương án (có phẩm) | Thắng | Hợp/ván | Tu vi max | Kết Đan | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|---|
+| **Cây trống** | **7,3%** | 56,0 | 14,3 | 91,0% | 26,5 | 1,05 |
+| **Cây đầy** | **59,3%** | 63,7 | 14,9 | 97,7% | 29,8 | 0,58 |
+
+Người dùng chấp nhận mốc này dù cây trống dưới mục tiêu 15–25%. Ván thua dồn ở đợt 30: 204/278 (cây trống), 117/122 (cây đầy). Hai dòng tắt phẩm chưa đo.
+
+**Ba nút mở môn làm bot yếu đi:** trên seed 1–100, cây đầy thắng 56%; bỏ `tm.mon_ngu_thu`, `tm.mon_tran`, `tm.mon_khoi_loi` thì thắng 92% và hợp/ván tăng từ ~64 lên 110. Khả năng cao do 7 môn làm loãng bàn chiêu mộ nên khó trúng và khó gom đồng môn. Bot không dùng Chủ Môn, Định Quẻ nên người chơi có thể bị ảnh hưởng ít hơn. Sửa chỗ này thì cây đầy sẽ dễ lên nhiều: phải đo lại.
+
+**Sau mốc này (2026-12-22, chưa đo lại):** khoá nút Song Truyền (vốn không có tác dụng) và không bày / tặng Luyện Hư Đỉnh khi đã có Khí Vận Hanh Thông, trừ khi ghép được cặp với Bát Quái La Bàn (`Shop.relic_useful`). Cây trống không đổi; cây đầy có thể lệch nhẹ.

@@ -5,7 +5,7 @@
     "kind": "Bùa",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "+25% tốc đánh cả đội trong 2 trận",
+    "desc": "Cả đội đánh nhanh hơn 25% trong 2 trận.",
     "icon": "img/items/cuong_phong_phu.png"
   },
   {
@@ -14,7 +14,7 @@
     "kind": "Bùa",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "+30% công cả đội trong 2 trận",
+    "desc": "Cả đội tăng 30% công trong 2 trận.",
     "icon": "img/items/huyet_chien_phu.png"
   },
   {
@@ -23,7 +23,7 @@
     "kind": "Bùa",
     "rarity": "Thường",
     "price": 4.0,
-    "desc": "−50% Tạp khí trong 3 lần chiêu mộ",
+    "desc": "Trong 3 lần chiêu mộ tới, ô Tạp khí xuất hiện ít hơn một nửa.",
     "icon": "img/items/tu_khi_phu.png"
   },
   {
@@ -32,7 +32,7 @@
     "kind": "Bùa",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "Môn này ×2 tỉ lệ trên bàn trong 3 lần chiêu mộ",
+    "desc": "Trong 3 lần chiêu mộ tới, môn ghi trên bùa xuất hiện nhiều gấp đôi.",
     "icon": "img/items/nhat_mon_phu.png"
   },
   {
@@ -41,7 +41,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 3.0,
-    "desc": "+2 linh mạch (máu tông môn)",
+    "desc": "Hồi 2 linh mạch (máu của tông môn).",
     "icon": "img/items/hoi_linh_dan.png"
   },
   {
@@ -50,7 +50,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "+1 tu vi cho đệ tử đang chọn",
+    "desc": "Đệ tử đang chọn tăng 1 tu vi.",
     "icon": "img/items/tay_tuy_dan.png"
   },
   {
@@ -59,7 +59,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 6.0,
-    "desc": "Đệ tử Luyện Khí Viên Mãn đột phá Trúc Cơ",
+    "desc": "Giúp đệ tử Luyện Khí Viên Mãn đột phá lên Trúc Cơ.",
     "icon": "img/items/truc_co_dan.png"
   },
   {
@@ -68,7 +68,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 10.0,
-    "desc": "Đệ tử Trúc Cơ Viên Mãn đột phá Kết Đan",
+    "desc": "Giúp đệ tử Trúc Cơ Viên Mãn đột phá lên Kết Đan.",
     "icon": "img/items/ket_dan_dan.png"
   },
   {
@@ -77,7 +77,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 2.0,
-    "desc": "+30% công cả đội trận kế",
+    "desc": "Cả đội tăng 30% công trong trận kế tiếp.",
     "icon": "img/items/cuong_bao_dan.png"
   },
   {
@@ -86,7 +86,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 2.0,
-    "desc": "+30% máu cả đội trận kế",
+    "desc": "Cả đội tăng 30% máu tối đa trong trận kế tiếp.",
     "icon": "img/items/ho_the_dan.png"
   },
   {
@@ -95,7 +95,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 9.0,
-    "desc": "+2 tu vi cho đệ tử đang chọn (không vượt mốc Viên Mãn)",
+    "desc": "Đệ tử đang chọn tăng 2 tu vi, không vượt quá mốc Viên Mãn.",
     "icon": null
   },
   {
@@ -104,7 +104,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 6.0,
-    "desc": "+4 linh mạch (máu tông môn)",
+    "desc": "Hồi 4 linh mạch (máu của tông môn).",
     "icon": null
   },
   {
@@ -113,7 +113,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "+50% công cả đội trận kế",
+    "desc": "Cả đội tăng 50% công trong trận kế tiếp.",
     "icon": null
   },
   {
@@ -122,7 +122,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 5.0,
-    "desc": "+50% máu cả đội trận kế",
+    "desc": "Cả đội tăng 50% máu tối đa trong trận kế tiếp.",
     "icon": null
   },
   {
@@ -131,7 +131,7 @@
     "kind": "Đan dược",
     "rarity": "Thường",
     "price": 14.0,
-    "desc": "+3 tu vi cho đệ tử đang chọn (không vượt mốc Viên Mãn)",
+    "desc": "Đệ tử đang chọn tăng 3 tu vi, không vượt quá mốc Viên Mãn.",
     "icon": null
   },
   {
@@ -140,7 +140,7 @@
     "kind": "Đệ tử",
     "rarity": "Thường",
     "price": 6.0,
-    "desc": "Nhận ngay 1 đệ tử tu vi 1",
+    "desc": "Nhận ngay 1 đệ tử có 1 tu vi.",
     "icon": "img/items/de_tu_luyen_khi.png"
   },
   {
@@ -149,7 +149,7 @@
     "kind": "Đệ tử",
     "rarity": "Hiếm",
     "price": 14.0,
-    "desc": "Nhận ngay 1 đệ tử tu vi 3",
+    "desc": "Nhận ngay 1 đệ tử có 3 tu vi.",
     "icon": "img/items/de_tu_tu_vi_3.png"
   },
   {
@@ -158,7 +158,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "+20% tốc đánh Kiếm tu",
+    "desc": "Kiếm tu đánh nhanh hơn 20%.",
     "icon": "img/items/kiem_y_phu.png"
   },
   {
@@ -167,7 +167,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "+25% máu Thể tu",
+    "desc": "Thể tu tăng 25% máu tối đa.",
     "icon": "img/items/kim_cang_phu.png"
   },
   {
@@ -176,7 +176,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "+1 tầm Lôi phù sư",
+    "desc": "Lôi phù sư đánh xa thêm 1 ô.",
     "icon": "img/items/loi_an.png"
   },
   {
@@ -185,7 +185,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "+30% hồi máu của Đan sư",
+    "desc": "Đan sư hồi máu cho đồng đội nhiều hơn 30%.",
     "icon": "img/items/dan_huong_phu.png"
   },
   {
@@ -194,7 +194,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "+3 linh thạch thưởng mỗi đợt",
+    "desc": "Cuối mỗi đợt nhận thêm 3 linh thạch.",
     "icon": "img/items/tu_linh_tran.png"
   },
   {
@@ -203,7 +203,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Khí vận chỉ cần 1 lần trượt",
+    "desc": "Chỉ cần chiêu mộ trượt 1 lần (thay vì 2 lần liên tiếp) là lần sau chắc trúng.",
     "icon": "img/items/luyen_hu_dinh.png"
   },
   {
@@ -212,7 +212,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "+10% công cả đội",
+    "desc": "Cả đội tăng 10% công.",
     "icon": "img/items/huyen_thiet_lenh.png"
   },
   {
@@ -221,7 +221,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "+15% máu cả đội",
+    "desc": "Cả đội tăng 15% máu tối đa.",
     "icon": "img/items/thanh_moc_tam.png"
   },
   {
@@ -230,7 +230,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "−30% giá chiêu mộ",
+    "desc": "Giá mỗi lần chiêu mộ giảm 30%.",
     "icon": "img/items/bat_quai_la_ban.png"
   },
   {
@@ -239,7 +239,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "+20% công Ngự Thú sư",
+    "desc": "Ngự Thú sư tăng 20% công.",
     "icon": "img/items/linh_thu_phu.png"
   },
   {
@@ -248,7 +248,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "+25% máu Trận sư",
+    "desc": "Trận sư tăng 25% máu tối đa.",
     "icon": "img/items/tran_ky.png"
   },
   {
@@ -257,7 +257,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "+20% tốc đánh Khôi Lỗi sư",
+    "desc": "Khôi Lỗi sư đánh nhanh hơn 20%.",
     "icon": "img/items/co_quan_phu.png"
   },
   {
@@ -266,7 +266,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 5.0,
-    "desc": "+2 linh thạch thưởng mỗi đợt",
+    "desc": "Cuối mỗi đợt nhận thêm 2 linh thạch.",
     "icon": "img/items/ngu_de_tien.png"
   },
   {
@@ -275,7 +275,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "+8% máu cả đội",
+    "desc": "Cả đội tăng 8% máu tối đa.",
     "icon": "img/items/thiet_giap_phien.png"
   },
   {
@@ -284,7 +284,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "+10% tốc đánh cả đội",
+    "desc": "Cả đội đánh nhanh hơn 10%.",
     "icon": "img/items/phong_hanh_ngoc.png"
   },
   {
@@ -293,7 +293,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 12.0,
-    "desc": "+20% sát thương khắc hành",
+    "desc": "Đánh yêu bị hành của đệ tử khắc: gây thêm 20% sát thương.",
     "icon": "img/items/ngu_hanh_chau.png"
   },
   {
@@ -302,7 +302,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 12.0,
-    "desc": "−15% hồi chiêu tuyệt kĩ",
+    "desc": "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 15%.",
     "icon": "img/items/tinh_tam_huong.png"
   },
   {
@@ -311,7 +311,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Thua đợt mất ít hơn 1 linh mạch (tối thiểu 1)",
+    "desc": "Khi thua đợt, mất ít hơn 1 linh mạch nhưng vẫn mất ít nhất 1.",
     "icon": "img/items/ho_son_dai_tran.png"
   },
   {
@@ -320,7 +320,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Lãi cuối đợt +1 mỗi 15 linh thạch đang giữ, tối đa +5",
+    "desc": "Cuối mỗi đợt, nhận thêm 1 linh thạch cho mỗi 15 linh thạch đang giữ, tối đa 5.",
     "icon": "img/items/tu_bao_bon.png"
   },
   {
@@ -329,7 +329,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 9.0,
-    "desc": "Đan buff (Cuồng Bạo, Hộ Thể) kéo dài thêm 1 trận",
+    "desc": "Cuồng Bạo Đan và Hộ Thể Đan có tác dụng thêm 1 trận.",
     "icon": "img/items/ngoc_tinh_binh.png"
   },
   {
@@ -338,7 +338,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 16.0,
-    "desc": "+1 giới hạn đệ tử (chung trần MAX_UNITS_CAP)",
+    "desc": "Được đưa thêm 1 đệ tử vào trận, tối đa 10 người.",
     "icon": "img/items/chieu_hien_lenh.png"
   },
   {
@@ -347,7 +347,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Đệ tử từ Kết Đan +20% công và máu",
+    "desc": "Đệ tử đã Kết Đan tăng 20% công và máu tối đa.",
     "icon": "img/items/ket_dan_bao_luc.png"
   },
   {
@@ -356,7 +356,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Đòn thường hồi 3% sát thương gây ra",
+    "desc": "Mỗi đòn đánh thường hồi cho người đánh lượng máu bằng 3% sát thương gây ra.",
     "icon": "img/items/huyet_ngoc_boi.png"
   },
   {
@@ -365,7 +365,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 16.0,
-    "desc": "+15% sát thương tuyệt kĩ",
+    "desc": "Tuyệt kĩ của cả đội gây thêm 15% sát thương.",
     "icon": "img/items/thien_loi_chung.png"
   },
   {
@@ -374,7 +374,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 18.0,
-    "desc": "Đệ tử chiêu mộ mới +1 tu vi",
+    "desc": "Đệ tử mới chiêu mộ có thêm 1 tu vi.",
     "icon": "img/items/van_ly_phu_do.png"
   },
   {
@@ -383,7 +383,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Thể tu và Trận sư giảm 12% sát thương nhận",
+    "desc": "Thể tu và Trận sư nhận ít hơn 12% sát thương.",
     "icon": "img/items/thiet_ky_lan.png"
   },
   {
@@ -392,7 +392,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 24.0,
-    "desc": "Trận có đủ 5 hành trong đội: +20% công và máu cả đội",
+    "desc": "Đội ra trận có đủ 5 hành: cả đội tăng 20% công và máu tối đa.",
     "icon": "img/items/thai_cuc_do.png"
   },
   {
@@ -401,7 +401,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 22.0,
-    "desc": "Đòn thường đầu tiên mỗi trận của mỗi đệ tử ×3",
+    "desc": "Mỗi trận, đòn đánh thường đầu tiên của mỗi đệ tử gây gấp 3 sát thương.",
     "icon": "img/items/pha_quan_kiem.png"
   },
   {
@@ -410,7 +410,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 26.0,
-    "desc": "Thắng đợt: +1 tu vi cho 1 đệ tử tu vi thấp nhất chưa Viên Mãn",
+    "desc": "Mỗi khi thắng đợt, đệ tử tu vi thấp nhất (chưa Viên Mãn) được thêm 1 tu vi.",
     "icon": "img/items/kim_dan_lo.png"
   },
   {
@@ -419,7 +419,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 22.0,
-    "desc": "+25% sát thương lên boss",
+    "desc": "Cả đội gây thêm 25% sát thương lên boss.",
     "icon": "img/items/cuu_thien_thap.png"
   },
   {
@@ -428,7 +428,7 @@
     "kind": "Cổ vật",
     "rarity": "Hỗn Độn",
     "price": 0.0,
-    "desc": "Mỗi trận mỗi đệ tử hồi sinh 1 lần với 30% máu",
+    "desc": "Mỗi trận, mỗi đệ tử gục lần đầu sẽ sống lại với 30% máu.",
     "icon": "img/items/hon_don_chung.png"
   },
   {
@@ -437,7 +437,7 @@
     "kind": "Cổ vật",
     "rarity": "Hỗn Độn",
     "price": 0.0,
-    "desc": "Mọi chỉ số % của cổ vật khác +25% (không tính cặp, không tính chỉ số số nguyên)",
+    "desc": "Hiệu ứng tính theo % của các cổ vật khác mạnh thêm 25% (không tính cộng hưởng).",
     "icon": "img/items/ban_co_phu.png"
   }
 ]

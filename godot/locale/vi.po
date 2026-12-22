@@ -1,0 +1,6036 @@
+# Vận Kiếp: toàn bộ chữ trong game, tiếng Việt (bản gốc). Cách sửa và thêm ngôn ngữ: docs/dich.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: Van Kiep\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# ==== Định dạng chung ====
+
+#. Định dạng chung · Dấu thập phân
+msgid "fmt.decimal"
+msgstr ","
+
+#. Định dạng chung
+msgid "fmt.seconds"
+msgstr "{n} giây"
+
+# ==== Bị động ====
+
+#. Bị động
+msgid "passive.extra_strike"
+msgstr "Khoảng mỗi {n} lần đánh, tung thêm một đòn gây {dmg} sát thương."
+
+#. Bị động
+msgid "passive.bounce"
+msgstr "Đòn đánh nảy sang {n} yêu khác, gây {dmg} sát thương ban đầu."
+
+#. Bị động
+msgid "passive.chain"
+msgstr "Đòn đánh lan sang {n} yêu gần mục tiêu, mỗi yêu chịu {dmg} sát thương ban đầu."
+
+#. Bị động
+msgid "passive.crit"
+msgstr "Khoảng mỗi {n} lần đánh, có một đòn bạo kích gây sát thương gấp {mult} lần."
+
+#. Bị động
+msgid "passive.pierce"
+msgstr "Cứ {n} đòn đánh, có một đòn xuyên qua mọi yêu cùng hàng, gây {dmg} sát thương."
+
+#. Bị động
+msgid "passive.blast"
+msgstr "Cứ {n} đòn đánh, có một đòn phát nổ trong bán kính {r} ô, gây {dmg} sát thương."
+
+#. Bị động
+msgid "passive.stun_on_hit"
+msgstr "Khoảng mỗi {n} lần đánh, làm mục tiêu choáng {dur} giây. Boss chỉ choáng {boss} giây."
+
+#. Bị động
+msgid "passive.slow_override"
+msgstr "Đòn đánh làm chậm mục tiêu {pct}."
+
+#. Bị động
+msgid "passive.thorns_pct"
+msgstr "Phản lại kẻ tấn công {pct} sát thương phải chịu."
+
+#. Bị động
+msgid "passive.thorns_flat"
+msgstr "Khoảng mỗi {n} lần bị đánh, gây {dmg} sát thương cho kẻ tấn công và làm chậm kẻ đó."
+
+#. Bị động
+msgid "passive.shield_start"
+msgstr "Đầu trận, nhận khiên bằng {pct} máu tối đa."
+
+#. Bị động
+msgid "passive.dodge"
+msgstr "Khoảng mỗi {n} lần bị tấn công, né được một đòn."
+
+#. Bị động
+msgid "passive.regen"
+msgstr "Mỗi giây hồi {pct}% máu tối đa."
+
+#. Bị động
+msgid "passive.on_hit_heal"
+msgstr "Mỗi đòn đánh trúng hồi cho bản thân {hp} máu."
+
+#. Bị động
+msgid "passive.bonus_vs_status"
+msgstr "Gây thêm {pct} sát thương lên yêu đang bị choáng hoặc bị làm chậm."
+
+#. Bị động
+msgid "passive.execute"
+msgstr "Gây thêm {pct} sát thương lên yêu còn dưới {hp} máu."
+
+#. Bị động
+msgid "passive.aura_aspd"
+msgstr "Bản thân và đồng môn trong {r} ô tăng {pct} tốc đánh."
+
+#. Bị động
+msgid "passive.heal_speed"
+msgstr "Hồi máu cho đồng đội thường xuyên hơn {pct}."
+
+#. Bị động
+msgid "passive.heal_targets"
+msgstr "Mỗi lần hồi máu, có thể hồi cho tối đa {n} người."
+
+#. Bị động
+msgid "passive.heal_crit"
+msgstr "Khoảng mỗi {n} lần hồi máu, có một lần hồi gấp {mult} lần bình thường."
+
+#. Bị động
+msgid "passive.heal_hot"
+msgstr "Người được hồi máu tiếp tục hồi {hp} máu mỗi giây trong {dur} giây."
+
+#. Bị động
+msgid "passive.heal_dr"
+msgstr "Người được hồi máu nhận ít hơn {pct} sát thương trong {dur} giây."
+
+#. Bị động
+msgid "passive.team_shield_pulse"
+msgstr "Cứ {every} giây, bản thân và đồng đội trong tầm đánh nhận khiên chặn {amt} sát thương. Khiên tăng theo tu vi."
+
+#. Bị động
+msgid "passive.wave_buff"
+msgstr "Trong {dur} giây đầu trận, tăng {pct} công và lượng máu hồi."
+
+#. Bị động
+msgid "passive.on_kill_heal"
+msgstr "Mỗi khi một yêu bị hạ, bản thân hồi {pct} máu tối đa."
+
+#. Bị động
+msgid "passive.hit_slow_attacker"
+msgstr "Kẻ tấn công bị làm chậm {pct} trong {dur} giây."
+
+#. Bị động
+msgid "passive.aura_power"
+msgstr "Bản thân và đồng đội trong {r} ô tăng {pct} công và lượng máu hồi."
+
+#. Bị động
+msgid "passive.low_hp_dr"
+msgstr "Khi còn dưới {hp} máu, nhận ít hơn {pct} sát thương."
+
+#. Bị động
+msgid "passive.poison_on_hit"
+msgstr "Đòn đánh gây độc, khiến mục tiêu mất {hp} máu mỗi giây (tăng theo tu vi) trong {dur} giây."
+
+#. Bị động
+msgid "passive.weaken_aura"
+msgstr "Yêu trong {r} ô gây ít hơn {pct} sát thương."
+
+#. Bị động
+msgid "passive.splash_up"
+msgstr "Đòn nổ lan của Lôi phù sư rộng thêm {r} ô và gây thêm {pct} sát thương."
+
+#. Bị động
+msgid "passive.first_strike"
+msgstr "Đòn đầu tiên đánh trúng mỗi yêu gây thêm {pct} sát thương."
+
+#. Bị động
+msgid "passive.guard_behind"
+msgstr "Đồng đội đứng phía sau, cách tối đa {r} ô và lệch tối đa {depth} hàng, nhận ít hơn {pct} sát thương."
+
+#. Bị động
+msgid "passive.tk_cast_heal"
+msgstr "Khi dùng tuyệt kĩ, hồi {pct} máu tối đa và nhận khiên bằng {pct} máu tối đa."
+
+#. Bị động
+msgid "passive.kin_bond_crit"
+msgstr "Mỗi đồng môn trong {r} ô tăng {crit}% tỉ lệ bạo kích cho bản thân, tính tối đa {max} người. Đòn bạo kích gây sát thương gấp {mult} lần."
+
+#. Bị động
+msgid "passive.kin_bond"
+msgstr "Mỗi đồng môn trong {r} ô giúp bản thân tăng {atk} công và nhận ít hơn {dr} sát thương, tính tối đa {max} người."
+
+#. Bị động
+msgid "passive.tk_charge_on_hurt"
+msgstr "Cứ mất {step} máu tối đa, tuyệt kĩ hồi nhanh hơn {secs} giây."
+
+#. Bị động
+msgid "passive.alone_bonus"
+msgstr "Khi không có đồng đội nào trong {r} ô, tăng {dodge} tỉ lệ né và {aspd} tốc đánh."
+
+#. Bị động
+msgid "passive.tk_execute"
+msgstr "Tuyệt kĩ hạ ngay yêu thường còn dưới {hp} máu. Mỗi yêu bị tuyệt kĩ hạ giảm {refund} thời gian hồi chiêu, tối đa {cap} mỗi lần dùng."
+
+#. Bị động
+msgid "passive.tk_charge_stacks"
+msgstr "Mỗi đòn đánh thường tích 1 lôi ấn, tối đa {max}. Khi dùng tuyệt kĩ, mỗi lôi ấn tăng {pct}% sát thương tuyệt kĩ rồi biến mất."
+
+#. Bị động
+msgid "passive.kin_link"
+msgstr "Khi có Lôi phù sư khác trong {r} ô, cứ {every} giây một tia sét nối hai người. Yêu trên đường sét chịu sát thương bằng {dmg} công."
+
+#. Bị động
+msgid "passive.tk_ally_cdr"
+msgstr "Khi dùng tuyệt kĩ, tuyệt kĩ của đồng đội trong {r} ô hồi nhanh hơn {secs} giây."
+
+#. Bị động
+msgid "passive.lo_power"
+msgstr "Khi Đan sư dùng tuyệt kĩ, đồng đội xung quanh tăng {pct} công trong {dur} giây. Với Tụ Linh Trận, hiệu ứng tính quanh tâm trận."
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.atk"
+msgstr "+{n} công"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.hp"
+msgstr "+{n} máu"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.heal"
+msgstr "+{n} hồi máu"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.aspd_pct"
+msgstr "+{n}% tốc đánh"
+
+#. Bị động
+msgid "passive.inherited"
+msgstr "kế thừa: không cộng chỉ số"
+
+#. Bị động
+msgid "passive.tip_head"
+msgstr "Mạnh dần theo cảnh giới:"
+
+#. Bị động
+msgid "passive.tip_stat"
+msgstr "Chỉ số chỉ cộng khi cùng môn; kế thừa từ môn khác chỉ có hiệu ứng."
+
+# ==== Tuyệt kĩ: cơ chế Hoá ====
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.puppet_guard"
+msgstr "Máu của khôi lỗi hộ vệ tăng {pct}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.puppet_archer"
+msgstr "Mỗi phát bắn của khôi lỗi gây thêm {pct} sát thương."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.overdrive"
+msgstr "Kéo dài thêm {dur} giây. Khôi lỗi nhận ít hơn {dr} sát thương thay vì {old}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.tame"
+msgstr "Cơ hội thu phục gốc tăng từ {old} lên {pct}. Cơ hội sau khi cộng mọi tăng lực tối đa là 90%."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.hunt"
+msgstr "Linh hồ săn đuổi mục tiêu trong {dur} giây. Trong lúc đó, đòn đánh thường của linh hồ gây thêm {pct} sát thương."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.stampede"
+msgstr "Sau {t} giây, đàn thú thứ hai lao qua cùng đường, gây {dmg} sát thương của đàn đầu và làm choáng {stun} giây."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.soul_link"
+msgstr "Nối tối đa {n} yêu. Khi một yêu bị nối gục, các yêu còn lại choáng {stun} giây. Boss chỉ choáng nửa thời gian."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.mark"
+msgstr "Khi mục tiêu gục, ấn nhảy sang một yêu khác trong {r} ô và giữ thời gian còn lại."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.substitute"
+msgstr "Khi khôi lỗi vỡ, yêu trong {r} ô quanh người được cứu choáng {stun} giây. Boss chỉ choáng nửa thời gian."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.bomb"
+msgstr "Sau {t} giây, {n} khôi lỗi con rơi xuống các yêu gần tâm nổ nhất trong {reach} ô. Mỗi con nổ trong bán kính {r} ô, gây sát thương bằng {dmg} công."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.merge"
+msgstr "Khi hết hợp thể, linh hồ vồ yêu gần nhất, gây sát thương bằng {mult} lần công."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.devour"
+msgstr "Nếu chiêu này hạ được yêu, giảm {refund} thời gian hồi chiêu. Tổng mức giảm từ mọi nguồn tối đa {cap} mỗi lần dùng."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.roar"
+msgstr "Sau {t} giây, gầm thêm một lần, gây {dmg} sát thương của lần đầu và làm choáng {stun} giây."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.guard"
+msgstr "Khi khiên vỡ hoặc hết hạn, gây nổ trong bán kính {r} ô. Sát thương bằng {pct} lượng sát thương khiên đã chặn."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.dash"
+msgstr "Kéo các yêu thường trúng chiêu về điểm dừng rồi gây nổ trong bán kính {r} ô. Vụ nổ gây {dmg} sát thương ban đầu."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sky_strike"
+msgstr "Giáng {n} kiếm lên tối đa {n} yêu nhiều máu nhất. Mỗi kiếm gây {dmg} sát thương gốc. Nếu có ít yêu hơn số kiếm, kiếm dư đánh lại các yêu đó và gây {extra} sát thương gốc."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sword_array_follow"
+msgstr "Kiếm trận đi theo mục tiêu và có bán kính gấp {k} lần. Khi mục tiêu bị hạ, trận đứng yên."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sword_array"
+msgstr "Bán kính kiếm trận tăng từ {old} lên {r} ô."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.six_beams"
+msgstr "Dồn cả {n} đạo kiếm khí vào yêu gần nhất. Nếu cả {n} đạo đều trúng, đạo cuối gây sát thương gấp {k} lần."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.net"
+msgstr "Khi mục tiêu bị hạ, lưới sét lan sang một yêu trong bán kính {r} ô và kéo dài nửa thời gian. Mỗi lưới chỉ lan một lần."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.field"
+msgstr "Mỗi nhịp kéo yêu về tâm trận {pull} ô, riêng boss {boss} ô. Đổi lại, sát thương mỗi nhịp giảm {less}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.smite"
+msgstr "Tia sét thứ hai đánh yêu nhiều máu nhất còn lại, gây {dmg} sát thương của tia đầu."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.buff"
+msgstr "Người được cường hóa hồi {hp} máu tối đa mỗi giây. Khi hết hạn, hiệu ứng chuyển sang một đồng đội trong bán kính {r} ô và kéo dài nửa thời gian."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.heal_array"
+msgstr "Mỗi nhịp hồi máu cũng gây sát thương cho yêu trong trận, bằng {pct} lượng máu hồi."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.debuff"
+msgstr "Yêu bị suy yếu nhận thêm {pct} sát thương từ mọi nguồn."
+
+# ==== Tuyệt kĩ: hiệu ứng ====
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.puppet_guard"
+msgstr "Gọi một khôi lỗi hộ vệ ra tuyến đầu trong {dur} giây, thu hút yêu thường trong 2 ô. Khôi lỗi có máu bằng {hp} máu tối đa của chủ, mỗi đòn gây sát thương bằng {dmg} công của chủ. Gọi lại sẽ thay thế con cũ."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.puppet_archer"
+msgstr "Gọi một khôi lỗi xạ thủ ở tuyến sau trong {dur} giây, bắn mỗi 0,7 giây. Khôi lỗi có máu bằng {hp} máu tối đa của chủ, mỗi phát gây sát thương bằng {dmg} công của chủ. Gọi lại sẽ thay thế con cũ."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.overdrive"
+msgstr "Trong {dur} giây, mọi khôi lỗi phe ta tăng {atk} công và nhận ít hơn {dr} sát thương. Khôi lỗi mới gọi cũng được hưởng."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.tame"
+msgstr "Có {pct} cơ hội thu phục yêu thường gần nhất trong {r} ô. Yêu bị thu phục chiến đấu cho đội trong {dur} giây, sau đó trở về phe địch nếu còn sống. Thu phục thất bại vẫn phải chờ hồi chiêu."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.soul_link"
+msgstr "Nối tơ tối đa {n} yêu gần nhất trong tầm đánh, gây sát thương bằng {dmg} công cho mỗi con. Trong {dur} giây, khi một yêu bị nối trúng đòn, các yêu còn lại chịu {share} sát thương đó. Boss chỉ chịu một nửa phần này."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.mark"
+msgstr "Linh hồ vồ yêu nhiều máu nhất, ưu tiên boss trong tầm đánh cộng thêm {extra} ô. Cú vồ gây sát thương bằng {mult} lần công. Trong {dur} giây, mục tiêu nhận thêm {amp} sát thương từ mọi nguồn."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.substitute"
+msgstr "Trong {dur} giây, gắn khôi lỗi thế thân cho đồng đội có tỉ lệ máu thấp nhất. Khi người đó hết máu lần đầu, khôi lỗi vỡ thay. Người đó còn {keep} máu tối đa và miễn sát thương trong {inv} giây."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.bomb"
+msgstr "Thả khôi lỗi chạy vào nơi đông yêu nhất trong tầm đánh cộng thêm {extra} ô, rồi phát nổ. Vụ nổ gây sát thương bằng {dmg} công cho mọi yêu trong bán kính {r} ô. Khôi lỗi có máu bằng {hp} máu tối đa của chủ và nổ tại chỗ nếu bị hạ giữa đường."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.merge"
+msgstr "Linh hồ nhập vào chủ nhân trong {dur} giây. Chủ nhân nhận +{atk} công, +{aspd} tốc đánh và hồi máu bằng {leech} sát thương gây ra. Sau đó linh hồ trở lại sân với đầy máu."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.devour"
+msgstr "Cắn yêu ít máu nhất trong tầm đánh, gây sát thương bằng {mult} lần công. Nếu hạ được yêu, chủ nhân và linh hồ tăng {atk} công đến hết trận, cộng dồn tối đa {max} lần."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.hunt"
+msgstr "Linh hồ vồ yêu ít máu nhất, gây sát thương bằng {mult} lần công, rồi tập trung đánh mục tiêu đó trong {dur} giây."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.stampede"
+msgstr "Đàn linh thú lao thẳng {r} ô về phía trước trên một dải rộng {w} ô. Yêu trúng đòn chịu {dmg} sát thương (tăng theo tu vi) và choáng {stun} giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.roar"
+msgstr "Yêu trong bán kính {r} ô chịu {dmg} sát thương (tăng theo tu vi) và choáng {stun} giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.guard"
+msgstr "Trong {dur} giây, nhận khiên bằng {shield} máu tối đa, nhận ít hơn {dr} sát thương và buộc yêu trong bán kính {r} ô tấn công mình."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.dash"
+msgstr "Lao tới yêu gần nhất trong {reach} ô, gây sát thương bằng {mult} lần công và đẩy lùi mục tiêu. Yêu cùng hàng, đứng sau mục tiêu tối đa {r} ô, chịu {pierce} sát thương của đòn này."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sky_strike_many"
+msgstr "Giáng {n} kiếm lên các yêu nhiều máu nhất."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sky_strike"
+msgstr "Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng {mult} lần công."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sword_array_confine"
+msgstr "Dựng kiếm trận bán kính {r} ô trong {dur} giây. Yêu trong trận không thoát ra được và bị làm chậm {slow}. Cứ {every} giây, kiếm trận chém lần lượt một yêu, gây sát thương bằng {mult} lần công."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sword_array"
+msgstr "Dựng kiếm trận bán kính {r} ô trong {dur} giây. Yêu trong trận bị làm chậm {slow}. Cứ {every} giây, kiếm trận chém một yêu, gây sát thương bằng {mult} lần công."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.six_beams"
+msgstr "Phóng {n} đạo kiếm khí trong tầm đánh cộng thêm {extra} ô. Mỗi đạo gây sát thương bằng {mult} lần công, rồi xuyên tới một yêu phía sau và gây {pierce} sát thương ban đầu."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.net"
+msgstr "Đánh tối đa {n} yêu trong tầm đánh. Mỗi yêu chịu {dmg} sát thương (tăng theo tu vi) và bị làm chậm {slow} trong {dur} giây. Yêu đánh xa chịu sát thương gấp {ranged} lần."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.field"
+msgstr "Tạo trận pháp bán kính {r} ô trong {dur} giây. Cứ {every} giây, yêu trong trận chịu {dmg} sát thương (tăng theo tu vi) và bị làm chậm {slow}."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.smite"
+msgstr "Tụ sét {windup} giây rồi đánh yêu nhiều máu nhất trong tầm đánh cộng thêm {extra} ô. Tia sét gây sát thương bằng {mult} lần công và làm choáng {stun} giây. Boss chỉ choáng nửa thời gian. Yêu khác trong bán kính {r} ô chịu {splash} sát thương đó."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.buff"
+msgstr "Cường hóa {n} đồng đội có công cao nhất trong bán kính {r} ô. Họ nhận +{atk} công và +{aspd} tốc đánh trong {dur} giây."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.heal_array"
+msgstr "Tạo vùng hồi máu bán kính {r} ô trong {dur} giây. Đồng đội bên trong hồi {hp} máu mỗi giây (tăng theo tu vi)."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.debuff"
+msgstr "Yêu trong bán kính {r} ô bị giảm {pct} công, tốc chạy và tốc đánh trong {dur} giây. Boss chỉ bị giảm một nửa mức này."
+
+#. Tuyệt kĩ: hiệu ứng · Câu nối sau hiệu ứng tuyệt kĩ của Ngự Thú sư
+msgid "skill.school.thu"
+msgstr "Gọi thêm một linh hồ trong 5 giây."
+
+#. Tuyệt kĩ: hiệu ứng · Câu nối sau hiệu ứng tuyệt kĩ của Trận sư
+msgid "skill.school.tran"
+msgstr "Bản thân và đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.text"
+msgstr "Hồi chiêu {cd} giây. {effect}"
+
+# ==== Tuyệt kĩ: thẻ tăng lực ====
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.lv"
+msgstr "Tuyệt kĩ lên một bậc: mạnh thêm {pow} và hồi chiêu nhanh hơn {cd}. Chỉ nhận được một lần."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.cd"
+msgstr "Giảm {pct} thời gian hồi chiêu. Đầu trận, dùng tuyệt kĩ sớm hơn {secs} giây."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.first_power"
+msgstr "Lần dùng tuyệt kĩ đầu tiên trong trận mạnh gấp {k} lần."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.crit"
+msgstr "Tuyệt kĩ có {rate} cơ hội gây sát thương gấp {k} lần."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.default"
+msgstr "Tăng {pct} sát thương tuyệt kĩ."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.guard"
+msgstr "Tăng {pct} lượng khiên nhận được."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.heal_array"
+msgstr "Tăng {pct} lượng máu hồi."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.soul_link"
+msgstr "Tăng {pct} sát thương và phần sát thương lan sang yêu cùng bị nối. Phần lan tối đa 50%."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.mark"
+msgstr "Tăng {pct} sát thương đòn vồ."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.substitute"
+msgstr "Tăng {pct} lượng máu giữ lại khi được cứu."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.bomb"
+msgstr "Tăng {pct} máu khôi lỗi và sát thương nổ."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.merge"
+msgstr "Tăng {pct} mức cộng công và tốc đánh."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.puppet"
+msgstr "Tăng {pct} máu và sát thương của khôi lỗi."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.overdrive"
+msgstr "Tăng {pct} mức cộng công cho khôi lỗi."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.tame"
+msgstr "Tăng {pct} cơ hội thu phục. Cơ hội tối đa là 90%."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.buff"
+msgstr "Tăng {pct} mức cộng công và tốc đánh."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.debuff"
+msgstr "Tăng {pct} mức giảm công, tốc chạy và tốc đánh của yêu."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.default"
+msgstr "Tăng {pct} bán kính và thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.soul_link"
+msgstr "Nối thêm 1 yêu. Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.mark"
+msgstr "Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.substitute"
+msgstr "Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.merge"
+msgstr "Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.puppet"
+msgstr "Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.overdrive"
+msgstr "Tăng {pct} thời gian duy trì."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.bomb"
+msgstr "Tăng {pct} bán kính nổ."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.tame"
+msgstr "Tăng {pct} tầm thu phục."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.stampede"
+msgstr "Tăng {pct} quãng đường đàn thú lao tới."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.roar"
+msgstr "Tăng {pct} bán kính."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.dash"
+msgstr "Tăng {pct} tầm lao và tầm xuyên."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.net"
+msgstr "Đánh thêm 1 yêu. Tăng {pct} thời gian làm chậm."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.smite"
+msgstr "Tăng {pct} bán kính sét lan."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.buff"
+msgstr "Cường hóa thêm 1 đồng đội. Tăng {pct} bán kính và thời gian duy trì."
+
+# ==== Tuyệt kĩ: câu ngắn khi xem trước ====
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.sky_strike_many"
+msgstr "Mỗi kiếm gây sát thương bằng {mult} lần công. Kiếm dư đánh lại các yêu đó, gây {extra} lần công."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.soul_link"
+msgstr "Mỗi yêu chịu {dmg} công, lan {share} sát thương."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.guard"
+msgstr "Khiên bằng {v} máu tối đa."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.substitute"
+msgstr "Giữ lại {v} máu tối đa."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.bomb"
+msgstr "Vụ nổ gây {v} công."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.debuff"
+msgstr "Giảm {v} công, tốc chạy và tốc đánh."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.heal_array"
+msgstr "Hồi {v} máu mỗi giây (tăng theo tu vi)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.tame"
+msgstr "Cơ hội thu phục {v}."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.damage"
+msgstr "{v} sát thương (tăng theo tu vi)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.field"
+msgstr "{v} sát thương mỗi nhịp (tăng theo tu vi)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.six_beams"
+msgstr "{v} lần công mỗi đạo."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.sword_array"
+msgstr "{v} lần công mỗi nhịp."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.default"
+msgstr "{v} lần công."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.buff"
+msgstr "+{atk} công và +{aspd} tốc đánh."
+
+# ==== Tuyệt kĩ: nhãn khi xem trước và chọn thẻ ====
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first"
+msgstr "Dùng lần đầu sau {n} giây."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first_power"
+msgstr "Tiên Cơ · Lần đầu dùng chiêu: {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.crit"
+msgstr "Bạo Phát · Khi bạo kích ({rate}): {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa"
+msgstr "◈ Hoá · {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_follow"
+msgstr "Trận đi theo mục tiêu cho đến khi mục tiêu bị hạ."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_still"
+msgstr "Kiếm trận đứng yên và nhốt yêu trong phạm vi rộng hơn."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_field"
+msgstr "Mỗi nhịp kéo yêu về tâm trận {pull} ô, riêng boss {boss} ô."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.crit_rate"
+msgstr "Tỉ lệ bạo kích tuyệt kĩ {v}."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first_mult"
+msgstr "Sức mạnh lần đầu ×{v}."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head_first"
+msgstr "Lần dùng đầu"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head_crit"
+msgstr "Sát thương khi tuyệt kĩ bạo kích"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head"
+msgstr "Hiệu quả tuyệt kĩ"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.keep_hoa"
+msgstr "Vẫn giữ Hoá"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.kept"
+msgstr "Giữ lại · {names}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.lost"
+msgstr "Mất · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.replaced"
+msgstr "Thay · {old} → {new}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.gift"
+msgstr "Nhận thêm · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_hoa"
+msgstr "Hoá · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_swap"
+msgstr "Đổi chiêu · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_buff"
+msgstr "Tăng lực · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.full"
+msgstr "Đã đủ {n} tăng lực. Chọn một tăng lực để thay."
+
+# ==== Thần thông ====
+
+#. Thần thông · Thần Thú Giáng Lâm
+msgid "ult.than_thu"
+msgstr "Cứ 12 giây, linh hồ gây sát thương gấp đôi trong 8 giây."
+
+#. Thần thông · Bạch Hồ Hộ Chủ
+msgid "ult.bach_ho"
+msgstr "Cứ 6 giây, linh hồ hồi 25% máu tối đa và chủ nhân hồi 8% máu tối đa."
+
+#. Thần thông · Dạ Liệp
+msgid "ult.da_liep"
+msgstr "Cứ 5 giây, linh hồ vồ yêu còn ít máu nhất trên sân, gây sát thương bằng 250% công của chủ nhân."
+
+#. Thần thông · Thiên Cang Trận
+msgid "ult.thien_can"
+msgstr "Cứ 6 giây, bản thân và đồng đội trong 2 ô nhận khiên bằng 12% máu tối đa."
+
+#. Thần thông · Địa Phược Trận
+msgid "ult.dia_phuc"
+msgstr "Cứ 5 giây, mọi yêu trong tầm đánh bị trói trong 1 giây. Boss chỉ bị trói 0,4 giây."
+
+#. Thần thông · Sinh Môn Trận
+msgid "ult.sinh_mon"
+msgstr "Cứ 6 giây, bản thân và đồng đội trong 2 ô hồi 10% máu tối đa."
+
+#. Thần thông · Thiên Cơ Nỗ
+msgid "ult.thien_co_no"
+msgstr "Cứ 5 giây, mộc ngẫu bắn 4 phát vào yêu gần nhất. Mỗi phát gây sát thương bằng 80% công của chủ nhân."
+
+#. Thần thông · Đồng Giáp Vệ
+msgid "ult.dong_giap"
+msgstr "Cứ 6 giây, mộc ngẫu tạo khiên cho đồng đội có tỉ lệ máu thấp nhất. Khiên bằng 22% máu tối đa của người đó."
+
+#. Thần thông · Phá Quân Pháo
+msgid "ult.pha_quan"
+msgstr "Cứ 6 giây, mộc ngẫu bắn nổ yêu gần nhất. Yêu trong bán kính 1,5 ô chịu sát thương bằng 180% công của chủ nhân."
+
+#. Thần thông · Kim Thân Bất Diệt
+msgid "ult.kim_than"
+msgstr "Lần đầu hết máu trong mỗi trận, bản thân giữ lại 1 máu và miễn sát thương trong 2 giây."
+
+#. Thần thông · Bàn Thạch Trấn Địa
+msgid "ult.ban_thach"
+msgstr "Từ giây thứ 3, cứ 8 giây giẫm đất một lần. Yêu trong bán kính 1,2 ô chịu sát thương bằng 8% máu tối đa của người thi triển và choáng 1 giây. Boss chỉ choáng 0,5 giây."
+
+#. Thần thông · Hộ Giáo Pháp Tướng
+msgid "ult.ho_giao"
+msgstr "Gánh thay 25% sát thương cho đồng đội trong bán kính 1,5 ô. Bản thân nhận ít hơn 30% sát thương."
+
+#. Thần thông · Vạn Kiếm Quy Tông
+msgid "ult.van_kiem"
+msgstr "Cứ 5 giây, gây 12 sát thương cho mỗi yêu trong tầm đánh."
+
+#. Thần thông · Nhất Kiếm Đoạn Hồn
+msgid "ult.doan_hon"
+msgstr "Cứ 6 giây, chém yêu còn nhiều máu nhất trong tầm đánh, gây sát thương bằng 4 lần công."
+
+#. Thần thông · Kiếm Vực
+msgid "ult.kiem_vuc"
+msgstr "Yêu trong tầm đánh nhận thêm 20% sát thương từ mọi nguồn. Khi cộng với hiệu ứng tương tự của Nhuyễn Cân Thực Cốt, tổng mức tăng tối đa là 35%."
+
+#. Thần thông · Thiên Lôi Dẫn
+msgid "ult.thien_loi"
+msgstr "Từ giây thứ 3, cứ 6 giây làm choáng yêu gần nhất trong tầm đánh trong 1,5 giây. Boss chỉ choáng 0,75 giây."
+
+#. Thần thông · Lôi Kiếp
+msgid "ult.loi_kiep"
+msgstr "Từ giây thứ 4, cứ 8 giây giáng sét xuống 3 yêu còn nhiều máu nhất trên sân. Mỗi tia gây 15 sát thương (tăng theo tu vi)."
+
+#. Thần thông · Lôi Bạo Thể
+msgid "ult.loi_bao"
+msgstr "Đòn đánh thường nổ lan với bán kính gấp đôi. Tăng 40% tốc đánh."
+
+#. Thần thông · Cửu Chuyển Hoàn Hồn Đan
+msgid "ult.cuu_chuyen"
+msgstr "Mỗi trận một lần, hồi sinh đồng đội vừa bị hạ với 50% máu tối đa. Người đó miễn sát thương trong 1,5 giây."
+
+#. Thần thông · Vạn Linh Đan Hải
+msgid "ult.van_linh"
+msgstr "Cứ 10 giây, mỗi người trong đội hồi 20% máu tối đa."
+
+#. Thần thông · Độc Kinh
+msgid "ult.doc_kinh"
+msgstr "Độc của bản thân cộng dồn tối đa 3 lớp trên một yêu. Khi yêu trúng độc này bị hạ, đồng đội trong bán kính 1,5 ô quanh nó hồi 3% máu tối đa."
+
+# ==== Yêu thú ====
+
+#. Yêu thú · Băng Lang
+msgid "enemy.bang_lang"
+msgstr "Lao nhanh vào tuyến trước, ngoạm rồi vung vuốt."
+
+#. Yêu thú · Hỏa Hồ
+msgid "enemy.hoa_ho"
+msgstr "Áp sát rất nhanh, liên tiếp cắn và cào."
+
+#. Yêu thú · Ngọc Quy
+msgid "enemy.ngoc_quy"
+msgstr "Mai dày, bước chậm, cắn mạnh."
+
+#. Yêu thú · Tử Lang
+msgid "enemy.tu_lang"
+msgstr "Chịu đòn tốt, vung vuốt chậm và mạnh."
+
+#. Yêu thú · Kim Hồ
+msgid "enemy.kim_ho"
+msgstr "Bám sát tuyến trước, xen kẽ cắn và cào."
+
+#. Yêu thú · Hắc Nha
+msgid "enemy.nha"
+msgstr "Quạ yêu bay, đứng xa (tầm 2,6) mổ đệ tử ít máu tối đa nhất — thường là Đan sư / Lôi phù sư hàng sau."
+
+#. Yêu thú · Bạo Thi
+msgid "enemy.thi"
+msgstr "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi đệ tử trong bán kính 1."
+
+#. Yêu thú · Yêu Vu
+msgid "enemy.vu"
+msgstr "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa cho yêu quanh mình (bán kính 2,5). Mỗi yêu chỉ nhận một lần hồi mỗi 4 giây."
+
+#. Yêu thú · Lang Vương
+msgid "enemy.lang_vuong"
+msgstr "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."
+
+#. Yêu thú · Hồ Vương
+msgid "enemy.ho_vuong"
+msgstr "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt."
+
+#. Yêu thú · Huyền Quy
+msgid "enemy.huyen_quy"
+msgstr "BOSS · Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."
+
+#. Yêu thú · Loài không có mô tả riêng
+msgid "enemy.default"
+msgstr "Yêu rải khắp sân, nhắm người đứng trước nhất."
+
+# ==== Cây truyền thừa ====
+
+#. Cây truyền thừa · Nhập Môn
+msgid "tree.goc"
+msgstr "Gốc"
+
+#. Cây truyền thừa · Tịnh Khí
+msgid "tree.kim.thien_co"
+msgstr "Ô Tạp khí (ô trống) xuất hiện ít hơn trên bàn chiêu mộ."
+
+#. Cây truyền thừa · Tam Tài Linh Ứng
+msgid "tree.tc.tam_tai"
+msgstr "Khi trúng từ 3 đường cùng lúc (Tam Tài), nhận 8 linh thạch thay vì 5."
+
+#. Cây truyền thừa · Hoàn Khí
+msgid "tree.tc.tap_hoan"
+msgstr "Khi chiêu mộ trượt, được hoàn lại 2 linh thạch."
+
+#. Cây truyền thừa · Tái Chuyển
+msgid "tree.tc.xoay_them"
+msgstr "Mỗi đợt có thêm 1 lượt Cải vận (đổi lại một ô trên bàn)."
+
+#. Cây truyền thừa · Đại Diễn
+msgid "tree.kim.dai_dien"
+msgstr "Lần chiêu mộ trả phí đầu tiên mỗi đợt rẻ hơn 20%."
+
+#. Cây truyền thừa · Khí Vận Hanh Thông
+msgid "tree.tc.khi_van"
+msgstr "Khí vận đầy sớm hơn: chỉ cần trượt 1 lần (thay vì 2 lần liên tiếp) là lần chiêu mộ sau chắc trúng."
+
+#. Cây truyền thừa · Hoành Chuyển
+msgid "tree.tc.xoay_hang"
+msgstr "Cải vận đổi cả ngũ hành ở viền ô. Đệ tử chiêu mộ từ đường qua ô đó có thể mang linh căn khác."
+
+#. Cây truyền thừa · Tịnh Khí II
+msgid "tree.tc.thien_co_2"
+msgstr "Ô Tạp khí xuất hiện ít hơn nữa. Cộng dồn với Tịnh Khí."
+
+#. Cây truyền thừa · Tiên Tri
+msgid "tree.tc.xem_truoc"
+msgstr "Cho biết trước ô giữa của lần chiêu mộ sau là môn nào."
+
+#. Cây truyền thừa · Chủ Môn
+msgid "tree.tc.chu_mon"
+msgstr "Mỗi đợt, trước lần chiêu mộ đầu tiên, chọn 1 môn ưu tiên. Môn đó xuất hiện nhiều hơn 30% trên bàn."
+
+#. Cây truyền thừa · Liên Hoàn
+msgid "tree.tc.combo"
+msgstr "Mỗi lần chiêu mộ có thể rơi ô liên hoàn tối đa 3 lần thay vì 2."
+
+#. Cây truyền thừa · Nghịch Thiên Cải Mệnh
+msgid "tree.tc.cai_menh"
+msgstr "Khi trượt mà chỉ thiếu một ô là trúng, nhận 1 linh lực. Dùng linh lực để quay lại một ô viền xanh. Không tốn lượt Cải vận."
+
+#. Cây truyền thừa · Tụ Linh
+msgid "tree.tc.tu_linh"
+msgstr "Sau khi trượt đủ 3 lần (cộng dồn qua các đợt), lần chiêu mộ sau miễn phí và chắc trúng hàng giữa. Nếu giữ ô giữa thì vẫn trả phí giữ."
+
+#. Cây truyền thừa · Thiên Cơ
+msgid "tree.tc.thien_co"
+msgstr "Mỗi lần chiêu mộ có 30% cơ hội xuất hiện ô sao vàng. Đường trúng đầu tiên đi qua ô này cho đệ tử cao hơn một phẩm, tối đa Thiên kiêu."
+
+#. Cây truyền thừa · Cơ Duyên
+msgid "tree.tc.co_duyen"
+msgstr "Khi chiêu mộ trúng, có 20% cơ hội được chọn 1 trong 2 tuyệt kĩ cho đệ tử có phẩm cao nhất vừa nhận."
+
+#. Cây truyền thừa · Định Quẻ
+msgid "tree.tc.giu_cot"
+msgstr "Có thể giữ nguyên ô giữa cho lần chiêu mộ sau. Lần đó tốn thêm 5 linh thạch."
+
+#. Cây truyền thừa · Thương Lộ
+msgid "tree.pt.lam_moi_re"
+msgstr "Giá làm mới Phường Thị giảm 1 linh thạch."
+
+#. Cây truyền thừa · Càn Khôn Đại
+msgid "tree.pt.tui_dan"
+msgstr "Túi đan chứa thêm 1 viên đan."
+
+#. Cây truyền thừa · Đan Thương
+msgid "tree.pt.ban_dan"
+msgstr "Có thể bán đan trong túi để lấy lại một nửa giá mua."
+
+#. Cây truyền thừa · Song Tu
+msgid "tree.moc.song_tu"
+msgstr "Bắt đầu ván với 1 Tẩy Tủy Đan trong túi. Viên đan này tăng 1 tu vi cho một đệ tử."
+
+#. Cây truyền thừa · Tân Hoá
+msgid "tree.pt.lam_moi_free"
+msgstr "Lần làm mới Phường Thị đầu tiên mỗi đợt miễn phí."
+
+#. Cây truyền thừa · Khách Quen
+msgid "tree.pt.khach_quen"
+msgstr "Món mua đầu tiên mỗi đợt rẻ hơn 2 linh thạch."
+
+#. Cây truyền thừa · Ký Gửi
+msgid "tree.pt.giu_hang"
+msgstr "Có thể ghim 1 món chưa mua để giữ lại sang đợt sau."
+
+#. Cây truyền thừa · Bảo Các
+msgid "tree.pt.hang_hiem"
+msgstr "Thương Nhân Thần Bí bày cổ vật Tiên khí và Thần khí thường xuyên hơn."
+
+#. Cây truyền thừa · Thương Hội
+msgid "tree.pt.thuong_hoi"
+msgstr "Cuối mỗi đợt nhận thêm 1 linh thạch."
+
+#. Cây truyền thừa · Đại Thị
+msgid "tree.pt.o_hang"
+msgstr "Quầy Đan bày thêm 1 món hàng."
+
+#. Cây truyền thừa · Tuyển Tú
+msgid "tree.pt.de_tu_khac"
+msgstr "Phường Thị không bày cổ vật riêng của môn mà đội chưa có. Thương Nhân Thần Bí luôn có ít nhất 1 cổ vật của môn trong đội, nếu còn."
+
+#. Cây truyền thừa · Vạn Bảo Lâu
+msgid "tree.pt.dai_thuong"
+msgstr "Khi hạ boss, được chọn cổ vật từ 4 món thay vì 3."
+
+#. Cây truyền thừa · Pháp Bảo Các
+msgid "tree.pt.mo_phap_bao"
+msgstr "Thêm các món có tác dụng vĩnh viễn vào Phường Thị."
+
+#. Cây truyền thừa · Phù Lục Đường
+msgid "tree.pt.mo_bua_hiem"
+msgstr "Thêm bùa hiếm vào Phường Thị."
+
+#. Cây truyền thừa · Đan Đỉnh Phòng
+msgid "tree.pt.mo_dan_hiem"
+msgstr "Thêm đan hiếm vào Phường Thị."
+
+#. Cây truyền thừa · Luyện Thể
+msgid "tree.cc.luyen_the"
+msgstr "Mọi đệ tử tăng 3 máu tối đa."
+
+#. Cây truyền thừa · Bàn Thạch
+msgid "tree.tho.ban_thach"
+msgstr "Thể tu tăng 8 máu tối đa. Khi còn dưới 30% máu, Thể tu nhận ít hơn 10% sát thương."
+
+#. Cây truyền thừa · Thiết Quyền
+msgid "tree.cc.the_cong"
+msgstr "Thể tu tăng 1 công. Cứ 5 lần mất máu vì bị yêu đánh, Thể tu phản đòn một lần, gây sát thương bằng 100% công."
+
+#. Cây truyền thừa · Đồng Bì
+msgid "tree.cc.the_hp2"
+msgstr "Thể tu tăng 8 máu tối đa."
+
+#. Cây truyền thừa · Kim Cốt
+msgid "tree.cc.the_giap"
+msgstr "Thể tu nhận ít hơn 5% sát thương."
+
+#. Cây truyền thừa · Phong Nhận
+msgid "tree.hoa.phong_nhan"
+msgstr "Kiếm tu tăng 1 công."
+
+#. Cây truyền thừa · Kiếm Cốt
+msgid "tree.cc.kiem_hp"
+msgstr "Kiếm tu tăng 6 máu tối đa. Mỗi khi hạ một yêu, Kiếm tu hồi 3% máu tối đa."
+
+#. Cây truyền thừa · Tật Phong
+msgid "tree.cc.kiem_toc"
+msgstr "Kiếm tu tăng 8% tốc đánh. Khi đánh thường liên tiếp cùng một yêu, mỗi đòn tăng thêm 3% tốc đánh, tối đa 12%."
+
+#. Cây truyền thừa · Kiếm Khí Tung Hoành
+msgid "tree.cc.kiem_tam"
+msgstr "Kiếm tu đánh xa thêm 0,5 ô."
+
+#. Cây truyền thừa · Lôi Động
+msgid "tree.hoa.loi_dong"
+msgstr "Đòn đánh thường của Lôi phù sư làm chậm yêu thêm 10%."
+
+#. Cây truyền thừa · Lôi Ấn Tâm
+msgid "tree.cc.loi_cong"
+msgstr "Lôi phù sư tăng 1 công. Lôi phù sư gây thêm 10% sát thương lên yêu đang bị làm chậm."
+
+#. Cây truyền thừa · Lôi Thân
+msgid "tree.cc.loi_hp"
+msgstr "Lôi phù sư tăng 6 máu tối đa."
+
+#. Cây truyền thừa · Lôi Vực
+msgid "tree.cc.loi_tam"
+msgstr "Lôi phù sư đánh xa thêm 0,5 ô."
+
+#. Cây truyền thừa · Thanh Tâm
+msgid "tree.thuy.thanh_tam"
+msgstr "Đan sư tăng 1 điểm hồi máu."
+
+#. Cây truyền thừa · Ngọc Dịch
+msgid "tree.thuy.ngoc_dich"
+msgstr "Đan sư tăng 2 điểm hồi máu. Lượng máu hồi dư biến thành khiên, tối đa bằng 15% máu tối đa của người được hồi."
+
+#. Cây truyền thừa · Dược Thể
+msgid "tree.cc.dan_hp"
+msgstr "Đan sư tăng 6 máu tối đa."
+
+#. Cây truyền thừa · Tông Môn Hộ Thể
+msgid "tree.cc.ton_mon_hp"
+msgstr "Mọi đệ tử tăng 5% máu tối đa. Đầu mỗi trận, mỗi người nhận khiên bằng 5% máu tối đa."
+
+#. Cây truyền thừa · Tông Môn Sát Khí
+msgid "tree.cc.ton_mon_cong"
+msgstr "Cả đội gây thêm 2% sát thương cho mỗi môn khác nhau trên sân, tối đa 8%."
+
+#. Cây truyền thừa · Ngộ Tính
+msgid "tree.moc.ngo_tinh"
+msgstr "Lần hợp thành đầu tiên trong ván cho thêm 1 tu vi."
+
+#. Cây truyền thừa · Bác Lãm
+msgid "tree.cp.bang_chon"
+msgstr "Khi đệ tử lên Trúc Cơ, bảng chọn có thêm 1 bị động."
+
+#. Cây truyền thừa · Ngũ Hành Tinh Thông
+msgid "tree.hoa.ngu_hanh_tinh_thong"
+msgstr "Khi đánh yêu bị hành của đệ tử khắc, sát thương nhân 1,35 thay vì 1,3."
+
+#. Cây truyền thừa · Truyền: Thiết Sơn Kháo
+msgid "tree.cp.the_lk"
+msgstr "Thể tu mới chiêu mộ có thể mang bị động Thiết Sơn Kháo."
+
+#. Cây truyền thừa · Truyền: Phá Giáp Kiếm
+msgid "tree.cp.kiem_lk"
+msgstr "Kiếm tu mới chiêu mộ có thể mang bị động Phá Giáp Kiếm."
+
+#. Cây truyền thừa · Truyền: Lôi Hỏa Phù
+msgid "tree.cp.loi_lk"
+msgstr "Lôi phù sư mới chiêu mộ có thể mang bị động Lôi Hỏa Phù."
+
+#. Cây truyền thừa · Truyền: Diệu Đan Bạo Phát
+msgid "tree.cp.dan_lk"
+msgstr "Đan sư mới chiêu mộ có thể mang bị động Diệu Đan Bạo Phát."
+
+#. Cây truyền thừa · Truyền: Hộ Pháp Kim Thân
+msgid "tree.cp.the_tc"
+msgstr "Khi Thể tu lên Trúc Cơ, bảng chọn có thể xuất hiện bị động Hộ Pháp Kim Thân."
+
+#. Cây truyền thừa · Truyền: Vạn Hoa Kiếm Trận
+msgid "tree.cp.kiem_tc"
+msgstr "Khi Kiếm tu lên Trúc Cơ, bảng chọn có thể xuất hiện bị động Vạn Hoa Kiếm Trận."
+
+#. Cây truyền thừa · Truyền: Cửu Thiên Lôi Ngục
+msgid "tree.cp.loi_tc"
+msgstr "Khi Lôi phù sư lên Trúc Cơ, bảng chọn có thể xuất hiện bị động Cửu Thiên Lôi Ngục."
+
+#. Cây truyền thừa · Truyền: Bạo Khí Đan Hương
+msgid "tree.cp.dan_tc"
+msgstr "Khi Đan sư lên Trúc Cơ, bảng chọn có thể xuất hiện bị động Bạo Khí Đan Hương."
+
+#. Cây truyền thừa · Tái Ngộ
+msgid "tree.cp.chon_lai"
+msgstr "Mỗi ván một lần, có thể đổi các lựa chọn trong bảng chọn Trúc Cơ."
+
+#. Cây truyền thừa · Phần Thiên
+msgid "tree.hoa.phan_thien"
+msgstr "Yêu bị hạ bằng đòn khắc hành sẽ nổ, gây 6 sát thương cho các yêu trong 1 ô xung quanh."
+
+#. Cây truyền thừa · Song Truyền
+msgid "tree.cp.hop_hai"
+msgstr "Khi hợp thành hai đệ tử khác môn, người nhận học 2 bị động."
+
+#. Cây truyền thừa · Thu Đồ
+msgid "tree.tm.them_de_tu"
+msgstr "Bắt đầu ván với thêm 1 đệ tử Luyện Khí."
+
+#. Cây truyền thừa · Thiên Phú
+msgid "tree.moc.can_cot"
+msgstr "Đệ tử đầu tiên của ván mang linh căn khắc yêu ở đợt 1."
+
+#. Cây truyền thừa · Chọn Truyền Nhân
+msgid "tree.tm.chon_mon"
+msgstr "Có thể chọn môn của đệ tử khởi đầu ở màn hình chính."
+
+#. Cây truyền thừa · Tiên Thiên
+msgid "tree.tm.tu_vi_khoi_dau"
+msgstr "Đệ tử khởi đầu có thêm 1 tu vi."
+
+#. Cây truyền thừa · Hoàn Nguyên
+msgid "tree.tm.phe_bo"
+msgstr "Khi giải tán đệ tử, nhận 3 linh thạch cho mỗi tu vi thay vì 2. Đệ tử phẩm cao vẫn được nhiều hơn."
+
+#. Cây truyền thừa · Kết Đan Đạo Quả
+msgid "tree.tm.ket_dan"
+msgstr "Cuối ván, mỗi đệ tử đã lên Kết Đan cho 2 Đạo Vận thay vì 1."
+
+#. Cây truyền thừa · Truyền Công
+msgid "tree.tm.truyen_cong"
+msgstr "Khi giải tán đệ tử có từ 3 tu vi, có thể truyền một phần ba tu vi cho đồng môn mạnh nhất trên sân thay vì nhận linh thạch."
+
+#. Cây truyền thừa · Tẩy Linh Căn
+msgid "tree.tm.doi_linh_can"
+msgstr "Mỗi đợt một lần, có thể đổi linh căn của 1 đệ tử Luyện Khí."
+
+#. Cây truyền thừa · Khuếch Sơn Môn
+msgid "tree.tm.khai_son_1"
+msgstr "Được đưa thêm 1 đệ tử vào trận."
+
+#. Cây truyền thừa · Vạn Đồ Phong
+msgid "tree.tm.khai_son_2"
+msgstr "Được đưa thêm 1 đệ tử vào trận. Cộng dồn với Khuếch Sơn Môn."
+
+#. Cây truyền thừa · Thiên Môn Vạn Đệ
+msgid "tree.tm.khai_son_3"
+msgstr "Được đưa thêm 1 đệ tử vào trận. Cộng dồn với các nút trước, tối đa 10 người."
+
+#. Cây truyền thừa · Song Môn Khai Sơn
+msgid "tree.tm.song_khoi"
+msgstr "Bắt đầu ván với thêm 1 đệ tử Luyện Khí. Cộng dồn với Thu Đồ."
+
+#. Cây truyền thừa · Ngự Thú Tông
+msgid "tree.tm.mon_ngu_thu"
+msgstr "Mở môn Ngự Thú sư. Ngự Thú sư có một linh hồ chặn yêu, bị hạ thì trở lại sau 5 giây. Phần lớn tuyệt kĩ của môn gọi thêm một linh hồ trong 5 giây."
+
+#. Cây truyền thừa · Trận Đạo Tông
+msgid "tree.tm.mon_tran"
+msgstr "Mở môn Trận sư. Trận sư tăng 12% tốc đánh cho bản thân và đồng đội trong 2 ô. Mỗi lần dùng tuyệt kĩ, họ nhận khiên bằng 6% máu tối đa."
+
+#. Cây truyền thừa · Khôi Lỗi Tông
+msgid "tree.tm.mon_khoi_loi"
+msgstr "Mở môn Khôi Lỗi sư. Khôi Lỗi sư điều khiển một mộc ngẫu bắn yêu từ xa. Tuyệt kĩ của môn chế tạo hoặc cường hóa khôi lỗi."
+
+#. Cây truyền thừa · Tụ Bảo
+msgid "tree.kim.tu_bao"
+msgstr "Bắt đầu ván với thêm 1 linh thạch."
+
+#. Cây truyền thừa · Địa Mạch
+msgid "tree.tho.dia_mach"
+msgstr "Tăng 1 linh mạch đầu ván và 1 linh mạch tối đa. Linh mạch là máu của tông môn."
+
+#. Cây truyền thừa · Linh Khố
+msgid "tree.kim.linh_kho"
+msgstr "Cuối mỗi đợt nhận thêm 1 linh thạch. Cộng dồn với Thương Hội."
+
+#. Cây truyền thừa · Thanh Mộc Hộ Mạch
+msgid "tree.moc.tang_kinh_mo_rong"
+msgstr "Tăng 1 linh mạch đầu ván và 1 linh mạch tối đa. Cộng dồn với Địa Mạch."
+
+#. Cây truyền thừa · Hộ Sơn Trận
+msgid "tree.tho.ho_son_tran"
+msgstr "Lần thua đợt đầu tiên trong ván chỉ mất một nửa số linh mạch."
+
+#. Cây truyền thừa · Tụ Bảo II
+msgid "tree.hs.tu_bao_2"
+msgstr "Bắt đầu ván với thêm 5 linh thạch. Cộng dồn với Tụ Bảo."
+
+#. Cây truyền thừa · Bại Trung Cầu Thắng
+msgid "tree.hs.chuoi_thua"
+msgstr "Mỗi lần thua đợt, nhận thêm 3 linh thạch bù."
+
+#. Cây truyền thừa · Hồi Nguyên
+msgid "tree.thuy.hoi_nguyen"
+msgstr "Đan sư hồi gấp đôi máu cho đồng đội còn dưới 30% máu."
+
+#. Cây truyền thừa · Hộ Sơn Đại Trận
+msgid "tree.hs.ho_son_2"
+msgstr "Sau khi thắng đợt 10 và đợt 20, Hộ Sơn Trận có thể kích hoạt thêm một lần."
+
+#. Cây truyền thừa · Sinh Lợi
+msgid "tree.hs.lai"
+msgstr "Cuối mỗi đợt, nhận thêm 1 linh thạch cho mỗi 20 linh thạch đang giữ, tối đa 2."
+
+#. Cây truyền thừa · Trảm Yêu Hồi Mạch
+msgid "tree.hs.hoi_mach_boss"
+msgstr "Khi thắng đợt boss, hồi 2 linh mạch."
+
+#. Cây truyền thừa · Bất Diệt Đan
+msgid "tree.thuy.bat_diet_dan"
+msgstr "Mỗi trận, đệ tử đầu tiên bị hạ sẽ sống lại với 30% máu."
+
+#. Cây truyền thừa · Trấn Sơn Chi Bảo
+msgid "tree.tho.tran_son_chi_bao"
+msgstr "Bắt đầu ván với 1 cổ vật Linh khí ngẫu nhiên."
+
+#. Cây truyền thừa · Đạo Tâm
+msgid "tree.hs.dao_van"
+msgstr "Mỗi boss trong 2 boss đầu tiên bị hạ cho thêm 1 Đạo Vận. Thắng ván cho thêm 2 Đạo Vận."
+
+#. Cây truyền thừa · Nhất Tự Trường Xà
+msgid "tree.tp.line"
+msgstr "Khi 3 người đứng cùng hàng, hai người kề nhau cách tối đa 1,3 ô, cả 3 người tăng 10% tốc đánh."
+
+#. Cây truyền thừa · Tam Tài Trận
+msgid "tree.tp.triangle"
+msgstr "Khi 3 người đứng thành tam giác, mỗi cạnh dài 0,6 đến 1,6 ô, cả 3 người nhận ít hơn 10% sát thương."
+
+#. Cây truyền thừa · Tứ Tượng Trận
+msgid "tree.tp.square"
+msgstr "Khi 4 người đứng ở 4 góc hình chữ nhật, mỗi cạnh dài 0,6 đến 1,6 ô, mỗi người nhận khiên bằng 12% máu tối đa lúc đầu trận."
+
+#. Cây truyền thừa · Ngũ Hành Trận
+msgid "tree.tp.elements"
+msgstr "Khi trên sân có đủ 5 hành, cả đội gây thêm 12% sát thương."
+
+#. Cây truyền thừa · Hộ Tâm Trận
+msgid "tree.tp.heart"
+msgstr "Khi một người có đồng đội ở cả 4 phía trong 1,3 ô, người ở giữa nhận ít hơn 20% sát thương."
+
+#. Cây truyền thừa · Phong Lôi Trận
+msgid "tree.tp.wind"
+msgstr "Khi Lôi phù sư đứng sau Thể tu, cùng hàng và cách tối đa 1,6 ô, đòn đánh thường của Lôi phù sư làm chậm yêu thêm 10%."
+
+#. Cây truyền thừa · Kiếm Trận
+msgid "tree.tp.swords"
+msgstr "Khi 3 Kiếm tu đứng gần nhau, cách tối đa 1,3 ô, cứ 4 giây mỗi người phóng kiếm khí vào yêu gần nhất, gây sát thương bằng 60% công."
+
+#. Cây truyền thừa · Bát Quái Đại Trận
+msgid "tree.tp.bagua"
+msgstr "Ở tab Đội hình, chọn một thế trận đang hoạt động để tăng 50% hiệu quả của thế trận đó."
+
+#. Cây truyền thừa · Chân Truyền Đệ Tử
+msgid "tree.tm.heir"
+msgstr "Khi chuẩn bị, chọn 1 đệ tử làm Chân Truyền. Người đó tăng 15% máu tối đa và công."
+
+#. Cây truyền thừa · Tông Môn Tinh Nhuệ
+msgid "tree.tm.elite"
+msgstr "Nếu ra trận với tối đa 6 đệ tử, cả đội tăng 20% máu tối đa và công."
+
+#. Cây truyền thừa · Thiên Cơ Thương Đạo
+msgid "tree.ch.trade"
+msgstr "Mỗi lần chiêu mộ trượt, món mua tiếp theo rẻ hơn 1 linh thạch. Cộng dồn tối đa 3, giá thấp nhất là 1."
+
+#. Cây truyền thừa · Kim Đan Đại Đạo
+msgid "tree.ch.alchemy"
+msgstr "Mỗi lần dùng đan, cả đội tăng 1% máu tối đa đến hết ván, tối đa 5%."
+
+#. Cây truyền thừa · Thể Pháp Song Tu
+msgid "tree.ch.body"
+msgstr "Mỗi đệ tử tăng 3% máu tối đa cho mỗi bị động đã học."
+
+#. Cây truyền thừa · Vạn Pháp Truyền Thừa
+msgid "tree.ch.inherit"
+msgstr "Cứ 3 đệ tử gia nhập, người thứ 3 học thêm một bị động của đồng môn trong đội, nếu có."
+
+#. Cây truyền thừa · Tông Môn Đại Trận
+msgid "tree.ch.master"
+msgstr "Thế trận có Chân Truyền tham gia tăng 20% hiệu quả."
+
+#. Cây truyền thừa · Bất Phá Sơn Hà
+msgid "tree.ch.fortress"
+msgstr "Đầu trận, mỗi thế trận đang hoạt động cho cả đội khiên bằng 2% máu tối đa, tổng cộng tối đa 8%."
+
+#. Cây truyền thừa · Nghịch Thiên Tục Mạch
+msgid "tree.ch.defy"
+msgstr "Mỗi lần hạ một trong 2 boss đầu tiên, tăng 1 linh mạch tối đa và hồi 1 linh mạch."
+
+#. Cây truyền thừa · Thiên Đạo Luân Hồi
+msgid "tree.ch.cycle"
+msgstr "Sau khi hạ boss, đợt kế tiếp có thêm 1 lượt Cải vận."
+
+#. Cây truyền thừa · Công Pháp Tiến Hóa
+msgid "tree.cp.evolve"
+msgstr "Mỗi đệ tử từ Trúc Cơ trở lên được chọn 1 bị động để tiến hóa đến hết ván. Bị động đó mạnh thêm 25% và đệ tử nhận thêm một đặc tính của môn."
+
+# ==== Kiếp nạn ====
+
+#. Kiếp nạn · Huyết Kiếp
+msgid "trial.kn.blood"
+msgstr "Yêu có thêm 25% máu."
+
+#. Kiếp nạn · Sát Kiếp
+msgid "trial.kn.wrath"
+msgstr "Yêu gây thêm 20% sát thương."
+
+#. Kiếp nạn · Bần Kiếp
+msgid "trial.kn.poverty"
+msgstr "Linh thạch thưởng cuối đợt và tiền lãi giảm 20%."
+
+#. Kiếp nạn · Tán Linh Kiếp
+msgid "trial.kn.veins"
+msgstr "Linh mạch đầu ván và linh mạch tối đa giảm 30%."
+
+#. Kiếp nạn · Thiên Lôi Kiếp
+msgid "trial.kn.storm"
+msgstr "Cứ 6 giây, sét giáng xuống vùng được báo trước 1 giây, gây mất 12% máu tối đa."
+
+#. Kiếp nạn · Vô Đan Kiếp
+msgid "trial.kn.pills"
+msgstr "Không dùng được đan. Đệ tử đủ tu vi đột phá mà không cần đan."
+
+#. Kiếp nạn · Cô Đạo Kiếp
+msgid "trial.kn.alone"
+msgstr "Chỉ được đưa tối đa 5 đệ tử vào trận."
+
+#. Kiếp nạn · Vạn Kiếp
+msgid "trial.kn.boss"
+msgstr "Boss có biến thể và chiêu mới. Cần đạt Hóa Thần."
+
+#. Kiếp nạn · Câu nối sau luật kiếp nạn trên cây
+msgid "trial.reward"
+msgstr "Bật trước ván để nhận thêm {pct}% Đạo Vận."
+
+# ==== Nhánh cây ====
+
+#. Nhánh cây · Thiên Cơ
+msgid "tree_region.thien_co"
+msgstr "Bàn chiêu mộ"
+
+#. Nhánh cây · Phường Thị
+msgid "tree_region.phuong_thi"
+msgstr "Hàng hoá · túi đan"
+
+#. Nhánh cây · Căn Cốt
+msgid "tree_region.can_cot"
+msgstr "Chỉ số theo môn"
+
+#. Nhánh cây · Công Pháp
+msgid "tree_region.cong_phap"
+msgstr "Bị động · tương khắc"
+
+#. Nhánh cây · Tông Môn
+msgid "tree_region.tong_mon"
+msgstr "Đệ tử khởi đầu · nhân vật"
+
+#. Nhánh cây · Trận Pháp
+msgid "tree_region.tran_phap"
+msgstr "Thế trận khi xuất chiến"
+
+#. Nhánh cây · Hộ Sơn
+msgid "tree_region.ho_son"
+msgstr "Tài nguyên · sống còn"
+
+#. Nhánh cây · Kiếp Nạn
+msgid "tree_region.kiep_nan"
+msgstr "Độ khó"
+
+# ==== Cổ vật ====
+
+#. Cổ vật · Bích Tiêu Kiếm
+msgid "item.kiem_y_phu"
+msgstr "Kiếm tu đánh nhanh hơn 20%."
+
+#. Cổ vật · Kim Cang Xử
+msgid "item.kim_cang_phu"
+msgstr "Thể tu tăng 25% máu tối đa."
+
+#. Cổ vật · Lôi Ấn
+msgid "item.loi_an"
+msgstr "Lôi phù sư đánh xa thêm 1 ô."
+
+#. Cổ vật · Ngọc Liên Đài
+msgid "item.dan_huong_phu"
+msgstr "Đan sư hồi máu cho đồng đội nhiều hơn 30%."
+
+#. Cổ vật · Tụ Linh Trận
+msgid "item.tu_linh_tran"
+msgstr "Cuối mỗi đợt nhận thêm 3 linh thạch."
+
+#. Cổ vật · Luyện Hư Đỉnh
+msgid "item.luyen_hu_dinh"
+msgstr "Chỉ cần chiêu mộ trượt 1 lần (thay vì 2 lần liên tiếp) là lần sau chắc trúng."
+
+#. Cổ vật · Huyền Thiết Lệnh
+msgid "item.huyen_thiet_lenh"
+msgstr "Cả đội tăng 10% công."
+
+#. Cổ vật · Thanh Mộc Tâm
+msgid "item.thanh_moc_tam"
+msgstr "Cả đội tăng 15% máu tối đa."
+
+#. Cổ vật · Bát Quái La Bàn
+msgid "item.bat_quai_la_ban"
+msgstr "Giá mỗi lần chiêu mộ giảm 30%."
+
+#. Cổ vật · Bạch Ngọc Hồ
+msgid "item.linh_thu_phu"
+msgstr "Ngự Thú sư tăng 20% công."
+
+#. Cổ vật · Trận Kỳ
+msgid "item.tran_ky"
+msgstr "Trận sư tăng 25% máu tối đa."
+
+#. Cổ vật · Hỗn Thiên Nghi
+msgid "item.co_quan_phu"
+msgstr "Khôi Lỗi sư đánh nhanh hơn 20%."
+
+#. Cổ vật · Ngũ Đế Tiền
+msgid "item.ngu_de_tien"
+msgstr "Cuối mỗi đợt nhận thêm 2 linh thạch."
+
+#. Cổ vật · Thiết Giáp Phiến
+msgid "item.thiet_giap_phien"
+msgstr "Cả đội tăng 8% máu tối đa."
+
+#. Cổ vật · Phong Hành Ngọc
+msgid "item.phong_hanh_ngoc"
+msgstr "Cả đội đánh nhanh hơn 10%."
+
+#. Cổ vật · Ngũ Hành Châu
+msgid "item.ngu_hanh_chau"
+msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 20% sát thương."
+
+#. Cổ vật · Tịnh Tâm Hương
+msgid "item.tinh_tam_huong"
+msgstr "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 15%."
+
+#. Cổ vật · Hộ Sơn Đại Trận
+msgid "item.ho_son_dai_tran"
+msgstr "Khi thua đợt, mất ít hơn 1 linh mạch nhưng vẫn mất ít nhất 1."
+
+#. Cổ vật · Tụ Bảo Bồn
+msgid "item.tu_bao_bon"
+msgstr "Cuối mỗi đợt, nhận thêm 1 linh thạch cho mỗi 15 linh thạch đang giữ, tối đa 5."
+
+#. Cổ vật · Ngọc Tịnh Bình
+msgid "item.ngoc_tinh_binh"
+msgstr "Cuồng Bạo Đan và Hộ Thể Đan có tác dụng thêm 1 trận."
+
+#. Cổ vật · Chiêu Hiền Lệnh
+msgid "item.chieu_hien_lenh"
+msgstr "Được đưa thêm 1 đệ tử vào trận, tối đa 10 người."
+
+#. Cổ vật · Kết Đan Bảo Lục
+msgid "item.ket_dan_bao_luc"
+msgstr "Đệ tử đã Kết Đan tăng 20% công và máu tối đa."
+
+#. Cổ vật · Huyết Ngọc Bội
+msgid "item.huyet_ngoc_boi"
+msgstr "Mỗi đòn đánh thường hồi cho người đánh lượng máu bằng 3% sát thương gây ra."
+
+#. Cổ vật · Thiên Lôi Chung
+msgid "item.thien_loi_chung"
+msgstr "Tuyệt kĩ của cả đội gây thêm 15% sát thương."
+
+#. Cổ vật · Vạn Lý Sơn Hà Đồ
+msgid "item.van_ly_phu_do"
+msgstr "Đệ tử mới chiêu mộ có thêm 1 tu vi."
+
+#. Cổ vật · Thiết Kỳ Lân
+msgid "item.thiet_ky_lan"
+msgstr "Thể tu và Trận sư nhận ít hơn 12% sát thương."
+
+#. Cổ vật · Thái Cực Đồ
+msgid "item.thai_cuc_do"
+msgstr "Đội ra trận có đủ 5 hành: cả đội tăng 20% công và máu tối đa."
+
+#. Cổ vật · Phá Quân Kiếm
+msgid "item.pha_quan_kiem"
+msgstr "Mỗi trận, đòn đánh thường đầu tiên của mỗi đệ tử gây gấp 3 sát thương."
+
+#. Cổ vật · Kim Đan Lô
+msgid "item.kim_dan_lo"
+msgstr "Mỗi khi thắng đợt, đệ tử tu vi thấp nhất (chưa Viên Mãn) được thêm 1 tu vi."
+
+#. Cổ vật · Cửu Thiên Tháp
+msgid "item.cuu_thien_thap"
+msgstr "Cả đội gây thêm 25% sát thương lên boss."
+
+#. Cổ vật · Hỗn Độn Chung
+msgid "item.hon_don_chung"
+msgstr "Mỗi trận, mỗi đệ tử gục lần đầu sẽ sống lại với 30% máu."
+
+#. Cổ vật · Bàn Cổ Phủ
+msgid "item.ban_co_phu"
+msgstr "Hiệu ứng tính theo % của các cổ vật khác mạnh thêm 25% (không tính cộng hưởng)."
+
+# ==== Cổ vật: cặp cộng hưởng ====
+
+#. Cổ vật: cặp cộng hưởng · Tài Nguyên Quảng Tiến
+msgid "relic_pair.tai_nguyen"
+msgstr "Tiền lãi tối đa mỗi đợt tăng thêm 3 linh thạch."
+
+#. Cổ vật: cặp cộng hưởng · Cương Nhu Tương Tế
+msgid "relic_pair.cuong_nhu"
+msgstr "Cả đội tăng thêm 5% công và máu tối đa."
+
+#. Cổ vật: cặp cộng hưởng · Kiếm Phong
+msgid "relic_pair.kiem_phong"
+msgstr "Kiếm tu tăng 15% công."
+
+#. Cổ vật: cặp cộng hưởng · Kim Thân
+msgid "relic_pair.kim_than"
+msgstr "Thể tu nhận ít hơn 10% sát thương."
+
+#. Cổ vật: cặp cộng hưởng · Lôi Động Cửu Thiên
+msgid "relic_pair.loi_dong"
+msgstr "Tuyệt kĩ của Lôi phù sư hồi chiêu nhanh hơn 1 giây."
+
+#. Cổ vật: cặp cộng hưởng · Đan Đạo
+msgid "relic_pair.dan_dao"
+msgstr "Cuồng Bạo Đan và Hộ Thể Đan mạnh thêm 15%."
+
+#. Cổ vật: cặp cộng hưởng · Thú Trận
+msgid "relic_pair.thu_tran"
+msgstr "Ngự Thú sư và Trận sư tăng 10% công và máu tối đa."
+
+#. Cổ vật: cặp cộng hưởng · Thiên Cơ
+msgid "relic_pair.thien_co"
+msgstr "Mỗi đợt có thêm 1 lượt Cải vận."
+
+#. Cổ vật: cặp cộng hưởng · Định Mệnh
+msgid "relic_pair.dinh_menh"
+msgstr "Giá mỗi lần chiêu mộ giảm thêm 10%."
+
+#. Cổ vật: cặp cộng hưởng · Ngũ Hành Luân Chuyển
+msgid "relic_pair.luan_chuyen"
+msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 15% sát thương nữa."
+
+#. Cổ vật: cặp cộng hưởng · Tâm Lôi
+msgid "relic_pair.tam_loi"
+msgstr "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm thêm 5%."
+
+#. Cổ vật: cặp cộng hưởng · Đan Thành
+msgid "relic_pair.dan_thanh"
+msgstr "Kim Đan Lô tăng tu vi cho 2 đệ tử thay vì 1."
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.active"
+msgstr "✦ Đang cộng hưởng với {item} ({pair}):"
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.possible"
+msgstr "Cộng hưởng nếu có thêm {item} ({pair}):"
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.hidden"
+msgstr "Cộng hưởng: ??? (còn {n} cặp chưa khám phá)\nCó đủ cặp cổ vật thì được thêm hiệu ứng"
+
+# ==== Đan, bùa, đệ tử ====
+
+#. Đan, bùa, đệ tử · Cuồng Phong Phù
+msgid "item.cuong_phong_phu"
+msgstr "Cả đội đánh nhanh hơn 25% trong 2 trận."
+
+#. Đan, bùa, đệ tử · Huyết Chiến Phù
+msgid "item.huyet_chien_phu"
+msgstr "Cả đội tăng 30% công trong 2 trận."
+
+#. Đan, bùa, đệ tử · Tụ Khí Phù
+msgid "item.tu_khi_phu"
+msgstr "Trong 3 lần chiêu mộ tới, ô Tạp khí xuất hiện ít hơn một nửa."
+
+#. Đan, bùa, đệ tử · Nhất Môn Phù
+msgid "item.nhat_mon_phu"
+msgstr "Trong 3 lần chiêu mộ tới, môn ghi trên bùa xuất hiện nhiều gấp đôi."
+
+#. Đan, bùa, đệ tử · Hồi Linh Đan
+msgid "item.hoi_linh_dan"
+msgstr "Hồi 2 linh mạch (máu của tông môn)."
+
+#. Đan, bùa, đệ tử · Tẩy Tủy Đan
+msgid "item.tay_tuy_dan"
+msgstr "Đệ tử đang chọn tăng 1 tu vi."
+
+#. Đan, bùa, đệ tử · Trúc Cơ Đan
+msgid "item.truc_co_dan"
+msgstr "Giúp đệ tử Luyện Khí Viên Mãn đột phá lên Trúc Cơ."
+
+#. Đan, bùa, đệ tử · Kết Đan Đan
+msgid "item.ket_dan_dan"
+msgstr "Giúp đệ tử Trúc Cơ Viên Mãn đột phá lên Kết Đan."
+
+#. Đan, bùa, đệ tử · Cuồng Bạo Đan
+msgid "item.cuong_bao_dan"
+msgstr "Cả đội tăng 30% công trong trận kế tiếp."
+
+#. Đan, bùa, đệ tử · Hộ Thể Đan
+msgid "item.ho_the_dan"
+msgstr "Cả đội tăng 30% máu tối đa trong trận kế tiếp."
+
+#. Đan, bùa, đệ tử · Dịch Cân Đan
+msgid "item.dich_can_dan"
+msgstr "Đệ tử đang chọn tăng 2 tu vi, không vượt quá mốc Viên Mãn."
+
+#. Đan, bùa, đệ tử · Đại Hồi Linh Đan
+msgid "item.dai_hoi_linh_dan"
+msgstr "Hồi 4 linh mạch (máu của tông môn)."
+
+#. Đan, bùa, đệ tử · Thượng phẩm Cuồng Bạo Đan
+msgid "item.cuong_bao_dan_thuong"
+msgstr "Cả đội tăng 50% công trong trận kế tiếp."
+
+#. Đan, bùa, đệ tử · Thượng phẩm Hộ Thể Đan
+msgid "item.ho_the_dan_thuong"
+msgstr "Cả đội tăng 50% máu tối đa trong trận kế tiếp."
+
+#. Đan, bùa, đệ tử · Cửu Chuyển Kim Đan
+msgid "item.cuu_chuyen_dan"
+msgstr "Đệ tử đang chọn tăng 3 tu vi, không vượt quá mốc Viên Mãn."
+
+#. Đan, bùa, đệ tử · Đệ tử Luyện Khí
+msgid "item.de_tu_luyen_khi"
+msgstr "Nhận ngay 1 đệ tử có 1 tu vi."
+
+#. Đan, bùa, đệ tử · Đệ tử tu vi 3
+msgid "item.de_tu_tu_vi_3"
+msgstr "Nhận ngay 1 đệ tử có 3 tu vi."
+
+# ==== Đại Đạo ====
+
+#. Đại Đạo · Thiên Cơ Đạo
+msgid "way.fate"
+msgstr "Thêm 2 Cải vận mỗi đợt · Giá chiêu mộ +20%"
+
+#. Đại Đạo · Thương Đạo
+msgid "way.trade"
+msgstr "Giá hàng −30% · Thưởng đợt −20%"
+
+#. Đại Đạo · Bá Thể Đạo
+msgid "way.body"
+msgstr "Máu +40% · Tốc đánh và tốc hồi thường −15%"
+
+#. Đại Đạo · Vạn Pháp Đạo
+msgid "way.arts"
+msgstr "Thêm 1 bị động bẩm sinh · Mốc đột phá tăng 1 tu vi"
+
+#. Đại Đạo · Độc Tôn Đạo
+msgid "way.one"
+msgstr "Chân Truyền +100% máu và công · Tối đa 5 người"
+
+#. Đại Đạo · Trận Đạo
+msgid "way.array"
+msgstr "Hiệu quả trận pháp +80% · Ngoài trận giảm 15% công"
+
+#. Đại Đạo · Trường Sinh Đạo
+msgid "way.life"
+msgstr "Thắng hồi 1 linh mạch · Thưởng đợt và lãi −25%"
+
+#. Đại Đạo · Tu La Đạo
+msgid "way.war"
+msgstr "Công +40% · Không hồi linh mạch"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.fate"
+msgstr "Hoàn thêm 2 linh thạch khi trượt"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.trade"
+msgstr "Món đầu mỗi đợt giảm thêm 2"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.body"
+msgstr "Toàn đội thêm 10 máu"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.arts"
+msgstr "Thêm 1 lựa chọn bị động"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.one"
+msgstr "Chân Truyền thêm 25% máu và công"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.array"
+msgstr "Các thế trận mạnh thêm 20 điểm %"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.life"
+msgstr "Linh mạch đầu ván và tối đa +2"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.war"
+msgstr "Toàn đội thêm 10% công"
+
+# ==== Tên · Ngũ hành ====
+
+#. Tên · Ngũ hành
+msgid "name.el.kim"
+msgstr "Kim"
+
+#. Tên · Ngũ hành
+msgid "name.el.moc"
+msgstr "Mộc"
+
+#. Tên · Ngũ hành
+msgid "name.el.thuy"
+msgstr "Thủy"
+
+#. Tên · Ngũ hành
+msgid "name.el.hoa"
+msgstr "Hỏa"
+
+#. Tên · Ngũ hành
+msgid "name.el.tho"
+msgstr "Thổ"
+
+# ==== Tên · Môn phái ====
+
+#. Tên · Môn phái
+msgid "name.sect.thu"
+msgstr "Ngự Thú sư"
+
+#. Tên · Môn phái
+msgid "name.sect.tran"
+msgstr "Trận sư"
+
+#. Tên · Môn phái
+msgid "name.sect.khoi"
+msgstr "Khôi Lỗi sư"
+
+#. Tên · Môn phái
+msgid "name.sect.the"
+msgstr "Thể tu"
+
+#. Tên · Môn phái
+msgid "name.sect.kiem"
+msgstr "Kiếm tu"
+
+#. Tên · Môn phái
+msgid "name.sect.loi"
+msgstr "Lôi phù sư"
+
+#. Tên · Môn phái
+msgid "name.sect.dan"
+msgstr "Đan sư"
+
+# ==== Tên · Môn phái · Tên ngắn ====
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.thu"
+msgstr "Thú"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.tran"
+msgstr "Trận"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.khoi"
+msgstr "Khôi"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.the"
+msgstr "Thể"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.kiem"
+msgstr "Kiếm"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.loi"
+msgstr "Lôi"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.dan"
+msgstr "Đan"
+
+# ==== Tên · Ô trống trên bàn chiêu mộ ====
+
+#. Tên · Ô trống trên bàn chiêu mộ
+msgid "name.sym.tap"
+msgstr "Tạp khí"
+
+# ==== Tên · Cảnh giới ====
+
+#. Tên · Cảnh giới
+msgid "name.realm.0"
+msgstr "Luyện Khí"
+
+#. Tên · Cảnh giới
+msgid "name.realm.1"
+msgstr "Trúc Cơ"
+
+#. Tên · Cảnh giới
+msgid "name.realm.2"
+msgstr "Kết Đan"
+
+# ==== Tên · Phẩm chất đệ tử ====
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.0"
+msgstr "Ngoại môn"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.1"
+msgstr "Nội môn"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.2"
+msgstr "Chân truyền"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.3"
+msgstr "Thiên kiêu"
+
+# ==== Tên · Phẩm cổ vật ====
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.0"
+msgstr "Phàm khí"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.1"
+msgstr "Linh khí"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.2"
+msgstr "Tiên khí"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.3"
+msgstr "Thần khí"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.4"
+msgstr "Hỗn Độn"
+
+# ==== Tên · Tuyệt kĩ ====
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.thu_hong"
+msgstr "Vạn Thú Bôn Tập"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.linh_khe"
+msgstr "Thu Phục"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.ho_anh"
+msgstr "Hồ Ảnh Truy Hồn"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.an_hon"
+msgstr "Linh Hồ Ấn Hồn"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.hop_nhat"
+msgstr "Nhân Thú Hợp Nhất"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.phe_linh"
+msgstr "Phệ Linh"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.phong_an"
+msgstr "Phong Ấn Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.cam_lo"
+msgstr "Cam Lộ Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.huyen_mon"
+msgstr "Huyền Môn Tỏa"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.thien_ti"
+msgstr "Thiết Giáp Vệ"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.lien_no"
+msgstr "Liên Nỗ Khôi"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.co_quan"
+msgstr "Cơ Quan Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.khien_hon"
+msgstr "Thiên Ti Khiên Hồn"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.the_menh"
+msgstr "Thế Mệnh Khôi"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.bao_liet"
+msgstr "Bạo Liệt Khôi"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.su_tu_hong"
+msgstr "Sư Tử Hống"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.minh_vuong"
+msgstr "Bất Động Minh Vương"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.khang_long"
+msgstr "Long Trảo"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.luu_tinh"
+msgstr "Lưu Tinh Nhất Kiếm"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.dai_canh"
+msgstr "Đại Canh Kiếm Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.luc_mach"
+msgstr "Lục Mạch Thần Kiếm"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.tich_ta"
+msgstr "Tịch Tà Thần Lôi"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.loi_tran"
+msgstr "Lôi Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.ngu_loi"
+msgstr "Ngự Lôi Chân Quyết"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.dai_hoan"
+msgstr "Đại Hoàn Đan"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.tu_linh"
+msgstr "Tụ Linh Trận"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.nhuyen_can"
+msgstr "Thập Hương Nhuyễn Cân Tán"
+
+# ==== Tên · Tuyệt kĩ đã Hoá ====
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.thu_hong"
+msgstr "Vạn Thú Triều Tông"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.linh_khe"
+msgstr "Ngự Thú Chân Ấn"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.ho_anh"
+msgstr "Cửu Vĩ Truy Sát"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.an_hon"
+msgstr "Truy Hồn Ấn"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.hop_nhat"
+msgstr "Thú Hồn Xuất Khiếu"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.phe_linh"
+msgstr "Thôn Thiên Phệ Địa"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.phong_an"
+msgstr "Hấp Tinh Trận"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.cam_lo"
+msgstr "Nghịch Chuyển Sinh Tử"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.huyen_mon"
+msgstr "Bát Môn Phong Cấm"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.thien_ti"
+msgstr "Huyền Giáp Thần Vệ"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.lien_no"
+msgstr "Xuyên Vân Nỗ"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.co_quan"
+msgstr "Thiên Cơ Đại Trận"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.khien_hon"
+msgstr "Vạn Ti Đoạn Mệnh"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.the_menh"
+msgstr "Thế Thân Phản Phệ"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.bao_liet"
+msgstr "Tử Mẫu Liên Hoàn"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.su_tu_hong"
+msgstr "Hống Chấn Tam Giới"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.minh_vuong"
+msgstr "Minh Vương Phản Chấn"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.khang_long"
+msgstr "Long Hành"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.luu_tinh"
+msgstr "Lưu Tinh Vũ"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.dai_canh"
+msgstr "Kiếm Trận Di Hình"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.luc_mach"
+msgstr "Lục Mạch Quy Nhất"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.tich_ta"
+msgstr "Lôi Võng Lan"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.loi_tran"
+msgstr "Lôi Trận Hấp Dẫn"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.ngu_loi"
+msgstr "Song Lôi"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.dai_hoan"
+msgstr "Đại Hoàn Lưu Chuyển"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.tu_linh"
+msgstr "Tụ Linh Phản Sát"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.nhuyen_can"
+msgstr "Nhuyễn Cân Thực Cốt"
+
+# ==== Tên · Thẻ Tăng lực ====
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.lv"
+msgstr "Thăng Cấp"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.cd"
+msgstr "Tốc Thành"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.pow"
+msgstr "Uy Lực"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.first_power"
+msgstr "Tiên Cơ"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.area"
+msgstr "Quảng Vực"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.crit"
+msgstr "Bạo Phát"
+
+# ==== Tên · Bị động ====
+
+#. Tên · Bị động
+msgid "name.passive.thu.linh_tuc"
+msgstr "Linh Tức"
+
+#. Tên · Bị động
+msgid "name.passive.thu.liep_nha"
+msgstr "Liệp Nha"
+
+#. Tên · Bị động
+msgid "name.passive.thu.doc_trao"
+msgstr "Độc Trảo"
+
+#. Tên · Bị động
+msgid "name.passive.thu.huyet_khe"
+msgstr "Huyết Khế"
+
+#. Tên · Bị động
+msgid "name.passive.thu.bay_dan"
+msgstr "Quần Thú"
+
+#. Tên · Bị động
+msgid "name.passive.thu.thu_tinh"
+msgstr "Dã Tính"
+
+#. Tên · Bị động
+msgid "name.passive.tran.ho_phu"
+msgstr "Hộ Phù"
+
+#. Tên · Bị động
+msgid "name.passive.tran.dinh_an"
+msgstr "Định Ấn"
+
+#. Tên · Bị động
+msgid "name.passive.tran.lien_hoan"
+msgstr "Liên Hoàn Ấn"
+
+#. Tên · Bị động
+msgid "name.passive.tran.sinh_khi"
+msgstr "Sinh Khí Trận"
+
+#. Tên · Bị động
+msgid "name.passive.tran.tran_nhan"
+msgstr "Trận Nhãn"
+
+#. Tên · Bị động
+msgid "name.passive.tran.phuc_hy"
+msgstr "Phục Hy Ấn"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.phi_luan"
+msgstr "Phi Luân"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.thiet_xuyen"
+msgstr "Thiết Xuyên"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.gai_dong"
+msgstr "Gai Đồng"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.lien_kich"
+msgstr "Liên Kích"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.hoa_duoc"
+msgstr "Hỏa Dược"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.xao_thu"
+msgstr "Xảo Thủ"
+
+#. Tên · Bị động
+msgid "name.passive.the.a"
+msgstr "Bất Hoại Thể"
+
+#. Tên · Bị động
+msgid "name.passive.the.b"
+msgstr "Kim Chung Tráo"
+
+#. Tên · Bị động
+msgid "name.passive.the.thiet_bo"
+msgstr "Thiết Bố Sam"
+
+#. Tên · Bị động
+msgid "name.passive.the.long_tuong"
+msgstr "Long Tượng Bát Nhã Công"
+
+#. Tên · Bị động
+msgid "name.passive.the.dich_can"
+msgstr "Dịch Cân Kinh"
+
+#. Tên · Bị động
+msgid "name.passive.the.phuc_ma"
+msgstr "Kim Cang Phục Ma Công"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.a"
+msgstr "Nhất Kiếm Phá"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.b"
+msgstr "Phân Quang Kiếm"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.doc_co"
+msgstr "Độc Cô Cửu Kiếm"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.thanh_lien"
+msgstr "Thanh Liên Kiếm Ca"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.lang_ba"
+msgstr "Lăng Ba Vi Bộ"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.tru_tien"
+msgstr "Tru Tiên Kiếm Ý"
+
+#. Tên · Bị động
+msgid "name.passive.loi.a"
+msgstr "Định Thân Phù"
+
+#. Tên · Bị động
+msgid "name.passive.loi.b"
+msgstr "Ngũ Lôi Chính Pháp"
+
+#. Tên · Bị động
+msgid "name.passive.loi.tu_tieu"
+msgstr "Tử Tiêu Thần Lôi"
+
+#. Tên · Bị động
+msgid "name.passive.loi.oanh_dinh"
+msgstr "Ngũ Lôi Oanh Đỉnh"
+
+#. Tên · Bị động
+msgid "name.passive.loi.dan_loi"
+msgstr "Dẫn Lôi Quyết"
+
+#. Tên · Bị động
+msgid "name.passive.loi.ho_the"
+msgstr "Chưởng Tâm Lôi"
+
+#. Tên · Bị động
+msgid "name.passive.dan.a"
+msgstr "Hồi Xuân Đan"
+
+#. Tên · Bị động
+msgid "name.passive.dan.doc_dan"
+msgstr "Mộc Linh Độc Đan"
+
+#. Tên · Bị động
+msgid "name.passive.dan.bo_de"
+msgstr "Cam Lộ Ngọc Dịch"
+
+#. Tên · Bị động
+msgid "name.passive.dan.b"
+msgstr "Hộ Tâm Đan"
+
+#. Tên · Bị động
+msgid "name.passive.dan.hoa_huong"
+msgstr "Bách Hoa Mê Hương"
+
+#. Tên · Bị động
+msgid "name.passive.dan.bach_thao"
+msgstr "Bách Thảo Quyết"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.kim"
+msgstr "Canh Kim Thần Quang"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.moc"
+msgstr "Ất Mộc Trường Sinh"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.thuy"
+msgstr "Quý Thủy Huyền Băng"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.hoa"
+msgstr "Ly Hỏa Thần Công"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.tho"
+msgstr "Hậu Thổ Bàn Thạch"
+
+#. Tên · Bị động
+msgid "name.passive.the.thiet_son"
+msgstr "Thiết Sơn Kháo"
+
+#. Tên · Bị động
+msgid "name.passive.the.ho_phap"
+msgstr "Hộ Pháp Kim Thân"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.pha_giap"
+msgstr "Phá Giáp Kiếm"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.van_hoa"
+msgstr "Vạn Hoa Kiếm Trận"
+
+#. Tên · Bị động
+msgid "name.passive.loi.loi_hoa"
+msgstr "Lôi Hỏa Phù"
+
+#. Tên · Bị động
+msgid "name.passive.loi.loi_nguc"
+msgstr "Cửu Thiên Lôi Ngục"
+
+#. Tên · Bị động
+msgid "name.passive.dan.dieu_dan"
+msgstr "Diệu Đan Bạo Phát"
+
+#. Tên · Bị động
+msgid "name.passive.dan.kim_dan"
+msgstr "Bạo Khí Đan Hương"
+
+# ==== Tên · Thần thông ====
+
+#. Tên · Thần thông
+msgid "name.ult.than_thu"
+msgstr "Thần Thú Giáng Lâm"
+
+#. Tên · Thần thông
+msgid "name.ult.bach_ho"
+msgstr "Bạch Hồ Hộ Chủ"
+
+#. Tên · Thần thông
+msgid "name.ult.da_liep"
+msgstr "Dạ Liệp"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_can"
+msgstr "Thiên Cang Trận"
+
+#. Tên · Thần thông
+msgid "name.ult.dia_phuc"
+msgstr "Địa Phược Trận"
+
+#. Tên · Thần thông
+msgid "name.ult.sinh_mon"
+msgstr "Sinh Môn Trận"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_co_no"
+msgstr "Thiên Cơ Nỗ"
+
+#. Tên · Thần thông
+msgid "name.ult.dong_giap"
+msgstr "Đồng Giáp Vệ"
+
+#. Tên · Thần thông
+msgid "name.ult.pha_quan"
+msgstr "Phá Quân Pháo"
+
+#. Tên · Thần thông
+msgid "name.ult.kim_than"
+msgstr "Kim Thân Bất Diệt"
+
+#. Tên · Thần thông
+msgid "name.ult.ban_thach"
+msgstr "Bàn Thạch Trấn Địa"
+
+#. Tên · Thần thông
+msgid "name.ult.ho_giao"
+msgstr "Hộ Giáo Pháp Tướng"
+
+#. Tên · Thần thông
+msgid "name.ult.van_kiem"
+msgstr "Vạn Kiếm Quy Tông"
+
+#. Tên · Thần thông
+msgid "name.ult.doan_hon"
+msgstr "Nhất Kiếm Đoạn Hồn"
+
+#. Tên · Thần thông
+msgid "name.ult.kiem_vuc"
+msgstr "Kiếm Vực"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_loi"
+msgstr "Thiên Lôi Dẫn"
+
+#. Tên · Thần thông
+msgid "name.ult.loi_kiep"
+msgstr "Lôi Kiếp"
+
+#. Tên · Thần thông
+msgid "name.ult.loi_bao"
+msgstr "Lôi Bạo Thể"
+
+#. Tên · Thần thông
+msgid "name.ult.cuu_chuyen"
+msgstr "Cửu Chuyển Hoàn Hồn Đan"
+
+#. Tên · Thần thông
+msgid "name.ult.van_linh"
+msgstr "Vạn Linh Đan Hải"
+
+#. Tên · Thần thông
+msgid "name.ult.doc_kinh"
+msgstr "Độc Kinh"
+
+# ==== Tên · Món / cổ vật ====
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_phong_phu"
+msgstr "Cuồng Phong Phù"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyet_chien_phu"
+msgstr "Huyết Chiến Phù"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_khi_phu"
+msgstr "Tụ Khí Phù"
+
+#. Tên · Món / cổ vật
+msgid "name.item.nhat_mon_phu"
+msgstr "Nhất Môn Phù"
+
+#. Tên · Món / cổ vật
+msgid "name.item.hoi_linh_dan"
+msgstr "Hồi Linh Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tay_tuy_dan"
+msgstr "Tẩy Tủy Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.truc_co_dan"
+msgstr "Trúc Cơ Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ket_dan_dan"
+msgstr "Kết Đan Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_bao_dan"
+msgstr "Cuồng Bạo Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_the_dan"
+msgstr "Hộ Thể Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dich_can_dan"
+msgstr "Dịch Cân Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dai_hoi_linh_dan"
+msgstr "Đại Hồi Linh Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_bao_dan_thuong"
+msgstr "Thượng phẩm Cuồng Bạo Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_the_dan_thuong"
+msgstr "Thượng phẩm Hộ Thể Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuu_chuyen_dan"
+msgstr "Cửu Chuyển Kim Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.de_tu_luyen_khi"
+msgstr "Đệ tử Luyện Khí"
+
+#. Tên · Món / cổ vật
+msgid "name.item.de_tu_tu_vi_3"
+msgstr "Đệ tử tu vi 3"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kiem_y_phu"
+msgstr "Bích Tiêu Kiếm"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kim_cang_phu"
+msgstr "Kim Cang Xử"
+
+#. Tên · Món / cổ vật
+msgid "name.item.loi_an"
+msgstr "Lôi Ấn"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dan_huong_phu"
+msgstr "Ngọc Liên Đài"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_linh_tran"
+msgstr "Tụ Linh Trận"
+
+#. Tên · Món / cổ vật
+msgid "name.item.luyen_hu_dinh"
+msgstr "Luyện Hư Đỉnh"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyen_thiet_lenh"
+msgstr "Huyền Thiết Lệnh"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thanh_moc_tam"
+msgstr "Thanh Mộc Tâm"
+
+#. Tên · Món / cổ vật
+msgid "name.item.bat_quai_la_ban"
+msgstr "Bát Quái La Bàn"
+
+#. Tên · Món / cổ vật
+msgid "name.item.linh_thu_phu"
+msgstr "Bạch Ngọc Hồ"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tran_ky"
+msgstr "Trận Kỳ"
+
+#. Tên · Món / cổ vật
+msgid "name.item.co_quan_phu"
+msgstr "Hỗn Thiên Nghi"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngu_de_tien"
+msgstr "Ngũ Đế Tiền"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thiet_giap_phien"
+msgstr "Thiết Giáp Phiến"
+
+#. Tên · Món / cổ vật
+msgid "name.item.phong_hanh_ngoc"
+msgstr "Phong Hành Ngọc"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngu_hanh_chau"
+msgstr "Ngũ Hành Châu"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tinh_tam_huong"
+msgstr "Tịnh Tâm Hương"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_son_dai_tran"
+msgstr "Hộ Sơn Đại Trận"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_bao_bon"
+msgstr "Tụ Bảo Bồn"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngoc_tinh_binh"
+msgstr "Ngọc Tịnh Bình"
+
+#. Tên · Món / cổ vật
+msgid "name.item.chieu_hien_lenh"
+msgstr "Chiêu Hiền Lệnh"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ket_dan_bao_luc"
+msgstr "Kết Đan Bảo Lục"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyet_ngoc_boi"
+msgstr "Huyết Ngọc Bội"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thien_loi_chung"
+msgstr "Thiên Lôi Chung"
+
+#. Tên · Món / cổ vật
+msgid "name.item.van_ly_phu_do"
+msgstr "Vạn Lý Sơn Hà Đồ"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thiet_ky_lan"
+msgstr "Thiết Kỳ Lân"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thai_cuc_do"
+msgstr "Thái Cực Đồ"
+
+#. Tên · Món / cổ vật
+msgid "name.item.pha_quan_kiem"
+msgstr "Phá Quân Kiếm"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kim_dan_lo"
+msgstr "Kim Đan Lô"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuu_thien_thap"
+msgstr "Cửu Thiên Tháp"
+
+#. Tên · Món / cổ vật
+msgid "name.item.hon_don_chung"
+msgstr "Hỗn Độn Chung"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ban_co_phu"
+msgstr "Bàn Cổ Phủ"
+
+# ==== Tên · Cặp cộng hưởng ====
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.tai_nguyen"
+msgstr "Tài Nguyên Quảng Tiến"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.cuong_nhu"
+msgstr "Cương Nhu Tương Tế"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.kiem_phong"
+msgstr "Kiếm Phong"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.kim_than"
+msgstr "Kim Thân"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.loi_dong"
+msgstr "Lôi Động Cửu Thiên"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dan_dao"
+msgstr "Đan Đạo"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.thu_tran"
+msgstr "Thú Trận"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.thien_co"
+msgstr "Thiên Cơ"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dinh_menh"
+msgstr "Định Mệnh"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.luan_chuyen"
+msgstr "Ngũ Hành Luân Chuyển"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.tam_loi"
+msgstr "Tâm Lôi"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dan_thanh"
+msgstr "Đan Thành"
+
+# ==== Tên · Yêu ====
+
+#. Tên · Yêu
+msgid "name.enemy.bang_lang"
+msgstr "Băng Lang"
+
+#. Tên · Yêu
+msgid "name.enemy.hoa_ho"
+msgstr "Hỏa Hồ"
+
+#. Tên · Yêu
+msgid "name.enemy.ngoc_quy"
+msgstr "Ngọc Quy"
+
+#. Tên · Yêu
+msgid "name.enemy.tu_lang"
+msgstr "Tử Lang"
+
+#. Tên · Yêu
+msgid "name.enemy.kim_ho"
+msgstr "Kim Hồ"
+
+#. Tên · Yêu
+msgid "name.enemy.lang"
+msgstr "Yêu lang"
+
+#. Tên · Yêu
+msgid "name.enemy.ho"
+msgstr "Phong hồ"
+
+#. Tên · Yêu
+msgid "name.enemy.quy"
+msgstr "Thạch quy"
+
+#. Tên · Yêu
+msgid "name.enemy.nha"
+msgstr "Hắc Nha"
+
+#. Tên · Yêu
+msgid "name.enemy.thi"
+msgstr "Bạo Thi"
+
+#. Tên · Yêu
+msgid "name.enemy.vu"
+msgstr "Yêu Vu"
+
+#. Tên · Yêu
+msgid "name.enemy.lang_vuong"
+msgstr "Lang Vương"
+
+#. Tên · Yêu
+msgid "name.enemy.ho_vuong"
+msgstr "Hồ Vương"
+
+#. Tên · Yêu
+msgid "name.enemy.huyen_quy"
+msgstr "Huyền Quy"
+
+#. Tên · Yêu
+msgid "name.enemy.fox_cub"
+msgstr "Hồ con"
+
+# ==== Tên · Chiêu boss ====
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.huyet_trao"
+msgstr "Huyết Trảo"
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.vi_phong"
+msgstr "Vĩ Phong Quét"
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.dia_chan"
+msgstr "Địa Chấn"
+
+# ==== Tên · Boss khi bật Kiếp ====
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.0"
+msgstr "Cuồng Nộ · {name}"
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.1"
+msgstr "Hấp Huyết · {name}"
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.2"
+msgstr "Thiên Phạt · {name}"
+
+# ==== Tên · Danh hiệu boss ====
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.lang_vuong"
+msgstr "Huyết Nguyệt Chi Chủ"
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.ho_vuong"
+msgstr "Cửu Vĩ Yêu Hậu"
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.huyen_quy"
+msgstr "Trấn Địa Cổ Thú"
+
+# ==== Tên · Thế trận ====
+
+#. Tên · Thế trận
+msgid "name.formation.line"
+msgstr "Nhất Tự Trường Xà"
+
+#. Tên · Thế trận
+msgid "name.formation.triangle"
+msgstr "Tam Tài Trận"
+
+#. Tên · Thế trận
+msgid "name.formation.square"
+msgstr "Tứ Tượng Trận"
+
+#. Tên · Thế trận
+msgid "name.formation.elements"
+msgstr "Ngũ Hành Trận"
+
+#. Tên · Thế trận
+msgid "name.formation.heart"
+msgstr "Hộ Tâm Trận"
+
+#. Tên · Thế trận
+msgid "name.formation.wind"
+msgstr "Phong Lôi Trận"
+
+#. Tên · Thế trận
+msgid "name.formation.swords"
+msgstr "Kiếm Trận"
+
+# ==== Tên · Nhánh cây ====
+
+#. Tên · Nhánh cây
+msgid "name.region.goc"
+msgstr "Nhập Môn"
+
+#. Tên · Nhánh cây
+msgid "name.region.thien_co"
+msgstr "Thiên Cơ"
+
+#. Tên · Nhánh cây
+msgid "name.region.phuong_thi"
+msgstr "Phường Thị"
+
+#. Tên · Nhánh cây
+msgid "name.region.can_cot"
+msgstr "Căn Cốt"
+
+#. Tên · Nhánh cây
+msgid "name.region.cong_phap"
+msgstr "Công Pháp"
+
+#. Tên · Nhánh cây
+msgid "name.region.tong_mon"
+msgstr "Tông Môn"
+
+#. Tên · Nhánh cây
+msgid "name.region.tran_phap"
+msgstr "Trận Pháp"
+
+#. Tên · Nhánh cây
+msgid "name.region.ho_son"
+msgstr "Hộ Sơn"
+
+#. Tên · Nhánh cây
+msgid "name.region.kiep_nan"
+msgstr "Kiếp Nạn"
+
+# ==== Tên · Nút cây ====
+
+#. Tên · Nút cây
+msgid "name.node.goc"
+msgstr "Nhập Môn"
+
+#. Tên · Nút cây
+msgid "name.node.kim.thien_co"
+msgstr "Tịnh Khí"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tam_tai"
+msgstr "Tam Tài Linh Ứng"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tap_hoan"
+msgstr "Hoàn Khí"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xoay_them"
+msgstr "Tái Chuyển"
+
+#. Tên · Nút cây
+msgid "name.node.kim.dai_dien"
+msgstr "Đại Diễn"
+
+#. Tên · Nút cây
+msgid "name.node.tc.khi_van"
+msgstr "Khí Vận Hanh Thông"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xoay_hang"
+msgstr "Hoành Chuyển"
+
+#. Tên · Nút cây
+msgid "name.node.tc.thien_co_2"
+msgstr "Tịnh Khí II"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xem_truoc"
+msgstr "Tiên Tri"
+
+#. Tên · Nút cây
+msgid "name.node.tc.chu_mon"
+msgstr "Chủ Môn"
+
+#. Tên · Nút cây
+msgid "name.node.tc.combo"
+msgstr "Liên Hoàn"
+
+#. Tên · Nút cây
+msgid "name.node.tc.cai_menh"
+msgstr "Nghịch Thiên Cải Mệnh"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tu_linh"
+msgstr "Tụ Linh"
+
+#. Tên · Nút cây
+msgid "name.node.tc.thien_co"
+msgstr "Thiên Cơ"
+
+#. Tên · Nút cây
+msgid "name.node.tc.co_duyen"
+msgstr "Cơ Duyên"
+
+#. Tên · Nút cây
+msgid "name.node.tc.giu_cot"
+msgstr "Định Quẻ"
+
+#. Tên · Nút cây
+msgid "name.node.pt.lam_moi_re"
+msgstr "Thương Lộ"
+
+#. Tên · Nút cây
+msgid "name.node.pt.tui_dan"
+msgstr "Càn Khôn Đại"
+
+#. Tên · Nút cây
+msgid "name.node.pt.ban_dan"
+msgstr "Đan Thương"
+
+#. Tên · Nút cây
+msgid "name.node.moc.song_tu"
+msgstr "Song Tu"
+
+#. Tên · Nút cây
+msgid "name.node.pt.lam_moi_free"
+msgstr "Tân Hoá"
+
+#. Tên · Nút cây
+msgid "name.node.pt.khach_quen"
+msgstr "Khách Quen"
+
+#. Tên · Nút cây
+msgid "name.node.pt.giu_hang"
+msgstr "Ký Gửi"
+
+#. Tên · Nút cây
+msgid "name.node.pt.hang_hiem"
+msgstr "Bảo Các"
+
+#. Tên · Nút cây
+msgid "name.node.pt.thuong_hoi"
+msgstr "Thương Hội"
+
+#. Tên · Nút cây
+msgid "name.node.pt.o_hang"
+msgstr "Đại Thị"
+
+#. Tên · Nút cây
+msgid "name.node.pt.de_tu_khac"
+msgstr "Tuyển Tú"
+
+#. Tên · Nút cây
+msgid "name.node.pt.dai_thuong"
+msgstr "Vạn Bảo Lâu"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_phap_bao"
+msgstr "Pháp Bảo Các"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_bua_hiem"
+msgstr "Phù Lục Đường"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_dan_hiem"
+msgstr "Đan Đỉnh Phòng"
+
+#. Tên · Nút cây
+msgid "name.node.cc.luyen_the"
+msgstr "Luyện Thể"
+
+#. Tên · Nút cây
+msgid "name.node.tho.ban_thach"
+msgstr "Bàn Thạch"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_cong"
+msgstr "Thiết Quyền"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_hp2"
+msgstr "Đồng Bì"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_giap"
+msgstr "Kim Cốt"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.phong_nhan"
+msgstr "Phong Nhận"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_hp"
+msgstr "Kiếm Cốt"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_toc"
+msgstr "Tật Phong"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_tam"
+msgstr "Kiếm Khí Tung Hoành"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.loi_dong"
+msgstr "Lôi Động"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_cong"
+msgstr "Lôi Ấn Tâm"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_hp"
+msgstr "Lôi Thân"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_tam"
+msgstr "Lôi Vực"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.thanh_tam"
+msgstr "Thanh Tâm"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.ngoc_dich"
+msgstr "Ngọc Dịch"
+
+#. Tên · Nút cây
+msgid "name.node.cc.dan_hp"
+msgstr "Dược Thể"
+
+#. Tên · Nút cây
+msgid "name.node.cc.ton_mon_hp"
+msgstr "Tông Môn Hộ Thể"
+
+#. Tên · Nút cây
+msgid "name.node.cc.ton_mon_cong"
+msgstr "Tông Môn Sát Khí"
+
+#. Tên · Nút cây
+msgid "name.node.moc.ngo_tinh"
+msgstr "Ngộ Tính"
+
+#. Tên · Nút cây
+msgid "name.node.cp.bang_chon"
+msgstr "Bác Lãm"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.ngu_hanh_tinh_thong"
+msgstr "Ngũ Hành Tinh Thông"
+
+#. Tên · Nút cây
+msgid "name.node.cp.chon_lai"
+msgstr "Tái Ngộ"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.phan_thien"
+msgstr "Phần Thiên"
+
+#. Tên · Nút cây
+msgid "name.node.cp.hop_hai"
+msgstr "Song Truyền"
+
+#. Tên · Nút cây
+msgid "name.node.tm.them_de_tu"
+msgstr "Thu Đồ"
+
+#. Tên · Nút cây
+msgid "name.node.moc.can_cot"
+msgstr "Thiên Phú"
+
+#. Tên · Nút cây
+msgid "name.node.tm.chon_mon"
+msgstr "Chọn Truyền Nhân"
+
+#. Tên · Nút cây
+msgid "name.node.tm.tu_vi_khoi_dau"
+msgstr "Tiên Thiên"
+
+#. Tên · Nút cây
+msgid "name.node.tm.phe_bo"
+msgstr "Hoàn Nguyên"
+
+#. Tên · Nút cây
+msgid "name.node.tm.ket_dan"
+msgstr "Kết Đan Đạo Quả"
+
+#. Tên · Nút cây
+msgid "name.node.tm.truyen_cong"
+msgstr "Truyền Công"
+
+#. Tên · Nút cây
+msgid "name.node.tm.doi_linh_can"
+msgstr "Tẩy Linh Căn"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_1"
+msgstr "Khuếch Sơn Môn"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_2"
+msgstr "Vạn Đồ Phong"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_3"
+msgstr "Thiên Môn Vạn Đệ"
+
+#. Tên · Nút cây
+msgid "name.node.tm.song_khoi"
+msgstr "Song Môn Khai Sơn"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_ngu_thu"
+msgstr "Ngự Thú Tông"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_tran"
+msgstr "Trận Đạo Tông"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_khoi_loi"
+msgstr "Khôi Lỗi Tông"
+
+#. Tên · Nút cây
+msgid "name.node.kim.tu_bao"
+msgstr "Tụ Bảo"
+
+#. Tên · Nút cây
+msgid "name.node.tho.dia_mach"
+msgstr "Địa Mạch"
+
+#. Tên · Nút cây
+msgid "name.node.kim.linh_kho"
+msgstr "Linh Khố"
+
+#. Tên · Nút cây
+msgid "name.node.moc.tang_kinh_mo_rong"
+msgstr "Thanh Mộc Hộ Mạch"
+
+#. Tên · Nút cây
+msgid "name.node.tho.ho_son_tran"
+msgstr "Hộ Sơn Trận"
+
+#. Tên · Nút cây
+msgid "name.node.hs.tu_bao_2"
+msgstr "Tụ Bảo II"
+
+#. Tên · Nút cây
+msgid "name.node.hs.chuoi_thua"
+msgstr "Bại Trung Cầu Thắng"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.hoi_nguyen"
+msgstr "Hồi Nguyên"
+
+#. Tên · Nút cây
+msgid "name.node.hs.ho_son_2"
+msgstr "Hộ Sơn Đại Trận"
+
+#. Tên · Nút cây
+msgid "name.node.hs.lai"
+msgstr "Sinh Lợi"
+
+#. Tên · Nút cây
+msgid "name.node.hs.hoi_mach_boss"
+msgstr "Trảm Yêu Hồi Mạch"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.bat_diet_dan"
+msgstr "Bất Diệt Đan"
+
+#. Tên · Nút cây
+msgid "name.node.tho.tran_son_chi_bao"
+msgstr "Trấn Sơn Chi Bảo"
+
+#. Tên · Nút cây
+msgid "name.node.hs.dao_van"
+msgstr "Đạo Tâm"
+
+#. Tên · Nút cây
+msgid "name.node.tp.line"
+msgstr "Nhất Tự Trường Xà"
+
+#. Tên · Nút cây
+msgid "name.node.tp.triangle"
+msgstr "Tam Tài Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.square"
+msgstr "Tứ Tượng Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.elements"
+msgstr "Ngũ Hành Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.heart"
+msgstr "Hộ Tâm Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.wind"
+msgstr "Phong Lôi Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.swords"
+msgstr "Kiếm Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tp.bagua"
+msgstr "Bát Quái Đại Trận"
+
+#. Tên · Nút cây
+msgid "name.node.tm.heir"
+msgstr "Chân Truyền Đệ Tử"
+
+#. Tên · Nút cây
+msgid "name.node.tm.elite"
+msgstr "Tông Môn Tinh Nhuệ"
+
+#. Tên · Nút cây
+msgid "name.node.ch.trade"
+msgstr "Thiên Cơ Thương Đạo"
+
+#. Tên · Nút cây
+msgid "name.node.ch.alchemy"
+msgstr "Kim Đan Đại Đạo"
+
+#. Tên · Nút cây
+msgid "name.node.ch.body"
+msgstr "Thể Pháp Song Tu"
+
+#. Tên · Nút cây
+msgid "name.node.ch.inherit"
+msgstr "Vạn Pháp Truyền Thừa"
+
+#. Tên · Nút cây
+msgid "name.node.ch.master"
+msgstr "Tông Môn Đại Trận"
+
+#. Tên · Nút cây
+msgid "name.node.ch.fortress"
+msgstr "Bất Phá Sơn Hà"
+
+#. Tên · Nút cây
+msgid "name.node.ch.defy"
+msgstr "Nghịch Thiên Tục Mạch"
+
+#. Tên · Nút cây
+msgid "name.node.ch.cycle"
+msgstr "Thiên Đạo Luân Hồi"
+
+#. Tên · Nút cây
+msgid "name.node.kn.blood"
+msgstr "Huyết Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.wrath"
+msgstr "Sát Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.poverty"
+msgstr "Bần Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.veins"
+msgstr "Tán Linh Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.storm"
+msgstr "Thiên Lôi Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.pills"
+msgstr "Vô Đan Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.alone"
+msgstr "Cô Đạo Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.kn.boss"
+msgstr "Vạn Kiếp"
+
+#. Tên · Nút cây
+msgid "name.node.cp.evolve"
+msgstr "Công Pháp Tiến Hóa"
+
+#. Tên · Nút cây mở bị động
+msgid "name.node_unlock"
+msgstr "Truyền: {skill}"
+
+# ==== Tên · Cảnh giới cây (số nút đã mở) ====
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.0"
+msgstr "Phàm Môn"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.5"
+msgstr "Luyện Khí"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.15"
+msgstr "Trúc Cơ"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.30"
+msgstr "Kết Đan"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.50"
+msgstr "Nguyên Anh"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.70"
+msgstr "Hóa Thần"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.90"
+msgstr "Luyện Hư"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.100"
+msgstr "Đại Thừa"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.109"
+msgstr "Phi Thăng"
+
+# ==== Tên · Đại Đạo ====
+
+#. Tên · Đại Đạo
+msgid "name.way.fate"
+msgstr "Thiên Cơ Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.trade"
+msgstr "Thương Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.body"
+msgstr "Bá Thể Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.arts"
+msgstr "Vạn Pháp Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.one"
+msgstr "Độc Tôn Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.array"
+msgstr "Trận Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.life"
+msgstr "Trường Sinh Đạo"
+
+#. Tên · Đại Đạo
+msgid "name.way.war"
+msgstr "Tu La Đạo"
+
+# ==== Định dạng chung (tiếp) ====
+
+#. Định dạng chung · Dấu ngăn danh sách
+msgid "fmt.list_sep"
+msgstr ", "
+
+#. Định dạng chung · Nối các lựa chọn
+msgid "fmt.or"
+msgstr " hoặc "
+
+#. Định dạng chung · Nối các điều kiện
+msgid "fmt.and"
+msgstr " và "
+
+# ==== Giao diện ====
+
+#. Tiến độ cảnh giới cây
+msgid "ui.rank_progress"
+msgstr "{rank} · {n}/{need} → {next}"
+
+#. Tiến độ cảnh giới cây
+msgid "ui.rank_max"
+msgstr "{rank} · Viên mãn"
+
+#. Tên tiền dùng giữa các ván
+msgid "ui.dao_van"
+msgstr "Đạo Vận"
+
+#. Giao diện
+msgid "ui.sound_off"
+msgstr "Âm thanh: Tắt"
+
+#. Giao diện
+msgid "ui.sound_on"
+msgstr "Âm thanh: Bật"
+
+#. Nút Vào trận
+msgid "ui.go_over"
+msgstr "Vượt giới hạn đệ tử ({n}/{max}): hợp thành hoặc giải tán {over} người"
+
+#. Nút Vào trận
+msgid "ui.go"
+msgstr "Vào trận"
+
+#. Nhãn đệ tử đủ tu vi
+msgid "ui.full_badge"
+msgstr "Viên Mãn"
+
+#. Túi đan
+msgid "ui.bag.break_for"
+msgstr "Đột phá · {unit}"
+
+#. Túi đan
+msgid "ui.bag.need_target"
+msgstr "Chọn một đệ tử trước khi dùng."
+
+#. Túi đan
+msgid "ui.bag.cannot_use"
+msgstr "{sect} ({realm}) không dùng được đan này."
+
+#. Túi đan
+msgid "ui.bag.block_trial"
+msgstr "Vô Đan Kiếp cấm dùng đan."
+
+#. Túi đan
+msgid "ui.bag.block_war"
+msgstr "Tu La Đạo cấm hồi linh mạch."
+
+#. Túi đan
+msgid "ui.bag.block_full"
+msgstr "Linh mạch đã đầy."
+
+#. Túi đan
+msgid "ui.bag.pick_unit"
+msgstr "Chọn đệ tử"
+
+#. Túi đan
+msgid "ui.bag.break"
+msgstr "Đột phá"
+
+#. Túi đan
+msgid "ui.bag.sell_tip"
+msgstr "Đan Thương: bán {pill} lấy nửa giá"
+
+#. Túi đan
+msgid "ui.bag.active"
+msgstr "Đang hiệu lực:"
+
+#. Túi đan
+msgid "ui.bag.left_waves"
+msgstr "({n} trận)"
+
+#. Túi đan
+msgid "ui.bag.left_spins"
+msgstr "({n} lần chiêu mộ)"
+
+#. Túi đan
+msgid "ui.bag.empty"
+msgstr "(trống) — mua đan ở Phường Thị."
+
+#. Túi đan
+msgid "ui.bag.use"
+msgstr "Dùng"
+
+#. Túi đan
+msgid "ui.bag.sell"
+msgstr "Bán +{n}◆"
+
+#. Bàn chiêu mộ · Tooltip ô
+msgid "ui.board.cell_tap"
+msgstr "Tạp khí: ô trống, không tạo thành đường."
+
+#. Bàn chiêu mộ · Tooltip ô
+msgid "ui.board.cell_sect"
+msgstr "{sect}: 3 ô {sect} thẳng một đường → chiêu mộ 1 {sect}.\nHành ở viền ô quyết định linh căn (hành) của đệ tử."
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.spirit_full"
+msgstr "Tụ Linh đầy · Lượt kế miễn phí và chắc trúng"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_spirit"
+msgstr "Trượt · Tụ Linh {n}/{max}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_spirit_qi"
+msgstr "Trượt · Tụ Linh {n}/{max} · Khí vận đầy"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.fate_gain"
+msgstr "+1 linh lực · Chọn ô viền xanh để Cải Mệnh"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss"
+msgstr "Trượt"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_qi"
+msgstr "Trượt · Khí vận đầy, lần sau chắc trúng"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.recruit_many"
+msgstr "{n} {sect}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.recruited"
+msgstr "Chiêu mộ {list}!"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.lines_hit"
+msgstr "Trúng {n} đường"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.chain"
+msgstr "LIÊN HOÀN ×{n} · {text}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.combo"
+msgstr "Combo ×{n} · {text}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.omen_up"
+msgstr "Thiên Cơ · {sect} thăng lên {quality}"
+
+#. Bàn chiêu mộ · Cách đọc bàn
+msgid "ui.board.help"
+msgstr "Đường = 3 ô cùng môn: 3 hàng, 3 cột, 2 chéo, 4 cung tròn ở góc → mỗi đường chiêu mộ 1 đệ tử môn đó.\nHành ở viền ô quyết định linh căn (hành) của đệ tử. Tạp khí (≋) là ô trống, không tạo đường.\nCombo: ô của đường trúng tan đi, ô mới rơi xuống và có thể trúng tiếp. Trúng ≥{n} đường một lúc (Tam Tài) được thêm linh thạch."
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.nw"
+msgstr "Tây Bắc"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.n"
+msgstr "Bắc"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.ne"
+msgstr "Đông Bắc"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.w"
+msgstr "Tây"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.c"
+msgstr "Trung cung"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.e"
+msgstr "Đông"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.sw"
+msgstr "Tây Nam"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.s"
+msgstr "Nam"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.se"
+msgstr "Đông Nam"
+
+#. Bàn chiêu mộ
+msgid "ui.board.holding"
+msgstr "✓ Đang giữ ô giữa"
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold"
+msgstr "Giữ ô giữa +{n}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored"
+msgstr "Môn ưu tiên:"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_locked"
+msgstr "Đã khoá:"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_tip"
+msgstr "Chủ Môn: chọn 1 môn phái để ô của môn đó ra nhiều hơn 30% trong đợt này. Phải chọn trước lần chiêu mộ đầu của đợt."
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_locked_tip"
+msgstr "Chủ Môn: môn ưu tiên đã khoá tới hết đợt (chỉ chọn được trước lần chiêu mộ đầu của đợt)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.center"
+msgstr "Giữa: {sect}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_targets"
+msgstr "Trúng nếu ra {list}."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_pick"
+msgstr "Chọn 1 ô để đổi"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_this"
+msgstr "Đổi ô này"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_one"
+msgstr "Đổi 1 ô"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_pick"
+msgstr "Chọn ô xanh"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate"
+msgstr "Cải Mệnh · 1"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_el"
+msgstr "Hoành Chuyển: đổi luôn hành ở viền ô (quyết định linh căn — hành — của đệ tử ra từ ô đó)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_keep_el"
+msgstr "Hành ở viền ô giữ nguyên."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_sel_tip"
+msgstr "Cải vận: rút lại riêng ô {cell} (miễn phí, {n} lượt mỗi đợt), các ô khác giữ nguyên."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_tip"
+msgstr "Cải vận: bấm một ô trên vòng rồi bấm nút này để rút lại riêng ô đó (miễn phí, {n} lượt mỗi đợt)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.odds_tip"
+msgstr "Tỉ lệ mỗi ô:\n  {odds}\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~{pct}%\n(chưa tính combo, Khí vận)"
+
+#. Bàn chiêu mộ
+msgid "ui.board.odds"
+msgstr "Tỉ lệ mỗi ô: {odds}\nTrúng ≥1 đường: ~{pct}% (chưa tính combo, Khí vận)"
+
+#. Bàn chiêu mộ
+msgid "ui.board.free"
+msgstr "miễn phí"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin"
+msgstr "Chiêu mộ · {cost}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_omen"
+msgstr "Thiên Cơ · {cost}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spirit_ready"
+msgstr "Tụ Linh · Chắc trúng"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spirit"
+msgstr "Tụ Linh {n}/{max}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_tip"
+msgstr "Chiêu mộ: {cost} linh thạch"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_tip_free"
+msgstr "Chiêu mộ: miễn phí"
+
+#. Bàn chiêu mộ
+msgid "ui.board.qi_tip"
+msgstr "Khí vận: trượt {n} lần liên tiếp thì lần chiêu mộ kế chắc trúng — cả hàng giữa ra cùng một môn. Trúng thì đếm lại từ 0; Đổi 1 ô không tính."
+
+#. Bàn chiêu mộ
+msgid "ui.board.spirit_tip"
+msgstr "Tụ Linh · Trượt {n} lần cộng dồn, lượt kế miễn phí và chắc trúng hàng giữa. Định Quẻ vẫn tính phụ phí."
+
+#. Bàn chiêu mộ
+msgid "ui.board.chain_tip"
+msgstr "Liên Hoàn · Tăng tốc và cao độ theo chuỗi trúng."
+
+#. Bàn chiêu mộ
+msgid "ui.board.omen_tip"
+msgstr "Thiên Cơ · {pct}% lượt có ô sao vàng. Tăng một phẩm cho đường đầu đủ điều kiện qua ô đó trên bàn đầu."
+
+#. Bàn chiêu mộ
+msgid "ui.board.encounter_tip"
+msgstr "Cơ Duyên · {pct}% lượt trúng cho chọn một trong hai tuyệt kĩ."
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.spirit_go"
+msgstr "Tụ Linh · Chắc trúng hàng giữa"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.fate_go"
+msgstr "Nghịch Thiên Cải Mệnh"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.triad"
+msgstr "TAM TÀI HỘI TỤ! {n} đường · +{stones} linh thạch"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.vision"
+msgstr "Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền {sect}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll"
+msgstr "Cải vận"
+
+#. Bàn chiêu mộ
+msgid "ui.board.speed_tip"
+msgstr "Tốc độ chiêu mộ · Bấm để chuyển giữa thường và nhanh gấp 3. Không đổi kết quả."
+
+#. Bàn chiêu mộ
+msgid "ui.board.preview_tip"
+msgstr "Tiên Tri: biết trước ô giữa của lần chiêu mộ sau sẽ ra môn gì"
+
+#. Bàn chiêu mộ
+msgid "ui.board.locked"
+msgstr "Đang giao chiến\nChiêu mộ mở lại khi hết đợt."
+
+#. Bàn chiêu mộ
+msgid "ui.board.holding_tip"
+msgstr "Định Quẻ — đang giữ: lần chiêu mộ sau ô giữa vẫn là {sect} (đã cộng {n} linh thạch vào giá). Bấm lần nữa để bỏ giữ."
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold_tap_tip"
+msgstr "Định Quẻ: ô giữa đang là Tạp khí (ô trống) — không giữ được."
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold_tip"
+msgstr "Định Quẻ: bấm để lần chiêu mộ sau ô giữa vẫn giữ nguyên môn hiện tại (+{n} linh thạch). Các ô khác rút mới như thường."
+
+#. Bàn chiêu mộ
+msgid "ui.board.pick_sect"
+msgstr "Chọn môn"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_tip"
+msgstr "Nghịch Thiên Cải Mệnh · Chọn ô viền xanh, dùng 1 linh lực để quay lại riêng ô đó. Có thể trượt. Linh lực mất khi đổi bàn hoặc vào trận."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_left"
+msgstr "Cải vận ({n})"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_hold"
+msgstr "Định Quẻ · {cost}"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.lv"
+msgstr "Tuyệt kĩ mạnh thêm một bậc"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.cd"
+msgstr "Giảm thời gian hồi chiêu"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.first_power"
+msgstr "Tăng sức mạnh lần dùng đầu"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.crit"
+msgstr "Thêm cơ hội bạo kích"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.guard"
+msgstr "Tăng lượng khiên"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.heal_array"
+msgstr "Tăng lượng máu hồi"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.buff"
+msgstr "Tăng công và tốc đánh"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.puppet"
+msgstr "Tăng máu và sát thương khôi lỗi"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.overdrive"
+msgstr "Tăng công cho khôi lỗi"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.soul_link"
+msgstr "Tăng sát thương và phần lan"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.tame"
+msgstr "Tăng cơ hội thu phục"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.substitute"
+msgstr "Tăng lượng máu giữ lại"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.bomb"
+msgstr "Tăng máu khôi lỗi và sát thương nổ"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.merge"
+msgstr "Tăng công và tốc đánh khi hợp thể"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.debuff"
+msgstr "Tăng mức suy yếu"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.default"
+msgstr "Tăng sát thương tuyệt kĩ"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.dash"
+msgstr "Tăng tầm lao và xuyên"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.net"
+msgstr "Đánh thêm một mục tiêu"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.smite"
+msgstr "Mở rộng vùng sét lan"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.buff"
+msgstr "Cường hóa thêm một đồng đội"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.soul_link"
+msgstr "Nối thêm một yêu"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.mark"
+msgstr "Kéo dài ấn"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.substitute"
+msgstr "Kéo dài khôi lỗi thế thân"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.bomb"
+msgstr "Mở rộng vùng nổ"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.merge"
+msgstr "Kéo dài hợp thể"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.tame"
+msgstr "Tăng tầm thu phục"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.puppet"
+msgstr "Kéo dài triệu hồi"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.overdrive"
+msgstr "Kéo dài cường hóa"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.stampede"
+msgstr "Tăng quãng đường đàn thú lao tới"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.roar"
+msgstr "Mở rộng phạm vi tác động"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.default"
+msgstr "Tăng phạm vi và thời gian"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.thu"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +25% công linh hồ"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.tran"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +6 điểm % tốc đánh vùng"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.khoi"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +25% công mộc ngẫu"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.the"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +12% máu"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.kiem"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +12% công"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.dan"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +15% hồi"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.loi"
+msgstr "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · +10 điểm % làm chậm"
+
+#. Panel Nhân vật
+msgid "ui.char.evolved"
+msgstr "Đã tiến hóa · {skill}"
+
+#. Panel Nhân vật
+msgid "ui.char.evolve"
+msgstr "Tiến hóa · {skill}"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_off"
+msgstr "Bỏ Chân Truyền"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_on"
+msgstr "Chọn Chân Truyền"
+
+#. Panel Nhân vật
+msgid "ui.char.title"
+msgstr "Nhân vật"
+
+#. Panel Nhân vật
+msgid "ui.char.discard"
+msgstr "Giải tán +{n} ◆"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_tip"
+msgstr "+15% máu và công cho một đệ tử"
+
+#. Panel Nhân vật
+msgid "ui.char.transfer"
+msgstr "Truyền Công → đồng môn"
+
+#. Panel Nhân vật
+msgid "ui.char.transfer_tip"
+msgstr "Giải tán đệ tử này; đồng môn tu vi cao nhất nhận +{n} tu vi (thay vì linh thạch)"
+
+#. Panel Nhân vật
+msgid "ui.char.change_el"
+msgstr "Tẩy Linh Căn:"
+
+#. Panel Nhân vật
+msgid "ui.char.change_el_tip"
+msgstr "Đổi linh căn (hành) của đệ tử sang {el} (1 lần/đợt)"
+
+#. Tên tab dưới sân
+msgid "ui.dock.roster"
+msgstr "Đội hình"
+
+#. Tên tab dưới sân
+msgid "ui.dock.shop"
+msgstr "Phường Thị"
+
+#. Tên tab dưới sân
+msgid "ui.dock.bag"
+msgstr "Túi đan"
+
+#. Tên tab dưới sân
+msgid "ui.dock.stats"
+msgstr "Thống kê"
+
+#. Tooltip tab dưới sân
+msgid "ui.dock.use_pill"
+msgstr "Dùng {pill} · {unit}"
+
+#. Tooltip tab dưới sân
+msgid "ui.dock.buy_pill"
+msgstr "Cần mua {pill} · {unit}"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.info"
+msgstr "{sect}    ·    {quality}    ·    Linh căn {el}"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.soul_link"
+msgstr "Nối tơ"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.mark"
+msgstr "Đánh dấu"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.substitute"
+msgstr "Thế mạng"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.bomb"
+msgstr "Tự bạo"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.merge"
+msgstr "Hợp thể"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.devour"
+msgstr "Cắn nuốt"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.puppet"
+msgstr "Triệu hồi"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.overdrive"
+msgstr "Cường hóa khôi lỗi"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.hunt"
+msgstr "Lệnh truy sát"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.tame"
+msgstr "Đổi phe 6 giây"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.stampede"
+msgstr "Đàn thú xung phong"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.roar"
+msgstr "Choáng diện rộng"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.guard"
+msgstr "Phòng thủ"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.dash"
+msgstr "Đẩy lùi"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.sky_strike"
+msgstr "Đơn mục tiêu"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.sword_array"
+msgstr "Làm chậm"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.six_beams"
+msgstr "Xuyên phá"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.net"
+msgstr "Đa mục tiêu"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.field"
+msgstr "Khống chế"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.smite"
+msgstr "Sát thương lan"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.buff"
+msgstr "Tăng sức mạnh"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.heal_array"
+msgstr "Hồi máu"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.debuff"
+msgstr "Suy yếu"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.default"
+msgstr "Tuyệt kĩ"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.cd"
+msgstr "Hồi chiêu  ·  {n} giây"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.got"
+msgstr "Cơ Duyên · {skill}"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.title"
+msgstr "✦   CƠ DUYÊN   ✦"
+
+#. Bảng Cơ Duyên · Cho trình đọc màn hình
+msgid "ui.encounter.pick_name"
+msgstr "Chọn {sect} · {skill}"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.pick"
+msgstr "Chọn đệ tử"
+
+#. Chữ trên sân
+msgid "ui.field.lose_timeout"
+msgstr "Hết giờ   ·   −{n} linh mạch   ·   Ưu tiên tăng sát thương"
+
+#. Chữ trên sân
+msgid "ui.field.lose_dead"
+msgstr "Đội hình bị hạ   ·   −{n} linh mạch   ·   Thử đưa Thể tu lên trước"
+
+#. Chữ trên sân
+msgid "ui.field.wave"
+msgstr "ĐỢT {n}"
+
+#. Chữ trên sân
+msgid "ui.field.win"
+msgstr "Chiến thắng"
+
+#. Chữ trên sân
+msgid "ui.field.lose"
+msgstr "THẤT THỦ"
+
+#. Chữ trên sân
+msgid "ui.field.level"
+msgstr "tầng {n}"
+
+#. Chữ trên sân
+msgid "ui.field.middle"
+msgstr "giữa sân"
+
+#. Chữ trên sân
+msgid "ui.field.heir"
+msgstr "Chân Truyền"
+
+#. Chữ trên sân
+msgid "ui.field.empty"
+msgstr "Bấm Chiêu mộ để nhận đệ tử"
+
+#. Chữ trên sân
+msgid "ui.field.pos"
+msgstr "vị trí {n}"
+
+#. Chữ trên sân
+msgid "ui.field.over_cap"
+msgstr "Vượt giới hạn {n}/{max} đệ tử — hợp thành hoặc giải tán trước khi vào trận"
+
+#. Chữ trên sân
+msgid "ui.field.merged"
+msgstr "Hợp thành! {sect} {realm}"
+
+#. Việc nút Tự sắp xếp sẽ làm
+msgid "ui.fit.merge"
+msgstr "Hợp {from} (tu vi {from_pts}) vào {to} (tu vi {to_pts})"
+
+#. Việc nút Tự sắp xếp sẽ làm
+msgid "ui.fit.discard"
+msgstr "Giải tán {sect} (tu vi {pts}): +{n} linh thạch"
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.ready"
+msgstr "Sẵn sàng vào trận"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.ready_tip"
+msgstr "Chọn đệ tử để xem chỉ số. Viền xanh ngọc đánh dấu người có thể hợp với đệ tử đang chọn."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.battle"
+msgstr "Đang giao chiến"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.battle_tip"
+msgstr "Chọn thẻ đệ tử để xem kĩ năng hoặc mở Thống kê để so sánh sát thương."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.first"
+msgstr "Chiêu mộ đệ tử đầu tiên"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.first_tip"
+msgstr "Bấm Chiêu mộ dưới vòng Bát Quái. Sau đó kéo thẻ đệ tử vào nửa sân bên trái."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.over"
+msgstr "Đội hình vượt giới hạn"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.over_tip"
+msgstr "Chọn đệ tử rồi kéo thẻ có viền xanh ngọc vào người đã chọn để hợp thành, hoặc giải tán người dư."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.place"
+msgstr "Bố trí đội hình"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.place_tip"
+msgstr "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trước để che chắn cho đồng đội."
+
+#. Màn chính
+msgid "ui.home.foot"
+msgstr "Bản thử · {n} đợt · 3 boss · 1 sơn môn · 7 môn phái · 5 hành"
+
+#. Màn chính
+msgid "ui.home.title"
+msgstr "VẬN KIẾP"
+
+#. Màn chính
+msgid "ui.home.slogan"
+msgstr "CHIÊU MỘ · HỢP THÀNH · HỘ TÔNG MÔN"
+
+#. Màn chính
+msgid "ui.home.start"
+msgstr "KHAI TÔNG — VÁN MỚI"
+
+#. Màn chính
+msgid "ui.home.options"
+msgstr "Tùy chỉnh"
+
+#. Màn chính
+msgid "ui.home.quit"
+msgstr "Thoát"
+
+#. Màn chính
+msgid "ui.home.no_way"
+msgstr "Đại Đạo"
+
+#. Màn chính
+msgid "ui.home.paths"
+msgstr "{rank} · {way} · {n} Kiếp (+{pct}%)"
+
+#. Màn chính
+msgid "ui.home.tree"
+msgstr "  Tông Môn Truyền Thừa  ·  {n} Đạo Vận"
+
+#. Màn chính
+msgid "ui.home.starter"
+msgstr "Truyền nhân:"
+
+#. Màn chính
+msgid "ui.home.starter_tip"
+msgstr "Đệ tử khởi đầu là {sect}"
+
+#. Thưởng boss
+msgid "ui.loot.got"
+msgstr "Nhận cổ vật · {item}"
+
+#. Thưởng boss
+msgid "ui.loot.title"
+msgstr "✦   CHIẾN LỢI PHẨM   ✦"
+
+#. Thưởng boss
+msgid "ui.loot.sub"
+msgstr "Hạ boss đợt {n} · chọn 1 cổ vật mang theo cả ván"
+
+#. Thưởng boss
+msgid "ui.loot.pick"
+msgstr "Chọn"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.music"
+msgstr "Nhạc nền"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.battle"
+msgstr "Chiến đấu"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.interface"
+msgstr "Giao diện"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_low"
+msgstr "Hiệu ứng chiến đấu · Thấp"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_mid"
+msgstr "Hiệu ứng chiến đấu · Vừa"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_high"
+msgstr "Hiệu ứng chiến đấu · Cao"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.shake"
+msgstr "Rung màn hình"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.low_flash"
+msgstr "Giảm chớp sáng"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.title"
+msgstr "Âm thanh và hiệu ứng"
+
+#. Kết quả đợt
+msgid "ui.over.win"
+msgstr "Đợt {wave} đã bị đẩy lùi!"
+
+#. Kết quả đợt
+msgid "ui.over.dead"
+msgstr "Thất thủ!"
+
+#. Kết quả đợt
+msgid "ui.over.lose"
+msgstr "Đội hình gục ngã, −{n} linh mạch — khiêu chiến lại đợt {wave}."
+
+#. Kết quả đợt
+msgid "ui.over.gain"
+msgstr "+{n} linh thạch"
+
+#. Kết quả đợt
+msgid "ui.over.gain_bonus"
+msgstr "+{n} linh thạch (gồm +{bonus} gỡ thế)"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.title"
+msgstr "Thiên Đạo · {progress}"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.way_head"
+msgstr "ĐẠI ĐẠO   /   Chọn một, bấm lại để bỏ"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.way_locked"
+msgstr "ĐẠI ĐẠO   /   Mở ở Nguyên Anh · 50 nút"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial"
+msgstr "{name}   +{pct}%"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial_locked"
+msgstr "{name}   +{pct}%   ·   Khóa"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.variant_none"
+msgstr "Chọn Đại Đạo để dùng biến thể"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.variant"
+msgstr "−10 linh thạch đầu ván · {effect}"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.ultimate"
+msgstr "Nhất Mạch · Bật đủ 8 Kiếp, tối đa 1 linh mạch"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial_head"
+msgstr "KIẾP NẠN   /   Lĩnh ngộ trên Thiên Bàn để bật"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.bonus"
+msgstr "Đạo Vận +{pct}% · Tối đa 150%, tính sau khi vượt ít nhất 3 đợt"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.clear"
+msgstr "Bỏ chọn"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.cancel"
+msgstr "Hủy"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.apply"
+msgstr "Áp dụng"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step"
+msgstr "{realm}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step1"
+msgstr "{realm} · Bước 1/2"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step2"
+msgstr "{realm} · Bước 2/2"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.tag_el"
+msgstr "Ngũ hành {el}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.tag_sect"
+msgstr "Môn {sect}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.upgrade_or_switch"
+msgstr "Nâng cấp hoặc đổi {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.upgrade"
+msgstr "Chọn cách nâng cấp {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.using"
+msgstr "Đang dùng {list}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.switch"
+msgstr "Đổi chiêu"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.transform"
+msgstr "Hoá tuyệt kĩ"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.choose_drop"
+msgstr "Chọn tăng lực cần bỏ"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.do_upgrade"
+msgstr "Nâng cấp"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.estimate"
+msgstr "Tạm tính khi giữ các tăng lực cũ. Chọn để xem từng phương án thay."
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.badge_hoa"
+msgstr "Hoá"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.effect_lost"
+msgstr "Hiệu ứng bị mất · {effect}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.first_cast"
+msgstr "Dùng lần đầu sau {time}."
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.badge_buff"
+msgstr "Tăng lực · {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.drop_title"
+msgstr "Bỏ tăng lực nào để nhận {buff}?"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.drop"
+msgstr "Bỏ {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.in_use"
+msgstr "Đang dùng"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.trade_for"
+msgstr "Đổi lấy {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.sect_el"
+msgstr "{sect} · Linh căn {el}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.owned"
+msgstr "Đang có"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.owned_inherited"
+msgstr "Đang có (kế thừa)"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.passive_title"
+msgstr "Chọn một kĩ năng bị động"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.learn"
+msgstr "Lĩnh ngộ"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.reoffer"
+msgstr "Tái Ngộ · rút lại bảng chọn (1 lần/ván)"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.ult_title"
+msgstr "Chọn một thần thông"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.back"
+msgstr "← Quay lại bảng thẻ"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_title"
+msgstr "Thay bị động để nhận {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_keep"
+msgstr "Giữ bị động hiện có (bỏ {skill})"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_this"
+msgstr "Thay bị động này"
+
+#. Màn chơi
+msgid "ui.play.title"
+msgstr "Vạn Kiếp"
+
+#. Màn chơi
+msgid "ui.play.stones"
+msgstr "Linh thạch"
+
+#. Màn chơi
+msgid "ui.play.stones_tip"
+msgstr "Linh thạch: tiền duy nhất trong ván"
+
+#. Màn chơi
+msgid "ui.play.veins"
+msgstr "Linh mạch"
+
+#. Màn chơi
+msgid "ui.play.quit_run"
+msgstr "Về màn chính (bỏ ván)"
+
+#. Màn chơi
+msgid "ui.play.skip"
+msgstr "Bỏ qua ⏭"
+
+#. Màn chơi
+msgid "ui.play.phase_prep"
+msgstr "CHUẨN BỊ"
+
+#. Màn chơi
+msgid "ui.play.phase_over"
+msgstr "HẾT ĐỢT · {t}s"
+
+#. Màn chơi
+msgid "ui.play.phase_battle"
+msgstr "GIAO CHIẾN · {t}s"
+
+#. Màn chơi
+msgid "ui.play.veins_tip"
+msgstr "Linh mạch (máu tông môn) {n}/{max} — thua đợt thì mỗi yêu còn sống trừ 1 (boss trừ nhiều hơn), về 0 là thua ván"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.stats"
+msgstr "Công/máu/hồi ×{n}"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.aspd"
+msgstr " · tốc đánh +{n}%"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.range"
+msgstr " · tầm +{n}"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.passive"
+msgstr " · bị động mạnh +{n}%"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.note"
+msgstr "{node} ({reason}): hoàn {n} Đạo Vận"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.text"
+msgstr "Một số nút không còn hợp lệ đã được gỡ và hoàn Đạo Vận:"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.removed"
+msgstr "đã bị xoá khỏi cây"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.soon"
+msgstr "chưa mở bán"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.price"
+msgstr "đổi giá {old} → {new}"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.blocked"
+msgstr "không còn đủ điều kiện mở"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.title"
+msgstr "Cây kĩ năng đã cập nhật"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.ok"
+msgstr "Đã hiểu"
+
+#. Màn tổng kết
+msgid "ui.result.head_win"
+msgstr "VƯỢT {n}/{max} ĐỢT · HẠ {bosses} BOSS · CHIẾN THẮNG"
+
+#. Màn tổng kết
+msgid "ui.result.head_lose"
+msgstr "VƯỢT {n}/{max} ĐỢT · HẠ {bosses} BOSS · THẤT THỦ"
+
+#. Màn tổng kết
+msgid "ui.result.title_win"
+msgstr "Tông môn trụ vững"
+
+#. Màn tổng kết
+msgid "ui.result.title_lose"
+msgstr "Thất thủ"
+
+#. Màn tổng kết
+msgid "ui.result.khac_rate"
+msgstr "{n} đòn đánh là đòn khắc"
+
+#. Màn tổng kết
+msgid "ui.result.khac"
+msgstr "Khắc ×1,3"
+
+#. Màn tổng kết
+msgid "ui.result.neutral"
+msgstr "Thường"
+
+#. Màn tổng kết
+msgid "ui.result.weak"
+msgstr "Bị khắc ×0,8"
+
+#. Màn tổng kết
+msgid "ui.result.merges"
+msgstr "{n} lần hợp thành"
+
+#. Màn tổng kết
+msgid "ui.result.ket_dan"
+msgstr "Kết Đan: {list}"
+
+#. Màn tổng kết
+msgid "ui.result.spins"
+msgstr "lần chiêu mộ"
+
+#. Màn tổng kết
+msgid "ui.result.recruited"
+msgstr "đệ tử chiêu mộ"
+
+#. Màn tổng kết
+msgid "ui.result.sub_lose"
+msgstr "Yêu triều tràn qua sơn môn ở đợt {n}."
+
+#. Màn tổng kết
+msgid "ui.result.sub_win"
+msgstr "{enemy} đã bị hạ. Linh mạch còn {n} / {max}."
+
+#. Màn tổng kết
+msgid "ui.result.panel_el"
+msgstr "Xếp đội theo ngũ hành"
+
+#. Màn tổng kết
+msgid "ui.result.panel_merge"
+msgstr "Hợp thành & tu luyện"
+
+#. Màn tổng kết
+msgid "ui.result.panel_team"
+msgstr "Đội hình cuối"
+
+#. Màn tổng kết
+msgid "ui.result.home"
+msgstr "Về màn hình chính  →"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.element"
+msgstr "Linh căn {el}"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.title"
+msgstr "KIM Ô GIÁNG THẾ"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.quality"
+msgstr "Thiên Kiêu"
+
+#. Cảnh đột phá
+msgid "ui.reveal.realm"
+msgstr "{sect}  ·  Đột phá {realm}"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.waves"
+msgstr "Vượt {n} đợt"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.bosses"
+msgstr "Hạ {n} boss"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.win"
+msgstr "Chiến thắng"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.ket_dan"
+msgstr "{n} Kết Đan"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.dao_tam"
+msgstr "Đạo Tâm"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.ultimate"
+msgstr "Đại Thừa · Nhất Mạch"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.trials"
+msgstr "Kiếp Nạn +{pct}%"
+
+#. Đội hình
+msgid "ui.roster.formation_bagua"
+msgstr "Bát Quái · Chọn trận tăng 50% hiệu quả"
+
+#. Đội hình
+msgid "ui.roster.formation_tip"
+msgstr "Kích hoạt theo vị trí lúc vào trận"
+
+#. Đội hình
+msgid "ui.roster.fit_tip"
+msgstr "Vượt giới hạn {n} người — tự làm:"
+
+#. Đội hình
+msgid "ui.roster.see_shop"
+msgstr "Xem tại Phường Thị"
+
+#. Đội hình
+msgid "ui.roster.merge_tip"
+msgstr "Hợp vào đệ tử đang chọn"
+
+#. Đội hình
+msgid "ui.roster.badge_free"
+msgstr "Chọn đệ tử để đột phá miễn đan"
+
+#. Đội hình
+msgid "ui.roster.badge_bag"
+msgstr "Mở Túi đan"
+
+#. Đội hình
+msgid "ui.roster.badge_shop"
+msgstr "Mở Phường Thị"
+
+#. Đội hình
+msgid "ui.roster.summary"
+msgstr "{n}/{max} đệ tử trên sân · khắc {khac}/{groups} nhóm yêu"
+
+#. Đội hình
+msgid "ui.roster.fit"
+msgstr "Tự sắp xếp"
+
+#. Đội hình
+msgid "ui.roster.in_battle"
+msgstr "máu cập nhật theo trận"
+
+#. Đội hình
+msgid "ui.roster.formations"
+msgstr "Thế trận · {n}"
+
+#. Đội hình
+msgid "ui.roster.fit_over"
+msgstr "Dư {n} · Tự sắp xếp"
+
+#. Đội hình
+msgid "ui.roster.empty"
+msgstr "Chưa có đệ tử"
+
+#. Đội hình
+msgid "ui.roster.empty_tip"
+msgstr "Bấm Chiêu mộ để nhận đệ tử đầu tiên."
+
+#. Đội hình
+msgid "ui.roster.go_shop"
+msgstr "Vào Phường Thị"
+
+#. Đội hình
+msgid "ui.roster.extra_tip"
+msgstr "Thừa người: vượt giới hạn {n} đệ tử — hợp thành hoặc giải tán trước khi vào trận."
+
+#. Phường Thị
+msgid "ui.shop.find"
+msgstr "Tìm {list}"
+
+#. Phường Thị
+msgid "ui.shop.find_tip"
+msgstr "Chưa có trên kệ · {list}\nLàm mới hoặc chờ đợt tiếp theo."
+
+#. Phường Thị
+msgid "ui.shop.merchant_sub"
+msgstr "Ghé qua đợt {wave} · rời đi sau đợt này · trở lại đợt {next}  ·  Linh thạch: {n} ◆"
+
+#. Phường Thị
+msgid "ui.shop.merchant_sub_last"
+msgstr "Ghé qua đợt {wave} · rời đi sau đợt này  ·  Linh thạch: {n} ◆"
+
+#. Phường Thị
+msgid "ui.shop.done"
+msgstr "Xong"
+
+#. Phường Thị
+msgid "ui.shop.skip"
+msgstr "Bỏ qua"
+
+#. Phường Thị
+msgid "ui.shop.pinned"
+msgstr "✓ Ghim"
+
+#. Phường Thị
+msgid "ui.shop.pin"
+msgstr "Ghim"
+
+#. Phường Thị
+msgid "ui.shop.sold"
+msgstr "Đã mua"
+
+#. Phường Thị
+msgid "ui.shop.free"
+msgstr "Tặng"
+
+#. Phường Thị
+msgid "ui.shop.refresh"
+msgstr "Làm mới · {n}◆"
+
+#. Phường Thị
+msgid "ui.shop.merchant_next"
+msgstr "Thương nhân trở lại đợt {n}"
+
+#. Phường Thị
+msgid "ui.shop.merchant_open"
+msgstr "✦ Thương Nhân Thần Bí · xem hàng"
+
+#. Phường Thị
+msgid "ui.shop.merchant_open_tip"
+msgstr "Mở lại bảng Thương Nhân (rời đi sau đợt này)"
+
+#. Phường Thị
+msgid "ui.shop.merchant_title"
+msgstr "✦   THƯƠNG NHÂN THẦN BÍ   ✦"
+
+#. Phường Thị
+msgid "ui.shop.merchant_note"
+msgstr "Đóng bảng rồi vẫn mở lại được ở tab Phường Thị tới khi vào trận."
+
+#. Phường Thị
+msgid "ui.shop.pin_tip"
+msgstr "Ký Gửi: giữ món này tới lần thương nhân đến sau"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult"
+msgstr "Thần thông"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_head"
+msgstr "Thần thông:"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_none"
+msgstr "chưa chọn"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_wait"
+msgstr "Chọn 1 trong 3 thần thông ở lượt đột phá Kết Đan."
+
+#. Danh sách kĩ năng
+msgid "ui.skill.level_cd"
+msgstr "{level} · Hồi chiêu {cd}"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active"
+msgstr "Tuyệt kĩ"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active_hoa"
+msgstr "Tuyệt kĩ · Hoá"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active_head"
+msgstr "Tuyệt kĩ:"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.cd"
+msgstr "Hồi {cd}"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.evolved"
+msgstr "Tiến hóa"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.passive"
+msgstr "Bị động"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.passive_inherited"
+msgstr "Bị động · Kế thừa"
+
+#. Thống kê
+msgid "ui.stats.total"
+msgstr "Tổng {n}"
+
+#. Thống kê
+msgid "ui.stats.wave"
+msgstr "Đợt này"
+
+#. Thống kê
+msgid "ui.stats.run"
+msgstr "Cả ván"
+
+#. Thống kê
+msgid "ui.stats.empty"
+msgstr "Chưa có số liệu — vào trận để ghi."
+
+#. Cây
+msgid "ui.tree.region_tip"
+msgstr "{desc} · Nhấn để phóng to"
+
+#. Cây
+msgid "ui.tree.route_pin"
+msgstr "Cả lộ trình · {cost} Đạo Vận · Chuột phải để ghim"
+
+#. Cây
+msgid "ui.tree.route_unpin"
+msgstr "Cả lộ trình · {cost} Đạo Vận · Chuột phải để bỏ ghim"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_all"
+msgstr "Tất cả"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_affordable"
+msgstr "Đủ Đạo Vận"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_owned"
+msgstr "Đã mở"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.status"
+msgstr "{progress} · Đã dùng {n}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.target"
+msgstr "Mục tiêu · {node}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.root"
+msgstr "Gốc của cây"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.resonance"
+msgstr "Cộng hưởng · {region}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.tieu"
+msgstr "Tiểu"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.trung"
+msgstr "Trung"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.dai"
+msgstr "Đại"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.soon"
+msgstr "Sắp có"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.choice_passive"
+msgstr "◇ Mở bị động mới"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.choice_action"
+msgstr "◇ Thêm thao tác trong ván"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.root_help"
+msgstr "Chọn một kĩ năng để xem đường lĩnh ngộ và tổng Đạo Vận cần dùng."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_ok"
+msgstr "Giá vàng · Đủ điểm"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_short"
+msgstr "Giá đỏ · Thiếu điểm"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.route_cost"
+msgstr "Cả lộ trình · {cost} Đạo Vận"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.route_cost_short"
+msgstr "Cả lộ trình · {cost} Đạo Vận  ·  Thiếu {gap}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.requires"
+msgstr "Yêu cầu:"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.open_route"
+msgstr "Mở cả lộ trình · {cost} Đạo Vận"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.open"
+msgstr "Mở · {cost} Đạo Vận"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.hits"
+msgstr "{n} nút"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.owned_count"
+msgstr "{n} / {max} đã mở"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.home"
+msgstr "←  Màn hình chính"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.title"
+msgstr "Thiên Bàn"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.summary"
+msgstr "Áp dụng cho ván kế"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.search"
+msgstr "Tìm kĩ năng"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.next"
+msgstr "Tiếp"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.reset"
+msgstr "Về gốc"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.controls"
+msgstr "   Kéo để di chuyển  ·  Cuộn để thu phóng  ·  Chuột phải để ghim hoặc bỏ ghim"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.dao_van"
+msgstr "{n} Đạo Vận"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.dao_van_tip"
+msgstr "Đạo Vận: nhận sau mỗi ván (thắng hay thua), dùng để mở nút trên cây."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.trial_note"
+msgstr "Bật Kiếp tại màn hình chính trước ván."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.ranks"
+msgstr "Nguyên Anh · 50 nút mở Đại Đạo\nHóa Thần · 70 nút bật Vạn Kiếp\nLuyện Hư · 90 nút mở biến thể Đại Đạo\nĐại Thừa · 100 nút mở Nhất Mạch\nPhi Thăng · 109 nút mở hào quang"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_tier"
+msgstr "Vòng đơn · Tiểu    Vòng đôi · Trung    Thoi · Đại"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.no_refund"
+msgstr "Đã mở sẽ không thể hoàn Đạo Vận."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.summary_empty"
+msgstr "Chưa mở nút nào."
+
+#. Giao diện
+msgid "ui.unit.full_free"
+msgstr "Viên Mãn · Đột phá miễn đan"
+
+#. Giao diện
+msgid "ui.unit.full_use"
+msgstr "Viên Mãn · Dùng {pill} trong Túi đan"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.pts"
+msgstr "tu vi {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.hp"
+msgstr "Máu {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.hp_now"
+msgstr "Máu {n}/{max}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.atk"
+msgstr "Công {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.aspd"
+msgstr "Tốc đánh {n}/s"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.range"
+msgstr "Tầm {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.heal"
+msgstr "Hồi {n}"
+
+#. Cảnh giới đệ tử
+msgid "ui.unit.realm_full"
+msgstr "{realm} Viên Mãn"
+
+#. Cảnh giới đệ tử
+msgid "ui.unit.realm_level"
+msgstr "Luyện Khí tầng {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.left"
+msgstr "còn {n} tu vi → Viên Mãn"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.free_break"
+msgstr "Đột phá miễn đan"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.cap"
+msgstr "đã tới trần tu vi"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.full_pill"
+msgstr "Viên Mãn: dùng {pill} để đột phá {realm}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.full_buy"
+msgstr "Viên Mãn · Mua {pill} tại Phường Thị"
+
+#. Dải yêu triều
+msgid "ui.wave.alive"
+msgstr "còn {n}/{max}"
+
+#. Dải yêu triều
+msgid "ui.wave.boss_now"
+msgstr "☠ Boss đợt này"
+
+#. Dải yêu triều
+msgid "ui.wave.follow"
+msgstr "▸ Theo sau"
+
+#. Dải yêu triều
+msgid "ui.wave.enemy_tip"
+msgstr "{enemy} · HP {hp} · tốc độ {sp} · sát thương {dmg}"
+
+#. Dải yêu triều
+msgid "ui.wave.follow_tip"
+msgstr "▸ Theo sau: ra trận khi các nhóm đầu đã ra hết."
+
+#. Dải yêu triều
+msgid "ui.wave.surge"
+msgstr "Yêu triều ×{mult}"
+
+#. Thanh tiến độ
+msgid "ui.wave.track"
+msgstr "Đợt {n} / {max}"
+
+#. Thanh tiến độ
+msgid "ui.wave.track_boss"
+msgstr "Đợt {n} / {max} · boss"
+
+#. Thanh tiến độ
+msgid "ui.wave.track_slain"
+msgstr "Đợt {n} / {max} · boss (đã hạ)"
+
+#. Thanh tiến độ
+msgid "ui.wave.chapter"
+msgstr "CHƯƠNG {n}"
+
+#. Dải yêu triều
+msgid "ui.wave.dots"
+msgstr "Đợt {n}/{max}  {dots}"
+
+#. Dải yêu triều
+msgid "ui.wave.more_groups"
+msgstr " +{n} nhóm"
+
+#. Dải yêu triều
+msgid "ui.wave.surge_tip"
+msgstr "Yêu triều cảm ứng: số yêu thường và máu/công boss ×{mult}.\nThắng dễ (đội còn ≥ {pct}% máu) thì tăng, thắng sát hoặc thua thì giảm ({min} – {max})."
+
+#. Dải yêu triều
+msgid "ui.wave.next"
+msgstr "Đợt sau"
+
+#. Dải yêu triều
+msgid "ui.wave.boss_in"
+msgstr "{enemy} · còn {n} đợt"
+
+#. Dải yêu triều
+msgid "ui.wave.boss_at"
+msgstr "Boss đợt {n}"
+
+# ==== Hợp thành ====
+
+#. Xem trước hợp thành
+msgid "merge.realm_up"
+msgstr "Đột phá {realm}"
+
+#. Xem trước hợp thành
+msgid "merge.realm_up_pick"
+msgstr "Đột phá {realm} · chọn 1 bị động mới"
+
+#. Xem trước hợp thành
+msgid "merge.free_break"
+msgstr "{realm} · Đột phá miễn đan"
+
+#. Xem trước hợp thành
+msgid "merge.need_pill"
+msgstr "{realm} · cần {pill} để đột phá"
+
+#. Xem trước hợp thành · Trong danh sách bị mất
+msgid "merge.lost_hoa"
+msgstr "Hoá {skill}"
+
+#. Xem trước hợp thành · Trong danh sách bị mất
+msgid "merge.lost_ult"
+msgstr "thần thông {ult}"
+
+#. Xem trước hợp thành
+msgid "merge.lost"
+msgstr "Mất: {list}"
+
+#. Xem trước hợp thành
+msgid "merge.learn"
+msgstr "Học {skill}"
+
+#. Xem trước hợp thành · Kèm chỉ số
+msgid "merge.learn_stat"
+msgstr "Học {skill} ({stat})"
+
+#. Lý do không hợp thành được
+msgid "merge.block_sect"
+msgstr "Chỉ hợp được đệ tử cùng môn"
+
+#. Lý do không hợp thành được
+msgid "merge.block_choice"
+msgstr "Còn lựa chọn đột phá chưa xong"
+
+#. Lý do không hợp thành được
+msgid "merge.block_cap"
+msgstr "{realm}: đã tới trần tu vi"
+
+#. Lý do không hợp thành được
+msgid "merge.block_pill"
+msgstr "{realm}: cần {pill} để đột phá"
+
+#. Xem trước hợp thành
+msgid "merge.stats"
+msgstr "Tu vi {pts}→{pts_to} · Máu {hp}→{hp_to} · Công {atk}→{atk_to}"
+
+#. Xem trước hợp thành
+msgid "merge.left"
+msgstr "{realm} · còn {n} tu vi → Viên Mãn"
+
+#. Xem trước hợp thành
+msgid "merge.skill"
+msgstr "Tuyệt kĩ đổi: {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.hoa"
+msgstr "Nhận Hoá: {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.ult"
+msgstr "Nhận thần thông: {ult}"
+
+#. Xem trước hợp thành
+msgid "merge.over"
+msgstr "Đủ {n} bị động: chọn giữ nguyên hoặc thay bằng {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.quality"
+msgstr "Phẩm {quality} · linh căn {el}"
+
+# ==== Nhật ký ====
+
+#. Nhật ký trận
+msgid "log.tame_ok"
+msgstr "Thu phục thành công: {enemy}"
+
+#. Nhật ký trận
+msgid "log.tame_fail"
+msgstr "Thu phục thất bại: {enemy}"
+
+#. Nhật ký trận
+msgid "log.boss_skill"
+msgstr "{enemy} dùng {skill} trúng {n} đệ tử."
+
+#. Nhật ký trận
+msgid "log.kill"
+msgstr "Diệt {enemy}."
+
+#. Nhật ký trận
+msgid "log.kill_khac"
+msgstr "Diệt {enemy} bằng đòn khắc."
+
+#. Nhật ký
+msgid "log.evolve"
+msgstr "Tiến hóa công pháp · {skill}"
+
+#. Nhật ký
+msgid "log.pair"
+msgstr "Cộng hưởng: {pair}"
+
+#. Nhật ký
+msgid "log.fate_hit"
+msgstr "Nghịch Thiên Cải Mệnh · Trúng!"
+
+#. Nhật ký
+msgid "log.fate_miss"
+msgstr "Nghịch Thiên Cải Mệnh · Trượt."
+
+#. Nhật ký
+msgid "log.recruit"
+msgstr "Chiêu mộ {sect} linh căn {el} ({realm}) → ra sân."
+
+#. Nhật ký · Phẩm trên Ngoại môn
+msgid "log.recruit_quality"
+msgstr "Chiêu mộ {quality} {sect} linh căn {el} ({realm}) → ra sân."
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.lost"
+msgstr "mất {list}"
+
+#. Nhật ký
+msgid "log.merge"
+msgstr "Hợp thành {sect}: tu vi {pts}."
+
+#. Nhật ký
+msgid "log.merge_changes"
+msgstr "Hợp thành {sect}: tu vi {pts}, {changes}."
+
+#. Nhật ký
+msgid "log.merge_cross"
+msgstr "Hợp thành {sect}: tu vi {pts} (hấp thu {from})."
+
+#. Nhật ký
+msgid "log.merge_cross_changes"
+msgstr "Hợp thành {sect}: tu vi {pts} (hấp thu {from}), {changes}."
+
+#. Nhật ký
+msgid "log.full_free"
+msgstr "Viên Mãn · Chọn đệ tử để đột phá miễn đan."
+
+#. Nhật ký
+msgid "log.full_pill"
+msgstr "{sect} {realm}: cần {pill} để đột phá."
+
+#. Nhật ký
+msgid "log.boon_skill"
+msgstr "{sect} đột phá {realm}: chọn 1 trong {n} thẻ tuyệt kĩ."
+
+#. Nhật ký
+msgid "log.boon_ult"
+msgstr "{sect} đột phá {realm}: chọn 1 trong {n} thẻ thần thông."
+
+#. Nhật ký
+msgid "log.boon_passive"
+msgstr "{sect} đột phá {realm}: chọn 1 trong {n} thẻ bị động."
+
+#. Nhật ký
+msgid "log.wave_win"
+msgstr "Vượt đợt {wave}: +{n} linh thạch."
+
+#. Nhật ký
+msgid "log.wave_win_surge"
+msgstr "Vượt đợt {wave}: +{n} linh thạch (thưởng gốc ×{mult} theo yêu triều)."
+
+#. Nhật ký
+msgid "log.wave_lose"
+msgstr "Thua đợt {wave} (chuỗi thua {streak}), còn {veins} máu: +{n} linh thạch — khiêu chiến lại."
+
+#. Nhật ký
+msgid "log.wave_lose_bonus"
+msgstr "Thua đợt {wave} (chuỗi thua {streak}), còn {veins} máu: +{n} linh thạch (gồm +{bonus} gỡ thế) — khiêu chiến lại."
+
+#. Nhật ký trận
+msgid "log.boss_summon"
+msgstr "{enemy} triệu 9 hồ con."
+
+#. Nhật ký trận
+msgid "log.boss_shell"
+msgstr "{enemy} khoác Huyền Giáp."
+
+#. Nhật ký trận
+msgid "log.boss_beam"
+msgstr "{enemy} phun Huyết Lang Quang trúng {n} đệ tử."
+
+#. Nhật ký trận
+msgid "log.unit_down"
+msgstr "{sect} bị hạ."
+
+#. Nhật ký trận
+msgid "log.gate_block"
+msgstr "Hộ Sơn Trận: lần thua này chỉ mất {n} linh mạch (chặn {saved})."
+
+#. Nhật ký trận
+msgid "log.team_down"
+msgstr "Đội hình gục ngã, còn {left} yêu: −{n} máu."
+
+#. Nhật ký
+msgid "log.new_run"
+msgstr "Ván mới. Tông môn có 1 Thể tu linh căn {el}."
+
+#. Nhật ký
+msgid "log.new_run_empty"
+msgstr "Ván mới. Tông môn chưa có đệ tử nào."
+
+#. Nhật ký
+msgid "log.extra_unit"
+msgstr "Thu Đồ: thêm {sect} linh căn {el}, tu vi {pts}."
+
+#. Nhật ký
+msgid "log.start_item"
+msgstr "Song Tu: túi đan có sẵn {item}."
+
+#. Nhật ký
+msgid "log.start_relic"
+msgstr "Trấn Sơn Chi Bảo: khởi đầu với {item}."
+
+#. Nhật ký
+msgid "log.no_stones"
+msgstr "Không đủ linh thạch để chiêu mộ."
+
+#. Nhật ký
+msgid "log.spirit_spin"
+msgstr "Tụ Linh · Miễn phí chiêu mộ, chắc trúng hàng giữa."
+
+#. Nhật ký
+msgid "log.miss_refund"
+msgstr "Chiêu mộ trượt. Hoàn Khí: +{n} linh thạch."
+
+#. Nhật ký
+msgid "log.miss"
+msgstr "Chiêu mộ trượt."
+
+#. Nhật ký
+msgid "log.reroll_miss"
+msgstr "Cải vận: trượt."
+
+#. Nhật ký
+msgid "log.encounter"
+msgstr "Cơ Duyên · Đã chọn {sect} với {skill}."
+
+#. Nhật ký
+msgid "log.triad"
+msgstr "Tam Tài Hội Tụ! +{n} linh thạch."
+
+#. Nhật ký
+msgid "log.combo"
+msgstr "Combo ×{n}!"
+
+#. Nhật ký
+msgid "log.omen_up"
+msgstr "Thiên Cơ · {sect} thăng lên {quality}."
+
+#. Nhật ký
+msgid "log.talent_el"
+msgstr "Thiên Phú: {sect} mang linh căn {el}."
+
+#. Nhật ký
+msgid "log.realm_up"
+msgstr "{sect} đột phá {realm}!"
+
+#. Nhật ký
+msgid "log.change_el"
+msgstr "Tẩy Linh Căn: {sect} đổi linh căn sang {el}."
+
+#. Nhật ký
+msgid "log.transfer"
+msgstr "Truyền Công: {sect} nhận +{n} tu vi."
+
+#. Nhật ký
+msgid "log.discard"
+msgstr "Giải tán {sect} ({el}): +{n} linh thạch."
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.learn"
+msgstr "học {skill}"
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.hoa"
+msgstr "nhận Hoá {skill}"
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.quality"
+msgstr "phẩm {quality}, linh căn {el}"
+
+#. Nhật ký
+msgid "log.offer_passive"
+msgstr "{sect} đột phá Trúc Cơ: chọn 1 trong {n} bị động mới."
+
+#. Nhật ký
+msgid "log.reoffer"
+msgstr "Tái Ngộ: rút lại bảng chọn của {sect}."
+
+#. Nhật ký
+msgid "log.got_hoa"
+msgstr "{sect} hoá tuyệt kĩ thành {skill}."
+
+#. Nhật ký
+msgid "log.switch_skill"
+msgstr "{sect} đổi tuyệt kĩ sang {skill}."
+
+#. Nhật ký
+msgid "log.drop_buff"
+msgstr "{sect} bỏ {buff}."
+
+#. Nhật ký
+msgid "log.got_buff"
+msgstr "{sect} nhận {buff} cho {skill}."
+
+#. Nhật ký
+msgid "log.boss_relic"
+msgstr "Thưởng boss: nhận {item}."
+
+#. Nhật ký
+msgid "log.swap_ask"
+msgstr "{sect} đã đủ {n} bị động: chọn giữ nguyên hoặc thay bằng {skill}."
+
+#. Nhật ký
+msgid "log.swap_keep"
+msgstr "{sect} giữ nguyên bị động, bỏ {skill}."
+
+#. Nhật ký
+msgid "log.swap_done"
+msgstr "{sect} bỏ {old}, học {skill}."
+
+#. Nhật ký
+msgid "log.got_ult"
+msgstr "{sect} ngưng tụ thần thông {ult}."
+
+#. Nhật ký
+msgid "log.got_passive"
+msgstr "{sect} lĩnh ngộ bị động {skill}."
+
+#. Nhật ký
+msgid "log.surge"
+msgstr "Yêu triều cảm ứng: ×{from} → ×{to}."
+
+#. Nhật ký
+msgid "log.cap_veins"
+msgstr "Nghịch Thiên Tục Mạch · +1 giới hạn linh mạch."
+
+#. Nhật ký
+msgid "log.interest"
+msgstr "Sinh Lợi: +{n} linh thạch lãi."
+
+#. Nhật ký
+msgid "log.boss_veins"
+msgstr "Trảm Yêu Hồi Mạch: +{n} linh mạch."
+
+#. Nhật ký
+msgid "log.buy"
+msgstr "Mua {item} (−{n} linh thạch)."
+
+#. Nhật ký
+msgid "log.sell"
+msgstr "Bán {item}: +{n} linh thạch."
+
+#. Nhật ký
+msgid "log.use"
+msgstr "Dùng {item}."
+
+# ==== Chữ nổi trong trận ====
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.stun"
+msgstr "Choáng {n}s"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.most_hp"
+msgstr "nhiều máu nhất"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.nearest_gate"
+msgstr "gần tông môn nhất"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.weaken"
+msgstr "−{n} công/tốc"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.weaken_boss"
+msgstr "−{n} công/tốc (boss nửa)"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.tamed"
+msgstr "Đổi phe · 6s"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.tame_fail"
+msgstr "Thất bại"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.hunt"
+msgstr "Truy sát"
+
+#. Chữ nổi trong trận
+msgid "fx.cdr"
+msgstr "−{n} giây hồi chiêu"
+
+#. Chữ nổi trong trận
+msgid "fx.substitute"
+msgstr "Thế mệnh!"
+
+#. Chữ nổi trong trận
+msgid "fx.boom"
+msgstr "Nổ!"
+
+#. Chữ nổi trong trận
+msgid "fx.shell"
+msgstr "Huyền Giáp!"
+
+#. Chữ nổi trong trận
+msgid "fx.howl"
+msgstr "Cửu Vĩ Hiệu Lệnh!"
+
+#. Chữ nổi trong trận
+msgid "fx.beam"
+msgstr "Huyết Lang Quang!"
+
+#. Chữ nổi trong trận
+msgid "fx.immune"
+msgstr "miễn"
+
+#. Chữ nổi trong trận
+msgid "fx.golden_body"
+msgstr "Kim Thân!"
+
+#. Chữ nổi trong trận
+msgid "fx.iron_fist"
+msgstr "Thiết Quyền"
+
+#. Chữ nổi trong trận
+msgid "fx.dispel"
+msgstr "Tán linh"
+
+#. Chữ nổi trong trận
+msgid "fx.sky_thunder"
+msgstr "Thiên Lôi"
+
+#. Chữ nổi trong trận
+msgid "fx.wrath"
+msgstr "Cuồng Nộ"
+
+#. Chữ nổi trong trận
+msgid "fx.leech"
+msgstr "Hấp Huyết"
+
+#. Chữ nổi trong trận
+msgid "fx.punish"
+msgstr "Thiên Phạt"
+
+#. Chữ nổi trong trận
+msgid "fx.revive"
+msgstr "Hồi sinh"
+
+#. Chữ nổi trong trận
+msgid "fx.down"
+msgstr "bị hạ"
+
+#. Chữ nổi trong trận
+msgid "fx.burst"
+msgstr "Phần Thiên!"
+
+#. Chữ nổi trong trận
+msgid "fx.soul_back"
+msgstr "Hoàn Hồn!"
+
+#. Chữ nổi trong trận
+msgid "fx.undying"
+msgstr "Bất Diệt Đan!"
+
+#. Chữ nổi trong trận
+msgid "fx.gate_block"
+msgstr "Hộ Sơn Trận chặn {n}!"
+
+#. Chữ nổi trong trận
+msgid "fx.lose_veins"
+msgstr "−{n} máu"
+
+#. Chữ nổi trong trận
+msgid "fx.untamed"
+msgstr "Thoát khế"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_swords"
+msgstr "Vạn Kiếm!"
+
+#. Chữ nổi trong trận
+msgid "fx.stunned"
+msgstr "Choáng!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_quake"
+msgstr "Trấn Địa!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_sever"
+msgstr "Đoạn Hồn!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_thunder"
+msgstr "Lôi Kiếp!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_elixir"
+msgstr "Vạn Linh!"
+
+#. Chữ nổi trong trận
+msgid "fx.pact"
+msgstr "Khế {n}"
+
+#. Chữ nổi trong trận
+msgid "fx.devour_stacks"
+msgstr "Phệ ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.thunder_stacks"
+msgstr "Lôi ấn ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.poison_stacks"
+msgstr "Độc ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.dodge"
+msgstr "né"
+
+#. Chữ nổi trong trận
+msgid "fx.crit"
+msgstr "Bạo!"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.shield"
+msgstr "+{n} khiên"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.slow"
+msgstr "Chậm {n}"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.buff"
+msgstr "+{atk} công · +{aspd} tốc"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.thread"
+msgstr "Nối tơ"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.soul_mark"
+msgstr "Ấn Hồn"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.substitute_on"
+msgstr "Thế mệnh"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.merged"
+msgstr "Hợp thể"
+
+# ==== Tóm tắt cây ====
+
+#. Tóm tắt cây
+msgid "stat.sect.hp"
+msgstr "Máu {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.atk"
+msgstr "Công {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.aspd_pct"
+msgstr "Tốc đánh {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.range"
+msgstr "Tầm {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.heal"
+msgstr "Hồi máu {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.slow"
+msgstr "Làm chậm {sect}"
+
+#. Tóm tắt cây
+msgid "stat.sect.dr"
+msgstr "Giảm sát thương nhận {sect}"
+
+#. Tóm tắt cây
+msgid "stat.all.hp"
+msgstr "Máu mọi đệ tử"
+
+#. Tóm tắt cây
+msgid "stat.all.hp_pct"
+msgstr "Máu mọi đệ tử"
+
+#. Tóm tắt cây
+msgid "stat.all.atk_pct"
+msgstr "Sát thương mọi đệ tử"
+
+#. Tóm tắt cây
+msgid "stat.flag.cai_menh"
+msgstr "Nghịch Thiên Cải Mệnh"
+
+#. Tóm tắt cây
+msgid "stat.flag.tu_linh"
+msgstr "Tụ Linh"
+
+#. Tóm tắt cây
+msgid "stat.flag.thien_co"
+msgstr "Thiên Cơ"
+
+#. Tóm tắt cây
+msgid "stat.flag.co_duyen"
+msgstr "Cơ Duyên"
+
+#. Tóm tắt cây
+msgid "stat.flag.respin_row"
+msgstr "Cải vận đổi cả hành viền"
+
+#. Tóm tắt cây
+msgid "stat.flag.favored_sect"
+msgstr "Chọn môn ưu tiên"
+
+#. Tóm tắt cây
+msgid "stat.flag.preview_col"
+msgstr "Xem trước ô giữa"
+
+#. Tóm tắt cây
+msgid "stat.flag.hold_col"
+msgstr "Giữ ô giữa"
+
+#. Tóm tắt cây
+msgid "stat.flag.first_refresh_free"
+msgstr "Lần làm mới đầu mỗi đợt miễn phí"
+
+#. Tóm tắt cây
+msgid "stat.flag.shop_hold"
+msgstr "Ký gửi hàng"
+
+#. Tóm tắt cây
+msgid "stat.flag.sell_pill"
+msgstr "Bán đan"
+
+#. Tóm tắt cây
+msgid "stat.flag.shop_relic_sect"
+msgstr "Cổ vật theo môn"
+
+#. Tóm tắt cây
+msgid "stat.flag.boss_free_rare"
+msgstr "Thưởng boss thêm 1 lựa chọn cổ vật"
+
+#. Tóm tắt cây
+msgid "stat.flag.choose_starter_sect"
+msgstr "Chọn môn khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.flag.change_element"
+msgstr "Đổi linh căn"
+
+#. Tóm tắt cây
+msgid "stat.flag.truyen_cong"
+msgstr "Truyền Công"
+
+#. Tóm tắt cây
+msgid "stat.flag.offer_reroll"
+msgstr "Rút lại bảng chọn"
+
+#. Tóm tắt cây
+msgid "stat.flag.cross_merge_two"
+msgstr "Hợp khác môn học 2 bị động"
+
+#. Tóm tắt cây
+msgid "stat.unlock_sect"
+msgstr "Mở {sect}"
+
+#. Tóm tắt cây
+msgid "stat.start_stones"
+msgstr "Linh thạch khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.cap_stones"
+msgstr "Giới hạn linh thạch"
+
+#. Tóm tắt cây
+msgid "stat.veins"
+msgstr "Linh mạch khởi đầu & tối đa"
+
+#. Tóm tắt cây
+msgid "stat.tap_weight"
+msgstr "Tỉ lệ ô Tạp khí (trọng số)"
+
+#. Tóm tắt cây
+msgid "stat.first_spin_free"
+msgstr "Chiêu mộ đầu miễn phí"
+
+#. Tóm tắt cây
+msgid "stat.wave_spin"
+msgstr "Lần chiêu mộ đầu mỗi đợt"
+
+#. Tóm tắt cây
+msgid "stat.triad"
+msgstr "Tam Tài"
+
+#. Tóm tắt cây
+msgid "stat.v.plus_stones"
+msgstr "+{n} linh thạch"
+
+#. Tóm tắt cây
+msgid "stat.miss_refund"
+msgstr "Chiêu mộ trượt hoàn"
+
+#. Tóm tắt cây
+msgid "stat.v.stones"
+msgstr "{n} linh thạch"
+
+#. Tóm tắt cây
+msgid "stat.rerolls"
+msgstr "Lượt Cải vận mỗi đợt"
+
+#. Tóm tắt cây
+msgid "stat.qi_need"
+msgstr "Khí vận cần trượt"
+
+#. Tóm tắt cây
+msgid "stat.v.times"
+msgstr "{n} lần"
+
+#. Tóm tắt cây
+msgid "stat.combo"
+msgstr "Rơi liên hoàn tối đa"
+
+#. Tóm tắt cây
+msgid "stat.v.drops"
+msgstr "+{n} lần rơi"
+
+#. Tóm tắt cây
+msgid "stat.refresh_cost"
+msgstr "Giá làm mới Phường Thị"
+
+#. Tóm tắt cây
+msgid "stat.bag"
+msgstr "Sức chứa túi đan"
+
+#. Tóm tắt cây
+msgid "stat.slots"
+msgstr "Ô hàng Phường Thị"
+
+#. Tóm tắt cây
+msgid "stat.rare_weight"
+msgstr "Trọng số cổ vật Tiên/Thần khí"
+
+#. Tóm tắt cây
+msgid "stat.first_buy"
+msgstr "Món mua đầu mỗi đợt"
+
+#. Tóm tắt cây
+msgid "stat.wave_reward"
+msgstr "Thưởng đợt"
+
+#. Tóm tắt cây
+msgid "stat.interest"
+msgstr "Lãi cuối đợt"
+
+#. Tóm tắt cây
+msgid "stat.v.interest"
+msgstr "+1 / {n} (tối đa {max})"
+
+#. Tóm tắt cây
+msgid "stat.loss_streak"
+msgstr "Linh thạch bù khi thua liên tiếp"
+
+#. Tóm tắt cây
+msgid "stat.boss_veins"
+msgstr "Thắng boss hồi linh mạch"
+
+#. Tóm tắt cây
+msgid "stat.start_unit"
+msgstr "Đệ tử khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.unit_cap"
+msgstr "Giới hạn đệ tử vào trận"
+
+#. Tóm tắt cây
+msgid "stat.start_pts"
+msgstr "Tu vi đệ tử khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.starter_el"
+msgstr "Đệ tử khởi đầu mang linh căn khắc yêu đợt 1"
+
+#. Tóm tắt cây
+msgid "stat.start_bag"
+msgstr "Túi đan khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.start_relic"
+msgstr "Cổ vật khởi đầu"
+
+#. Tóm tắt cây
+msgid "stat.discard"
+msgstr "Giải tán: mỗi tu vi"
+
+#. Tóm tắt cây
+msgid "stat.first_merge"
+msgstr "Hợp thành đầu tiên"
+
+#. Tóm tắt cây
+msgid "stat.first_leak"
+msgstr "Lần thua đầu chỉ mất nửa linh mạch"
+
+#. Tóm tắt cây
+msgid "stat.v.every_waves"
+msgstr "mỗi {n} đợt"
+
+#. Tóm tắt cây
+msgid "stat.leak_block"
+msgstr "Hộ Sơn Đại Trận: chặn thua"
+
+#. Tóm tắt cây
+msgid "stat.low_hp_heal"
+msgstr "Đan sư hồi cho người dưới 30% máu"
+
+#. Tóm tắt cây
+msgid "stat.revive_first"
+msgstr "Hồi sinh đệ tử đầu tiên / đợt"
+
+#. Tóm tắt cây
+msgid "stat.khac"
+msgstr "Sát thương đòn khắc hành"
+
+#. Tóm tắt cây
+msgid "stat.khac_burst"
+msgstr "Nổ khi hạ yêu bằng đòn khắc"
+
+#. Tóm tắt cây
+msgid "stat.v.damage"
+msgstr "{n} sát thương"
+
+#. Tóm tắt cây
+msgid "stat.passives"
+msgstr "Bị động mới đã mở"
+
+#. Tóm tắt cây
+msgid "stat.offer"
+msgstr "Lựa chọn khi Trúc Cơ"
+
+#. Tóm tắt cây
+msgid "stat.dao_van_run"
+msgstr "Đạo Vận mỗi ván"
+
+#. Tóm tắt cây
+msgid "stat.dao_van_ket_dan"
+msgstr "Đạo Vận mỗi Kết Đan"
+
+# ==== Bổ sung ====
+
+#. Tóm tắt cây
+msgid "stat.v.plus_pts"
+msgstr "+{n} tu vi"
+
+#. Chữ nổi trong trận · Tru Tiên kết liễu
+msgid "fx.execute"
+msgstr "Tru!"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.done"
+msgstr "Xong"

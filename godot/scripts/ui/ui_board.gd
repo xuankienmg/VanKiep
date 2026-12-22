@@ -75,7 +75,7 @@ func do_spin() -> void:
 	G.spin()
 	if empowered:
 		sfx.play("summon_gather", 0.8)
-		_banner("Tụ Linh · Chắc trúng hàng giữa", Color("85ffdf"), 26)
+		_banner(Txt.t("ui.board.spirit_go"), Color("85ffdf"), 26)
 	reroll_sel = -1
 	dial.sel_cell = -1
 	dial.fate_cells = {}
@@ -127,7 +127,7 @@ func do_reroll(use_fate := false) -> void:
 	if use_fate:
 		if not G.change_fate(i):
 			return
-		_banner("Nghịch Thiên Cải Mệnh", Color("64ffde"), 26)
+		_banner(Txt.t("ui.board.fate_go"), Color("64ffde"), 26)
 	elif not G.reroll_cell(i):
 		return
 	dial.omen_cell = -1
@@ -167,9 +167,9 @@ func _set_cell(i: int, s: String) -> void:
 	c.tr.texture = VK.tex(VK.BQ_TEX[s]) if VK.BQ_TEX.has(s) else null
 	c.tapl.text = "≋"
 	c.tapl.visible = s == "tap"
-	c.lbl.text = VK.SECT[s].name if VK.SECT.has(s) else VK.SYM.get(s, "")
-	c.pc.tooltip_text = ("Tạp khí: ô trống, không tạo thành đường." if s == "tap"
-		else "%s: 3 ô %s thẳng một đường → chiêu mộ 1 %s.\nHành ở viền ô quyết định linh căn (hành) của đệ tử." % [VK.SECT[s].name, VK.SECT[s].name, VK.SECT[s].name] if VK.SECT.has(s) else "")
+	c.lbl.text = VK.sym_name(s)
+	c.pc.tooltip_text = Txt.t("ui.board.cell_tap") if s == "tap" else (
+		Txt.t("ui.board.cell_sect", {"sect": VK.sect_name(s)}) if VK.SECT.has(s) else "")
 
 
 const COMBO_NOTES := [0, 2, 4, 7, 9, 12]
@@ -268,18 +268,19 @@ func _play_cascade() -> void:
 			if si == 0:
 				sfx.play("summon_wind")
 				if roll_info.get("full_spin", false) and G.mods.get("tu_linh", false):
-					var notice := "Tụ Linh đầy · Lượt kế miễn phí và chắc trúng" if G.spirit_ready() else "Trượt · Tụ Linh %d/%d" % [G.spirit, Game.SPIRIT_MAX]
+					var lines := PackedStringArray()
 					if G.spirit_ready():
+						lines.append(Txt.t("ui.board.spirit_full"))
 						sfx.play("unlock")
-					elif G.miss >= G.qi_need():
-						notice += " · Khí vận đầy"
+					else:
+						lines.append(Txt.t("ui.board.miss_spirit_qi" if G.miss >= G.qi_need() else "ui.board.miss_spirit", {"n": G.spirit, "max": Game.SPIRIT_MAX}))
 					if G.fate_power > 0:
-						notice += "\n+1 linh lực · Chọn ô viền xanh để Cải Mệnh"
-					_banner(notice, Color("85ffdf"), 22)
+						lines.append(Txt.t("ui.board.fate_gain"))
+					_banner("\n".join(lines), Color("85ffdf"), 22)
 				elif G.fate_power > 0:
-					_banner("+1 linh lực · Chọn ô viền xanh để Cải Mệnh", Color("64ffde"), 23)
+					_banner(Txt.t("ui.board.fate_gain"), Color("64ffde"), 23)
 				else:
-					_banner("Trượt · Khí vận đầy, lần sau chắc trúng" if G.miss >= G.qi_need() else "Trượt", Color(0.75, 0.69, 0.6), 22, false)
+					_banner(Txt.t("ui.board.miss_qi" if G.miss >= G.qi_need() else "ui.board.miss"), Color(0.75, 0.69, 0.6), 22, false)
 			break
 		# 1. sáng các ô và đường trúng trên vòng (màu theo môn)
 		dial.trace = 0.0
@@ -334,20 +335,20 @@ func _play_cascade() -> void:
 			per_sect[s] = int(per_sect.get(s, 0)) + 1
 		var names := []
 		for s in order:
-			names.append(("%d %s" % [per_sect[s], VK.SECT[s].name]) if int(per_sect[s]) > 1 else VK.SECT[s].name)
-		var txt: String = ("Chiêu mộ %s!" % ", ".join(names)) if not names.is_empty() else ("Trúng %d đường" % hits.size())
+			names.append(Txt.t("ui.board.recruit_many", {"n": int(per_sect[s]), "sect": VK.sect_name(s)}) if int(per_sect[s]) > 1 else VK.sect_name(s))
+		var txt: String = Txt.t("ui.board.recruited", {"list": Txt.list(names)}) if not names.is_empty() else Txt.t("ui.board.lines_hit", {"n": hits.size()})
 		var tam_tai: bool = hits.size() >= Game.TAM_TAI_LINES
 		if tam_tai:
-			txt = "TAM TÀI HỘI TỤ! %d đường · +%d linh thạch" % [hits.size(), Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0))]
+			txt = Txt.t("ui.board.triad", {"n": hits.size(), "stones": int(Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0)))})
 			sfx.play("summon_triad")
 		var semitones: int = COMBO_NOTES[mini(si, COMBO_NOTES.size() - 1)] if linked else 0
 		sfx.play("summon_win", pow(2.0, semitones / 12.0), -3.0 if tam_tai else 0.0)
 		if si > 0:
-			txt = "%s ×%d · %s" % ["LIÊN HOÀN" if linked else "Combo", si + 1, txt]
+			txt = Txt.t("ui.board.chain" if linked else "ui.board.combo", {"n": si + 1, "text": txt})
 		if st.get("omen_uid", -1) >= 0:
 			var promoted = run_g.get_unit(st.omen_uid)
 			if promoted != null:
-				txt += "\nThiên Cơ · %s thăng lên %s" % [VK.SECT[promoted.sect].name, VK.QUALITY[promoted.q].name]
+				txt += "\n" + Txt.t("ui.board.omen_up", {"sect": VK.sect_name(promoted.sect), "quality": VK.quality_name(promoted.q)})
 		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
 		# đệ tử ra Chân truyền/Thiên kiêu: báo riêng sau banner chiêu mộ (chọn phẩm cao nhất của bước)
 		var best = null
@@ -378,7 +379,7 @@ func _play_cascade() -> void:
 					return
 				await _wait(HIT_HOLD_MIN, 1.0) # dị tượng vừa che bàn: cho nhìn lại đường trúng
 			else:
-				_banner("Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền %s" % VK.SECT[best.sect].name, VK.QUALITY[bq].color.lightened(0.28), 25)
+				_banner(Txt.t("ui.board.vision", {"sect": VK.sect_name(best.sect)}), VK.QUALITY[bq].color.lightened(0.28), 25)
 		if not spectacle or best.q != 3:
 			if spectacle:
 				await _wait(maxf(0.88, hold - 0.7), 1.0)
@@ -451,7 +452,7 @@ func _play_cascade() -> void:
 	render_play()
 	if G.over_cap() > 0 and not roll_info.get("new_units", []).is_empty():
 		sfx.play("miss", 0.8)
-		_field_banner("Vượt giới hạn %d/%d đệ tử — hợp thành hoặc giải tán trước khi vào trận" % [G.units.size(), G.unit_cap()], Color(0.95, 0.42, 0.36))
+		_field_banner(Txt.t("ui.field.over_cap", {"n": G.units.size(), "max": int(G.unit_cap())}), Color(0.95, 0.42, 0.36))
 
 
 var _banner_tween: Tween
@@ -508,7 +509,7 @@ func _on_merge(target_id: int, donor_id: int) -> void:
 	else:
 		render_play()
 		sfx.play("unlock")
-		_field_banner("Hợp thành! %s %s" % [VK.SECT[t.sect].name, Game.realm_name(t)], Color(0.94, 0.79, 0.42))
+		_field_banner(Txt.t("ui.field.merged", {"sect": VK.sect_name(t.sect), "realm": Game.realm_name(t)}), Color(0.94, 0.79, 0.42))
 
 
 func _field_banner(text: String, col: Color) -> void:
@@ -531,4 +532,4 @@ func _toggle_mute() -> void:
 
 
 func _mute_text() -> String:
-	return "Âm thanh: Tắt" if sfx.muted else "Âm thanh: Bật"
+	return Txt.t("ui.sound_off" if sfx.muted else "ui.sound_on")

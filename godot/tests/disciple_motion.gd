@@ -32,7 +32,7 @@ class Preview extends "res://scripts/battle_view.gd":
 			_xf(Vector2.ZERO)
 			_draw_battle_unit(u)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
-			draw_string(ThemeDB.fallback_font,center+Vector2(-125,48),VK.SECT[u.sect].name,HORIZONTAL_ALIGNMENT_CENTER,250,26,Color("f5dfac"))
+			draw_string(ThemeDB.fallback_font,center+Vector2(-125,48),VK.sect_name(u.sect),HORIZONTAL_ALIGNMENT_CENTER,250,26,Color("f5dfac"))
 
 var view := Preview.new()
 

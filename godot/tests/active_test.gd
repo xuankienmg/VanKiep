@@ -63,7 +63,7 @@ func test_data() -> void:
 	for id in VK.ACTIVES:
 		var a: Dictionary = VK.ACTIVES[id]
 		kinds[a.kind] = true
-		check(a.has("name") and float(a.cd) > 0.0 and float(a.first) > 0.0 and String(id).begins_with(String(a.sect) + "."), "%s đủ trường name/cd/first, id theo môn" % id)
+		check(VK.Txt.has("name.skill." + id) and float(a.cd) > 0.0 and float(a.first) > 0.0 and String(id).begins_with(String(a.sect) + "."), "%s đủ trường name/cd/first, id theo môn" % id)
 	check(kinds.size() == 23 and kinds.has_all(["soul_link", "mark", "substitute", "bomb", "merge", "devour"]), "23 kiểu chiêu")
 	check(Actives.pool("thu")[0] == "thu.thu_hong" and Actives.pool("khoi")[0] == "khoi.thien_ti", "Chiêu mặc định của hai môn không đổi")
 	for id in ["khoi.khien_hon", "thu.an_hon", "khoi.the_menh", "khoi.bao_liet", "thu.hop_nhat", "thu.phe_linh"]:
@@ -89,11 +89,11 @@ func test_data() -> void:
 	var all_text := true
 	for id in VK.ACTIVES:
 		for lv in range(1, 6):
-			if Actives.effect_text(id, lv) == "" or not Actives.text(id, lv).begins_with("CD "):
+			if Actives.effect_text(id, lv) == "" or not Actives.text(id, lv).begins_with("Hồi chiêu "):
 				all_text = false
 	check(all_text, "Mọi tuyệt kĩ có mô tả ở mọi cấp")
 	check(Actives.effect_text("dan.dai_hoan", 1).contains("+30% công") and Actives.effect_text("dan.dai_hoan", 5).contains("+54% công"), "Mô tả nhân sức mạnh theo cấp")
-	check(Actives.text("kiem.luu_tinh", 3).begins_with("CD 5,4s"), "Chữ CD dùng dấu phẩy thập phân")
+	check(Actives.text("kiem.luu_tinh", 3).begins_with("Hồi chiêu 5,4 giây."), "Chữ hồi chiêu dùng dấu phẩy thập phân")
 	var tip: String = Actives.tooltip("loi.loi_tran", 1)
 	check(tip.contains("▸ Trúc Cơ") and tip.contains("Kết Đan") and tip.begins_with("Lôi Trận") and not tip.contains("Lv"), "Tooltip: tên + theo cảnh giới, đánh dấu cảnh giới hiện tại")
 
@@ -1143,7 +1143,7 @@ func test_hoa() -> void:
 		if Actives.hoa_text(id, 1) == "":
 			all_txt = false
 	check(all_txt, "Mọi bản Hoá có mô tả")
-	check(Actives.params("kiem.dai_canh", true).name == "Kiếm Trận Di Hình" and is_equal_approx(float(Actives.params("kiem.dai_canh", true).r), 2.0), "Đại Canh Hoá: bán kính 2 ô")
+	check(VK.hoa_name("kiem.dai_canh") == "Kiếm Trận Di Hình" and is_equal_approx(float(Actives.params("kiem.dai_canh", true).r), 2.0), "Đại Canh Hoá: bán kính 2 ô")
 	check(Actives.params("kiem.dai_canh", false) == VK.ACTIVES["kiem.dai_canh"] and not VK.ACTIVES["kiem.dai_canh"].has("hoa"), "Chưa Hoá: tham số gốc, không sửa bảng gốc")
 	check(is_equal_approx(float(Actives._area(Actives.params("dan.dai_hoan", true), ["area"]).r), 3.0 * 1.25), "Áp Hoá trước rồi Quảng Vực")
 	# ---- thẻ Hoá ----
@@ -1429,7 +1429,7 @@ func test_gd3() -> void:
 		var ids: Array = VK.SECT_ULTS[sect]
 		ult_ok = ult_ok and ids.size() == 3
 		for id in ids:
-			ult_ok = ult_ok and VK.ULTS.has(id) and String(VK.ULTS[id].sect) == sect and VK.ult_name(id) != "" and String(VK.ULTS[id].desc) != ""
+			ult_ok = ult_ok and VK.ULTS.has(id) and String(VK.ULTS[id].sect) == sect and VK.ult_name(id) != "" and VK.Txt.has("ult." + id)
 	check(ult_ok, "Mỗi môn 3 thần thông đủ tên/mô tả, đúng môn")
 	check(Game.unit_ult({"sect": "kiem", "realm": 2}) == "van_kiem" and Game.unit_ult({"sect": "kiem", "realm": 1}) == "" and Game.unit_ult({"sect": "kiem", "realm": 2, "ult": "kiem_vuc"}) == "kiem_vuc", "unit_ult: mặc định khi Kết Đan chưa chọn, rỗng dưới Kết Đan")
 	check(Game.unit_ult({"sect": "kiem", "realm": 2, "ult": "loi_bao"}) == "van_kiem", "unit_ult: thần thông khác môn không có hiệu lực")

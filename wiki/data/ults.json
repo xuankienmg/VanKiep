@@ -24,21 +24,21 @@
     "id": "thien_can",
     "name": "Thiên Cang Trận",
     "sect": "tran",
-    "desc": "Cứ 6 giây, bản thân và đồng đội trong 2 ô nhận khiên bằng 12% máu tối đa của mỗi người.",
+    "desc": "Cứ 6 giây, bản thân và đồng đội trong 2 ô nhận khiên bằng 12% máu tối đa.",
     "default": true
   },
   {
     "id": "dia_phuc",
     "name": "Địa Phược Trận",
     "sect": "tran",
-    "desc": "Cứ 5 giây, trói tất cả yêu trong tầm 1 giây. Boss chỉ bị trói 0,4 giây.",
+    "desc": "Cứ 5 giây, mọi yêu trong tầm đánh bị trói trong 1 giây. Boss chỉ bị trói 0,4 giây.",
     "default": false
   },
   {
     "id": "sinh_mon",
     "name": "Sinh Môn Trận",
     "sect": "tran",
-    "desc": "Cứ 6 giây, bản thân và đồng đội trong 2 ô hồi 10% máu tối đa của mỗi người.",
+    "desc": "Cứ 6 giây, bản thân và đồng đội trong 2 ô hồi 10% máu tối đa.",
     "default": false
   },
   {
@@ -52,21 +52,21 @@
     "id": "dong_giap",
     "name": "Đồng Giáp Vệ",
     "sect": "khoi",
-    "desc": "Cứ 6 giây, mộc ngẫu tạo khiên cho người có tỉ lệ máu thấp nhất đội. Khiên bằng 22% máu tối đa của người đó.",
+    "desc": "Cứ 6 giây, mộc ngẫu tạo khiên cho đồng đội có tỉ lệ máu thấp nhất. Khiên bằng 22% máu tối đa của người đó.",
     "default": false
   },
   {
     "id": "pha_quan",
     "name": "Phá Quân Pháo",
     "sect": "khoi",
-    "desc": "Cứ 6 giây, mộc ngẫu gây nổ tại vị trí yêu gần nhất. Yêu trong bán kính 1,5 ô chịu sát thương bằng 180% công của chủ nhân.",
+    "desc": "Cứ 6 giây, mộc ngẫu bắn nổ yêu gần nhất. Yêu trong bán kính 1,5 ô chịu sát thương bằng 180% công của chủ nhân.",
     "default": false
   },
   {
     "id": "kim_than",
     "name": "Kim Thân Bất Diệt",
     "sect": "the",
-    "desc": "Lần đầu máu giảm về 0 trong trận, bản thân giữ lại 1 máu và miễn sát thương trong 2 giây.",
+    "desc": "Lần đầu hết máu trong mỗi trận, bản thân giữ lại 1 máu và miễn sát thương trong 2 giây.",
     "default": true
   },
   {
@@ -80,70 +80,70 @@
     "id": "ho_giao",
     "name": "Hộ Giáo Pháp Tướng",
     "sect": "the",
-    "desc": "Gánh thay 25% sát thương cho đồng đội trong bán kính 1,5 ô. Bản thân chịu ít hơn 30% sát thương.",
+    "desc": "Gánh thay 25% sát thương cho đồng đội trong bán kính 1,5 ô. Bản thân nhận ít hơn 30% sát thương.",
     "default": false
   },
   {
     "id": "van_kiem",
     "name": "Vạn Kiếm Quy Tông",
     "sect": "kiem",
-    "desc": "Cứ 5 giây, gây 12 sát thương cho mỗi yêu trong tầm.",
+    "desc": "Cứ 5 giây, gây 12 sát thương cho mỗi yêu trong tầm đánh.",
     "default": true
   },
   {
     "id": "doan_hon",
     "name": "Nhất Kiếm Đoạn Hồn",
     "sect": "kiem",
-    "desc": "Cứ 6 giây, chém yêu còn nhiều máu nhất trong tầm, gây sát thương bằng 4 lần công.",
+    "desc": "Cứ 6 giây, chém yêu còn nhiều máu nhất trong tầm đánh, gây sát thương bằng 4 lần công.",
     "default": false
   },
   {
     "id": "kiem_vuc",
     "name": "Kiếm Vực",
     "sect": "kiem",
-    "desc": "Yêu trong tầm chịu thêm 20% sát thương từ mọi nguồn. Khi kết hợp với Nhuyễn Cân, tổng mức tăng tối đa là 35%.",
+    "desc": "Yêu trong tầm đánh nhận thêm 20% sát thương từ mọi nguồn. Khi cộng với hiệu ứng tương tự của Nhuyễn Cân Thực Cốt, tổng mức tăng tối đa là 35%.",
     "default": false
   },
   {
     "id": "thien_loi",
     "name": "Thiên Lôi Dẫn",
     "sect": "loi",
-    "desc": "Từ giây thứ 3, cứ 6 giây làm choáng yêu gần người thi triển nhất trong tầm. Yêu thường choáng 1,5 giây, boss choáng 0,75 giây.",
+    "desc": "Từ giây thứ 3, cứ 6 giây làm choáng yêu gần nhất trong tầm đánh trong 1,5 giây. Boss chỉ choáng 0,75 giây.",
     "default": true
   },
   {
     "id": "loi_kiep",
     "name": "Lôi Kiếp",
     "sect": "loi",
-    "desc": "Từ giây thứ 4, cứ 8 giây giáng sét xuống 3 yêu còn nhiều máu nhất trên sân. Mỗi tia gây 15 sát thương × hệ số tu vi.",
+    "desc": "Từ giây thứ 4, cứ 8 giây giáng sét xuống 3 yêu còn nhiều máu nhất trên sân. Mỗi tia gây 15 sát thương (tăng theo tu vi).",
     "default": false
   },
   {
     "id": "loi_bao",
     "name": "Lôi Bạo Thể",
     "sect": "loi",
-    "desc": "Tăng gấp đôi bán kính nổ của Lôi Bạo và tăng 40% tốc đánh.",
+    "desc": "Đòn đánh thường nổ lan với bán kính gấp đôi. Tăng 40% tốc đánh.",
     "default": false
   },
   {
     "id": "cuu_chuyen",
     "name": "Cửu Chuyển Hoàn Hồn Đan",
     "sect": "dan",
-    "desc": "Mỗi trận một lần, hồi sinh một đồng đội vừa bị hạ với 50% máu tối đa. Người đó được miễn sát thương trong 1,5 giây.",
+    "desc": "Mỗi trận một lần, hồi sinh đồng đội vừa bị hạ với 50% máu tối đa. Người đó miễn sát thương trong 1,5 giây.",
     "default": true
   },
   {
     "id": "van_linh",
     "name": "Vạn Linh Đan Hải",
     "sect": "dan",
-    "desc": "Cứ 10 giây, cả đội hồi 20% máu tối đa của mỗi người.",
+    "desc": "Cứ 10 giây, mỗi người trong đội hồi 20% máu tối đa.",
     "default": false
   },
   {
     "id": "doc_kinh",
     "name": "Độc Kinh",
     "sect": "dan",
-    "desc": "Độc do bản thân gây ra cộng dồn tối đa 3 lớp. Khi yêu đang trúng độc bị hạ, đồng đội trong bán kính 1,5 ô quanh nó hồi 3% máu tối đa.",
+    "desc": "Độc của bản thân cộng dồn tối đa 3 lớp trên một yêu. Khi yêu trúng độc này bị hạ, đồng đội trong bán kính 1,5 ô quanh nó hồi 3% máu tối đa.",
     "default": false
   }
 ]

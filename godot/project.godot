@@ -14,6 +14,15 @@ window/size/viewport_height=810
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+timers/tooltip_delay_sec=0.0
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/vi.po")
+locale/fallback="vi"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

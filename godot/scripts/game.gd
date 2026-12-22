@@ -2,6 +2,7 @@ extends RefCounted
 ## Trạng thái một ván và mọi hành động ở giai đoạn chuẩn bị (không phụ thuộc UI).
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Relics = preload("res://scripts/relics.gd")
@@ -44,7 +45,7 @@ func evolve_passive(uid: int, key: String) -> bool:
 	if not u.get("evolved","").is_empty() or not VK.PASSIVES.has(key) or not u.skills.has(key):
 		return false
 	u.evolved = key
-	add_log("Tiến hóa công pháp · " + skill_name(key))
+	add_log(Txt.t("log.evolve", {"skill": skill_name(key)}))
 	return true
 
 
@@ -204,9 +205,9 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		_apply_can_cot(u) # Căn Cốt: Thể tu khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1
 		u.pos = FIELD_MAX # Thể tu khởi đầu đứng ở đầu sân (FIELD_MAX, giáp giữa sân)
 		units.append(u)
-		add_log("Ván mới. Tông môn có 1 Thể tu linh căn %s." % u.el)
+		add_log(Txt.t("log.new_run", {"el": VK.el_name(u.el)}))
 	else:
-		add_log("Ván mới. Tông môn chưa có đệ tử nào.")
+		add_log(Txt.t("log.new_run_empty"))
 	for i in int(mods.get("start_unit", 0)):
 		var sect: String = sects[rng.randi_range(0, sects.size()-1)] # luôn rút để không lệch luồng ngẫu nhiên
 		if i == 0 and bool(mods.get("choose_starter_sect", false)) and sects.has(String(mods.get("starter_sect", ""))):
@@ -219,20 +220,20 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		extra.pos = sp.x
 		extra.row = sp.y
 		units.append(extra)
-		add_log("Thu Đồ: thêm %s linh căn %s, tu vi %d." % [VK.SECT[extra.sect].name, extra.el, int(extra.pts)])
+		add_log(Txt.t("log.extra_unit", {"sect": VK.sect_name(extra.sect), "el": VK.el_name(extra.el), "pts": int(extra.pts)}))
 	if way == "one" and not units.is_empty():
 		heir_id = units[0].id
 	for id in mods.get("start_items", []):
 		# Song Tu: đan có sẵn trong túi đan (không vượt sức chứa túi)
 		if shop.bag.size() < shop.bag_max():
 			shop.bag.append({"id": id})
-			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
+			add_log(Txt.t("log.start_item", {"item": Shop.item_name(id)}))
 	for i in int(mods.get("start_relic", 0)):
-		var pool: Array = Relics.ids_of_tier(1).filter(func(id): return not shop.relics.has(id))
+		var pool: Array = Relics.ids_of_tier(1).filter(func(id): return not shop.relics.has(id) and shop.relic_useful(id))
 		if not pool.is_empty():
 			var r: String = pool[shop.rng.randi_range(0, pool.size() - 1)]
 			shop.grant(r)
-			add_log("Trấn Sơn Chi Bảo: khởi đầu với %s." % Shop.item(r).name)
+			add_log(Txt.t("log.start_relic", {"item": Shop.item_name(r)}))
 	shop.max_realm = max_realm()
 	shop.team_sects = team_sects()
 	shop.restock()
@@ -332,7 +333,7 @@ static func skill_level(u, id: String) -> int:
 static func skill_name(id: String) -> String:
 	if id.begins_with("ult:"):
 		return VK.ult_name(id.substr(4))
-	return VK.PASSIVES[id].name
+	return VK.passive_name(id)
 
 
 ## Thần thông đang hiệu lực của u: id đã chọn; Kết Đan chưa chọn (BOON_ON tắt, Admin, hồ sơ cũ) thì thần thông mặc định
@@ -613,7 +614,7 @@ func spin() -> void:
 		return
 	var cost := spin_cost()
 	if stones < cost:
-		add_log("Không đủ linh thạch để chiêu mộ.")
+		add_log(Txt.t("log.no_stones"))
 		return
 	stones -= cost
 	var empowered := spirit_ready()
@@ -625,7 +626,7 @@ func spin() -> void:
 	var d := _draw_grid()
 	if empowered:
 		spirit = 0
-		add_log("Tụ Linh · Miễn phí chiêu mộ, chắc trúng hàng giữa.")
+		add_log(Txt.t("log.spirit_spin"))
 	var gr: Array = d.grid
 	els = d.els
 	held_center = false
@@ -643,9 +644,9 @@ func spin() -> void:
 		var rf := mini(int(mods.get("miss_refund", 0)), cost)
 		if rf > 0:
 			stones += rf
-			add_log("Chiêu mộ trượt. Hoàn Khí: +%d linh thạch." % rf)
+			add_log(Txt.t("log.miss_refund", {"n": rf}))
 		else:
-			add_log("Chiêu mộ trượt.")
+			add_log(Txt.t("log.miss"))
 	else:
 		miss = 0
 	shop.on_spin()
@@ -701,7 +702,7 @@ func change_fate(i: int) -> bool:
 		return false
 	fate_power = 0
 	var won := _resolve(_redraw_cell(i))
-	add_log("Nghịch Thiên Cải Mệnh · " + ("Trúng!" if won else "Trượt."))
+	add_log(Txt.t("log.fate_hit" if won else "log.fate_miss"))
 	return true
 
 
@@ -728,7 +729,7 @@ func reroll_cell(i: int) -> bool:
 		var others: Array = VK.ELS.filter(func(x): return x != els[i])
 		els[i] = others[rng.randi_range(0, others.size() - 1)]
 	if not _resolve(gr):
-		add_log("Cải vận: trượt.")
+		add_log(Txt.t("log.reroll_miss"))
 	return true
 
 
@@ -745,7 +746,7 @@ func choose_encounter(uid: int, tk: String) -> bool:
 		return false
 	u.tk = tk
 	encounter = {}
-	add_log("Cơ Duyên · Đã chọn %s với %s." % [VK.SECT[u.sect].name, Actives.tk_name(tk)])
+	add_log(Txt.t("log.encounter", {"sect": VK.sect_name(u.sect), "skill": Actives.tk_name(tk)}))
 	return true
 
 
@@ -766,10 +767,10 @@ func _resolve(gr: Array, omen := -1) -> bool:
 		if h.size() >= TAM_TAI_LINES:
 			var tt := TAM_TAI_STONES + int(mods.get("tam_tai_add", 0))
 			stones += tt
-			add_log("Tam Tài Hội Tụ! +%d linh thạch." % tt)
+			add_log(Txt.t("log.triad", {"n": tt}))
 		if combo > 0 and not h.is_empty():
 			stats.combos += 1
-			add_log("Combo ×%d!" % (combo + 1))
+			add_log(Txt.t("log.combo", {"n": int(combo + 1)}))
 		steps.append({"grid": cur.duplicate(), "hits": h.duplicate(), "cells": cells.duplicate(), "recruits": [], "recruit_ids": []})
 		if h.is_empty():
 			break
@@ -808,7 +809,7 @@ func _resolve(gr: Array, omen := -1) -> bool:
 			var nu := recruit(s, 1, "", null, line_el(li, els) if els.size() == 9 else "", q)
 			if upgraded:
 				st.omen_uid = nu.id
-				add_log("Thiên Cơ · %s thăng lên %s." % [VK.SECT[s].name, VK.QUALITY[q].name])
+				add_log(Txt.t("log.omen_up", {"sect": VK.sect_name(s), "quality": VK.quality_name(q)}))
 			if candidate == null or nu.q > candidate.q:
 				candidate = nu
 			st.recruits.append(s)
@@ -874,8 +875,8 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, 
 	if way == "one" and heir_id == -1:
 		heir_id = u.id
 	sel = u.id
-	var qn: String = (VK.QUALITY[q].name + " ") if q > 0 else ""
-	add_log("Chiêu mộ %s%s linh căn %s (%s) → ra sân." % [qn, VK.SECT[sect].name, u.el, realm_name(u)])
+	add_log(Txt.t("log.recruit_quality" if q > 0 else "log.recruit",
+		{"quality": VK.quality_name(q), "sect": VK.sect_name(sect), "el": VK.el_name(u.el), "realm": realm_name(u)}))
 	return u
 
 
@@ -893,7 +894,7 @@ func _apply_can_cot(u: Dictionary) -> void:
 		return
 	can_cot_used = true
 	u.el = VK.counter_of(VK.wave_els(1)[0])
-	add_log("Thiên Phú: %s mang linh căn %s." % [VK.SECT[u.sect].name, u.el])
+	add_log(Txt.t("log.talent_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}))
 
 
 ## Đặt tu vi cho u (cửa hàng, đan dược, Truyền Công), tối đa VIEN_MAN_PTS. Cảnh giới KHÔNG tự lên (cần đan đột phá);
@@ -910,7 +911,7 @@ func _raise_realm(u: Dictionary, r: int) -> void:
 	if r <= old_realm:
 		return
 	u.realm = r
-	add_log("%s đột phá %s!" % [VK.SECT[u.sect].name, VK.REALMS[r]])
+	add_log(Txt.t("log.realm_up", {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(r)}))
 	if BOON_ON:
 		for rr in range(old_realm + 1, r + 1):
 			queue_boons(u, rr)
@@ -997,7 +998,7 @@ func change_element(id: int, el: String) -> bool:
 		return false
 	u.el = el
 	element_changed = true
-	add_log("Tẩy Linh Căn: %s đổi linh căn sang %s." % [VK.SECT[u.sect].name, el])
+	add_log(Txt.t("log.change_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(el)}))
 	return true
 
 
@@ -1025,12 +1026,12 @@ func tan_cong(id: int, truyen := false) -> void:
 		var tc_gain: int = int(u.pts) / 3
 		remove_unit(id)
 		set_pts(t, int(t.pts) + tc_gain)
-		add_log("Truyền Công: %s nhận +%d tu vi." % [VK.SECT[t.sect].name, tc_gain])
+		add_log(Txt.t("log.transfer", {"sect": VK.sect_name(t.sect), "n": tc_gain}))
 		return
 	remove_unit(id)
 	var gain: int = discard_gain(u)
 	stones += gain
-	add_log("Giải tán %s (%s): +%d linh thạch." % [VK.SECT[u.sect].name, u.el, gain])
+	add_log(Txt.t("log.discard", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el), "n": gain}))
 
 
 ## Hệ số linh thạch giải tán theo phẩm q (0 Ngoại môn → 3 Thiên kiêu). Núm kinh tế.
@@ -1124,10 +1125,10 @@ func wave_end_reward(res: String) -> int:
 ## "Luyện Khí tầng 3", "Trúc Cơ", "Kết Đan"; đủ mốc (bình cảnh) thì "<cảnh giới> Viên Mãn".
 static func realm_name(u) -> String:
 	if bottleneck(u):
-		return "%s Viên Mãn" % VK.REALMS[int(u.realm)]
+		return Txt.t("ui.unit.realm_full", {"realm": VK.realm_name(int(u.realm))})
 	if int(u.realm) == 0:
-		return "Luyện Khí tầng %d" % int(u.pts)
-	return VK.REALMS[int(u.realm)]
+		return Txt.t("ui.unit.realm_level", {"n": int(u.pts)})
+	return VK.realm_name(int(u.realm))
 
 
 ## Mốc tu vi phải đạt ở cảnh giới realm (đủ mốc = Viên Mãn).
@@ -1188,14 +1189,14 @@ func merge_block_reason(target_id: int, donor_id: int) -> String:
 	if t == null or d == null or t.id == d.id:
 		return ""
 	if t.sect != d.sect:
-		return "Chỉ hợp được đệ tử cùng môn"
+		return Txt.t("merge.block_sect")
 	if BOON_ON and (has_pending(t) or has_pending(d)): # BOON_ON = false: giữ luật cũ (hợp được khi còn bảng chọn)
-		return "Còn lựa chọn đột phá chưa xong"
+		return Txt.t("merge.block_choice")
 	if not bottleneck(t):
 		return ""
 	if int(t.realm) >= BREAK_PILL.size():
-		return "%s: đã tới trần tu vi" % realm_name(t)
-	return "%s: cần %s để đột phá" % [realm_name(t), Shop.item(BREAK_PILL[int(t.realm)]).name]
+		return Txt.t("merge.block_cap", {"realm": realm_name(t)})
+	return Txt.t("merge.block_pill", {"realm": realm_name(t), "pill": Shop.item_name(BREAK_PILL[int(t.realm)])})
 
 
 ## Chỉ hợp được đệ tử cùng môn, người nhận chưa Viên Mãn (luật 2026-12-16).
@@ -1287,9 +1288,9 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"atk_from": u_dmg(t), "atk_to": u_dmg(sim),
 		"tk_from": Actives.unit_tk(t), "tk_to": tk[0], "tk_up_to": tk[1],
 		"ult": VK.ult_name(merged_ult(t, d)) if int(t.realm) >= 2 and String(t.get("ult", "")) == "" and String(d.get("ult", "")) != "" else "",
-		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item(pill).name if pill != "" else "",
+		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item_name(pill) if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
-		"cross": cross, "sect_to": s.name, "sect_from": VK.SECT[d.sect].name,
+		"cross": cross, "sect_to": VK.sect_name(t.sect), "sect_from": VK.sect_name(d.sect),
 		"q_from": int(t.get("q", 0)), "q_to": int(qe[0]), "el_from": t.el, "el_to": qe[1],
 	}
 
@@ -1310,39 +1311,36 @@ static func merged_ult(t, d) -> String:
 static func merge_preview_lines(p: Dictionary) -> Array:
 	if p.is_empty():
 		return []
-	var lines := ["Tu vi %d→%d · Máu %d→%d · Công %.1f→%.1f" % [p.pts_from, p.pts_to, p.hp_from, p.hp_to, p.atk_from, p.atk_to]]
+	var lines := [Txt.t("merge.stats", {"pts": int(p.pts_from), "pts_to": int(p.pts_to), "hp": int(p.hp_from), "hp_to": int(p.hp_to), "atk": "%.1f" % p.atk_from, "atk_to": "%.1f" % p.atk_to})]
 	if p.realm_to > p.realm_from:
-		var t := "Đột phá %s" % p.name_to
-		if p.get("truc_co", false):
-			t += " · chọn 1 bị động mới"
-		lines.append(t)
+		lines.append(Txt.t("merge.realm_up_pick" if p.get("truc_co", false) else "merge.realm_up", {"realm": p.name_to}))
 	elif p.left > 0:
-		lines.append("%s · còn %d tu vi → Viên Mãn" % [p.name_to, p.left])
+		lines.append(Txt.t("merge.left", {"realm": p.name_to, "n": int(p.left)}))
 	elif String(p.get("pill", "")) != "":
-		lines.append("%s · Đột phá miễn đan" % p.name_to if p.get("free_break",false) else "%s · cần %s để đột phá" % [p.name_to, p.pill])
+		lines.append(Txt.t("merge.free_break" if p.get("free_break",false) else "merge.need_pill", {"realm": p.name_to, "pill": p.pill}))
 	else:
 		lines.append(p.name_to)
 	var tk_to := String(p.get("tk_to", ""))
 	if tk_to != "" and tk_to != String(p.tk_from):
-		lines.append("Tuyệt kĩ đổi: %s" % Actives.tk_name(tk_to))
+		lines.append(Txt.t("merge.skill", {"skill": Actives.tk_name(tk_to)}))
 	if bool(p.get("hoa_to", false)) and not bool(p.get("hoa_from", false)) and tk_to != "":
-		lines.append("Nhận Hoá: %s" % Actives.hoa_name(tk_to))
+		lines.append(Txt.t("merge.hoa", {"skill": Actives.hoa_name(tk_to)}))
 	if String(p.get("ult", "")) != "":
-		lines.append("Nhận thần thông: %s" % p.ult)
+		lines.append(Txt.t("merge.ult", {"ult": p.ult}))
 	var lost: Array = p.get("buffs_lost", []).map(func(b): return Actives.buff_name(b))
-	lost.append_array(p.get("hoa_lost", []).map(func(n): return "Hoá " + String(n)))
+	lost.append_array(p.get("hoa_lost", []).map(func(n): return Txt.t("merge.lost_hoa", {"skill": String(n)})))
 	if String(p.get("ult_lost", "")) != "":
-		lost.append("thần thông " + String(p.ult_lost))
+		lost.append(Txt.t("merge.lost_ult", {"ult": String(p.ult_lost)}))
 	if not lost.is_empty():
-		lines.append("Mất: " + ", ".join(lost))
+		lines.append(Txt.t("merge.lost", {"list": Txt.list(lost)}))
 	var owner := {"sect": String(p.get("sect", ""))}
 	for e in p.get("learned", []):
 		var st: String = Passives.stat_note(e[0], Passives.realm_lv(int(p.get("realm_to", 0))), Passives.stat_active(owner, e[0]))
-		lines.append("Học %s%s" % [skill_name(e[0]), " (%s)" % st if st != "" else ""])
+		lines.append(Txt.t("merge.learn_stat" if st != "" else "merge.learn", {"skill": skill_name(e[0]), "stat": st}))
 	for e in p.get("over", []):
-		lines.append("Đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s" % [MAX_PASSIVES, skill_name(e[0])])
+		lines.append(Txt.t("merge.over", {"n": MAX_PASSIVES, "skill": skill_name(e[0])}))
 	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)) or String(p.get("el_to", "")) != String(p.get("el_from", "")):
-		lines.append("Phẩm %s · linh căn %s" % [VK.QUALITY[int(p.q_to)].name, p.el_to])
+		lines.append(Txt.t("merge.quality", {"quality": VK.quality_name(int(p.q_to)), "el": VK.el_name(p.el_to)}))
 	return lines
 
 
@@ -1363,7 +1361,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var changes := []
 	for id in after:
 		if not t.skills.has(id):
-			changes.append("học %s" % skill_name(id))
+			changes.append(Txt.t("log.change.learn", {"skill": skill_name(id)}))
 	t.skills = after
 	var tk: Array = Actives.merged(t, d)
 	var mb: Dictionary = Actives.merged_buffs(t, d, tk[0]) # cách (a): buff của nguồn nhận ở mốc cao hơn đích bị bỏ
@@ -1372,17 +1370,17 @@ func merge(target_id: int, donor_id: int) -> bool:
 	t.tk_up = tk[1]
 	t.tk_buffs = mb.buffs
 	if bool(mh.hoa) and not Actives.is_hoa(t):
-		changes.append("nhận Hoá %s" % Actives.hoa_name(tk[0]))
+		changes.append(Txt.t("log.change.hoa", {"skill": Actives.hoa_name(tk[0])}))
 	t.tk_hoa = bool(mh.hoa)
 	t.tk_hoa_realm = int(mh.realm)
 	t.ult = merged_ult(t, d)
 	var lost: Array = mb.lost.map(func(b): return Actives.buff_name(b))
-	lost.append_array(mh.lost.map(func(n): return "Hoá " + String(n)))
+	lost.append_array(mh.lost.map(func(n): return Txt.t("merge.lost_hoa", {"skill": String(n)})))
 	if not lost.is_empty():
-		changes.append("mất " + ", ".join(lost))
+		changes.append(Txt.t("log.change.lost", {"list": Txt.list(lost)}))
 	var qe := merged_q_el(t, d)
 	if int(qe[0]) != int(t.get("q", 0)) or qe[1] != t.el:
-		changes.append("phẩm %s, linh căn %s" % [VK.QUALITY[int(qe[0])].name, qe[1]])
+		changes.append(Txt.t("log.change.quality", {"quality": VK.quality_name(int(qe[0])), "el": VK.el_name(qe[1])}))
 	t.q = int(qe[0])
 	t.el = qe[1]
 	queue_swap(t, split.over)
@@ -1393,14 +1391,10 @@ func merge(target_id: int, donor_id: int) -> bool:
 	remove_unit(donor_id)
 	sel = t.id
 	stats.merges += 1
-	var msg := "Hợp thành %s: tu vi %d" % [VK.SECT[t.sect].name, t.pts]
-	if cross:
-		msg += " (hấp thu %s)" % VK.SECT[d.sect].name
-	if not changes.is_empty():
-		msg += ", " + ", ".join(changes)
-	add_log(msg + ".")
+	add_log(Txt.t((("log.merge_cross" if cross else "log.merge") if changes.is_empty() else ("log.merge_cross_changes" if cross else "log.merge_changes")),
+		{"sect": VK.sect_name(t.sect), "pts": int(t.pts), "from": VK.sect_name(d.sect), "changes": Txt.list(changes)}))
 	if break_pill(t) != "":
-		add_log("Viên Mãn · Chọn đệ tử để đột phá miễn đan." if trial("pills") else "%s %s: cần %s để đột phá." % [VK.SECT[t.sect].name, realm_name(t), Shop.item(break_pill(t)).name])
+		add_log(Txt.t("log.full_free" if trial("pills") else "log.full_pill", {"sect": VK.sect_name(t.sect), "realm": realm_name(t), "pill": Shop.item_name(break_pill(t))}))
 	return true
 
 
@@ -1408,7 +1402,7 @@ func merge(target_id: int, donor_id: int) -> bool:
 func offer_truc_co(u: Dictionary) -> void:
 	u.choice = Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
 	if not u.choice.is_empty():
-		add_log("%s đột phá Trúc Cơ: chọn 1 trong %d bị động mới." % [VK.SECT[u.sect].name, u.choice.size()])
+		add_log(Txt.t("log.offer_passive", {"sect": VK.sect_name(u.sect), "n": u.choice.size()}))
 
 
 var offer_reroll_used := false
@@ -1434,7 +1428,7 @@ func reroll_offer(unit_id: int) -> bool:
 		u.choice = _draw_boon(u, head) if not head.is_empty() else Passives.offer(u, skill_rng, mods.get("passives_unlocked", []), int(mods.get("offer_add", 0)))
 		if u.choice != old:
 			break
-	add_log("Tái Ngộ: rút lại bảng chọn của %s." % VK.SECT[u.sect].name)
+	add_log(Txt.t("log.reoffer", {"sect": VK.sect_name(u.sect)}))
 	return true
 
 
@@ -1474,8 +1468,8 @@ func _advance_boons(u: Dictionary) -> void:
 			q.pop_front()
 			continue
 		u.choice = cards
-		var what := "tuyệt kĩ" if String(q[0].kind) == "tk" else ("thần thông" if int(q[0].realm) >= 2 else "bị động")
-		add_log("%s đột phá %s: chọn 1 trong %d thẻ %s." % [VK.SECT[u.sect].name, VK.REALMS[int(q[0].realm)], cards.size(), what])
+		var what := "log.boon_skill" if String(q[0].kind) == "tk" else ("log.boon_ult" if int(q[0].realm) >= 2 else "log.boon_passive")
+		add_log(Txt.t(what, {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(int(q[0].realm)), "n": cards.size()}))
 		return
 
 
@@ -1495,9 +1489,9 @@ func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
 		var result := Actives.transform_result(u, card, realm)
 		u.merge(result.state, true)
 		if card == "tkh":
-			add_log("%s hoá tuyệt kĩ thành %s." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u)])
+			add_log(Txt.t("log.got_hoa", {"sect": VK.sect_name(u.sect), "skill": Actives.unit_tk_name(u)}))
 		else:
-			add_log("%s đổi tuyệt kĩ sang %s." % [VK.SECT[u.sect].name, Actives.unit_tk_name(u)])
+			add_log(Txt.t("log.switch_skill", {"sect": VK.sect_name(u.sect), "skill": Actives.unit_tk_name(u)}))
 	elif card.begins_with("tkb:"):
 		var b := card.substr(4)
 		if b == "lv":
@@ -1505,10 +1499,10 @@ func pick_boon(unit_id: int, card: String, replace := "", ver := -1) -> bool:
 		elif needs_replace(u, card):
 			var i: int = Actives.unit_buffs(u).find(replace)
 			u.tk_buffs[i] = {"id": b, "realm": realm}
-			add_log("%s bỏ %s." % [VK.SECT[u.sect].name, Actives.buff_name(replace)])
+			add_log(Txt.t("log.drop_buff", {"sect": VK.sect_name(u.sect), "buff": Actives.buff_name(replace)}))
 		else:
 			u.tk_buffs.append({"id": b, "realm": realm})
-		add_log("%s nhận %s cho %s." % [VK.SECT[u.sect].name, Actives.buff_name(b), Actives.tk_name(Actives.unit_tk(u))])
+		add_log(Txt.t("log.got_buff", {"sect": VK.sect_name(u.sect), "buff": Actives.buff_name(b), "skill": Actives.tk_name(Actives.unit_tk(u))}))
 	else:
 		return false
 	u.choice = []
@@ -1606,10 +1600,10 @@ func fit_cap_lines(plan: Array) -> Array:
 		if s.op == "merge":
 			var t = get_unit(s.t)
 			var d = get_unit(s.d)
-			out.append("Hợp %s (tu vi %d) vào %s (tu vi %d)" % [VK.SECT[d.sect].name, int(d.pts), VK.SECT[t.sect].name, int(t.pts)])
+			out.append(Txt.t("ui.fit.merge", {"from": VK.sect_name(d.sect), "from_pts": int(d.pts), "to": VK.sect_name(t.sect), "to_pts": int(t.pts)}))
 		else:
 			var u = get_unit(s.id)
-			out.append("Giải tán %s (tu vi %d): +%d linh thạch" % [VK.SECT[u.sect].name, int(u.pts), discard_gain(u)])
+			out.append(Txt.t("ui.fit.discard", {"sect": VK.sect_name(u.sect), "pts": int(u.pts), "n": int(discard_gain(u))}))
 	return out
 
 
@@ -1627,7 +1621,7 @@ func fit_cap() -> void:
 ## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
 ## Chọn cổ vật thưởng boss (bảng chọn sau đợt boss).
 func _log_pair(id: String) -> void:
-	add_log("Cộng hưởng: " + Relics.pair(id).name)
+	add_log(Txt.t("log.pair", {"pair": Relics.pair_name(id)}))
 
 
 func choose_relic(id: String, ver := -1) -> bool:
@@ -1636,7 +1630,7 @@ func choose_relic(id: String, ver := -1) -> bool:
 	if not shop.choose_relic(id):
 		return false
 	phase = "prep"
-	add_log("Thưởng boss: nhận %s." % shop.item(id).name)
+	add_log(Txt.t("log.boss_relic", {"item": shop.item_name(id)}))
 	return true
 
 
@@ -1676,7 +1670,7 @@ func queue_swap(u: Dictionary, over: Array) -> void:
 				found = true
 		if not found:
 			u.swap.append([e[0], int(e[1])])
-		add_log("%s đã đủ %d bị động: chọn giữ nguyên hoặc thay bằng %s." % [VK.SECT[u.sect].name, MAX_PASSIVES, skill_name(e[0])])
+		add_log(Txt.t("log.swap_ask", {"sect": VK.sect_name(u.sect), "n": MAX_PASSIVES, "skill": skill_name(e[0])}))
 
 
 ## Quyết bị động đầu hàng chờ: replace_id "" = giữ bị động hiện có (bỏ bị động mới); khác "" = bỏ replace_id, học bị động mới.
@@ -1688,13 +1682,13 @@ func resolve_swap(unit_id: int, replace_id: String) -> bool:
 		return false
 	var e: Array = u.swap.pop_front()
 	if replace_id == "":
-		add_log("%s giữ nguyên bị động, bỏ %s." % [VK.SECT[u.sect].name, skill_name(e[0])])
+		add_log(Txt.t("log.swap_keep", {"sect": VK.sect_name(u.sect), "skill": skill_name(e[0])}))
 	else:
 		if u.get("evolved","") == replace_id:
 			u.evolved = ""
 		u.skills.erase(replace_id)
 		u.skills[e[0]] = 1
-		add_log("%s bỏ %s, học %s." % [VK.SECT[u.sect].name, skill_name(replace_id), skill_name(e[0])])
+		add_log(Txt.t("log.swap_done", {"sect": VK.sect_name(u.sect), "old": skill_name(replace_id), "skill": skill_name(e[0])}))
 	_advance_boons(u)
 	return true
 
@@ -1712,14 +1706,14 @@ func choose_passive(unit_id: int, skill_id: String, ver := -1) -> bool:
 	if skill_id.begins_with("ult:"): # thần thông Kết Đan
 		u.ult = skill_id.substr(4)
 		stats.ket_dan.append(VK.ult_name(u.ult))
-		add_log("%s ngưng tụ thần thông %s." % [VK.SECT[u.sect].name, VK.ult_name(u.ult)])
+		add_log(Txt.t("log.got_ult", {"sect": VK.sect_name(u.sect), "ult": VK.ult_name(u.ult)}))
 		_advance_boons(u)
 		return true
 	if not u.skills.has(skill_id) and u.skills.size() >= MAX_PASSIVES:
 		queue_swap(u, [[skill_id, 1]]) # đủ bị động: hỏi giữ nguyên hay thay (xong mới rút lượt kế)
 		return true
 	u.skills[skill_id] = 1
-	add_log("%s lĩnh ngộ bị động %s." % [VK.SECT[u.sect].name, skill_name(skill_id)])
+	add_log(Txt.t("log.got_passive", {"sect": VK.sect_name(u.sect), "skill": skill_name(skill_id)}))
 	_advance_boons(u)
 	return true
 
@@ -1755,7 +1749,7 @@ func update_surge(res: String, hp_ratio: float) -> void:
 	var prev := surge
 	surge = clampf(surge + d, SURGE_MIN, SURGE_MAX)
 	if not is_equal_approx(prev, surge):
-		add_log("Yêu triều cảm ứng: ×%.2f → ×%.2f." % [prev, surge])
+		add_log(Txt.t("log.surge", {"from": "%.2f" % prev, "to": "%.2f" % surge}))
 
 
 func begin_battle():
@@ -1793,35 +1787,35 @@ func finish_wave(res: String) -> void:
 			vein_max += 1
 			if way != "war":
 				veins += 1
-			add_log("Nghịch Thiên Cải Mệnh · +1 giới hạn linh mạch.")
+			add_log(Txt.t("log.cap_veins"))
 	if run_ends(res):
 		var run_lost := res == "lose"
 		phase = "end"
 		result = "lose" if run_lost else "win"
 		var cleared := wave - 1 if res == "lose" else WAVE_COUNT
-		dao_van_breakdown = [["Vượt %d đợt" % cleared, cleared / 3]]
+		dao_van_breakdown = [[Txt.t("ui.reward.waves", {"n": cleared}), cleared / 3]]
 		if not stats.bosses.is_empty():
-			dao_van_breakdown.append(["Hạ %d boss" % stats.bosses.size(), DAO_VAN_PER_BOSS * stats.bosses.size()])
+			dao_van_breakdown.append([Txt.t("ui.reward.bosses", {"n": stats.bosses.size()}), DAO_VAN_PER_BOSS * stats.bosses.size()])
 		if result == "win":
-			dao_van_breakdown.append(["Chiến thắng", DAO_VAN_WIN])
+			dao_van_breakdown.append([Txt.t("ui.reward.win"), DAO_VAN_WIN])
 		if not stats.ket_dan.is_empty():
 			var per_kd := 1 + int(mods.get("dao_van_per_ket_dan", 0))
-			dao_van_breakdown.append(["%d Kết Đan" % stats.ket_dan.size(), stats.ket_dan.size() * per_kd])
+			dao_van_breakdown.append([Txt.t("ui.reward.ket_dan", {"n": stats.ket_dan.size()}), stats.ket_dan.size() * per_kd])
 		if int(mods.get("dao_van_per_run", 0)) > 0:
-			dao_van_breakdown.append(["Đạo Tâm", int(mods.dao_van_per_run)])
+			dao_van_breakdown.append([Txt.t("ui.reward.dao_tam"), int(mods.dao_van_per_run)])
 		if mods.get("dao_boss",false):
 			var extra := mini(2, stats.bosses.size()) + (2 if result == "win" else 0)
 			if extra > 0:
-				dao_van_breakdown.append(["Đạo Tâm", extra])
+				dao_van_breakdown.append([Txt.t("ui.reward.dao_tam"), extra])
 		dao_van_earned = 0
 		for b in dao_van_breakdown:
 			dao_van_earned += int(b[1])
 		if mods.get("ultimate",false) and result == "win":
-			dao_van_breakdown.append(["Đại Thừa · Nhất Mạch",0])
+			dao_van_breakdown.append([Txt.t("ui.reward.ultimate"),0])
 		if cleared >= 3 and not trials.is_empty():
 			var pct := mini(150,int(mods.get("trial_bonus",0)))
 			var extra_reward := roundi(dao_van_earned * pct / 100.0)
-			dao_van_breakdown.append(["Kiếp Nạn +%d%%" % pct,extra_reward])
+			dao_van_breakdown.append([Txt.t("ui.reward.trials", {"pct": pct}),extra_reward])
 			dao_van_earned += extra_reward
 		return
 	var interest := interest_gain()
@@ -1839,16 +1833,16 @@ func finish_wave(res: String) -> void:
 		leak_block_used = false
 	if res == "win":
 		loss_streak = 0
-		add_log("Vượt đợt %d: +%d linh thạch%s." % [wave, reward, "" if is_equal_approx(rmult, 1.0) else " (thưởng gốc ×%.2f theo yêu triều)" % rmult])
+		add_log(Txt.t("log.wave_win" if is_equal_approx(rmult, 1.0) else "log.wave_win_surge", {"wave": wave, "n": reward, "mult": "%.2f" % rmult}))
 	else:
 		loss_streak += 1
 		stats.lost_waves += 1
 		var bonus := _income(loss_streak_bonus(loss_streak),true)
-		add_log("Thua đợt %d (chuỗi thua %d), còn %d máu: +%d linh thạch%s — khiêu chiến lại." % [wave, loss_streak, veins, reward, " (gồm +%d gỡ thế)" % bonus if bonus > 0 else ""])
+		add_log(Txt.t("log.wave_lose_bonus" if bonus > 0 else "log.wave_lose", {"wave": wave, "streak": loss_streak, "veins": veins, "n": reward, "bonus": bonus}))
 	if interest > 0:
-		add_log("Sinh Lợi: +%d linh thạch lãi." % interest)
+		add_log(Txt.t("log.interest", {"n": interest}))
 	if boss_heal:
-		add_log("Trảm Yêu Hồi Mạch: +%d linh mạch." % int(mods.boss_veins))
+		add_log(Txt.t("log.boss_veins", {"n": int(mods.boss_veins)}))
 	paid_spins = 0
 	rerolls_used = 0
 	boss_reroll = mods.get("cycle",false) and res == "win" and VK.boss_waves().has(wave)

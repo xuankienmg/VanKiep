@@ -7,6 +7,7 @@ extends Control
 
 # ---------------- dùng chung với battle_view.gd ----------------
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Actives = preload("res://scripts/actives.gd")
 var _shake_off := Vector2.ZERO # độ rung màn của khung đang vẽ (số sát thương đặt transform riêng rồi trả về)
 const W := 900.0
@@ -793,7 +794,7 @@ func _pl_stacks() -> void:
 		var s := sc(float(u.row))
 		var bar_y: float = gy(float(u.row)) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
 		var fs := maxi(12, roundi(15.0 * s))
-		var txt := "Phệ ×%d" % n
+		var txt := Txt.t("fx.devour_stacks", {"n": n})
 		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var tp := Vector2(ux(float(u.pos)) - tw * 0.5, bar_y - 4.0)
 		draw_string_outline(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, roundi(fs * 0.26)), Color("0d2a22"))
@@ -918,7 +919,7 @@ func _lmc_update() -> void:
 ## 140 px trên tâm ảnh rồi bay thêm 62 px; khung sét 456×122 quanh tâm chữ, khoảng hở = nửa rộng chữ + lề.
 const CT_DUR := 1.4
 const CT_SHADER := "res://assets/fx/shader/chuong_tam_loi.gdshader"
-const CT_FONT := preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
+const CT_FONT := preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 const CT_SIZE := 18 # cỡ chữ trên sân (demo 36 ở người cao 224 — thu theo người thì quá nhỏ)
 
 
@@ -959,7 +960,7 @@ func _ct_update() -> void:
 		var k := size / 224.0
 		var kf := float(CT_SIZE) / 36.0 # cánh sét theo cỡ chữ
 		var anchor := Vector2(ux(pos), gy(row) - size * 0.5) - Vector2(0, (140.0 + 20.0 * smoothstep(0.0, 0.15, t)) * k + 42.0 * kf * smoothstep(0.13, 1.37, t))
-		lb.text = "Lôi ấn ×%d" % int(v.get("n", 0))
+		lb.text = Txt.t("fx.thunder_stacks", {"n": int(v.get("n", 0))})
 		var tw: float = CT_FONT.get_string_size(lb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, CT_SIZE).x
 		lb.size = Vector2(tw + 40.0, CT_SIZE * 2.0)
 		lb.pivot_offset = lb.size * 0.5
@@ -1278,7 +1279,7 @@ func _ct_stacks() -> void:
 		var s := sc(row)
 		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
 		var fs := maxi(12, roundi(15.0 * s))
-		var txt := "Lôi ấn ×%d" % n
+		var txt := Txt.t("fx.thunder_stacks", {"n": n})
 		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var tp := Vector2(ux(float(u.pos)) - tw * 0.5, bar_y - 4.0)
 		draw_string_outline(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, roundi(fs * 0.26)), Color("20122f"))
@@ -1510,7 +1511,7 @@ func _dk_stacks() -> void:
 			if lit:
 				draw_circle(c + Vector2(-3, 3) * s, 2.6 * s, Color.WHITE)
 		var fs := maxi(12, roundi(27.0 * s))
-		var txt := "Độc ×%d" % n
+		var txt := Txt.t("fx.poison_stacks", {"n": n})
 		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var tp := base + Vector2(-tw * 0.5, -16.0 * s - 4.0)
 		draw_string_outline(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, roundi(fs * 0.26)), Color("281636"))

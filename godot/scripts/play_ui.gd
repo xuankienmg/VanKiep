@@ -2,6 +2,7 @@ extends RefCounted
 ## Hàm thuần cho giao diện màn chơi (không phụ thuộc Node) — kiểm thử ở tests/ui_test.gd.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
@@ -9,14 +10,18 @@ const Passives = preload("res://scripts/passives.gd")
 
 static func relic_tip(relics, id: String, seen: Array) -> String:
 	var it: Dictionary = Shop.item(id)
-	var tip := "%s · %s\n%s" % [it.name, VK.RELIC_TIER[int(it.tier)].name, it.desc]
+	var tip := "%s · %s\n%s" % [Shop.item_name(id), VK.tier_name(int(it.tier)), Shop.desc(id)]
+	var hidden := 0 # số cặp cộng hưởng chưa khám phá
 	for p in Shop.Relics.pairs_of(id):
 		var other: String = p.b if p.a == id else p.a
 		var active: bool = relics.has(id) and relics.has(other)
 		if not active and not seen.has(p.id):
-			tip += "\nCộng hưởng: ???"
+			hidden += 1
 		else:
-			tip += "\n%sCộng hưởng với %s · %s: %s" % ["✦ " if active else "", Shop.item(other).name, p.name, p.desc]
+			var head := Txt.t("relic_tip.active" if active else "relic_tip.possible", {"item": Shop.item_name(other), "pair": Shop.Relics.pair_name(p.id)})
+			tip += "\n%s\n%s" % [head, Shop.Relics.pair_desc(p.id)]
+	if hidden > 0:
+		tip += "\n" + Txt.t("relic_tip.hidden", {"n": hidden})
 	return tip
 
 ## Hệ toạ độ vẽ của sân (battle_view.gd): giữ nguyên, chỉ phóng cả khung.
@@ -47,7 +52,7 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 			for sp in battle.q:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
-		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.ENEMY[g[0]].n, "phase": VK.group_phase(g)})
+		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
 	return out
 
 
@@ -56,7 +61,7 @@ static func wave_label(wave: int, bosses_slain: Array) -> String:
 	var dots := ""
 	for w in VK.boss_waves():
 		dots += "●" if bosses_slain.has(w) else "○"
-	return "Đợt %d/%d  %s" % [wave, Game.WAVE_COUNT, dots]
+	return Txt.t("ui.wave.dots", {"n": wave, "max": Game.WAVE_COUNT, "dots": dots})
 
 
 ## 1 nếu hành u_el khắc g_el, -1 nếu bị g_el khắc, 0 nếu không liên quan.
@@ -68,7 +73,7 @@ static func khac_mark(u_el: String, g_el: String) -> int:
 	return 0
 
 
-## "Đội hình: X đệ tử trên sân · khắc A/B nhóm yêu".
+## "X đệ tử trên sân · khắc A/B nhóm yêu".
 static func team_summary(game) -> String:
 	var groups := wave_groups(game.wave, null, game.surge)
 	var khac := 0
@@ -77,25 +82,25 @@ static func team_summary(game) -> String:
 			if khac_mark(u.el, g.el) == 1:
 				khac += 1
 				break
-	return "Đội hình: %d/%d đệ tử trên sân · khắc %d/%d nhóm yêu" % [game.on_field().size(), game.unit_cap(), khac, groups.size()]
+	return Txt.t("ui.roster.summary", {"n": game.on_field().size(), "max": int(game.unit_cap()), "khac": int(khac), "groups": groups.size()})
 
 
-## "còn N tu vi → Viên Mãn" / "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ" / "đã tới trần tu vi". u chỉ cần realm và pts.
+## "còn N tu vi → Viên Mãn" / "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ" / Txt.t("ui.unit.cap"). u chỉ cần realm và pts.
 static func next_realm_text(u) -> String:
 	if not Game.bottleneck(u):
-		return "còn %d tu vi → Viên Mãn" % (Game.unit_threshold(u) - int(u.pts))
+		return Txt.t("ui.unit.left", {"n": int(Game.unit_threshold(u) - int(u.pts))})
 	if u.get("no_pills",false) and u.realm < 2:
-		return "Đột phá miễn đan"
+		return Txt.t("ui.unit.free_break")
 	var pill := Game.break_pill(u)
 	if pill == "":
-		return "đã tới trần tu vi"
-	return "Viên Mãn: dùng %s để đột phá %s" % [Shop.item(pill).name, VK.REALMS[int(u.realm) + 1]]
+		return Txt.t("ui.unit.cap")
+	return Txt.t("ui.unit.full_pill", {"pill": Shop.item_name(pill), "realm": VK.realm_name(int(u.realm) + 1)})
 
 
 const BREAK_BUY := Color("ffca54")
 const BREAK_READY := Color("5cface")
 const BREAK_CAP := Color("c3c0b9")
-const BADGE_FONT = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
+const BADGE_FONT = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 
 
 static func realm_badge(game, u) -> Color:
@@ -129,25 +134,25 @@ static func badge_style(col: Color) -> StyleBoxFlat:
 static func unit_tip(game, u, f = null) -> Array:
 	var q := int(u.get("q", 0))
 	var lines := [
-		"%s · %s%s" % [VK.SECT[u.sect].name, u.el, (" · " + VK.QUALITY[q].name) if q > 0 else ""],
-		"%s · tu vi %d" % [Game.realm_name(u), int(u.pts)],
+		"%s · %s%s" % [VK.sect_name(u.sect), VK.el_name(u.el), (" · " + VK.quality_name(q)) if q > 0 else ""],
+		"%s · %s" % [Game.realm_name(u), Txt.t("ui.unit.pts", {"n": int(u.pts)})],
 	]
 	if f != null:
-		lines.append("♥ Máu %d/%d · ⚔ Công %.1f" % [ceili(maxf(f.hp, 0.0)), ceili(f.max_hp), f.dmg])
-		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [f.aspd, f.range])
+		lines.append("♥ %s · ⚔ %s" % [Txt.t("ui.unit.hp_now", {"n": ceili(maxf(f.hp, 0.0)), "max": ceili(f.max_hp)}), Txt.t("ui.unit.atk", {"n": "%.1f" % f.dmg})])
+		lines.append("⚡ %s · ➶ %s" % [Txt.t("ui.unit.aspd", {"n": "%.1f" % f.aspd}), Txt.t("ui.unit.range", {"n": "%.1f" % f.range})])
 	else:
-		lines.append("♥ Máu %d · ⚔ Công %.1f" % [ceili(game.u_max_hp(u)), game.u_dmg(u)])
-		lines.append("⚡ Tốc đánh %.1f/s · ➶ Tầm %.1f" % [game.u_aspd(u), game.u_range(u)])
+		lines.append("♥ %s · ⚔ %s" % [Txt.t("ui.unit.hp", {"n": ceili(game.u_max_hp(u))}), Txt.t("ui.unit.atk", {"n": "%.1f" % game.u_dmg(u)})])
+		lines.append("⚡ %s · ➶ %s" % [Txt.t("ui.unit.aspd", {"n": "%.1f" % game.u_aspd(u)}), Txt.t("ui.unit.range", {"n": "%.1f" % game.u_range(u)})])
 	if u.sect == "dan" and game.u_heal(u) > 0.0:
-		lines[3] += " · ✚ Hồi %.1f" % game.u_heal(u)
+		lines[3] += " · ✚ " + Txt.t("ui.unit.heal", {"n": "%.1f" % game.u_heal(u)})
 	if q > 0:
-		lines.append("✦ %s: %s" % [VK.QUALITY[q].name, quality_bonus_text(q)])
+		lines.append("✦ %s: %s" % [VK.quality_name(q), quality_bonus_text(q)])
 	if f == null:
 		var badge := realm_badge(game, u)
 		if badge == BREAK_BUY:
-			lines.append("Viên Mãn · Mua %s tại Phường Thị" % Shop.item(Game.break_pill(u)).name)
+			lines.append(Txt.t("ui.unit.full_buy", {"pill": Shop.item_name(Game.break_pill(u))}))
 		elif badge == BREAK_READY:
-			lines.append("Viên Mãn · " + ("Đột phá miễn đan" if game.trial("pills") else "Dùng %s trong Túi đan" % Shop.item(Game.break_pill(u)).name))
+			lines.append(Txt.t("ui.unit.full_free" if game.trial("pills") else "ui.unit.full_use", {"pill": Shop.item_name(Game.break_pill(u))}))
 	return lines
 
 
@@ -156,16 +161,16 @@ static func unit_tip(game, u, f = null) -> Array:
 static func quality_bonus_text(q: int) -> String:
 	if q <= 0:
 		return ""
-	var t := "Công/máu/hồi ×%s" % _vn_num(float(Game.Q_MULT[q]))
+	var t := Txt.t("ui.quality.stats", {"n": _vn_num(float(Game.Q_MULT[q]))})
 	var asp := float(Game.Q_ASPD[q])
 	if asp > 1.0:
-		t += " · tốc đánh +%d%%" % roundi((asp - 1.0) * 100.0)
+		t += Txt.t("ui.quality.aspd", {"n": roundi((asp - 1.0) * 100.0)})
 	var rg := float(Game.Q_RANGE[q])
 	if rg > 0.0:
-		t += " · tầm +%s" % _vn_num(rg)
+		t += Txt.t("ui.quality.range", {"n": _vn_num(rg)})
 	var sk := float(Passives.Q_SKILL[q])
 	if sk > 1.0:
-		t += " · bị động mạnh +%d%%" % roundi((sk - 1.0) * 100.0)
+		t += Txt.t("ui.quality.passive", {"n": roundi((sk - 1.0) * 100.0)})
 	return t
 
 
@@ -255,7 +260,7 @@ static func wave_brief(wave: int, surge := 1.0) -> Dictionary:
 	var gs: Array = wave_groups(wave, null, surge)
 	var t := "%d× %s" % [gs[0].count, gs[0].name]
 	if gs.size() > 1:
-		t += " +%d nhóm" % (gs.size() - 1)
+		t += Txt.t("ui.wave.more_groups", {"n": int(gs.size() - 1)})
 	return {"text": t, "el": gs[0].el, "type": gs[0].type, "boss": gs.any(func(x): return x.boss)}
 
 

@@ -7,6 +7,7 @@ extends RefCounted
 ## Máu/công yêu = chỉ số gốc × ENEMY_*_MULT × VK.wave_scale(đợt) (cả yêu do boss triệu); boss nhân thêm BOSS_*_MULT.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
@@ -85,10 +86,10 @@ const SEP_STEP := 0.2
 ## show: thời lượng vfx cho lớp vẽ (giây, theo demo output/tuyet-ky-boss-phoi-hop-v4 và huyen-quy-dia-chan-pixelfx-v2).
 const S2_FIRST := 3.0
 const S2 := {
-	"huyet_trao": {"name": "Huyết Trảo", "cd": 5.0, "mult": 2.5, "r": 0.8, "area": "target", "show": 1.33}, # Lang Vương
-	"vi_phong": {"name": "Vĩ Phong Quét", "cd": 5.0, "mult": 1.6, "r": 1.5, "area": "self", "show": 1.23}, # Hồ Vương
+	"huyet_trao": {"cd": 5.0, "mult": 2.5, "r": 0.8, "area": "target", "show": 1.33}, # Lang Vương
+	"vi_phong": {"cd": 5.0, "mult": 1.6, "r": 1.5, "area": "self", "show": 1.23}, # Hồ Vương
 	# Huyền Quy nhấc mình rồi dậm: vết nứt toả khắp sân phía trước (demo output/huyen-quy-dia-chan-pixelfx-v2)
-	"dia_chan": {"name": "Địa Chấn", "cd": 6.0, "mult": 1.8, "r": 6.5, "area": "front", "windup": 0.7, "show": 2.6}, # Huyền Quy
+	"dia_chan": {"cd": 6.0, "mult": 1.8, "r": 6.5, "area": "front", "windup": 0.7, "show": 2.6}, # Huyền Quy
 }
 const BOSS_LOW := 0.5
 ## Chiêu 3 Hồ Vương — Cửu Vĩ Hiệu Lệnh: mỗi SUMMON_EVERY giây đứng hú HOWL_WINDUP giây (đứng yên, không đánh) rồi 9 hồ con
@@ -251,7 +252,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"hp": hp, "max_hp": hp, "sp": d.sp, "dmg": st.y, "boss": VK.is_boss(sp.type),
 		"aspd": float(d.aspd), "range": float(d.range) + maxf(0.0, float(d.get("gap", UNIT_GAP)) - UNIT_GAP),
 		"gap": float(d.get("gap", UNIT_GAP)), "body": maxf(0.0, float(d.get("gap", UNIT_GAP)) - UNIT_GAP),
-		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": d.n,
+		"cd": 0.0, "slow_t": 0.0, "slow_amt": 0.0, "stun_t": 0.0, "alive": true, "ord": ord, "name": VK.enemy_name(sp.type),
 		"last_khac": false, "hit_t": 0.0, "atk_t": 0.0, "death_t": 0.0, "prev_pos": pos, "row": float(sp.get("row", 1.0)), "prev_row": float(sp.get("row", 1.0)),
 		"skill": String(d.get("skill", "")), "shell_t": 0.0, "s3_t": 0.0,
 		"s2": String(d.get("s2", "")), "s2_t": t + S2_FIRST, "s2_c": 0.0, "s2_tg": null, "s3_c": 0.0,
@@ -269,7 +270,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 	if e.boss and g.trial("boss"):
 		var variant := VK.boss_waves().find(g.wave)
 		e["ki_next"] = t + 4.0
-		e.name = ["Cuồng Nộ · ","Hấp Huyết · ","Thiên Phạt · "][clampi(variant,0,2)] + e.name
+		e.name = Txt.t("name.boss_variant.%d" % clampi(variant,0,2), {"name": e.name})
 		e["ki_variant"] = variant
 	if e.boss:
 		queue_sfx("boss_appear")
@@ -308,7 +309,7 @@ func _thi_boom(e) -> void:
 	if not e.get("boom", false):
 		return
 	add_vfx("thi_boom", e.pos, e.pos, VK.EL_COLOR[e.el], 0.5, e.row, e.row, e.el)
-	add_fx(e.pos, "Nổ!", C_BAD, -18.0, true, false, e.row)
+	add_fx(e.pos, Txt.t("fx.boom"), C_BAD, -18.0, true, false, e.row)
 	for u in units:
 		if u.alive and dist(e, u) <= VK.THI_R + EPS:
 			hit(e, u, e.dmg * VK.THI_BOOM)
@@ -365,10 +366,10 @@ func _boss_skills() -> void:
 				e.s3_c = 0.0
 				for i in 9:
 					var cub := spawn({"type": "ho", "el": e.el, "row": float(i % 3)}, SUMMON_POS)
-					cub.name = "Hồ con"
+					cub.name = Txt.t("name.enemy.fox_cub")
 					for stat in ["hp", "max_hp", "dmg", "sp", "aspd", "range"]:
 						cub[stat] *= SUMMON_MULT
-				note("%s triệu 9 hồ con." % e.name)
+				note(Txt.t("log.boss_summon", {"enemy": e.name}))
 			continue
 		if not boss_low(e) or t < e.s3_t - EPS:
 			continue
@@ -378,14 +379,14 @@ func _boss_skills() -> void:
 				e.shell_t = SHELL_DUR
 				add_vfx("huyen_giap", e.pos, e.pos, C_BLUE, SHELL_DUR, e.row, e.row, e.el)
 				vfx[vfx.size() - 1].ent = e # lớp vẽ: khiên bám theo boss
-				add_fx(e.pos, "Huyền Giáp!", C_BLUE, -20.0, true, false, e.row)
-				note("%s khoác Huyền Giáp." % e.name)
+				add_fx(e.pos, Txt.t("fx.shell"), C_BLUE, -20.0, true, false, e.row)
+				note(Txt.t("log.boss_shell", {"enemy": e.name}))
 			"summon_fox":
 				e.s3_t = t + SUMMON_EVERY
 				e.s3_c = HOWL_WINDUP
 				add_vfx("ho_hieu_lenh", e.pos, e.pos, VK.EL_COLOR[e.el], HOWL_SHOW, e.row, e.row, e.el)
 				vfx[vfx.size() - 1].ent = e # lớp vẽ: dáng hú + sóng âm theo boss
-				add_fx(e.pos, "Cửu Vĩ Hiệu Lệnh!", C_BAD, -20.0, true, false, e.row)
+				add_fx(e.pos, Txt.t("fx.howl"), C_BAD, -20.0, true, false, e.row)
 
 
 ## Chiêu 2 sẵn sàng (đã hồi) — gọi khi boss tới lượt đánh và có mục tiêu trong tầm.
@@ -397,7 +398,7 @@ func s2_ready(e) -> bool:
 func _boss_s2(e, tg, ev: Array) -> void:
 	var s: Dictionary = S2[e.s2]
 	e.s2_t = t + float(s.cd)
-	add_fx(e.pos, "%s!" % s.name, C_BAD, -20.0, true, false, e.row)
+	add_fx(e.pos, "%s!" % Txt.t("name.boss_skill." + e.s2), C_BAD, -20.0, true, false, e.row)
 	if float(s.get("windup", 0.0)) > 0.0:
 		e.s2_c = float(s.windup) # tụ lực: đòn ra ở _boss_s2_tick khi đếm hết
 		e.s2_tg = tg
@@ -440,7 +441,7 @@ func _boss_s2_fire(e, tg, ev: Array) -> void:
 	add_vfx(e.s2, e.pos, tg.pos, VK.EL_COLOR[e.el], float(s.get("show", 0.55)), e.row, tg.row, e.el)
 	vfx[vfx.size() - 1].rad = r + (0.0 if s.area == "target" else float(e.body)) # bán kính vùng (đơn vị vị trí) cho lớp vẽ
 	vfx[vfx.size() - 1].ent = e # lớp vẽ: boss lao tới / lắc mình theo vfx
-	note("%s dùng %s trúng %d đệ tử." % [e.name, s.name, hit_u.size()])
+	note(Txt.t("log.boss_skill", {"enemy": e.name, "skill": Txt.t("name.boss_skill." + e.s2), "n": hit_u.size()}))
 
 
 ## Boss đang tụ khí hoặc vừa phun Huyết Lang Quang: đứng yên, không đánh thường.
@@ -463,7 +464,7 @@ func _lang_beam(e, ev: Array) -> bool:
 				ev.append([e, u, e.dmg * BEAM_MULT])
 				n_hit += 1
 		add_vfx("lang_beam", e.pos, 0.0, Color(1.0, 0.1, 0.3), BEAM_HOLD, e.row, e.row, e.el)
-		note("%s phun Huyết Lang Quang trúng %d đệ tử." % [e.name, n_hit])
+		note(Txt.t("log.boss_beam", {"enemy": e.name, "n": int(n_hit)}))
 		return true
 	if e.beam_hold > 0.0:
 		e.beam_hold = maxf(0.0, e.beam_hold - DT)
@@ -472,7 +473,7 @@ func _lang_beam(e, ev: Array) -> bool:
 		e.s3_t = t + BEAM_EVERY
 		e.beam_c = BEAM_CHARGE
 		add_vfx("lang_charge", e.pos, e.pos, Color(1.0, 0.1, 0.3), BEAM_CHARGE, e.row, e.row, e.el)
-		add_fx(e.pos, "Huyết Lang Quang!", C_BAD, -20.0, true, false, e.row)
+		add_fx(e.pos, Txt.t("fx.beam"), C_BAD, -20.0, true, false, e.row)
 		return true
 	return false
 
@@ -746,7 +747,7 @@ func _guardian(tgt):
 func _unit_take(src, tgt, d: float, transfer := false) -> float:
 	tgt.hit_t = 0.15
 	if tgt.inv_t > 0.0:
-		add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
+		add_fx(tgt.pos, Txt.t("fx.immune"), C_YEL, 0.0, false, true, tgt.row)
 		react(tgt, "armor", src.el)
 		return -1.0
 	d *= 1.0 - float(tgt.get("relic_dr", 0)) / 100.0
@@ -771,14 +772,14 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 		tgt.hp = 1.0
 		tgt.inv_t = 2.0
 		tgt.kt_used = true
-		add_fx(tgt.pos, "Kim Thân!", C_YEL, -18.0, true, true, tgt.row)
+		add_fx(tgt.pos, Txt.t("fx.golden_body"), C_YEL, -18.0, true, true, tgt.row)
 	if not transfer:
 		PassiveFx.on_hit_taken(self, src, tgt, inc[1])
 		if m.get("counter",false) and tgt.sect == "the" and tgt.hp > 0 and src.get("alive",false) and not src.is_unit:
 			tgt.counter_hits += 1
 			if tgt.counter_hits % 5 == 0:
 				hit(tgt,src,tgt.dmg)
-				add_fx(tgt.pos,"Thiết Quyền",C_YEL,-16,true,true,tgt.row)
+				add_fx(tgt.pos,Txt.t("fx.iron_fist"),C_YEL,-16,true,true,tgt.row)
 	return d
 
 
@@ -806,7 +807,7 @@ func hit(src, tgt, base: float, crit := false, tk := -1, basic := false) -> void
 				tgt.until = t
 			else:
 				tgt.respawn = t+5.0
-			add_fx(tgt.pos,"Tán linh",C_YEL,-12,false,true,tgt.row)
+			add_fx(tgt.pos,Txt.t("fx.dispel"),C_YEL,-12,false,true,tgt.row)
 		return
 	if m.get("storm",false) and src.is_unit and src.sect == "loi" and tgt.get("slow_t",0.0) > 0:
 		d *= 1.1
@@ -883,7 +884,7 @@ func _tk_hit_enemy(src, tgt, cid: int) -> void:
 		for e in PassiveFx.fx(src, "tk_execute"):
 			if tgt.hp < tgt.max_hp * float(e.threshold) - EPS:
 				credit(src, tgt, tgt.hp)
-				add_fx(tgt.pos, "Tru!", C_BAD, -20.0, true, false, tgt.row)
+				add_fx(tgt.pos, Txt.t("fx.execute"), C_BAD, -20.0, true, false, tgt.row)
 				tgt.hp = 0.0
 				PassiveFx.callout(self, "tk_execute", src)
 				if show_fx("tru_tien_cut", src, tgt, 0.0, 1.0): # chỉ hình (battle_view._tt_update): kiếm đỏ cắm xuống yêu bị kết liễu
@@ -950,7 +951,7 @@ func _trial_tick(allies: Array, foes: Array) -> void:
 					u.shield -= absorb
 					u.hp -= damage - absorb
 					add_num(u,damage-absorb,"hurt",C_DMG)
-			add_fx(lightning.pos,"Thiên Lôi",C_YEL,-16,true,true,lightning.row)
+			add_fx(lightning.pos,Txt.t("fx.sky_thunder"),C_YEL,-16,true,true,lightning.row)
 			lightning = {}
 			strike_at += 6.0
 	if g.trial("boss"):
@@ -962,16 +963,16 @@ func _trial_tick(allies: Array, foes: Array) -> void:
 			match int(foe.ki_variant):
 				0:
 					foe.aspd = minf(float(VK.ENEMY[foe.type].aspd)*1.6,foe.aspd*1.15)
-					add_fx(foe.pos,"Cuồng Nộ",C_YEL,-18,true,false,foe.row)
+					add_fx(foe.pos,Txt.t("fx.wrath"),C_YEL,-18,true,false,foe.row)
 				1:
 					var before: float = target.hp
 					hit(foe,target,foe.dmg * 0.8)
 					foe.hp = minf(foe.max_hp,foe.hp + maxf(0.0,before-maxf(0,target.hp)))
-					add_fx(foe.pos,"Hấp Huyết",C_YEL,-18,true,false,foe.row)
+					add_fx(foe.pos,Txt.t("fx.leech"),C_YEL,-18,true,false,foe.row)
 				_:
 					for u in allies:
 						hit(foe,u,foe.dmg * 0.4)
-					add_fx(foe.pos,"Thiên Phạt",C_YEL,-18,true,false,foe.row)
+					add_fx(foe.pos,Txt.t("fx.punish"),C_YEL,-18,true,false,foe.row)
 
 
 func step() -> void:
@@ -1116,14 +1117,14 @@ func step() -> void:
 			if float(u.get("revive_pct", 0)) > 0.0:
 				u.hp = u.max_hp * u.revive_pct / 100.0
 				u.revive_pct = 0.0
-				add_fx(u.pos, "Hồi sinh", C_YEL, -16.0, false, true, u.row)
+				add_fx(u.pos, Txt.t("fx.revive"), C_YEL, -16.0, false, true, u.row)
 				continue
 			u.alive = false
 			u.hp = 0.0
 			died.append(u)
 			add_vfx("unit_die", u.pos, u.pos, Color.WHITE, 0.3, u.row, u.row)
-			add_fx(u.pos, "bị hạ", C_LEAK, -16.0, false, true, u.row)
-			note("%s bị hạ." % VK.SECT[u.sect].name)
+			add_fx(u.pos, Txt.t("fx.down"), C_LEAK, -16.0, false, true, u.row)
+			note(Txt.t("log.unit_down", {"sect": VK.sect_name(u.sect)}))
 	var burst: float = float(m.get("khac_burst", 0.0))
 	var killed: Array = []
 	for e in alive_e:
@@ -1133,14 +1134,14 @@ func step() -> void:
 			killed.append(e)
 			react(e, "kill", "", e.last_khac)
 			add_vfx("enemy_die", e.pos, e.pos, Color.WHITE, 0.3, e.row, e.row)
-			note("Diệt %s%s." % [e.name, " bằng đòn khắc" if e.last_khac else ""])
+			note(Txt.t("log.kill_khac" if e.last_khac else "log.kill", {"enemy": e.name}))
 			_enemy_dead(e)
 	# Phần Thiên: yêu bị hạ bằng đòn khắc nổ lan
 	if burst > 0.0:
 		for k in killed:
 			if not k.last_khac:
 				continue
-			add_fx(k.pos, "Phần Thiên!", C_BAD, -20.0, true, false, k.row)
+			add_fx(k.pos, Txt.t("fx.burst"), C_BAD, -20.0, true, false, k.row)
 			for o in enemies:
 				if o.alive and dist(o, k) <= 1.0 + EPS:
 					var bd: float = enemy_dmg(o, burst)
@@ -1189,7 +1190,7 @@ func step() -> void:
 		c0.hp = c0.max_hp * 0.5
 		c0.inv_t = maxf(float(c0.inv_t), VK.DAN_REVIVE_INV)
 		d.rev_used = true
-		add_fx(c0.pos, "Hoàn Hồn!", C_BLUE, -24.0, true, true, c0.row)
+		add_fx(c0.pos, Txt.t("fx.soul_back"), C_BLUE, -24.0, true, true, c0.row)
 	var rf: float = float(m.get("revive_first", 0.0))
 	if rf > 0.0 and not revive_first_used:
 		var cand2 := died.filter(func(o): return not o.alive)
@@ -1199,7 +1200,7 @@ func step() -> void:
 			c1.alive = true
 			c1.hp = c1.max_hp * rf
 			revive_first_used = true
-			add_fx(c1.pos, "Bất Diệt Đan!", C_BLUE, -24.0, true, true, c1.row)
+			add_fx(c1.pos, Txt.t("fx.undying"), C_BLUE, -24.0, true, true, c1.row)
 
 	for u in units:
 		u.hit_t = maxf(0.0, u.hit_t - DT)
@@ -1231,16 +1232,16 @@ func _lose() -> void:
 		g.leak_block_used = true
 		var saved := loss / 2 # giữ phần làm tròn xuống → mất phần làm tròn lên
 		loss -= saved
-		add_fx(1.0, "Hộ Sơn Trận chặn %d!" % saved, C_BLUE, 0.0, true, true, 1.0)
-		note("Hộ Sơn Trận: lần thua này chỉ mất %d linh mạch (chặn %d)." % [loss, saved])
+		add_fx(1.0, Txt.t("fx.gate_block", {"n": saved}), C_BLUE, 0.0, true, true, 1.0)
+		note(Txt.t("log.gate_block", {"n": loss, "saved": saved}))
 	if loss > 0:
 		loss = maxi(1, loss - int(g.shop.eff("vein_loss_minus")))
 	g.veins -= loss
 	veins_lost = loss
 	if loss > 0:
 		add_vfx("leak", 0.0, 0.0, Color(1, 0.3, 0.2), 0.6, 1.0, 1.0)
-		add_fx(1.0, "−%d máu" % loss, C_LEAK, 0.0, true, true, 1.0)
-		note("Đội hình gục ngã, còn %d yêu: −%d máu." % [survivors, loss])
+		add_fx(1.0, Txt.t("fx.lose_veins", {"n": loss}), C_LEAK, 0.0, true, true, 1.0)
+		note(Txt.t("log.team_down", {"left": survivors, "n": loss}))
 
 
 ## Lôi bạo (bẩm sinh): đòn thường của Lôi phù sư nổ lan lên yêu khác quanh mục tiêu; yêu bị lan cũng chậm.
@@ -1303,7 +1304,7 @@ func _release_beasts() -> void:
 		e.slow_t = 0.0
 		e.cd = maxf(0, p.cd - t)
 		if e.alive:
-			add_fx(e.pos, "Thoát khế", C_YEL, -16, false, false, e.row)
+			add_fx(e.pos, Txt.t("fx.untamed"), C_YEL, -16, false, false, e.row)
 
 
 func deploy_puppet(owner, a: Dictionary, pw: float) -> Dictionary:
@@ -1440,7 +1441,7 @@ func school_cast(u, ev: Array) -> void:
 
 func _school_ult(u, data: Dictionary, ev: Array) -> void:
 	u.next_ult += data.every
-	add_fx(u.pos,data.name,C_YEL,-22,true,true,u.row)
+	add_fx(u.pos,VK.ult_name(u.ult),C_YEL,-22,true,true,u.row)
 	if u.sect == "tran":
 		var affected: Array = []
 		if u.ult == "dia_phuc":
@@ -1503,14 +1504,14 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 				ev.append([u, e, 12.0])
 				add_vfx("van_kiem", u.pos, e.pos, VK.EL_COLOR[u.el], 0.6, u.row, e.row, u.el)
 			if not in_r.is_empty():
-				add_fx(u.pos, "Vạn Kiếm!", C_YEL, -20.0, true, true, u.row)
+				add_fx(u.pos, Txt.t("fx.ult_swords"), C_YEL, -20.0, true, true, u.row)
 		"thien_loi":
 			u.next_ult += 6.0
 			if not in_r.is_empty():
 				var e0 = in_r[0]
 				e0.stun_t = maxf(e0.stun_t, 0.75 if e0.boss else 1.5)
 				add_vfx("thien_loi", e0.pos, e0.pos, Color(1, 0.9, 0.5), 0.5, e0.row, e0.row, u.el)
-				add_fx(e0.pos, "Choáng!", C_YEL, -20.0, true, false, e0.row)
+				add_fx(e0.pos, Txt.t("fx.stunned"), C_YEL, -20.0, true, false, e0.row)
 		"ban_thach":
 			u.next_ult += float(d.every)
 			var any := false
@@ -1523,7 +1524,7 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 				if show_fx("ban_thach", u, u, 0.0, 2.6): # chỉ hình (battle_view._bt_*): đất nứt + bụi + đá văng
 					vfx[-1].ent = u
 					vfx[-1].r = float(d.r)
-				add_fx(u.pos, "Trấn Địa!", C_YEL, -20.0, true, true, u.row)
+				add_fx(u.pos, Txt.t("fx.ult_quake"), C_YEL, -20.0, true, true, u.row)
 		"doan_hon":
 			u.next_ult += float(d.every)
 			var tg = null
@@ -1534,7 +1535,7 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 				ev.append(PassiveFx.strike_ev(self, u, tg, u.dmg * float(d.mult)))
 				if show_fx("doan_hon", u, tg, 0.0, 0.76): # chỉ hình (battle_view._dh_update): nhát chém cong trên yêu, bám theo yêu
 					vfx[-1].ent = tg
-				add_fx(u.pos, "Đoạn Hồn!", C_YEL, -20.0, true, true, u.row)
+				add_fx(u.pos, Txt.t("fx.ult_sever"), C_YEL, -20.0, true, true, u.row)
 		"loi_kiep":
 			u.next_ult += float(d.every)
 			var pool: Array = enemies.filter(func(e): return e.alive)
@@ -1547,7 +1548,7 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 					vfx[-1].seed = float(j * 19 + 3)
 				j += 1
 			if not pool.is_empty():
-				add_fx(u.pos, "Lôi Kiếp!", C_YEL, -20.0, true, true, u.row)
+				add_fx(u.pos, Txt.t("fx.ult_thunder"), C_YEL, -20.0, true, true, u.row)
 		"van_linh":
 			u.next_ult += float(d.every)
 			if show_fx("van_linh", u, u, 0.0, 2.1): # chỉ hình (battle_view._vl_update): sóng ngọc lan từ chân Đan sư
@@ -1561,7 +1562,7 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 					add_num(o, amt, "heal", C_HEAL, -12.0)
 					if show_fx("van_linh_heal", u, o, 0.0, 1.75): # chỉ hình: vòng ngọc + đốm sáng trên người được hồi
 						vfx[-1].ent = o
-			add_fx(u.pos, "Vạn Linh!", C_HEAL, -20.0, true, true, u.row)
+			add_fx(u.pos, Txt.t("fx.ult_elixir"), C_HEAL, -20.0, true, true, u.row)
 		_:
 			u.next_ult = INF # thần thông không theo nhịp
 
