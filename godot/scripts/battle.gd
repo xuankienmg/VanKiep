@@ -753,6 +753,7 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 	if HURT_CDR > 0.0 and float(tgt.max_hp) > 0.0: # bị đánh thì tuyệt kĩ hồi nhanh hơn
 		tk_cdr(tgt, HURT_CDR * d / float(tgt.max_hp))
 
+	Actives.cheat_death(self, tgt) # Thế Mệnh Khôi: dùng trước Kim Thân
 	if tgt.hp <= 0.0 and String(tgt.ult) == "kim_than" and not tgt.kt_used:
 		tgt.hp = 1.0
 		tgt.inv_t = 2.0
@@ -833,10 +834,13 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 		tgt.hp -= d
 		if src.is_unit:
 			Actives.share_damage(self, tgt, raw, hp0)
+			Actives.leech(self, src, minf(d, maxf(hp0, 0.0)))
 		tgt.last_khac = src.is_unit and mul > 1.0
 		react(tgt, "hit", src.el, tgt.last_khac)
 		if tk >= 0 and src.is_unit and tgt.alive:
 			_tk_hit_enemy(src, tgt, tk)
+			if hp0 > 0.0 and tgt.hp <= 0.0 and String(src.get("tk", "")) == "thu.phe_linh":
+				tgt["phe_by"] = src # Phệ Linh: chính cú cắn hạ yêu (Actives.enemy_dead)
 	# màu theo loại số: sát thương trắng, bạo kích đỏ; khắc/bị khắc chỉ đổi cỡ chữ, không đổi màu
 	if crit:
 		add_num(tgt, d, "crit", C_CRIT)
@@ -1080,7 +1084,7 @@ func step() -> void:
 		u.inv_t = maxf(0.0, u.inv_t - DT)
 	var died: Array = []
 	for u in alive_u:
-		if u.hp <= 0.0:
+		if u.hp <= 0.0 and not Actives.cheat_death(self, u):
 			u.alive = false
 			u.hp = 0.0
 			died.append(u)
@@ -1271,7 +1275,7 @@ func deploy_puppet(owner, a: Dictionary, pw: float) -> Dictionary:
 	var tank: bool = a.role == "guard"
 	for i in range(companions.size() - 1, -1, -1):
 		var old = companions[i]
-		if old.owner.ord == owner.ord and old.get("role", "") == a.role:
+		if a.role != "bomber" and old.owner.ord == owner.ord and old.get("role", "") == a.role: # rối nổ đang chạy thì để nổ nốt
 			companions.remove_at(i)
 	var hp := float(owner.max_hp) * float(a.hp) * pw
 	var p := {"owner":owner, "role":a.role, "pet":true, "is_unit":true, "alive":true,
@@ -1318,6 +1322,7 @@ func _companion_strike(p, foe, multiplier: float, ev: Array) -> void:
 		power *= 1.0 + puppet_bonus("atk")
 	if p.power_until > t:
 		power *= 2.0
+	power *= 1.0 + float(owner.get("pl_atk", 0.0)) # Phệ Linh
 	ev.append([owner,foe,owner.dmg * multiplier * power,false])
 	add_vfx(owner.sect,p.pos,foe.pos,VK.EL_COLOR[owner.el],0.26,p.row,foe.row,owner.el)
 	if p.has("role"):
@@ -1357,6 +1362,8 @@ func _tick_companions(foes: Array) -> void:
 			p.row = owner.row
 			p.hp = p.max_hp
 			p.alive = true
+		if p.get("role", "") == "bomber": # Bạo Liệt Khôi chạy và nổ trong Actives._bomb_step
+			continue
 		var hunt = owner.get("hunt_target")
 		var hunting: bool = p.fox and t < owner.get("hunt_until", 0.0) and hunt != null and hunt.alive
 		var foe = hunt if hunting else nearest(p,foes)
@@ -1450,6 +1457,8 @@ func _ult_tick(u, in_r: Array, ev: Array) -> void:
 	var id: String = String(u.ult)
 	var d: Dictionary = VK.ULTS.get(id, {})
 	if u.sect in ["thu","tran","khoi"] and not d.is_empty():
+		if float(u.get("hn_t", 0.0)) > 0.0:
+			return # đang hợp thể: chờ linh hồ trở lại
 		_school_ult(u,d,ev)
 		return
 	match id:

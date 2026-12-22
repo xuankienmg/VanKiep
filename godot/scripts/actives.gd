@@ -8,6 +8,9 @@ const EPS := 1e-6
 const C_HEAL := Color(0.45, 1.0, 0.6) # = Battle.C_HEAL
 
 
+## Chiêu không gọi câu phụ của môn (Battle.school_cast): Khôi Lỗi tự triệu hồi / tăng lực, Hợp Nhất bỏ linh hồ chặn đường.
+const NO_SCHOOL := ["tame", "puppet", "overdrive", "soul_link", "substitute", "bomb", "merge"]
+
 ## Người đang thi triển / chủ vùng đang chạy (chỉ để _vfx gắn v.src cho lớp hiển thị).
 static var _caster = null
 
@@ -133,6 +136,10 @@ static func hoa_text(id: String, lv: int) -> String:
 		"stampede": return "Sau %s giây, đàn thú thứ hai lao qua cùng đường, gây %s sát thương và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
 		"soul_link": return "Nối tối đa %d yêu. Khi một yêu bị nối chết, các yêu còn lại choáng %s giây. Boss chỉ choáng nửa thời gian." % [int(h.n), num(h.death_stun)]
 		"mark": return "Khi mục tiêu chết, ấn nhảy sang yêu khác trong %s ô với thời gian còn lại." % num(h.jump_r)
+		"substitute": return "Khi rối vỡ, yêu trong %s ô quanh người được cứu choáng %s giây. Boss chỉ choáng nửa thời gian." % [num(h.stun_r), num(h.stun)]
+		"bomb": return "Sau %s giây, %d rối con rơi xuống các yêu gần tâm nổ nhất trong %s ô. Mỗi con nổ gây %s công trong bán kính %s ô." % [num(h.echo_t), int(h.n), num(h.child_reach), _pct(h.child_k * power(lv)), num(h.child_r)]
+		"merge": return "Khi hết hợp thể, linh hồ vồ yêu gần nhất, gây sát thương bằng %s lần công." % num(h.pounce * power(lv))
+		"devour": return "Hạ được yêu bằng chiêu này thì hoàn %s hồi chiêu. Tính chung trần hoàn hồi chiêu %s mỗi lần dùng." % [_pct(h.refund), _pct(VK.TK_REFUND_CAP)]
 		"roar": return "Sau %s giây, gầm lần nữa, gây %s sát thương lần đầu và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
 		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
 		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
@@ -317,6 +324,7 @@ static func buff_text(b: String, tk: String) -> String:
 			var effect: String = {
 				"guard": "lượng giáp nhận được", "heal_array": "lượng máu hồi",
 				"soul_link": "sát thương và phần san (tối đa 50%)", "mark": "sát thương đòn vồ",
+				"substitute": "lượng máu giữ lại", "bomb": "máu khôi lỗi và sát thương nổ", "merge": "mức cộng công và tốc đánh",
 				"puppet": "máu và sát thương khôi lỗi", "overdrive": "mức cộng công cho khôi lỗi", "tame": "xác suất thu phục (tối đa 90%)", "buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
 			}.get(VK.ACTIVES[tk].kind, "sát thương tuyệt kỹ")
 			return "Tăng %s %s." % [_pct(VK.TKB_POW - 1.0), effect]
@@ -372,7 +380,7 @@ static func _describe_effect(a: Dictionary, pw: float) -> String:
 	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":""}
 	var detail := _effect_text(a, pw)
 	var sect: String = a.sect
-	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in ["tame", "puppet", "overdrive", "soul_link"] else detail
+	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in NO_SCHOOL else detail
 
 
 static func _effect_text(a: Dictionary, pw: float) -> String:
@@ -388,6 +396,14 @@ static func _effect_text(a: Dictionary, pw: float) -> String:
 			return "Nối tơ tối đa %d yêu gần nhất trong tầm, gây sát thương bằng %s công cho mỗi con. Trong %s giây, khi một yêu bị nối trúng đòn, các yêu còn lại chịu %s sát thương đó. Boss chỉ chịu một nửa phần san." % [int(a.n), _pct(a.mult * pw), num(a.dur), _pct(link_share(a, pw))]
 		"mark":
 			return "Linh hồ vồ yêu nhiều máu nhất trong tầm đánh mở rộng thêm %s ô, ưu tiên boss, gây sát thương bằng %s lần công. Mục tiêu chịu thêm %s sát thương từ mọi nguồn trong %s giây." % [num(a.extra), num(a.mult * pw), _pct(a.amp), num(a.dur)]
+		"substitute":
+			return "Gắn rối thế thân lên đồng đội có tỉ lệ máu thấp nhất trong %s giây. Lần đầu máu về 0, rối vỡ thay: người đó còn %s máu tối đa và miễn sát thương %s giây." % [num(a.dur), _pct(keep_pct(a, pw)), num(a.inv)]
+		"bomb":
+			return "Thả rối chạy vào cụm yêu đông nhất trong tầm đánh mở rộng thêm %s ô rồi nổ, gây %s công lên mọi yêu trong bán kính %s ô. Rối có %s máu tối đa của chủ, bị hạ giữa đường thì nổ tại chỗ." % [num(a.extra), _pct(a.mult * pw), num(a.r), _pct(a.hp * pw)]
+		"merge":
+			return "Linh hồ nhập vào chủ nhân trong %s giây: +%s công, +%s tốc đánh, hồi máu bằng %s sát thương gây ra. Trong lúc đó linh hồ rời sân, sau đó trở lại với đầy máu." % [num(a.dur), _pct(a.atk * pw), _pct(a.aspd * pw), _pct(a.leech)]
+		"devour":
+			return "Cắn yêu ít máu nhất trong tầm, gây sát thương bằng %s lần công. Hạ được yêu thì chủ nhân và linh hồ thêm %s công tới hết đợt, cộng dồn tối đa %d lần." % [num(a.mult * pw), _pct(a.stack), int(a.max)]
 		"hunt":
 			return "Lệnh cho linh hồ vồ yêu ít máu nhất, gây %s lần công và tập trung săn mục tiêu đó trong %s giây." % [num(a.mult * pw), num(a.dur)]
 		"stampede":
@@ -465,7 +481,9 @@ static func _conditional_effect(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
 		"soul_link": return "%s công mỗi yêu, san %s sát thương." % [_pct(a.mult * pw), _pct(link_share(a, pw))]
 		"guard": return "Giáp bằng %s máu tối đa." % _pct(a.shield * pw)
-		"buff": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
+		"substitute": return "Giữ lại %s máu tối đa." % _pct(keep_pct(a, pw))
+		"bomb": return "Vụ nổ gây %s công." % _pct(a.mult * pw)
+		"buff", "merge": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
 		"debuff": return "Giảm %s công, tốc chạy và tốc đánh." % _pct(minf(float(a.cap), a.amt * pw))
 		"heal_array": return "Hồi %s máu × hệ số tu vi mỗi giây." % num(a.hps * pw)
 		"puppet", "overdrive": return _effect_text(a, pw)
@@ -558,6 +576,17 @@ static func setup_unit(f, u) -> void:
 	f["dh_rt"] = 0.0
 	f["mv_burst_r"] = 0.0 # Minh Vương Phản Chấn: nổ khi giáp vỡ / hết hạn (0 = không)
 	f["mv_burst_k"] = 0.0
+	f["tm_t"] = 0.0     # Thế Mệnh Khôi: rối thế thân còn bao lâu, giữ lại bao nhiêu phần máu, choáng khi vỡ (Hoá)
+	f["tm_keep"] = 0.0
+	f["tm_stun_r"] = 0.0
+	f["tm_stun"] = 0.0
+	f["hn_t"] = 0.0     # Nhân Thú Hợp Nhất: còn bao lâu, công / tốc đánh cộng thêm, hút máu, đòn vồ khi hết (Hoá)
+	f["hn_atk"] = 0.0
+	f["hn_aspd"] = 0.0
+	f["hn_leech"] = 0.0
+	f["hn_pounce"] = 0.0
+	f["pl_n"] = 0       # Phệ Linh: số tầng, % công cộng thêm
+	f["pl_atk"] = 0.0
 	f["tk_cid"] = 0      # số thứ tự lần thi triển (gắn vào sát thương tuyệt kĩ: Battle._tag_tk)
 	f["tk_last"] = -1e9  # giờ trận của lần thi triển gần nhất (sàn giảm hồi chiêu VK.TK_CD_FLOOR)
 	f["tk_cdv"] = 0.0    # hồi chiêu đã tính cấp + buff của lần đó (Tru Tiên hoàn theo phần trăm của số này)
@@ -579,14 +608,15 @@ static func weak(e) -> float:
 	return float(e.get("nc_amt", 0.0)) if float(e.get("nc_t", 0.0)) > 0.0 else 0.0
 
 
-## % tốc đánh cộng thêm từ Đại Hoàn Đan.
+## % tốc đánh cộng thêm từ Đại Hoàn Đan và Nhân Thú Hợp Nhất.
 static func haste(u) -> float:
-	return float(u.get("dh_aspd", 0.0)) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0
+	var h := float(u.get("dh_aspd", 0.0)) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0
+	return h + (float(u.get("hn_aspd", 0.0)) if float(u.get("hn_t", 0.0)) > 0.0 else 0.0)
 
 
-## % công cộng thêm từ Đại Hoàn Đan (PassiveFx.strike đọc).
+## % công cộng thêm từ tuyệt kĩ (luật ở PassiveFx.might vì strike đọc, tránh preload vòng).
 static func might(u) -> float:
-	return float(u.get("dh_atk", 0.0)) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0
+	return PassiveFx.might(u)
 
 
 ## Đệ tử đang khiêu khích yêu e (Minh Vương còn hạn, e trong bán kính), gần nhất; null nếu không có.
@@ -684,6 +714,10 @@ static func cast(b, u, ev: Array) -> bool:
 		"tame": ok = _tame(b, u, a, pw)
 		"soul_link": ok = _soul_link(b, u, a, pw, ev)
 		"mark": ok = _mark(b, u, a, pw, ev)
+		"substitute": ok = _substitute(b, u, a, pw)
+		"bomb": ok = _bomb(b, u, a, pw)
+		"merge": ok = _merge(b, u, a, pw)
+		"devour": ok = _devour(b, u, a, pw, ev)
 		"hunt": ok = _hunt(b, u, a, pw, ev)
 		"stampede": ok = _stampede(b, u, a, pw, ev)
 		"roar": ok = _roar(b, u, a, pw, ev)
@@ -699,7 +733,7 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
-		if a.kind not in ["tame", "hunt", "puppet", "overdrive", "soul_link"]:
+		if a.kind != "hunt" and a.kind not in NO_SCHOOL: # hunt tự gọi trước khi phát lệnh
 			b.school_cast(u,ev)
 		u.tk_n = int(u.get("tk_n", 0)) + 1
 		if u.has("fxt"):
@@ -742,6 +776,9 @@ static func tick(b, ev: Array, dt: float) -> void:
 		u.dh_t = maxf(0.0, float(u.get("dh_t", 0.0)) - dt)
 		if dh0:
 			_dh_tick(b, u, dt)
+		u.tm_t = maxf(0.0, float(u.get("tm_t", 0.0)) - dt)
+		if float(u.get("hn_t", 0.0)) > 0.0:
+			_hn_tick(b, u, dt, ev)
 		if float(u.get("tk_sh_t", 0.0)) > 0.0:
 			u.tk_sh_t = maxf(0.0, float(u.tk_sh_t) - dt)
 			if float(u.get("mv_burst_r", 0.0)) > 0.0 and (u.tk_sh_t <= 0.0 or float(u.shield) <= EPS):
@@ -789,6 +826,15 @@ static func _zone_step(b, z: Dictionary, ev: Array, dt: float, u) -> bool:
 				return true
 			if u.alive:
 				_smite_fire(b, u, z.a, float(z.pw), ev)
+			return false
+		"bomb": # Bạo Liệt Khôi: rối chạy tới mục tiêu rồi nổ
+			return _bomb_step(b, z, ev, u)
+		"bomb_echo": # Tử Mẫu Liên Hoàn: rối con rơi quanh tâm nổ
+			z.left = float(z.left) - dt
+			if float(z.left) > EPS:
+				return true
+			if u.alive:
+				_bomb_children(b, z, ev, u)
 			return false
 		"stampede_echo":
 			z.left = float(z.left) - dt
@@ -1066,6 +1112,178 @@ static func enemy_dead(b, e) -> void:
 		if src != null and next != null:
 			_set_mark(b, src, next, float(e.ah_amp), float(e.ah_t), float(e.ah_jump))
 	e.ah_t = 0.0
+	if e.has("phe_by"):
+		_devour_kill(b, e.phe_by, e)
+		e.erase("phe_by")
+
+
+# ---- Thế Mệnh Khôi / Bạo Liệt Khôi / Nhân Thú Hợp Nhất / Phệ Linh (spec 2026-12-22-bon-tuyet-ki-khoi-thu) ----
+
+static func keep_pct(a: Dictionary, pw: float) -> float:
+	return minf(float(a.keep_cap), float(a.keep) * pw)
+
+
+## Thế Mệnh Khôi: gắn rối lên đồng đội có tỉ lệ máu thấp nhất chưa có rối; ai cũng có thì làm mới cho người thấp nhất.
+static func _substitute(b, u, a: Dictionary, pw: float) -> bool:
+	var best = null
+	for renew in [false, true]:
+		for o in b.units:
+			if not o.alive or o.hp <= 0.0 or (not renew and float(o.tm_t) > 0.0):
+				continue
+			if best == null or o.hp / o.max_hp < best.hp / best.max_hp - EPS:
+				best = o
+		if best != null:
+			break
+	if best == null:
+		return false
+	var fresh: bool = float(best.tm_t) <= 0.0
+	best.tm_t = maxf(float(best.tm_t), float(a.dur))
+	best.tm_keep = keep_pct(a, pw) if fresh else maxf(float(best.tm_keep), keep_pct(a, pw))
+	if fresh or a.has("stun"):
+		best.tm_stun_r = float(a.get("stun_r", 0.0))
+		best.tm_stun = float(a.get("stun", 0.0))
+	_vfx(b, "the_menh", u, best, String(u.el), 0.6, false, best)
+	return true
+
+
+## Đệ tử u vừa hết máu: rối thế thân vỡ thay (một lần). Trả true nếu được cứu. Miễn sát thương ngắn để các đòn khác
+## trong cùng bước không giết luôn.
+static func cheat_death(b, u) -> bool:
+	if u.hp > 0.0 or not u.alive or float(u.get("tm_t", 0.0)) <= 0.0:
+		return false
+	u.tm_t = 0.0
+	u.hp = float(u.max_hp) * float(u.tm_keep)
+	u.inv_t = maxf(float(u.inv_t), float(VK.ACTIVES["khoi.the_menh"].inv))
+	b.add_fx(u.pos, "Thế mệnh!", Color("ff9947"), -20.0, true, true, u.row)
+	if float(u.tm_stun) > 0.0:
+		for e in b.in_range(u, b.enemies, float(u.tm_stun_r)):
+			_stun(e, float(u.tm_stun))
+	return true
+
+
+## Bạo Liệt Khôi: thả rối chạy tới yêu có đông yêu quanh nó nhất.
+static func _bomb(b, u, a: Dictionary, pw: float) -> bool:
+	var e = _crowd(b, u, float(u.range) + float(a.extra), float(a.r))
+	if e == null:
+		return false
+	var p = b.deploy_puppet(u, a, pw)
+	b.zones.append({"kind": "bomb", "src": u, "p": p, "tg": e, "a": a, "pw": pw})
+	_vfx(b, "bao_liet", u, p, String(u.el), 0.75, false, p)
+	return true
+
+
+const BOMB_SPEED := 3.8
+const BOMB_NEAR := 0.5
+
+
+static func _bomb_step(b, z: Dictionary, ev: Array, u) -> bool:
+	var p = z.p
+	if not u.alive: # chủ gục: rối biến mất, không nổ (như các rối khác)
+		p.alive = false
+		return false
+	if p.alive and b.t < float(p.until) - EPS:
+		if not z.tg.alive or z.tg.hp <= 0.0:
+			var next = b.nearest(p, b.enemies)
+			if next == null:
+				return true
+			z.tg = next
+		var near: float = BOMB_NEAR + float(z.tg.get("body", 0.0))
+		b.approach(p, z.tg, BOMB_SPEED, near)
+		if b.dist(p, z.tg) > near + EPS:
+			return true
+	p.alive = false
+	p.until = b.t
+	var a: Dictionary = z.a
+	_explode(b, u, p, float(a.r), float(a.mult) * float(z.pw), ev)
+	if not a.has("child_k"):
+		return false
+	z.kind = "bomb_echo"
+	z.left = float(a.echo_t)
+	return true
+
+
+static func _bomb_children(b, z: Dictionary, ev: Array, u) -> void:
+	var a: Dictionary = z.a
+	var near: Array = b.in_range(z.p, b.enemies, float(a.child_reach))
+	for e in near.slice(0, int(a.n)):
+		_explode(b, u, e, float(a.child_r), float(a.child_k) * float(z.pw), ev)
+
+
+## Nổ tại chỗ at: k lần công của u lên mọi yêu trong r, nhân phần công của Cơ Quan Trận.
+static func _explode(b, u, at, r: float, k: float, ev: Array) -> void:
+	var d: float = float(u.dmg) * k * (1.0 + b.puppet_bonus("atk"))
+	for e in b.in_range(at, b.enemies, r):
+		ev.append([u, e, d])
+	if b.show_fx("khoi_no", u, at, 0.0, 2.6): # chỉ hình (battle_view_fx._bt_*)
+		var v: Dictionary = b.vfx[b.vfx.size() - 1]
+		v.ent = {"pos": float(at.pos), "row": float(at.row)}
+		v.r = r
+
+
+## Nhân Thú Hợp Nhất: linh hồ chính rời sân tới hết giờ, chủ nhân thêm công, tốc đánh và hút máu.
+static func _merge(b, u, a: Dictionary, pw: float) -> bool:
+	u.hn_t = float(a.dur)
+	u.hn_atk = float(a.atk) * pw
+	u.hn_aspd = float(a.aspd) * pw
+	u.hn_leech = float(a.leech)
+	u.hn_pounce = float(a.get("pounce", 0.0)) * pw
+	for p in b.companions:
+		if p.owner.ord == u.ord and p.fox and p.until == INF:
+			p.alive = false
+			p.respawn = b.t + float(a.dur)
+	_vfx(b, "hop_nhat", u, u, String(u.el), 0.7, false, u)
+	return true
+
+
+static func _hn_tick(b, u, dt: float, ev: Array) -> void:
+	if not u.alive:
+		u.hn_t = 0.0
+		return
+	u.hn_t = maxf(0.0, float(u.hn_t) - dt)
+	if float(u.hn_t) > EPS:
+		return
+	u.hn_t = 0.0
+	if float(u.hn_pounce) <= 0.0:
+		return
+	var e = b.nearest(u, b.enemies)
+	if e == null:
+		return
+	ev.append([u, e, float(u.dmg) * float(u.hn_pounce)])
+	if b.show_fx("thu_cao", u, e, 0.0, 0.7): # chỉ hình (battle_view_fx._tc_update)
+		b.vfx[b.vfx.size() - 1].ent = e
+
+
+## u vừa gây d sát thương thật cho yêu: hút máu khi đang hợp thể (Battle.hit gọi).
+static func leech(b, u, d: float) -> void:
+	if float(u.get("hn_t", 0.0)) <= 0.0 or not u.alive or u.hp <= 0.0:
+		return
+	var amt: float = minf(d * float(u.hn_leech), float(u.max_hp) - float(u.hp))
+	if amt > EPS:
+		u.hp += amt
+		b.add_num(u, amt, "heal", C_HEAL)
+
+
+## Phệ Linh: cắn yêu ít máu nhất trong tầm; Battle.hit ghi e.phe_by khi chính cú cắn hạ yêu.
+static func _devour(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var best = null
+	for e in b.in_range(u, b.enemies, float(u.range)):
+		if e.hp > 0.0 and (best == null or e.hp < best.hp - EPS or (absf(e.hp - best.hp) <= EPS and e.ord < best.ord)):
+			best = e
+	if best == null:
+		return false
+	ev.append([u, best, float(u.dmg) * float(a.mult) * pw])
+	_vfx(b, "phe_linh", u, best, String(u.el), 0.7, false, best)
+	return true
+
+
+static func _devour_kill(b, u, e) -> void:
+	var a := params(String(u.tk), bool(u.get("tk_hoa", false)))
+	u.pl_n = mini(int(a.max), int(u.pl_n) + 1)
+	u.pl_atk = float(a.stack) * int(u.pl_n)
+	if a.has("refund"):
+		refund(b, u, int(u.tk_cid), float(a.refund))
+	if b.show_fx("tu_linh_drain", u, e, 0.0, 0.77): # chỉ hình (battle_view_fx._tld_update)
+		b.vfx[b.vfx.size() - 1].ent = e
 
 
 ## Mục tiêu của ấn trong danh sách: boss trước, rồi nhiều máu hiện tại nhất, rồi ord nhỏ. null nếu rỗng.

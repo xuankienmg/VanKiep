@@ -142,6 +142,8 @@ const ACTIVES := {
 	"thu.linh_khe": {"name": "Thu Phục", "sect": "thu", "kind": "tame", "cd": 10.0, "first": 3.0, "r": 3.0, "dur": 6.0, "chance": 0.6},
 	"thu.ho_anh": {"name": "Hồ Ảnh Truy Hồn", "sect": "thu", "kind": "hunt", "dur": 4.0, "cd": 6.5, "first": 2.0, "mult": 2.6},
 	"thu.an_hon": {"name": "Linh Hồ Ấn Hồn", "sect": "thu", "kind": "mark", "cd": 9.0, "first": 3.0, "extra": 2.0, "mult": 1.3, "amp": 0.18, "dur": 5.0},
+	"thu.hop_nhat": {"name": "Nhân Thú Hợp Nhất", "sect": "thu", "kind": "merge", "cd": 9.0, "first": 3.0, "dur": 6.0, "atk": 0.5, "aspd": 0.5, "leech": 0.1},
+	"thu.phe_linh": {"name": "Phệ Linh", "sect": "thu", "kind": "devour", "cd": 7.0, "first": 2.0, "mult": 1.57, "stack": 0.08, "max": 5},
 	"tran.phong_an": {"name": "Phong Ấn Trận", "sect": "tran", "kind": "field", "cd": 9.0, "first": 3.0, "r": 1.6, "dur": 4.0, "every": 0.5, "dmg": 2.4, "slow": 0.45, "slow_dur": 0.6},
 	"tran.cam_lo": {"name": "Cam Lộ Trận", "sect": "tran", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.1, "dur": 5.0, "every": 0.5, "hps": 3.4},
 	"tran.huyen_mon": {"name": "Huyền Môn Tỏa", "sect": "tran", "kind": "debuff", "cd": 9.0, "first": 3.0, "r": 1.9, "dur": 5.5, "amt": 0.26, "cap": 0.6},
@@ -149,6 +151,8 @@ const ACTIVES := {
 	"khoi.lien_no": {"name": "Liên Nỗ Khôi", "sect": "khoi", "kind": "puppet", "role": "archer", "cd": 9.0, "first": 4.0, "dur": 8.0, "hp": 0.5, "mult": 0.85},
 	"khoi.co_quan": {"name": "Cơ Quan Trận", "sect": "khoi", "kind": "overdrive", "cd": 8.0, "first": 3.0, "dur": 5.0, "atk": 0.3, "dr": 0.25},
 	"khoi.khien_hon": {"name": "Thiên Ti Khiên Hồn", "sect": "khoi", "kind": "soul_link", "cd": 9.0, "first": 3.0, "n": 3, "mult": 0.6, "dur": 4.0, "share": 0.215, "share_cap": 0.5},
+	"khoi.the_menh": {"name": "Thế Mệnh Khôi", "sect": "khoi", "kind": "substitute", "cd": 11.0, "first": 4.0, "dur": 6.0, "keep": 0.1, "keep_cap": 0.4, "inv": 0.5},
+	"khoi.bao_liet": {"name": "Bạo Liệt Khôi", "sect": "khoi", "kind": "bomb", "role": "bomber", "cd": 8.0, "first": 3.0, "r": 1.3, "extra": 2.0, "dur": 4.0, "hp": 0.5, "mult": 1.85},
 	"the.su_tu_hong": {"name": "Sư Tử Hống", "sect": "the", "kind": "roar", "cd": 7.0, "first": 3.0, "r": 2.0, "dmg": 10.0, "stun": 0.8, "push": 0.4},
 	"the.minh_vuong": {"name": "Bất Động Minh Vương", "sect": "the", "kind": "guard", "cd": 10.0, "first": 2.0, "dur": 4.0, "shield": 0.30, "dr": 0.30, "r": 2.0},
 	"the.khang_long": {"name": "Long Trảo", "sect": "the", "kind": "dash", "cd": 9.0, "first": 3.0, "reach": 3.0, "mult": 2.5, "push": 0.8, "boss_push": 0.3, "pierce": 0.5, "pierce_r": 1.0},
@@ -170,6 +174,8 @@ const TK_HOA := {
 	"thu.linh_khe": {"name": "Ngự Thú Chân Ấn", "chance": 0.8},
 	"thu.ho_anh": {"name": "Cửu Vĩ Truy Sát", "dur": 6.0, "hunt_k": 1.5},
 	"thu.an_hon": {"name": "Truy Hồn Ấn", "jump_r": 3.0},
+	"thu.hop_nhat": {"name": "Thú Hồn Xuất Khiếu", "pounce": 1.43},
+	"thu.phe_linh": {"name": "Thôn Thiên Phệ Địa", "refund": 0.4},
 	"tran.phong_an": {"name": "Hấp Tinh Trận", "pull": 0.3, "boss_pull": 0.1, "dmg_k": 0.85},
 	"tran.cam_lo": {"name": "Nghịch Chuyển Sinh Tử", "drain_k": 0.5},
 	"tran.huyen_mon": {"name": "Bát Môn Phong Cấm", "amp": 0.15},
@@ -177,6 +183,8 @@ const TK_HOA := {
 	"khoi.lien_no": {"name": "Xuyên Vân Nỗ", "mult": 1.3},
 	"khoi.co_quan": {"name": "Thiên Cơ Đại Trận", "dur": 7.0, "dr": 0.4},
 	"khoi.khien_hon": {"name": "Vạn Ti Đoạn Mệnh", "n": 5, "death_stun": 0.5},
+	"khoi.the_menh": {"name": "Thế Thân Phản Phệ", "stun_r": 1.2, "stun": 0.8},
+	"khoi.bao_liet": {"name": "Tử Mẫu Liên Hoàn", "n": 3, "echo_t": 0.5, "child_k": 0.36, "child_r": 0.7, "child_reach": 2.5},
 	"the.su_tu_hong": {"name": "Hống Chấn Tam Giới", "echo_t": 0.6, "echo_k": 0.5, "echo_stun": 0.4},
 	"the.minh_vuong": {"name": "Minh Vương Phản Chấn", "burst_r": 1.2, "burst_k": 0.5},
 	"the.khang_long": {"name": "Long Hành", "blast_r": 1.0, "blast_k": 0.4},
@@ -215,12 +223,12 @@ const TKB_CRIT_MULT := 1.5
 const TKB_FIRST_POWER := 1.6
 ## Quảng Vực theo kind: trường nhân TKB_AREA; "+n" = cộng 1 mục tiêu. Kind không có ở đây không rút Quảng Vực.
 const TKB_AREA_FIELDS := {
-	"soul_link": ["+n", "dur"], "mark": ["dur"], "puppet": ["dur"], "overdrive": ["dur"], "tame": ["r"], "stampede": ["r"], "roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
+	"soul_link": ["+n", "dur"], "mark": ["dur"], "substitute": ["dur"], "merge": ["dur"], "bomb": ["r"], "puppet": ["dur"], "overdrive": ["dur"], "tame": ["r"], "stampede": ["r"], "roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
 	"heal_array": ["r", "dur"], "debuff": ["r", "dur"], "dash": ["reach", "pierce_r"],
 	"net": ["+n", "slow_dur"], "smite": ["splash_r"], "buff": ["+n", "r", "dur"],
 }
 ## Kind gây sát thương trực tiếp / theo nhịp (Bạo Phát chỉ rút cho các kind này).
-const TKB_CRIT_KINDS := ["soul_link", "mark", "stampede", "hunt", "roar", "dash", "sky_strike", "sword_array", "six_beams", "net", "field", "smite"]
+const TKB_CRIT_KINDS := ["soul_link", "mark", "bomb", "devour", "stampede", "hunt", "roar", "dash", "sky_strike", "sword_array", "six_beams", "net", "field", "smite"]
 ## Hồi máu mỗi nhịp lấy nền và các khoản cộng trước khi nhân DAN_HEAL_MULT.
 ## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
 const DAN_HEAL_BASE := 0.0
