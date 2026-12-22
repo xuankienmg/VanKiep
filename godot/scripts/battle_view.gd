@@ -2696,6 +2696,7 @@ func _draw_battle() -> void:
 			_draw_tran(v)
 	for sc_ in scenes:
 		sc_.draw_pass(self, "floor")
+	_kh_draw() # Thiên Ti Khiên Hồn: tơ dưới lớp nhân vật
 	_lk_floor() # Lôi Kiếp: mây giông phủ trời, dưới nhân vật
 	_hg_floor() # Hộ Giáo: pháp tướng vàng sau lưng
 	_bt_floor() # Bàn Thạch Trấn Địa: đất nứt dưới chân
