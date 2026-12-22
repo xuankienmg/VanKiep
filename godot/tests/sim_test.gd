@@ -479,9 +479,138 @@ func test_30_dot_boss() -> void:
 	check(gdl.result == "lose" and gdl.dao_van_earned == 13 / 3 + 2, "Đạo Vận thua đợt 14: 13/3 + 1 boss × 2 = 6 (được %d)" % gdl.dao_van_earned)
 
 
+func test_relics() -> void:
+	for tier in 5:
+		check(Relics.ids_of_tier(tier).size() == [10, 9, 7, 4, 2][tier], "Số cổ vật phẩm %d" % tier)
+	check(Relics.pairs().size() == 12, "Đủ 12 cặp")
+	for p in Relics.pairs().values():
+		var r = Relics.new()
+		r.add(p.b)
+		check(r.active_pairs().is_empty() and r.matches_owned(p.a), "Thiếu một món " + p.name)
+		check(r.add(p.a) == [p.id] and r.add(p.a).is_empty(), "Cộng hưởng một lần " + p.name)
+	var g = Game.new(718)
+	var r = g.shop.relics
+	r.add("ban_co_phu")
+	r.add("huyen_thiet_lenh")
+	r.add("thanh_moc_tam")
+	r.add("tu_linh_tran")
+	check(r.eff("atk_pct") == 17.5 and r.eff("wave_reward_add") == 3 and r.eff("relic_amp_pct") == 25, "Bàn Cổ Phủ chỉ nhân % của món khác")
+	r.add("tu_bao_bon")
+	g.stones = 150
+	check(g.interest_gain() == 8, "Tụ Bảo Bồn + Tài Nguyên Quảng Tiến")
+	g.mods.interest = {"per": 10, "max": 2}
+	g.stones = 40
+	check(g.interest_gain() == 4, "Lãi lấy mốc thấp hơn")
+	var cap0: int = g.unit_cap()
+	r.add("chieu_hien_lenh")
+	check(g.unit_cap() == cap0 + 1, "Chiêu Hiền Lệnh")
+	var rolls: int = g.reroll_max()
+	r.add("bat_quai_la_ban")
+	r.add("co_quan_phu")
+	check(g.reroll_max() == rolls + 1, "Thiên Cơ")
+	r.add("ngoc_tinh_binh")
+	r.add("dan_huong_phu")
+	g.shop.bag.append({"id": "cuong_bao_dan"})
+	check(g.shop.use_pill(g, 0) and g.shop.active[0].left == 2 and is_equal_approx(g.shop.eff("atk_pct"), 52.0), "Đan Đạo: +15% hiệu lực và thêm một trận")
+	g = Game.new(719)
+	r = g.shop.relics
+	var u = g.recruit("kiem", 1, "Kim")
+	var hp: float = g.u_max_hp(u)
+	var atk: float = g.u_dmg(u)
+	r.add("thai_cuc_do")
+	check(g.u_max_hp(u) == hp, "Chưa đủ năm hành")
+	for el in VK.ELS:
+		if el != "Kim":
+			g.recruit("kiem", 1, el)
+	check(is_equal_approx(g.u_max_hp(u), hp * 1.2), "Đủ năm hành tăng máu")
+	g = Game.new(720)
+	r = g.shop.relics
+	u = g.recruit("kiem")
+	u.realm = 2
+	atk = g.u_dmg(u)
+	hp = g.u_max_hp(u)
+	r.add("ket_dan_bao_luc")
+	check(is_equal_approx(g.u_dmg(u), atk * 1.2) and is_equal_approx(g.u_max_hp(u), hp * 1.2), "Kết Đan Bảo Lục")
+	r.add("kim_dan_lo")
+	var v = g.recruit("loi")
+	r.add("van_ly_phu_do")
+	var w = g.recruit("the")
+	check(w.pts == 2 and g.recruit("thu", Game.TRUC_CO_PTS).pts == Game.TRUC_CO_PTS, "Sơn Hà Đồ không vượt Viên Mãn")
+	g.finish_wave("win")
+	check(u.pts == 2 and v.pts == 2 and w.pts == 2, "Đan Thành chọn hai người thấp nhất")
+	var sh = Game.new(100).shop
+	var state: int = sh.rng.state
+	sh.wave = 21
+	for i in 40:
+		sh.roll_relic_offer(3)
+		check(sh.relic_offer.any(func(id): return Relics.tier_of(id) == 4), "Không hụt Hỗn Độn")
+	check(sh.rng.state == state, "Rút thưởng boss không dùng RNG cửa hàng")
+	sh.relics.add("hon_don_chung")
+	sh.relics.add("ban_co_phu")
+	sh.roll_relic_offer(3)
+	check(sh.relic_offer.size() == 3 and sh.relic_offer.all(func(id): return Relics.tier_of(id) == 3), "Hết Hỗn Độn vẫn rút Thần khí")
+	for wave in [10, 20, 30]:
+		g = Game.new(721, {"boss_free_rare": true})
+		g.wave = wave
+		g.finish_wave("win")
+		var offer: Array = g.shop.relic_offer
+		if wave == 30:
+			check(offer.is_empty() and g.phase == "end", "Boss cuối không rút thưởng")
+			continue
+		var lo := 2 if wave == 10 else 3
+		check(g.phase == "relic_pick" and offer.size() == 4 and offer.all(func(id): return Relics.tier_of(id) in [lo, lo + 1]), "Phẩm thưởng boss %d" % wave)
+		if wave == 20:
+			check(offer.any(func(id): return Relics.tier_of(id) == 4), "Đảm bảo Hỗn Độn")
+		var ver: int = g.shop.offer_ver
+		check(not g.choose_relic(offer[0], ver - 1) and g.choose_relic(offer[0], ver) and not g.choose_relic(offer[0], ver), "Chặn chọn sai phiên bản và nhấn kép")
+	test_relic_battle()
+
+
+func test_relic_battle() -> void:
+	var g = Game.new(722)
+	g.recruit("loi", 1, "Kim")
+	for id in ["ngu_hanh_chau", "cuu_thien_thap", "pha_quan_kiem", "huyet_ngoc_boi", "thien_loi_chung", "loi_an", "tinh_tam_huong", "hon_don_chung", "ho_son_dai_tran"]:
+		g.shop.relics.add(id)
+	var b = g.begin_battle()
+	b.q.clear()
+	var u = b.units[0]
+	var e = b.spawn({"type":"lang_vuong", "el":"Mộc", "row":1.0}, 10.0)
+	e.hp = 1000.0
+	u.hp = 5.0
+	var dmg := 10.0 * 1.3 * 1.2 * 1.25
+	b.hit(u, e, 10.0, false, 0)
+	check(is_equal_approx(e.hp, 1000.0 - dmg * 1.15) and u.hp == 5.0, "Tuyệt kĩ khắc hành lên boss không hút máu")
+	var prev: float = e.hp
+	b.hit(u, e, 10.0, false, -1, true)
+	b.hit(u, e, 10.0, false, -1, true)
+	check(is_equal_approx(prev - e.hp, dmg * 4) and is_equal_approx(u.hp, 5 + dmg * 4 * 0.03), "Phá Quân chỉ nhân đòn đầu và Huyết Ngọc hút máu")
+	var acts = preload("res://scripts/actives.gd")
+	b.t = u.act_next
+	var cd: float = acts._cast_cd(u.tk, u.tk_lv, u.tkb)
+	acts.try_cast(b, u, [])
+	check(is_equal_approx(u.tk_cdv, maxf(VK.TK_CD_FLOOR, cd * 0.8 - 1)), "Tâm Lôi và Lôi Động áp dụng cùng sàn hồi chiêu")
+	b._lose()
+	check(b.veins_lost == maxi(1, VK.BOSS_LOSS - 1), "Hộ Sơn Đại Trận")
+	g = Game.new(723)
+	g.recruit("tran")
+	g.shop.relics.add("thiet_ky_lan")
+	g.shop.relics.add("hon_don_chung")
+	b = g.begin_battle()
+	u = b.units[0]
+	e = b.spawn({"type":"lang", "el":"Mộc", "row":1.0}, 10.0)
+	check(is_equal_approx(b._unit_take(e, u, 10), 8.8), "Thiết Kỳ Lân giảm sát thương")
+	u.hp = 0.0
+	b.step()
+	check(u.alive and is_equal_approx(u.hp, u.max_hp * 0.3), "Hỗn Độn Chung hồi sinh")
+	u.hp = 0.0
+	b.step()
+	check(not u.alive, "Không hồi sinh lần hai")
+
+
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
+	test_relics()
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
 	check(g0.units.is_empty() and g0.stones == 50 and g0.veins == 10, "Ván mới: không đệ tử, 50 linh thạch, 10 máu")
@@ -875,8 +1004,8 @@ func _init() -> void:
 	print("== Phường Thị")
 	var Shop = load("res://scripts/shop.gd")
 	var Relics = load("res://scripts/relics.gd")
-	check(Relics.all().size() == 9 and Relics.relic("kiem_y_phu").tier == 0 and Relics.relic("bat_quai_la_ban").tier == 2, "Nạp relics.json: 9 cổ vật, phẩm đúng")
-	check(Shop.items().size() == 17 + 9 and Shop.item("kiem_y_phu").kind == "co_vat" and Shop.item("kiem_y_phu").price == 7, "Shop.item tra cả cổ vật")
+	check(Relics.all().size() == 32 and Relics.relic("kiem_y_phu").tier == 0 and Relics.relic("bat_quai_la_ban").tier == 2, "Nạp relics.json: 32 cổ vật, phẩm đúng")
+	check(Shop.items().size() == 17 + 32 and Shop.item("kiem_y_phu").kind == "co_vat" and Shop.item("kiem_y_phu").price == 7, "Shop.item tra cả cổ vật")
 	check(Shop.items().values().all(func(it): return it.kind != "bua" or it.duration.type != "forever"), "Không còn bùa vĩnh viễn trong items.json")
 	var rl = Relics.new()
 	rl.add("kiem_y_phu")
@@ -1033,7 +1162,7 @@ func _init() -> void:
 	gw2.shop.grant("huyen_thiet_lenh")
 	gw2.shop.grant("thanh_moc_tam")
 	gw2.shop.grant("kiem_y_phu")
-	check(is_equal_approx(gw2.u_dmg(ku), base_dmg * 1.1) and is_equal_approx(gw2.u_max_hp(ku), base_hp * 1.15) and is_equal_approx(gw2.u_aspd(ku), base_as * 1.2), "Item cộng vào công / máu / tốc đánh")
+	check(is_equal_approx(gw2.u_dmg(ku), base_dmg * 1.15) and is_equal_approx(gw2.u_max_hp(ku), base_hp * 1.20) and is_equal_approx(gw2.u_aspd(ku), base_as * 1.2), "Item cộng vào công / máu / tốc đánh")
 	var lu = gw2.recruit("loi")
 	var lr: float = gw2.u_range(lu)
 	gw2.shop.grant("loi_an")

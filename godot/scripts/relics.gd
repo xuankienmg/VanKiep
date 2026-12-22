@@ -40,19 +40,75 @@ func has(id: String) -> bool:
 	return owned.has(id)
 
 
-func add(id: String) -> void:
-	if not owned.has(id):
-		owned.append(id)
+signal pair_activated(id: String)
+
+static var _pairs := {}
+var _stats := {}
 
 
-## Tổng stat từ cổ vật đang có; luật sect như Shop.eff (rỗng = cả đội, có giá trị = chỉ môn đó).
+static func pairs() -> Dictionary:
+	if _pairs.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/relic_pairs.json"))
+		for p in data.pairs:
+			_pairs[p.id] = p
+	return _pairs
+
+
+static func pair(id: String) -> Dictionary:
+	return pairs()[id]
+
+
+static func pairs_of(id: String) -> Array:
+	return pairs().values().filter(func(p): return p.a == id or p.b == id)
+
+
+func active_pairs() -> Array:
+	return pairs().values().filter(func(p): return has(p.a) and has(p.b))
+
+
+func matches_owned(id: String) -> bool:
+	return pairs_of(id).any(func(p): return has(p.b if p.a == id else p.a))
+
+
+func add(id: String) -> Array:
+	if has(id) or not all().has(id):
+		return []
+	owned.append(id)
+	var active := active_pairs()
+	var amp := 1.0
+	for rid in owned:
+		for e in relic(rid).effects:
+			if e.stat == "relic_amp_pct":
+				amp += float(e.value) / 100.0
+	_stats.clear()
+	for rid in owned:
+		_accumulate(relic(rid).effects, amp)
+	var unlocked := []
+	for p in active:
+		_accumulate(p.effects, 1.0)
+		if id == p.a or id == p.b:
+			unlocked.append(p.id)
+	for pid in unlocked:
+		pair_activated.emit(pid)
+	return unlocked
+
+
+func _accumulate(effects: Array, amp: float) -> void:
+	for e in effects:
+		var stat: String = e.stat
+		var sect: String = e.get("sect", "")
+		var value := float(e.value)
+		if stat.ends_with("_pct") and stat != "relic_amp_pct":
+			value *= amp
+		if not _stats.has(stat):
+			_stats[stat] = {}
+		var by_sect: Dictionary = _stats[stat]
+		var prev := float(by_sect.get(sect, 0))
+		by_sect[sect] = minf(prev, value) if stat == "interest_per" and prev > 0 else prev + value
+
+
 func eff(stat: String, sect := "") -> float:
-	var tot := 0.0
-	for id in owned:
-		for e in relic(id).effects:
-			if e.stat != stat:
-				continue
-			var es: String = e.get("sect", "")
-			if es == "" or es == sect:
-				tot += float(e.value)
-	return tot
+	if not _stats.has(stat):
+		return 0.0
+	var values: Dictionary = _stats[stat]
+	return float(values.get("", 0)) + (float(values.get(sect, 0)) if sect != "" else 0.0)

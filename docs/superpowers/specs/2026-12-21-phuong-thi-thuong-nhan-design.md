@@ -85,7 +85,7 @@ giá    = maxi(1, roundi(gốc × k(w)))
 
 ### 5.1 Định nghĩa
 
-- **Cổ vật** = mọi món vĩnh viễn: 5 cổ vật cũ, 4 bùa môn vĩnh viễn cũ (Kiếm Ý, Kim Cang, Lôi Ấn, Đan Hương) và các món mới. Chỉ có ở thương nhân và thưởng boss; mua xong lên thanh cổ vật.
+- **Cổ vật** = mọi món vĩnh viễn: 5 cổ vật cũ, 4 pháp khí theo môn (Bích Tiêu Kiếm, Kim Cang Xử, Lôi Ấn, Ngọc Liên Đài) và các món mới. Chỉ có ở thương nhân và thưởng boss; mua xong lên thanh cổ vật.
 - Chuyển các món này từ `items.json` sang `data/relics.json`, **giữ id**. `items.json` chỉ còn đan, bùa có thời hạn, món đệ tử.
 
 ### 5.2 Phẩm
@@ -170,13 +170,13 @@ Số liệu là điểm xuất phát; chỉnh khi đo. `*` = món cũ giữ id.
 
 | id | Tên | Hiệu ứng | Giá |
 |---|---|---|---|
-| `kiem_y_phu`* | Kiếm Ý Phù | +20% tốc đánh Kiếm tu | 7 |
-| `kim_cang_phu`* | Kim Cang Phù | +25% máu Thể tu | 7 |
+| `kiem_y_phu`* | Bích Tiêu Kiếm | +20% tốc đánh Kiếm tu | 7 |
+| `kim_cang_phu`* | Kim Cang Xử | +25% máu Thể tu | 7 |
 | `loi_an`* | Lôi Ấn | +1 tầm Lôi tu | 6 |
-| `dan_huong_phu`* | Đan Hương Phù | +30% hồi máu Đan sư | 6 |
-| `linh_thu_phu` | Linh Thú Phù | +20% công Ngự Thú sư | 7 |
+| `dan_huong_phu`* | Ngọc Liên Đài | +30% hồi máu Đan sư | 6 |
+| `linh_thu_phu` | Bạch Ngọc Hồ | +20% công Ngự Thú sư | 7 |
 | `tran_ky` | Trận Kỳ | +25% máu Trận sư | 7 |
-| `co_quan_phu` | Cơ Quan Phù | +20% tốc đánh Khôi Lỗi sư | 7 |
+| `co_quan_phu` | Hỗn Thiên Nghi | +20% tốc đánh Khôi Lỗi sư | 7 |
 | `ngu_de_tien` | Ngũ Đế Tiền | +2 linh thạch thưởng mỗi đợt | 5 |
 | `thiet_giap_phien` | Thiết Giáp Phiến | +8% máu cả đội | 6 |
 | `phong_hanh_ngoc` | Phong Hành Ngọc | +10% tốc đánh cả đội | 6 |
@@ -204,7 +204,7 @@ Số liệu là điểm xuất phát; chỉnh khi đo. `*` = món cũ giữ id.
 | `ket_dan_bao_luc` | Kết Đan Bảo Lục | Đệ tử từ Kết Đan +20% công và máu | 14 |
 | `huyet_ngoc_boi` | Huyết Ngọc Bội | Đòn thường hồi 3% sát thương gây ra | 14 |
 | `thien_loi_chung` | Thiên Lôi Chung | +15% sát thương tuyệt kĩ | 16 |
-| `van_ly_phu_do` | Vạn Lý Phù Đồ | Đệ tử chiêu mộ mới +1 tu vi | 18 |
+| `van_ly_phu_do` | Vạn Lý Sơn Hà Đồ | Đệ tử chiêu mộ mới +1 tu vi | 18 |
 | `thiet_ky_lan` | Thiết Kỳ Lân | Thể tu và Trận sư giảm 12% sát thương nhận | 14 |
 
 **Thần khí (4)** — giá gốc 22–26
@@ -229,18 +229,20 @@ Số liệu là điểm xuất phát; chỉnh khi đo. `*` = món cũ giữ id.
 |---|---|---|---|---|
 | `tai_nguyen` | Tụ Linh Trận | Tụ Bảo Bồn | Tài Nguyên Quảng Tiến | Trần lãi +3 |
 | `cuong_nhu` | Huyền Thiết Lệnh | Thanh Mộc Tâm | Cương Nhu Tương Tế | +5% công, +5% máu cả đội |
-| `kiem_phong` | Kiếm Ý Phù | Phong Hành Ngọc | Kiếm Phong | +15% công Kiếm tu |
-| `kim_than` | Kim Cang Phù | Thiết Giáp Phiến | Kim Thân | Thể tu giảm 10% sát thương nhận |
+| `kiem_phong` | Bích Tiêu Kiếm | Phong Hành Ngọc | Kiếm Phong | +15% công Kiếm tu |
+| `kim_than` | Kim Cang Xử | Thiết Giáp Phiến | Kim Thân | Thể tu giảm 10% sát thương nhận |
 | `loi_dong` | Lôi Ấn | Thiên Lôi Chung | Lôi Động Cửu Thiên | Tuyệt kĩ Lôi tu −1 s hồi chiêu |
-| `dan_dao` | Đan Hương Phù | Ngọc Tịnh Bình | Đan Đạo | Đan buff mạnh thêm 15% |
-| `thu_tran` | Linh Thú Phù | Trận Kỳ | Thú Trận | Ngự Thú sư và Trận sư +10% công và máu |
-| `thien_co` | Cơ Quan Phù | Bát Quái La Bàn | Thiên Cơ | Cải vận rẻ hơn 1 |
+| `dan_dao` | Ngọc Liên Đài | Ngọc Tịnh Bình | Đan Đạo | Đan buff mạnh thêm 15% |
+| `thu_tran` | Bạch Ngọc Hồ | Trận Kỳ | Thú Trận | Ngự Thú sư và Trận sư +10% công và máu |
+| `thien_co` | Hỗn Thiên Nghi | Bát Quái La Bàn | Thiên Cơ | Cải vận rẻ hơn 1 |
 | `dinh_menh` | Luyện Hư Đỉnh | Bát Quái La Bàn | Định Mệnh | Thêm −10% giá chiêu mộ |
 | `luan_chuyen` | Ngũ Hành Châu | Thái Cực Đồ | Ngũ Hành Luân Chuyển | Thêm +15% sát thương khắc hành |
 | `tam_loi` | Tịnh Tâm Hương | Thiên Lôi Chung | Tâm Lôi | Thêm −5% hồi chiêu tuyệt kĩ |
 | `dan_thanh` | Kết Đan Bảo Lục | Kim Đan Lô | Đan Thành | Kim Đan Lô tăng cho 2 đệ tử |
 
 Bát Quái La Bàn và Thiên Lôi Chung nằm trong 2 cặp; mọi món khác tối đa 1.
+
+**Ghi chú triển khai** — Cải vận hiện miễn phí và giới hạn theo lượt. Cặp Thiên Cơ cộng 1 lượt mỗi đợt qua `reroll_add` trong `Game.reroll_max()`. Quy tắc giảm giá ở bảng trên chỉ áp dụng nếu Cải vận có phí.
 
 ### 5.7 Lộ dần cặp
 

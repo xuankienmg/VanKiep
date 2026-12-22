@@ -154,7 +154,7 @@
   },
   {
     "id": "kiem_y_phu",
-    "name": "Kiếm Ý Phù",
+    "name": "Bích Tiêu Kiếm",
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
@@ -163,7 +163,7 @@
   },
   {
     "id": "kim_cang_phu",
-    "name": "Kim Cang Phù",
+    "name": "Kim Cang Xử",
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
@@ -181,7 +181,7 @@
   },
   {
     "id": "dan_huong_phu",
-    "name": "Đan Hương Phù",
+    "name": "Ngọc Liên Đài",
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
@@ -232,5 +232,212 @@
     "price": 14.0,
     "desc": "−30% giá chiêu mộ",
     "icon": "img/items/bat_quai_la_ban.png"
+  },
+  {
+    "id": "linh_thu_phu",
+    "name": "Bạch Ngọc Hồ",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 7.0,
+    "desc": "+20% công Ngự Thú sư",
+    "icon": "img/items/linh_thu_phu.png"
+  },
+  {
+    "id": "tran_ky",
+    "name": "Trận Kỳ",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 7.0,
+    "desc": "+25% máu Trận sư",
+    "icon": "img/items/tran_ky.png"
+  },
+  {
+    "id": "co_quan_phu",
+    "name": "Hỗn Thiên Nghi",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 7.0,
+    "desc": "+20% tốc đánh Khôi Lỗi sư",
+    "icon": "img/items/co_quan_phu.png"
+  },
+  {
+    "id": "ngu_de_tien",
+    "name": "Ngũ Đế Tiền",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 5.0,
+    "desc": "+2 linh thạch thưởng mỗi đợt",
+    "icon": "img/items/ngu_de_tien.png"
+  },
+  {
+    "id": "thiet_giap_phien",
+    "name": "Thiết Giáp Phiến",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 6.0,
+    "desc": "+8% máu cả đội",
+    "icon": "img/items/thiet_giap_phien.png"
+  },
+  {
+    "id": "phong_hanh_ngoc",
+    "name": "Phong Hành Ngọc",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 6.0,
+    "desc": "+10% tốc đánh cả đội",
+    "icon": "img/items/phong_hanh_ngoc.png"
+  },
+  {
+    "id": "ngu_hanh_chau",
+    "name": "Ngũ Hành Châu",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 12.0,
+    "desc": "+20% sát thương khắc hành",
+    "icon": "img/items/ngu_hanh_chau.png"
+  },
+  {
+    "id": "tinh_tam_huong",
+    "name": "Tịnh Tâm Hương",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 12.0,
+    "desc": "−15% hồi chiêu tuyệt kĩ",
+    "icon": "img/items/tinh_tam_huong.png"
+  },
+  {
+    "id": "ho_son_dai_tran",
+    "name": "Hộ Sơn Đại Trận",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "Thua đợt mất ít hơn 1 linh mạch (tối thiểu 1)",
+    "icon": "img/items/ho_son_dai_tran.png"
+  },
+  {
+    "id": "tu_bao_bon",
+    "name": "Tụ Bảo Bồn",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "Lãi cuối đợt +1 mỗi 15 linh thạch đang giữ, tối đa +5",
+    "icon": "img/items/tu_bao_bon.png"
+  },
+  {
+    "id": "ngoc_tinh_binh",
+    "name": "Ngọc Tịnh Bình",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 9.0,
+    "desc": "Đan buff (Cuồng Bạo, Hộ Thể) kéo dài thêm 1 trận",
+    "icon": "img/items/ngoc_tinh_binh.png"
+  },
+  {
+    "id": "chieu_hien_lenh",
+    "name": "Chiêu Hiền Lệnh",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 16.0,
+    "desc": "+1 giới hạn đệ tử (chung trần MAX_UNITS_CAP)",
+    "icon": "img/items/chieu_hien_lenh.png"
+  },
+  {
+    "id": "ket_dan_bao_luc",
+    "name": "Kết Đan Bảo Lục",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 14.0,
+    "desc": "Đệ tử từ Kết Đan +20% công và máu",
+    "icon": "img/items/ket_dan_bao_luc.png"
+  },
+  {
+    "id": "huyet_ngoc_boi",
+    "name": "Huyết Ngọc Bội",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 14.0,
+    "desc": "Đòn thường hồi 3% sát thương gây ra",
+    "icon": "img/items/huyet_ngoc_boi.png"
+  },
+  {
+    "id": "thien_loi_chung",
+    "name": "Thiên Lôi Chung",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 16.0,
+    "desc": "+15% sát thương tuyệt kĩ",
+    "icon": "img/items/thien_loi_chung.png"
+  },
+  {
+    "id": "van_ly_phu_do",
+    "name": "Vạn Lý Sơn Hà Đồ",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 18.0,
+    "desc": "Đệ tử chiêu mộ mới +1 tu vi",
+    "icon": "img/items/van_ly_phu_do.png"
+  },
+  {
+    "id": "thiet_ky_lan",
+    "name": "Thiết Kỳ Lân",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 14.0,
+    "desc": "Thể tu và Trận sư giảm 12% sát thương nhận",
+    "icon": "img/items/thiet_ky_lan.png"
+  },
+  {
+    "id": "thai_cuc_do",
+    "name": "Thái Cực Đồ",
+    "kind": "Cổ vật",
+    "rarity": "Thần khí",
+    "price": 24.0,
+    "desc": "Trận có đủ 5 hành trong đội: +20% công và máu cả đội",
+    "icon": "img/items/thai_cuc_do.png"
+  },
+  {
+    "id": "pha_quan_kiem",
+    "name": "Phá Quân Kiếm",
+    "kind": "Cổ vật",
+    "rarity": "Thần khí",
+    "price": 22.0,
+    "desc": "Đòn thường đầu tiên mỗi trận của mỗi đệ tử ×3",
+    "icon": "img/items/pha_quan_kiem.png"
+  },
+  {
+    "id": "kim_dan_lo",
+    "name": "Kim Đan Lô",
+    "kind": "Cổ vật",
+    "rarity": "Thần khí",
+    "price": 26.0,
+    "desc": "Thắng đợt: +1 tu vi cho 1 đệ tử tu vi thấp nhất chưa Viên Mãn",
+    "icon": "img/items/kim_dan_lo.png"
+  },
+  {
+    "id": "cuu_thien_thap",
+    "name": "Cửu Thiên Tháp",
+    "kind": "Cổ vật",
+    "rarity": "Thần khí",
+    "price": 22.0,
+    "desc": "+25% sát thương lên boss",
+    "icon": "img/items/cuu_thien_thap.png"
+  },
+  {
+    "id": "hon_don_chung",
+    "name": "Hỗn Độn Chung",
+    "kind": "Cổ vật",
+    "rarity": "Hỗn Độn",
+    "price": 0.0,
+    "desc": "Mỗi trận mỗi đệ tử hồi sinh 1 lần với 30% máu",
+    "icon": "img/items/hon_don_chung.png"
+  },
+  {
+    "id": "ban_co_phu",
+    "name": "Bàn Cổ Phủ",
+    "kind": "Cổ vật",
+    "rarity": "Hỗn Độn",
+    "price": 0.0,
+    "desc": "Mọi chỉ số % của cổ vật khác +25% (không tính cặp, không tính chỉ số số nguyên)",
+    "icon": "img/items/ban_co_phu.png"
   }
 ]

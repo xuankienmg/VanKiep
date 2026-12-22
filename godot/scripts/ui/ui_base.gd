@@ -256,7 +256,7 @@ var p_stones: Label
 var p_veins: Label
 
 
-var p_relics: HBoxContainer # thanh cổ vật/bùa đang hiệu lực (biểu tượng, hover xem chi tiết)
+var p_relics: GridContainer # thanh cổ vật/bùa đang hiệu lực (biểu tượng, hover xem chi tiết)
 
 
 var gear: MenuButton

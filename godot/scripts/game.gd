@@ -186,6 +186,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	way = m.get("way","")
 	trials = m.get("trials",{})
 	shop = Shop.new(s, mods)
+	shop.relics.pair_activated.connect(_log_pair)
 	stones += int(mods.get("start_stones", 0))
 	stone_cap += int(mods.get("cap_stones", 0))
 	veins += int(mods.get("start_veins", 0))
@@ -427,6 +428,19 @@ func _team_bonus(u) -> float:
 	return bonus
 
 
+func _relic_stats(u) -> float:
+	var pct := float(shop.eff("realm_stat_pct")) if int(u.realm) >= 2 else 0.0
+	var five := float(shop.eff("five_el_pct"))
+	if five > 0.0:
+		var elements := {}
+		for member in units:
+			if member.pos >= 0:
+				elements[member.el] = true
+		if VK.ELS.all(func(el): return elements.has(el)):
+			pct += five
+	return 1.0 + pct / 100.0
+
+
 func u_max_hp(u) -> float:
 	var h: float = VK.SECT[u.sect].hp + float(skill_bonus(u, "hp")) + sect_stat(u, "hp") + all_stat("hp")
 	h *= pts_mult(u) * q_mult(u)
@@ -437,7 +451,7 @@ func u_max_hp(u) -> float:
 	if u.get("evolved","") != "" and u.sect == "the":
 		h *= 1.12
 	h *= 1.0 + _team_bonus(u) + pill_stacks * 0.01 + (u.skills.size() * 0.03 if mods.get("body",false) else 0.0)
-	return h * (1.0 + shop.eff("hp_pct", u.sect) / 100.0) * (1.0 + all_stat("hp_pct") / 100.0)
+	return h * _relic_stats(u) * (1.0 + shop.eff("hp_pct", u.sect) / 100.0) * (1.0 + all_stat("hp_pct") / 100.0)
 
 
 func u_dmg(u) -> float:
@@ -446,7 +460,7 @@ func u_dmg(u) -> float:
 		d *= 1.4
 	if u.get("evolved","") != "" and u.sect == "kiem":
 		d *= 1.12
-	return d * (1.0 + _team_bonus(u)) * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0) * (1.0 + all_stat("atk_pct") / 100.0)
+	return d * _relic_stats(u) * (1.0 + _team_bonus(u)) * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("atk_pct", u.sect) / 100.0) * (1.0 + all_stat("atk_pct") / 100.0)
 
 
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
@@ -639,7 +653,7 @@ func spin() -> void:
 
 ## Số lượt rút lại 1 cung mỗi đợt: 1 + cây (Tái Chuyển, mods respin_add).
 func reroll_max() -> int:
-	return 1 + int(mods.get("respin_add", 0)) + int(boss_reroll) + (2 if way == "fate" else 0)
+	return 1 + int(shop.eff("reroll_add")) + int(mods.get("respin_add", 0)) + int(boss_reroll) + (2 if way == "fate" else 0)
 
 
 ## Số lần rơi tối đa mỗi lần chiêu mộ: MAX_COMBO + cây (Liên Hoàn).
@@ -848,6 +862,8 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, 
 		_apply_can_cot(u)
 	if pts > 1:
 		set_pts(u, pts)
+	if u.pts < unit_threshold(u):
+		set_pts(u, mini(unit_threshold(u), int(u.pts) + int(shop.eff("recruit_pts_add"))))
 	stats.recruited += 1
 	if wave <= 2:
 		stats.early += 1
@@ -1039,9 +1055,12 @@ func discard_gain(u) -> int:
 func interest_gain() -> int:
 	var it: Dictionary = mods.get("interest", {})
 	var per := int(it.get("per", 0))
-	if it.is_empty() or per <= 0:
+	var relic_per := int(shop.eff("interest_per"))
+	if relic_per > 0:
+		per = mini(per, relic_per) if per > 0 else relic_per
+	if per <= 0:
 		return 0
-	return _income(mini(int(it.get("max", 0)), stones / per),false)
+	return _income(mini(int(it.get("max", 0)) + int(shop.eff("interest_cap_add")), stones / per),false)
 
 
 ## Thưởng vượt đợt hiện tại. Phần gốc (BASE + PER × đợt) nhân reward_mult() — co theo sức đội; cộng thêm từ
@@ -1607,9 +1626,16 @@ func fit_cap() -> void:
 
 ## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
 ## Chọn cổ vật thưởng boss (bảng chọn sau đợt boss).
-func choose_relic(id: String) -> bool:
+func _log_pair(id: String) -> void:
+	add_log("Cộng hưởng: " + Relics.pair(id).name)
+
+
+func choose_relic(id: String, ver := -1) -> bool:
+	if ver >= 0 and ver != shop.offer_ver:
+		return false
 	if not shop.choose_relic(id):
 		return false
+	phase = "prep"
 	add_log("Thưởng boss: nhận %s." % shop.item(id).name)
 	return true
 
@@ -1746,6 +1772,13 @@ func begin_battle():
 ## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
 ## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), Đạo Tâm thưởng theo boss và thắng ván.
 func finish_wave(res: String) -> void:
+	if res == "win":
+		var count := int(shop.eff("wave_pts_low"))
+		if count > 0:
+			var eligible := units.filter(func(u): return u.pts < unit_threshold(u))
+			eligible.sort_custom(func(a, b): return a.pts < b.pts if a.pts != b.pts else a.id < b.id)
+			for u in eligible.slice(0, count):
+				set_pts(u, int(u.pts) + 1)
 	var bt = cur_battle.get_ref() if cur_battle != null else null
 	cur_battle = null
 	if bt != null:
@@ -1836,4 +1869,4 @@ func finish_wave(res: String) -> void:
 		shop.roll_relic_offer(3 + (1 if bool(mods.get("boss_free_rare", false)) else 0)) # thưởng boss: chọn 1 cổ vật (Vạn Bảo Lâu +1 lựa chọn)
 	shop.need_pills = needed_pills()
 	shop.on_wave_end()
-	phase = "prep"
+	phase = "prep" if shop.relic_offer.is_empty() else "relic_pick"

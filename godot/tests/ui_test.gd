@@ -24,6 +24,13 @@ func check(cond: bool, name: String) -> void:
 
 
 func _init() -> void:
+	var relics = Game.new(43).shop.relics
+	relics.add("kiem_y_phu")
+	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("???"), "Cặp chưa lộ")
+	var known := PlayUI.relic_tip(relics, "kiem_y_phu", ["kiem_phong"])
+	check(known.contains("Phong Hành Ngọc") and not known.contains("✦"), "Cặp đã lộ")
+	relics.add("phong_hanh_ngoc")
+	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("✦"), "Cặp đang kích hoạt")
 	print("== So sánh chỉ số kỹ năng")
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
 	for ult_id in VK.ULTS:

@@ -266,7 +266,8 @@ static func pick_relic(G) -> void:
 		return
 	var best: String = offer[0]
 	for id in offer:
-		if int(Shop.item(id).tier) > int(Shop.item(best).tier):
+		var delta := int(Shop.item(id).tier) - int(Shop.item(best).tier)
+		if delta > 0 or (delta == 0 and G.shop.relics.matches_owned(id) and not G.shop.relics.matches_owned(best)):
 			best = id
 	G.choose_relic(best)
 
@@ -285,7 +286,11 @@ static func merchant_turn(G) -> void:
 			var ib: Dictionary = Shop.item(sh.merch[b].id)
 			var ta := int(ia.get("tier", -1))
 			var tb := int(ib.get("tier", -1))
-			return ta > tb if ta != tb else sh.price(a, "merch") < sh.price(b, "merch"))
+			if ta != tb:
+				return ta > tb
+			var pair_a: bool = sh.relics.matches_owned(ia.id)
+			var pair_b: bool = sh.relics.matches_owned(ib.id)
+			return pair_a if pair_a != pair_b else sh.price(a, "merch") < sh.price(b, "merch"))
 		for i in order:
 			var it: Dictionary = Shop.item(sh.merch[i].id)
 			if it.kind == "de_tu" and G.units.size() >= G.unit_cap():
@@ -296,11 +301,8 @@ static func merchant_turn(G) -> void:
 				var pr: int = sh.price(i, "merch")
 				if pr > 0 and G.stones - pr < G.spin_cost():
 					continue
-				var sect_need := ""
-				for e in it.effects:
-					if e.has("sect"):
-						sect_need = e.sect
-				if sect_need != "" and not G.units.any(func(u): return u.sect == sect_need):
+				var sects := it.effects.filter(func(e): return e.has("sect")).map(func(e): return e.sect) as Array
+				if not sects.is_empty() and not G.units.any(func(u): return sects.has(u.sect)):
 					continue
 			if sh.buy(G, i, "merch"):
 				bought = true

@@ -157,7 +157,12 @@ func _render_overlay() -> void:
 	clear(modal_box)
 	overlay.visible = false
 	overlay.modulate.a = 1.0
-	if G == null or screen != "play" or G.phase != "prep" or bview.battle != null or rolling:
+	if G == null or screen != "play" or bview.battle != null or rolling:
+		return
+	if G.phase == "relic_pick":
+		overlay.visible = _render_relic_pick()
+		return
+	if G.phase != "prep":
 		return
 	if realm_reveal != null and realm_reveal.visible:
 		# Giữ lớp chặn thao tác, đợi hiệu ứng trên sân xong mới hiện bảng chọn.

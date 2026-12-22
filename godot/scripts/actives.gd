@@ -640,6 +640,7 @@ static func try_cast(b, u, ev: Array) -> void:
 	if b.t < float(u.act_next) - EPS:
 		return
 	var cdv: float = _cast_cd(u.tk, u.tk_lv, u.get("tkb", []))
+	cdv = maxf(VK.TK_CD_FLOOR, cdv * (1.0 - float(u.get("relic_cd_pct", 0)) / 100.0) - float(u.get("relic_cd_s", 0)))
 	u.act_next = float(u.act_next) + cdv
 	u.tk_cid = int(u.get("tk_cid", 0)) + 1
 	u.tk_last = b.t

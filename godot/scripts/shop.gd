@@ -14,7 +14,9 @@ const RELIC_TIER_W := [[60, 35, 5, 0], [35, 40, 20, 5], [20, 35, 30, 15]]
 ## Mỗi ô Quầy Đan có xác suất này thành cổ vật (chỉ Phàm/Linh khí, trọng số như thương nhân). 0 = tắt.
 static var COUNTER_RELIC_CHANCE := 0.1
 ## Trọng số phẩm cổ vật thưởng boss (Phàm, Linh, Tiên, Thần, Hỗn Độn).
-const BOSS_RELIC_W := [5, 30, 40, 20, 5]
+const BOSS_RELIC_W := {10: [0, 0, 70, 30], 20: [0, 0, 0, 60, 40]}
+var relic_rng := RandomNumberGenerator.new()
+var offer_ver := 0
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
@@ -70,6 +72,7 @@ static func item(id: String) -> Dictionary:
 
 func _init(seed_val: int, m: Dictionary = {}) -> void:
 	rng.seed = seed_val * 7919 + 17
+	relic_rng.seed = seed_val * 7919 + 31
 	mods = m
 
 
@@ -196,12 +199,21 @@ func _roll_merch() -> void:
 
 ## Thắng boss (không phải đợt cuối): rút n cổ vật khác nhau chưa sở hữu, nghiêng về phẩm cao (BOSS_RELIC_W).
 func roll_relic_offer(n: int) -> void:
+	offer_ver += 1
 	relic_offer = []
+	var boss_wave := wave - 1
+	if not BOSS_RELIC_W.has(boss_wave):
+		return
 	for i in n:
-		var pick := _pick_relic(BOSS_RELIC_W, relic_offer)
+		var pick := _pick_relic(BOSS_RELIC_W[boss_wave], relic_offer, false, relic_rng)
 		if pick == "":
 			break
 		relic_offer.append(pick)
+	# Chỉ thay một ô nếu rút theo trọng số mà chưa có Hỗn Độn.
+	if boss_wave == 20 and not relic_offer.is_empty() and not relic_offer.any(func(id): return Relics.tier_of(id) == 4):
+		var chaos := _pick_relic([0, 0, 0, 0, 1], relic_offer, false, relic_rng)
+		if chaos != "":
+			relic_offer[relic_rng.randi_range(0, relic_offer.size() - 1)] = chaos
 
 
 ## Chọn 1 cổ vật trong bảng thưởng boss; các món còn lại mất.
@@ -223,7 +235,9 @@ func _relic_ok(id: String, sect_only := false) -> bool:
 
 ## Rút một cổ vật chưa sở hữu, không nằm trong taken, theo trọng số phẩm tw (Phàm..Thần); "" nếu hết.
 ## sect_only: chỉ cổ vật của môn đang có trong đội.
-func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
+func _pick_relic(tw: Array, taken: Array, sect_only := false, stream: RandomNumberGenerator = null) -> String:
+	if stream == null:
+		stream = rng
 	var by_tier := []
 	var total := 0
 	for t in tw.size():
@@ -233,7 +247,7 @@ func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
 			total += int(tw[t])
 	if total <= 0:
 		return ""
-	var r := rng.randi_range(0, total - 1)
+	var r := stream.randi_range(0, total - 1)
 	var tier := 0
 	for t in tw.size():
 		if by_tier[t].is_empty():
@@ -242,7 +256,7 @@ func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
 		if r < 0:
 			tier = t
 			break
-	return by_tier[tier][rng.randi_range(0, by_tier[tier].size() - 1)]
+	return by_tier[tier][stream.randi_range(0, by_tier[tier].size() - 1)]
 
 
 ## Hàng mới cho đợt mới: rút lại Quầy Đan, giá làm mới về gốc; Thương Nhân rút ở _roll_merch (Task 4).
@@ -319,6 +333,8 @@ func can_buy(g, idx: int, sh := "counter") -> bool:
 	if idx < 0 or idx >= arr.size() or arr[idx].sold or g.phase != "prep":
 		return false
 	var it := item(arr[idx].id)
+	if it.kind == "co_vat" and relics.has(it.id):
+		return false
 	if g.stones < price(idx, sh):
 		return false
 	return it.kind != "dan" or bag.size() < bag_max()
@@ -417,7 +433,8 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 	if pill_blocked(g, bag_idx):
 		return false
 	if it.has("use_waves"):
-		active.append({"id": it.id, "sect": "", "dur": "waves", "left": int(it.use_waves)})
+		active.append({"id": it.id, "sect": "", "dur": "waves", "left": int(it.use_waves) + int(eff("pill_wave_add")),
+			"power": 1.0 + eff("pill_buff_pct") / 100.0})
 	else:
 		for e in it.effects:
 			match e.stat:
@@ -446,7 +463,7 @@ func eff(stat: String, sect := "") -> float:
 			if es == "*":
 				es = a.sect
 			if es == "" or es == sect:
-				tot += float(e.value)
+				tot += float(e.value) * float(a.get("power", 1.0))
 	return tot + relics.eff(stat, sect)
 
 
