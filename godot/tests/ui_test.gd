@@ -7,6 +7,8 @@ const VK = preload("res://scripts/data.gd")
 const TreeView = preload("res://scripts/tree_view.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Battle = preload("res://scripts/battle.gd")
+## Chưa có tranh thẻ (docs/TODO.md): thẻ dùng sprite của môn. Có tranh thì xoá id khỏi đây.
+const NO_CAST_ART := ["khoi.khien_hon", "thu.an_hon"]
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -31,6 +33,9 @@ func _init() -> void:
 	for skill_id in VK.ACTIVES:
 		var sect_id := String(skill_id).get_slice(".", 0)
 		var figure := cards._cast_image({"sect": sect_id}, skill_id)
+		if skill_id in NO_CAST_ART:
+			check(figure != null and not cards._is_cast_art(figure), "Tranh lùi " + skill_id)
+			continue
 		var expected := "res://assets/skills/%s_cast.png" % String(skill_id).replace(".", "_")
 		check(figure != null and figure.resource_path == expected and figure.get_width() > figure.get_height(), "Tranh tuyệt kỹ " + skill_id)
 		var evolved := cards._cast_image({"sect": sect_id, "tk_hoa": true}, skill_id)

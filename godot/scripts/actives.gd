@@ -131,6 +131,8 @@ static func hoa_text(id: String, lv: int) -> String:
 		"tame": return "Tăng xác suất thu phục cơ bản lên 80%, tối đa 90%."
 		"hunt": return "Linh hồ săn đuổi trong 6 giây, đòn thường khi săn gây thêm 50% sát thương."
 		"stampede": return "Sau %s giây, đàn thú thứ hai lao qua cùng đường, gây %s sát thương và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
+		"soul_link": return "Nối tối đa %d yêu. Khi một yêu bị nối chết, các yêu còn lại choáng %s giây. Boss chỉ choáng nửa thời gian." % [int(h.n), num(h.death_stun)]
+		"mark": return "Khi mục tiêu chết, ấn nhảy sang yêu khác trong %s ô với thời gian còn lại." % num(h.jump_r)
 		"roar": return "Sau %s giây, gầm lần nữa, gây %s sát thương lần đầu và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
 		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
 		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
@@ -314,6 +316,7 @@ static func buff_text(b: String, tk: String) -> String:
 		"pow":
 			var effect: String = {
 				"guard": "lượng giáp nhận được", "heal_array": "lượng máu hồi",
+				"soul_link": "sát thương và phần san (tối đa 50%)", "mark": "sát thương đòn vồ",
 				"puppet": "máu và sát thương khôi lỗi", "overdrive": "mức cộng công cho khôi lỗi", "tame": "xác suất thu phục (tối đa 90%)", "buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
 			}.get(VK.ACTIVES[tk].kind, "sát thương tuyệt kỹ")
 			return "Tăng %s %s." % [_pct(VK.TKB_POW - 1.0), effect]
@@ -369,7 +372,7 @@ static func _describe_effect(a: Dictionary, pw: float) -> String:
 	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":""}
 	var detail := _effect_text(a, pw)
 	var sect: String = a.sect
-	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in ["tame", "puppet", "overdrive"] else detail
+	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in ["tame", "puppet", "overdrive", "soul_link"] else detail
 
 
 static func _effect_text(a: Dictionary, pw: float) -> String:
@@ -381,6 +384,10 @@ static func _effect_text(a: Dictionary, pw: float) -> String:
 			return "Trong %s giây, toàn bộ khôi lỗi phe ta, kể cả con mới gọi, tăng %s công và giảm %s sát thương nhận vào." % [num(a.dur), _pct(a.atk * pw), _pct(a.dr)]
 		"tame":
 			return "Có %s cơ hội thu phục yêu thường gần nhất trong %s ô. Yêu chiến đấu cho mình %s giây rồi trở về phe địch nếu còn sống. Thất bại vẫn hồi chiêu." % [_pct(tame_chance(a, pw)), num(a.r), num(a.dur)]
+		"soul_link":
+			return "Nối tơ tối đa %d yêu gần nhất trong tầm, gây sát thương bằng %s công cho mỗi con. Trong %s giây, khi một yêu bị nối trúng đòn, các yêu còn lại chịu %s sát thương đó. Boss chỉ chịu một nửa phần san." % [int(a.n), _pct(a.mult * pw), num(a.dur), _pct(link_share(a, pw))]
+		"mark":
+			return "Linh hồ vồ yêu nhiều máu nhất trong tầm đánh mở rộng thêm %s ô, ưu tiên boss, gây sát thương bằng %s lần công. Mục tiêu chịu thêm %s sát thương từ mọi nguồn trong %s giây." % [num(a.extra), num(a.mult * pw), _pct(a.amp), num(a.dur)]
 		"hunt":
 			return "Lệnh cho linh hồ vồ yêu ít máu nhất, gây %s lần công và tập trung săn mục tiêu đó trong %s giây." % [num(a.mult * pw), num(a.dur)]
 		"stampede":
@@ -456,6 +463,7 @@ static func _rain_damage(a: Dictionary, pw: float) -> String:
 ## Chỉ nêu phần thay đổi khi dùng lần đầu hoặc khi bạo kích.
 static func _conditional_effect(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
+		"soul_link": return "%s công mỗi yêu, san %s sát thương." % [_pct(a.mult * pw), _pct(link_share(a, pw))]
 		"guard": return "Giáp bằng %s máu tối đa." % _pct(a.shield * pw)
 		"buff": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
 		"debuff": return "Giảm %s công, tốc chạy và tốc đánh." % _pct(minf(float(a.cap), a.amt * pw))
@@ -975,6 +983,10 @@ static func _dh_tick(b, u, dt: float) -> void:
 
 
 # ---- từng kiểu chiêu (Task 4–7 viết thân hàm) ----
+
+static func link_share(a: Dictionary, pw: float) -> float: # Thiên Ti Khiên Hồn: phần sát thương san sang mỗi yêu cùng nhóm
+	return minf(float(a.share_cap), float(a.share) * pw)
+
 
 static func tame_chance(a: Dictionary, pw: float) -> float:
 	return minf(0.9, float(a.chance) * pw / power(VK.SKILL_BASE_LV))

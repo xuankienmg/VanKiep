@@ -49,15 +49,21 @@ func _init() -> void:
 
 func test_data() -> void:
 	print("== Dữ liệu tuyệt kĩ")
-	check(VK.ACTIVES.size() == 21, "21 tuyệt kĩ")
+	check(VK.ACTIVES.size() == 23, "23 tuyệt kĩ")
 	var kinds := {}
 	for sect in VK.SECT_KEYS:
-		check(Actives.pool(sect).size() == 3, "Môn %s có 3 tuyệt kĩ" % sect)
+		var want := 4 if sect in ["thu", "khoi"] else 3
+		check(Actives.pool(sect).size() == want, "Môn %s có %d tuyệt kĩ" % [sect, want])
 	for id in VK.ACTIVES:
 		var a: Dictionary = VK.ACTIVES[id]
 		kinds[a.kind] = true
 		check(a.has("name") and float(a.cd) > 0.0 and float(a.first) > 0.0 and String(id).begins_with(String(a.sect) + "."), "%s đủ trường name/cd/first, id theo môn" % id)
-	check(kinds.size() == 17 and kinds.has("stampede"), "17 kiểu chiêu, gồm Vạn Thú Bôn Tập")
+	check(kinds.size() == 19 and kinds.has("soul_link") and kinds.has("mark"), "19 kiểu chiêu, gồm nối tơ và đánh dấu")
+	check(Actives.pool("thu")[0] == "thu.thu_hong" and Actives.pool("khoi")[0] == "khoi.thien_ti", "Chiêu mặc định của hai môn không đổi")
+	for id in ["khoi.khien_hon", "thu.an_hon"]:
+		check(VK.ACTIVES.has(id) and Actives.effect_text(id, 3) != "" and Actives.hoa_text(id, 3) != "", "Có mô tả " + id)
+	check("84%" in Actives.effect_text("khoi.khien_hon", 3) and "30%" in Actives.effect_text("khoi.khien_hon", 3), "Khiên Hồn: số ở Luyện Khí")
+	check("1,82" in Actives.effect_text("thu.an_hon", 3) and "18%" in Actives.effect_text("thu.an_hon", 3), "Ấn Hồn: số ở Luyện Khí")
 	check(Actives.pool("kiem") == ["kiem.luu_tinh", "kiem.dai_canh", "kiem.luc_mach"], "Kho Kiếm đúng thứ tự khai báo")
 	print("== Cấp và hồi chiêu")
 	check(is_equal_approx(Actives.power(1), 1.0) and is_equal_approx(Actives.power(5), 1.8), "Sức mạnh Lv1 = 1, Lv5 = 1,8")
@@ -806,7 +812,7 @@ func test_hoa() -> void:
 	print("== Hoá tuyệt kĩ — giai đoạn 2")
 	var was: bool = Game.BOON_ON
 	Game.BOON_ON = true
-	check(VK.TK_HOA.size() == 21 and VK.TK_HOA.keys().all(func(id): return VK.ACTIVES.has(id)), "Đủ 21 bản Hoá, mỗi tuyệt kĩ một bản")
+	check(VK.TK_HOA.size() == 23 and VK.TK_HOA.keys().all(func(id): return VK.ACTIVES.has(id)), "Đủ 23 bản Hoá, mỗi tuyệt kĩ một bản")
 	var all_txt := true
 	for id in VK.TK_HOA:
 		if Actives.hoa_text(id, 1) == "":
