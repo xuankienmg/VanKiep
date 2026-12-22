@@ -1,5 +1,5 @@
 extends SceneTree
-## Demo 21 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
+## Demo 23 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
 ## Mỗi chiêu một trận nhỏ dựng tay (~4 giây): người ra chiêu Lv1 + đồng đội phụ khi chiêu nhắm đồng đội, 3–5 yêu đặt sẵn
 ## cho chiêu trúng rõ. Chỉ là cảnh trình diễn: yêu rất trâu, gần như không gây sát thương, đi chậm — không đổi luật game.
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
@@ -105,6 +105,12 @@ const SCENES := [
 	{"id": "dan.nhuyen_can", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
 		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
 		"enemies": [["huyen_quy", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
+	{"id": "khoi.khien_hon", "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
+	{"id": "thu.an_hon", "el": "Thủy", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
+		"enemies": [["lang_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
 ]
 
 var main
