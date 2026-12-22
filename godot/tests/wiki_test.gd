@@ -28,7 +28,7 @@ func _init() -> void:
 	print("== Môn phái")
 	check(d.sects.size() == VK.SECT_KEYS.size(), "đủ môn")
 	for s in d.sects:
-		check(s.actives.size() == (4 if s.id in ["thu", "khoi"] else 3), "môn %s đủ tuyệt kĩ" % s.id)
+		check(s.actives.size() == (6 if s.id in ["thu", "khoi"] else 3), "môn %s đủ tuyệt kĩ" % s.id)
 		check(s.ults.size() == 3, "môn %s có 3 thần thông" % s.id)
 		check(s.hp > 0 and s.dmg > 0, "môn %s có chỉ số" % s.id)
 	check(d.sects.filter(func(s): return s.base).size() == VK.BASE_SECTS.size(), "đánh dấu môn gốc")

@@ -22,6 +22,7 @@ var battle = null:
 			_fx_hide_all()
 		battle = v
 var clock := 0.0
+var acc := 0.0 # giây đã trôi từ bước sim gần nhất (0..0,1)
 var _atk_sh: Node2D = null # lớp con: vòng chém shader của đánh thường Kiếm tu (_chem_update)
 var _arrays := preload("res://scripts/tran_fx.gd").new()
 var _ebar_y := {} # _rkey(yêu) → toạ độ y thanh máu khung trước (dấu Kiếm Vực đặt ngay trên)
@@ -56,6 +57,9 @@ var _lb: Array = [] # ColorRect vòng nổ lan Lôi Bạo Thể mỗi vfx loi_ba
 var _bt_vp: Array = [] # [SubViewport, ColorRect] đất nứt Bàn Thạch Trấn Địa (_bt_floor)
 var _bt_dust: Array = [] # ColorRect bụi Bàn Thạch (_bt_update)
 var _ncm: Array = [] # ColorRect dấu dễ vỡ Nhuyễn Cân Thực Cốt (_ncm_update)
+var _tm := {} # _rkey(đệ tử) → {cr, t0, hit, hp, u}: giáp rối Thế Mệnh Khôi (_tm_update)
+var _tm_b = null
+var _tc: Array = [] # ColorRect vệt móng linh hồ khi hợp thể (_tc_update)
 var _tld: Array = [] # ColorRect hút máu Tụ Linh Phản Sát (_tld_update)
 var _ltp: Array = [] # ColorRect tia kéo Lôi Trận Hấp Dẫn (_ltp_update)
 var _lmc: Array = [] # ColorRect nổ chí mạng Lục Mạch Quy Nhất (_lmc_update)
@@ -479,7 +483,7 @@ func _bt_live() -> Array:
 	var live: Array = []
 	if battle != null:
 		for v in battle.vfx:
-			if v.kind == "ban_thach" and not v.get("hid", false):
+			if v.kind in ["ban_thach", "khoi_no"] and not v.get("hid", false): # khoi_no: Bạo Liệt Khôi nổ
 				live.append(v)
 	return live
 
@@ -621,7 +625,7 @@ func _tk_pending(e, skill: String) -> bool:
 	for s in _tk_scenes():
 		if s.id == skill and s.t < float(s.rel.get(_rkey(e), -1.0)):
 			return true
-	return false
+	return _tk_queued(e, skill)
 
 
 ## Thiên Ti Khiên Hồn: tơ ngọc nối các yêu cùng nhóm (e.kh_*) theo ord; loé khi san sát thương (e.kh_hit), mờ dần 0,3 s cuối.
@@ -659,6 +663,143 @@ func _kh_draw() -> void:
 			draw_polyline(pts, Color(jade.lightened(0.45), alpha * (0.7 + 0.3 * flash)), 1.4 + flash, true)
 
 
+## Thế Mệnh Khôi: giáp rối màu đồng, lõi ngọc (shader dich_can_armor) quanh người có u.tm_t; loé khi mất máu, mờ dần 0,4 s
+## cuối nếu không dùng tới, vỡ văng khi cứu mạng (u.tm_broke).
+func _tm_update() -> void:
+	if battle != _tm_b:
+		for key in _tm:
+			(_tm[key].cr as ColorRect).queue_free()
+		_tm.clear()
+		_tm_b = battle
+	if battle == null:
+		return
+	var now: float = float(battle.t) + acc
+	for u in battle.units:
+		var key := _rkey(u)
+		if not _tm.has(key):
+			if float(u.get("tm_t", 0.0)) <= 0.0 or _tk_pending(u, "khoi.the_menh"):
+				continue
+			var cr := _kv_rect("res://assets/fx/shader/dich_can_armor.gdshader")
+			var m0: ShaderMaterial = cr.material
+			m0.set_shader_parameter("main_col", Vector3(0.92, 0.33, 0.12))
+			m0.set_shader_parameter("hot_col", Vector3(0.38, 0.94, 0.88))
+			m0.set_shader_parameter("strength", 0.35)
+			_tm[key] = {"cr": cr, "t0": now, "hit": -10.0, "hp": float(u.hp)}
+		var st: Dictionary = _tm[key]
+		var since: float = now - float(u.get("tm_broke", -99.0))
+		var broken: bool = since < DC_BREAK and float(u.tm_t) <= 0.0
+		if not u.alive or (float(u.tm_t) <= 0.0 and not broken):
+			(st.cr as ColorRect).queue_free()
+			_tm.erase(key)
+			continue
+		if float(u.hp) < float(st.hp) - 0.01:
+			st.hit = now
+		st.hp = float(u.hp)
+		var size := 88.0 * sc(float(u.row))
+		var k := size / 242.0
+		st.cr.size = Vector2(442, 420) * k
+		st.cr.position = Vector2(ux(float(u.pos)), gy(float(u.row)) - size * 0.5) - st.cr.size * 0.5
+		st.cr.modulate.a = 1.0 if broken else clampf(float(u.tm_t) / 0.4, 0.0, 1.0)
+		var mt: ShaderMaterial = st.cr.material
+		mt.set_shader_parameter("age", now - float(st.t0))
+		mt.set_shader_parameter("hit", now - float(st.hit))
+		mt.set_shader_parameter("fracture", since if broken else -1.0)
+
+
+## Rối nhỏ lơ lửng bên vai người đang được Thế Mệnh Khôi bảo hộ.
+func _tm_draw() -> void:
+	if battle == null:
+		return
+	var tex: Texture2D = VK.tex("res://assets/characters/moc_ngau.png")
+	if tex == null:
+		return
+	_xf(Vector2.ZERO)
+	for u in battle.units:
+		if not u.alive or float(u.get("tm_t", 0.0)) <= 0.0 or _tk_pending(u, "khoi.the_menh"):
+			continue
+		var s := sc(float(u.row))
+		var p := Vector2(ux(float(u.pos)) - 33.0 * s, gy(float(u.row)) - (62.0 + 3.0 * sin(clock * 3.0 + float(u.ord))) * s)
+		draw_texture_rect(tex, Rect2(p - Vector2(14, 14) * s, Vector2(28, 28) * s), false, Color(1, 1, 1, clampf(float(u.tm_t) / 0.4, 0.0, 1.0)))
+
+
+## Nhân Thú Hợp Nhất: bóng linh hồ lớn sau lưng chủ nhân tới hết u.hn_t (vẽ dưới lớp nhân vật).
+func _hn_draw() -> void:
+	if battle == null:
+		return
+	var tex: Texture2D = VK.tex("res://assets/characters/linh_ho.png")
+	if tex == null:
+		return
+	for u in battle.units:
+		var left := float(u.get("hn_t", 0.0))
+		if not u.alive or left <= 0.0 or _tk_pending(u, "thu.hop_nhat"):
+			continue
+		var s := sc(float(u.row))
+		var size := (132.0 + 4.0 * sin(clock * 4.0)) * s
+		var p := Vector2(ux(float(u.pos)) - 10.0 * s, gy(float(u.row)) - 50.0 * s)
+		var a := clampf(left / 0.4, 0.0, 1.0) * (0.5 + 0.1 * sin(clock * 6.0))
+		draw_texture_rect(tex, Rect2(p - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(0.35, 1.0, 0.78, a))
+
+
+## Vệt móng ngọc: đòn thường khi hợp thể (vfx "thu" có claw) và cú vồ của Thú Hồn Xuất Khiếu (vfx "thu_cao").
+func _tc_update() -> void:
+	var live: Array = []
+	if battle != null:
+		live = battle.vfx.filter(func(v): return v.kind == "thu_cao" or v.get("claw", false))
+	while _tc.size() < live.size():
+		_tc.append(_kv_rect("res://assets/fx/shader/yeu_claw.gdshader"))
+		(_tc.back().material as ShaderMaterial).set_shader_parameter("jade", 1.0)
+	for n in _tc.size():
+		var cr: ColorRect = _tc[n]
+		cr.visible = n < live.size()
+		if not cr.visible:
+			continue
+		var v = live[n]
+		var k := (0.34 if v.kind == "thu_cao" else 0.2) * sc(float(v.tr))
+		cr.size = Vector2(520, 460) * k
+		cr.position = Vector2(ex(float(v.to)), ey(float(v.tr))) - cr.size * 0.5
+		(cr.material as ShaderMaterial).set_shader_parameter("age", float(v.max) - float(v.life) - 0.06)
+
+
+## Bạo Liệt Khôi: quả cầu lửa + tia văng 0,4 s đầu của vụ nổ (đất nứt, bụi, đá ở _bt_*).
+func _kn_draw() -> void:
+	_xf(Vector2.ZERO)
+	for v in _bt_live():
+		var t: float = float(v.max) - float(v.life)
+		if v.kind != "khoi_no" or t > 0.45:
+			continue
+		var row: float = float(v.ent.row)
+		var r := float(v.r) * 62.0 * sc(row)
+		var o := Vector2(ux(float(v.ent.pos)), gy(row) - r * 0.35)
+		var k := 1.0 - pow(1.0 - clampf(t / 0.3, 0.0, 1.0), 3.0)
+		var a := 1.0 - smoothstep(0.12, 0.45, t)
+		for i in 7:
+			var f := 1.0 - i / 7.0
+			draw_circle(o, r * (0.35 + 0.65 * k) * f, Color(1.0, 0.36 + 0.5 * (1.0 - f), 0.08 + 0.6 * (1.0 - f) * (1.0 - f), a * 0.24))
+		for i in 14:
+			var dir := Vector2.from_angle(i * TAU / 14.0 + 0.3 * sin(i * 5.0))
+			var far := r * (0.5 + 0.8 * k) * (0.8 + 0.3 * sin(i * 7.3))
+			draw_line(o + dir * far * 0.72, o + dir * far, Color(1.0, 0.8, 0.42, a), 2.2 * a + 0.4, true)
+
+
+## Phệ Linh: chữ "Phệ ×N" trên thanh máu của Ngự Thú sư đã có tầng.
+func _pl_stacks() -> void:
+	if battle == null:
+		return
+	_xf(Vector2.ZERO)
+	for u in battle.units:
+		var n := int(u.get("pl_n", 0)) - (1 if _tk_pending(u, "thu.phe_linh") else 0)
+		if not u.alive or n <= 0:
+			continue
+		var s := sc(float(u.row))
+		var bar_y: float = gy(float(u.row)) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
+		var fs := maxi(12, roundi(15.0 * s))
+		var txt := "Phệ ×%d" % n
+		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var tp := Vector2(ux(float(u.pos)) - tw * 0.5, bar_y - 4.0)
+		draw_string_outline(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, roundi(fs * 0.26)), Color("0d2a22"))
+		draw_string(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("a8ffdc"))
+
+
 ## Tụ Linh Phản Sát (Hoá Tụ Linh, output/tu-linh-phan-sat-demo-v1, shader tu_linh_drain): vfx "tu_linh_drain" (ent = yêu bị hút,
 ## sống TLD_DUR) → hoa máu xoáy vào tâm thân yêu. Demo: yêu rộng 220 px, khung 360×356 quanh tâm. Trận đồ vẫn do cảnh
 ## tuyệt kĩ Tụ Linh vẽ (lotus.gdshader của gói không dùng).
@@ -687,7 +828,7 @@ func _tld_update() -> void:
 		var tr: float = float(e.row) if e != null else float(v.get("tr", 1.0))
 		var sz: float = float(VK.ENEMY[e.type].size) * sc(tr) if e != null and VK.ENEMY.has(String(e.type)) else 88.0 * sc(tr)
 		var k := sz / 220.0
-		cr.visible = t >= 0.0 and t < TLD_DUR
+		cr.visible = t >= 0.0 and t < TLD_DUR and not (e != null and _tk_pending(e, "thu.phe_linh"))
 		cr.size = Vector2(360, 356) * k
 		cr.position = Vector2(ex(float(e.pos) if e != null else float(v.to)), gy(tr) - sz * 0.45) - cr.size * 0.5
 		(cr.material as ShaderMaterial).set_shader_parameter("age", t)
@@ -1636,6 +1777,10 @@ func _rkey(_f) -> String:
 
 func _tk_scenes() -> Array:
 	return []
+
+
+func _tk_queued(_e, _skill: String) -> bool:
+	return false
 
 
 func font() -> Font:

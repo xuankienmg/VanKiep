@@ -164,8 +164,18 @@ static func strike_ev(b, u, tgt, base: float) -> Array:
 	return [u, tgt, s[0], s[1]]
 
 
+## % công cộng thêm từ tuyệt kĩ: Đại Hoàn Đan, Nhân Thú Hợp Nhất (đang hợp thể), tầng Phệ Linh.
+static func might(u) -> float:
+	var m := float(u.get("pl_atk", 0.0))
+	if float(u.get("dh_t", 0.0)) > 0.0:
+		m += float(u.get("dh_atk", 0.0))
+	if float(u.get("hn_t", 0.0)) > 0.0:
+		m += float(u.get("hn_atk", 0.0))
+	return m
+
+
 static func strike(b, u, tgt, base: float) -> Array:
-	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)) + float(u.get("dh_atk", 0.0) if float(u.get("dh_t", 0.0)) > 0.0 else 0.0)) # + Đại Hoàn Đan
+	var d: float = base * (power(u) + float(u.get("lo_pow", 0.0)) + might(u)) # + Đại Hoàn Đan, Hợp Nhất, Phệ Linh
 	var mul := 1.0
 	for e in fx(u, "bonus_vs_status"):
 		if tgt.stun_t > 0.0 or tgt.slow_t > 0.0:

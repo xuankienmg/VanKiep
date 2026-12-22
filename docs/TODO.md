@@ -24,6 +24,8 @@ Ngự Thú sư (`thu`, linh hồ), Trận sư (`tran`, trận pháp) và Khôi L
 - **Phường Thị:** chưa có bùa riêng cho 3 môn mới trong `data/items.json` (4 môn gốc mỗi môn một bùa, vd Kiếm Ý Phù).
 - **Tài liệu:** `van-kiep-dac-ta.md`, `docs/balance.md`, `CLAUDE.md` (mục Kiến trúc) chưa nhắc 3 môn mới.
 - **Tranh thẻ:** Thiên Ti Khiên Hồn và Linh Hồ Ấn Hồn chưa có tranh, đang lùi về sprite của môn. Cần 4 file trong `godot/assets/skills/`: `khoi_khien_hon_cast.png`, `khoi_khien_hon_hoa_cast.png`, `thu_an_hon_cast.png`, `thu_an_hon_hoa_cast.png`. Có tranh thì xoá hai id khỏi `NO_CAST_ART` trong `tests/ui_test.gd`.
+- **Tranh thẻ bốn chiêu mới** (Thế Mệnh Khôi, Bạo Liệt Khôi, Nhân Thú Hợp Nhất, Phệ Linh) cũng chưa có: 8 file `<môn>_<chiêu>_cast.png` và `<môn>_<chiêu>_hoa_cast.png` với `khoi_the_menh`, `khoi_bao_liet`, `thu_hop_nhat`, `thu_phe_linh`; id cũng ở `NO_CAST_ART`.
+- **Cân bằng bốn chiêu mới** chưa đo; núm đầu tiên: `keep` của `khoi.the_menh`, `atk` / `aspd` của `thu.hop_nhat`, `stack` / `max` của `thu.phe_linh`.
 - **Cân bằng hai chiêu này** chưa đo; núm đầu tiên là `share` của `khoi.khien_hon`.
 - **Cân bằng:** chưa đo riêng 3 môn (`passive_power.gd` lọc theo tiền tố `thu.` / `tran.` / `khoi.`). Chỉ đo khi người dùng yêu cầu.
 

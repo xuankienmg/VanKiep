@@ -8,7 +8,7 @@ const TreeView = preload("res://scripts/tree_view.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Battle = preload("res://scripts/battle.gd")
 ## Chưa có tranh thẻ (docs/TODO.md): thẻ dùng sprite của môn. Có tranh thì xoá id khỏi đây.
-const NO_CAST_ART := ["khoi.khien_hon", "thu.an_hon"]
+const NO_CAST_ART := ["khoi.khien_hon", "thu.an_hon", "khoi.the_menh", "khoi.bao_liet", "thu.hop_nhat", "thu.phe_linh"]
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.

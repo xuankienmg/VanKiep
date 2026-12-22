@@ -167,7 +167,6 @@ var sfx = null
 var forest_map := VK.BG_DEFAULT_FOREST
 var _ink_scene := preload("res://scripts/ink_forest.gd").new()
 var speed := 1.0
-var acc := 0.0
 var claw_tick := -1
 var notified := false
 var drop_hover: Dictionary = {}
@@ -444,6 +443,12 @@ func _process(delta: float) -> void:
 				elif YeuFx.EXT_LIFE.has(v.kind): # Tự Bạo / Hồi Phục / đánh thường yêu / Địa Chấn: kéo dài cho đủ nhịp demo Yêu Thú v3, chỉ hình ảnh
 					v.life = float(YeuFx.EXT_LIFE[v.kind])
 					v.max = v.life
+				elif v.kind == "khoi_no" or v.kind == "thu_cao": # vẽ riêng ở battle_view_fx
+					v.px = true
+				elif v.get("claw", false): # đòn thường khi hợp thể: vệt móng (_tc_update)
+					v.px = true
+					v.life = 0.6
+					v.max = 0.6
 				elif v.kind == "lang_charge": # tụ khí Huyết Lang Quang: đệm tới lúc vfx phun tới (không hở khung)
 					v.pad = YeuFx.CHARGE_PAD
 					v.life += v.pad
@@ -540,6 +545,11 @@ func _vfx_sound(v) -> void:
 		"loi": snd("hit_loi")
 		"dan": snd("hit_dan")
 		"heal", "van_linh": snd("heal")
+		"khoi_no": # Bạo Liệt Khôi; rối con (bán kính nhỏ) nhẹ hơn
+			var big: bool = float(v.get("r", 1.0)) > 1.0
+			snd("punch", 0.5 if big else 0.8, 0.0 if big else -5.0)
+			shake = maxf(shake, 0.4 if big else 0.15)
+		"thu_cao": snd("claw", 0.8)
 		"claw": snd("claw", randf_range(0.8, 1.2))
 		"enemy_bolt": snd("zap", randf_range(1.3, 1.5), -6.0)
 		"thi_boom":
@@ -792,6 +802,14 @@ func _tk_start(rec: Dictionary, freeze: bool) -> void:
 	else:
 		_tk_flush(rec)
 		_tk_live.append(s)
+
+
+## Lần ra chiêu skill dính tới e (người ra chiêu hoặc đích) còn trong hàng đợi, chưa dựng cảnh.
+func _tk_queued(e, skill: String) -> bool:
+	for rec in _tk_q:
+		if rec.skill == skill and (is_same(rec.u, e) or rec.vfx.any(func(v): return is_same(v.get("ent"), e))):
+			return true
+	return false
 
 
 ## Nhả mọi thứ còn giữ của bản ghi (số, phản ứng, yêu gục, vfx chờ hiện).
@@ -2672,6 +2690,8 @@ func _draw_battle() -> void:
 	_lmc_update()
 	_ltp_update()
 	_tld_update()
+	_tm_update()
+	_tc_update()
 	_ncm_update()
 	_bt_update()
 	_tam_update()
@@ -2696,6 +2716,7 @@ func _draw_battle() -> void:
 			_draw_tran(v)
 	for sc_ in scenes:
 		sc_.draw_pass(self, "floor")
+	_hn_draw() # Nhân Thú Hợp Nhất: bóng linh hồ sau lưng
 	_kh_draw() # Thiên Ti Khiên Hồn: tơ dưới lớp nhân vật
 	_lk_floor() # Lôi Kiếp: mây giông phủ trời, dưới nhân vật
 	_hg_floor() # Hộ Giáo: pháp tướng vàng sau lưng
@@ -2743,8 +2764,11 @@ func _draw_battle() -> void:
 		_draw_vfx(v)
 	_phan_chan_update()
 	_arrays.top_pass(self)
+	_kn_draw() # Bạo Liệt Khôi: cầu lửa
 	_bt_rocks() # Bàn Thạch Trấn Địa: đá văng
 	_dk_stacks() # Độc Kinh: "Độc ×N" + giọt độc trên yêu
+	_tm_draw() # Thế Mệnh Khôi: rối nhỏ bên vai
+	_pl_stacks() # Phệ Linh: số tầng
 	_ct_stacks() # Chưởng Tâm Lôi v3: "Lôi ấn ×N" trên thanh máu Lôi tu
 	_yeu.draw_rubble(self) # đá văng Tự Bạo / Địa Chấn (kĩ năng yêu thú, yeu_fx.gd)
 	for sc_ in scenes:
@@ -2804,7 +2828,7 @@ func _draw_companion(p) -> void:
 	var role := String(p.get("role", ""))
 	var tank := role == "guard"
 	var powered: bool = p.owner.sect == "khoi" and battle.puppet_bonus("atk") > 0
-	var height := (88.0 if tank else (50.0 if role == "archer" else (72.0 if p.power_until > battle.t else 49.0))) * sc(p.row)
+	var height := (88.0 if tank else (62.0 if role == "bomber" else 50.0 if role == "archer" else (72.0 if p.power_until > battle.t else 49.0))) * sc(p.row)
 	var tint := Color("83ffd5") if p.fox or p.has("beast") else Color("ffd284")
 	var phase := float(battle.t) + acc
 	var strike := phase - float(p.get("strike", -100.0))
@@ -2819,14 +2843,21 @@ func _draw_companion(p) -> void:
 		var path := "res://assets/characters/linh_ho.png" if p.fox else "res://assets/characters/moc_ngau.png"
 		match role:
 			"guard": path = "res://assets/characters/thiet_giap_ve.png"
+			"bomber": path = "res://assets/characters/moc_ngau.png"
 			"archer": path = "res://assets/characters/lien_no_khoi.png"
 		var texture := VK.tex(path)
 		var width := height * texture.get_width() / float(texture.get_height())
 		var bob := (0.65 if tank else 1.6) * sin(phase * 5 + p.ord)
+		var fuse: float = phase - (float(p.until) - float(p.get("duration", 0.0)))
+		var blink := 0.5 + 0.5 * sin(fuse * (9.0 + 7.0 * fuse)) if role == "bomber" else 0.0
 		var impulse := sin(PI * strike / 0.3) if strike >= 0.0 and strike < 0.3 else 0.0
 		var offset := -4.0 if role == "archer" else (8.0 if tank else 5.0)
 		var anchor := foot_pos + Vector2(offset * impulse, bob)
-		draw_texture_rect(texture, Rect2(anchor - Vector2(width * 0.5, height), Vector2(width, height)), false)
+		draw_texture_rect(texture, Rect2(anchor - Vector2(width * 0.5, height), Vector2(width, height)), false, Color.WHITE.lerp(Color(1.0, 0.5, 0.36), blink))
+		if blink > 0.0: # lõi rối nổ chớp đỏ nhanh dần
+			var core := anchor - Vector2(0, height * 0.42)
+			draw_circle(core, 9.0 + 7.0 * blink, Color(1.0, 0.3, 0.08, 0.32 * blink))
+			draw_circle(core, 4.0 + 2.0 * blink, Color(1.0, 0.86, 0.5, 0.85 * blink))
 	if powered or p.has("beast"):
 		_xf(foot_pos, 0.0, Vector2(1, 0.38))
 		for i in 3:
@@ -3534,7 +3565,7 @@ func _status_mod(e) -> Color:
 
 
 func _draw_vfx(v) -> void:
-	if v.get("px", false):
+	if v.get("px", false) or v.get("tk_wait", false): # tk_wait: chờ điểm trúng của cảnh (vd hạt yêu gục)
 		return
 	var p: float = 1.0 - v.life / v.max # tiến độ 0→1
 	var a: float = clampf(v.life / v.max * 1.5, 0.0, 1.0)
