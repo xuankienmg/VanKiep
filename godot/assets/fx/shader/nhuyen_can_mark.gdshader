@@ -5,6 +5,9 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform float age;
 uniform float life = 5.;
+uniform vec3 main_col = vec3(.65,.13,1.);
+uniform vec3 hot_col = vec3(1.,.42,.84);
+uniform vec3 dark_col = vec3(.18,.025,.32);
 float glow(float d,float w){return exp(-abs(d)/w);}
 float seg(vec2 p,vec2 a,vec2 b){
 	vec2 v=b-a;
@@ -16,8 +19,8 @@ void fragment(){
 	float r=length(p);
 	float a=atan(p.y,p.x);
 	float f=1.-pow(1.-min(1.,t/.64),3.);
-	vec3 violet=vec3(.65,.13,1.);
-	vec3 pink=vec3(1.,.42,.84);
+	vec3 violet=main_col;
+	vec3 pink=hot_col;
 	vec3 white=vec3(1.,.92,.78);
 	float ring=glow(r-25.-95.*f+3.*sin(a*9.+t*12.),2.);
 	vec3 spark=violet*(ring*.74+.38*glow(r-58.,21.))+pink*.65*glow(r,29.)*exp(-t*8.);
@@ -42,7 +45,7 @@ void fragment(){
 	float diamond=abs(q.x)+.8*abs(q.y)-24.;
 	float shape=max(diamond,gap-cut);
 	float body=1.-smoothstep(-.7,.7,shape);
-	vec3 gem=mix(vec3(.18,.025,.32),violet,.65+.3*sin(q.y*.1+t*4.));
+	vec3 gem=mix(dark_col,violet,.65+.3*sin(q.y*.1+t*4.));
 	vec3 col=spark+gem*body+pink*glow(shape,2.1)+white*glow(shape,.86);
 	float chevron=abs(q.y-45.+abs(q.x)*.57);
 	col+=pink*glow(chevron,1.8)*(1.-smoothstep(10.,22.,abs(q.x)));

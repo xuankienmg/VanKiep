@@ -32,10 +32,14 @@ void fragment() {
 	float hot = 0.;
 	vec3 base = vec3(.43,.10,.024);
 	vec3 light = vec3(1.,.56,.08);
-	if (mode == 1) {
+	if (mode == 1 || mode == 3) {
 		// Khế ấn: đệm chân, bốn ngón, hai vòng lá đối chuyển.
 		base = vec3(.015,.24,.21);
 		light = vec3(.19,1.,.69);
+		if (mode == 3) { // Ấn Hồn: cùng ấn vuốt, sắc hổ phách
+			base = vec3(.30,.13,.01);
+			light = vec3(1.,.66,.16);
+		}
 		vec2 pad = (p-vec2(.0,.17))*vec2(.86,1.);
 		float d = length(pad)-.203-.036*cos(3.*atan(pad.y,pad.x+.0001)-1.57);
 		d = min(d,length((p-vec2(.127,-.21))*vec2(1.2,.83))-.103);

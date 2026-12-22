@@ -29,12 +29,14 @@ const ARTS := ["chuong_an", "kiem_sao_bang", "phu_tich_ta", "may_loi", "huong_ho
 const POSE := {
 	"thu.thu_hong": ["../characters/ngu_thu", 0.4, 1.75, null, 0.04, 6.0],
 	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.an_hon": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
 	"thu.ho_anh": ["../characters/ngu_thu", 0.28, 1.45, Vector2(127, 10), 0.04, 4.0],
 	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
 	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
 	"tran.huyen_mon": ["../characters/tran_su", 0.38, 1.0, Vector2(224, 70), 0.0, 0.0],
 	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
 	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(213, 82), 0.04, 0.0],
+	"khoi.khien_hon": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
 	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(170, 36), 0.04, 0.0],
 	"the.su_tu_hong": ["the_gam", 0.4, 1.75, null, 0.04, 6.0],
 	"the.minh_vuong": ["the_an", 0.5, 5.0, null, 0.04, 0.0],
@@ -60,12 +62,14 @@ const VISUAL := {
 const TIMING := {
 	"thu.thu_hong": {"impact": 1.22, "end": 1.9},
 	"thu.linh_khe": {"impact": 1.28, "end": 1.65},
+	"thu.an_hon": {"impact": 1.28, "end": 1.65},
 	"thu.ho_anh": {"impact": 1.32, "end": 1.95},
 	"tran.phong_an": {"impact": 0.9, "end": 1.5},
 	"tran.cam_lo": {"impact": 1.02, "end": 1.5},
 	"tran.huyen_mon": {"impact": 1.05, "end": 1.5},
 	"khoi.thien_ti": {"impact": 1.18, "end": 1.75},
 	"khoi.lien_no": {"impact": 1.0, "end": 1.65},
+	"khoi.khien_hon": {"impact": 1.18, "end": 1.75},
 	"khoi.co_quan": {"impact": 0.95, "end": 1.5},
 	"the.su_tu_hong": {"impact": 1.22, "end": 1.9},
 	"the.minh_vuong": {"impact": 0.95, "end": 1.6},
@@ -83,7 +87,7 @@ const TIMING := {
 ## Kind vfx sim mà cảnh tự vẽ (bỏ đường phát cũ). Kind khác của lần ra chiêu (trận đồ, buff/khiên/khói bám người —
 ## kéo dài theo giờ sim) vẫn phát như cũ nhưng cảnh hẹn lúc hiện (OPEN, giây demo; mặc định ngay).
 const OPEN := {}
-const OWNS := ["tk_linh_khe", "tk_ho_anh", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_thu_hong", "tk_thu_hong_echo", "tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
+const OWNS := ["tk_an_hon", "tk_khien_hon", "tk_linh_khe", "tk_ho_anh", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_thu_hong", "tk_thu_hong_echo", "tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
 	"tk_tich_ta", "tk_ngu_loi_tu", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_hoan_orb", "tk_tu_linh_lap", "tk_nhuyen_can_rac",
 	"tk_dai_hoan", "tk_tu_linh", "tk_nhuyen_can"]
 
@@ -2978,7 +2982,7 @@ func _s_huyen_mon() -> void:
 
 
 func _s_thien_ti() -> void:
-	_puppet_intro("tk_thien_ti", 0)
+	_puppet_intro("tk_thien_ti", 2, 0.82)
 
 
 const COPPER := Color("ff9947")
@@ -3113,6 +3117,38 @@ func _target_signs(kind: String, hue: Color) -> void:
 		)
 
 
+## Một ấn shader siết vào từng yêu trúng chiêu: con thoi tơ (Khiên Hồn) hoặc ấn vuốt (Ấn Hồn).
+func _seal_targets(kind: String, shader: String, mode: int, hue: Color, size: float, text: String) -> void:
+	for v in _vfx(kind):
+		var target = v.get("ent")
+		if target == null:
+			continue
+		rel[view._rkey(target)] = impact
+		var p := P(target)
+		focus = focus.lerp(Vector2(p.x, p.mid), 0.4)
+		_spirit(shader, mode, impact + 0.48, func(q, age):
+			var o := P(target)
+			var k := smoothstep(0, impact, age)
+			var fade := smoothstep(impact, impact + 0.46, age)
+			var alpha := smoothstep(0, 0.2, age) * (1 - fade)
+			_place_spirit(q, Vector2(o.x, o.mid), Vector2.ONE * size * (1.4 - 0.4 * k), age, k, alpha, (1 - k) * PI * 0.5)
+		)
+		at(impact + SHIFT, func():
+			var o := P(target)
+			_ignite(Vector2(o.x, o.mid), hue, 16)
+			status(target, text, hue)
+		)
+	at(impact + SHIFT, func(): snd("blade", 0.6, 1.2))
+
+
+func _s_khien_hon() -> void:
+	_seal_targets("tk_khien_hon", "khoi_loi", 0, JADE, 92, "Nối tơ")
+
+
+func _s_an_hon() -> void:
+	_seal_targets("tk_an_hon", "ngu_thu", 3, Color("ffb443"), 78, "Ấn Hồn")
+
+
 func _array_intro(field: Dictionary, skill: String) -> void:
 	var center := Vector2(view.xp(field.to), view.gy(field.tr))
 	var hue: Color = {"tran.cam_lo":JADE, "tran.phong_an":Color("ff795a"), "tran.huyen_mon":Color("c38cff")}[skill]
@@ -3141,10 +3177,10 @@ func _array_intro(field: Dictionary, skill: String) -> void:
 
 
 func _s_lien_no() -> void:
-	_puppet_intro("tk_lien_no", 1)
+	_puppet_intro("tk_lien_no", 1, 1.4)
 
 
-func _puppet_intro(kind: String, mode: int) -> void:
+func _puppet_intro(kind: String, mode: int, pitch: float) -> void:
 	for v in _vfx(kind):
 		var pet = v.ent
 		var center := Vector2(view.xp(pet.pos), view.gy(pet.row) - 34)
@@ -3153,11 +3189,11 @@ func _puppet_intro(kind: String, mode: int) -> void:
 			var k := smoothstep(0, impact, age)
 			var pos := Vector2(view.xp(pet.pos), view.gy(pet.row) - 34)
 			var fade := smoothstep(impact, impact + 0.54, age)
-			_place_spirit(q, pos, Vector2.ONE * (146 - 44 * k), age, k, k * (1 - fade), (1 - k) * PI if mode == 0 else 0.0)
+			_place_spirit(q, pos, Vector2.ONE * (146 - 44 * k), age, k, k * (1 - fade))
 		)
 		at(impact + SHIFT, func():
 			_ignite(center, COPPER, 22)
-			snd("blade", 0.65, 0.82 if mode == 0 else 1.4)
+			snd("blade", 0.65, pitch)
 		)
 
 
