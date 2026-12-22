@@ -150,7 +150,9 @@
       "thu.thu_hong",
       "thu.linh_khe",
       "thu.ho_anh",
-      "thu.an_hon"
+      "thu.an_hon",
+      "thu.hop_nhat",
+      "thu.phe_linh"
     ],
     "ults": [
       "than_thu",
@@ -215,7 +217,9 @@
       "khoi.thien_ti",
       "khoi.lien_no",
       "khoi.co_quan",
-      "khoi.khien_hon"
+      "khoi.khien_hon",
+      "khoi.the_menh",
+      "khoi.bao_liet"
     ],
     "ults": [
       "thien_co_no",

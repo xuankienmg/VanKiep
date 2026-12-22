@@ -1,5 +1,5 @@
 extends SceneTree
-## Demo 23 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
+## Demo 27 tuyệt kĩ chủ động: godot --path godot --resolution 1920x1080 -s res://tests/tk_demo.gd
 ## Mỗi chiêu một trận nhỏ dựng tay (~4 giây): người ra chiêu Lv1 + đồng đội phụ khi chiêu nhắm đồng đội, 3–5 yêu đặt sẵn
 ## cho chiêu trúng rõ. Chỉ là cảnh trình diễn: yêu rất trâu, gần như không gây sát thương, đi chậm — không đổi luật game.
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
@@ -111,6 +111,19 @@ const SCENES := [
 	{"id": "thu.an_hon", "el": "Thủy", "at": [2.2, 1.0], "t": 8.0,
 		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
 		"enemies": [["lang_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
+	# cast: giây trận ra chiêu; hoa: bản Hoá; lethal: giây có đòn chí tử lên người mang rối; bite: giây yêu đầu còn 6 máu.
+	{"id": "khoi.the_menh", "el": "Mộc", "at": [2.0, 1.0], "t": 8.0, "cast": 1.3, "lethal": 2.8,
+		"allies": [["the", "Thổ", 2.8, 0.2, 0.3], ["kiem", "Kim", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0]]},
+	{"id": "khoi.bao_liet", "el": "Hỏa", "at": [1.6, 1.0], "t": 8.0, "cast": 1.3, "hoa": true,
+		"allies": [["the", "Thổ", 2.4, 0.2, 0.5]],
+		"enemies": [["lang", "Hỏa", 4.0, 0.6], ["ho", "Mộc", 4.2, 1.4], ["quy", "Thổ", 4.5, 1.0], ["lang", "Kim", 5.4, 0.3]]},
+	{"id": "thu.hop_nhat", "el": "Thủy", "at": [2.2, 1.0], "t": 10.0, "cast": 1.3, "hoa": true,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7]],
+		"enemies": [["lang", "Kim", 3.9, 1.0], ["ho", "Hỏa", 4.5, 1.8]]},
+	{"id": "thu.phe_linh", "el": "Thủy", "at": [2.2, 1.0], "t": 8.0, "cast": 1.3, "bite": 1.2,
+		"allies": [["the", "Thổ", 2.9, 0.4, 0.7]],
+		"enemies": [["lang", "Kim", 3.6, 1.0], ["ho", "Hỏa", 4.4, 1.8], ["quy", "Thổ", 4.6, 0.4]]},
 ]
 
 var main
@@ -121,6 +134,7 @@ var cap_t := 0.0
 var cap_n := 0
 var quick := OS.get_environment("VK_DEMO_QUICK") == "1"
 var serial_before := 0
+var staged := false # đã dàn cảnh lethal / bite
 var capture := OS.get_environment("VK_DEMO_CAPTURE") == "1"
 var title: Label
 var order: Array = [] # chỉ số cảnh sẽ diễn (VK_DEMO_ONLY), mặc định mọi cảnh
@@ -172,6 +186,16 @@ func _process(delta: float) -> bool:
 		frz_t += delta
 	elif main.bview._slow < 1.0:
 		slow_t += delta
+	var sim = main.bview.battle
+	var cfg: Dictionary = SCENES[idx]
+	if sim != null and cfg.has("lethal") and not staged and sim.t >= float(cfg.lethal):
+		staged = true
+		for x in sim.units:
+			if float(x.tm_t) > 0.0:
+				sim.hit(sim.enemies[0], x, float(x.max_hp))
+	if sim != null and cfg.has("bite") and not staged and sim.t >= float(cfg.bite):
+		staged = true
+		sim.enemies[0].hp = 6.0
 	main.field_btns.visible = false # nút tốc độ / Vào trận che sân
 	var fr := _crop_rect()
 	title.position = fr.position + Vector2(16, 10)
@@ -246,6 +270,8 @@ func _start(i: int) -> void:
 	G.units.clear()
 	var caster := _unit(G, String(a.sect), String(sc.el), id, float(sc.at[0]), float(sc.at[1]))
 	G.units.append(caster)
+	caster.tk_hoa = bool(sc.get("hoa", false))
+	staged = false
 	var hp_k := {}
 	var twins := {}
 	for al in sc.allies:
@@ -273,7 +299,7 @@ func _start(i: int) -> void:
 			e.s2_t = 0.8
 			e.s3_t = 3.0
 	for fu in b.units:
-		fu.act_next = CAST_AT if fu.u.id == caster.id else float(twins.get(fu.u.id, 999.0)) # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
+		fu.act_next = float(sc.get("cast", CAST_AT)) if fu.u.id == caster.id else float(twins.get(fu.u.id, 999.0)) # chỉ người ra chiêu (và đồng đội cùng chiêu ở cảnh phụ) dùng tuyệt kĩ
 		fu.hp = float(fu.max_hp) * float(hp_k.get(fu.u.id, 1.0))
 	main.bview.speed = demo_speed
 	main.bview.start(b)

@@ -1034,6 +1034,8 @@ func step() -> void:
 			u.atk_t = 0.28
 			u.attack_started = t
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
+			if float(u.get("hn_t", 0.0)) > 0.0:
+				vfx.back().claw = true # chỉ hình: đang hợp thể thì đòn thường là vệt móng
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":

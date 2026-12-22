@@ -1152,6 +1152,7 @@ static func cheat_death(b, u) -> bool:
 	if u.hp > 0.0 or not u.alive or float(u.get("tm_t", 0.0)) <= 0.0:
 		return false
 	u.tm_t = 0.0
+	u["tm_broke"] = b.t # chỉ hiển thị: giáp rối vỡ
 	u.hp = float(u.max_hp) * float(u.tm_keep)
 	u.inv_t = maxf(float(u.inv_t), float(VK.ACTIVES["khoi.the_menh"].inv))
 	b.add_fx(u.pos, "Thế mệnh!", Color("ff9947"), -20.0, true, true, u.row)

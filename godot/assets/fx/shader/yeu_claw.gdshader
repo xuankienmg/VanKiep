@@ -2,6 +2,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 uniform float age;
+uniform float jade = 0.0;
 float rnd(vec2 v){
  vec3 a=fract(v.xyx*.1031);
  a+=dot(a,a.yzx+33.33);
@@ -49,5 +50,5 @@ void fragment(){
   alpha=max(alpha,a);
  }
  COLOR=vec4(rgb/max(.001,alpha),alpha);
+ COLOR.rgb=mix(COLOR.rgb,COLOR.grb*vec3(.55,1.,.8)+COLOR.rrr*vec3(.05,.35,.25),jade); // linh hồ (Ngự Thú): móng ngọc
 }
-

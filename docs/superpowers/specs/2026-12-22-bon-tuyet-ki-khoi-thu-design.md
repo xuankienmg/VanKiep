@@ -1,6 +1,6 @@
 # Bốn tuyệt kĩ mới: Thế Mệnh Khôi, Bạo Liệt Khôi (Khôi Lỗi) · Nhân Thú Hợp Nhất, Phệ Linh (Ngự Thú)
 
-Ngày: 2026-12-22 · Trạng thái: chờ duyệt · Nối tiếp `2026-12-22-thien-ti-an-hon-design.md` (đã vào `main`).
+Ngày: 2026-12-22 · Trạng thái: đã duyệt, đã làm · Nối tiếp `2026-12-22-thien-ti-an-hon-design.md` (đã vào `main`).
 
 ## 1. Mục tiêu
 

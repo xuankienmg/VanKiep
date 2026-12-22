@@ -9,6 +9,8 @@ uniform float age;
 uniform float hit;
 uniform float strength;
 uniform float fracture;
+uniform vec3 main_col = vec3(1.,.45,.046); // Thế Mệnh Khôi dùng lại giáp này với màu đồng, lõi ngọc
+uniform vec3 hot_col = vec3(1.,.86,.42);
 float g(float d,float w){return exp(-abs(d)/w);}
 float hash(float v){return fract(sin(v*71.23)*43758.5);}
 void fragment(){
@@ -31,8 +33,8 @@ void fragment(){
 	float edge=max(abs(d)-12.,-width);
 	float facet=step(edge,0.)*(.12+.24*strength)*(.8+.2*cos(y*.16-age*5.));
 	float flash=exp(-hit*8.);
-	vec3 gold=vec3(1.,.45,.046);
-	vec3 sun=vec3(1.,.86,.42);
+	vec3 gold=main_col;
+	vec3 sun=hot_col;
 	float power=.36+.52*strength+flash;
 	vec3 col=gold*(facet+g(edge,2.)*.86+g(edge,10.)*.32);
 	col+=sun*(g(edge,1.)*.83+g(abs(y)+abs(d)-6.,1.4));

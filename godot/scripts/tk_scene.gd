@@ -30,6 +30,8 @@ const POSE := {
 	"thu.thu_hong": ["../characters/ngu_thu", 0.4, 1.75, null, 0.04, 6.0],
 	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
 	"thu.an_hon": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.hop_nhat": ["../characters/ngu_thu", 0.3, 1.5, Vector2(127, 10), 0.0, 4.0],
+	"thu.phe_linh": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
 	"thu.ho_anh": ["../characters/ngu_thu", 0.28, 1.45, Vector2(127, 10), 0.04, 4.0],
 	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
 	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
@@ -37,6 +39,8 @@ const POSE := {
 	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
 	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(213, 82), 0.04, 0.0],
 	"khoi.khien_hon": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
+	"khoi.the_menh": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
+	"khoi.bao_liet": ["../characters/khoi_loi", 0.3, 1.3, Vector2(213, 82), 0.04, 0.0],
 	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(170, 36), 0.04, 0.0],
 	"the.su_tu_hong": ["the_gam", 0.4, 1.75, null, 0.04, 6.0],
 	"the.minh_vuong": ["the_an", 0.5, 5.0, null, 0.04, 0.0],
@@ -63,6 +67,8 @@ const TIMING := {
 	"thu.thu_hong": {"impact": 1.22, "end": 1.9},
 	"thu.linh_khe": {"impact": 1.28, "end": 1.65},
 	"thu.an_hon": {"impact": 1.28, "end": 1.65},
+	"thu.hop_nhat": {"impact": 1.1, "end": 1.6},
+	"thu.phe_linh": {"impact": 1.1, "end": 1.7},
 	"thu.ho_anh": {"impact": 1.32, "end": 1.95},
 	"tran.phong_an": {"impact": 0.9, "end": 1.5},
 	"tran.cam_lo": {"impact": 1.02, "end": 1.5},
@@ -70,6 +76,8 @@ const TIMING := {
 	"khoi.thien_ti": {"impact": 1.18, "end": 1.75},
 	"khoi.lien_no": {"impact": 1.0, "end": 1.65},
 	"khoi.khien_hon": {"impact": 1.18, "end": 1.75},
+	"khoi.the_menh": {"impact": 1.1, "end": 1.6},
+	"khoi.bao_liet": {"impact": 0.95, "end": 1.4},
 	"khoi.co_quan": {"impact": 0.95, "end": 1.5},
 	"the.su_tu_hong": {"impact": 1.22, "end": 1.9},
 	"the.minh_vuong": {"impact": 0.95, "end": 1.6},
@@ -87,7 +95,7 @@ const TIMING := {
 ## Kind vfx sim mà cảnh tự vẽ (bỏ đường phát cũ). Kind khác của lần ra chiêu (trận đồ, buff/khiên/khói bám người —
 ## kéo dài theo giờ sim) vẫn phát như cũ nhưng cảnh hẹn lúc hiện (OPEN, giây demo; mặc định ngay).
 const OPEN := {}
-const OWNS := ["tk_an_hon", "tk_khien_hon", "tk_linh_khe", "tk_ho_anh", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_thu_hong", "tk_thu_hong_echo", "tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
+const OWNS := ["tk_the_menh", "tk_bao_liet", "tk_hop_nhat", "tk_phe_linh", "tk_an_hon", "tk_khien_hon", "tk_linh_khe", "tk_ho_anh", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_thu_hong", "tk_thu_hong_echo", "tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
 	"tk_tich_ta", "tk_ngu_loi_tu", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_hoan_orb", "tk_tu_linh_lap", "tk_nhuyen_can_rac",
 	"tk_dai_hoan", "tk_tu_linh", "tk_nhuyen_can"]
 
@@ -3210,4 +3218,101 @@ func _s_co_quan() -> void:
 				if pet.alive and pet.owner.sect == "khoi":
 					_ignite(Vector2(view.xp(pet.pos), view.gy(pet.row) - 24), JADE)
 			snd("heal", 0.6, 0.84)
+		)
+
+
+## Thế Mệnh Khôi: bánh răng đồng khép vào người được gắn; giáp rối thường trực do battle_view_fx._tm_update vẽ.
+func _s_the_menh() -> void:
+	for v in _vfx("tk_the_menh"):
+		var target = v.ent
+		rel[view._rkey(target)] = impact
+		var p := P(target)
+		focus = focus.lerp(Vector2(p.x, p.mid), 0.5)
+		_spirit("khoi_loi", 2, impact + 0.4, func(q, age):
+			var o := P(target)
+			var k := smoothstep(0, impact, age)
+			var alpha := smoothstep(0, 0.2, age) * (1 - smoothstep(impact, impact + 0.38, age))
+			_place_spirit(q, Vector2(o.x, o.mid), Vector2.ONE * (170 - 74 * k), age, k, alpha, (1 - k) * PI)
+		)
+		at(impact + SHIFT, func():
+			var o := P(target)
+			_ignite(Vector2(o.x, o.mid), COPPER, 20)
+			status(target, "Thế mệnh", COPPER)
+			snd("heal", 0.6, 0.8)
+		)
+
+
+func _s_bao_liet() -> void:
+	_puppet_intro("tk_bao_liet", 2, 0.7)
+
+
+const FOX := "res://assets/characters/linh_ho.png"
+
+
+## Linh hồ phóng từ a tới b (giây t0 → t1), để lại bóng mờ. squeeze: thu nhỏ và tan vào đích.
+func _fox_leap(from: Callable, to: Callable, t0: float, t1: float, arc: float, squeeze := false) -> void:
+	var tex: Texture2D = VK.tex(FOX)
+	if tex == null:
+		return
+	add({"life": t1 + 0.16, "draw": func(_f, age, _k):
+		if age < t0:
+			return
+		var a0: Vector2 = from.call()
+		var b0: Vector2 = to.call()
+		var face := 1.0 if b0.x >= a0.x else -1.0
+		for j in range(4, -1, -1):
+			var k := clampf((age - t0 - j * 0.035) / (t1 - t0), 0.0, 1.0)
+			var p := a0.lerp(b0, k * k * (3.0 - 2.0 * k)) - Vector2(0, arc * sin(k * PI))
+			var size := 56.0 * (1.0 - 0.55 * smoothstep(0.6, 1.0, k) if squeeze else 1.0)
+			var alpha := (0.95 if j == 0 else 0.3 - 0.06 * j) * smoothstep(0.0, 0.12, age - t0) * (1.0 - smoothstep(t1, t1 + 0.15, age))
+			c.draw_texture_rect(tex, Rect2(p - Vector2(size * 0.5 * face, size * 0.6), Vector2(size * face, size)), false, Color(0.72, 1.0, 0.88, alpha) if j > 0 else Color(1, 1, 1, alpha))
+	})
+
+
+## Nhân Thú Hợp Nhất: linh hồ lao vào chủ nhân, mặt nạ hồ hiện trên đầu; bóng hồ sau lưng do battle_view_fx._hn_draw vẽ.
+func _s_hop_nhat() -> void:
+	var events := _vfx("tk_hop_nhat")
+	if events.is_empty():
+		return
+	var center := func() -> Vector2:
+		var p := P(u)
+		return Vector2(p.x, p.mid)
+	rel[view._rkey(u)] = impact # bóng hồ sau lưng chờ tới lúc nhập (_hn_draw)
+	var start := func() -> Vector2: return center.call() + Vector2(118, 24)
+	_fox_leap(start, center, 0.12, impact, 46.0, true)
+	_spirit("ngu_thu", 2, impact + 0.5, func(q, age):
+		var p := P(u)
+		var k := smoothstep(impact - 0.3, impact, age)
+		var fade := smoothstep(impact + 0.1, impact + 0.48, age)
+		_place_spirit(q, Vector2(p.x, p.top - 20.0 * k), Vector2.ONE * (58 + 34 * k + 16 * fade), age, k, k * (1 - fade))
+	)
+	at(impact + SHIFT, func():
+		_ignite(center.call(), Color("ff87bd"), 24)
+		status(u, "Hợp thể", Color("83ffd5"))
+		snd("ult_the", 0.5, 1.3)
+	)
+
+
+## Phệ Linh: linh hồ vồ yêu, để lại vệt móng ngọc.
+func _s_phe_linh() -> void:
+	for v in _vfx("tk_phe_linh"):
+		var target = v.ent
+		rel[view._rkey(target)] = impact
+		rel[view._rkey(u)] = impact # chữ "Phệ ×N" chờ cú cắn (_pl_stacks)
+		var mid := func() -> Vector2:
+			var o := P(target)
+			return Vector2(o.x, o.mid)
+		var start := func() -> Vector2:
+			var p := P(u)
+			return Vector2(p.x + 14, p.mid + 10)
+		focus = focus.lerp(mid.call(), 0.5)
+		_fox_leap(start, mid, 0.3, impact, 38.0)
+		_spirit("yeu_claw", 0, impact + 0.7, func(q, age):
+			_place_spirit(q, mid.call(), Vector2(150, 133), age, 1.0, 1.0 if age > impact - 0.1 else 0.0)
+			q.material.set_shader_parameter("age", age - impact)
+			q.material.set_shader_parameter("jade", 1.0)
+		)
+		at(impact + SHIFT, func():
+			_ignite(mid.call(), JADE, 20)
+			snd("claw", 0.8, 0.9)
 		)
