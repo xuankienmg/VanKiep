@@ -36,6 +36,7 @@ func _init() -> void:
 	test_the()
 	test_stampede()
 	test_control()
+	test_soul_link()
 	test_sua_loi()
 	test_bao_khi()
 	test_boons()
@@ -263,6 +264,70 @@ func cast_times(b, kind: String, max_t: float) -> Array:
 			times.append(snappedf(t0, 0.01))
 			seen = c
 	return times
+
+
+func test_soul_link() -> void:
+	print("== Thiên Ti Khiên Hồn")
+	var b = arena([["khoi", "khoi.khien_hon", 2.0, 1.0, 3]])
+	var u = b.units[0]
+	var ev: Array = []
+	check(not Actives.cast(b, u, ev), "Không có yêu: bỏ lượt")
+	var es := [dummy(b, 2.5), dummy(b, 3.0), dummy(b, 3.5), dummy(b, 4.0)]
+	check(Actives.cast(b, u, ev) and ev.size() == 3 and es[3].kh_t <= 0.0, "Nối 3 yêu gần nhất")
+	check(is_equal_approx(ev[0][2], u.dmg * 0.84), "Đòn đầu 84% công ở Luyện Khí")
+	resolve(b, ev)
+	check(is_equal_approx(es[0].max_hp - es[0].hp, u.dmg * 0.84), "Đòn đầu không san chéo")
+	b.t += 0.1
+	for e in es:
+		e.hp = 1000.0
+		e.max_hp = 1000.0
+	b.dmg_by.clear()
+	b.hit(u, es[0], 100.0)
+	check(is_equal_approx(es[0].hp, 900.0) and is_equal_approx(es[1].hp, 969.9) and is_equal_approx(es[2].hp, 969.9), "San 30,1% một lần, không san vòng hai")
+	check(is_equal_approx(es[3].hp, 1000.0), "Yêu không bị nối không nhận san")
+	check(is_equal_approx(float(b.dmg_by[u.u.id]), 160.2), "Ghi công cả phần san")
+	es[1].boss = true
+	es[2].shell_t = 1.0
+	b.hit(u, es[0], 100.0)
+	check(is_equal_approx(es[1].hp, 969.9 - 15.05), "Boss nhận một nửa")
+	check(is_equal_approx(es[2].hp, 969.9 - 30.1 * (1.0 - Battle.SHELL_CUT)), "Huyền Giáp của yêu nhận áp một lần")
+	es[2].shell_t = 0.0
+	es[0].hp = 10.0
+	var before: float = es[2].hp
+	b.hit(u, es[0], 100.0)
+	check(is_equal_approx(before - es[2].hp, 3.01), "Không san phần dư")
+	es[0].hp = 1000.0
+	u.alive = false
+	before = es[2].hp
+	b.hit(u, es[0], 100.0)
+	check(is_equal_approx(es[2].hp, before), "Chủ gục thì tơ đứt")
+	u.alive = true
+	ticks(b, 41, ev)
+	b.hit(u, es[0], 100.0)
+	check(is_equal_approx(es[2].hp, before), "Hết 4 giây thì thôi san")
+	check(is_equal_approx(Actives.link_share(VK.ACTIVES["khoi.khien_hon"], 9.0), 0.5), "Phần san không vượt 50%")
+	# hai người nối: lần sau thay lần trước
+	b = arena([["khoi", "khoi.khien_hon", 2.0, 1.0, 3], ["khoi", "khoi.khien_hon", 2.0, 1.0, 3]])
+	var x = dummy(b, 3.0)
+	Actives.cast(b, b.units[0], ev)
+	var first: int = x.kh_id
+	Actives.cast(b, b.units[1], ev)
+	check(x.kh_id != first and x.kh_src == b.units[1].ord, "Lần nối sau thay lần trước")
+	ev.clear()
+	# Hoá
+	b = arena([["khoi", "khoi.khien_hon", 2.0, 1.0, 3]])
+	u = b.units[0]
+	u.tk_hoa = true
+	es = []
+	for i in 6:
+		es.append(dummy(b, 2.5 + 0.3 * i))
+	es[1].boss = true
+	Actives.cast(b, u, ev)
+	check(ev.size() == 5, "Hoá: nối 5 yêu")
+	es[0].hp = 0.0
+	es[0].alive = false
+	b._enemy_dead(es[0])
+	check(is_equal_approx(es[2].stun_t, 0.5) and is_equal_approx(es[1].stun_t, 0.25) and es[5].stun_t <= 0.0, "Hoá: yêu chết làm cả nhóm choáng, boss nửa thời gian")
 
 
 func test_timing() -> void:

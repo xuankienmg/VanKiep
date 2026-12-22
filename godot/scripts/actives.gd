@@ -677,6 +677,7 @@ static func cast(b, u, ev: Array) -> bool:
 			_vfx(b, "co_quan", u, u, String(u.el), a.dur)
 			ok = true
 		"tame": ok = _tame(b, u, a, pw)
+		"soul_link": ok = _soul_link(b, u, a, pw, ev)
 		"hunt": ok = _hunt(b, u, a, pw, ev)
 		"stampede": ok = _stampede(b, u, a, pw, ev)
 		"roar": ok = _roar(b, u, a, pw, ev)
@@ -692,7 +693,7 @@ static func cast(b, u, ev: Array) -> bool:
 		"heal_array": ok = _heal_array(b, u, a, pw, ev)
 		"debuff": ok = _debuff(b, u, a, pw, ev)
 	if ok:
-		if a.kind not in ["tame", "hunt", "puppet", "overdrive"]:
+		if a.kind not in ["tame", "hunt", "puppet", "overdrive", "soul_link"]:
 			b.school_cast(u,ev)
 		u.tk_n = int(u.get("tk_n", 0)) + 1
 		if u.has("fxt"):
@@ -744,6 +745,7 @@ static func tick(b, ev: Array, dt: float) -> void:
 				u.tk_sh = 0.0
 	for e in b.enemies:
 		e.nc_t = maxf(0.0, float(e.get("nc_t", 0.0)) - dt)
+		e.kh_t = maxf(0.0, float(e.get("kh_t", 0.0)) - dt)
 		if float(e.get("ln_t", 0.0)) > 0.0:
 			if not e.alive and bool(e.get("ln_ok", false)):
 				_net_spread(b, e)
@@ -986,6 +988,71 @@ static func _dh_tick(b, u, dt: float) -> void:
 
 static func link_share(a: Dictionary, pw: float) -> float: # Thiên Ti Khiên Hồn: phần sát thương san sang mỗi yêu cùng nhóm
 	return minf(float(a.share_cap), float(a.share) * pw)
+
+
+static func _unit_by_ord(b, ord_id: int):
+	for u in b.units:
+		if int(u.ord) == ord_id:
+			return u
+	return null
+
+
+## Thiên Ti Khiên Hồn: nối n yêu gần nhất trong tầm thành một nhóm. Yêu đang ở nhóm khác thì chuyển sang nhóm này.
+static func _soul_link(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var in_r: Array = b.in_range(u, b.enemies, float(u.range))
+	if in_r.is_empty():
+		return false
+	b.kh_seq += 1
+	for i in mini(int(a.n), in_r.size()):
+		var e = in_r[i]
+		e.kh_id = b.kh_seq
+		e.kh_t = float(a.dur)
+		e.kh_dur = float(a.dur)
+		e.kh_on = float(b.t)
+		e.kh_share = link_share(a, pw)
+		e.kh_stun = float(a.get("death_stun", 0.0))
+		e.kh_src = int(u.ord)
+		ev.append([u, e, float(u.dmg) * float(a.mult) * pw])
+		_vfx(b, "khien_hon", u, e, String(u.el), 0.6, false, e)
+	return true
+
+
+## Các yêu còn sống khác cùng nhóm tơ với e; rỗng nếu tơ đã hết hạn hoặc chủ đã gục.
+static func link_group(b, e) -> Array:
+	if float(e.get("kh_t", 0.0)) <= 0.0:
+		return []
+	var src = _unit_by_ord(b, int(e.kh_src))
+	if src == null or not src.alive:
+		return []
+	return b.enemies.filter(func(o): return not is_same(o, e) and o.alive and o.hp > 0.0 and float(o.get("kh_t", 0.0)) > 0.0 and int(o.kh_id) == int(e.kh_id))
+
+
+## Yêu e vừa nhận d sát thương (trước enemy_dmg) khi còn hp0 máu. Trừ máu thẳng nên không san tiếp vòng hai.
+static func share_damage(b, e, d: float, hp0: float) -> void:
+	if float(e.get("kh_t", 0.0)) <= 0.0 or b.t <= float(e.kh_on) + EPS: # đòn đầu của chính chiêu này không san
+		return
+	var part := minf(d, maxf(hp0, 0.0)) * float(e.kh_share)
+	if part <= EPS:
+		return
+	var src = _unit_by_ord(b, int(e.kh_src))
+	for o in link_group(b, e):
+		var dd: float = b.enemy_dmg(o, part * (0.5 if o.boss else 1.0))
+		b.credit(src, o, dd)
+		o["last_src"] = src
+		o.last_khac = false
+		o.hp -= dd
+		b.react(o, "hit", String(src.el))
+		b.add_num(o, dd, "", Color.WHITE)
+		if b.t >= float(o.kh_hit) + 0.2 - EPS: # chỉ hiển thị: tơ loé
+			o.kh_hit = b.t
+
+
+## Yêu e vừa gục (Battle._enemy_dead): cơ chế Hoá của chiêu đang bám trên nó.
+static func enemy_dead(b, e) -> void:
+	if float(e.get("kh_stun", 0.0)) > 0.0:
+		for o in link_group(b, e):
+			_stun(o, float(e.kh_stun))
+	e.kh_t = 0.0
 
 
 static func tame_chance(a: Dictionary, pw: float) -> float:

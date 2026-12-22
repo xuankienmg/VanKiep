@@ -253,6 +253,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"ai": String(d.get("ai", "")), "boom": bool(d.get("boom", false)),
 		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
 		"nc_t": 0.0, "nc_amt": 0.0, "nc_amp": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak / amp)
+		"kh_id": 0, "kh_t": 0.0, "kh_dur": 0.0, "kh_on": 0.0, "kh_share": 0.0, "kh_stun": 0.0, "kh_src": -1, "kh_hit": -1.0, # Thiên Ti Khiên Hồn
 		"ln_t": 0.0, "ln_ok": false, # Lôi Võng Lan: lưới còn bao lâu, còn lan được không
 		"born": t, "born_row": float(sp.get("row", 1.0)), # chỉ hiển thị: lúc/hàng xuất hiện (battle_view khe nứt + hiện thân)
 	}
@@ -822,11 +823,15 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 			return
 		d = dd
 	else:
+		var raw := d
+		var hp0: float = tgt.hp
 		d = enemy_dmg(tgt, d)
 		credit(src, tgt, d)
 		if src.is_unit:
 			tgt["last_src"] = src # Phần Thiên nổ lan ghi cho người hạ yêu
 		tgt.hp -= d
+		if src.is_unit:
+			Actives.share_damage(self, tgt, raw, hp0)
 		tgt.last_khac = src.is_unit and mul > 1.0
 		react(tgt, "hit", src.el, tgt.last_khac)
 		if tk >= 0 and src.is_unit and tgt.alive:
@@ -859,6 +864,7 @@ func _tk_hit_enemy(src, tgt, cid: int) -> void:
 
 ## Một yêu vừa gục: Ất Mộc hồi máu, Bạo Thi nổ, Tru Tiên hoàn hồi chiêu, Độc Kinh hồi quanh chỗ chết.
 func _enemy_dead(e) -> void:
+	Actives.enemy_dead(self, e)
 	if m.get("sword_leech",false) and e.has("last_src"):
 		var killer = e.last_src
 		if killer.sect == "kiem" and killer.alive and killer.hp > 0:
@@ -1227,6 +1233,7 @@ func _loi_splash(u, tg, slow_amt: float, ev: Array) -> void:
 ## không nhận thẻ, không giữ trận sau khi chủ bị hạ.
 var tame_rng := RandomNumberGenerator.new()
 var puppet_buffs: Array = []
+var kh_seq := 0 # số nhóm nối tơ gần nhất (Actives._soul_link)
 
 
 func tame(owner, e, duration: float) -> void:
