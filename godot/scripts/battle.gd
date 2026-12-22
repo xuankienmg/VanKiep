@@ -160,6 +160,12 @@ func _init(game) -> void:
 		f["next_ult"] = float(VK.ULTS.get(String(f.ult), {}).get("first", 5.0 if u.sect == "kiem" else 3.0))
 		PassiveFx.setup(f, Passives.effects(u))
 		Actives.setup_unit(f, u)
+		f["relic_cd_pct"] = g.shop.eff("tk_cd_pct")
+		f["relic_cd_s"] = g.shop.eff("tk_cd_sect_s", u.sect)
+		f["relic_dr"] = g.shop.eff("dr_pct", u.sect)
+		f["revive_pct"] = g.shop.eff("revive_once_pct")
+		f["first_hit"] = maxf(1.0, g.shop.eff("first_hit_mult"))
+		f["leech_pct"] = g.shop.eff("lifesteal_pct")
 		var buffs: Dictionary = bonuses[u.id]
 		f["formation"] = buffs
 		if buffs.get("outside",false):
@@ -737,6 +743,7 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 		add_fx(tgt.pos, "miễn", C_YEL, 0.0, false, true, tgt.row)
 		react(tgt, "armor", src.el)
 		return -1.0
+	d *= 1.0 - float(tgt.get("relic_dr", 0)) / 100.0
 	var inc: Array = PassiveFx.incoming(self, src, tgt, d, transfer) # né, giảm sát thương, giáp
 	if inc.is_empty():
 		react(tgt, "dodge", src.el)
@@ -770,7 +777,7 @@ func _unit_take(src, tgt, d: float, transfer := false) -> float:
 
 
 ## tk ≥ 0: đòn của tuyệt kĩ (số lần thi triển của src, Battle._tag_tk).
-func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
+func hit(src, tgt, base: float, crit := false, tk := -1, basic := false) -> void:
 	if tgt.get("tamed", false):
 		return
 	var mul: float = VK.mult(src.el, tgt.el)
@@ -825,6 +832,16 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 			return
 		d = dd
 	else:
+		if src.is_unit:
+			if mul > 1.0:
+				d *= 1.0 + g.shop.eff("khac_dmg_pct") / 100.0
+			if tgt.get("boss", false):
+				d *= 1.0 + g.shop.eff("boss_dmg_pct") / 100.0
+			if tk >= 0:
+				d *= 1.0 + g.shop.eff("tk_dmg_pct") / 100.0
+			elif basic:
+				d *= float(src.get("first_hit", 1.0))
+				src.first_hit = 1.0
 		var raw := d
 		var hp0: float = tgt.hp
 		d = enemy_dmg(tgt, d)
@@ -834,7 +851,10 @@ func hit(src, tgt, base: float, crit := false, tk := -1) -> void:
 		tgt.hp -= d
 		if src.is_unit:
 			Actives.share_damage(self, tgt, raw, hp0)
-			Actives.leech(self, src, minf(d, maxf(hp0, 0.0)))
+			var dealt := minf(d, maxf(hp0, 0.0))
+			Actives.leech(self, src, dealt)
+			if basic and src.hp > 0 and src.leech_pct > 0:
+				src.hp = minf(src.max_hp, src.hp + dealt * src.leech_pct / 100.0)
 		tgt.last_khac = src.is_unit and mul > 1.0
 		react(tgt, "hit", src.el, tgt.last_khac)
 		if tk >= 0 and src.is_unit and tgt.alive:
@@ -1026,7 +1046,7 @@ func step() -> void:
 				add_vfx("kiem",u.pos,foe.pos,C_YEL,0.32,u.row,foe.row,u.el)
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
-			ev.append([u, in_r[0], s0[0], s0[1]]) # phần tử 4 = bạo kích (số nổi màu đỏ)
+			ev.append([u, in_r[0], s0[0], s0[1], -1, true]) # phần tử 4 = bạo kích (số nổi màu đỏ)
 			if m.get("sword_speed",false) and u.sect == "kiem":
 				u.sword_hits = mini(4,u.sword_hits + 1) if u.sword_target == in_r[0].ord else 0
 				u.sword_target = in_r[0].ord
@@ -1081,12 +1101,17 @@ func step() -> void:
 	if not g.trials.is_empty():
 		_trial_tick(alive_u,alive_e)
 	for x in ev:
-		hit(x[0], x[1], x[2], x.size() > 3 and bool(x[3]), int(x[4]) if x.size() > 4 else -1)
+		hit(x[0], x[1], x[2], x.size() > 3 and bool(x[3]), int(x[4]) if x.size() > 4 else -1, x.size() > 5 and bool(x[5]))
 	for u in units:
 		u.inv_t = maxf(0.0, u.inv_t - DT)
 	var died: Array = []
 	for u in alive_u:
 		if u.hp <= 0.0 and not Actives.cheat_death(self, u):
+			if float(u.get("revive_pct", 0)) > 0.0:
+				u.hp = u.max_hp * u.revive_pct / 100.0
+				u.revive_pct = 0.0
+				add_fx(u.pos, "Hồi sinh", C_YEL, -16.0, false, true, u.row)
+				continue
 			u.alive = false
 			u.hp = 0.0
 			died.append(u)
@@ -1202,6 +1227,8 @@ func _lose() -> void:
 		loss -= saved
 		add_fx(1.0, "Hộ Sơn Trận chặn %d!" % saved, C_BLUE, 0.0, true, true, 1.0)
 		note("Hộ Sơn Trận: lần thua này chỉ mất %d linh mạch (chặn %d)." % [loss, saved])
+	if loss > 0:
+		loss = maxi(1, loss - int(g.shop.eff("vein_loss_minus")))
 	g.veins -= loss
 	veins_lost = loss
 	if loss > 0:

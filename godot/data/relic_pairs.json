@@ -1,0 +1,16 @@
+{
+  "pairs": [
+    {"id":"tai_nguyen","a":"tu_linh_tran","b":"tu_bao_bon","name":"Tài Nguyên Quảng Tiến","effects":[{"stat":"interest_cap_add","value":3}],"desc":"Trần lãi +3"},
+    {"id":"cuong_nhu","a":"huyen_thiet_lenh","b":"thanh_moc_tam","name":"Cương Nhu Tương Tế","effects":[{"stat":"atk_pct","value":5},{"stat":"hp_pct","value":5}],"desc":"+5% công, +5% máu cả đội"},
+    {"id":"kiem_phong","a":"kiem_y_phu","b":"phong_hanh_ngoc","name":"Kiếm Phong","effects":[{"stat":"atk_pct","value":15,"sect":"kiem"}],"desc":"+15% công Kiếm tu"},
+    {"id":"kim_than","a":"kim_cang_phu","b":"thiet_giap_phien","name":"Kim Thân","effects":[{"stat":"dr_pct","value":10,"sect":"the"}],"desc":"Thể tu giảm 10% sát thương nhận"},
+    {"id":"loi_dong","a":"loi_an","b":"thien_loi_chung","name":"Lôi Động Cửu Thiên","effects":[{"stat":"tk_cd_sect_s","value":1,"sect":"loi"}],"desc":"Tuyệt kĩ Lôi tu −1 s hồi chiêu"},
+    {"id":"dan_dao","a":"dan_huong_phu","b":"ngoc_tinh_binh","name":"Đan Đạo","effects":[{"stat":"pill_buff_pct","value":15}],"desc":"Đan buff mạnh thêm 15%"},
+    {"id":"thu_tran","a":"linh_thu_phu","b":"tran_ky","name":"Thú Trận","effects":[{"stat":"atk_pct","value":10,"sect":"thu"},{"stat":"hp_pct","value":10,"sect":"thu"},{"stat":"atk_pct","value":10,"sect":"tran"},{"stat":"hp_pct","value":10,"sect":"tran"}],"desc":"Ngự Thú sư và Trận sư +10% công và máu"},
+    {"id":"thien_co","a":"co_quan_phu","b":"bat_quai_la_ban","name":"Thiên Cơ","effects":[{"stat":"reroll_add","value":1}],"desc":"Thêm 1 lượt Cải vận mỗi đợt"},
+    {"id":"dinh_menh","a":"luyen_hu_dinh","b":"bat_quai_la_ban","name":"Định Mệnh","effects":[{"stat":"spin_discount_pct","value":10}],"desc":"Thêm −10% giá chiêu mộ"},
+    {"id":"luan_chuyen","a":"ngu_hanh_chau","b":"thai_cuc_do","name":"Ngũ Hành Luân Chuyển","effects":[{"stat":"khac_dmg_pct","value":15}],"desc":"Thêm +15% sát thương khắc hành"},
+    {"id":"tam_loi","a":"tinh_tam_huong","b":"thien_loi_chung","name":"Tâm Lôi","effects":[{"stat":"tk_cd_pct","value":5}],"desc":"Thêm −5% hồi chiêu tuyệt kĩ"},
+    {"id":"dan_thanh","a":"ket_dan_bao_luc","b":"kim_dan_lo","name":"Đan Thành","effects":[{"stat":"wave_pts_low","value":1}],"desc":"Kim Đan Lô tăng cho 2 đệ tử"}
+  ]
+}

@@ -59,7 +59,7 @@ Tu vi/cảnh giới tông môn, điểm truyền thừa, loadout, zoom/minimap/t
 
 - `ONLY_ROWS` khi cả bàn cùng một môn: không test nào đặt núm này.
 - Phế bỏ +2 × tu vi (`discard_value`): spec Phường Thị §6 yêu cầu, chưa có test.
-- `heal_pct` (Đan Hương Phù): code đọc ở `game.gd:222` nhưng chưa có test.
+- `heal_pct` (Ngọc Liên Đài): code đọc ở `game.gd:222` nhưng chưa có test.
 - Bị động: spec §10 đòi test mỗi kiểu ở Lv1/Lv3/Lv5, cùng/khác môn, chạy lại cùng seed; `passive_test.gd` mới test khoảng một mốc mỗi kiểu → làm một phần.
 - Spec layout §9: chụp màn 1280×720; `ui_shot.gd` chỉ chụp 1920×1080. Kéo/thả sau khi phóng sân chưa thử tay.
 - Chưa xác minh: kiểm tra va chạm trần ở `cay-ky-nang-dac-ta.md` (spec bị động §9).

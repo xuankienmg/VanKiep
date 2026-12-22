@@ -158,7 +158,10 @@ static func items() -> Array:
 	for it in j.items + rj.relics:
 		var icon = null
 		var idx: int = UiPlay.SHOP_ART_IDS.find(it.id)
-		if UiPlay.BREAK_PILL_ART.has(it.id):
+		if UiPlay.RELIC_ICONS.has(it.id):
+			var art: Array = UiPlay.RELIC_ICONS[it.id]
+			icon = _img("img/items/%s.png" % it.id, art[0].resource_path, art[1])
+		elif UiPlay.BREAK_PILL_ART.has(it.id):
 			icon = _img("img/items/%s.png" % it.id, UiPlay.BREAK_PILL_ART[it.id].resource_path)
 		elif idx >= 0:
 			var col: int = idx % 5

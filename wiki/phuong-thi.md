@@ -1,6 +1,6 @@
 <script setup>
 import items from './data/items.json'
-const rows = items.map(i => ({ ...i, gia: i.price + ' linh thạch' }))
+const rows = items.map(i => ({ ...i, gia: i.rarity === 'Hỗn Độn' ? 'Thưởng boss đợt 20' : i.price + ' linh thạch' }))
 </script>
 
 # Phường Thị

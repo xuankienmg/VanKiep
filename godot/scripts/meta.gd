@@ -16,6 +16,7 @@ var paid: Dictionary = {}
 ## Thông báo hoàn điểm khi nạp hồ sơ (cây đổi phiên bản); màn chính hiện một lần rồi xoá.
 var refund_notes: Array = []
 var save_path := SAVE_PATH
+var relic_pairs_seen: Array = []
 var presets: Dictionary = {}
 var target := ""
 var peak := 0
@@ -45,6 +46,8 @@ func load_profile() -> void:
 		return
 	if typeof(d.get("presets")) == TYPE_DICTIONARY:
 		presets = d.presets
+	if d.get("relic_pairs_seen") is Array:
+		relic_pairs_seen = d.relic_pairs_seen
 	target = str(d.get("target", ""))
 	if not nodes.has(target) or is_soon(target):
 		target = ""
@@ -112,12 +115,18 @@ func run_mods() -> Dictionary:
 	return Paths.configure(self,way,trials,variant,ultimate)
 
 
+func discover_pair(id: String) -> void:
+	if not relic_pairs_seen.has(id):
+		relic_pairs_seen.append(id)
+		save_profile()
+
+
 func save_profile() -> void:
 	_sync_choices()
 	if save_path == "":
 		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid, "presets": presets, "target": target, "peak": peak, "way":way, "trials":trials, "ultimate":ultimate, "variant":variant}))
+	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid, "presets": presets, "target": target, "peak": peak, "way":way, "trials":trials, "ultimate":ultimate, "variant":variant, "relic_pairs_seen":relic_pairs_seen}))
 
 
 func is_owned(id: String) -> bool:

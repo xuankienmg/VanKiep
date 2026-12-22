@@ -6,6 +6,19 @@ const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
 
+
+static func relic_tip(relics, id: String, seen: Array) -> String:
+	var it: Dictionary = Shop.item(id)
+	var tip := "%s · %s\n%s" % [it.name, VK.RELIC_TIER[int(it.tier)].name, it.desc]
+	for p in Shop.Relics.pairs_of(id):
+		var other: String = p.b if p.a == id else p.a
+		var active: bool = relics.has(id) and relics.has(other)
+		if not active and not seen.has(p.id):
+			tip += "\nCộng hưởng: ???"
+		else:
+			tip += "\n%sCộng hưởng với %s · %s: %s" % ["✦ " if active else "", Shop.item(other).name, p.name, p.desc]
+	return tip
+
 ## Hệ toạ độ vẽ của sân (battle_view.gd): giữ nguyên, chỉ phóng cả khung.
 const FIELD_W := 900.0
 const FIELD_H := 380.0

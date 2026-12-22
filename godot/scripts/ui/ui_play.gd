@@ -433,8 +433,11 @@ func _build_play() -> void:
 	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
 	field_wrap.add_child(field_btns)
 	# thanh cổ vật: nổi ở góc trên trái của sân (đặt chỗ trong _fit_field); hover xem chi tiết
-	p_relics = HBoxContainer.new()
-	p_relics.add_theme_constant_override("separation", 5)
+	p_relics = GridContainer.new()
+	p_relics.columns = 12
+	p_relics.mouse_filter = MOUSE_FILTER_IGNORE
+	p_relics.add_theme_constant_override("h_separation", 4)
+	p_relics.add_theme_constant_override("v_separation", 4)
 	p_relics.custom_minimum_size.y = RELIC_ICON
 	field_wrap.add_child(p_relics)
 	btn_go = primary(btn("⚔  Vào trận", start_battle), Color(0.9, 0.7, 0.32))
@@ -698,13 +701,16 @@ func _reveal_bag_card(index: int) -> void:
 	scroll.ensure_control_visible.call_deferred(bag_list.get_child(index))
 
 
-func _buy_shop_item(index: int, shelf_name := "counter") -> void:
+func _buy_shop_item(index: int, shelf_name := "counter", card: Control = null) -> void:
 	if rolling or not G.shop.buy(G, index, shelf_name):
 		return
+	var bought_id: String = G.shop.shelf(shelf_name)[index].id
+	var origin := card.get_global_rect().get_center() if card != null else get_global_mouse_position()
 	var breakthrough := shelf_name == "counter" and Game.BREAK_PILL.has(G.shop.slots[index].id)
 	if breakthrough:
 		dock_tab = "bag"
 	render_play()
+	_fly_relic(bought_id, origin)
 	if breakthrough:
 		_reveal_bag_card(G.shop.bag.size() - 1)
 
@@ -1049,35 +1055,65 @@ func _render_bag() -> void:
 
 
 ## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
-const RELIC_ICON := 34 # cỡ ô biểu tượng trên thanh cổ vật
-const RELIC_BAR_MAX := 14 # quá số này thì ô cuối ghi "+N"
+const RELIC_ICON := 40 # cỡ ô biểu tượng trên thanh cổ vật
+var relic_nodes := {}
 
 
 ## Thanh cổ vật (góc trên trái, dưới linh mạch): cổ vật viền màu phẩm, rồi bùa đang hiệu lực viền xám; hover xem chi tiết.
 func _render_relic_bar() -> void:
 	clear(p_relics)
+	relic_nodes.clear()
 	var items: Array = []
 	for id in G.shop.relics.owned:
 		var it: Dictionary = Shop.item(id)
 		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
-		items.append({"id": id, "col": tier.color, "tip": "%s · %s\n%s" % [it.name, tier.name, it.desc]})
+		items.append({"id": id, "col": tier.color, "tip": PlayUI.relic_tip(G.shop.relics, id, meta.relic_pairs_seen)})
 	for a in G.shop.active:
 		items.append({"id": a.id, "col": Color(0.6, 0.58, 0.52), "tip": "%s\n%s" % [_active_label(a), Shop.item(a.id).desc]})
 	p_relics.visible = not items.is_empty()
-	var more := items.size() - RELIC_BAR_MAX
-	for i in mini(items.size(), RELIC_BAR_MAX if more <= 0 else RELIC_BAR_MAX - 1):
-		p_relics.add_child(_relic_icon(items[i].id, items[i].col, items[i].tip, RELIC_ICON))
-	if more > 0:
-		var rest := items.slice(RELIC_BAR_MAX - 1)
-		var mp := PanelContainer.new()
-		mp.add_theme_stylebox_override("panel", box(Color(0.12, 0.09, 0.06), C_GOLD, 1, 4, 2))
-		mp.custom_minimum_size = Vector2(RELIC_ICON, RELIC_ICON)
-		mp.tooltip_text = "\n\n".join(rest.map(func(x): return x.tip))
-		var ml := label("+%d" % rest.size(), 11, C_GOLD)
-		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ml.mouse_filter = MOUSE_FILTER_IGNORE
-		mp.add_child(ml)
-		p_relics.add_child(mp)
+	for item in items:
+		var icon := _relic_icon(item.id, item.col, item.tip, RELIC_ICON)
+		p_relics.add_child(icon)
+		if G.shop.relics.has(item.id):
+			relic_nodes[item.id] = icon
+			icon.mouse_entered.connect(_highlight_pair.bind(item.id, true))
+			icon.mouse_exited.connect(_highlight_pair.bind(item.id, false))
+	p_relics.reset_size()
+
+
+func _highlight_pair(id: String, enabled: bool) -> void:
+	for pair in Shop.Relics.pairs_of(id):
+		var other: String = pair.b if pair.a == id else pair.a
+		if relic_nodes.has(other):
+			relic_nodes[other].modulate = Color(1.55, 1.4, 1.1) if enabled else Color.WHITE
+
+
+func _fly_relic(id: String, origin: Vector2) -> void:
+	if not relic_nodes.has(id):
+		return
+	var target: Control = relic_nodes[id]
+	await get_tree().process_frame
+	if not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	var ghost := TextureRect.new()
+	ghost.texture = _shop_item_icon(id)
+	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ghost.mouse_filter = MOUSE_FILTER_IGNORE
+	ghost.size = Vector2.ONE * RELIC_ICON
+	ghost.z_index = 100
+	add_child(ghost)
+	ghost.global_position = origin - ghost.size * 0.5
+	var flight := ghost.create_tween()
+	flight.tween_property(ghost, "global_position", target.global_position, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flight.tween_callback(ghost.queue_free)
+	flight.tween_callback(func():
+		if not is_instance_valid(target) or not target.is_inside_tree():
+			return
+		_highlight_pair(id, true)
+		target.modulate = Color(1.8, 1.6, 1.3)
+		var flash := target.create_tween()
+		flash.tween_property(target, "modulate", Color.WHITE, 0.35)
+		flash.tween_callback(_highlight_pair.bind(id, false)))
 
 
 ## Ô biểu tượng cổ vật: nền tối, viền màu phẩm, ảnh món (thiếu ảnh thì chữ glyph), tooltip chi tiết.
@@ -1089,6 +1125,16 @@ func _relic_icon(id: String, col: Color, tip: String, size_px: int) -> Control:
 	p.mouse_filter = MOUSE_FILTER_STOP
 	var tex := _shop_item_icon(id)
 	if tex != null:
+		var tier := int(Shop.item(id).get("tier", 0))
+		if tier > 0:
+			var frame := ColorRect.new()
+			frame.mouse_filter = MOUSE_FILTER_IGNORE
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://assets/fx/shader/relic_frame.gdshader")
+			mat.set_shader_parameter("tier", tier)
+			mat.set_shader_parameter("tint", col)
+			frame.material = mat
+			p.add_child(frame)
 		var tr := TextureRect.new()
 		tr.texture = tex
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1101,12 +1147,21 @@ func _relic_icon(id: String, col: Color, tip: String, size_px: int) -> Control:
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		gl.mouse_filter = MOUSE_FILTER_IGNORE
 		p.add_child(gl)
+	if Shop.item(id).kind == "co_vat" and G.shop.relics.matches_owned(id):
+		var star := label("✦", 14, Color("ffdc64"))
+		star.add_theme_color_override("font_outline_color", Color("382007"))
+		star.add_theme_constant_override("outline_size", 4)
+		star.size_flags_horizontal = SIZE_SHRINK_END
+		star.size_flags_vertical = SIZE_SHRINK_BEGIN
+		star.mouse_filter = MOUSE_FILTER_IGNORE
+		p.add_child(star)
 	return p
 
 
 ## Bảng chọn cổ vật thưởng boss (giữa màn): bấm một thẻ để nhận; không có nút bỏ qua.
 func _render_relic_pick() -> bool:
 	var offer: Array = G.shop.relic_offer
+	var version: int = G.shop.offer_ver
 	if offer.is_empty():
 		return false
 	var title := heading("✦   CHIẾN LỢI PHẨM   ✦", 26)
@@ -1132,7 +1187,7 @@ func _render_relic_pick() -> bool:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		card.add_child(v)
-		var ic := _relic_icon(rid, tier.color, "", 64)
+		var ic := _relic_icon(rid, tier.color, PlayUI.relic_tip(G.shop.relics, rid, meta.relic_pairs_seen), 64)
 		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
 		v.add_child(ic)
 		var nm := label(it.name, 17, C_INK)
@@ -1146,9 +1201,11 @@ func _render_relic_pick() -> bool:
 		d.size_flags_vertical = SIZE_EXPAND_FILL
 		v.add_child(d)
 		var b := btn("Chọn", func():
-			if G == run_g and G.choose_relic(rid):
+			if G == run_g and G.choose_relic(rid, version):
 				sfx.play("unlock")
+				var origin := ic.get_global_rect().get_center()
 				render_play()
+				_fly_relic(rid, origin)
 				bview.show_banner("Nhận cổ vật · " + it.name, tier.color, 1.4))
 		primary(b)
 		b.focus_mode = FOCUS_NONE
@@ -1292,7 +1349,7 @@ func _empty_roster_shop() -> void:
 		var item := Shop.item(slot.id)
 		var offer := btn(item.name, _set_dock_tab.bind("shop"))
 		offer.icon = _shop_item_icon(slot.id)
-		if item.kind == "co_vat": # cổ vật chưa có ảnh: chữ glyph thay ảnh
+		if item.kind == "co_vat" and offer.icon == null:
 			offer.text = "%s\n%s" % [item.get("glyph", "◆"), item.name]
 		offer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		offer.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -1420,7 +1477,7 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	return pc
 
 
-## "Kiếm Ý Phù", "Cuồng Phong Phù (2 trận)", "Nhất Môn Phù · Kiếm (3 lần quay)".
+## "Bích Tiêu Kiếm", "Cuồng Phong Phù (2 trận)", "Nhất Môn Phù · Kiếm (3 lần quay)".
 func _active_label(a: Dictionary) -> String:
 	var it: Dictionary = Shop.item(a.id)
 	var t: String = it.name
@@ -1753,6 +1810,9 @@ func start_run() -> void:
 	if m.get("choose_starter_sect", false): # ◇ Truyền Nhân: môn chọn ở màn chính
 		m["starter_sect"] = starter_sect if starter_sect != "" else "the"
 	G = Game.new(randi() % 1000000, m)
+	G.shop.relics.pair_activated.connect(meta.discover_pair)
+	for pair in G.shop.relics.active_pairs():
+		meta.discover_pair(pair.id)
 	bview.game = G
 	bview.battle = null
 	bview.banner_t = 0.0
@@ -1938,10 +1998,57 @@ const SHOP_ART_X := [0, 300, 565, 835, 1120, 1402]
 const SHOP_ART_Y := [0, 285, 565, 829, 1122]
 
 
-## Ảnh món trong atlas Phường Thị; cổ vật không dùng ảnh cũ (trả null) — hiện chữ glyph qua _relic_icon tới khi có bộ ảnh mới.
+
+
+
+const RELIC_ART = preload("res://assets/shop/relics.png")
+const RELIC_ART_2 = preload("res://assets/shop/relics_2.png")
+const RELIC_ART_3 = preload("res://assets/shop/relics_3.png")
+const RELIC_ICONS := {
+	"kiem_y_phu": [RELIC_ART, Rect2(10, 2, 418, 433)],
+	"kim_cang_phu": [RELIC_ART, Rect2(431, 0, 400, 435)],
+	"loi_an": [RELIC_ART, Rect2(840, 0, 410, 429)],
+	"dan_huong_phu": [RELIC_ART, Rect2(3, 440, 412, 374)],
+	"tu_linh_tran": [RELIC_ART, Rect2(418, 440, 412, 370)],
+	"luyen_hu_dinh": [RELIC_ART, Rect2(843, 430, 400, 382)],
+	"huyen_thiet_lenh": [RELIC_ART, Rect2(22, 814, 400, 440)],
+	"thanh_moc_tam": [RELIC_ART, Rect2(405, 812, 410, 442)],
+	"bat_quai_la_ban": [RELIC_ART, Rect2(826, 815, 428, 439)],
+	"linh_thu_phu": [RELIC_ART_2, Rect2(0, 0, 362, 357)],
+	"tran_ky": [RELIC_ART_2, Rect2(362, 0, 362, 357)],
+	"co_quan_phu": [RELIC_ART_2, Rect2(724, 0, 362, 357)],
+	"ngu_de_tien": [RELIC_ART_2, Rect2(1086, 0, 362, 357)],
+	"thiet_giap_phien": [RELIC_ART_2, Rect2(0, 357, 362, 356)],
+	"phong_hanh_ngoc": [RELIC_ART_2, Rect2(362, 357, 362, 356)],
+	"ngu_hanh_chau": [RELIC_ART_2, Rect2(724, 357, 362, 356)],
+	"tinh_tam_huong": [RELIC_ART_2, Rect2(1086, 357, 362, 356)],
+	"ho_son_dai_tran": [RELIC_ART_2, Rect2(0, 713, 362, 373)],
+	"tu_bao_bon": [RELIC_ART_2, Rect2(362, 713, 362, 373)],
+	"ngoc_tinh_binh": [RELIC_ART_2, Rect2(724, 713, 362, 373)],
+	"chieu_hien_lenh": [RELIC_ART_2, Rect2(1086, 713, 362, 373)],
+	"ket_dan_bao_luc": [RELIC_ART_3, Rect2(10, 0, 350, 353)],
+	"huyet_ngoc_boi": [RELIC_ART_3, Rect2(376, 0, 348, 356)],
+	"thien_loi_chung": [RELIC_ART_3, Rect2(723, 0, 344, 338)],
+	"van_ly_phu_do": [RELIC_ART_3, Rect2(1070, 0, 378, 335)],
+	"thiet_ky_lan": [RELIC_ART_3, Rect2(10, 353, 350, 343)],
+	"thai_cuc_do": [RELIC_ART_3, Rect2(364, 356, 356, 348)],
+	"pha_quan_kiem": [RELIC_ART_3, Rect2(727, 337, 344, 362)],
+	"kim_dan_lo": [RELIC_ART_3, Rect2(1080, 335, 368, 373)],
+	"cuu_thien_thap": [RELIC_ART_3, Rect2(0, 696, 364, 390)],
+	"hon_don_chung": [RELIC_ART_3, Rect2(362, 705, 363, 381)],
+	"ban_co_phu": [RELIC_ART_3, Rect2(728, 700, 370, 386)],
+}
+
+
 func _shop_item_icon(id: String) -> Texture2D:
 	if Shop.item(id).kind == "co_vat":
-		return null
+		if not RELIC_ICONS.has(id):
+			return null
+		var relic := AtlasTexture.new()
+		relic.atlas = RELIC_ICONS[id][0]
+		relic.region = RELIC_ICONS[id][1]
+		relic.filter_clip = true
+		return relic
 	if BREAK_PILL_ART.has(id):
 		return BREAK_PILL_ART[id]
 	var index := SHOP_ART_IDS.find(id)
@@ -2045,7 +2152,7 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	card.size_flags_stretch_ratio = 1.0
 	card.custom_minimum_size.x = 96 if compact else 120
 	card.add_theme_stylebox_override("panel", skin("shop_ink_paper", 22, 9, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 9)))
-	card.tooltip_text = it.desc
+	card.tooltip_text = PlayUI.relic_tip(sh.relics, it.id, meta.relic_pairs_seen) if it.kind == "co_vat" else it.desc
 	var highlight: bool = needed.has(it.id) and not s.sold
 	if highlight:
 		card.add_theme_stylebox_override("panel", _pill_frame(false))
@@ -2063,8 +2170,8 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	details.add_theme_constant_override("separation", 6)
 	details.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(details)
-	if it.kind == "co_vat": # cổ vật: chữ glyph trên khung viền màu phẩm
-		var rart := _relic_icon(it.id, VK.RELIC_TIER[int(it.tier)].color, "", 28 if compact else 40)
+	if it.kind == "co_vat":
+		var rart := _relic_icon(it.id, VK.RELIC_TIER[int(it.tier)].color, card.tooltip_text, 28 if compact else 40)
 		rart.mouse_filter = MOUSE_FILTER_IGNORE
 		rart.size_flags_vertical = SIZE_SHRINK_CENTER
 		details.add_child(rart)
@@ -2123,7 +2230,7 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 		_gold_text(pin, sh.held == idx)
 		foot.add_child(pin)
 	var pr: int = sh.price(i, shelf_name)
-	var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx, shelf_name))
+	var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx, shelf_name, card))
 	primary(b, Color("923109") if highlight else Color(0.15, 0.24, 0.17), Color(1.0, 0.96, 0.84))
 	b.add_theme_font_override("font", hand_bold)
 	b.add_theme_font_size_override("font_size", 15 if compact else 18)

@@ -21,7 +21,7 @@ Spec: `docs/superpowers/specs/2026-12-07-vai-mon-phai-design.md`.
 
 Ngự Thú sư (`thu`, linh hồ), Trận sư (`tran`, trận pháp) và Khôi Lỗi sư (`khoi`, mộc ngẫu) đã có trong code: chỉ số `VK.SECT`, 3 thần thông `VK.SECT_ULTS`, tuyệt kĩ `VK.ACTIVES`, bị động, sprite. Ba môn này mở bằng nút `sect.unlock` của cây (`VK.available_sects`); bốn môn gốc là `VK.BASE_SECTS`. Còn thiếu:
 
-- **Phường Thị:** chưa có bùa riêng cho 3 môn mới trong `data/items.json` (4 môn gốc mỗi môn một bùa, vd Kiếm Ý Phù).
+- **Phường Thị:** chưa có cổ vật riêng cho 3 môn mới trong `data/relics.json` (4 môn gốc mỗi môn một cổ vật, vd Bích Tiêu Kiếm).
 - **Tài liệu:** `van-kiep-dac-ta.md`, `docs/balance.md`, `CLAUDE.md` (mục Kiến trúc) chưa nhắc 3 môn mới.
 - **Tranh thẻ:** Thiên Ti Khiên Hồn và Linh Hồ Ấn Hồn chưa có tranh, đang lùi về sprite của môn. Cần 4 file trong `godot/assets/skills/`: `khoi_khien_hon_cast.png`, `khoi_khien_hon_hoa_cast.png`, `thu_an_hon_cast.png`, `thu_an_hon_hoa_cast.png`. Có tranh thì xoá hai id khỏi `NO_CAST_ART` trong `tests/ui_test.gd`.
 - **Tranh thẻ bốn chiêu mới** (Thế Mệnh Khôi, Bạo Liệt Khôi, Nhân Thú Hợp Nhất, Phệ Linh) cũng chưa có: 8 file `<môn>_<chiêu>_cast.png` và `<môn>_<chiêu>_hoa_cast.png` với `khoi_the_menh`, `khoi_bao_liet`, `thu_hop_nhat`, `thu_phe_linh`; id cũng ở `NO_CAST_ART`.
