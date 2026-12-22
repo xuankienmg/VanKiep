@@ -175,7 +175,14 @@ func _init() -> void:
 		for v in b.vfx:
 			if String(v.kind).begins_with("tk_"):
 				tk_kinds[v.kind] = true
-	check(tk_kinds.size() == View.ACTIVE_FX.size() and tk_kinds.keys().all(func(k): return View.ACTIVE_FX.has(k)), "Mọi vfx tuyệt kĩ có mục ACTIVE_FX và ngược lại (%s)" % str(tk_kinds.keys()))
+	# Cảnh shader riêng không có sheet dự phòng.
+	check(tk_kinds.has("tk_thu_hong") and TkScene.OWNS.has("tk_thu_hong") and TkScene.OWNS.has("tk_thu_hong_echo"), "Cảnh nhận cả hai đàn linh thú")
+	for shader in ["linh_lang", "ngu_thu", "khoi_loi"]:
+		check(load("res://assets/fx/shader/%s.gdshader" % shader) is Shader, "Nạp shader " + shader)
+	for key in ["tk_thu_hong", "tk_linh_khe", "tk_ho_anh", "tk_an_hon", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_khien_hon"]:
+		check(tk_kinds.has(key) and TkScene.OWNS.has(key), "Cảnh shader nhận " + key)
+		tk_kinds.erase(key)
+	check(tk_kinds.size() == View.ACTIVE_FX.size() and tk_kinds.keys().all(func(k): return View.ACTIVE_FX.has(k)), "Mọi vfx tuyệt kĩ dùng sheet có mục ACTIVE_FX và ngược lại (%s)" % str(tk_kinds.keys()))
 	for kind in View.ACTIVE_FX:
 		for el in SkillVfx.EL_KEY:
 			var sht: Dictionary = SkillVfx.sheet(kind, el, "tk")

@@ -578,10 +578,12 @@ func _ncm_update() -> void:
 		var seen := {}
 		for i in range(battle.vfx.size() - 1, -1, -1):
 			var v = battle.vfx[i]
-			if v.kind != "nhuyen_can_mark":
+			if v.kind != "nhuyen_can_mark" and v.kind != "an_hon_mark":
 				continue
 			var e = v.get("ent")
-			if e == null or not e.alive or Actives.amp(e) <= 0.0 or seen.has(e.ord):
+			if e == null or not e.alive or seen.has(e.ord):
+				continue
+			if (Actives.mark_amp(e) if v.kind == "an_hon_mark" else Actives.amp(e)) <= 0.0:
 				continue
 			seen[e.ord] = true
 			live.append(v)
@@ -601,12 +603,60 @@ func _ncm_update() -> void:
 		var tr: float = float(e.row)
 		var sz: float = float(VK.ENEMY[e.type].size) * sc(tr) if VK.ENEMY.has(String(e.type)) else 88.0 * sc(tr)
 		var k := sz / 199.0
-		cr.visible = t >= 0.0
+		var amber: bool = v.kind == "an_hon_mark"
+		cr.visible = t >= 0.0 and not (amber and _tk_pending(e, "thu.an_hon"))
 		cr.size = Vector2(326, 374) * k
 		cr.position = Vector2(ex(float(e.pos)), gy(tr) - 0.32 * sz) - Vector2(163, 210) * k
 		var mt: ShaderMaterial = cr.material
 		mt.set_shader_parameter("age", t)
 		mt.set_shader_parameter("life", float(v.max))
+		mt.set_shader_parameter("gem_dy", 48.0 if amber and e.boss else 0.0)
+		mt.set_shader_parameter("main_col", Vector3(1.0, 0.56, 0.08) if amber else Vector3(0.65, 0.13, 1.0))
+		mt.set_shader_parameter("hot_col", Vector3(1.0, 0.8, 0.36) if amber else Vector3(1.0, 0.42, 0.84))
+		mt.set_shader_parameter("dark_col", Vector3(0.3, 0.13, 0.02) if amber else Vector3(0.18, 0.025, 0.32))
+
+
+## Cảnh ra chiêu skill đang diễn mà chưa tới lúc trúng yêu e: hình thường trực trên e phải chờ.
+func _tk_pending(e, skill: String) -> bool:
+	for s in _tk_scenes():
+		if s.id == skill and s.t < float(s.rel.get(_rkey(e), -1.0)):
+			return true
+	return false
+
+
+## Thiên Ti Khiên Hồn: tơ ngọc nối các yêu cùng nhóm (e.kh_*) theo ord; loé khi san sát thương (e.kh_hit), mờ dần 0,3 s cuối.
+## Đang diễn cảnh ra chiêu thì tơ chờ tới lúc trúng (_tk_pending).
+func _kh_draw() -> void:
+	if battle == null:
+		return
+	var groups := {}
+	for e in battle.enemies:
+		if e.alive and float(e.get("kh_t", 0.0)) > 0.0 and not Actives.link_group(battle, e).is_empty():
+			if not groups.has(e.kh_id):
+				groups[e.kh_id] = []
+			groups[e.kh_id].append(e)
+	var jade := Color("56efe5")
+	for id in groups:
+		var g: Array = groups[id]
+		g.sort_custom(func(x, y): return x.ord < y.ord)
+		for i in g.size() - 1:
+			var x = g[i]
+			var y = g[i + 1]
+			if _tk_pending(x, "khoi.khien_hon") or _tk_pending(y, "khoi.khien_hon"):
+				continue
+			var left := minf(float(x.kh_t), float(y.kh_t))
+			var alpha := clampf((float(x.kh_dur) - left) / 0.2, 0.0, 1.0) * clampf(left / 0.3, 0.0, 1.0)
+			var hit := maxf(float(x.kh_hit), float(y.kh_hit))
+			var flash := clampf(1.0 - (float(battle.t) - hit) / 0.25, 0.0, 1.0) if hit >= 0.0 else 0.0
+			var p0 := Vector2(ex(float(x.pos)), gy(x.row) - 34.0 * sc(x.row))
+			var p1 := Vector2(ex(float(y.pos)), gy(y.row) - 34.0 * sc(y.row))
+			var side := (p1 - p0).orthogonal().normalized()
+			var pts := PackedVector2Array()
+			for j in 13:
+				var k := j / 12.0
+				pts.append(p0.lerp(p1, k) + side * sin(k * PI) * sin(clock * 5.0 + k * 7.0) * 4.0)
+			draw_polyline(pts, Color(jade, alpha * (0.22 + 0.3 * flash)), 5.0 + 3.0 * flash, true)
+			draw_polyline(pts, Color(jade.lightened(0.45), alpha * (0.7 + 0.3 * flash)), 1.4 + flash, true)
 
 
 ## Tụ Linh Phản Sát (Hoá Tụ Linh, output/tu-linh-phan-sat-demo-v1, shader tu_linh_drain): vfx "tu_linh_drain" (ent = yêu bị hút,
@@ -1582,6 +1632,10 @@ func _xf(_pos: Vector2, _rot := 0.0, _scl := Vector2.ONE) -> void:
 
 func _rkey(_f) -> String:
 	return ""
+
+
+func _tk_scenes() -> Array:
+	return []
 
 
 func font() -> Font:

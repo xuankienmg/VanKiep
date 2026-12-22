@@ -1,23 +1,23 @@
 [
   {
     "id": "thu.thu_hong",
-    "name": "Sơn Lâm Hống",
+    "name": "Vạn Thú Bôn Tập",
     "sect": "thu",
     "cd": 7.0,
     "first": 3.0,
-    "text": "CD 6,3s · Yêu trong bán kính 3,2 ô chịu 9,8 sát thương × hệ số tu vi và choáng 0,6 giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi. · Gọi thêm linh hồ trong 5 giây.",
-    "hoa_name": "Bách Thú Tranh Minh",
-    "hoa_text": "Sau 0,6 giây, gầm lần nữa, gây 50% sát thương lần đầu và choáng 0,4 giây."
+    "text": "CD 6,3s · Đàn linh thú lao thẳng 3,2 ô về phía trước trên dải rộng 2,2 ô, gây 9,8 sát thương × hệ số tu vi, choáng 0,6 giây và đẩy lùi yêu thường. Boss chỉ choáng nửa thời gian. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Vạn Thú Triều Tông",
+    "hoa_text": "Sau 0,6 giây, đàn thú thứ hai lao qua cùng đường, gây 50% sát thương và choáng 0,4 giây."
   },
   {
     "id": "thu.linh_khe",
-    "name": "Linh Khế",
+    "name": "Thu Phục",
     "sect": "thu",
     "cd": 10.0,
     "first": 3.0,
-    "text": "CD 9s · Buff cho 2 đồng đội có công cao nhất trong bán kính 3 ô. Họ nhận +53% công và +31% tốc đánh trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
-    "hoa_name": "Đồng Tâm Vạn Thú",
-    "hoa_text": "Người nhận buff hồi 2% máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính 1,5 ô và kéo dài nửa thời gian."
+    "text": "CD 9s · Có 60% cơ hội thu phục yêu thường gần nhất trong 3 ô. Yêu chiến đấu cho mình 6 giây rồi trở về phe địch nếu còn sống. Thất bại vẫn hồi chiêu.",
+    "hoa_name": "Ngự Thú Chân Ấn",
+    "hoa_text": "Tăng xác suất thu phục cơ bản lên 80%, tối đa 90%."
   },
   {
     "id": "thu.ho_anh",
@@ -25,9 +25,19 @@
     "sect": "thu",
     "cd": 6.5,
     "first": 2.0,
-    "text": "CD 5,85s · Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng 3,64 lần công. · Gọi thêm linh hồ trong 5 giây.",
-    "hoa_name": "Cửu Vĩ Phân Thân",
-    "hoa_text": "Giáng 3 kiếm lên tối đa 3 yêu nhiều máu nhất. Mỗi kiếm gây 55% sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với 35% sát thương gốc."
+    "text": "CD 5,85s · Lệnh cho linh hồ vồ yêu ít máu nhất, gây 3,64 lần công và tập trung săn mục tiêu đó trong 4 giây. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Cửu Vĩ Truy Sát",
+    "hoa_text": "Linh hồ săn đuổi trong 6 giây, đòn thường khi săn gây thêm 50% sát thương."
+  },
+  {
+    "id": "thu.an_hon",
+    "name": "Linh Hồ Ấn Hồn",
+    "sect": "thu",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 8,1s · Linh hồ vồ yêu nhiều máu nhất trong tầm đánh mở rộng thêm 2 ô, ưu tiên boss, gây sát thương bằng 1,82 lần công. Mục tiêu chịu thêm 18% sát thương từ mọi nguồn trong 5 giây. · Gọi thêm linh hồ trong 5 giây.",
+    "hoa_name": "Truy Hồn Ấn",
+    "hoa_text": "Khi mục tiêu chết, ấn nhảy sang yêu khác trong 3 ô với thời gian còn lại."
   },
   {
     "id": "tran.phong_an",
@@ -61,23 +71,23 @@
   },
   {
     "id": "khoi.thien_ti",
-    "name": "Thiên Ti Dẫn",
+    "name": "Thiết Giáp Vệ",
     "sect": "khoi",
     "cd": 7.0,
     "first": 3.0,
-    "text": "CD 6,3s · Đánh tối đa 4 yêu trong tầm, gây 11,2 sát thương × hệ số tu vi và làm chậm 40% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần. · Mộc ngẫu bắn thêm 3 phát.",
-    "hoa_name": "Vạn Tuyến Liên Hoàn",
-    "hoa_text": "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Chỉ lan một lần."
+    "text": "CD 6,3s · Gọi hộ vệ tuyến đầu, thu hút yêu thường trong 2 ô trong 8 giây. Máu bằng 168% máu tối đa của chủ, mỗi đòn gây 63% công của chủ. Gọi lại sẽ thay thế con cũ.",
+    "hoa_name": "Huyền Giáp Thần Vệ",
+    "hoa_text": "Tăng máu hộ vệ thêm 50%."
   },
   {
     "id": "khoi.lien_no",
-    "name": "Liên Hoàn Nỗ",
+    "name": "Liên Nỗ Khôi",
     "sect": "khoi",
     "cd": 9.0,
     "first": 4.0,
-    "text": "CD 8,1s · Phóng 6 đạo kiếm khí xa hơn tầm đánh 1 ô. Mỗi đạo gây sát thương bằng 0,7 lần công và xuyên tới một yêu phía sau, gây 50% sát thương ban đầu. · Mộc ngẫu bắn thêm 3 phát.",
+    "text": "CD 8,1s · Gọi xạ thủ tuyến sau, bắn mỗi 0,7 giây trong 8 giây. Máu bằng 70% máu tối đa của chủ, mỗi đòn gây 119% công của chủ. Gọi lại sẽ thay thế con cũ.",
     "hoa_name": "Xuyên Vân Nỗ",
-    "hoa_text": "Dồn 6 đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp 2 lần nếu cả 6 đạo đều trúng."
+    "hoa_text": "Tăng hệ số sát thương mỗi phát lên 130% công trước các hệ số tăng lực."
   },
   {
     "id": "khoi.co_quan",
@@ -85,9 +95,19 @@
     "sect": "khoi",
     "cd": 8.0,
     "first": 3.0,
-    "text": "CD 7,2s · Dựng kiếm trận bán kính 1,7 ô trong 3 giây. Cứ 0,3 giây, chém một yêu với sát thương bằng 0,59 lần công. Yêu trong trận bị làm chậm 30%. · Mộc ngẫu bắn thêm 3 phát.",
-    "hoa_name": "Thiên La Cơ Trận",
-    "hoa_text": "Kiếm trận đi theo mục tiêu và có bán kính gấp 0,85 lần. Khi mục tiêu bị hạ, trận đứng yên."
+    "text": "CD 7,2s · Trong 5 giây, toàn bộ khôi lỗi phe ta, kể cả con mới gọi, tăng 42% công và giảm 25% sát thương nhận vào.",
+    "hoa_name": "Thiên Cơ Đại Trận",
+    "hoa_text": "Kéo dài 7 giây, giảm 40% sát thương nhận vào."
+  },
+  {
+    "id": "khoi.khien_hon",
+    "name": "Thiên Ti Khiên Hồn",
+    "sect": "khoi",
+    "cd": 9.0,
+    "first": 3.0,
+    "text": "CD 8,1s · Nối tơ tối đa 3 yêu gần nhất trong tầm, gây sát thương bằng 84% công cho mỗi con. Trong 4 giây, khi một yêu bị nối trúng đòn, các yêu còn lại chịu 30% sát thương đó. Boss chỉ chịu một nửa phần san.",
+    "hoa_name": "Vạn Ti Đoạn Mệnh",
+    "hoa_text": "Nối tối đa 5 yêu. Khi một yêu bị nối chết, các yêu còn lại choáng 0,5 giây. Boss chỉ choáng nửa thời gian."
   },
   {
     "id": "the.su_tu_hong",

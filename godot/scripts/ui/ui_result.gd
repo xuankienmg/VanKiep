@@ -314,6 +314,10 @@ func _buff_title(id: String, tk: String) -> String:
 				"guard": "Tăng lượng giáp",
 				"heal_array": "Tăng lượng máu hồi",
 				"buff": "Tăng công và tốc đánh",
+				"puppet": "Tăng máu và sát thương khôi lỗi",
+				"overdrive": "Tăng công cho khôi lỗi",
+				"soul_link": "Tăng sát thương và phần san",
+				"tame": "Tăng xác suất thu phục",
 				"debuff": "Tăng mức suy yếu",
 			}.get(kind, "Tăng sát thương tuyệt kỹ")
 		"area":
@@ -322,6 +326,12 @@ func _buff_title(id: String, tk: String) -> String:
 				"net": "Đánh thêm một mục tiêu",
 				"smite": "Mở rộng vùng sét lan",
 				"buff": "Buff thêm một đồng đội",
+				"soul_link": "Nối thêm một yêu",
+				"mark": "Kéo dài ấn",
+				"tame": "Tăng tầm thu phục",
+				"puppet": "Kéo dài triệu hồi",
+				"overdrive": "Kéo dài cường hóa",
+				"stampede": "Tăng quãng đường đàn thú lao tới",
 				"roar": "Mở rộng phạm vi tác động",
 			}.get(kind, "Tăng phạm vi và thời gian")
 	return Actives.buff_name(id)
@@ -464,7 +474,10 @@ func _skill_art(id: String) -> Texture2D:
 
 const EncounterPose = preload("res://scripts/tk_scene.gd")
 const ENCOUNTER_TYPES := {
-	"roar": ["Choáng diện rộng", "ffbc74"], "guard": ["Phòng thủ", "80d6ff"],
+	"soul_link": ["Nối tơ", "68e1dc"], "mark": ["Đánh dấu", "ffbc74"],
+	"puppet": ["Triệu hồi", "e7b870"], "overdrive": ["Cường hóa khôi lỗi", "68e1dc"],
+	"hunt": ["Lệnh truy sát", "ff91bd"], "tame": ["Đổi phe 6 giây", "76efbb"],
+	"stampede": ["Đàn thú xung phong", "ffbc74"], "roar": ["Choáng diện rộng", "ffbc74"], "guard": ["Phòng thủ", "80d6ff"],
 	"dash": ["Đẩy lùi", "ff9581"], "sky_strike": ["Đơn mục tiêu", "ffb36e"],
 	"sword_array": ["Làm chậm", "84d8d2"], "six_beams": ["Xuyên phá", "b7b1ff"],
 	"net": ["Đa mục tiêu", "b1ccff"], "field": ["Khống chế", "c9a2ff"],

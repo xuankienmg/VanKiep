@@ -29,12 +29,14 @@ const ARTS := ["chuong_an", "kiem_sao_bang", "phu_tich_ta", "may_loi", "huong_ho
 const POSE := {
 	"thu.thu_hong": ["../characters/ngu_thu", 0.4, 1.75, null, 0.04, 6.0],
 	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.an_hon": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
 	"thu.ho_anh": ["../characters/ngu_thu", 0.28, 1.45, Vector2(127, 10), 0.04, 4.0],
 	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
 	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
 	"tran.huyen_mon": ["../characters/tran_su", 0.38, 1.0, Vector2(224, 70), 0.0, 0.0],
 	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
 	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(213, 82), 0.04, 0.0],
+	"khoi.khien_hon": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
 	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(170, 36), 0.04, 0.0],
 	"the.su_tu_hong": ["the_gam", 0.4, 1.75, null, 0.04, 6.0],
 	"the.minh_vuong": ["the_an", 0.5, 5.0, null, 0.04, 0.0],
@@ -53,21 +55,21 @@ const POSE := {
 ## Điểm trúng (số sát thương hiện) và hết pha đóng băng, giây demo. wait: chờ sự kiện sim tại giây demo ấy
 ## (từ giây demo sim_from trận chạy chậm wait_k — trước đó đứng hẳn): "strike" = thiên lôi giáng (vfx tk_ngu_loi, sim tụ
 ## lôi 0,5 s), "beams" = hết 6 đạo Lục Mạch (mỗi đạo 0,1 s trận). Hết chờ thì đóng băng thêm after giây.
-# Cùng cơ chế dùng chung cảnh và tên sự kiện, vẫn lấy chỉ số, tư thế từ chiêu gốc.
+# Chỉ ghép tên sự kiện mô phỏng. Cảnh giữ nguyên id tuyệt kĩ.
 const VISUAL := {
-	"thu.thu_hong": "the.su_tu_hong", "thu.linh_khe": "dan.dai_hoan", "thu.ho_anh": "kiem.luu_tinh",
 	"tran.phong_an": "loi.loi_tran", "tran.cam_lo": "dan.tu_linh", "tran.huyen_mon": "dan.nhuyen_can",
-	"khoi.thien_ti": "loi.tich_ta", "khoi.lien_no": "kiem.luc_mach", "khoi.co_quan": "kiem.dai_canh",
 }
 const TIMING := {
 	"thu.thu_hong": {"impact": 1.22, "end": 1.9},
 	"thu.linh_khe": {"impact": 1.28, "end": 1.65},
+	"thu.an_hon": {"impact": 1.28, "end": 1.65},
 	"thu.ho_anh": {"impact": 1.32, "end": 1.95},
 	"tran.phong_an": {"impact": 0.9, "end": 1.5},
 	"tran.cam_lo": {"impact": 1.02, "end": 1.5},
 	"tran.huyen_mon": {"impact": 1.05, "end": 1.5},
 	"khoi.thien_ti": {"impact": 1.18, "end": 1.75},
-	"khoi.lien_no": {"impact": 1.0, "end": 1.0, "wait": "beams", "wait_at": 1.0, "sim_from": 1.0, "wait_k": 0.8, "after": 0.4},
+	"khoi.lien_no": {"impact": 1.0, "end": 1.65},
+	"khoi.khien_hon": {"impact": 1.18, "end": 1.75},
 	"khoi.co_quan": {"impact": 0.95, "end": 1.5},
 	"the.su_tu_hong": {"impact": 1.22, "end": 1.9},
 	"the.minh_vuong": {"impact": 0.95, "end": 1.6},
@@ -85,7 +87,7 @@ const TIMING := {
 ## Kind vfx sim mà cảnh tự vẽ (bỏ đường phát cũ). Kind khác của lần ra chiêu (trận đồ, buff/khiên/khói bám người —
 ## kéo dài theo giờ sim) vẫn phát như cũ nhưng cảnh hẹn lúc hiện (OPEN, giây demo; mặc định ngay).
 const OPEN := {}
-const OWNS := ["tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
+const OWNS := ["tk_an_hon", "tk_khien_hon", "tk_linh_khe", "tk_ho_anh", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_thu_hong", "tk_thu_hong_echo", "tk_charge", "tk_su_tu_hong", "tk_minh_vuong_halo", "tk_minh_vuong_giap", "tk_dai_canh_tran", "tk_dai_canh_hit", "tk_loi_tran", "tk_khang_long_dash", "tk_khang_long_hit", "tk_luu_tinh", "tk_luc_mach",
 	"tk_tich_ta", "tk_ngu_loi_tu", "tk_ngu_loi", "tk_ngu_loi_lan", "tk_dai_hoan_orb", "tk_tu_linh_lap", "tk_nhuyen_can_rac",
 	"tk_dai_hoan", "tk_tu_linh", "tk_nhuyen_can"]
 
@@ -162,7 +164,6 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 		if tex != null:
 			poseq = {"tex": tex, "t0": float(q[1]) - SHIFT, "t1": float(q[2]) - SHIFT, "hand": q[3], "lean": float(q[4]), "hop": float(q[5])}
 			poseq.use_idle = use_idle
-	id = VISUAL.get(skill, skill)
 	if has_method("_s_" + skill.get_slice(".", 1)):
 		call("_s_" + skill.get_slice(".", 1))
 	for o in vfxs: # vfx không do cảnh vẽ (trận đồ, khiên, khói…): hẹn lúc hiện
@@ -176,9 +177,9 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 ## Tiến dt giây cảnh (dt_real: giờ thật cho ngưng khung). Đang chờ sự kiện sim thì t đứng ở wait_t, hiệu ứng vẫn chạy.
 # Chỉ tăng tốc đoạn trình diễn. Các nhịp duy trì vẫn theo đồng hồ trận.
 func intro_rate() -> float:
-	if id.begins_with("dan.") or a.sect == "tran":
+	if a.sect in ["dan", "tran"] or id == "thu.linh_khe":
 		return 4.6
-	return 3.4 if id == "loi.tich_ta" else 3.0
+	return 3.4 if id in ["loi.tich_ta", "khoi.thien_ti"] else 3.0
 
 
 func advance(dt: float, dt_real: float) -> void:
@@ -203,6 +204,10 @@ func advance(dt: float, dt_real: float) -> void:
 			_beam(v)
 	for f in fx:
 		f.age = float(f.age) + (dt_real if f.get("is_st", false) else d)
+		if f.has("quad") and is_instance_valid(f.quad):
+			f.quad.visible = f.age < f.life
+			if f.quad.visible:
+				f.update.call(f.quad, float(f.age))
 	fx = fx.filter(func(f): return float(f.age) < float(f.life))
 	for p in parts:
 		p.age = float(p.age) + d
@@ -264,6 +269,9 @@ func impact_for(e) -> float:
 ## vfx sim của cảnh tới sau lúc ra chiêu (đạo Lục Mạch, thiên lôi giáng, tia lan). Trả true nếu cảnh vẽ thay.
 func on_vfx(v: Dictionary) -> bool:
 	match String(v.kind):
+		"tk_thu_hong_echo":
+			_pack(v, true)
+			return true
 		"tk_luc_mach":
 			if t < wait_t - 1e-4: # đạo tới sớm (cùng khung ra chiêu): chờ lục mạch tụ xong
 				if not st.has("pend"):
@@ -302,6 +310,7 @@ func _wait_over() -> void:
 		return
 	wait = ""
 	end_t = t + after
+
 
 
 # ======================================================================= toạ độ
@@ -2915,15 +2924,18 @@ func _pct(x: float) -> String:
 
 
 func _s_thu_hong() -> void:
-	_s_su_tu_hong()
+	for v in _vfx("tk_thu_hong"):
+		_pack(v, false)
+	for v in _vfx("tk_thu_hong_echo"):
+		_pack(v, true)
 
 
 func _s_linh_khe() -> void:
-	_s_dai_hoan()
+	_target_signs("tk_linh_khe", Color("65ffbf"))
 
 
 func _s_ho_anh() -> void:
-	_s_luu_tinh()
+	_target_signs("tk_ho_anh", Color("ff87bd"))
 
 
 func _open_array(v: Dictionary, skill: String, start: float) -> void:
@@ -2945,6 +2957,7 @@ func _formation(kind: String, skill: String) -> void:
 			field.targets.append(mark_v.ent)
 	var land := impact + SHIFT
 	_open_array(field, skill, land - 0.43)
+	_array_intro(field, skill)
 	var center := Vector2(view.xp(field.to), view.gy(field.tr))
 	focus = focus.lerp(center, 0.5)
 	at(0.2, func():
@@ -2969,12 +2982,232 @@ func _s_huyen_mon() -> void:
 
 
 func _s_thien_ti() -> void:
-	_s_tich_ta()
+	_puppet_intro("tk_thien_ti", 2, 0.82)
+
+
+const COPPER := Color("ff9947")
+const JADE := Color("56efe5")
+
+
+# Nét khí có mép mềm, lõi mảnh. Các điểm đều theo tọa độ sân.
+func _stroke(points: PackedVector2Array, hue: Color, alpha: float, width := 1.5) -> void:
+	if alpha < 0.01:
+		return
+	c.draw_polyline(points, Color(hue, alpha * 0.24), width * 3.4, true)
+	c.draw_polyline(points, Color(hue.lightened(0.46), alpha), width, true)
+
+
+func _ignite(pos: Vector2, hue: Color, n := 14) -> void:
+	burst(n, pos, {"col": hue, "shape": "spark", "sp0": 36, "sp1": 145, "l0": 0.13, "l1": 0.38, "s0": 1, "s1": 3})
+
+
+# Mỗi vật thể có đồng hồ riêng. Các quad được dọn cùng cảnh, kể cả khi huỷ trận.
+func _spirit(shader: String, mode: int, life: float, update: Callable) -> Dictionary:
+	var group := _quads("spirit_%d" % nodes.size(), shader, 1)
+	if group.is_empty():
+		return {}
+	var quad: ColorRect = group[0]
+	quad.material.set_shader_parameter("mode", mode)
+	return add({"z":"shader", "life":life, "quad":quad, "update":update})
+
+
+func _place_spirit(q: ColorRect, center: Vector2, size: Vector2, age: float, charge: float, alpha: float, angle := 0.0) -> void:
+	q.visible = alpha > 0.001
+	if not q.visible:
+		return
+	q.size = size
+	q.pivot_offset = size * 0.5
+	q.position = center - q.pivot_offset + view._shake_off
+	q.rotation = angle
+	q.material.set_shader_parameter("clock_s", age)
+	q.material.set_shader_parameter("charge", charge)
+	q.material.set_shader_parameter("opacity", alpha)
+
+
+func _pack(v: Dictionary, echo: bool) -> void:
+	var origin := Vector2(view.xp(v.to), view.gy(v.tr))
+	var reach := float(v.reach) * 76.0
+	var lead := 0.0 if echo else 0.42
+	var travel := 0.54 if echo else 0.86
+	var hue := JADE if echo else Color("ffb443")
+	if not echo:
+		focus = origin + Vector2(reach * 0.44, -39)
+		if bool(u.get("tk_hoa", false)):
+			# Giữ cảnh để nhận nhịp sau từ mô phỏng.
+			add({"z":"wait_echo", "life":end_t + 0.85})
+		for hit in v.hits:
+			var land := lead + float(hit[1]) * travel
+			rel[view._rkey(hit[0])] = land
+			var at_pos := origin + Vector2(reach * float(hit[1]), view.gy(hit[0].row) - origin.y - 22)
+			at_s(land, func(): _ignite(at_pos, hue, 12))
+		at_s(lead, func(): snd("ult_the", 0.65, 1.14))
+	else:
+		snd("ult_the", 0.42, 1.35)
+	for i in (3 if echo else 4):
+		var lane: float = [-0.83, 0.0, 0.83, -0.26][i]
+		var delay := 0.07 * absf(lane) + (0.21 if i == 3 else 0.0)
+		var size := Vector2(112, 79) * (0.78 if i != 1 else 1.0)
+		var life := lead + travel + delay + 0.24
+		_spirit("linh_lang", i + (4 if echo else 0), life, func(q, age):
+			var k := clampf((age - lead - delay) / travel, -0.18, 1.22)
+			var pos := origin + Vector2(reach * k - 21, 54 * lane * smoothstep(-0.18, 0.26, k) - size.y * 0.34)
+			var rise := smoothstep(delay, lead + delay + 0.1, age)
+			_place_spirit(q, pos, size, age, rise, rise * (1 - smoothstep(0.91, 1.2, k)))
+		)
+		add({"life":life, "z":"floor", "draw":func(_f, age, _k):
+			var k := clampf((age - lead - delay) / travel, 0, 1.2)
+			var foot := origin + Vector2(reach * k - 21, 54 * lane * smoothstep(-0.18, 0.26, k))
+			var alpha := smoothstep(0, 0.1, k) * (1 - smoothstep(0.88, 1.17, k))
+			for j in 3:
+				var trail := foot + Vector2(-j * 16, 4 * sin(age * 17 + j))
+				_stroke([trail, trail - Vector2(34, 2 + j)], hue, alpha * (0.6 - 0.15 * j))
+		})
+
+
+func _target_signs(kind: String, hue: Color) -> void:
+	var tame := id == "thu.linh_khe"
+	for v in _vfx(kind):
+		var target = v.get("ent")
+		var success := bool(v.get("success", true))
+		if target == null:
+			continue
+		var land := impact
+		rel[view._rkey(target)] = land
+		var p := P(target)
+		focus = focus.lerp(Vector2(p.x, p.mid), 0.4)
+		_spirit("ngu_thu", 1 if tame else 2, land + 0.48, func(q, age):
+			var anchor := P(target)
+			var center := Vector2(anchor.x, anchor.mid)
+			var k := smoothstep(0, land, age)
+			var fade := smoothstep(land, land + 0.46, age)
+			var alpha := smoothstep(0, 0.2, age) * (1 - fade)
+			if tame:
+				center += Vector2(0, -43 + k * 32 - fade * 23)
+				q.modulate = Color.WHITE if success or age < land else Color(1.0, 0.18, 0.18)
+				_place_spirit(q, center, Vector2.ONE * (52 + 13 * k), age, minf(1, k * 1.6), alpha)
+			else:
+				center += Vector2(64 * sin(k * PI), -74 * (1 - smoothstep(0.44, 1, k)))
+				_place_spirit(q, center, Vector2.ONE * (94 - 28 * k + 15 * fade), age, minf(1, k * 2.8), alpha, 0.28 * sin(k * TAU))
+		)
+		add({"life":land + 0.48, "draw":func(_f, age, _k):
+			var q := P(target)
+			var center := Vector2(q.x, q.mid)
+			var k := smoothstep(0, land, age)
+			var alpha := smoothstep(0, 0.25, age) * (1.0 - smoothstep(land, land + 0.46, age))
+			if tame:
+				for i in 2:
+					var arc: float = age * 5 + PI * i
+					c.draw_arc(center, 31, arc, arc + 2.3, 28, Color(hue, alpha * 0.72), 2, true)
+			else:
+				for i in range(-1, 2):
+					var last := center
+					for j in 16:
+						var s := clampf(k - j * 0.021 + maxf(age - land, 0) * 1.6, 0, 1)
+						var tip := center + Vector2(64 * sin(s * PI) + i * 40 * (1 - s), -74 * (1 - smoothstep(0.44, 1, s)) - j * 2)
+						if j > 0:
+							_stroke([last, tip], hue, alpha * (1 - j / 16.0), 1 + 2 * sin(j * PI / 16))
+						last = tip
+		})
+		at(land + SHIFT, func():
+			var q := P(target)
+			var tint := hue if success else Color("ff5340")
+			_ignite(Vector2(q.x, q.mid), tint, 18)
+			status(target, ("Đổi phe · 6s" if success else "Thất bại") if tame else "Truy sát", tint)
+			snd("heal" if tame and success else "blade", 0.5, 1.25 if success else 0.65)
+		)
+
+
+## Một ấn shader siết vào từng yêu trúng chiêu: con thoi tơ (Khiên Hồn) hoặc ấn vuốt (Ấn Hồn).
+func _seal_targets(kind: String, shader: String, mode: int, hue: Color, size: float, text: String) -> void:
+	for v in _vfx(kind):
+		var target = v.get("ent")
+		if target == null:
+			continue
+		rel[view._rkey(target)] = impact
+		var p := P(target)
+		focus = focus.lerp(Vector2(p.x, p.mid), 0.4)
+		_spirit(shader, mode, impact + 0.48, func(q, age):
+			var o := P(target)
+			var k := smoothstep(0, impact, age)
+			var fade := smoothstep(impact, impact + 0.46, age)
+			var alpha := smoothstep(0, 0.2, age) * (1 - fade)
+			_place_spirit(q, Vector2(o.x, o.mid), Vector2.ONE * size * (1.4 - 0.4 * k), age, k, alpha, (1 - k) * PI * 0.5)
+		)
+		at(impact + SHIFT, func():
+			var o := P(target)
+			_ignite(Vector2(o.x, o.mid), hue, 16)
+			status(target, text, hue)
+		)
+	at(impact + SHIFT, func(): snd("blade", 0.6, 1.2))
+
+
+func _s_khien_hon() -> void:
+	_seal_targets("tk_khien_hon", "khoi_loi", 0, JADE, 92, "Nối tơ")
+
+
+func _s_an_hon() -> void:
+	_seal_targets("tk_an_hon", "ngu_thu", 3, Color("ffb443"), 78, "Ấn Hồn")
+
+
+func _array_intro(field: Dictionary, skill: String) -> void:
+	var center := Vector2(view.xp(field.to), view.gy(field.tr))
+	var hue: Color = {"tran.cam_lo":JADE, "tran.phong_an":Color("ff795a"), "tran.huyen_mon":Color("c38cff")}[skill]
+	var span := Vector2(76, 54) * float(field.get("floor_r", a.r))
+	add({"life":impact + 0.28, "draw":func(_f, age, _k):
+		var k := smoothstep(0, impact, age)
+		var alpha := smoothstep(0, 0.14, age) * (1 - smoothstep(impact, impact + 0.27, age))
+		for i in 8:
+			var dir := Vector2.from_angle(i * PI / 4)
+			var p := center + dir * span * 0.78
+			match skill:
+				"tran.cam_lo":
+					p.y -= (1 - k) * (60 + 13 * (i % 3))
+					_stroke([p, p - Vector2(0, 16)], hue, alpha, 2)
+					glow(p, 12, hue, alpha)
+				"tran.phong_an":
+					p += dir * 32 * (1 - k)
+					var wing := dir.orthogonal() * 11
+					_stroke([p + wing, p - dir * 13, p - wing], hue, alpha, 2)
+					star4(p, 6, Color(hue, alpha))
+				"tran.huyen_mon":
+					var top := p - Vector2(0, 56 * k)
+					_stroke([p, top, top + dir.orthogonal() * 10], hue, alpha)
+					star4(top, 8, Color(hue, alpha))
+	})
 
 
 func _s_lien_no() -> void:
-	_s_luc_mach()
+	_puppet_intro("tk_lien_no", 1, 1.4)
+
+
+func _puppet_intro(kind: String, mode: int, pitch: float) -> void:
+	for v in _vfx(kind):
+		var pet = v.ent
+		var center := Vector2(view.xp(pet.pos), view.gy(pet.row) - 34)
+		focus = focus.lerp(center, 0.6)
+		_spirit("khoi_loi", mode, impact + 0.56, func(q, age):
+			var k := smoothstep(0, impact, age)
+			var pos := Vector2(view.xp(pet.pos), view.gy(pet.row) - 34)
+			var fade := smoothstep(impact, impact + 0.54, age)
+			_place_spirit(q, pos, Vector2.ONE * (146 - 44 * k), age, k, k * (1 - fade))
+		)
+		at(impact + SHIFT, func():
+			_ignite(center, COPPER, 22)
+			snd("blade", 0.65, pitch)
+		)
 
 
 func _s_co_quan() -> void:
-	_s_dai_canh()
+	for v in _vfx("tk_co_quan"):
+		var center := Vector2(view.xp(v.to), view.gy(v.tr))
+		_spirit("khoi_loi", 2, impact + 0.85, func(q, age):
+			var k := smoothstep(0, impact, age)
+			var alpha := k * (1 - smoothstep(impact, impact + 0.8, age))
+			_place_spirit(q, center, Vector2(238, 136) * (0.4 + k * 0.6), age, k, alpha * 0.64)
+		)
+		at(impact + SHIFT, func():
+			for pet in view.battle.companions:
+				if pet.alive and pet.owner.sect == "khoi":
+					_ignite(Vector2(view.xp(pet.pos), view.gy(pet.row) - 24), JADE)
+			snd("heal", 0.6, 0.84)
+		)

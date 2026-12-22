@@ -149,7 +149,8 @@
     "actives": [
       "thu.thu_hong",
       "thu.linh_khe",
-      "thu.ho_anh"
+      "thu.ho_anh",
+      "thu.an_hon"
     ],
     "ults": [
       "than_thu",
@@ -213,7 +214,8 @@
     "actives": [
       "khoi.thien_ti",
       "khoi.lien_no",
-      "khoi.co_quan"
+      "khoi.co_quan",
+      "khoi.khien_hon"
     ],
     "ults": [
       "thien_co_no",
