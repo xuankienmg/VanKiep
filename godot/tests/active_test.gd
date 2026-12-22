@@ -37,6 +37,7 @@ func _init() -> void:
 	test_stampede()
 	test_control()
 	test_soul_link()
+	test_mark()
 	test_sua_loi()
 	test_bao_khi()
 	test_boons()
@@ -328,6 +329,62 @@ func test_soul_link() -> void:
 	es[0].alive = false
 	b._enemy_dead(es[0])
 	check(is_equal_approx(es[2].stun_t, 0.5) and is_equal_approx(es[1].stun_t, 0.25) and es[5].stun_t <= 0.0, "Hoá: yêu chết làm cả nhóm choáng, boss nửa thời gian")
+
+
+func test_mark() -> void:
+	print("== Linh Hồ Ấn Hồn")
+	var b = arena([["thu", "thu.an_hon", 1.0, 1.0, 3]])
+	var u = b.units[0]
+	var ev: Array = []
+	var far = dummy(b, 9.0, 1.0, true)
+	check(not Actives.cast(b, u, ev) and far.ah_t <= 0.0, "Boss ngoài tầm: bỏ lượt")
+	var weak = dummy(b, 2.0)
+	var strong = dummy(b, 3.0)
+	weak.hp = 500.0
+	check(Actives.cast(b, u, ev) and strong.ah_t > 0.0 and weak.ah_t <= 0.0, "Không có boss: chọn yêu nhiều máu nhất")
+	check(is_equal_approx(ev[0][2], u.dmg * 1.82), "Đòn vồ 182% công ở Luyện Khí")
+	check(b.companions.any(func(p): return p.fox and p.until < INF), "Gọi thêm linh hồ")
+	var boss = dummy(b, 4.0, 1.0, true)
+	boss.hp = 100.0
+	ev.clear()
+	Actives.cast(b, u, ev)
+	check(boss.ah_t > 0.0, "Boss được ưu tiên dù ít máu hơn")
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 118.0), "Khuếch đại 18%")
+	boss.kv = 0.2
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 135.0), "Chung trần 35% với Kiếm Vực")
+	boss.kv = 0.0
+	boss.nc_t = 1.0
+	boss.nc_amp = 0.15
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 133.0), "Cộng với Nhuyễn Cân")
+	boss.kv = 0.2
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 135.0), "Cả ba nguồn vẫn không quá 35%")
+	boss.kv = 0.0
+	boss.nc_t = 0.0
+	u.alive = false
+	check(Actives.mark_amp(boss) > 0.0, "Ấn còn khi chủ gục")
+	ticks(b, 51, ev)
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 100.0), "Hết 5 giây thì mất ấn")
+	# Hoá
+	b = arena([["thu", "thu.an_hon", 1.0, 1.0, 3]])
+	u = b.units[0]
+	u.tk_hoa = true
+	ev.clear()
+	var a = dummy(b, 3.0, 1.0, true)
+	var near = dummy(b, 5.0)
+	var out = dummy(b, 7.0)
+	Actives.cast(b, u, ev)
+	ev.clear()
+	ticks(b, 20, ev)
+	var left: float = a.ah_t
+	a.hp = 0.0
+	a.alive = false
+	b._enemy_dead(a)
+	check(is_equal_approx(near.ah_t, left) and is_equal_approx(near.ah_amp, 0.18) and out.ah_t <= 0.0, "Hoá: ấn nhảy với thời gian còn lại, trong 3 ô")
+	near.pos = 1.0
+	near.hp = 0.0
+	near.alive = false
+	b._enemy_dead(near)
+	check(out.ah_t <= 0.0, "Hoá: không có yêu trong 3 ô thì ấn mất")
 
 
 func test_timing() -> void:

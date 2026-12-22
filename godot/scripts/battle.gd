@@ -254,6 +254,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"vu": bool(d.get("heal", false)), "vu_t": VK.VU_EVERY * 0.5, "vu_cd": 0.0,
 		"nc_t": 0.0, "nc_amt": 0.0, "nc_amp": 0.0, # Thập Hương Nhuyễn Cân Tán (Actives.weak / amp)
 		"kh_id": 0, "kh_t": 0.0, "kh_dur": 0.0, "kh_on": 0.0, "kh_share": 0.0, "kh_stun": 0.0, "kh_src": -1, "kh_hit": -1.0, # Thiên Ti Khiên Hồn
+		"ah_t": 0.0, "ah_amp": 0.0, "ah_jump": 0.0, "ah_src": -1, # Linh Hồ Ấn Hồn
 		"ln_t": 0.0, "ln_ok": false, # Lôi Võng Lan: lưới còn bao lâu, còn lan được không
 		"born": t, "born_row": float(sp.get("row", 1.0)), # chỉ hiển thị: lúc/hàng xuất hiện (battle_view khe nứt + hiện thân)
 	}
@@ -337,7 +338,7 @@ func _vu_heal() -> void:
 ## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT; Nhuyễn Cân Thực Cốt tăng, trần VK.AMP_CAP).
 ## Mọi nguồn gây sát thương lên yêu đi qua đây.
 func enemy_dmg(e, d: float) -> float:
-	d *= 1.0 + minf(VK.AMP_CAP, Actives.amp(e) + float(e.get("kv", 0.0))) # Nhuyễn Cân + Kiếm Vực, trần chung
+	d *= 1.0 + minf(VK.AMP_CAP, Actives.amp(e) + Actives.mark_amp(e) + float(e.get("kv", 0.0))) # Nhuyễn Cân + Ấn Hồn + Kiếm Vực, trần chung
 
 	return d * (1.0 - SHELL_CUT) if float(e.get("shell_t", 0.0)) > 0.0 else d
 

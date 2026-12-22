@@ -569,6 +569,11 @@ static func amp(e) -> float:
 	return float(e.get("nc_amp", 0.0)) if float(e.get("nc_t", 0.0)) > 0.0 else 0.0
 
 
+## Linh Hồ Ấn Hồn: yêu e nhận thêm bao nhiêu phần sát thương.
+static func mark_amp(e) -> float:
+	return float(e.get("ah_amp", 0.0)) if float(e.get("ah_t", 0.0)) > 0.0 else 0.0
+
+
 ## Mức debuff Nhuyễn Cân đang có trên yêu e (0 nếu hết hạn).
 static func weak(e) -> float:
 	return float(e.get("nc_amt", 0.0)) if float(e.get("nc_t", 0.0)) > 0.0 else 0.0
@@ -678,6 +683,7 @@ static func cast(b, u, ev: Array) -> bool:
 			ok = true
 		"tame": ok = _tame(b, u, a, pw)
 		"soul_link": ok = _soul_link(b, u, a, pw, ev)
+		"mark": ok = _mark(b, u, a, pw, ev)
 		"hunt": ok = _hunt(b, u, a, pw, ev)
 		"stampede": ok = _stampede(b, u, a, pw, ev)
 		"roar": ok = _roar(b, u, a, pw, ev)
@@ -746,6 +752,7 @@ static func tick(b, ev: Array, dt: float) -> void:
 	for e in b.enemies:
 		e.nc_t = maxf(0.0, float(e.get("nc_t", 0.0)) - dt)
 		e.kh_t = maxf(0.0, float(e.get("kh_t", 0.0)) - dt)
+		e.ah_t = maxf(0.0, float(e.get("ah_t", 0.0)) - dt)
 		if float(e.get("ln_t", 0.0)) > 0.0:
 			if not e.alive and bool(e.get("ln_ok", false)):
 				_net_spread(b, e)
@@ -1053,6 +1060,44 @@ static func enemy_dead(b, e) -> void:
 		for o in link_group(b, e):
 			_stun(o, float(e.kh_stun))
 	e.kh_t = 0.0
+	if float(e.get("ah_t", 0.0)) > 0.0 and float(e.ah_jump) > 0.0:
+		var src = _unit_by_ord(b, int(e.ah_src))
+		var next = _mark_target(b.enemies.filter(func(o): return not is_same(o, e) and b.dist(o, e) <= float(e.ah_jump) + EPS))
+		if src != null and next != null:
+			_set_mark(b, src, next, float(e.ah_amp), float(e.ah_t), float(e.ah_jump))
+	e.ah_t = 0.0
+
+
+## Mục tiêu của ấn trong danh sách: boss trước, rồi nhiều máu hiện tại nhất, rồi ord nhỏ. null nếu rỗng.
+static func _mark_target(list: Array):
+	var best = null
+	for e in list:
+		if not e.alive or e.hp <= 0.0:
+			continue
+		if best == null or (e.boss and not best.boss):
+			best = e
+		elif e.boss == best.boss and (e.hp > best.hp + EPS or (absf(e.hp - best.hp) <= EPS and e.ord < best.ord)):
+			best = e
+	return best
+
+
+static func _set_mark(b, src, e, amount: float, left: float, jump: float) -> void:
+	e.ah_amp = maxf(mark_amp(e), amount)
+	e.ah_t = maxf(float(e.ah_t), left)
+	e.ah_jump = jump
+	e.ah_src = int(src.ord)
+	if b.show_fx("an_hon_mark", src, e, 0.0, float(e.ah_t)): # chỉ hình (battle_view_fx._ncm_update)
+		b.vfx[b.vfx.size() - 1].ent = e
+
+
+static func _mark(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
+	var e = _mark_target(b.in_range(u, b.enemies, float(u.range) + float(a.extra)))
+	if e == null:
+		return false
+	_set_mark(b, u, e, float(a.amp), float(a.dur), float(a.get("jump_r", 0.0)))
+	ev.append([u, e, float(u.dmg) * float(a.mult) * pw])
+	_vfx(b, "an_hon", u, e, String(u.el), 0.6, false, e)
+	return true
 
 
 static func tame_chance(a: Dictionary, pw: float) -> float:
