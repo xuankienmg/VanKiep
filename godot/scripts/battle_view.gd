@@ -927,7 +927,7 @@ func _tk_look(e) -> Dictionary:
 		mine = mine or is_same(s.u, e)
 	# Giữ tư thế chắp tay khi còn giáp mà cảnh đã xong — trừ khi Thể tu đứng yên 2.5D: tư thế 2.5D tan cùng chuông
 	# (như demo), về thế đứng yên 2.5D thay vì ảnh tư thế phẳng.
-	if not mine and not out.has("pose") and e.get("is_unit", false) and String(e.get("tk", "")) == "the.minh_vuong" and float(e.get("tk_sh_t", 0.0)) > 0.0 and _d25_idle(unit_sprite(e)).is_empty():
+	if not VK.USE_CHIBI and not mine and not out.has("pose") and e.get("is_unit", false) and String(e.get("tk", "")) == "the.minh_vuong" and float(e.get("tk_sh_t", 0.0)) > 0.0 and _d25_idle(unit_sprite(e)).is_empty():
 		var tex: Texture2D = TkScene._load(TkScene.POSE_DIR % "the_an")
 		if tex != null:
 			out.pose = {"tex": tex, "k": clampf(float(e.tk_sh_t) / 0.3, 0.0, 1.0), "lean": 0.0, "hop": 0.0}
