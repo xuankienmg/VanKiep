@@ -160,7 +160,8 @@ func _build_admin() -> void:
 		if it.kind == "de_tu":
 			continue
 		adm_item_ids.append(id)
-		adm_item.add_item("%s (%s)" % [it.name, it.kind])
+		var kind_lbl: String = VK.RELIC_TIER[int(it.tier)].name if it.kind == "co_vat" else it.kind
+		adm_item.add_item("%s (%s)" % [it.name, kind_lbl])
 	ir.add_child(adm_item)
 	ir.add_child(btn("Cấp món", func(): _adm_do(_adm_grant_item)))
 	v.add_child(ir)
@@ -311,6 +312,9 @@ func _adm_jump(w: int) -> String:
 	G.hits = []
 	G.hit_cells = []
 	G.shop.wave = w
+	G.shop.max_realm = G.max_realm()
+	G.shop.team_sects = G.team_sects()
+	G.shop.merch_wave = -1
 	G.shop.restock()
 	adm_wave.value = w
 	return "Chuyển tới đợt %d." % w

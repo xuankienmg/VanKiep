@@ -6,7 +6,7 @@ extends RefCounted
 const BOOL_FLAGS := [
 	"cai_menh", "tu_linh", "thien_co", "co_duyen",
 	"respin_row", "favored_sect", "preview_col", "hold_col", "first_refresh_free", "shop_hold", "sell_pill",
-	"shop_unit_khac", "boss_free_rare", "choose_starter_sect", "change_element", "truyen_cong", "offer_reroll",
+	"shop_relic_sect", "boss_free_rare", "choose_starter_sect", "change_element", "truyen_cong", "offer_reroll",
 	"cross_merge_two",
 ]
 ## Tên chỉ số cũ trong JSON → tên chuẩn.
@@ -184,8 +184,8 @@ static func summary(m: Dictionary) -> Array:
 	if m.dao_van_per_ket_dan: out.append(["Đạo Vận mỗi Kết Đan", "+%d" % m.dao_van_per_ket_dan])
 	var choice_names := {"cai_menh": "Nghịch Thiên Cải Mệnh", "tu_linh": "Tụ Linh", "thien_co": "Thiên Cơ", "co_duyen": "Cơ Duyên",
 		"respin_row": "Cải vận đổi cả hành viền", "favored_sect": "Chọn môn ưu tiên", "preview_col": "Xem trước trung cung", "hold_col": "Giữ trung cung",
-		"first_refresh_free": "Làm mới đầu trận miễn phí", "shop_hold": "Ký gửi hàng", "sell_pill": "Bán đan", "shop_unit_khac": "Đệ tử bán khắc yêu",
-		"boss_free_rare": "Món hiếm miễn phí sau boss", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
+		"first_refresh_free": "Làm mới đầu trận miễn phí", "shop_hold": "Ký gửi hàng", "sell_pill": "Bán đan", "shop_relic_sect": "Cổ vật theo môn",
+		"boss_free_rare": "Thưởng boss thêm 1 lựa chọn cổ vật", "choose_starter_sect": "Chọn môn khởi đầu", "change_element": "Đổi linh căn",
 		"truyen_cong": "Truyền Công", "offer_reroll": "Rút lại bảng chọn", "cross_merge_two": "Hợp khác môn học 2 bị động"}
 	for key in m.get("sects_unlocked",[]):
 		out.append(["Mở " + SECT_NAME[key],"✓"])

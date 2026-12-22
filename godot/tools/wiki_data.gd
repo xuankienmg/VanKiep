@@ -153,8 +153,9 @@ const RARITY_NAME := {"thuong": "Thường", "hiem": "Hiếm"}
 
 static func items() -> Array:
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	var rj = JSON.parse_string(FileAccess.get_file_as_string("res://data/relics.json"))
 	var out := []
-	for it in j.items:
+	for it in j.items + rj.relics:
 		var icon = null
 		var idx: int = UiPlay.SHOP_ART_IDS.find(it.id)
 		if UiPlay.BREAK_PILL_ART.has(it.id):
@@ -166,7 +167,7 @@ static func items() -> Array:
 				UiPlay.SHOP_ART_X[col + 1] - UiPlay.SHOP_ART_X[col], UiPlay.SHOP_ART_Y[row + 1] - UiPlay.SHOP_ART_Y[row])
 			icon = _img("img/items/%s.png" % it.id, UiPlay.SHOP_ART.resource_path, r)
 		out.append({"id": it.id, "name": it.name, "kind": KIND_NAME.get(it.kind, it.kind),
-			"rarity": RARITY_NAME.get(it.rarity, it.rarity), "price": it.price, "desc": _nz(it.get("desc")), "icon": icon})
+			"rarity": VK.RELIC_TIER[int(it.tier)].name if it.kind == "co_vat" else RARITY_NAME.get(it.rarity, it.rarity), "price": it.price, "desc": _nz(it.get("desc")), "icon": icon})
 	return out
 
 

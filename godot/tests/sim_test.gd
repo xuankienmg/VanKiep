@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Relics = preload("res://scripts/relics.gd")
 ## Chạy: godot --headless --path godot -s res://tests/sim_test.gd
 
 const VK = preload("res://scripts/data.gd")
@@ -872,13 +874,54 @@ func _init() -> void:
 
 	print("== Phường Thị")
 	var Shop = load("res://scripts/shop.gd")
-	check(Shop.items().size() == 21 and Shop.item("kiem_y_phu").price == 7, "Nạp items.json")
+	var Relics = load("res://scripts/relics.gd")
+	check(Relics.all().size() == 9 and Relics.relic("kiem_y_phu").tier == 0 and Relics.relic("bat_quai_la_ban").tier == 2, "Nạp relics.json: 9 cổ vật, phẩm đúng")
+	check(Shop.items().size() == 17 + 9 and Shop.item("kiem_y_phu").kind == "co_vat" and Shop.item("kiem_y_phu").price == 7, "Shop.item tra cả cổ vật")
+	check(Shop.items().values().all(func(it): return it.kind != "bua" or it.duration.type != "forever"), "Không còn bùa vĩnh viễn trong items.json")
+	var rl = Relics.new()
+	rl.add("kiem_y_phu")
+	rl.add("kiem_y_phu")
+	check(rl.owned.size() == 1 and rl.has("kiem_y_phu"), "Cổ vật không trùng")
+	rl.add("huyen_thiet_lenh")
+	check(is_equal_approx(rl.eff("aspd_pct", "kiem"), 20.0) and is_equal_approx(rl.eff("aspd_pct", "the"), 0.0) and is_equal_approx(rl.eff("atk_pct", "the"), 10.0), "Relics.eff: theo môn và cả đội")
+	var shg = Shop.new(1)
+	shg.grant("thanh_moc_tam")
+	check(shg.relics.has("thanh_moc_tam") and shg.active.is_empty() and shg.has_active("thanh_moc_tam") and is_equal_approx(shg.eff("hp_pct"), 15.0), "grant cổ vật vào relics, eff cộng cổ vật")
+	check(VK.RELIC_TIER.size() == 5 and VK.RELIC_TIER[4].name == "Hỗn Độn", "5 phẩm cổ vật")
 	var shp_a = Shop.new(77)
 	shp_a.restock()
 	var shp_b = Shop.new(77)
 	shp_b.restock()
-	check(shp_a.slots.size() == Shop.SLOTS and JSON.stringify(shp_a.slots) == JSON.stringify(shp_b.slots), "Cùng seed cùng hàng, đủ 5 ô")
-	check(shp_a.slots.all(func(x): return Shop.item(x.id).kind != "de_tu" or (x.sect != "" and x.el != "")), "Hàng đệ tử có sẵn môn và linh căn")
+	check(shp_a.slots.size() == Shop.COUNTER_SLOTS and JSON.stringify(shp_a.slots) == JSON.stringify(shp_b.slots), "Cùng seed cùng hàng, Quầy Đan đủ 3 ô")
+	check(shp_a.slots.all(func(x):
+		var it: Dictionary = Shop.item(x.id)
+		return it.kind == "dan" or (it.kind == "bua" and it.duration.type != "forever")), "Quầy Đan chỉ có đan và bùa có thời hạn")
+	var only_low := true
+	var saw_high := false
+	var sre = Shop.new(303)
+	for i in 80:
+		sre.max_realm = 0
+		sre.restock()
+		if sre.slots.any(func(x): return Shop.item(x.id).kind == "dan" and int(Shop.item(x.id).realm) > 0):
+			only_low = false
+		sre.max_realm = 1
+		sre.restock()
+		if sre.slots.any(func(x): return Shop.item(x.id).kind == "dan" and int(Shop.item(x.id).realm) == 1):
+			saw_high = true
+	check(only_low, "Đội toàn Luyện Khí: không thấy đan bậc Trúc Cơ trở lên")
+	check(saw_high, "Có người Trúc Cơ: đan bậc 1 vào bể rút")
+	var sne = Shop.new(304)
+	sne.max_realm = 0
+	sne.need_pills = ["ket_dan_dan"]
+	sne.restock()
+	check(sne.slots.any(func(x): return x.id == "ket_dan_dan"), "Đan đột phá đang cần vẫn bày dù vượt cảnh giới")
+	var gdc = Game.new(305)
+	gdc.units.clear()
+	var udc = gdc.make_unit("kiem")
+	udc.pts = Game.TRUC_CO_PTS - 1
+	gdc.units.append(udc)
+	gdc.shop.bag = [{"id": "cuu_chuyen_dan"}]
+	check(gdc.shop.use_pill(gdc, 0, udc.id) and int(udc.pts) == Game.unit_threshold(udc), "Đan cộng tu vi không vượt mốc Viên Mãn")
 	var gs1 = Game.new(70)
 	gs1.units.clear()
 	var sh = Shop.new(70)
@@ -927,14 +970,59 @@ func _init() -> void:
 	check(c1 == 3 and c2 == 5 and sr.refresh_cost() == 7 and gr2.stones == 92, "Làm mới 3 → 5 → 7")
 	sr.restock()
 	check(sr.refresh_cost() == 3, "Sang đợt mới giá làm mới về 3")
+	# Thương nhân: chỉ ở đợt chia hết MERCHANT_EVERY
+	var smw = Shop.new(9)
+	smw.wave = 2
+	smw.restock()
+	check(smw.merch.is_empty(), "Đợt 2: thương nhân không đến")
+	smw.wave = Shop.MERCHANT_EVERY
+	smw.restock()
+	check(smw.merch.size() == Shop.MERCHANT_SLOTS, "Đợt 3: thương nhân đến, đủ ô")
+	check(smw.merch.all(func(x): return Shop.item(x.id).kind == "co_vat"), "Kệ thương nhân: chỉ bán cổ vật")
+	check(not smw.merch.any(func(x): return smw.slots.any(func(y): return y.id == x.id)), "Thương nhân không bày trùng cổ vật trên Quầy Đan")
+	# Quầy Đan: tỉ lệ thấp ra cổ vật Phàm/Linh khí; tắt thì chỉ đan + bùa
+	var crc0: float = Shop.COUNTER_RELIC_CHANCE
+	Shop.COUNTER_RELIC_CHANCE = 1.0
+	var gcr = Game.new(71)
+	check(gcr.shop.slots.all(func(x): return Shop.item(x.id).kind == "co_vat" and int(Shop.item(x.id).tier) <= 1), "Quầy Đan ra cổ vật: chỉ Phàm/Linh khí")
+	Shop.COUNTER_RELIC_CHANCE = 0.0
+	var gcn = Game.new(71)
+	check(gcn.shop.slots.all(func(x): return Shop.item(x.id).kind in ["dan", "bua"]), "Quầy Đan không ra cổ vật: chỉ đan và bùa")
+	Shop.COUNTER_RELIC_CHANCE = crc0
+	var n_cr := 0
+	for sd in 200:
+		n_cr += Game.new(1000 + sd).shop.slots.filter(func(x): return Shop.item(x.id).kind == "co_vat").size()
+	check(n_cr > 0 and n_cr < 200 * Shop.COUNTER_SLOTS / 4, "Quầy Đan: cổ vật hiếm (%d/%d ô)" % [n_cr, 200 * Shop.COUNTER_SLOTS])
+	var keep_merch := JSON.stringify(smw.merch)
+	smw.restock()
+	check(JSON.stringify(smw.merch) == keep_merch, "Đánh lại cùng đợt: kệ thương nhân giữ nguyên")
 	var sx = Shop.new(9)
 	sx.grant("kiem_y_phu")
 	var never := true
-	for i in 60:
+	for i in 40:
+		sx.wave = Shop.MERCHANT_EVERY * (1 + i % 3)
+		sx.merch_wave = -1
 		sx.restock()
-		if sx.slots.any(func(x): return x.id == "kiem_y_phu"):
+		if sx.merch.any(func(x): return x.id == "kiem_y_phu"):
 			never = false
-	check(never, "Bùa vĩnh viễn đã có không bày bán lại")
+	check(never, "Cổ vật đã có không lên kệ thương nhân")
+	var gmb = Game.new(306)
+	gmb.wave = Shop.MERCHANT_EVERY
+	gmb.shop.wave = gmb.wave
+	gmb.shop.restock()
+	gmb.stones = 999
+	var rid: String = gmb.shop.merch[0].id
+	check(gmb.shop.buy(gmb, 0, "merch") and gmb.shop.relics.has(rid) and gmb.shop.merch[0].sold, "Mua cổ vật ở thương nhân: vào relics")
+	var gref = Game.new(307)
+	gref.wave = Shop.MERCHANT_EVERY
+	gref.shop.wave = gref.wave
+	gref.shop.restock()
+	var before_ref := JSON.stringify(gref.shop.merch)
+	gref.stones = 999
+	gref.shop.refresh(gref)
+	check(JSON.stringify(gref.shop.merch) == before_ref, "Làm mới không đổi kệ thương nhân")
+	var tw: Array = Shop.new(1).merchant_tier_w(1)
+	check(tw[3] == 0 and tw[0] > tw[2], "Lần đến đầu: không có Thần khí, Phàm nhiều hơn Tiên")
 	var gw2 = Game.new(80)
 	gw2.units.clear()
 	var ku = gw2.recruit("kiem")
@@ -972,7 +1060,7 @@ func _init() -> void:
 	gtr.finish_wave("win")
 	check(gtr.stones == st_tr + Game.WAVE_REWARD_BASE + Game.WAVE_REWARD_PER * 1 + 3 and gtr.phase == "prep", "Tụ Linh Trận +3 thưởng đợt; không còn màn chọn cổ vật")
 	var gsb = Game.new(83, {"start_relic": 1})
-	check(gsb.shop.active.size() == 1 and Shop.item(gsb.shop.active[0].id).kind == "co_vat", "Trấn Sơn Chi Bảo: vào ván có 1 cổ vật")
+	check(gsb.shop.relics.owned.size() == 1 and Shop.item(gsb.shop.relics.owned[0]).tier == 1, "Trấn Sơn Chi Bảo: vào ván có 1 cổ vật Linh khí")
 	var ghp = Game.new(84)
 	ghp.wave = 2
 	var slots_before := JSON.stringify(ghp.shop.slots)
@@ -1007,6 +1095,44 @@ func _init() -> void:
 		if snm.slots.any(func(x): return x.id == "nhat_mon_phu"):
 			nm_ok = false
 	check(nm_ok, "Nhất Môn Phù không bày bán lại cho môn đang hiệu lực")
+
+	# Giá gốc, không nhân theo đợt; cổ vật chịu thuế sưu tầm
+	var spk = Shop.new(300)
+	spk.slots = [{"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false, "free": false}]
+	spk.wave = 25
+	check(spk.price(0) == 3, "Giá đan = giá gốc ở mọi đợt")
+	spk.refreshes = 0
+	check(spk.refresh_cost() == Shop.REFRESH_BASE, "Giá làm mới gốc")
+	spk.merch = [{"id": "huyen_thiet_lenh", "sect": "", "el": "", "sold": false, "free": false}]
+	check(spk.price(0, "merch") == 10, "Cổ vật giá gốc khi chưa có cổ vật nào")
+	spk.relics.add("kiem_y_phu")
+	spk.relics.add("loi_an")
+	check(spk.price(0, "merch") == roundi(10 * (1.0 + Shop.RELIC_TAX * 2)), "Thuế sưu tầm: +RELIC_TAX mỗi cổ vật đang có")
+	check(spk.price(0) == 3, "Đan không chịu thuế sưu tầm")
+	var old_tax: float = Shop.RELIC_TAX
+	Shop.RELIC_TAX = 0.0
+	check(spk.price(0, "merch") == 10, "RELIC_TAX = 0: tắt thuế")
+	Shop.RELIC_TAX = old_tax
+	var gsell = Game.new(301, {"sell_pill": true})
+	gsell.wave = 20
+	gsell.shop.bag = [{"id": "tay_tuy_dan"}]
+	var st_sell: int = gsell.stones
+	check(gsell.shop.sell_pill(gsell, 0) and gsell.stones == st_sell + 5 / 2, "Bán đan: nửa giá gốc")
+
+	# Bot: có mua cổ vật ở thương nhân trong một ván
+	var bought_any := false
+	for s in [11, 12, 13]:
+		var gb = Bot.play(s, {})
+		if gb.shop.relics.owned.size() > 0:
+			bought_any = true
+	check(bought_any, "Bot mua được cổ vật ở thương nhân")
+	var gres = Game.new(308)
+	for _i in 3:
+		gres.units.append(gres.make_unit("kiem"))
+	gres.wave = Shop.MERCHANT_EVERY - 1
+	check(Bot._reserve(gres) > 0, "Bot để dành tiền khi đợt kế có thương nhân")
+	gres.wave = Shop.MERCHANT_EVERY
+	check(Bot._reserve(gres) == 0, "Không để dành khi đợt kế không có thương nhân")
 
 	print("== Hợp thành & cảnh giới")
 	var h = Game.new(11)
@@ -2093,7 +2219,7 @@ func test_tree_shop() -> void:
 	check(JSON.stringify(s0.slots) == JSON.stringify(s1.slots), "Không mods: hàng như cũ")
 	var g = Game.new(42, {"refresh_base_add": -1, "first_refresh_free": true, "bag_add": 1, "slots_add": 1, "first_buy_discount": 2})
 	var sh = g.shop
-	check(sh.slots.size() == Shop.SLOTS + 1, "Đại Thị: 6 ô hàng")
+	check(sh.slots.size() == Shop.COUNTER_SLOTS + 1, "Đại Thị: Quầy Đan thêm 1 ô")
 	check(sh.bag_max() == Shop.BAG_MAX + 1, "Càn Khôn Đại: túi 4")
 	check(sh.refresh_cost() == 0, "Tân Hoá: lần làm mới đầu miễn phí")
 	g.stones = 99
@@ -2104,58 +2230,83 @@ func test_tree_shop() -> void:
 	check(sh.price(i0) == maxi(1, base_price - 2), "Khách Quen: món đầu −2")
 	sh.buy(g, i0)
 	check(sh.price(1) == int(Shop.item(sh.slots[1].id).price), "Món thứ hai giá đủ")
-	# giữ hàng
+	# Ký Gửi: ghim món thương nhân → còn ở lần đến sau
 	var gh = Game.new(43, {"shop_hold": true})
-	var held_id: String = gh.shop.slots[2].id
-	check(gh.shop.toggle_hold(2), "Ký Gửi: ghim được ô 2")
-	gh.veins = 99
-	gh.finish_wave("lose")
-	check(gh.shop.slots[0].id == held_id and gh.shop.held == -1, "Món đã ghim nằm ở ô đầu đợt sau, bỏ ghim")
-	# làm mới khi đang ghim: món ghim ở lại ô 0
-	var gq = Game.new(48, {"shop_hold": true})
-	var pin_id: String = gq.shop.slots[2].id
-	gq.shop.toggle_hold(2)
-	gq.stones = 99
-	gq.shop.refresh(gq)
-	check(gq.shop.slots[0].id == pin_id and gq.shop.held == 0, "Làm mới: món ghim ở ô 0, vẫn ghim")
-	gq.veins = 99
-	gq.finish_wave("lose")
-	check(gq.shop.slots[0].id == pin_id and gq.shop.held == -1, "Sang đợt: món ghim vẫn ở ô 0, bỏ ghim")
+	gh.wave = Shop.MERCHANT_EVERY
+	gh.shop.wave = gh.wave
+	gh.shop.restock()
+	var held_id: String = gh.shop.merch[1].id
+	check(gh.shop.toggle_hold(1), "Ký Gửi: ghim được ô thương nhân")
+	gh.wave = Shop.MERCHANT_EVERY + 1
+	gh.shop.wave = gh.wave
+	gh.shop.restock()
+	check(gh.shop.merch.is_empty(), "Đợt không có thương nhân: kệ rỗng")
+	gh.wave = Shop.MERCHANT_EVERY * 2
+	gh.shop.wave = gh.wave
+	gh.shop.restock()
+	check(gh.shop.merch[0].id == held_id and gh.shop.held == -1, "Lần đến sau: món ghim ở ô đầu, bỏ ghim")
+	# Ký Gửi cổ vật đã sở hữu thì không lặp lại
+	var gry = Game.new(47, {"shop_hold": true})
+	gry.wave = Shop.MERCHANT_EVERY
+	gry.shop.wave = gry.wave
+	gry.shop.restock()
+	var rvid: String = gry.shop.merch[0].id
+	check(Shop.item(rvid).kind == "co_vat" and gry.shop.toggle_hold(0), "Ký Gửi: ghim cổ vật")
+	gry.shop.relics.add(rvid)
+	gry.wave = Shop.MERCHANT_EVERY * 2
+	gry.shop.wave = gry.wave
+	gry.shop.restock()
+	check(not gry.shop.merch.any(func(x): return x.id == rvid), "Ký Gửi: cổ vật đã sở hữu không lặp lại")
 	var gn = Game.new(43)
-	check(not gn.shop.toggle_hold(2), "Không có nút: không ghim được")
+	gn.wave = Shop.MERCHANT_EVERY
+	gn.shop.wave = gn.wave
+	gn.shop.restock()
+	check(not gn.shop.toggle_hold(1), "Không có nút: không ghim được")
+	# Tuyển Tú: cổ vật theo môn — không bày cổ vật của môn vắng mặt, thương nhân chắc có 1 cổ vật của môn trong đội
+	var ts_ok := true
+	var ts_has := true
+	for sd in 8:
+		var gts = Game.new(500 + sd, {"shop_relic_sect": true})
+		gts.units.append(gts.make_unit("kiem"))
+		gts.wave = Shop.MERCHANT_EVERY
+		gts.shop.wave = gts.wave
+		gts.shop.team_sects = gts.team_sects()
+		gts.shop.restock()
+		for x in gts.shop.merch + gts.shop.slots:
+			var rs: String = Relics.sect_of(x.id) if Shop.item(x.id).kind == "co_vat" else ""
+			if rs != "" and not gts.team_sects().has(rs):
+				ts_ok = false
+		if not (gts.shop.merch + gts.shop.slots).any(func(x): return gts.team_sects().has(Relics.sect_of(x.id))):
+			ts_has = false
+	check(ts_ok, "Tuyển Tú: không bày cổ vật của môn không có trong đội")
+	check(ts_has, "Tuyển Tú: chắc có cổ vật của môn trong đội (thương nhân hoặc Quầy Đan)")
 	# bán đan
 	var gp = Game.new(44, {"sell_pill": true})
 	gp.shop.bag.append({"id": "tay_tuy_dan"})
 	var st0: int = gp.stones
 	check(gp.shop.sell_pill(gp, 0) and gp.stones == st0 + int(Shop.item("tay_tuy_dan").price) / 2 and gp.shop.bag.is_empty(), "Đan Thương: bán lấy nửa giá")
-	# Tuyển Tú
-	var gk = Game.new(45, {"shop_unit_khac": true})
-	var kh: String = VK.counter_of(VK.wave_els(1)[0])
-	var ok := true
-	for k in 20:
-		gk.stones = 99
-		gk.shop.refresh(gk)
-		for s in gk.shop.slots:
-			if Shop.item(s.id).kind == "de_tu" and s.el != kh:
-				ok = false
-	check(ok, "Tuyển Tú: đệ tử bán khắc yêu đợt tới")
-	# Vạn Bảo Lâu
+	# Thưởng boss: thắng đợt boss → chọn 1 trong 3 cổ vật (Vạn Bảo Lâu: 4); chưa chọn thì chưa vào trận được
+	var gb = Game.new(46)
+	gb.wave = 10
+	gb.finish_wave("win")
+	var offer: Array = gb.shop.relic_offer.duplicate()
+	check(offer.size() == 3 and offer.all(func(id): return Shop.item(id).kind == "co_vat" and not gb.shop.relics.has(id)), "Thắng boss: bảng 3 cổ vật chưa có")
+	check(not gb.can_begin_battle(), "Chưa chọn cổ vật thưởng boss thì chưa vào trận")
+	check(not gb.choose_relic("khong_co"), "Không chọn được món ngoài bảng")
+	check(gb.choose_relic(offer[1]) and gb.shop.relics.has(offer[1]) and gb.shop.relic_offer.is_empty(), "Chọn cổ vật: nhận món, đóng bảng")
+	var gnb = Game.new(46)
+	gnb.wave = 9
+	gnb.finish_wave("win")
+	check(gnb.shop.relic_offer.is_empty(), "Đợt thường: không có bảng cổ vật")
 	var gv = Game.new(46, {"boss_free_rare": true})
 	gv.wave = 10
 	gv.finish_wave("win")
-	var gifts: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
-	check(gifts.size() == 1 and Shop.item(gifts[0].id).rarity == "hiem" and gv.shop.price(gv.shop.slots.find(gifts[0])) == 0, "Vạn Bảo Lâu: sau boss có đúng 1 món hiếm giá 0")
-	# quà Vạn Bảo Lâu giữ qua làm mới, không ăn giảm giá Khách Quen
-	gv.stones = 99
-	var gift_id: String = gifts[0].id
-	gv.shop.refresh(gv)
-	var gifts2: Array = gv.shop.slots.filter(func(s): return s.get("free", false))
-	check(gifts2.size() == 1 and gifts2[0].id == gift_id, "Làm mới: quà Vạn Bảo Lâu còn nguyên")
-	gv.shop.buy(gv, gv.shop.slots.find(gifts2[0]))
-	check(gv.shop.bought_this_wave == 0, "Mua quà 0 đồng không tính lần mua đầu")
-	# độ hiếm
+	check(gv.shop.relic_offer.size() == 4, "Vạn Bảo Lâu: thưởng boss thêm 1 lựa chọn")
+	# Bảo Các: tăng trọng số Tiên/Thần ở thương nhân
 	var gr = Game.new(47, {"rarity_add": {"hiem": 1}})
-	check(gr.shop.rarity_weight("hiem") == 2 and gr.shop.rarity_weight("thuong") == 3, "Bảo Các: trọng số hiếm 1 → 2")
+	var w0: Array = Shop.new(47).merchant_tier_w(5)
+	var w1: Array = gr.shop.merchant_tier_w(5)
+	check(w1[2] == w0[2] * 2 and w1[3] == w0[3] * 2 and w1[0] == w0[0], "Bảo Các: trọng số Tiên/Thần ×2")
 
 
 func test_tree_board_choice() -> void:
@@ -2487,7 +2638,7 @@ func test_hop_thanh_binh_canh() -> void:
 	gs.units.append(vm)
 	gs.shop.need_pills = gs.needed_pills()
 	gs.shop.restock()
-	check(gs.shop.slots.size() == 5 and gs.shop.slots.any(func(x): return x.id == "truc_co_dan"), "Phường Thị 5 ô, luôn có Trúc Cơ Đan khi có người Viên Mãn")
+	check(gs.shop.slots.size() == Game.Shop.COUNTER_SLOTS and gs.shop.slots.any(func(x): return x.id == "truc_co_dan"), "Quầy Đan luôn có Trúc Cơ Đan khi có người Viên Mãn")
 	gs.stones = 99
 	check(gs.shop.refresh(gs) and gs.shop.slots.any(func(x): return x.id == "truc_co_dan"), "Làm mới vẫn giữ đan đang cần")
 	# Admin / test: set_pts auto_realm lên thẳng cảnh giới

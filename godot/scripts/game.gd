@@ -4,6 +4,7 @@ extends RefCounted
 const VK = preload("res://scripts/data.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Shop = preload("res://scripts/shop.gd")
+const Relics = preload("res://scripts/relics.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Actives = preload("res://scripts/actives.gd")
 
@@ -226,11 +227,13 @@ func _init(s: int, m: Dictionary = {}) -> void:
 			shop.bag.append({"id": id})
 			add_log("Song Tu: túi đan có sẵn %s." % Shop.item(id).name)
 	for i in int(mods.get("start_relic", 0)):
-		var pool := Shop.items().keys().filter(func(id): return Shop.item(id).kind == "co_vat" and not shop.has_active(id))
+		var pool: Array = Relics.ids_of_tier(1).filter(func(id): return not shop.relics.has(id))
 		if not pool.is_empty():
 			var r: String = pool[shop.rng.randi_range(0, pool.size() - 1)]
 			shop.grant(r)
 			add_log("Trấn Sơn Chi Bảo: khởi đầu với %s." % Shop.item(r).name)
+	shop.max_realm = max_realm()
+	shop.team_sects = team_sects()
 	shop.restock()
 
 
@@ -1043,6 +1046,23 @@ func interest_gain() -> int:
 
 ## Thưởng vượt đợt hiện tại. Phần gốc (BASE + PER × đợt) nhân reward_mult() — co theo sức đội; cộng thêm từ
 ## Phường Thị / cây kĩ năng giữ nguyên.
+## Cảnh giới cao nhất trong đội (0 Luyện Khí .. 2 Kết Đan) — Quầy Đan chỉ bày đan có realm ≤ giá trị này.
+## Các môn đang có trong đội (không trùng) — Tuyển Tú lọc cổ vật theo môn.
+func team_sects() -> Array:
+	var out := []
+	for u in units:
+		if not out.has(u.sect):
+			out.append(u.sect)
+	return out
+
+
+func max_realm() -> int:
+	var r := 0
+	for u in units:
+		r = maxi(r, int(u.realm))
+	return r
+
+
 func wave_reward() -> int:
 	var base := roundi(float(WAVE_REWARD_BASE + WAVE_REWARD_PER * wave) * reward_mult())
 	return _income(base + int(shop.eff("wave_reward_add")) + int(mods.get("wave_reward_add", 0)),true)
@@ -1519,7 +1539,7 @@ func over_cap_ids() -> Array:
 
 ## Vào trận được khi: đang chuẩn bị, không còn bảng chọn chờ, không vượt giới hạn đệ tử.
 func can_begin_battle() -> bool:
-	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0
+	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0 and shop.relic_offer.is_empty()
 
 
 ## Kế hoạch "Tự sắp xếp" để về đúng giới hạn: mỗi bước {"op": "merge", "t", "d"} hoặc {"op": "tan", "id"}.
@@ -1586,6 +1606,14 @@ func fit_cap() -> void:
 
 
 ## Id các đệ tử còn bảng chọn đang chờ (Trúc Cơ hoặc giữ/thay bị động); còn thì chưa được vào trận.
+## Chọn cổ vật thưởng boss (bảng chọn sau đợt boss).
+func choose_relic(id: String) -> bool:
+	if not shop.choose_relic(id):
+		return false
+	add_log("Thưởng boss: nhận %s." % shop.item(id).name)
+	return true
+
+
 func pending_choice_ids() -> Array:
 	return units.filter(func(u): return has_pending(u)).map(func(u): return u.id)
 
@@ -1802,7 +1830,10 @@ func finish_wave(res: String) -> void:
 	hit_cells = []
 	qi = false
 	shop.wave = wave # hàng mới phục vụ đợt tới (hoặc đợt đánh lại)
-	shop.boss_bonus = res == "win" and bool(mods.get("boss_free_rare", false)) and VK.boss_waves().has(wave - 1)
+	shop.max_realm = max_realm()
+	shop.team_sects = team_sects()
+	if res == "win" and VK.boss_waves().has(wave - 1):
+		shop.roll_relic_offer(3 + (1 if bool(mods.get("boss_free_rare", false)) else 0)) # thưởng boss: chọn 1 cổ vật (Vạn Bảo Lâu +1 lựa chọn)
 	shop.need_pills = needed_pills()
 	shop.on_wave_end()
 	phase = "prep"

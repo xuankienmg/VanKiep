@@ -1,86 +1,5 @@
 [
   {
-    "id": "tu_linh_tran",
-    "name": "Tụ Linh Trận",
-    "kind": "Cổ vật",
-    "rarity": "Hiếm",
-    "price": 10.0,
-    "desc": "+3 linh thạch thưởng mỗi đợt",
-    "icon": "img/items/tu_linh_tran.png"
-  },
-  {
-    "id": "luyen_hu_dinh",
-    "name": "Luyện Hư Đỉnh",
-    "kind": "Cổ vật",
-    "rarity": "Hiếm",
-    "price": 10.0,
-    "desc": "Khí vận chỉ cần 1 lần trượt",
-    "icon": "img/items/luyen_hu_dinh.png"
-  },
-  {
-    "id": "bat_quai_la_ban",
-    "name": "Bát Quái La Bàn",
-    "kind": "Cổ vật",
-    "rarity": "Hiếm",
-    "price": 12.0,
-    "desc": "−30% giá chiêu mộ",
-    "icon": "img/items/bat_quai_la_ban.png"
-  },
-  {
-    "id": "huyen_thiet_lenh",
-    "name": "Huyền Thiết Lệnh",
-    "kind": "Cổ vật",
-    "rarity": "Hiếm",
-    "price": 10.0,
-    "desc": "+10% công cả đội",
-    "icon": "img/items/huyen_thiet_lenh.png"
-  },
-  {
-    "id": "thanh_moc_tam",
-    "name": "Thanh Mộc Tâm",
-    "kind": "Cổ vật",
-    "rarity": "Hiếm",
-    "price": 10.0,
-    "desc": "+15% máu cả đội",
-    "icon": "img/items/thanh_moc_tam.png"
-  },
-  {
-    "id": "kiem_y_phu",
-    "name": "Kiếm Ý Phù",
-    "kind": "Bùa",
-    "rarity": "Thường",
-    "price": 7.0,
-    "desc": "+20% tốc đánh Kiếm tu",
-    "icon": "img/items/kiem_y_phu.png"
-  },
-  {
-    "id": "kim_cang_phu",
-    "name": "Kim Cang Phù",
-    "kind": "Bùa",
-    "rarity": "Thường",
-    "price": 7.0,
-    "desc": "+25% máu Thể tu",
-    "icon": "img/items/kim_cang_phu.png"
-  },
-  {
-    "id": "loi_an",
-    "name": "Lôi Ấn",
-    "kind": "Bùa",
-    "rarity": "Thường",
-    "price": 6.0,
-    "desc": "+1 tầm Lôi phù sư",
-    "icon": "img/items/loi_an.png"
-  },
-  {
-    "id": "dan_huong_phu",
-    "name": "Đan Hương Phù",
-    "kind": "Bùa",
-    "rarity": "Thường",
-    "price": 6.0,
-    "desc": "+30% hồi máu của Đan sư",
-    "icon": "img/items/dan_huong_phu.png"
-  },
-  {
     "id": "cuong_phong_phu",
     "name": "Cuồng Phong Phù",
     "kind": "Bùa",
@@ -171,6 +90,51 @@
     "icon": "img/items/ho_the_dan.png"
   },
   {
+    "id": "dich_can_dan",
+    "name": "Dịch Cân Đan",
+    "kind": "Đan dược",
+    "rarity": "Thường",
+    "price": 9.0,
+    "desc": "+2 tu vi cho đệ tử đang chọn (không vượt mốc Viên Mãn)",
+    "icon": null
+  },
+  {
+    "id": "dai_hoi_linh_dan",
+    "name": "Đại Hồi Linh Đan",
+    "kind": "Đan dược",
+    "rarity": "Thường",
+    "price": 6.0,
+    "desc": "+4 linh mạch (máu tông môn)",
+    "icon": null
+  },
+  {
+    "id": "cuong_bao_dan_thuong",
+    "name": "Thượng phẩm Cuồng Bạo Đan",
+    "kind": "Đan dược",
+    "rarity": "Thường",
+    "price": 5.0,
+    "desc": "+50% công cả đội trận kế",
+    "icon": null
+  },
+  {
+    "id": "ho_the_dan_thuong",
+    "name": "Thượng phẩm Hộ Thể Đan",
+    "kind": "Đan dược",
+    "rarity": "Thường",
+    "price": 5.0,
+    "desc": "+50% máu cả đội trận kế",
+    "icon": null
+  },
+  {
+    "id": "cuu_chuyen_dan",
+    "name": "Cửu Chuyển Kim Đan",
+    "kind": "Đan dược",
+    "rarity": "Thường",
+    "price": 14.0,
+    "desc": "+3 tu vi cho đệ tử đang chọn (không vượt mốc Viên Mãn)",
+    "icon": null
+  },
+  {
     "id": "de_tu_luyen_khi",
     "name": "Đệ tử Luyện Khí",
     "kind": "Đệ tử",
@@ -187,5 +151,86 @@
     "price": 14.0,
     "desc": "Nhận ngay 1 đệ tử tu vi 3",
     "icon": "img/items/de_tu_tu_vi_3.png"
+  },
+  {
+    "id": "kiem_y_phu",
+    "name": "Kiếm Ý Phù",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 7.0,
+    "desc": "+20% tốc đánh Kiếm tu",
+    "icon": "img/items/kiem_y_phu.png"
+  },
+  {
+    "id": "kim_cang_phu",
+    "name": "Kim Cang Phù",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 7.0,
+    "desc": "+25% máu Thể tu",
+    "icon": "img/items/kim_cang_phu.png"
+  },
+  {
+    "id": "loi_an",
+    "name": "Lôi Ấn",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 6.0,
+    "desc": "+1 tầm Lôi phù sư",
+    "icon": "img/items/loi_an.png"
+  },
+  {
+    "id": "dan_huong_phu",
+    "name": "Đan Hương Phù",
+    "kind": "Cổ vật",
+    "rarity": "Phàm khí",
+    "price": 6.0,
+    "desc": "+30% hồi máu của Đan sư",
+    "icon": "img/items/dan_huong_phu.png"
+  },
+  {
+    "id": "tu_linh_tran",
+    "name": "Tụ Linh Trận",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "+3 linh thạch thưởng mỗi đợt",
+    "icon": "img/items/tu_linh_tran.png"
+  },
+  {
+    "id": "luyen_hu_dinh",
+    "name": "Luyện Hư Đỉnh",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "Khí vận chỉ cần 1 lần trượt",
+    "icon": "img/items/luyen_hu_dinh.png"
+  },
+  {
+    "id": "huyen_thiet_lenh",
+    "name": "Huyền Thiết Lệnh",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "+10% công cả đội",
+    "icon": "img/items/huyen_thiet_lenh.png"
+  },
+  {
+    "id": "thanh_moc_tam",
+    "name": "Thanh Mộc Tâm",
+    "kind": "Cổ vật",
+    "rarity": "Linh khí",
+    "price": 10.0,
+    "desc": "+15% máu cả đội",
+    "icon": "img/items/thanh_moc_tam.png"
+  },
+  {
+    "id": "bat_quai_la_ban",
+    "name": "Bát Quái La Bàn",
+    "kind": "Cổ vật",
+    "rarity": "Tiên khí",
+    "price": 14.0,
+    "desc": "−30% giá chiêu mộ",
+    "icon": "img/items/bat_quai_la_ban.png"
   }
 ]

@@ -45,6 +45,14 @@ const QUALITY := [
 	{"name": "Chân truyền", "short": "Chân truyền", "color": Color("b46cff")},
 	{"name": "Thiên kiêu", "short": "Thiên kiêu", "color": Color("ffc83d")},
 ]
+## Phẩm cổ vật (Phường Thị v2): 4 bậc đầu cùng màu phẩm đệ tử, Hỗn Độn chỉ từ thưởng boss.
+const RELIC_TIER := [
+	{"name": "Phàm khí", "color": Color("9aa0a6")},
+	{"name": "Linh khí", "color": Color("4fa3ff")},
+	{"name": "Tiên khí", "color": Color("b46cff")},
+	{"name": "Thần khí", "color": Color("ffc83d")},
+	{"name": "Hỗn Độn", "color": Color("ff5a2a")},
+]
 ## Chỉ số gốc môn phái: 2026-12-21 máu/công +20% (bù bị động bỏ công/máu phẳng từ 2026-12-14).
 const SECT := {
 	"thu": {"name": "Ngự Thú sư", "short": "Thú", "hp": 31, "dmg": 3.7, "aspd": 1.1, "range": 2.7, "sprite": "res://assets/characters/ngu_thu.png", "portrait": "res://assets/characters/portrait_ngu_thu.png", "ult": ["Thần Thú Giáng Lâm", "Mỗi 12s, linh hồ gây gấp đôi sát thương trong 8s"]},

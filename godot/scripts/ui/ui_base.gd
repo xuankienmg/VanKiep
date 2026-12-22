@@ -256,7 +256,7 @@ var p_stones: Label
 var p_veins: Label
 
 
-var p_relics: Label
+var p_relics: HBoxContainer # thanh cổ vật/bùa đang hiệu lực (biểu tượng, hover xem chi tiết)
 
 
 var gear: MenuButton
@@ -358,7 +358,9 @@ var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; ch�
 var spin_ico: TextureRect
 
 
-var shop_list: HBoxContainer # các lá phù Phường Thị
+var shop_list: HBoxContainer # các lá phù Phường Thị (quầy + thương nhân, một hàng)
+var merch_note: Button # tiêu đề tab Phường Thị: thương nhân đang ghé → bấm mở lại bảng; chưa ghé → ghi đợt trở lại
+var merch_seen := "" # "<ván>:<đợt>" đã bấm Bỏ qua bảng Thương Nhân (mỗi lần đến hiện một lần)
 
 
 var shop_refresh: Button
@@ -678,6 +680,14 @@ func _render_header() -> void:
 
 func _render_shop() -> void:
 	pass
+
+
+func _render_merchant() -> bool:
+	return false
+
+
+func _render_relic_pick() -> bool:
+	return false
 
 
 func render_play() -> void:

@@ -3,12 +3,23 @@ extends RefCounted
 ## Thuần logic (không Node, không UI). Luồng ngẫu nhiên riêng nên không làm lệch bàn quay.
 
 const VK = preload("res://scripts/data.gd")
+const Relics = preload("res://scripts/relics.gd")
 const ITEMS_PATH := "res://data/items.json"
-const SLOTS := 5
+const COUNTER_SLOTS := 3
+const MERCHANT_SLOTS := 4
+## Thương nhân đến ở đợt chia hết MERCHANT_EVERY (3 → đợt 3, 6, …, 30). 0 = không bao giờ đến.
+static var MERCHANT_EVERY := 3
+## Trọng số phẩm cổ vật (Phàm, Linh, Tiên, Thần) theo nhóm lần đến: 1–3, 4–6, 7+.
+const RELIC_TIER_W := [[60, 35, 5, 0], [35, 40, 20, 5], [20, 35, 30, 15]]
+## Mỗi ô Quầy Đan có xác suất này thành cổ vật (chỉ Phàm/Linh khí, trọng số như thương nhân). 0 = tắt.
+static var COUNTER_RELIC_CHANCE := 0.1
+## Trọng số phẩm cổ vật thưởng boss (Phàm, Linh, Tiên, Thần, Hỗn Độn).
+const BOSS_RELIC_W := [5, 30, 40, 20, 5]
 const BAG_MAX := 3
 const REFRESH_BASE := 3
 const REFRESH_STEP := 2
-const RARITY_WEIGHT := {"thuong": 3, "hiem": 1}
+## Thuế sưu tầm: giá cổ vật × (1 + RELIC_TAX × số cổ vật đang có). 0 = tắt.
+static var RELIC_TAX := 0.15
 
 static var _items: Dictionary = {}
 
@@ -19,22 +30,37 @@ var slots: Array = []
 var active: Array = []
 ## Đan dược chưa dùng: {"id"}.
 var bag: Array = []
+## Cổ vật đang sở hữu (relics.gd).
+var relics = Relics.new()
+## Môn đang có trong đội (Game đặt trước khi rút hàng) — Tuyển Tú lọc cổ vật theo môn.
+var team_sects: Array = []
 var refreshes := 0
 var mods: Dictionary = {}
-var held := -1 # ô đang ghim (Ký Gửi), -1 = không
+var held := -1 # ô thương nhân đang ghim (Ký Gửi), -1 = không
 var bought_this_wave := 0
 var wave := 1 # đợt mà hàng đang phục vụ (Game đặt trước restock) — dùng cho Tuyển Tú
-var boss_bonus := false # Vạn Bảo Lâu: lần restock kế có 1 món hiếm miễn phí
+var relic_offer: Array = [] # thắng boss: id cổ vật để chọn 1 (choose_relic); rỗng = không có bảng chọn
 ## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
 ## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
 var need_pills: Array = []
+## Cảnh giới cao nhất trong đội (Game.max_realm), Game đặt trước restock; refresh tự đọc.
+var max_realm := 0
+## Kệ Thương Nhân Thần Bí: {"id", "sect", "el", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
+var merch: Array = []
+## Đợt mà kệ thương nhân hiện tại thuộc về (-1 = chưa rút); đánh lại cùng đợt thì giữ kệ.
+var merch_wave := -1
+## Món ghim (Ký Gửi) chờ lần thương nhân đến sau; {} = không có.
+var merch_keep: Dictionary = {}
 
 
+## Mọi món tra được bằng id: items.json (đan, bùa có thời hạn, đệ tử) + relics.json (cổ vật, kind "co_vat").
 static func items() -> Dictionary:
 	if _items.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
 		for it in j.items:
 			_items[it.id] = it
+		for id in Relics.all():
+			_items[id] = Relics.all()[id]
 	return _items
 
 
@@ -52,46 +78,54 @@ func bag_max() -> int:
 
 
 func slot_count() -> int:
-	return SLOTS + int(mods.get("slots_add", 0))
-
-
-func rarity_weight(r: String) -> int:
-	return maxi(0, int(RARITY_WEIGHT[r]) + int(mods.get("rarity_add", {}).get(r, 0)))
+	return COUNTER_SLOTS + int(mods.get("slots_add", 0))
 
 
 var miss_discount := 0
 
 
-## Giảm giá Khách Quen và Thiên Cơ Thương Đạo cộng dồn, giá sàn 1 trừ món tặng.
-func price(idx: int) -> int:
-	var s: Dictionary = slots[idx]
+func shelf(name: String) -> Array:
+	return merch if name == "merch" else slots
+
+
+## Giá ô idx của kệ: giá gốc (cổ vật × thuế sưu tầm) → Thiên Cơ Thương Đạo → Khách Quen → miss_discount; sàn 1, quà = 0.
+func price(idx: int, sh := "counter") -> int:
+	var s: Dictionary = shelf(sh)[idx]
 	if s.get("free", false):
 		return 0
-	var p := int(item(s.id).price)
-	if mods.get("way","") == "trade":
-		p = maxi(1,roundi(p * 0.7))
+	var it := item(s.id)
+	var raw := float(it.price) # giá gốc, không nhân theo đợt
+	if it.kind == "co_vat":
+		raw *= 1.0 + RELIC_TAX * relics.owned.size()
+	var p := maxi(1, roundi(raw))
+	if mods.get("way", "") == "trade":
+		p = maxi(1, roundi(p * 0.7))
 	var disc := int(mods.get("first_buy_discount", 0))
 	if disc > 0 and bought_this_wave == 0:
 		p = maxi(1, p - disc)
-	return maxi(1,p - miss_discount) if miss_discount > 0 else p
+	if miss_discount > 0:
+		p = maxi(1, p - miss_discount)
+	return p
 
 
 func has_active(id: String) -> bool:
-	return active.any(func(a): return a.id == id)
+	return relics.has(id) or active.any(func(a): return a.id == id)
 
 
-## Món có thể bày bán: bỏ cổ vật/bùa đang hiệu lực; bùa gán môn (Nhất Môn Phù) chỉ bỏ khi môn nào cũng đang có.
-func _eligible() -> Array:
+## Hàng Quầy Đan: đan có realm ≤ max_realm, bùa có thời hạn chưa hiệu lực (bùa gán môn: còn môn chưa có).
+func _counter_pool() -> Array:
 	var out := []
 	for id in items():
 		var it: Dictionary = items()[id]
-		if it.kind == "co_vat" or it.kind == "bua":
+		if it.kind == "dan":
+			if int(it.get("realm", 0)) <= max_realm:
+				out.append(id)
+		elif it.kind == "bua":
 			if it.get("sect_pick", false):
-				if _free_sects(id).is_empty():
-					continue
-			elif has_active(id):
-				continue
-		out.append(id)
+				if not _free_sects(id).is_empty():
+					out.append(id)
+			elif not has_active(id):
+				out.append(id)
 	return out
 
 
@@ -102,95 +136,158 @@ func _free_sects(id: String) -> Array:
 	return VK.available_sects(mods).filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
 
 
-## Hàng mới cho đợt mới: rút lại slot_count() ô, giá làm mới về REFRESH_BASE.
+static func is_merchant_wave(w: int) -> bool:
+	return MERCHANT_EVERY > 0 and w > 0 and w % MERCHANT_EVERY == 0
+
+
+## Lần đến thứ mấy của thương nhân ở đợt w (1, 2, …).
+static func visit_of(w: int) -> int:
+	return w / MERCHANT_EVERY if MERCHANT_EVERY > 0 else 0
+
+
+## Trọng số phẩm 0..3 ở lần đến visit; Bảo Các (rarity_add.hiem) nhân Tiên và Thần.
+func merchant_tier_w(visit: int) -> Array:
+	var w: Array = RELIC_TIER_W[0 if visit <= 3 else (1 if visit <= 6 else 2)].duplicate()
+	var add := int(mods.get("rarity_add", {}).get("hiem", 0))
+	w[2] = int(w[2]) * (1 + add)
+	w[3] = int(w[3]) * (1 + add)
+	return w
+
+
+func _relic_slot(id: String) -> Dictionary:
+	return {"id": id, "sect": "", "el": "", "sold": false, "free": false}
+
+
+## Rút kệ thương nhân cho đợt wave. Rời đợt có thương nhân: món ghim chưa bán → merch_keep.
+func _roll_merch() -> void:
+	if merch_wave == wave and is_merchant_wave(wave):
+		return
+	if held >= 0 and held < merch.size() and not merch[held].sold:
+		merch_keep = merch[held].duplicate()
+		merch_keep.free = false
+	held = -1
+	merch = []
+	merch_wave = -1
+	if not is_merchant_wave(wave):
+		return
+	merch_wave = wave
+	if not merch_keep.is_empty():
+		var kd: Dictionary = item(merch_keep.id)
+		# cổ vật ghim đã sở hữu rồi thì bỏ (không lặp lại)
+		if not (kd.kind == "co_vat" and relics.has(merch_keep.id)):
+			merch.append(merch_keep)
+		merch_keep = {}
+	var tw := merchant_tier_w(visit_of(wave))
+	var taken: Array = merch.map(func(x): return x.id) + slots.map(func(x): return x.id) # không trùng Quầy Đan
+	var want_sect: bool = mods.get("shop_relic_sect", false) # Tuyển Tú: chắc có 1 cổ vật của môn trong đội
+	while merch.size() < MERCHANT_SLOTS:
+		var pick := ""
+		if want_sect:
+			want_sect = false
+			if not merch.any(func(x): return Relics.sect_of(x.id) != "" and team_sects.has(Relics.sect_of(x.id))):
+				pick = _pick_relic([1, 1, 1, 1], taken, true)
+		if pick == "":
+			pick = _pick_relic(tw, taken)
+		if pick == "":
+			break
+		taken.append(pick)
+		merch.append(_relic_slot(pick))
+
+
+## Thắng boss (không phải đợt cuối): rút n cổ vật khác nhau chưa sở hữu, nghiêng về phẩm cao (BOSS_RELIC_W).
+func roll_relic_offer(n: int) -> void:
+	relic_offer = []
+	for i in n:
+		var pick := _pick_relic(BOSS_RELIC_W, relic_offer)
+		if pick == "":
+			break
+		relic_offer.append(pick)
+
+
+## Chọn 1 cổ vật trong bảng thưởng boss; các món còn lại mất.
+func choose_relic(id: String) -> bool:
+	if not relic_offer.has(id):
+		return false
+	relics.add(id)
+	relic_offer = []
+	return true
+
+
+## Tuyển Tú (`shop_relic_sect`): cổ vật của môn không có trong đội không được bày.
+func _relic_ok(id: String, sect_only := false) -> bool:
+	var s := Relics.sect_of(id)
+	if sect_only:
+		return s != "" and team_sects.has(s)
+	return s == "" or not mods.get("shop_relic_sect", false) or team_sects.has(s)
+
+
+## Rút một cổ vật chưa sở hữu, không nằm trong taken, theo trọng số phẩm tw (Phàm..Thần); "" nếu hết.
+## sect_only: chỉ cổ vật của môn đang có trong đội.
+func _pick_relic(tw: Array, taken: Array, sect_only := false) -> String:
+	var by_tier := []
+	var total := 0
+	for t in tw.size():
+		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id) and _relic_ok(id, sect_only))
+		by_tier.append(ids)
+		if not ids.is_empty():
+			total += int(tw[t])
+	if total <= 0:
+		return ""
+	var r := rng.randi_range(0, total - 1)
+	var tier := 0
+	for t in tw.size():
+		if by_tier[t].is_empty():
+			continue
+		r -= int(tw[t])
+		if r < 0:
+			tier = t
+			break
+	return by_tier[tier][rng.randi_range(0, by_tier[tier].size() - 1)]
+
+
+## Hàng mới cho đợt mới: rút lại Quầy Đan, giá làm mới về gốc; Thương Nhân rút ở _roll_merch (Task 4).
 func restock() -> void:
 	refreshes = 0
 	bought_this_wave = 0
-	var keep := []
-	if held >= 0 and held < slots.size() and not slots[held].sold:
-		var k: Dictionary = slots[held].duplicate()
-		k["free"] = false
-		keep.append(k)
-	held = -1
-	_roll(keep)
+	_roll_counter()
+	_roll_merch()
 
 
-## Các ô giữ lại khi làm mới: món đang ghim (nếu chưa bán) rồi tới quà Vạn Bảo Lâu chưa bán.
-func _carry_on_refresh() -> Array:
-	var keep := []
-	if held >= 0 and held < slots.size() and not slots[held].sold:
-		keep.append(slots[held].duplicate())
-	for i in slots.size():
-		if i != held and not slots[i].sold and slots[i].get("free", false):
-			keep.append(slots[i].duplicate())
-	return keep
-
-
-func _roll(keep := []) -> void:
+## Rút slot_count() ô: mỗi ô COUNTER_RELIC_CHANCE ra cổ vật, còn lại rút đều từ _counter_pool (không trùng);
+## rồi đảm bảo đan đột phá đang cần.
+func _roll_counter() -> void:
 	slots = []
-	var pool := _eligible()
-	for k in keep:
-		slots.append(k)
-		pool.erase(k.id)
-	for i in slot_count() - slots.size():
+	var pool := _counter_pool()
+	var tw := merchant_tier_w(maxi(1, visit_of(wave)))
+	tw = [tw[0], tw[1], 0, 0] # Quầy Đan chỉ ra cổ vật Phàm/Linh khí
+	var taken: Array = merch.map(func(x): return x.id)
+	for i in slot_count():
+		if rng.randf() < COUNTER_RELIC_CHANCE:
+			var rel := _pick_relic(tw, taken)
+			if rel != "":
+				taken.append(rel)
+				slots.append(_relic_slot(rel))
+				continue
 		if pool.is_empty():
 			break
-		var total := 0
-		for id in pool:
-			total += rarity_weight(item(id).rarity)
-		if total <= 0:
-			break
-		var r := rng.randi_range(0, total - 1)
-		var pick: String = pool[0]
-		for id in pool:
-			r -= rarity_weight(item(id).rarity)
-			if r < 0:
-				pick = id
-				break
+		var pick: String = pool[rng.randi_range(0, pool.size() - 1)]
 		pool.erase(pick)
-		var it := item(pick)
 		var s := {"id": pick, "sect": "", "el": "", "sold": false, "free": false}
-		if it.get("sect_pick", false):
+		if item(pick).get("sect_pick", false):
 			var fs := _free_sects(pick)
 			s.sect = fs[rng.randi_range(0, fs.size() - 1)]
-		if it.kind == "de_tu":
-			s.el = VK.ELS[rng.randi_range(0, 4)] # luôn rút để không lệch luồng
-			if mods.get("shop_unit_khac", false):
-				s.el = VK.counter_of(VK.wave_els(wave)[0])
 		slots.append(s)
-	if boss_bonus:
-		boss_bonus = false
-		var idx := -1
-		for i in slots.size():
-			if item(slots[i].id).rarity == "hiem":
-				idx = i
-				break
-		if idx < 0 and not slots.is_empty():
-			var rare: Array = pool.filter(func(id): return item(id).rarity == "hiem")
-			if not rare.is_empty():
-				idx = slots.size() - 1
-				var rid: String = rare[rng.randi_range(0, rare.size() - 1)]
-				var rs := {"id": rid, "sect": "", "el": "", "sold": false, "free": false}
-				if item(rid).get("sect_pick", false):
-					var fs := _free_sects(rid)
-					rs.sect = fs[rng.randi_range(0, fs.size() - 1)]
-				if item(rid).kind == "de_tu":
-					rs.el = VK.ELS[rng.randi_range(0, 4)]
-				slots[idx] = rs
-		if idx >= 0:
-			slots[idx].free = true
 	_ensure_pills()
 
 
-## Đan đột phá cần (need_pills) chưa có trên kệ thì thay vào ô cuối không phải món ghim/tặng/đan cần khác.
+## Đan đột phá cần (need_pills) chưa có trên kệ thì thay vào ô cuối không phải đan cần khác.
 ## Không rút ngẫu nhiên → không lệch luồng cửa hàng.
 func _ensure_pills() -> void:
 	for pid in need_pills:
 		if slots.any(func(x): return x.id == pid and not x.sold):
 			continue
 		for i in range(slots.size() - 1, -1, -1):
-			var x: Dictionary = slots[i]
-			if x.get("free", false) or i == held or need_pills.has(x.id):
+			if need_pills.has(slots[i].id):
 				continue
 			slots[i] = {"id": pid, "sect": "", "el": "", "sold": false, "free": false}
 			break
@@ -199,9 +296,11 @@ func _ensure_pills() -> void:
 func refresh_cost() -> int:
 	if refreshes == 0 and mods.get("first_refresh_free", false):
 		return 0
-	return maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
+	var base := maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
+	return base
 
 
+## Làm mới Quầy Đan (Thương Nhân không làm mới được).
 func refresh(g) -> bool:
 	var c := refresh_cost()
 	if g.phase != "prep" or g.stones < c:
@@ -209,33 +308,34 @@ func refresh(g) -> bool:
 	g.stones -= c
 	refreshes += 1
 	need_pills = g.needed_pills()
-	var had_hold: bool = held >= 0 and held < slots.size() and not slots[held].sold
-	_roll(_carry_on_refresh())
-	held = 0 if had_hold else -1
+	max_realm = g.max_realm()
+	team_sects = g.team_sects()
+	_roll_counter()
 	return true
 
 
-func can_buy(g, idx: int) -> bool:
-	if idx < 0 or idx >= slots.size() or slots[idx].sold or g.phase != "prep":
+func can_buy(g, idx: int, sh := "counter") -> bool:
+	var arr := shelf(sh)
+	if idx < 0 or idx >= arr.size() or arr[idx].sold or g.phase != "prep":
 		return false
-	var it := item(slots[idx].id)
-	if g.stones < price(idx):
+	var it := item(arr[idx].id)
+	if g.stones < price(idx, sh):
 		return false
 	return it.kind != "dan" or bag.size() < bag_max()
 
 
-func buy(g, idx: int) -> bool:
-	if not can_buy(g, idx):
+func buy(g, idx: int, sh := "counter") -> bool:
+	if not can_buy(g, idx, sh):
 		return false
-	var s: Dictionary = slots[idx]
+	var s: Dictionary = shelf(sh)[idx]
 	var it := item(s.id)
-	var p := price(idx)
+	var p := price(idx, sh)
 	g.stones -= p
 	s.sold = true
 	if p > 0:
 		bought_this_wave += 1
 		miss_discount = 0
-	if held == idx:
+	if sh == "merch" and held == idx:
 		held = -1
 	match it.kind:
 		"dan":
@@ -248,9 +348,9 @@ func buy(g, idx: int) -> bool:
 	return true
 
 
-## Ký Gửi: ghim/bỏ ghim ô idx (chưa bán). Tối đa 1 ô.
+## Ký Gửi: ghim/bỏ ghim ô thương nhân idx (chưa bán) — món còn ở lần thương nhân đến sau. Tối đa 1 ô.
 func toggle_hold(idx: int) -> bool:
-	if not mods.get("shop_hold", false) or idx < 0 or idx >= slots.size() or slots[idx].sold:
+	if not mods.get("shop_hold", false) or idx < 0 or idx >= merch.size() or merch[idx].sold:
 		return false
 	held = -1 if held == idx else idx
 	return true
@@ -261,14 +361,18 @@ func sell_pill(g, bag_idx: int) -> bool:
 	if not mods.get("sell_pill", false) or bag_idx < 0 or bag_idx >= bag.size() or g.phase != "prep":
 		return false
 	var it := item(bag[bag_idx].id)
-	g.stones += int(it.price) / 2
+	var gain := int(it.price) / 2
+	g.stones += gain
 	bag.remove_at(bag_idx)
-	g.add_log("Bán %s: +%d linh thạch." % [it.name, int(it.price) / 2])
+	g.add_log("Bán %s: +%d linh thạch." % [it.name, gain])
 	return true
 
 
-## Thêm món vào danh sách hiệu lực (mua, hoặc Trấn Sơn Chi Bảo tặng lúc vào ván).
+## Thêm món vào danh sách hiệu lực (mua, hoặc Trấn Sơn Chi Bảo tặng lúc vào ván). Cổ vật vào relics.
 func grant(id: String, sect := "") -> void:
+	if item(id).kind == "co_vat":
+		relics.add(id)
+		return
 	var d: Dictionary = item(id).duration
 	var left := -1
 	if d.type == "waves" or d.type == "spins":
@@ -320,7 +424,7 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 				"veins_add":
 					g.veins = mini(g.vein_max, g.veins + int(e.value))
 				"pts_add":
-					g.set_pts(target, int(target.pts) + int(e.value))
+					g.set_pts(target, mini(int(target.pts) + int(e.value), g.unit_threshold(target)))
 				"breakthrough":
 					g.breakthrough(target)
 	bag.remove_at(bag_idx)
@@ -343,7 +447,7 @@ func eff(stat: String, sect := "") -> float:
 				es = a.sect
 			if es == "" or es == sect:
 				tot += float(e.value)
-	return tot
+	return tot + relics.eff(stat, sect)
 
 
 func on_wave_end() -> void:

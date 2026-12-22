@@ -349,3 +349,9 @@ Cây trống đạt mục tiêu (~20%); cây đầy vẫn quá dễ (mục tiêu
 ### Thứ tự ra yêu theo vai trò (2026-12-21, chưa đo)
 
 Đổi luật ra yêu (`Battle._build_queue`): trước mọi nhóm pha 0 cùng ra từ giây 0, hàng xoay đều; nay nhóm bắt đầu theo vai trò loài (`VK.ENEMY_ROLE`, `Battle.ROLE_DELAY`: khiên 0 / chủ lực 0,8 / Yêu Vu 1,5 / Bạo Thi 2 / nhanh + boss 2,5 / Hắc Nha 3 giây, dời để vai trò sớm nhất ra ở 0), Yêu Vu và boss đứng hàng giữa. Cùng đợt: `keep_gap` / `separate` có trần dịch chuyển mỗi bước (`KEEP_GAP_STEP` 0,3 / `SEP_STEP` 0,2) — hết lỗi boss bị đẩy xuyên hàng đệ tử. Dự kiến khó hơn; **chưa chạy `balance.gd`** — cần đo lại khi người dùng duyệt.
+
+### Phường Thị v2 giai đoạn 1 (2026-12-21, chưa đo)
+
+Phường Thị v2 giai đoạn 1: giá × k theo đợt, thuế sưu tầm 0,15, thương nhân mỗi 3 đợt, Quầy Đan 3 ô, 5 đan mới theo cảnh giới, bot để dành tiền chờ thương nhân. Chưa đo — cần chạy lại `balance.gd`.
+
+2026-12-22: bỏ hệ số giá theo đợt (mọi món về giá gốc, chỉ cổ vật còn thuế sưu tầm); thương nhân chỉ bán cổ vật, Quầy Đan 10% ô ra cổ vật Phàm/Linh; Tuyển Tú thành cổ vật theo môn. Chưa đo. Thắng boss đợt 10/20 chọn 1 trong 3 cổ vật (thay quà miễn phí ở thương nhân).

@@ -93,13 +93,6 @@ func _build_play() -> void:
 	p_vein_bar.add_theme_stylebox_override("background", box(Color(0.23, 0.12, 0.1), Color(0, 0, 0, 0), 0, 5, 0))
 	p_vein_bar.add_theme_stylebox_override("fill", box(Color(0.86, 0.32, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
 	vrow.add_child(p_vein_bar)
-	p_relics = label("", 13, C_GOLD)
-	p_relics.custom_minimum_size.x = 0
-	p_relics.size_flags_vertical = SIZE_SHRINK_CENTER
-	p_relics.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	p_relics.mouse_filter = MOUSE_FILTER_STOP
-	p_relics.clip_text = true
-	cv.add_child(p_relics) # dưới thanh linh mạch, cắt "…" theo bề ngang cột: không tràn sang dải đợt giữa header
 	var sp1 := Control.new()
 	sp1.size_flags_horizontal = SIZE_EXPAND_FILL
 	hdr.add_child(sp1)
@@ -439,6 +432,11 @@ func _build_play() -> void:
 	field_btns.add_theme_constant_override("separation", 6)
 	field_btns.mouse_filter = MOUSE_FILTER_IGNORE
 	field_wrap.add_child(field_btns)
+	# thanh cổ vật: nổi ở góc trên trái của sân (đặt chỗ trong _fit_field); hover xem chi tiết
+	p_relics = HBoxContainer.new()
+	p_relics.add_theme_constant_override("separation", 5)
+	p_relics.custom_minimum_size.y = RELIC_ICON
+	field_wrap.add_child(p_relics)
 	btn_go = primary(btn("⚔  Vào trận", start_battle), Color(0.9, 0.7, 0.32))
 	if VK.tex(UI + "btn_gold.png") != null:
 		skin_button(btn_go, "btn_gold", Color(0.14, 0.09, 0.04))
@@ -577,9 +575,19 @@ func _build_play() -> void:
 	pill_hint.custom_minimum_size.x = 142
 	pill_hint.mouse_filter = MOUSE_FILTER_STOP
 	tab_extra["shop"].add_child(pill_hint)
+	merch_note = btn("", func():
+		merch_seen = "" # mở lại bảng Thương Nhân giữa màn
+		render_play())
+	merch_note.add_theme_font_size_override("font_size", 12)
+	merch_note.size_flags_vertical = SIZE_SHRINK_CENTER
+	merch_note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	merch_note.custom_minimum_size.x = 200
+	merch_note.focus_mode = FOCUS_NONE
+	tab_extra["shop"].add_child(merch_note)
 	shop_refresh = btn("", func(): act(func(): G.shop.refresh(G)))
 	shop_refresh.focus_mode = FOCUS_NONE
 	tab_extra["shop"].add_child(shop_refresh)
+	# một hàng ngang: quầy đan (+ vạch vàng + kệ Thương Nhân khi có)
 	shop_list = HBoxContainer.new()
 	shop_list.add_theme_constant_override("separation", 8)
 	shop_list.size_flags_vertical = SIZE_EXPAND_FILL
@@ -690,10 +698,10 @@ func _reveal_bag_card(index: int) -> void:
 	scroll.ensure_control_visible.call_deferred(bag_list.get_child(index))
 
 
-func _buy_shop_item(index: int) -> void:
-	if rolling or not G.shop.buy(G, index):
+func _buy_shop_item(index: int, shelf_name := "counter") -> void:
+	if rolling or not G.shop.buy(G, index, shelf_name):
 		return
-	var breakthrough := Game.BREAK_PILL.has(G.shop.slots[index].id)
+	var breakthrough := shelf_name == "counter" and Game.BREAK_PILL.has(G.shop.slots[index].id)
 	if breakthrough:
 		dock_tab = "bag"
 	render_play()
@@ -828,6 +836,7 @@ func _fit_field() -> void:
 	field_btns.reset_size()
 	var fs := field_btns.get_combined_minimum_size()
 	field_btns.position = Vector2(bview.position.x + PlayUI.FIELD_W * k - fs.x - 14, want - fs.y - 14) # góc dưới phải phần sân nhìn thấy
+	p_relics.position = Vector2(maxf(0.0, bview.position.x) + 12, 12) # góc trên trái phần sân nhìn thấy
 
 
 ## Hiện đúng nút theo pha: chuẩn bị → Vào trận; giao chiến → tốc độ; hết đợt → không nút (tự chuyển).
@@ -1035,8 +1044,120 @@ func _render_bag() -> void:
 		sb.disabled = G.phase != "prep" or rolling
 		br.add_child(sb)
 		v.add_child(br)
-	var names: Array = sh.active.map(func(a): return _active_label(a))
+	var names: Array = _effect_labels()
 	bag_active.text = "[color=%s]Đang hiệu lực:[/color] %s" % [MUTED, "—" if names.is_empty() else " · ".join(names)]
+
+
+## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
+const RELIC_ICON := 34 # cỡ ô biểu tượng trên thanh cổ vật
+const RELIC_BAR_MAX := 14 # quá số này thì ô cuối ghi "+N"
+
+
+## Thanh cổ vật (góc trên trái, dưới linh mạch): cổ vật viền màu phẩm, rồi bùa đang hiệu lực viền xám; hover xem chi tiết.
+func _render_relic_bar() -> void:
+	clear(p_relics)
+	var items: Array = []
+	for id in G.shop.relics.owned:
+		var it: Dictionary = Shop.item(id)
+		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
+		items.append({"id": id, "col": tier.color, "tip": "%s · %s\n%s" % [it.name, tier.name, it.desc]})
+	for a in G.shop.active:
+		items.append({"id": a.id, "col": Color(0.6, 0.58, 0.52), "tip": "%s\n%s" % [_active_label(a), Shop.item(a.id).desc]})
+	p_relics.visible = not items.is_empty()
+	var more := items.size() - RELIC_BAR_MAX
+	for i in mini(items.size(), RELIC_BAR_MAX if more <= 0 else RELIC_BAR_MAX - 1):
+		p_relics.add_child(_relic_icon(items[i].id, items[i].col, items[i].tip, RELIC_ICON))
+	if more > 0:
+		var rest := items.slice(RELIC_BAR_MAX - 1)
+		var mp := PanelContainer.new()
+		mp.add_theme_stylebox_override("panel", box(Color(0.12, 0.09, 0.06), C_GOLD, 1, 4, 2))
+		mp.custom_minimum_size = Vector2(RELIC_ICON, RELIC_ICON)
+		mp.tooltip_text = "\n\n".join(rest.map(func(x): return x.tip))
+		var ml := label("+%d" % rest.size(), 11, C_GOLD)
+		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ml.mouse_filter = MOUSE_FILTER_IGNORE
+		mp.add_child(ml)
+		p_relics.add_child(mp)
+
+
+## Ô biểu tượng cổ vật: nền tối, viền màu phẩm, ảnh món (thiếu ảnh thì chữ glyph), tooltip chi tiết.
+func _relic_icon(id: String, col: Color, tip: String, size_px: int) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(0.1, 0.08, 0.06), col, 2 if size_px < 40 else 3, 5, 1))
+	p.custom_minimum_size = Vector2(size_px, size_px)
+	p.tooltip_text = tip
+	p.mouse_filter = MOUSE_FILTER_STOP
+	var tex := _shop_item_icon(id)
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = MOUSE_FILTER_IGNORE
+		p.add_child(tr)
+	else:
+		var gl := label(String(Shop.item(id).get("glyph", "◆")), int(size_px * 0.55), col.lightened(0.3))
+		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		gl.mouse_filter = MOUSE_FILTER_IGNORE
+		p.add_child(gl)
+	return p
+
+
+## Bảng chọn cổ vật thưởng boss (giữa màn): bấm một thẻ để nhận; không có nút bỏ qua.
+func _render_relic_pick() -> bool:
+	var offer: Array = G.shop.relic_offer
+	if offer.is_empty():
+		return false
+	var title := heading("✦   CHIẾN LỢI PHẨM   ✦", 26)
+	title.add_theme_font_override("font", caps_font)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(title)
+	var sub := label("Hạ boss đợt %d · chọn 1 cổ vật mang theo cả ván" % (G.wave - 1), 15, Color("ffdb82"))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	modal_box.add_child(row)
+	var run_g = G
+	for id in offer:
+		var rid: String = id
+		var it: Dictionary = Shop.item(rid)
+		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", box(C_PAPER, tier.color, 3, 12, 12))
+		card.custom_minimum_size = Vector2(210, 250)
+		row.add_child(card)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		card.add_child(v)
+		var ic := _relic_icon(rid, tier.color, "", 64)
+		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
+		v.add_child(ic)
+		var nm := label(it.name, 17, C_INK)
+		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(nm)
+		var tl := label(tier.name, 12, tier.color.darkened(0.35))
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(tl)
+		var d := rich("[center][color=#3a2c1a]%s[/color][/center]" % it.desc, 13)
+		d.size_flags_vertical = SIZE_EXPAND_FILL
+		v.add_child(d)
+		var b := btn("Chọn", func():
+			if G == run_g and G.choose_relic(rid):
+				sfx.play("unlock")
+				render_play()
+				bview.show_banner("Nhận cổ vật · " + it.name, tier.color, 1.4))
+		primary(b)
+		b.focus_mode = FOCUS_NONE
+		v.add_child(b)
+	return true
+
+
+func _effect_labels() -> Array:
+	return G.shop.relics.owned.map(func(id): return Shop.item(id).name) + G.shop.active.map(func(a): return _active_label(a))
 
 
 ## Tab Thống kê: sát thương mỗi đệ tử (thanh màu hành, dài theo người cao nhất), Đợt này / Cả ván.
@@ -1171,6 +1292,8 @@ func _empty_roster_shop() -> void:
 		var item := Shop.item(slot.id)
 		var offer := btn(item.name, _set_dock_tab.bind("shop"))
 		offer.icon = _shop_item_icon(slot.id)
+		if item.kind == "co_vat": # cổ vật chưa có ảnh: chữ glyph thay ảnh
+			offer.text = "%s\n%s" % [item.get("glyph", "◆"), item.name]
 		offer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		offer.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		offer.add_theme_constant_override("icon_max_width", 52)
@@ -1179,7 +1302,7 @@ func _empty_roster_shop() -> void:
 		offer.add_theme_stylebox_override("normal", box(Color("362516"), Color("896532"), 1, 8, 8))
 		offer.add_theme_stylebox_override("hover", box(Color("51331c"), C_GOLD, 1, 8, 8))
 		offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		offer.custom_minimum_size = Vector2(82 if G.shop.slots.size() > 5 else 102, 120)
+		offer.custom_minimum_size = Vector2(102, 120)
 		offer.size_flags_vertical = SIZE_SHRINK_CENTER
 		offer.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		offer.tooltip_text = item.name + "\n" + item.desc + "\nXem tại Phường Thị"
@@ -1768,9 +1891,7 @@ func _render_header() -> void:
 		p_phase.add_theme_color_override("font_color", pcol)
 		p_phase.add_theme_stylebox_override("normal", psb)
 		p_veins.add_theme_color_override("font_color", Color(0.96, 0.56, 0.5) if low else C_TEXT)
-	p_relics.text = " · ".join(G.shop.active.map(func(a): return _active_label(a)))
-	p_relics.tooltip_text = "Phù đang hiệu lực:\n" + "\n".join(G.shop.active.map(func(a): return _active_label(a)))
-	p_relics.visible = p_relics.text != ""
+	_render_relic_bar()
 	# nháy khi tài nguyên đổi; rung thanh linh mạch khi mất linh mạch
 	if last_stones >= 0 and G.stones != last_stones:
 		p_stones.modulate = Color(0.5, 1.0, 0.6) if G.stones > last_stones else Color(1.0, 0.5, 0.45)
@@ -1817,7 +1938,10 @@ const SHOP_ART_X := [0, 300, 565, 835, 1120, 1402]
 const SHOP_ART_Y := [0, 285, 565, 829, 1122]
 
 
+## Ảnh món trong atlas Phường Thị; cổ vật không dùng ảnh cũ (trả null) — hiện chữ glyph qua _relic_icon tới khi có bộ ảnh mới.
 func _shop_item_icon(id: String) -> Texture2D:
+	if Shop.item(id).kind == "co_vat":
+		return null
 	if BREAK_PILL_ART.has(id):
 		return BREAK_PILL_ART[id]
 	var index := SHOP_ART_IDS.find(id)
@@ -1852,85 +1976,168 @@ func _render_shop() -> void:
 	shop_refresh.tooltip_text = pill_hint.tooltip_text if pill_hint.visible else ""
 	shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
 	for i in sh.slots.size():
-		var s: Dictionary = sh.slots[i]
-		var it: Dictionary = Shop.item(s.id)
-		# lá phù: nền giấy, chữ mực, giá ở góc dưới
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = SIZE_EXPAND_FILL
-		card.size_flags_stretch_ratio = 1.0
-		card.custom_minimum_size.x = 120
-		card.add_theme_stylebox_override("panel", skin("shop_ink_paper", 22, 9, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 9)))
-		card.tooltip_text = it.desc
-		var highlight: bool = needed.has(it.id) and not s.sold
-		if highlight:
-			card.add_theme_stylebox_override("panel", _pill_frame(false))
-			card.tooltip_text += "\nĐột phá · " + needed[it.id]
-		shop_list.add_child(card)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 2)
-		card.add_child(v)
-		var nm := label(it.name, 14, C_INK)
-		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
-		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nm.size_flags_horizontal = SIZE_EXPAND_FILL
-		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var details := HBoxContainer.new()
-		details.add_theme_constant_override("separation", 6)
-		details.mouse_filter = MOUSE_FILTER_IGNORE
-		v.add_child(details)
+		_shop_card(shop_list, "counter", i, needed)
+	if sh.merch.is_empty():
+		var nw: int = G.wave
+		while not Shop.is_merchant_wave(nw) and nw <= Game.WAVE_COUNT:
+			nw += 1
+		merch_note.visible = nw <= Game.WAVE_COUNT
+		merch_note.text = "Thương nhân trở lại đợt %d" % nw
+		merch_note.disabled = true
+		merch_note.flat = true
+		merch_note.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.5))
+	else:
+		merch_note.visible = true
+		merch_note.text = "✦ Thương Nhân Thần Bí · xem hàng"
+		merch_note.tooltip_text = "Mở lại bảng Thương Nhân (rời đi sau đợt này)"
+		merch_note.disabled = G.phase != "prep" or rolling or bview.battle != null
+		merch_note.flat = false
+		merch_note.add_theme_color_override("font_color", Color("ffdb82"))
+
+
+## Bảng Thương Nhân Thần Bí giữa màn: hiện khi thương nhân ghé (đợt chia hết `Shop.MERCHANT_EVERY`), mua ngay
+## trên bảng; Bỏ qua thì đóng tới lần ghé sau (hàng vẫn ở tab Phường Thị tới hết đợt). Trả true nếu đã dựng bảng.
+func _render_merchant() -> bool:
+	var sh = G.shop
+	var key := "%d:%d" % [G.get_instance_id(), G.wave]
+	if sh.merch.is_empty() or merch_seen == key:
+		return false
+	var title := heading("✦   THƯƠNG NHÂN THẦN BÍ   ✦", 26)
+	title.add_theme_font_override("font", caps_font)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(title)
+	var nw: int = G.wave + Shop.MERCHANT_EVERY
+	var sub := label("Ghé qua đợt %d · rời đi sau đợt này%s  ·  Linh thạch: %d ◆" % [G.wave,
+		(" · trở lại đợt %d" % nw) if nw <= Game.WAVE_COUNT else "", G.stones], 15, Color("ffdb82"))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.custom_minimum_size = Vector2(820, 190)
+	modal_box.add_child(row)
+	var needed: Dictionary = _breakthrough_hints().shop
+	for i in sh.merch.size():
+		_shop_card(row, "merch", i, needed)
+	var bought: bool = sh.merch.any(func(slot): return slot.sold)
+	var note := label("Đóng bảng rồi vẫn mở lại được ở tab Phường Thị tới khi vào trận.", 12, Color(0.62, 0.58, 0.5))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_box.add_child(note)
+	var skip := btn("Xong" if bought else "Bỏ qua", func():
+		merch_seen = key
+		render_play())
+	primary(skip)
+	skip.custom_minimum_size = Vector2(180, 40)
+	skip.size_flags_horizontal = SIZE_SHRINK_CENTER
+	modal_box.add_child(skip)
+	return true
+
+
+# Một lá hàng của Phường Thị (quầy đan hoặc kệ Thương Nhân)
+func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary) -> void:
+	var sh = G.shop
+	var arr: Array = sh.shelf(shelf_name)
+	var compact := false # tab chỉ còn Quầy Đan, bảng Thương Nhân giữa màn: thẻ luôn in đủ mô tả
+	var s: Dictionary = arr[i]
+	var it: Dictionary = Shop.item(s.id)
+	# lá phù: nền giấy, chữ mực, giá ở góc dưới
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
+	card.size_flags_stretch_ratio = 1.0
+	card.custom_minimum_size.x = 96 if compact else 120
+	card.add_theme_stylebox_override("panel", skin("shop_ink_paper", 22, 9, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 9)))
+	card.tooltip_text = it.desc
+	var highlight: bool = needed.has(it.id) and not s.sold
+	if highlight:
+		card.add_theme_stylebox_override("panel", _pill_frame(false))
+		card.tooltip_text += "\nĐột phá · " + needed[it.id]
+	parent.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	card.add_child(v)
+	var nm := label(it.name, 12 if compact else 14, C_INK)
+	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.size_flags_horizontal = SIZE_EXPAND_FILL
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var details := HBoxContainer.new()
+	details.add_theme_constant_override("separation", 6)
+	details.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(details)
+	if it.kind == "co_vat": # cổ vật: chữ glyph trên khung viền màu phẩm
+		var rart := _relic_icon(it.id, VK.RELIC_TIER[int(it.tier)].color, "", 28 if compact else 40)
+		rart.mouse_filter = MOUSE_FILTER_IGNORE
+		rart.size_flags_vertical = SIZE_SHRINK_CENTER
+		details.add_child(rart)
+	else:
 		var art := TextureRect.new()
 		art.texture = _shop_item_icon(it.id)
-		art.custom_minimum_size = Vector2(38, 38)
+		art.custom_minimum_size = Vector2(26, 26) if compact else Vector2(38, 38)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.size_flags_vertical = SIZE_SHRINK_CENTER
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		details.add_child(art)
-		details.add_child(nm)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 11 if sh.slots.size() > 5 else 12)
-		if highlight:
-			desc.text = "[color=#8a290c][b]✦ Đột phá[/b]\n%s[/color]" % needed[it.id]
-		desc.fit_content = false
-		desc.size_flags_vertical = SIZE_EXPAND_FILL
+	details.add_child(nm)
+	var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 10 if compact else (11 if arr.size() > 5 else 12))
+	if highlight:
+		desc.text = "[color=#8a290c][b]✦ Đột phá[/b]\n%s[/color]" % needed[it.id]
+	desc.fit_content = false
+	desc.size_flags_vertical = SIZE_EXPAND_FILL
+	if compact:
+		desc.free() # thẻ gọn không in mô tả (đã có ở tooltip)
+		var gap := Control.new() # đẩy dòng chân thẻ xuống đáy
+		gap.size_flags_vertical = SIZE_EXPAND_FILL
+		gap.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(gap)
+	else:
 		v.add_child(desc)
-		var foot := HBoxContainer.new()
+	var foot := HBoxContainer.new()
+	var tag := ""
+	if s.sect != "":
+		tag = VK.SECT[s.sect].name
+	if s.el != "":
+		tag += ("" if tag == "" else " · ") + s.el
+	var tl := label(tag, 11, Color(0.42, 0.34, 0.21))
+	tl.size_flags_horizontal = SIZE_EXPAND_FILL
+	tl.size_flags_vertical = SIZE_SHRINK_CENTER
+	tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tl.tooltip_text = tag
+	if compact:
+		foot.alignment = BoxContainer.ALIGNMENT_END
+		tl.add_theme_font_size_override("font_size", 10)
+		v.add_child(tl)
 		v.add_child(foot)
-		var tag := ""
-		if s.sect != "":
-			tag = VK.SECT[s.sect].name
-		if s.el != "":
-			tag += ("" if tag == "" else " · ") + s.el
-		var tl := label(tag, 11, Color(0.42, 0.34, 0.21))
-		tl.size_flags_horizontal = SIZE_EXPAND_FILL
-		tl.size_flags_vertical = SIZE_SHRINK_CENTER
-		tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		tl.tooltip_text = tag
+	else:
+		v.add_child(foot)
 		foot.add_child(tl)
-		var idx: int = i
-		if G.mods.get("shop_hold", false) and not s.sold: # ◇ Ký Gửi: ghim món sang đợt sau
-			var pin := btn("✓ Ghim" if sh.held == idx else "Ghim", func(): act(func(): G.shop.toggle_hold(idx)))
-			pin.add_theme_font_size_override("font_size", 11)
-			pin.tooltip_text = "Ký Gửi: giữ món này sang đợt sau"
-			pin.focus_mode = FOCUS_NONE
-			pin.disabled = G.phase != "prep" or rolling
-			_gold_text(pin, sh.held == idx)
-			foot.add_child(pin)
-		var pr: int = sh.price(i)
-		var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx))
-		primary(b, Color("923109") if highlight else Color(0.15, 0.24, 0.17), Color(1.0, 0.96, 0.84))
-		b.add_theme_font_override("font", hand_bold)
-		b.add_theme_font_size_override("font_size", 18)
-		b.custom_minimum_size = Vector2(62, 34)
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			var price_style := b.get_theme_stylebox(state).duplicate() as StyleBox
-			price_style.content_margin_top = 4
-			price_style.content_margin_bottom = 4
-			b.add_theme_stylebox_override(state, price_style)
-		b.focus_mode = FOCUS_NONE
-		b.disabled = s.sold or not sh.can_buy(G, i) or rolling
-		foot.add_child(b)
-		if s.sold:
-			card.modulate = Color(1, 1, 1, 0.45)
+	if it.kind == "co_vat":
+		card.add_theme_stylebox_override("panel", box(C_PAPER, VK.RELIC_TIER[int(it.tier)].color, 2, 10, 9))
+		tl.text = VK.RELIC_TIER[int(it.tier)].name
+	var idx: int = i
+	if shelf_name == "merch" and G.mods.get("shop_hold", false) and not s.sold: # ◇ Ký Gửi: ghim món sang đợt sau
+		var pin := btn("✓ Ghim" if sh.held == idx else "Ghim", func(): act(func(): G.shop.toggle_hold(idx)))
+		pin.add_theme_font_size_override("font_size", 11)
+		pin.tooltip_text = "Ký Gửi: giữ món này tới lần thương nhân đến sau"
+		pin.focus_mode = FOCUS_NONE
+		pin.disabled = G.phase != "prep" or rolling
+		_gold_text(pin, sh.held == idx)
+		foot.add_child(pin)
+	var pr: int = sh.price(i, shelf_name)
+	var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx, shelf_name))
+	primary(b, Color("923109") if highlight else Color(0.15, 0.24, 0.17), Color(1.0, 0.96, 0.84))
+	b.add_theme_font_override("font", hand_bold)
+	b.add_theme_font_size_override("font_size", 15 if compact else 18)
+	b.custom_minimum_size = Vector2(62, 26) if compact else Vector2(62, 34)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var price_style := b.get_theme_stylebox(state).duplicate() as StyleBox
+		price_style.content_margin_top = 4
+		price_style.content_margin_bottom = 4
+		b.add_theme_stylebox_override(state, price_style)
+	b.focus_mode = FOCUS_NONE
+	b.disabled = s.sold or not sh.can_buy(G, i, shelf_name) or rolling
+	foot.add_child(b)
+	if s.sold:
+		card.modulate = Color(1, 1, 1, 0.45)
 
 
 ## Điều khiển ◇ quanh bàn chiêu mộ: chỉ hiện khi nút cây tương ứng đã mở.
