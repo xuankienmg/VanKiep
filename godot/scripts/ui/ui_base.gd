@@ -4,6 +4,7 @@ extends Control
 
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 
 
 const Game = preload("res://scripts/game.gd")
@@ -29,7 +30,6 @@ const Battle = preload("res://scripts/battle.gd")
 const Actives = preload("res://scripts/actives.gd")
 ## Tab của panel phải dock dưới (thứ tự hiển thị) và tên hiện
 const DOCK_TABS := ["roster", "shop", "bag", "stats"]
-const DOCK_TAB_NAMES := {"roster": "Đội hình", "shop": "Phường Thị", "bag": "Túi đan", "stats": "Thống kê"}
 
 
 const Passives = preload("res://scripts/passives.gd")
@@ -81,13 +81,14 @@ const F_BODY = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
 const F_BOLD = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
 
 
-const F_SERIF = preload("res://assets/fonts/NotoSerif-Variable.ttf")
-## Giao diện thuỷ mặc (2026-12-04): chữ viết tay Patrick Hand, tiêu đề / logo / nút chính Dancing Script.
-const F_HAND = preload("res://assets/fonts/PatrickHand-Regular.ttf")
-const F_SCRIPT = preload("res://assets/fonts/DancingScript-Variable.ttf")
+## Bộ chữ (2026-12-22, so sánh ở design/demo-font.html): Alegreya Sans chữ thường, Alegreya tiêu đề, Charm logo.
+const F_TEXT = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
+const F_TEXT_BOLD = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
+const F_TITLE = preload("res://assets/fonts/Alegreya-Variable.ttf")
+const F_LOGO = preload("res://assets/fonts/Charm-Bold.ttf")
 ## Ảnh khung giao diện (godot/assets/ui/); thiếu file thì skin() trả về kiểu vẽ phẳng cũ.
 const UI := "res://assets/ui/"
-## Patrick Hand có chữ thường thấp hơn Be Vietnam Pro: phóng cỡ chữ trong label()/rich() để giữ độ dễ đọc.
+## Alegreya Sans có chữ thường thấp: phóng cỡ chữ trong label()/rich() để giữ độ dễ đọc.
 const FONT_K := 1.15
 
 
@@ -109,7 +110,6 @@ const MUTED := "#a99a87"
 const GOLD := "#d4a64a"
 
 
-const TIER := {"tieu": "Tiểu", "trung": "Trung", "dai": "Đại"}
 
 
 const REST_Y := 0.0 # vị trí nghỉ của icon trong cung (sát mép trên: icon phủ kín ô)
@@ -124,9 +124,10 @@ var meta
 var sfx
 
 
-var serif_font: FontVariation # tiêu đề, logo, nút chính (Dancing Script 700)
-var hand_bold: FontVariation # chữ đậm (Patrick Hand làm đậm, nghiêng)
-var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Noto Serif 700)
+var logo_font: Font # chữ "Vạn Kiếp" (Charm)
+var serif_font: FontVariation # tiêu đề — xem heading() (Alegreya 700)
+var text_bold: Font # chữ đậm, chữ trên nút (Alegreya Sans Bold)
+var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Alegreya 700)
 var caps_italic: FontVariation # như caps_font, nghiêng (số đợt)
 
 
@@ -270,11 +271,11 @@ func presentation_options() -> void:
 	content.add_theme_constant_override("separation", 12)
 	content.custom_minimum_size.x = 410
 	popup.add_child(content)
-	content.add_child(heading("Âm thanh và hiệu ứng", 22))
+	content.add_child(heading(Txt.t("ui.options.title"), 22))
 	for i in 3:
 		var row := HBoxContainer.new()
 		content.add_child(row)
-		var caption := label(["Nhạc nền", "Chiến đấu", "Giao diện"][i], 16)
+		var caption := label(Txt.t("ui.options." + ["music", "battle", "interface"][i]), 16)
 		caption.custom_minimum_size.x = 110
 		row.add_child(caption)
 		var slider := HSlider.new()
@@ -291,18 +292,18 @@ func presentation_options() -> void:
 			percent.text = "%d%%" % value
 			sfx.apply_levels())
 	var mode := OptionButton.new()
-	for title in ["Thấp", "Vừa", "Cao"]:
-		mode.add_item("Hiệu ứng chiến đấu · " + title)
+	for level in ["low", "mid", "high"]:
+		mode.add_item(Txt.t("ui.options.fx_" + level))
 	mode.select(sfx.quality)
 	mode.item_selected.connect(func(idx): sfx.quality = idx)
 	content.add_child(mode)
-	for pair in [["allow_shake", "Rung màn hình"], ["low_flash", "Giảm chớp sáng"]]:
+	for pair in [["allow_shake", Txt.t("ui.options.shake")], ["low_flash", Txt.t("ui.options.low_flash")]]:
 		var toggle := CheckBox.new()
 		toggle.text = pair[1]
 		toggle.button_pressed = sfx.get(pair[0])
 		toggle.toggled.connect(func(on): sfx.set(pair[0], on))
 		content.add_child(toggle)
-	content.add_child(primary(btn("Xong", popup.hide)))
+	content.add_child(primary(btn(Txt.t("ui.options.done"), popup.hide)))
 	popup.popup_hide.connect(func():
 		sfx.save_options()
 		popup.queue_free())
@@ -404,34 +405,19 @@ var r_box: VBoxContainer
 
 # ================= THEME & HELPERS =================
 func _build_theme() -> void:
-	# Patrick Hand (viết tay) cho chữ thường, bản làm đậm cho chữ đậm; Dancing Script 700 cho tiêu đề — xem heading()
-	# chữ cọ nghiêng như hình mẫu: Patrick Hand làm đậm nhẹ + nghiêng ~11°
-	var slant := Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO) # trục x lệch lên: nghiêng phải (thử: trục y lệch không có tác dụng)
-	var fv := FontVariation.new()
-	fv.base_font = F_HAND
-	fv.variation_embolden = 0.3
-	fv.variation_transform = slant
-	var f: Font = fv
-	hand_bold = FontVariation.new()
-	hand_bold.base_font = F_HAND
-	hand_bold.variation_embolden = 0.9
-	hand_bold.variation_transform = slant
-	var fb: Font = hand_bold
+	text_bold = F_TEXT_BOLD
 	var wght := TextServerManager.get_primary_interface().name_to_tag("wght")
 	caps_font = FontVariation.new()
-	caps_font.base_font = F_SERIF
+	caps_font.base_font = F_TITLE
 	caps_font.variation_opentype = {wght: 700}
-	caps_italic = FontVariation.new()
-	caps_italic.base_font = F_SERIF
-	caps_italic.variation_opentype = {wght: 600}
-	caps_italic.variation_transform = slant
-	serif_font = FontVariation.new()
-	serif_font.base_font = F_SCRIPT
-	serif_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+	caps_italic = caps_font.duplicate()
+	caps_italic.variation_transform = Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO) # trục x lệch lên: nghiêng phải ~11°
+	serif_font = caps_font
+	logo_font = F_LOGO
 	var th := Theme.new()
-	th.default_font = f
+	th.default_font = F_TEXT
 	th.default_font_size = 15
-	th.set_font("bold_font", "RichTextLabel", fb)
+	th.set_font("bold_font", "RichTextLabel", text_bold)
 	th.set_color("default_color", "RichTextLabel", C_TEXT)
 	th.set_color("font_color", "Label", C_TEXT)
 	var bn := box(C_PANEL2, C_LINE, 1, 6, 8)
@@ -499,7 +485,7 @@ func skin_button(b: Button, name: String, fg: Color) -> Button:
 	b.add_theme_stylebox_override("hover", sh)
 	b.add_theme_stylebox_override("pressed", sh)
 	b.add_theme_stylebox_override("disabled", sd)
-	b.add_theme_font_override("font", hand_bold) # chữ cọ nghiêng đậm như hình mẫu
+	b.add_theme_font_override("font", text_bold)
 	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(k, fg)
 	b.add_theme_color_override("font_disabled_color", Color(fg, 0.55))

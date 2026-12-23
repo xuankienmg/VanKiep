@@ -1,6 +1,8 @@
 extends RefCounted
 ## Tiến trình giữa các ván: Đạo Vận + cây kĩ năng Tông Môn Truyền Thừa (đọc từ data/skill_tree.json).
 
+const Txt = preload("res://scripts/text.gd")
+const VK = preload("res://scripts/data.gd")
 const TreeEffects = preload("res://scripts/tree_effects.gd")
 const TREE_PATH := "res://data/skill_tree.json"
 const SAVE_PATH := "user://profile.json"
@@ -38,6 +40,41 @@ func _init(path := SAVE_PATH) -> void:
 	load_profile()
 
 
+## Mô tả nút cây n (locale/vi.po, khoá tree.<id>; kiếp nạn = luật trial.<id> + câu thưởng Đạo Vận). "" nếu không có.
+static func node_desc(n: Dictionary) -> String:
+	if n.has("trial"):
+		return Txt.t("trial." + n.id) + " " + Txt.t("trial.reward", {"pct": int(n.trial)})
+	return Txt.opt("tree." + n.id)
+
+
+## Tên nút cây. Nút mở bị động ghép "Truyền: <tên bị động>".
+static func node_name(n: Dictionary) -> String:
+	var pid := unlock_passive(n)
+	return Txt.t("name.node_unlock", {"skill": VK.passive_name(pid)}) if pid != "" else Txt.t("name.node." + n.id)
+
+
+## Tên ngắn dưới nút trên cây (nút mở bị động chỉ ghi tên bị động).
+static func node_caption(n: Dictionary) -> String:
+	var pid := unlock_passive(n)
+	return VK.passive_name(pid) if pid != "" else node_name(n)
+
+
+## Id bị động mà nút n mở ("" nếu nút không mở bị động).
+static func unlock_passive(n: Dictionary) -> String:
+	for e in n.get("effects", []):
+		if e.get("type", "") == "passive.unlock":
+			return String(e.passive)
+	return ""
+
+
+static func region_name(id: String) -> String:
+	return Txt.t("name.region." + id)
+
+
+static func region_desc(id: String) -> String:
+	return Txt.opt("tree_region." + id)
+
+
 func load_profile() -> void:
 	if save_path == "" or not FileAccess.file_exists(save_path):
 		return
@@ -62,13 +99,13 @@ func load_profile() -> void:
 			continue
 		var p := int(old_paid.get(id, nodes[id].cost if nodes.has(id) else 0))
 		if not nodes.has(id):
-			_refund(id, p, "đã bị xoá khỏi cây")
+			_refund(id, p, Txt.t("ui.refund.removed"))
 			changed = true
 		elif is_soon(id):
-			_refund(id, p, "chưa mở bán")
+			_refund(id, p, Txt.t("ui.refund.soon"))
 			changed = true
 		elif p != int(nodes[id].cost):
-			_refund(id, p, "đổi giá %d → %d" % [p, int(nodes[id].cost)])
+			_refund(id, p, Txt.t("ui.refund.price", {"old": int(p), "new": int(nodes[id].cost)}))
 			changed = true
 		else:
 			owned.append(id)
@@ -80,7 +117,7 @@ func load_profile() -> void:
 		for id in owned.duplicate():
 			if id != ROOT and not reqs_met(id):
 				owned.erase(id)
-				_refund(id, int(paid[id]), "không còn đủ điều kiện mở")
+				_refund(id, int(paid[id]), Txt.t("ui.refund.blocked"))
 				paid.erase(id)
 				changed = true
 				again = true
@@ -98,8 +135,8 @@ func load_profile() -> void:
 ## Hoàn Đạo Vận cho một nút không còn hợp lệ và ghi thông báo cho người chơi.
 func _refund(id: String, amount: int, why: String) -> void:
 	dao_van += amount
-	var name: String = nodes[id].name if nodes.has(id) else id
-	refund_notes.append("%s (%s): hoàn %d Đạo Vận" % [name, why, amount])
+	var name: String = node_name(nodes[id]) if nodes.has(id) else id
+	refund_notes.append(Txt.t("ui.refund.note", {"node": name, "reason": why, "n": amount}))
 
 
 func _sync_choices() -> void:

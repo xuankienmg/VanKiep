@@ -40,12 +40,12 @@ func _build_home() -> void:
 	seal.add_child(label("劫", 40, Color(0.96, 0.9, 0.81)))
 	seal.size_flags_vertical = SIZE_SHRINK_CENTER
 	title_row.add_child(seal)
-	var t := label("VẬN KIẾP", 76, C_GOLD)
-	t.add_theme_font_override("font", serif_font)
+	var t := label(Txt.t("ui.home.title"), 76, C_GOLD)
+	t.add_theme_font_override("font", logo_font)
 	t.add_theme_constant_override("outline_size", 10)
 	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	title_row.add_child(t)
-	var sub := label("CHIÊU MỘ · HỢP THÀNH · HỘ TÔNG MÔN", 16, Color(0.85, 0.8, 0.72))
+	var sub := label(Txt.t("ui.home.slogan"), 16, Color(0.85, 0.8, 0.72))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_constant_override("outline_size", 6)
 	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
@@ -58,7 +58,7 @@ func _build_home() -> void:
 	home_sect_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	home_sect_row.add_theme_constant_override("separation", 6)
 	v.add_child(home_sect_row)
-	var go := primary(btn("KHAI TÔNG — VÁN MỚI", start_run))
+	var go := primary(btn(Txt.t("ui.home.start"), start_run))
 	go.custom_minimum_size = Vector2(430, 60)
 	go.add_theme_font_size_override("font_size", 19)
 	v.add_child(go)
@@ -70,7 +70,7 @@ func _build_home() -> void:
 	paths_layer.visible = false
 	paths_layer.theme = Theme.new()
 	paths_layer.theme.default_font = TreeView.CAPTION_FONT
-	paths_layer.theme.default_font_size = 14
+	paths_layer.theme.default_font_size = 16
 	home.add_child(paths_layer)
 	var center := full(CenterContainer.new())
 	paths_layer.add_child(center)
@@ -90,14 +90,14 @@ func _build_home() -> void:
 	v.add_child(options)
 	mb.size_flags_horizontal = SIZE_EXPAND_FILL
 	options.add_child(mb)
-	var settings := btn("Tùy chỉnh", presentation_options)
+	var settings := btn(Txt.t("ui.home.options"), presentation_options)
 	settings.size_flags_horizontal = SIZE_EXPAND_FILL
 	options.add_child(settings)
-	var quit := btn("Thoát", func(): get_tree().quit())
+	var quit := btn(Txt.t("ui.home.quit"), func(): get_tree().quit())
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))
 	v.add_child(quit)
-	var foot := label("Bản thử · %d đợt · 3 boss ·" % Game.WAVE_COUNT + " 1 sơn môn · 7 môn phái · 5 hành", 12, Color(0.85, 0.8, 0.72))
+	var foot := label(Txt.t("ui.home.foot", {"n": Game.WAVE_COUNT}), 12, Color(0.85, 0.8, 0.72))
 	foot.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	foot.position += Vector2(24, -30)
 	foot.add_theme_constant_override("outline_size", 5)
@@ -106,16 +106,16 @@ func _build_home() -> void:
 
 
 func render_home() -> void:
-	var path_name: String = Paths.WAYS[meta.way][0] if Paths.WAYS.has(meta.way) else "Đại Đạo"
-	paths_button.text = "%s · %s · %d Kiếp (+%d%%)" % [Paths.RANKS[Paths.rank(meta.peak)],path_name,meta.trials.size(),meta.run_mods().trial_bonus]
-	home_tree_btn.text = "  Tông Môn Truyền Thừa  ·  %d Đạo Vận" % meta.dao_van
+	var path_name: String = Paths.way_name(meta.way) if Paths.WAYS.has(meta.way) else Txt.t("ui.home.no_way")
+	paths_button.text = Txt.t("ui.home.paths", {"rank": Paths.rank_name(Paths.rank(meta.peak)), "way": path_name, "n": meta.trials.size(), "pct": int(meta.run_mods().trial_bonus)})
+	home_tree_btn.text = Txt.t("ui.home.tree", {"n": int(meta.dao_van)})
 	_render_home_sects()
 	if not meta.refund_notes.is_empty():
 		# Cây kĩ năng đổi phiên bản: báo các nút đã được hoàn Đạo Vận (một lần).
 		var dlg := AcceptDialog.new()
-		dlg.title = "Cây kĩ năng đã cập nhật"
-		dlg.dialog_text = "Một số nút không còn hợp lệ đã được gỡ và hoàn Đạo Vận:\n\n• " + "\n• ".join(meta.refund_notes)
-		dlg.ok_button_text = "Đã hiểu"
+		dlg.title = Txt.t("ui.refund.title")
+		dlg.dialog_text = Txt.t("ui.refund.text") + "\n\n• " + "\n• ".join(meta.refund_notes)
+		dlg.ok_button_text = Txt.t("ui.refund.ok")
 		dlg.confirmed.connect(dlg.queue_free)
 		dlg.canceled.connect(dlg.queue_free)
 		add_child(dlg)
@@ -133,18 +133,18 @@ func _render_home_sects() -> void:
 	if not sects.has(starter_sect):
 		starter_sect = ""
 	var cur: String = starter_sect if starter_sect != "" else "the"
-	var lb := label("Truyền nhân:", 15, Color(0.94, 0.88, 0.78))
+	var lb := label(Txt.t("ui.home.starter"), 15, Color(0.94, 0.88, 0.78))
 	lb.add_theme_constant_override("outline_size", 5)
 	lb.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lb.size_flags_vertical = SIZE_SHRINK_CENTER
 	home_sect_row.add_child(lb)
 	for k in sects:
 		var key: String = k
-		var b := btn(VK.SECT[key].short, func():
+		var b := btn(VK.sect_short(key), func():
 			starter_sect = key
 			render_home())
 		b.custom_minimum_size = Vector2(64, 36)
-		b.tooltip_text = "Đệ tử khởi đầu là %s" % VK.SECT[key].name
+		b.tooltip_text = Txt.t("ui.home.starter_tip", {"sect": VK.sect_name(key)})
 		if key == cur:
 			primary(b)
 		home_sect_row.add_child(b)
@@ -195,7 +195,7 @@ func _path_card(parent: Control, title: String, desc: String, active: bool, enab
 
 func _render_paths() -> void:
 	clear(paths_body)
-	paths_body.add_child(heading("Thiên Đạo · " + Paths.progress(meta.peak),23))
+	paths_body.add_child(heading(Txt.t("ui.paths.title", {"progress": Paths.progress(meta.peak)}),23))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation",18)
 	paths_body.add_child(columns)
@@ -204,30 +204,27 @@ func _render_paths() -> void:
 	for col in [left,right]:
 		col.size_flags_horizontal = SIZE_EXPAND_FILL
 		columns.add_child(col)
-	left.add_child(label("ĐẠI ĐẠO   /   " + ("Chọn một, bấm lại để bỏ" if meta.peak >= 50 else "Mở ở Nguyên Anh · 50 nút"),14,C_GOLD))
-	right.add_child(label("KIẾP NẠN   /   Lĩnh ngộ trên Thiên Bàn để bật",14,C_GOLD))
+	left.add_child(label(Txt.t("ui.paths.way_head" if meta.peak >= 50 else "ui.paths.way_locked"),14,C_GOLD))
+	right.add_child(label(Txt.t("ui.paths.trial_head"),14,C_GOLD))
 	for key in Paths.WAYS:
-		var entry: Array = Paths.WAYS[key]
-		_path_card(left,entry[0],entry[1],draft_way == key,meta.peak >= 50,_select_path.bind(key))
+		_path_card(left,Paths.way_name(key),Txt.t("way." + key),draft_way == key,meta.peak >= 50,_select_path.bind(key))
 	for skill in meta.tree.nodes:
 		if not skill.has("trial"):
 			continue
 		var enabled: bool = meta.is_owned(skill.id) and (skill.id != "kn.boss" or meta.peak >= 70)
-		var title := "%s   +%d%%" % [skill.name,skill.trial]
-		if not enabled:
-			title += "   ·   Khóa"
-		_path_card(right,title,skill.desc.split(" · ")[0],draft_trials.has(skill.id),enabled,_toggle_trial.bind(skill.id))
+		var title := Txt.t("ui.paths.trial" if enabled else "ui.paths.trial_locked", {"name": Meta.node_name(skill), "pct": int(skill.trial)})
+		_path_card(right,title,Txt.t("trial." + skill.id),draft_trials.has(skill.id),enabled,_toggle_trial.bind(skill.id))
 	if meta.peak >= 90:
-		var subtitle := "Chọn Đại Đạo để dùng biến thể"
+		var subtitle := Txt.t("ui.paths.variant_none")
 		if draft_way != "":
-			subtitle = ("● " if draft_variant else "○ ") + "−10 linh thạch đầu ván · " + Paths.VARIANTS[draft_way]
+			subtitle = ("● " if draft_variant else "○ ") + Txt.t("ui.paths.variant", {"effect": Txt.t("way_variant." + draft_way)})
 		var variation := btn(subtitle,func():
 			draft_variant = not draft_variant
 			_render_paths(), draft_way != "")
 		variation.add_theme_font_size_override("font_size",13)
 		left.add_child(variation)
 		if meta.peak >= 100:
-			var toggle := btn(("● " if draft_ultimate else "○ ") + "Nhất Mạch · Bật đủ 8 Kiếp, tối đa 1 linh mạch",func():
+			var toggle := btn(("● " if draft_ultimate else "○ ") + Txt.t("ui.paths.ultimate"),func():
 				draft_ultimate = not draft_ultimate
 				_render_paths(),draft_trials.size()==8)
 			toggle.add_theme_font_size_override("font_size",13)
@@ -235,16 +232,16 @@ func _render_paths() -> void:
 	var footer := HBoxContainer.new()
 	paths_body.add_child(footer)
 	var rules := Paths.configure(meta,draft_way,draft_trials)
-	footer.add_child(label("Đạo Vận +%d%% · Tối đa 150%%, tính sau khi vượt ít nhất 3 đợt" % rules.trial_bonus,13,C_GOLD))
+	footer.add_child(label(Txt.t("ui.paths.bonus", {"pct": int(rules.trial_bonus)}),13,C_GOLD))
 	footer.add_spacer(false)
-	footer.add_child(btn("Bỏ chọn",func():
+	footer.add_child(btn(Txt.t("ui.paths.clear"),func():
 		draft_way = ""
 		draft_variant = false
 		draft_ultimate = false
 		draft_trials.clear()
 		_render_paths()))
-	footer.add_child(btn("Hủy",func(): paths_layer.hide()))
-	footer.add_child(primary(btn("Áp dụng",func():
+	footer.add_child(btn(Txt.t("ui.paths.cancel"),func(): paths_layer.hide()))
+	footer.add_child(primary(btn(Txt.t("ui.paths.apply"),func():
 		meta.variant = draft_variant
 		meta.ultimate = draft_ultimate
 		meta.way = draft_way

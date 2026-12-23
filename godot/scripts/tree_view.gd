@@ -6,7 +6,8 @@ signal pin_requested(id: String)
 signal unlock_beat(step: int, last_step: int)
 
 const VK = preload("res://scripts/data.gd")
-const CAPTION_FONT = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
+const Txt = preload("res://scripts/text.gd")
+const CAPTION_FONT = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
 const CENTER := Vector2(440, 340) # tâm trong toạ độ dữ liệu JSON
 
 var meta = null
@@ -209,16 +210,16 @@ func _process(delta: float) -> void:
 func _get_tooltip(at_position: Vector2) -> String:
 	for key in branch_boxes:
 		if branch_boxes[key].has_point(at_position):
-			return meta.regions[key].desc + " · Nhấn để phóng to"
+			return Txt.t("ui.tree.region_tip", {"desc": meta.region_desc(key)})
 	if meta == null:
 		return ""
 	for n in meta.tree.nodes:
 		if to_screen(node_pos(n)).distance_to(at_position) <= node_size(n) * zoom / 2.0:
 			var plan: Dictionary = meta.route(n.id)
 			if meta.is_owned(n.id) or plan.cost < 0:
-				return "%s\n%s" % [n.name, n.desc]
-			var hint := "bỏ ghim" if meta.target == n.id else "ghim"
-			return "%s\n%s\nCả lộ trình · %d Đạo Vận · Chuột phải để %s" % [n.name, n.desc, plan.cost, hint]
+				return "%s\n%s" % [meta.node_name(n), meta.node_desc(n)]
+			return "%s\n%s\n%s" % [meta.node_name(n), meta.node_desc(n),
+				Txt.t("ui.tree.route_unpin" if meta.target == n.id else "ui.tree.route_pin", {"cost": int(plan.cost)})]
 	return ""
 
 
@@ -247,7 +248,7 @@ func _layout_captions() -> Array:
 		paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
 		paragraph.max_lines_visible = 2
 		paragraph.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		paragraph.add_string(String(n.name).trim_prefix("Truyền: "), CAPTION_FONT, maxi(9, int(11 * zoom)))
+		paragraph.add_string(meta.node_caption(n), CAPTION_FONT, maxi(10, int(12 * zoom)))
 		var extent := paragraph.get_size()
 		var candidates := [p + Vector2(-extent.x / 2, radius), p + Vector2(-extent.x / 2, -radius - extent.y), p + Vector2(radius, -extent.y / 2), p + Vector2(-radius - extent.x, -extent.y / 2)]
 		for origin in candidates:
@@ -313,9 +314,9 @@ func _dial(c: Vector2) -> void:
 				for signum in [-1, 1]:
 					draw_line(q + tangent * 4 * zoom * signum, q + tangent * 21 * zoom * signum, tint, 5 * zoom, true)
 		var center := c + v * (rim + (24 if absf(v.x) > 0.99 else 0))
-		var width := CAPTION_FONT.get_string_size(reg.name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 26
+		var width := CAPTION_FONT.get_string_size(meta.region_name(reg.id).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 26
 		branch_boxes[reg.id] = Rect2(center - Vector2(width / 2, 13), Vector2(width, 26))
-	var level := preload("res://scripts/paths.gd").RANKS.keys().find(preload("res://scripts/paths.gd").rank(meta.peak))
+	var level := preload("res://scripts/paths.gd").RANKS.find(preload("res://scripts/paths.gd").rank(meta.peak))
 	if meta.peak >= 109:
 		for j in 16:
 			var theta := j*TAU/16.0 + clock*0.12
@@ -372,7 +373,7 @@ func _draw() -> void:
 		var tint := Color(reg.color).lightened(0.22)
 		draw_rect(rect, INK)
 		draw_rect(rect, Color(tint, 0.75), false, 1)
-		draw_string(CAPTION_FONT, rect.position + Vector2(0, 18), reg.name.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, tint)
+		draw_string(CAPTION_FONT, rect.position + Vector2(0, 18), meta.region_name(reg.id).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, tint)
 
 
 func _draw_skill(n: Dictionary) -> void:

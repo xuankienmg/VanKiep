@@ -84,7 +84,7 @@ func _build_admin() -> void:
 	v.add_child(g1)
 	adm_sect = OptionButton.new()
 	for s in VK.SECT_KEYS:
-		adm_sect.add_item(VK.SECT[s].name)
+		adm_sect.add_item(VK.sect_name(s))
 	adm_sect.item_selected.connect(func(_i): _adm_fill_tk())
 	_adm_field(g1, "Môn", adm_sect)
 	adm_el = OptionButton.new()
@@ -92,8 +92,8 @@ func _build_admin() -> void:
 		adm_el.add_item(e)
 	_adm_field(g1, "Linh căn", adm_el)
 	adm_q = OptionButton.new()
-	for qd in VK.QUALITY:
-		adm_q.add_item(qd.name)
+	for q in VK.QUALITY.size():
+		adm_q.add_item(VK.quality_name(q))
 	_adm_field(g1, "Phẩm", adm_q)
 	adm_pts = _adm_spin(1, 20, 1)
 	_adm_field(g1, "Tu vi", adm_pts)
@@ -130,7 +130,7 @@ func _build_admin() -> void:
 	for id in VK.PASSIVES:
 		adm_passive_ids.append(id)
 		var ps: String = String(VK.PASSIVES[id].get("sect", ""))
-		adm_passive.add_item("%s · %s" % [VK.SECT[ps].name if VK.SECT.has(ps) else "Chung", VK.PASSIVES[id].name])
+		adm_passive.add_item("%s · %s" % [VK.sect_name(ps) if VK.SECT.has(ps) else "Chung", VK.passive_name(id)])
 	pr.add_child(adm_passive)
 	pr.add_child(btn("Thêm / +1 cấp", func(): _adm_do(_adm_unit_op.bind("passive_add", 0))))
 	v.add_child(pr)
@@ -142,7 +142,7 @@ func _build_admin() -> void:
 		if id == "lv":
 			continue
 		adm_buff_ids.append(id)
-		adm_buff.add_item("Buff · %s" % VK.TK_BUFFS[id].name)
+		adm_buff.add_item("Buff · %s" % VK.buff_name(id))
 	br.add_child(adm_buff)
 	br.add_child(btn("Thêm buff", func(): _adm_do(_adm_unit_op.bind("buff_add", 0))))
 	br.add_child(btn("Xoá buff cuối", func(): _adm_do(_adm_unit_op.bind("buff_pop", 0))))
@@ -160,8 +160,8 @@ func _build_admin() -> void:
 		if it.kind == "de_tu":
 			continue
 		adm_item_ids.append(id)
-		var kind_lbl: String = VK.RELIC_TIER[int(it.tier)].name if it.kind == "co_vat" else it.kind
-		adm_item.add_item("%s (%s)" % [it.name, kind_lbl])
+		var kind_lbl: String = VK.tier_name(int(it.tier)) if it.kind == "co_vat" else it.kind
+		adm_item.add_item("%s (%s)" % [Shop.item_name(id), kind_lbl])
 	ir.add_child(adm_item)
 	ir.add_child(btn("Cấp món", func(): _adm_do(_adm_grant_item)))
 	v.add_child(ir)
@@ -227,7 +227,7 @@ func _adm_spin(lo: int, hi: int, val: int) -> SpinBox:
 func _adm_fill_tk() -> void:
 	adm_tk.clear()
 	for id in Actives.pool(VK.SECT_KEYS[adm_sect.selected]):
-		adm_tk.add_item(VK.ACTIVES[id].name)
+		adm_tk.add_item(VK.skill_name(id))
 		adm_tk.set_item_metadata(adm_tk.item_count - 1, id)
 
 
@@ -329,7 +329,7 @@ func _adm_add_unit() -> String:
 	if adm_tk.selected >= 0:
 		u.tk = String(adm_tk.get_item_metadata(adm_tk.selected))
 	u.tk_up = int(adm_tklv.value)
-	return "Thêm %s tu vi %d, %s%s." % [VK.SECT[sect].name, int(u.pts), VK.ACTIVES[u.tk].name, " (Thăng Cấp)" if u.tk_up > 0 else ""]
+	return "Thêm %s tu vi %d, %s%s." % [VK.sect_name(sect), int(u.pts), VK.skill_name(u.tk), " (Thăng Cấp)" if u.tk_up > 0 else ""]
 
 
 func _adm_add_team() -> String:
@@ -351,10 +351,10 @@ func _adm_grant_item() -> String:
 	var it: Dictionary = Shop.item(id)
 	if it.kind == "dan":
 		G.shop.bag.append({"id": id})
-		return "Thêm %s vào túi đan." % it.name
+		return "Thêm %s vào túi đan." % Shop.item_name(id)
 	var sect: String = VK.SECT_KEYS[adm_sect.selected]
 	G.shop.grant(id, sect)
-	return "Cấp %s (môn %s)." % [it.name, VK.SECT[sect].name]
+	return "Cấp %s (môn %s)." % [Shop.item_name(id), VK.sect_name(sect)]
 
 
 func _adm_unit_op(op: String, d: int) -> String:
@@ -380,7 +380,7 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"buff_add": # buff tuyệt kĩ, mốc nhận = cảnh giới hiện tại; đủ ô thì thay buff cũ nhất; buff không hợp chiêu thì bỏ qua
 			var bid: String = adm_buff_ids[adm_buff.selected]
 			if not Actives.buff_ok(Actives.unit_tk(u), bid, 1) or Actives.unit_buffs(u).has(bid):
-				return "! %s không hợp chiêu / đã có." % VK.TK_BUFFS[bid].name
+				return "! %s không hợp chiêu / đã có." % VK.buff_name(bid)
 			if u.tk_buffs.size() >= VK.TK_BUFF_SLOTS:
 				u.tk_buffs.pop_front()
 			u.tk_buffs.append({"id": bid, "realm": int(u.realm)})
@@ -438,11 +438,11 @@ func _adm_render_unit() -> void:
 		return
 	var ps: Array = []
 	for id in u.skills:
-		ps.append(VK.PASSIVES[id].name)
+		ps.append(VK.passive_name(id))
 	var tk := Actives.unit_tk(u)
 	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nTuyệt kĩ: %s%s\nBị động: %s" % [
-		int(u.id), VK.SECT[u.sect].name, u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.QUALITY[int(u.q)].name,
-		VK.ACTIVES[tk].name, " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
+		int(u.id), VK.sect_name(u.sect), u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.quality_name(int(u.q)),
+		VK.skill_name(tk), " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
 
 
 

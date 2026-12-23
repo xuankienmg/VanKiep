@@ -3,6 +3,7 @@ extends RefCounted
 ## Phần thuần: kho chiêu, cấp, hợp thành, chữ mô tả. Phần trong trận (cast / tick) ở cuối file — battle.gd chỉ gọi.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const EPS := 1e-6
 const C_HEAL := Color(0.45, 1.0, 0.6) # = Battle.C_HEAL
@@ -47,7 +48,7 @@ static func unit_up(u) -> int:
 
 
 static func tk_name(id: String) -> String:
-	return String(VK.ACTIVES[id].name)
+	return VK.skill_name(id)
 
 
 ## Hệ số sức mạnh theo bậc: +20% mỗi bậc trên 1 (Luyện Khí = bậc 3 = ×1,4).
@@ -81,7 +82,7 @@ static func is_hoa(u) -> bool:
 
 
 static func hoa_name(id: String) -> String:
-	return String(VK.TK_HOA[id].name)
+	return VK.hoa_name(id)
 
 
 ## Tên chiêu đang dùng (tên Hoá nếu đã Hoá).
@@ -124,37 +125,40 @@ static func merged_hoa(t, d, tk: String) -> Dictionary:
 	return {"hoa": th or dh, "realm": realm, "lost": lost}
 
 
-## Một câu mô tả cơ chế Hoá của chiêu id ở cấp lv.
+## Mô tả cơ chế Hoá của chiêu id ở cấp lv. Mỗi mẫu là câu trọn vẹn, chỗ trống có tên (xem Passives.fx_text).
 static func hoa_text(id: String, lv: int) -> String:
 	var h: Dictionary = VK.TK_HOA[id]
 	var a: Dictionary = VK.ACTIVES[id]
 	match String(a.kind):
-		"puppet": return "Tăng máu hộ vệ thêm 50%." if a.role == "guard" else "Tăng hệ số sát thương mỗi phát lên 130% công trước các hệ số tăng lực."
-		"overdrive": return "Kéo dài 7 giây, giảm 40% sát thương nhận vào."
-		"tame": return "Tăng xác suất thu phục cơ bản lên 80%, tối đa 90%."
-		"hunt": return "Linh hồ săn đuổi trong 6 giây, đòn thường khi săn gây thêm 50% sát thương."
-		"stampede": return "Sau %s giây, đàn thú thứ hai lao qua cùng đường, gây %s sát thương và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
-		"soul_link": return "Nối tối đa %d yêu. Khi một yêu bị nối chết, các yêu còn lại choáng %s giây. Boss chỉ choáng nửa thời gian." % [int(h.n), num(h.death_stun)]
-		"mark": return "Khi mục tiêu chết, ấn nhảy sang yêu khác trong %s ô với thời gian còn lại." % num(h.jump_r)
-		"substitute": return "Khi rối vỡ, yêu trong %s ô quanh người được cứu choáng %s giây. Boss chỉ choáng nửa thời gian." % [num(h.stun_r), num(h.stun)]
-		"bomb": return "Sau %s giây, %d rối con rơi xuống các yêu gần tâm nổ nhất trong %s ô. Mỗi con nổ gây %s công trong bán kính %s ô." % [num(h.echo_t), int(h.n), num(h.child_reach), _pct(h.child_k * power(lv)), num(h.child_r)]
-		"merge": return "Khi hết hợp thể, linh hồ vồ yêu gần nhất, gây sát thương bằng %s lần công." % num(h.pounce * power(lv))
-		"devour": return "Hạ được yêu bằng chiêu này thì hoàn %s hồi chiêu. Tính chung trần hoàn hồi chiêu %s mỗi lần dùng." % [_pct(h.refund), _pct(VK.TK_REFUND_CAP)]
-		"roar": return "Sau %s giây, gầm lần nữa, gây %s sát thương lần đầu và choáng %s giây." % [num(h.echo_t), _pct(h.echo_k), num(h.echo_stun)]
-		"guard": return "Khi giáp vỡ hoặc hết hạn, gây nổ trong bán kính %s ô. Sát thương bằng %s lượng sát thương giáp đã chặn." % [num(h.burst_r), _pct(h.burst_k)]
-		"dash": return "Kéo yêu thường trúng chiêu về điểm dừng rồi gây nổ với %s sát thương ban đầu trong bán kính %s ô." % [_pct(h.blast_k), num(h.blast_r)]
-		"sky_strike": return "Giáng %d kiếm lên tối đa %d yêu nhiều máu nhất. Mỗi kiếm gây %s sát thương gốc. Kiếm dư đánh lại các mục tiêu đó với %s sát thương gốc." % [int(h.swords), int(h.swords), _pct(h.sword_k), _pct(h.extra_k)]
+		"puppet":
+			if a.role == "guard":
+				return Txt.t("skill.hoa.puppet_guard", {"pct": _pct(h.hp / a.hp - 1.0)})
+			return Txt.t("skill.hoa.puppet_archer", {"pct": _pct(h.mult / a.mult - 1.0)})
+		"overdrive": return Txt.t("skill.hoa.overdrive", {"dur": num(h.dur - a.dur), "dr": _pct(h.dr), "old": _pct(a.dr)})
+		"tame": return Txt.t("skill.hoa.tame", {"old": _pct(a.chance), "pct": _pct(h.chance)})
+		"hunt": return Txt.t("skill.hoa.hunt", {"dur": num(h.dur), "pct": _pct(h.hunt_k - 1.0)})
+		"stampede": return Txt.t("skill.hoa.stampede", {"t": num(h.echo_t), "dmg": _pct(h.echo_k), "stun": num(h.echo_stun)})
+		"soul_link": return Txt.t("skill.hoa.soul_link", {"n": int(h.n), "stun": num(h.death_stun)})
+		"mark": return Txt.t("skill.hoa.mark", {"r": num(h.jump_r)})
+		"substitute": return Txt.t("skill.hoa.substitute", {"r": num(h.stun_r), "stun": num(h.stun)})
+		"bomb": return Txt.t("skill.hoa.bomb", {"t": num(h.echo_t), "n": int(h.n), "reach": num(h.child_reach), "r": num(h.child_r), "dmg": _pct(h.child_k * power(lv))})
+		"merge": return Txt.t("skill.hoa.merge", {"mult": num(h.pounce * power(lv))})
+		"devour": return Txt.t("skill.hoa.devour", {"refund": _pct(h.refund), "cap": _pct(VK.TK_REFUND_CAP)})
+		"roar": return Txt.t("skill.hoa.roar", {"t": num(h.echo_t), "dmg": _pct(h.echo_k), "stun": num(h.echo_stun)})
+		"guard": return Txt.t("skill.hoa.guard", {"r": num(h.burst_r), "pct": _pct(h.burst_k)})
+		"dash": return Txt.t("skill.hoa.dash", {"r": num(h.blast_r), "dmg": _pct(h.blast_k)})
+		"sky_strike": return Txt.t("skill.hoa.sky_strike", {"n": int(h.swords), "dmg": _pct(h.sword_k), "extra": _pct(h.extra_k)})
 		"sword_array":
 			if h.get("follow", false):
-				return "Kiếm trận đi theo mục tiêu và có bán kính gấp %s lần. Khi mục tiêu bị hạ, trận đứng yên." % num(h.r_k)
-			return "Kiếm trận đứng yên, bán kính tăng từ %s lên %s ô. Nhốt yêu trong trận và chém lần lượt từng yêu." % [num(a.r), num(h.r)]
-		"six_beams": return "Dồn %d đạo kiếm khí vào yêu gần nhất. Đạo cuối gây sát thương gấp %s lần nếu cả %d đạo đều trúng." % [int(a.n), num(h.last_k), int(a.n)]
-		"net": return "Khi mục tiêu bị hạ, lưới lan sang một yêu trong bán kính %s ô và kéo dài nửa thời gian. Chỉ lan một lần." % num(h.spread_r)
-		"field": return "Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô. Sát thương mỗi nhịp tăng lên %s lần." % [num(h.pull), num(h.boss_pull), num(h.dmg_k)]
-		"smite": return "Tia sét thứ hai đánh yêu nhiều máu nhất còn lại, gây %s sát thương của tia đầu." % _pct(h.second_k)
-		"buff": return "Người nhận buff hồi %s máu tối đa mỗi giây. Khi hết hạn, buff chuyển sang một đồng đội trong bán kính %s ô và kéo dài nửa thời gian." % [_pct(h.regen), num(h.spread_r)]
-		"heal_array": return "Mỗi nhịp hồi máu gây sát thương cho yêu trong trận bằng %s lượng máu hồi mỗi nhịp." % _pct(h.drain_k)
-		"debuff": return "Yêu bị suy yếu nhận thêm %s sát thương từ mọi nguồn" % _pct(h.amp)
+				return Txt.t("skill.hoa.sword_array_follow", {"k": num(h.r_k)})
+			return Txt.t("skill.hoa.sword_array", {"old": num(a.r), "r": num(h.r)})
+		"six_beams": return Txt.t("skill.hoa.six_beams", {"n": int(a.n), "k": num(h.last_k)})
+		"net": return Txt.t("skill.hoa.net", {"r": num(h.spread_r)})
+		"field": return Txt.t("skill.hoa.field", {"pull": num(h.pull), "boss": num(h.boss_pull), "less": _pct(1.0 - h.dmg_k)})
+		"smite": return Txt.t("skill.hoa.smite", {"dmg": _pct(h.second_k)})
+		"buff": return Txt.t("skill.hoa.buff", {"hp": _pct(h.regen), "r": num(h.spread_r)})
+		"heal_array": return Txt.t("skill.hoa.heal_array", {"pct": _pct(h.drain_k)})
+		"debuff": return Txt.t("skill.hoa.debuff", {"pct": _pct(h.amp)})
 	return ""
 
 
@@ -209,7 +213,7 @@ static func _resolve_buffs(tk: String, buffs: Array) -> Dictionary:
 	return {"buffs": out, "kept": kept, "replaced": replacements}
 
 
-## Kết quả dùng chung cho thẻ xem trước và Game.pick_boon. Chỉ sao chép dữ liệu tuyệt kỹ.
+## Kết quả dùng chung cho thẻ xem trước và Game.pick_boon. Chỉ sao chép dữ liệu tuyệt kĩ.
 static func transform_result(u, card: String, realm: int) -> Dictionary:
 	var change := card.begins_with("tks:")
 	var rest := card.substr(4) if change else ""
@@ -232,22 +236,25 @@ static func transform_preview(u, card: String, realm: int) -> Dictionary:
 	var state: Dictionary = result.state
 	var stats := unit_preview(state, unit_lv(state))
 	var notes := PackedStringArray()
+	var losses := [] # các câu trong notes nói về thứ bị mất / bị thay (bảng thẻ tô màu khác)
 	if card != "tkh" and is_hoa(u):
-		notes.append("Vẫn giữ Hoá")
+		notes.append(Txt.t("skill.card.keep_hoa"))
 	if not result.kept.is_empty():
 		var names := PackedStringArray()
 		for id in result.kept:
 			names.append(buff_name(id))
-		notes.append("Giữ lại · " + ", ".join(names))
+		notes.append(Txt.t("skill.card.kept", {"names": Txt.list(names)}))
 	for old in result.replaced:
 		var replacement: String = result.replaced[old]
 		if replacement.is_empty():
-			notes.append("Mất · " + buff_name(old))
+			losses.append(Txt.t("skill.card.lost", {"name": buff_name(old)}))
+			notes.append(losses.back())
 		else:
-			notes.append("Thay · %s → %s" % [buff_name(old), buff_name(replacement)])
+			losses.append(Txt.t("skill.card.replaced", {"old": buff_name(old), "new": buff_name(replacement)}))
+			notes.append(losses.back())
 	if result.gift != "":
-		notes.append("Nhận thêm · " + buff_name(result.gift))
-	return {"title": unit_tk_name(state), "lv": unit_lv(state), "cd": stats.cd, "detail": stats.detail, "notes": notes}
+		notes.append(Txt.t("skill.card.gift", {"name": buff_name(result.gift)}))
+	return {"title": unit_tk_name(state), "lv": unit_lv(state), "cd": stats.cd, "detail": stats.detail, "notes": notes, "losses": losses}
 
 
 ## Buff sau khi d hợp vào t (luật cách (a)): nguồn chỉ góp buff nhận ở mốc ≤ cảnh giới của đích; giữ buff đích trước,
@@ -312,32 +319,19 @@ static func offer_tk(u, r: RandomNumberGenerator) -> Array:
 
 ## Tên buff.
 static func buff_name(b: String) -> String:
-	return String(VK.TK_BUFFS[b].name)
+	return VK.buff_name(b)
 
 
-## Mô tả một buff với chiêu tk.
+## Mô tả một buff với chiêu tk. Uy Lực / Quảng Vực có câu riêng theo kind (skill.buff.pow.<kind>), thiếu thì câu .default.
 static func buff_text(b: String, tk: String) -> String:
+	var kind := String(VK.ACTIVES[tk].kind) if VK.ACTIVES.has(tk) else ""
 	match b:
-		"lv": return "Tuyệt kỹ mạnh thêm một bậc: +%s sức mạnh, −%s hồi chiêu. Chỉ nhận một lần." % [_pct(0.2), _pct(0.05)]
-		"cd": return "Giảm %s thời gian hồi chiêu. Đầu trận, dùng tuyệt kỹ sớm hơn %s giây." % [_pct(1.0 - VK.TKB_CD), num(VK.TKB_FIRST)]
-		"pow":
-			var effect: String = {
-				"guard": "lượng giáp nhận được", "heal_array": "lượng máu hồi",
-				"soul_link": "sát thương và phần san (tối đa 50%)", "mark": "sát thương đòn vồ",
-				"substitute": "lượng máu giữ lại", "bomb": "máu khôi lỗi và sát thương nổ", "merge": "mức cộng công và tốc đánh",
-				"puppet": "máu và sát thương khôi lỗi", "overdrive": "mức cộng công cho khôi lỗi", "tame": "xác suất thu phục (tối đa 90%)", "buff": "mức cộng công và tốc đánh", "debuff": "mức giảm công, tốc chạy và tốc đánh của mục tiêu",
-			}.get(VK.ACTIVES[tk].kind, "sát thương tuyệt kỹ")
-			return "Tăng %s %s." % [_pct(VK.TKB_POW - 1.0), effect]
-		"first_power": return "Lần dùng tuyệt kỹ đầu tiên trong trận mạnh gấp %s lần." % num(VK.TKB_FIRST_POWER)
-		"area":
-			var f: Array = VK.TKB_AREA_FIELDS.get(String(VK.ACTIVES[tk].kind), [])
-			var parts: Array = []
-			for k in f:
-				if k == "+n":
-					continue
-				parts.append({"r": "bán kính", "dur": "thời gian duy trì", "reach": "tầm lao", "pierce_r": "tầm xuyên", "slow_dur": "thời gian làm chậm", "splash_r": "bán kính lan"}[k])
-			return "Tăng %s %s." % [_pct(VK.TKB_AREA - 1.0), " và ".join(parts)] + (" Thêm một mục tiêu." if f.has("+n") else "")
-		"crit": return "Tuyệt kỹ có %s cơ hội gây sát thương gấp %s lần." % [_pct(VK.TKB_CRIT_RATE), num(VK.TKB_CRIT_MULT)]
+		"lv": return Txt.t("skill.buff.lv", {"pow": _pct(0.2), "cd": _pct(0.05)})
+		"cd": return Txt.t("skill.buff.cd", {"pct": _pct(1.0 - VK.TKB_CD), "secs": num(VK.TKB_FIRST)})
+		"pow": return Txt.t_or("skill.buff.pow." + kind, "skill.buff.pow.default", {"pct": _pct(VK.TKB_POW - 1.0)})
+		"first_power": return Txt.t("skill.buff.first_power", {"k": num(VK.TKB_FIRST_POWER)})
+		"area": return Txt.t_or("skill.buff.area." + kind, "skill.buff.area.default", {"pct": _pct(VK.TKB_AREA - 1.0)})
+		"crit": return Txt.t("skill.buff.crit", {"rate": _pct(VK.TKB_CRIT_RATE), "k": num(VK.TKB_CRIT_MULT)})
 	return ""
 
 
@@ -347,24 +341,22 @@ static func card_text(card: String, u) -> Array:
 	if card == "tkh" or card.begins_with("tks:"):
 
 		var preview := transform_preview(u, card, int(u.get("realm", 0)))
-		var tag := "Hoá" if card == "tkh" else "Đổi chiêu"
-		return [tag + " · " + preview.title, "\n".join(preview.notes) + ("\n" if not preview.notes.is_empty() else "") + preview.detail]
+		var tag := "skill.card.title_hoa" if card == "tkh" else "skill.card.title_swap"
+		return [Txt.t(tag, {"name": preview.title}), "\n".join(preview.notes) + ("\n" if not preview.notes.is_empty() else "") + preview.detail]
 	if card.begins_with("tkb:"):
 		var b := card.substr(4)
-		var title := "Tăng lực · %s" % buff_name(b)
+		var title := Txt.t("skill.card.title_buff", {"name": buff_name(b)})
 		if b == "lv":
 			return [title, buff_text(b, tk)]
 		if unit_buffs(u).size() >= VK.TK_BUFF_SLOTS:
-			return [title, buff_text(b, tk) + "\nĐã đủ %d tăng lực. Chọn một tăng lực để thay." % VK.TK_BUFF_SLOTS]
+			return [title, buff_text(b, tk) + "\n" + Txt.t("skill.card.full", {"n": VK.TK_BUFF_SLOTS})]
 		return [title, buff_text(b, tk)]
 	return [card, ""]
 
 
-## Số gọn kiểu Việt: 3.0 → "3", 5.4 → "5,4".
+## Số gọn theo ngôn ngữ: 3.0 → "3", 5.4 → "5,4".
 static func num(x: float) -> String:
-	if is_equal_approx(x, round(x)):
-		return str(int(round(x)))
-	return str(snappedf(x, 0.01)).replace(".", ",")
+	return Txt.num(x)
 
 
 static func _pct(x: float) -> String:
@@ -377,78 +369,81 @@ static func effect_text(id: String, lv: int) -> String:
 
 
 static func _describe_effect(a: Dictionary, pw: float) -> String:
-	var extra := {"thu":"Gọi thêm linh hồ trong 5 giây.", "tran":"Đồng đội trong 2 ô nhận khiên bằng 6% máu tối đa.", "khoi":""}
 	var detail := _effect_text(a, pw)
 	var sect: String = a.sect
-	return detail + " · " + extra[sect] if extra.has(sect) and a.kind not in NO_SCHOOL else detail
+	return detail + " " + Txt.t("skill.school." + sect) if sect in ["thu", "tran"] and a.kind not in NO_SCHOOL else detail
 
 
+## Mẫu câu trọn vẹn, chỗ trống có tên (xem Passives.fx_text). "tăng theo tu vi" = nhân hệ số tu vi Game.pts_mult.
 static func _effect_text(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
 		"puppet":
-			var role := "hộ vệ tuyến đầu, thu hút yêu thường trong 2 ô" if a.role == "guard" else "xạ thủ tuyến sau, bắn mỗi 0,7 giây"
-			return "Gọi %s trong %s giây. Máu bằng %s máu tối đa của chủ, mỗi đòn gây %s công của chủ. Gọi lại sẽ thay thế con cũ." % [role, num(a.dur), _pct(a.hp * pw), _pct(a.mult * pw)]
+			var v := {"dur": num(a.dur), "hp": _pct(a.hp * pw), "dmg": _pct(a.mult * pw)}
+			if a.role == "guard":
+				return Txt.t("skill.effect.puppet_guard", v)
+			return Txt.t("skill.effect.puppet_archer", v)
 		"overdrive":
-			return "Trong %s giây, toàn bộ khôi lỗi phe ta, kể cả con mới gọi, tăng %s công và giảm %s sát thương nhận vào." % [num(a.dur), _pct(a.atk * pw), _pct(a.dr)]
+			return Txt.t("skill.effect.overdrive", {"dur": num(a.dur), "atk": _pct(a.atk * pw), "dr": _pct(a.dr)})
 		"tame":
-			return "Có %s cơ hội thu phục yêu thường gần nhất trong %s ô. Yêu chiến đấu cho mình %s giây rồi trở về phe địch nếu còn sống. Thất bại vẫn hồi chiêu." % [_pct(tame_chance(a, pw)), num(a.r), num(a.dur)]
+			return Txt.t("skill.effect.tame", {"pct": _pct(tame_chance(a, pw)), "r": num(a.r), "dur": num(a.dur)})
 		"soul_link":
-			return "Nối tơ tối đa %d yêu gần nhất trong tầm, gây sát thương bằng %s công cho mỗi con. Trong %s giây, khi một yêu bị nối trúng đòn, các yêu còn lại chịu %s sát thương đó. Boss chỉ chịu một nửa phần san." % [int(a.n), _pct(a.mult * pw), num(a.dur), _pct(link_share(a, pw))]
+			return Txt.t("skill.effect.soul_link", {"n": int(a.n), "dmg": _pct(a.mult * pw), "dur": num(a.dur), "share": _pct(link_share(a, pw))})
 		"mark":
-			return "Linh hồ vồ yêu nhiều máu nhất trong tầm đánh mở rộng thêm %s ô, ưu tiên boss, gây sát thương bằng %s lần công. Mục tiêu chịu thêm %s sát thương từ mọi nguồn trong %s giây." % [num(a.extra), num(a.mult * pw), _pct(a.amp), num(a.dur)]
+			return Txt.t("skill.effect.mark", {"extra": num(a.extra), "mult": num(a.mult * pw), "dur": num(a.dur), "amp": _pct(a.amp)})
 		"substitute":
-			return "Gắn rối thế thân lên đồng đội có tỉ lệ máu thấp nhất trong %s giây. Lần đầu máu về 0, rối vỡ thay: người đó còn %s máu tối đa và miễn sát thương %s giây." % [num(a.dur), _pct(keep_pct(a, pw)), num(a.inv)]
+			return Txt.t("skill.effect.substitute", {"dur": num(a.dur), "keep": _pct(keep_pct(a, pw)), "inv": num(a.inv)})
 		"bomb":
-			return "Thả rối chạy vào cụm yêu đông nhất trong tầm đánh mở rộng thêm %s ô rồi nổ, gây %s công lên mọi yêu trong bán kính %s ô. Rối có %s máu tối đa của chủ, bị hạ giữa đường thì nổ tại chỗ." % [num(a.extra), _pct(a.mult * pw), num(a.r), _pct(a.hp * pw)]
+			return Txt.t("skill.effect.bomb", {"extra": num(a.extra), "dmg": _pct(a.mult * pw), "r": num(a.r), "hp": _pct(a.hp * pw)})
 		"merge":
-			return "Linh hồ nhập vào chủ nhân trong %s giây: +%s công, +%s tốc đánh, hồi máu bằng %s sát thương gây ra. Trong lúc đó linh hồ rời sân, sau đó trở lại với đầy máu." % [num(a.dur), _pct(a.atk * pw), _pct(a.aspd * pw), _pct(a.leech)]
+			return Txt.t("skill.effect.merge", {"dur": num(a.dur), "atk": _pct(a.atk * pw), "aspd": _pct(a.aspd * pw), "leech": _pct(a.leech)})
 		"devour":
-			return "Cắn yêu ít máu nhất trong tầm, gây sát thương bằng %s lần công. Hạ được yêu thì chủ nhân và linh hồ thêm %s công tới hết đợt, cộng dồn tối đa %d lần." % [num(a.mult * pw), _pct(a.stack), int(a.max)]
+			return Txt.t("skill.effect.devour", {"mult": num(a.mult * pw), "atk": _pct(a.stack), "max": int(a.max)})
 		"hunt":
-			return "Lệnh cho linh hồ vồ yêu ít máu nhất, gây %s lần công và tập trung săn mục tiêu đó trong %s giây." % [num(a.mult * pw), num(a.dur)]
+			return Txt.t("skill.effect.hunt", {"mult": num(a.mult * pw), "dur": num(a.dur)})
 		"stampede":
-			return "Đàn linh thú lao thẳng %s ô về phía trước trên dải rộng %s ô, gây %s sát thương × hệ số tu vi, choáng %s giây và đẩy lùi yêu thường. Boss chỉ choáng nửa thời gian." % [num(a.r), num(2.0 * a.half_width), num(a.dmg * pw), num(a.stun)]
+			return Txt.t("skill.effect.stampede", {"r": num(a.r), "w": num(2.0 * a.half_width), "dmg": num(a.dmg * pw), "stun": num(a.stun)})
 		"roar":
-			return "Yêu trong bán kính %s ô chịu %s sát thương × hệ số tu vi và choáng %s giây. Boss chỉ choáng nửa thời gian. Yêu thường còn bị đẩy lùi." % [num(a.r), num(a.dmg * pw), num(a.stun)]
+			return Txt.t("skill.effect.roar", {"r": num(a.r), "dmg": num(a.dmg * pw), "stun": num(a.stun)})
 		"guard":
-			return "Trong %s giây, nhận giáp bằng %s máu tối đa, giảm %s sát thương phải chịu và buộc yêu trong bán kính %s ô tấn công mình." % [num(a.dur), _pct(a.shield * pw), _pct(a.dr), num(a.r)]
+			return Txt.t("skill.effect.guard", {"dur": num(a.dur), "shield": _pct(a.shield * pw), "dr": _pct(a.dr), "r": num(a.r)})
 		"dash":
-			return "Lao tới yêu gần nhất trong %s ô, gây sát thương bằng %s lần công và đẩy lùi mục tiêu. Yêu cùng hàng phía sau trong %s ô chịu %s sát thương của đòn này." % [num(a.reach), num(a.mult * pw), num(a.pierce_r), _pct(a.pierce)]
+			return Txt.t("skill.effect.dash", {"reach": num(a.reach), "mult": num(a.mult * pw), "r": num(a.pierce_r), "pierce": _pct(a.pierce)})
 		"sky_strike":
 			if a.has("swords"):
-				return "Giáng %d kiếm lên các yêu nhiều máu nhất. %s" % [int(a.swords), _rain_damage(a, pw)]
-			return "Giáng kiếm vào yêu gần tông môn nhất trên toàn sân, gây sát thương bằng %s lần công." % num(a.mult * pw)
+				return Txt.t("skill.effect.sky_strike_many", {"n": int(a.swords)}) + " " + _rain_damage(a, pw)
+			return Txt.t("skill.effect.sky_strike", {"mult": num(a.mult * pw)})
 		"sword_array":
+			var v := {"r": num(a.r), "dur": num(a.dur), "slow": _pct(a.slow), "every": num(a.every), "mult": num(a.mult * pw)}
 			if a.get("confine", false):
-				return "Nhốt yêu trong kiếm trận bán kính %s ô suốt %s giây, làm chậm %s. Cứ %s giây, chém lần lượt một yêu với sát thương bằng %s lần công." % [num(a.r), num(a.dur), _pct(a.slow), num(a.every), num(a.mult * pw)]
-			return "Dựng kiếm trận bán kính %s ô trong %s giây. Cứ %s giây, chém một yêu với sát thương bằng %s lần công. Yêu trong trận bị làm chậm %s." % [num(a.r), num(a.dur), num(a.every), num(a.mult * pw), _pct(a.slow)]
+				return Txt.t("skill.effect.sword_array_confine", v)
+			return Txt.t("skill.effect.sword_array", v)
 		"six_beams":
-			return "Phóng %d đạo kiếm khí xa hơn tầm đánh %s ô. Mỗi đạo gây sát thương bằng %s lần công và xuyên tới một yêu phía sau, gây %s sát thương ban đầu." % [int(a.n), num(a.extra), num(a.mult * pw), _pct(a.pierce)]
+			return Txt.t("skill.effect.six_beams", {"n": int(a.n), "extra": num(a.extra), "mult": num(a.mult * pw), "pierce": _pct(a.pierce)})
 		"net":
-			return "Đánh tối đa %d yêu trong tầm, gây %s sát thương × hệ số tu vi và làm chậm %s trong %s giây. Yêu đánh xa chịu sát thương gấp %s lần." % [int(a.n), num(a.dmg * pw), _pct(a.slow), num(a.slow_dur), num(a.ranged)]
+			return Txt.t("skill.effect.net", {"n": int(a.n), "dmg": num(a.dmg * pw), "slow": _pct(a.slow), "dur": num(a.slow_dur), "ranged": num(a.ranged)})
 		"field":
-			return "Tạo trận sét bán kính %s ô trong %s giây. Cứ %s giây, yêu trong trận chịu %s sát thương × hệ số tu vi và bị làm chậm %s." % [num(a.r), num(a.dur), num(a.every), num(a.dmg * pw), _pct(a.slow)]
+			return Txt.t("skill.effect.field", {"r": num(a.r), "dur": num(a.dur), "every": num(a.every), "dmg": num(a.dmg * pw), "slow": _pct(a.slow)})
 		"smite":
-			return "Tụ sét %s giây rồi đánh yêu nhiều máu nhất trong tầm đánh mở rộng thêm %s ô. Gây sát thương bằng %s lần công và choáng %s giây. Boss chỉ choáng nửa thời gian. Yêu trong bán kính %s ô chịu %s sát thương lan." % [num(a.windup), num(a.extra), num(a.mult * pw), num(a.stun), num(a.splash_r), _pct(a.splash)]
+			return Txt.t("skill.effect.smite", {"windup": num(a.windup), "extra": num(a.extra), "mult": num(a.mult * pw), "stun": num(a.stun), "r": num(a.splash_r), "splash": _pct(a.splash)})
 		"buff":
-			return "Buff cho %d đồng đội có công cao nhất trong bán kính %s ô. Họ nhận +%s công và +%s tốc đánh trong %s giây." % [int(a.n), num(a.r), _pct(a.atk * pw), _pct(a.aspd * pw), num(a.dur)]
+			return Txt.t("skill.effect.buff", {"n": int(a.n), "r": num(a.r), "atk": _pct(a.atk * pw), "aspd": _pct(a.aspd * pw), "dur": num(a.dur)})
 		"heal_array":
-			return "Tạo vùng hồi máu bán kính %s ô trong %s giây. Đồng đội bên trong hồi %s máu × hệ số tu vi mỗi giây." % [num(a.r), num(a.dur), num(a.hps * pw)]
+			return Txt.t("skill.effect.heal_array", {"r": num(a.r), "dur": num(a.dur), "hp": num(a.hps * pw)})
 		"debuff":
-			return "Yêu trong bán kính %s ô bị giảm %s công, tốc chạy và tốc đánh trong %s giây. Mức giảm với boss chỉ bằng một nửa." % [num(a.r), _pct(minf(float(a.cap), a.amt * pw)), num(a.dur)]
+			return Txt.t("skill.effect.debuff", {"r": num(a.r), "pct": _pct(minf(float(a.cap), a.amt * pw)), "dur": num(a.dur)})
 	return ""
 
 
-## "CD 7,6s · <hiệu ứng>".
+## "Hồi chiêu 7,6 giây. <hiệu ứng>".
 static func text(id: String, lv: int) -> String:
-	return "CD %ss · %s" % [num(cd(id, lv)), effect_text(id, lv)]
+	return Txt.t("skill.text", {"cd": num(cd(id, lv)), "effect": effect_text(id, lv)})
 
 
 ## Tooltip: tên, rồi từng cảnh giới (▸ đánh dấu cảnh giới hiện tại; realm < 0: không đánh dấu).
 static func tooltip(id: String, realm := -1) -> String:
 	var lines := [tk_name(id)]
-	for r in VK.REALMS.size():
-		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.REALMS[r], text(id, VK.SKILL_BASE_LV + r)])
+	for r in VK.REALM_COUNT:
+		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.realm_name(r), text(id, VK.SKILL_BASE_LV + r)])
 	return "\n".join(lines)
 
 
@@ -472,30 +467,30 @@ static func _preview_power(a: Dictionary, lv: int, buffs: Array, first := false,
 
 
 static func _rain_damage(a: Dictionary, pw: float) -> String:
-	return "Mỗi kiếm gây %s lần công, kiếm dư đánh lại mục tiêu với %s lần công." % [
-		num(a.mult * pw * a.sword_k), num(a.mult * pw * a.extra_k)]
+	return Txt.t("skill.short.sky_strike_many", {
+		"mult": num(a.mult * pw * a.sword_k), "extra": num(a.mult * pw * a.extra_k)})
 
 
 ## Chỉ nêu phần thay đổi khi dùng lần đầu hoặc khi bạo kích.
 static func _conditional_effect(a: Dictionary, pw: float) -> String:
 	match String(a.kind):
-		"soul_link": return "%s công mỗi yêu, san %s sát thương." % [_pct(a.mult * pw), _pct(link_share(a, pw))]
-		"guard": return "Giáp bằng %s máu tối đa." % _pct(a.shield * pw)
-		"substitute": return "Giữ lại %s máu tối đa." % _pct(keep_pct(a, pw))
-		"bomb": return "Vụ nổ gây %s công." % _pct(a.mult * pw)
-		"buff", "merge": return "+%s công và +%s tốc đánh." % [_pct(a.atk * pw), _pct(a.aspd * pw)]
-		"debuff": return "Giảm %s công, tốc chạy và tốc đánh." % _pct(minf(float(a.cap), a.amt * pw))
-		"heal_array": return "Hồi %s máu × hệ số tu vi mỗi giây." % num(a.hps * pw)
+		"soul_link": return Txt.t("skill.short.soul_link", {"dmg": _pct(a.mult * pw), "share": _pct(link_share(a, pw))})
+		"guard": return Txt.t("skill.short.guard", {"v": _pct(a.shield * pw)})
+		"substitute": return Txt.t("skill.short.substitute", {"v": _pct(keep_pct(a, pw))})
+		"bomb": return Txt.t("skill.short.bomb", {"v": _pct(a.mult * pw)})
+		"buff", "merge": return Txt.t("skill.short.buff", {"atk": _pct(a.atk * pw), "aspd": _pct(a.aspd * pw)})
+		"debuff": return Txt.t("skill.short.debuff", {"v": _pct(minf(float(a.cap), a.amt * pw))})
+		"heal_array": return Txt.t("skill.short.heal_array", {"v": num(a.hps * pw)})
 		"puppet", "overdrive": return _effect_text(a, pw)
-		"tame": return "Xác suất thu phục %s." % _pct(tame_chance(a, pw))
-		"stampede", "roar", "net": return "%s sát thương × hệ số tu vi." % num(a.dmg * pw)
-		"field": return "%s sát thương × hệ số tu vi mỗi nhịp." % num(a.dmg * pw)
-		"six_beams": return "%s lần công mỗi đạo." % num(a.mult * pw)
-		"sword_array": return "%s lần công mỗi nhịp." % num(a.mult * pw)
+		"tame": return Txt.t("skill.short.tame", {"v": _pct(tame_chance(a, pw))})
+		"stampede", "roar", "net": return Txt.t("skill.short.damage", {"v": num(a.dmg * pw)})
+		"field": return Txt.t("skill.short.field", {"v": num(a.dmg * pw)})
+		"six_beams": return Txt.t("skill.short.six_beams", {"v": num(a.mult * pw)})
+		"sword_array": return Txt.t("skill.short.sword_array", {"v": num(a.mult * pw)})
 		"sky_strike":
 			if a.has("swords"):
 				return _rain_damage(a, pw)
-	return "%s lần công." % num(a.mult * pw)
+	return Txt.t("skill.short.default", {"v": num(a.mult * pw)})
 
 
 ## Dùng cùng bộ tăng lực cho cấp hiện tại và cấp kế tiếp, không thay đổi trạng thái trận.
@@ -505,20 +500,20 @@ static func unit_preview(u, lv: int) -> Dictionary:
 	var a := _area(params(id, is_hoa(u)), buffs)
 	var lines := PackedStringArray([_describe_effect(a, _preview_power(a, lv, buffs))])
 	if buffs.has("cd"):
-		lines.append("Dùng lần đầu sau %s giây." % num(_first_cast(id, buffs)))
+		lines.append(Txt.t("skill.preview.first", {"n": num(_first_cast(id, buffs))}))
 	if buffs.has("first_power"):
-		lines.append("Tiên Cơ · Lần đầu dùng chiêu: " + _conditional_effect(a, _preview_power(a, lv, buffs, true)))
+		lines.append(Txt.t("skill.preview.first_power", {"effect": _conditional_effect(a, _preview_power(a, lv, buffs, true))}))
 	if buffs.has("crit") and VK.TKB_CRIT_KINDS.has(a.kind):
-		lines.append("Bạo Phát · Khi bạo kích (%s): %s" % [_pct(VK.TKB_CRIT_RATE),
-			_conditional_effect(a, _preview_power(a, lv, buffs, false, true))])
+		lines.append(Txt.t("skill.preview.crit", {"rate": _pct(VK.TKB_CRIT_RATE),
+			"effect": _conditional_effect(a, _preview_power(a, lv, buffs, false, true))}))
 	if is_hoa(u):
 		# Hệ số bán kính và sát thương Hoá đã nằm trong các số ở trên.
 		match String(a.kind):
-			"sword_array": lines.append("◈ Hoá · Trận đi theo mục tiêu cho đến khi mục tiêu bị hạ." if a.get("follow", false) else "◈ Hoá · Kiếm trận đứng yên và nhốt yêu trong phạm vi rộng hơn.")
-			"field": lines.append("◈ Hoá · Mỗi nhịp kéo yêu về tâm %s ô, riêng boss là %s ô." % [num(a.pull), num(a.boss_pull)])
+			"sword_array": lines.append(Txt.t("skill.preview.hoa", {"effect": Txt.t("skill.preview.hoa_follow" if a.get("follow", false) else "skill.preview.hoa_still")}))
+			"field": lines.append(Txt.t("skill.preview.hoa", {"effect": Txt.t("skill.preview.hoa_field", {"pull": num(a.pull), "boss": num(a.boss_pull)})}))
 			"sky_strike": pass # Đã mô tả từng kiếm của bản Hoá.
-			_: lines.append("◈ Hoá · " + hoa_text(id, lv))
-	return {"cd": num(_cast_cd(id, lv, buffs)) + " giây", "detail": "\n".join(lines)}
+			_: lines.append(Txt.t("skill.preview.hoa", {"effect": hoa_text(id, lv)}))
+	return {"cd": Txt.t("fmt.seconds", {"n": num(_cast_cd(id, lv, buffs))}), "detail": "\n".join(lines)}
 
 
 ## Cùng mẫu câu cho hai trạng thái để UI ghép từng cặp chỉ số.
@@ -542,14 +537,14 @@ static func buff_preview(u, added: String, removed := "") -> Array:
 		var pw := _preview_power(a, lv, buffs, first, added == "crit" and upgraded)
 		var lines := PackedStringArray()
 		if added == "crit" or removed == "crit":
-			lines.append("Tỉ lệ bạo kích tuyệt kỹ %s." % _pct(VK.TKB_CRIT_RATE if buffs.has("crit") else 0.0))
+			lines.append(Txt.t("skill.preview.crit_rate", {"v": _pct(VK.TKB_CRIT_RATE if buffs.has("crit") else 0.0)}))
 		if removed == "first_power":
-			lines.append("Sức mạnh lần đầu ×%s." % num(VK.TKB_FIRST_POWER if buffs.has("first_power") else 1.0))
-		var context := "Lần dùng đầu" if first else ("Sát thương khi tuyệt kỹ bạo kích" if added == "crit" else "Hiệu quả tuyệt kỹ")
+			lines.append(Txt.t("skill.preview.first_mult", {"v": num(VK.TKB_FIRST_POWER if buffs.has("first_power") else 1.0)}))
+		var context := Txt.t("skill.preview.head_first" if first else ("skill.preview.head_crit" if added == "crit" else "skill.preview.head"))
 		lines.append(context + "\n" + _describe_effect(a, pw))
 		preview.append({
-			"cd": num(_cast_cd(id, lv, buffs)) + " giây",
-			"first": num(_first_cast(id, buffs)) + " giây",
+			"cd": Txt.t("fmt.seconds", {"n": num(_cast_cd(id, lv, buffs))}),
+			"first": Txt.t("fmt.seconds", {"n": num(_first_cast(id, buffs))}),
 			"detail": "\n".join(lines),
 		})
 	return preview
@@ -744,7 +739,7 @@ static func cast(b, u, ev: Array) -> bool:
 			u.lo_pos = float(u.pos)
 			u.lo_row = float(u.row)
 		_vfx(b, "charge", u, u, String(u.el), 0.3)
-		_callout(b, u, String(a.name)) # bản Hoá: tên Hoá (params đè name)
+		_callout(b, u, unit_tk_name(u)) # đã Hoá thì là tên Hoá
 		u.atk_t = 0.28
 	_caster = null
 	return ok
@@ -1156,7 +1151,7 @@ static func cheat_death(b, u) -> bool:
 	u["tm_broke"] = b.t # chỉ hiển thị: giáp rối vỡ
 	u.hp = float(u.max_hp) * float(u.tm_keep)
 	u.inv_t = maxf(float(u.inv_t), float(VK.ACTIVES["khoi.the_menh"].inv))
-	b.add_fx(u.pos, "Thế mệnh!", Color("ff9947"), -20.0, true, true, u.row)
+	b.add_fx(u.pos, Txt.t("fx.substitute"), Color("ff9947"), -20.0, true, true, u.row)
 	if float(u.tm_stun) > 0.0:
 		for e in b.in_range(u, b.enemies, float(u.tm_stun_r)):
 			_stun(e, float(u.tm_stun))
@@ -1333,7 +1328,7 @@ static func _tame(b, u, a: Dictionary, pw: float) -> bool:
 		v.success = success
 		if success:
 			b.tame(u, e, a.dur)
-		b.note(("Thu phục thành công: " if success else "Thu phục thất bại: ") + e.name)
+		b.note(Txt.t("log.tame_ok" if success else "log.tame_fail", {"enemy": e.name}))
 		return true
 	return false
 

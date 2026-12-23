@@ -5,6 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'output/2026-12-05_skill_icons'
 tree = json.loads((ROOT / 'godot/data/skill_tree.json').read_text(encoding='utf-8'))
+# tên và mô tả nằm ở file dịch godot/locale/vi.po; bản đã xuất cho wiki có sẵn
+texts = {n['id']: n for n in json.loads((ROOT / 'wiki/data/skill_tree.json').read_text(encoding='utf-8'))['nodes']}
 subjects = json.loads((ROOT / 'tools/skill_icon_subjects.json').read_text(encoding='utf-8'))
 nodes = [n for n in tree['nodes'] if n['id'] != 'goc']
 assert set(subjects) == {n['icon'] for n in nodes}
@@ -27,7 +29,7 @@ CELL CONTENTS (reading order):
     entries = []
     for i, n in enumerate(group):
         prompt += f"Cell row {i // cols + 1}, column {i % cols + 1}: {subjects[n['icon']]}.\n"
-        entries.append(dict(id=n['id'], name=n['name'], icon=n['icon'], desc=n['desc'], subject=subjects[n['icon']], row=i // cols, col=i % cols))
+        entries.append(dict(id=n['id'], name=texts[n['id']]['name'], icon=n['icon'], desc=texts[n['id']]['desc'], subject=subjects[n['icon']], row=i // cols, col=i % cols))
     target = OUT / f"{reg['id']}.txt"
     target.write_text(prompt, encoding='utf-8')
     sheets.append(dict(region=reg['id'], color=reg['color'], rows=rows, cols=cols, prompt=str(target), entries=entries))

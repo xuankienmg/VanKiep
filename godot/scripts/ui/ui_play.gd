@@ -53,7 +53,8 @@ func _build_play() -> void:
 	logo.add_theme_constant_override("separation", 10)
 	logo.size_flags_vertical = SIZE_SHRINK_CENTER
 	hdr.add_child(logo)
-	var lt := heading("Vạn Kiếp", 36)
+	var lt := heading(Txt.t("ui.play.title"), 36)
+	lt.add_theme_font_override("font", logo_font)
 	lt.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
 	lt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lt.add_theme_constant_override("outline_size", 6)
@@ -73,13 +74,13 @@ func _build_play() -> void:
 	res.add_theme_constant_override("separation", 14)
 	res.size_flags_vertical = SIZE_SHRINK_CENTER
 	hdr.add_child(res)
-	var cs := _res_chip(res, "res://assets/icons/resources/linh_thach.png", "Linh thạch")
+	var cs := _res_chip(res, "res://assets/icons/resources/linh_thach.png", Txt.t("ui.play.stones"))
 	p_stones = label("", 26)
-	p_stones.tooltip_text = "Linh thạch: tiền duy nhất trong ván"
+	p_stones.tooltip_text = Txt.t("ui.play.stones_tip")
 	p_stones.mouse_filter = MOUSE_FILTER_STOP
 	cs.add_child(p_stones)
 	res.add_child(_vline())
-	var cv := _res_chip(res, "res://assets/icons/resources/linh_mach.png", "Linh mạch")
+	var cv := _res_chip(res, "res://assets/icons/resources/linh_mach.png", Txt.t("ui.play.veins"))
 	var vrow := HBoxContainer.new()
 	vrow.add_theme_constant_override("separation", 8)
 	cv.add_child(vrow)
@@ -114,8 +115,8 @@ func _build_play() -> void:
 	gear.size_flags_vertical = SIZE_SHRINK_CENTER
 	var pm := gear.get_popup()
 	pm.add_item(_mute_text(), 0)
-	pm.add_item("Âm thanh và hiệu ứng", 2)
-	pm.add_item("Về màn chính (bỏ ván)", 1)
+	pm.add_item(Txt.t("ui.options.title"), 2)
+	pm.add_item(Txt.t("ui.play.quit_run"), 1)
 	pm.id_pressed.connect(func(id):
 		if id == 0:
 			_toggle_mute()
@@ -212,7 +213,7 @@ func _build_play() -> void:
 	# hàng trên: nút Cải vận (rút lại cung đang chọn) (miễn phí, 1 lần mỗi đợt) + nút "!" tỉ lệ
 	var arrows := HBoxContainer.new()
 	bp.add_child(arrows)
-	reroll_btn = btn("Cải vận", do_reroll)
+	reroll_btn = btn(Txt.t("ui.board.reroll"), do_reroll)
 	reroll_btn.custom_minimum_size = Vector2(120, 28)
 	reroll_btn.add_theme_font_size_override("font_size", 14)
 	reroll_btn.add_theme_color_override("font_color", C_GOLD)
@@ -224,7 +225,7 @@ func _build_play() -> void:
 	reroll_btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.78, 0.64, 0.55))
 	reroll_btn.focus_mode = Control.FOCUS_NONE
 	arrows.add_child(reroll_btn)
-	fate_btn = btn("Cải Mệnh · 1", do_reroll.bind(true))
+	fate_btn = btn(Txt.t("ui.board.fate"), do_reroll.bind(true))
 	fate_btn.add_theme_font_size_override("font_size", 14)
 	fate_btn.add_theme_color_override("font_color", Color("64ffde"))
 	fate_btn.add_theme_color_override("font_disabled_color", Color("70cbbf"))
@@ -238,12 +239,12 @@ func _build_play() -> void:
 	speed_btn.custom_minimum_size = Vector2(38, 28)
 	speed_btn.add_theme_font_size_override("font_size", 14)
 	speed_btn.add_theme_color_override("font_color", C_GOLD)
-	speed_btn.tooltip_text = "Tốc độ chiêu mộ · Bấm để chuyển giữa thường và nhanh gấp 3. Không đổi kết quả."
+	speed_btn.tooltip_text = Txt.t("ui.board.speed_tip")
 	speed_btn.focus_mode = Control.FOCUS_NONE
 	arrows.add_child(speed_btn)
 	# ◇ Tiên Tri: trung cung của lần chiêu mộ kế, cạnh nút "!" cho bàn không cao thêm
 	preview_lbl = label("", 12, C_GOLD)
-	preview_lbl.tooltip_text = "Tiên Tri: biết trước ô giữa của lần chiêu mộ sau sẽ ra môn gì"
+	preview_lbl.tooltip_text = Txt.t("ui.board.preview_tip")
 	preview_lbl.mouse_filter = MOUSE_FILTER_STOP
 	preview_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
 	arrows.add_child(preview_lbl)
@@ -315,13 +316,13 @@ func _build_play() -> void:
 	tree_row.add_theme_constant_override("separation", 4)
 	bp.add_child(tree_row)
 	# tên trên màn chơi mô tả việc nút làm; tên cây kĩ năng (Định Quẻ, Chủ Môn) chỉ nhắc trong tooltip
-	hold_btn = _small_btn("Giữ ô giữa", func(): act(func(): G.toggle_hold_center())) # ◇ Định Quẻ
+	hold_btn = _small_btn("", func(): act(func(): G.toggle_hold_center())) # ◇ Định Quẻ
 	tree_row.add_child(hold_btn)
 	favored_box = HBoxContainer.new() # Chủ Môn
 	favored_box.add_theme_constant_override("separation", 2)
 	favored_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	tree_row.add_child(favored_box)
-	favored_lbl = label("Môn ưu tiên:", 10, Color(0.66, 0.6, 0.54))
+	favored_lbl = label(Txt.t("ui.board.favored"), 10, Color(0.66, 0.6, 0.54))
 	favored_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
 	favored_lbl.mouse_filter = MOUSE_FILTER_STOP
 	favored_box.add_child(favored_lbl)
@@ -385,7 +386,7 @@ func _build_play() -> void:
 	left_lock =full(PanelContainer.new())
 	left_lock.add_theme_stylebox_override("panel", box(Color(0.067, 0.055, 0.047, 0.72), Color(0, 0, 0, 0), 0, 12, 20))
 	left_lock.mouse_filter = MOUSE_FILTER_STOP
-	var ll := label("Đang giao chiến\nChiêu mộ mở lại khi hết đợt.", 14, Color(0.94, 0.79, 0.42))
+	var ll := label(Txt.t("ui.board.locked"), 14, Color(0.94, 0.79, 0.42))
 	ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	left_lock.add_child(ll)
@@ -443,16 +444,16 @@ func _build_play() -> void:
 	p_relics.add_theme_constant_override("v_separation", 4)
 	p_relics.custom_minimum_size.y = RELIC_ICON
 	field_wrap.add_child(p_relics)
-	btn_go = primary(btn("⚔  Vào trận", start_battle), Color(0.9, 0.7, 0.32))
+	btn_go = primary(btn(Txt.t("ui.go"), start_battle), Color(0.9, 0.7, 0.32))
 	if VK.tex(UI + "btn_gold.png") != null:
 		skin_button(btn_go, "btn_gold", Color(0.14, 0.09, 0.04))
-		btn_go.text = "Vào trận"
+		btn_go.text = Txt.t("ui.go")
 		if VK.tex(UI + "icon_swords.png") != null:
 			btn_go.icon = VK.tex(UI + "icon_swords.png")
 			btn_go.add_theme_constant_override("icon_max_width", 34)
 	btn_go.custom_minimum_size = Vector2(196, 60)
 	btn_go.add_theme_font_size_override("font_size", 26 if VK.tex(UI + "btn_gold.png") != null else 20)
-	btn_go.tooltip_text = "Vào trận"
+	btn_go.tooltip_text = Txt.t("ui.go")
 	btn_go.focus_mode = FOCUS_NONE # không cho Enter/Space bấm nhầm khi đang kéo
 	field_btns.add_child(btn_go)
 	speed_box = HBoxContainer.new()
@@ -467,7 +468,7 @@ func _build_play() -> void:
 		sb.focus_mode = FOCUS_NONE
 		speed_box.add_child(sb)
 		speed_btns.append([spd, sb])
-	var skb := btn("Bỏ qua ⏭", func(): bview.skip())
+	var skb := btn(Txt.t("ui.play.skip"), func(): bview.skip())
 	skb.custom_minimum_size = Vector2(0, 42)
 	skb.focus_mode = FOCUS_NONE
 	speed_box.add_child(skb)
@@ -494,7 +495,7 @@ func _build_play() -> void:
 	var chead := HBoxContainer.new()
 	chead.add_theme_constant_override("separation", 10)
 	csec.add_child(chead)
-	chead.add_child(heading("Nhân vật", 26))
+	chead.add_child(heading(Txt.t("ui.char.title"), 26))
 	var csp := Control.new()
 	csp.size_flags_horizontal = SIZE_EXPAND_FILL
 	chead.add_child(csp)
@@ -530,7 +531,7 @@ func _build_play() -> void:
 		tb.custom_minimum_size = Vector2(0, 40)
 		tb.add_theme_constant_override("icon_max_width", 24)
 		tb.add_theme_constant_override("h_separation", 5)
-		tb.tooltip_text = DOCK_TAB_NAMES[kk]
+		tb.tooltip_text = Txt.t("ui.dock." + kk)
 		tb.pressed.connect(func():
 			sfx.play("click")
 			_set_dock_tab(kk))
@@ -562,7 +563,7 @@ func _build_play() -> void:
 			G.formation_focus = formation_picker.get_item_metadata(index)
 			render_play())
 	tab_extra["roster"].add_child(formation_picker)
-	roster_fit = btn("Tự sắp xếp", func(): act(func(): G.fit_cap())) # G đổi mỗi ván: đọc lúc bấm
+	roster_fit = btn(Txt.t("ui.roster.fit"), func(): act(func(): G.fit_cap())) # G đổi mỗi ván: đọc lúc bấm
 	roster_fit.focus_mode = FOCUS_NONE
 	roster_fit.visible = false
 	tab_extra["roster"].add_child(roster_fit)
@@ -621,7 +622,7 @@ func _build_play() -> void:
 	tab_extra["stats"].add_child(stats_total)
 	for sc_key in ["wave", "run"]:
 		var sk: String = sc_key
-		var sbtn := btn("Đợt này" if sk == "wave" else "Cả ván", func():
+		var sbtn := btn(Txt.t("ui.stats." + sk), func():
 			stats_scope = sk
 			_render_stats())
 		sbtn.toggle_mode = true
@@ -739,7 +740,7 @@ func _breakthrough_hints() -> Dictionary:
 			continue
 		var dest: Dictionary = hints.bag if G.shop.bag.any(func(p): return p.id == pid) else hints.shop
 		if not dest.has(pid) or u.id == G.sel:
-			dest[pid] = VK.SECT[u.sect].name + " · " + u.el
+			dest[pid] = VK.sect_name(u.sect) + " · " + VK.el_name(u.el)
 	return hints
 
 
@@ -760,8 +761,8 @@ func _sync_dock_tabs() -> void:
 		tab_extra[k].visible = on
 		var tb: Button = tab_btns[k]
 		var n: int = G.shop.bag.size() if k == "bag" and G != null else 0
-		tb.text = DOCK_TAB_NAMES[k] + (" (%d)" % n if n > 0 else "")
-		tb.tooltip_text = DOCK_TAB_NAMES[k] + (" (%d)" % n if n > 0 else "")
+		tb.text = Txt.t("ui.dock." + k) + (" (%d)" % n if n > 0 else "")
+		tb.tooltip_text = Txt.t("ui.dock." + k) + (" (%d)" % n if n > 0 else "")
 		var col: Color = Color("ffda81") if on else Color("d0bfa5")
 		if k == "shop":
 			col = Color("fff0b6")
@@ -770,7 +771,7 @@ func _sync_dock_tabs() -> void:
 			col = Color("aaffdf") if k == "bag" else Color("fff2b8")
 			tb.text = "✦ " + tb.text
 			for pid in needed:
-				tb.tooltip_text += "\n%s %s · %s" % ["Dùng" if k == "bag" else "Cần mua", Shop.item(pid).name, needed[pid]]
+				tb.tooltip_text += "\n" + Txt.t("ui.dock.use_pill" if k == "bag" else "ui.dock.buy_pill", {"pill": Shop.item_name(pid), "unit": needed[pid]})
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
 				"icon_normal_color", "icon_pressed_color", "icon_focus_color"]:
 			tb.add_theme_color_override(c, col)
@@ -859,7 +860,7 @@ func _sync_field_buttons() -> void:
 
 ## Viên màu hành (chữ tối trên nền màu ngũ hành).
 func el_pill(el: String, fs := 11) -> Label:
-	var l := label(el, fs, Color(0.07, 0.06, 0.05))
+	var l := label(VK.el_name(el), fs, Color(0.07, 0.06, 0.05))
 	var sb := box(VK.EL_COLOR[el], VK.EL_COLOR[el], 0, 5, 0)
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
@@ -895,20 +896,20 @@ func _render_wave_strip() -> void:
 		elif mark == -1:
 			border = Color(0.96, 0.56, 0.5)
 		var st: Vector2 = Battle.enemy_stats(grp.type, G.wave, G.surge)
-		var cnt: String = "%d×" % grp.count if b == null else "còn %d/%d" % [grp.alive, grp.count]
+		var cnt: String = "%d×" % grp.count if b == null else Txt.t("ui.wave.alive", {"n": grp.alive, "max": grp.count})
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
-		row.add_child(label("%s %s" % [cnt, d.n], 15))
+		row.add_child(label("%s %s" % [cnt, grp.name], 15))
 		row.add_child(el_pill(grp.el, 12))
-		var pc := _strip_card(grp.type, "☠ Boss đợt này" if grp.boss else ("▸ Theo sau" if grp.phase == 1 else ""), row, border, 2 if (mark != 0 or grp.boss) else 1)
-		pc.tooltip_text = "%s · HP %d · tốc độ %.1f · sát thương %d\n%s" % [d.n, int(st.x), float(d.sp), int(st.y), d.get("desc", "Yêu rải khắp sân, nhắm người đứng trước nhất.")] + ("\n▸ Theo sau: ra trận khi các nhóm đầu đã ra hết." if grp.phase == 1 else "")
+		var pc := _strip_card(grp.type, Txt.t("ui.wave.boss_now") if grp.boss else (Txt.t("ui.wave.follow") if grp.phase == 1 else ""), row, border, 2 if (mark != 0 or grp.boss) else 1)
+		pc.tooltip_text = Txt.t("ui.wave.enemy_tip", {"enemy": grp.name, "hp": int(st.x), "sp": "%.1f" % float(d.sp), "dmg": int(st.y)}) + "\n" + Txt.t_or("enemy." + String(grp.type), "enemy.default") + ("\n" + Txt.t("ui.wave.follow_tip") if grp.phase == 1 else "")
 		if b != null and grp.alive == 0:
 			pc.modulate.a = 0.4
 	# yêu triều cảm ứng: chỉ hiện khi lệch khỏi ×1
 	if not is_equal_approx(G.surge, 1.0):
 		var up: bool = G.surge > 1.0
-		var sl := label("Yêu triều ×%s" % ("%.2f" % G.surge).replace(".", ","), 15, Color(1.0, 0.6, 0.5) if up else Color(0.5, 0.86, 0.6))
-		sl.tooltip_text = "Yêu triều cảm ứng: số yêu thường và máu/công boss ×%.2f.\nThắng dễ (đội còn ≥ %d%% máu) thì tăng, thắng sát hoặc thua thì giảm (%.2f – %.2f)." % [G.surge, roundi(Game.SURGE_EASY * 100), Game.SURGE_MIN, Game.SURGE_MAX]
+		var sl := label(Txt.t("ui.wave.surge", {"mult": ("%.2f" % G.surge).replace(".", Txt.t("fmt.decimal"))}), 15, Color(1.0, 0.6, 0.5) if up else Color(0.5, 0.86, 0.6))
+		sl.tooltip_text = Txt.t("ui.wave.surge_tip", {"mult": "%.2f" % G.surge, "pct": roundi(Game.SURGE_EASY * 100), "min": "%.2f" % Game.SURGE_MIN, "max": "%.2f" % Game.SURGE_MAX})
 		sl.mouse_filter = MOUSE_FILTER_PASS
 		sl.size_flags_vertical = SIZE_SHRINK_CENTER
 		wave_strip.add_child(sl)
@@ -919,15 +920,15 @@ func _render_wave_strip() -> void:
 		r2.add_theme_constant_override("separation", 6)
 		r2.add_child(label(nx.text, 15))
 		r2.add_child(el_pill(nx.el, 12))
-		_strip_card(nx.type, "Đợt sau", r2, C_LINE, 1).modulate.a = 0.85
+		_strip_card(nx.type, Txt.t("ui.wave.next"), r2, C_LINE, 1).modulate.a = 0.85
 	var bw: int = PlayUI.next_boss_wave(G.wave + 1)
 	if bw > 0 and not groups.any(func(x): return x.boss):
 		var sp := Control.new()
 		sp.size_flags_horizontal = SIZE_EXPAND_FILL
 		wave_strip.add_child(sp)
 		var bg: Dictionary = PlayUI.wave_groups(bw).filter(func(x): return x.boss)[0]
-		var r3 := label("%s · còn %d đợt" % [bg.name, bw - G.wave], 15, Color(1.0, 0.72, 0.64))
-		_strip_card(bg.type, "Boss đợt %d" % bw, r3, Color(C_RED, 0.7), 1)
+		var r3 := label(Txt.t("ui.wave.boss_in", {"enemy": bg.name, "n": int(bw - G.wave)}), 15, Color(1.0, 0.72, 0.64))
+		_strip_card(bg.type, Txt.t("ui.wave.boss_at", {"n": bw}), r3, Color(C_RED, 0.7), 1)
 
 
 ## Một thẻ trong dải dự báo: ảnh yêu + dòng chú thích nhỏ (rỗng = bỏ) + nội dung.
@@ -980,17 +981,17 @@ func _render_bag() -> void:
 	var sh = G.shop
 	var ready: Dictionary = _breakthrough_hints().bag
 	if sh.bag.is_empty():
-		bag_list.add_child(label("(trống) — mua đan ở Phường Thị.", 13, Color(0.5, 0.45, 0.4)))
+		bag_list.add_child(label(Txt.t("ui.bag.empty"), 13, Color(0.5, 0.45, 0.4)))
 	for i in sh.bag.size():
 		var pit: Dictionary = Shop.item(sh.bag[i].id)
 		var bi: int = i
 		var card := PanelContainer.new()
 		card.custom_minimum_size = Vector2(170, 0)
 		card.add_theme_stylebox_override("panel", skin("card_paper", 28, 12, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 10)))
-		card.tooltip_text = pit.desc
+		card.tooltip_text = Shop.desc(pit.id)
 		if ready.has(pit.id):
 			card.add_theme_stylebox_override("panel", _pill_frame(true))
-			card.tooltip_text += "\nĐột phá · " + ready[pit.id]
+			card.tooltip_text += "\n" + Txt.t("ui.bag.break_for", {"unit": ready[pit.id]})
 		bag_list.add_child(card)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 2)
@@ -1005,30 +1006,30 @@ func _render_bag() -> void:
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		top.add_child(art)
-		var nm := label(pit.name, 15, C_INK)
+		var nm := label(Shop.item_name(pit.id), 15, C_INK)
 		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 		nm.size_flags_vertical = SIZE_SHRINK_CENTER
 		top.add_child(nm)
-		var desc := rich("[color=#3a2c1a]%s[/color]" % pit.desc, 14)
+		var desc := rich("[color=#3a2c1a]%s[/color]" % Shop.desc(pit.id), 14)
 		desc.size_flags_vertical = SIZE_EXPAND_FILL
 		desc.clip_contents = true
 		v.add_child(desc)
-		var ub := btn("Dùng", func(): _use_pill(bi))
+		var ub := btn(Txt.t("ui.bag.use"), func(): _use_pill(bi))
 		primary(ub, Color(0.17, 0.12, 0.07), Color(0.95, 0.8, 0.48))
 		ub.focus_mode = FOCUS_NONE
 		var tgt = G.get_unit(G.sel)
-		ub.tooltip_text = pit.desc + ("\nChọn một đệ tử trước khi dùng." if sh.pill_needs_target(i) else "")
+		ub.tooltip_text = Shop.desc(pit.id) + ("\n" + Txt.t("ui.bag.need_target") if sh.pill_needs_target(i) else "")
 		if sh.pill_needs_target(i) and tgt != null and not sh.pill_fits(G, i, tgt):
-			ub.tooltip_text += "\n%s (%s) không dùng được đan này." % [VK.SECT[tgt.sect].name, Game.realm_name(tgt)]
+			ub.tooltip_text += "\n" + Txt.t("ui.bag.cannot_use", {"sect": VK.sect_name(tgt.sect), "realm": Game.realm_name(tgt)})
 		if sh.pill_blocked(G, i):
-			ub.tooltip_text += "\n" + ("Vô Đan Kiếp cấm dùng đan." if G.trial("pills") else ("Tu La Đạo cấm hồi linh mạch." if G.way == "war" else "Linh mạch đã đầy."))
+			ub.tooltip_text += "\n" + Txt.t("ui.bag.block_trial" if G.trial("pills") else ("ui.bag.block_war" if G.way == "war" else "ui.bag.block_full"))
 		ub.disabled = G.phase != "prep" or rolling or sh.pill_blocked(G, i) or (sh.pill_needs_target(i) and not sh.pill_fits(G, i, tgt))
 		if ready.has(pit.id):
-			var prompt := "Chọn đệ tử" if tgt == null or not sh.pill_fits(G, i, tgt) else "Đột phá"
+			var prompt := Txt.t("ui.bag.pick_unit" if tgt == null or not sh.pill_fits(G, i, tgt) else "ui.bag.break")
 			desc.text = "[color=#104b39]%s\n%s[/color]" % [prompt, ready[pit.id]]
 			if not ub.disabled and not Game.has_pending(tgt):
-				ub.text = "Đột phá"
-				ub.tooltip_text = "%s · %s → %s" % [VK.SECT[tgt.sect].name, VK.REALMS[tgt.realm], VK.REALMS[tgt.realm + 1]]
+				ub.text = Txt.t("ui.bag.break")
+				ub.tooltip_text = "%s · %s → %s" % [VK.sect_name(tgt.sect), VK.realm_name(tgt.realm), VK.realm_name(tgt.realm + 1)]
 				ub.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 				ub.add_theme_font_override("font", caps_font)
 				ub.add_theme_font_size_override("font_size", 15)
@@ -1046,15 +1047,15 @@ func _render_bag() -> void:
 		br.add_theme_constant_override("separation", 4)
 		ub.size_flags_horizontal = SIZE_EXPAND_FILL
 		br.add_child(ub)
-		var sb := btn("Bán +%d◆" % (int(pit.price) / 2), func(): act(func(): G.shop.sell_pill(G, bi)))
+		var sb := btn(Txt.t("ui.bag.sell", {"n": int(pit.price) / 2}), func(): act(func(): G.shop.sell_pill(G, bi)))
 		sb.focus_mode = FOCUS_NONE
 		sb.add_theme_font_size_override("font_size", 12)
-		sb.tooltip_text = "Đan Thương: bán %s lấy nửa giá" % pit.name
+		sb.tooltip_text = Txt.t("ui.bag.sell_tip", {"pill": Shop.item_name(pit.id)})
 		sb.disabled = G.phase != "prep" or rolling
 		br.add_child(sb)
 		v.add_child(br)
 	var names: Array = _effect_labels()
-	bag_active.text = "[color=%s]Đang hiệu lực:[/color] %s" % [MUTED, "—" if names.is_empty() else " · ".join(names)]
+	bag_active.text = "[color=%s]%s[/color] %s" % [MUTED, Txt.t("ui.bag.active"), "—" if names.is_empty() else " · ".join(names)]
 
 
 ## Nhãn cổ vật đang có + phù/món đang hiệu lực (túi đan và thanh đầu màn dùng chung).
@@ -1072,7 +1073,7 @@ func _render_relic_bar() -> void:
 		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
 		items.append({"id": id, "col": tier.color, "tip": PlayUI.relic_tip(G.shop.relics, id, meta.relic_pairs_seen)})
 	for a in G.shop.active:
-		items.append({"id": a.id, "col": Color(0.6, 0.58, 0.52), "tip": "%s\n%s" % [_active_label(a), Shop.item(a.id).desc]})
+		items.append({"id": a.id, "col": Color(0.6, 0.58, 0.52), "tip": "%s\n%s" % [_active_label(a), Shop.desc(a.id)]})
 	p_relics.visible = not items.is_empty()
 	for item in items:
 		var icon := _relic_icon(item.id, item.col, item.tip, RELIC_ICON)
@@ -1167,11 +1168,11 @@ func _render_relic_pick() -> bool:
 	var version: int = G.shop.offer_ver
 	if offer.is_empty():
 		return false
-	var title := heading("✦   CHIẾN LỢI PHẨM   ✦", 26)
+	var title := heading(Txt.t("ui.loot.title"), 26)
 	title.add_theme_font_override("font", caps_font)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(title)
-	var sub := label("Hạ boss đợt %d · chọn 1 cổ vật mang theo cả ván" % (G.wave - 1), 15, Color("ffdb82"))
+	var sub := label(Txt.t("ui.loot.sub", {"n": int(G.wave - 1)}), 15, Color("ffdb82"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(sub)
 	var row := HBoxContainer.new()
@@ -1193,23 +1194,23 @@ func _render_relic_pick() -> bool:
 		var ic := _relic_icon(rid, tier.color, PlayUI.relic_tip(G.shop.relics, rid, meta.relic_pairs_seen), 64)
 		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
 		v.add_child(ic)
-		var nm := label(it.name, 17, C_INK)
+		var nm := label(Shop.item_name(it.id), 17, C_INK)
 		nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(nm)
-		var tl := label(tier.name, 12, tier.color.darkened(0.35))
+		var tl := label(VK.tier_name(int(it.tier)), 12, tier.color.darkened(0.35))
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(tl)
-		var d := rich("[center][color=#3a2c1a]%s[/color][/center]" % it.desc, 13)
+		var d := rich("[center][color=#3a2c1a]%s[/color][/center]" % Shop.desc(it.id), 13)
 		d.size_flags_vertical = SIZE_EXPAND_FILL
 		v.add_child(d)
-		var b := btn("Chọn", func():
+		var b := btn(Txt.t("ui.loot.pick"), func():
 			if G == run_g and G.choose_relic(rid, version):
 				sfx.play("unlock")
 				var origin := ic.get_global_rect().get_center()
 				render_play()
 				_fly_relic(rid, origin)
-				bview.show_banner("Nhận cổ vật · " + it.name, tier.color, 1.4))
+				bview.show_banner(Txt.t("ui.loot.got", {"item": Shop.item_name(it.id)}), tier.color, 1.4))
 		primary(b)
 		b.focus_mode = FOCUS_NONE
 		v.add_child(b)
@@ -1217,7 +1218,7 @@ func _render_relic_pick() -> bool:
 
 
 func _effect_labels() -> Array:
-	return G.shop.relics.owned.map(func(id): return Shop.item(id).name) + G.shop.active.map(func(a): return _active_label(a))
+	return G.shop.relics.owned.map(func(id): return Shop.item_name(id)) + G.shop.active.map(func(a): return _active_label(a))
 
 
 ## Tab Thống kê: sát thương mỗi đệ tử (thanh màu hành, dài theo người cao nhất), Đợt này / Cả ván.
@@ -1239,9 +1240,9 @@ func _render_stats() -> void:
 	var total := 0.0
 	for r in rows:
 		total += float(r.dmg)
-	stats_total.text = "Tổng %s" % Battle.dmg_text(total) if total > 0.0 else ""
+	stats_total.text = Txt.t("ui.stats.total", {"n": Battle.dmg_text(total)}) if total > 0.0 else ""
 	if total <= 0.0:
-		stats_list.add_child(label("Chưa có số liệu — vào trận để ghi.", 13, Color(0.66, 0.6, 0.54)))
+		stats_list.add_child(label(Txt.t("ui.stats.empty"), 13, Color(0.66, 0.6, 0.54)))
 		return
 	var top: float = rows[0].dmg
 	for r in rows:
@@ -1250,7 +1251,7 @@ func _render_stats() -> void:
 		row.add_theme_constant_override("separation", 8)
 		stats_list.add_child(row)
 		row.add_child(portrait(u, 26))
-		var nm := label(VK.SECT[u.sect].name, 13)
+		var nm := label(VK.sect_name(u.sect), 13)
 		nm.custom_minimum_size.x = 80
 		nm.size_flags_vertical = SIZE_SHRINK_CENTER
 		row.add_child(nm)
@@ -1279,15 +1280,20 @@ func _render_stats() -> void:
 ## Dòng chú thích cạnh "Đội hình" lúc giao chiến: hết đợt thì báo kết quả và linh thạch nhận được.
 func _battle_hint(b) -> String:
 	if b.over == "":
-		return "máu cập nhật theo trận"
+		return Txt.t("ui.roster.in_battle")
 	var lose: bool = b.over == "lose"
-	var msg: String = ("Thất thủ!" if G.veins <= 0 else "Đội hình gục ngã, −%d linh mạch — khiêu chiến lại đợt %d." % [b.veins_lost, G.wave]) if lose else "Đợt %d đã bị đẩy lùi!" % G.wave
+	var msg := ""
+	if not lose:
+		msg = Txt.t("ui.over.win", {"wave": G.wave})
+	elif G.veins <= 0:
+		msg = Txt.t("ui.over.dead")
+	else:
+		msg = Txt.t("ui.over.lose", {"n": b.veins_lost, "wave": G.wave})
 	var gain: int = G.wave_end_reward(b.over)
-	if gain > 0:
-		msg += "  +%d linh thạch" % gain
-		if lose and G.loss_streak_bonus(G.loss_streak + 1) > 0:
-			msg += " (gồm +%d gỡ thế)" % G.loss_streak_bonus(G.loss_streak + 1)
-	return msg
+	if gain <= 0:
+		return msg
+	var bonus: int = G.loss_streak_bonus(G.loss_streak + 1) if lose else 0
+	return msg + "  " + Txt.t("ui.over.gain_bonus" if bonus > 0 else "ui.over.gain", {"n": gain, "bonus": bonus})
 
 
 ## Thẻ chân dung đội hình ở dock dưới. Lúc giao chiến lấy máu từ bản ghi trong trận; bấm thẻ để chọn (chuẩn bị).
@@ -1297,18 +1303,18 @@ var formation_picker: OptionButton
 func _render_roster() -> void:
 	clear(roster_row)
 	var b = bview.battle
-	roster_hint.text = PlayUI.team_summary(G).trim_prefix("Đội hình: ") if b == null else _battle_hint(b)
+	roster_hint.text = PlayUI.team_summary(G) if b == null else _battle_hint(b)
 	var over: int = G.over_cap() if b == null else 0
 	roster_hint.add_theme_color_override("font_color", Color(0.95, 0.42, 0.36) if over > 0 else Color(0.66, 0.6, 0.54))
 	formation_picker.visible = b == null and G.mods.get("line",false)
 	if formation_picker.visible:
 		var groups := preload("res://scripts/formations.gd").detect(G.on_field(),G.mods)
 		formation_picker.clear()
-		formation_picker.add_item("Thế trận · %d" % groups.size())
+		formation_picker.add_item(Txt.t("ui.roster.formations", {"n": groups.size()}))
 		formation_picker.set_item_metadata(0,"")
 		var names := PackedStringArray()
 		for key in groups:
-			var title: String = preload("res://scripts/formations.gd").NAMES[key]
+			var title: String = preload("res://scripts/formations.gd").title(key)
 			names.append(title)
 			formation_picker.add_item(title)
 			var index := formation_picker.item_count - 1
@@ -1316,13 +1322,13 @@ func _render_roster() -> void:
 			formation_picker.set_item_disabled(index,not G.mods.get("bagua",false))
 			if key == G.formation_focus:
 				formation_picker.select(index)
-		var hint := "Bát Quái · Chọn trận tăng 50% hiệu quả" if G.mods.get("bagua",false) else "Kích hoạt theo vị trí lúc vào trận"
+		var hint := Txt.t("ui.roster.formation_bagua" if G.mods.get("bagua",false) else "ui.roster.formation_tip")
 		formation_picker.tooltip_text = hint + "\n" + "\n".join(names)
 	roster_fit.visible = over > 0
 	roster_hint.visible = not formation_picker.visible and over == 0
-	roster_fit.text = "Dư %d · Tự sắp xếp" % over
+	roster_fit.text = Txt.t("ui.roster.fit_over", {"n": over})
 	if over > 0:
-		roster_fit.tooltip_text = "Vượt giới hạn %d người — tự làm:\n• %s" % [over, "\n• ".join(G.fit_cap_lines(G.fit_cap_plan()))]
+		roster_fit.tooltip_text = Txt.t("ui.roster.fit_tip", {"n": over}) + "\n• " + "\n• ".join(G.fit_cap_lines(G.fit_cap_plan()))
 	for u in G.units:
 		var f = null
 		if b != null:
@@ -1339,9 +1345,9 @@ func _empty_roster_shop() -> void:
 	intro.size_flags_vertical = SIZE_SHRINK_CENTER
 	intro.add_theme_constant_override("separation", 8)
 	roster_row.add_child(intro)
-	intro.add_child(heading("Chưa có đệ tử", 23))
-	intro.add_child(label("Bấm Chiêu mộ để nhận đệ tử đầu tiên.", 13))
-	var visit := btn("Vào Phường Thị", _set_dock_tab.bind("shop"))
+	intro.add_child(heading(Txt.t("ui.roster.empty"), 23))
+	intro.add_child(label(Txt.t("ui.roster.empty_tip"), 13))
+	var visit := btn(Txt.t("ui.roster.go_shop"), _set_dock_tab.bind("shop"))
 	visit.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	visit.custom_minimum_size.y = 38
 	skin_button(visit, "btn_red", Color("fff1c9"))
@@ -1350,10 +1356,10 @@ func _empty_roster_shop() -> void:
 		if slot.sold:
 			continue
 		var item := Shop.item(slot.id)
-		var offer := btn(item.name, _set_dock_tab.bind("shop"))
+		var offer := btn(Shop.item_name(item.id), _set_dock_tab.bind("shop"))
 		offer.icon = _shop_item_icon(slot.id)
 		if item.kind == "co_vat" and offer.icon == null:
-			offer.text = "%s\n%s" % [item.get("glyph", "◆"), item.name]
+			offer.text = "%s\n%s" % [item.get("glyph", "◆"), Shop.item_name(item.id)]
 		offer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		offer.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		offer.add_theme_constant_override("icon_max_width", 52)
@@ -1365,7 +1371,7 @@ func _empty_roster_shop() -> void:
 		offer.custom_minimum_size = Vector2(102, 120)
 		offer.size_flags_vertical = SIZE_SHRINK_CENTER
 		offer.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-		offer.tooltip_text = item.name + "\n" + item.desc + "\nXem tại Phường Thị"
+		offer.tooltip_text = "%s\n%s\n%s" % [Shop.item_name(item.id), Shop.desc(item.id), Txt.t("ui.roster.see_shop")]
 		roster_row.add_child(offer)
 
 
@@ -1382,9 +1388,9 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	pc.add_theme_stylebox_override("panel", box(C_PANEL2, border, 3 if selected else (2 if uq > 0 or extra else 1), 10, 0))
 	if bview.battle == null and G.sel >= 0 and G.can_merge(G.sel, uid):
 		pc.add_theme_stylebox_override("panel", box(C_PANEL2, Color("#68edc4"), 3, 10, 0))
-		pc.tooltip_text = "Hợp vào đệ tử đang chọn\n" + "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid)))
+		pc.tooltip_text = Txt.t("ui.roster.merge_tip") + "\n" + "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid)))
 	elif extra:
-		pc.tooltip_text = "Thừa người: vượt giới hạn %d đệ tử — hợp thành hoặc giải tán trước khi vào trận." % G.unit_cap()
+		pc.tooltip_text = Txt.t("ui.roster.extra_tip", {"n": int(G.unit_cap())})
 	var t := TextureRect.new()
 	t.texture = VK.tex(VK.SECT[u.sect].portrait)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1420,7 +1426,7 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	var sp := Control.new()
 	sp.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(sp)
-	var rk := label(VK.REALMS[int(u.realm)], 10, Color(0.94, 0.79, 0.42))
+	var rk := label(VK.realm_name(int(u.realm)), 10, Color(0.94, 0.79, 0.42))
 	rk.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0.6), Color(0, 0, 0, 0), 0, 6, 2))
 	top.add_child(rk)
 	var fill := Control.new()
@@ -1429,14 +1435,14 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 	v.add_child(fill)
 	var badge_color := PlayUI.realm_badge(G, u) if f == null else Color.TRANSPARENT
 	if badge_color != Color.TRANSPARENT:
-		var badge := label("Viên Mãn", 11, badge_color)
+		var badge := label(Txt.t("ui.full_badge"), 11, badge_color)
 		badge.add_theme_font_override("font", PlayUI.BADGE_FONT)
 		badge.add_theme_stylebox_override("normal", PlayUI.badge_style(badge_color))
 		badge.size_flags_horizontal = SIZE_SHRINK_CENTER
 		badge.mouse_filter = MOUSE_FILTER_IGNORE
 		if badge_color != PlayUI.BREAK_CAP:
 			clickable(badge, _open_breakthrough.bind(uid))
-			badge.tooltip_text = "Chọn đệ tử để đột phá miễn đan" if G.trial("pills") else ("Mở Túi đan" if badge_color == PlayUI.BREAK_READY else "Mở Phường Thị")
+			badge.tooltip_text = Txt.t("ui.roster.badge_free" if G.trial("pills") else ("ui.roster.badge_bag" if badge_color == PlayUI.BREAK_READY else "ui.roster.badge_shop"))
 		v.add_child(badge)
 	# icon bị động: bị động cùng môn / ngũ hành trước, bị động kế thừa từ môn khác sau; tối đa Game.MAX_PASSIVES
 	var ids: Array = u.skills.keys()
@@ -1457,11 +1463,11 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.mouse_filter = MOUSE_FILTER_IGNORE
 			ir.add_child(tr)
-	var nm := label(VK.SECT[u.sect].name, 13)
+	var nm := label(VK.sect_name(u.sect), 13)
 	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 	v.add_child(nm)
 	if uq > 0:
-		v.add_child(label(VK.QUALITY[uq].name, 11, qcol))
+		v.add_child(label(VK.quality_name(uq), 11, qcol))
 	var hp := ProgressBar.new()
 	hp.show_percentage = false
 	hp.custom_minimum_size.y = 6
@@ -1483,13 +1489,13 @@ func _roster_card(u, f, selected: bool) -> PanelContainer:
 ## "Bích Tiêu Kiếm", "Cuồng Phong Phù (2 trận)", "Nhất Môn Phù · Kiếm (3 lần quay)".
 func _active_label(a: Dictionary) -> String:
 	var it: Dictionary = Shop.item(a.id)
-	var t: String = it.name
+	var t := Shop.item_name(it.id)
 	if a.sect != "":
-		t += " · " + VK.SECT[a.sect].short
+		t += " · " + VK.sect_short(a.sect)
 	if a.dur == "waves":
-		t += " (%d trận)" % a.left
+		t += " " + Txt.t("ui.bag.left_waves", {"n": int(a.left)})
 	elif a.dur == "spins":
-		t += " (%d lần chiêu mộ)" % a.left
+		t += " " + Txt.t("ui.bag.left_spins", {"n": int(a.left)})
 	return t
 
 
@@ -1529,30 +1535,25 @@ func _render_char() -> void:
 	var u = G.get_unit(G.sel) if G.sel >= 0 else null
 	char_discard.visible = u != null and not in_battle
 	if u == null:
-		var title := "Sẵn sàng vào trận"
-		var tip := "Chọn đệ tử để xem chỉ số. Viền xanh ngọc đánh dấu người có thể hợp với đệ tử đang chọn."
+		var step := "ready"
 		if in_battle:
-			title = "Đang giao chiến"
-			tip = "Chọn thẻ đệ tử để xem kỹ năng hoặc mở Thống kê để so sánh sát thương."
+			step = "battle"
 		elif G.units.is_empty():
-			title = "Chiêu mộ đệ tử đầu tiên"
-			tip = "Bấm Chiêu mộ dưới vòng Bát Quái. Sau đó kéo thẻ đệ tử vào nửa sân bên trái."
+			step = "first"
 		elif G.over_cap() > 0:
-			title = "Đội hình vượt giới hạn"
-			tip = "Chọn đệ tử rồi kéo thẻ có viền xanh ngọc vào người đã chọn để hợp thành, hoặc giải tán người dư."
+			step = "over"
 		elif G.on_field().is_empty():
-			title = "Bố trí đội hình"
-			tip = "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trước để che chắn cho đồng đội."
+			step = "place"
 		var guide := VBoxContainer.new()
 		guide.size_flags_vertical = SIZE_SHRINK_CENTER
 		guide.add_theme_constant_override("separation", 10)
 		char_box.add_child(guide)
-		guide.add_child(label(title, 19, Color("#f3cd86")))
-		var hint := label(tip, 16, Color("#ecdfc7"))
+		guide.add_child(label(Txt.t("ui.guide." + step), 19, Color("#f3cd86")))
+		var hint := label(Txt.t("ui.guide.%s_tip" % step), 16, Color("#ecdfc7"))
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		guide.add_child(hint)
 		return
-	char_discard.text = "Giải tán +%d ◆" % G.discard_gain(u)
+	char_discard.text = Txt.t("ui.char.discard", {"n": int(G.discard_gain(u))})
 	var s = VK.SECT[u.sect]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -1568,7 +1569,7 @@ func _render_char() -> void:
 	var name_row := HBoxContainer.new()
 	name_row.add_theme_constant_override("separation", 8)
 	lv.add_child(name_row)
-	var nm := label(s.name, 15)
+	var nm := label(VK.sect_name(u.sect), 15)
 	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel")) # tên in đậm
 	name_row.add_child(nm)
 	name_row.add_child(el_pill(u.el, 11))
@@ -1579,16 +1580,16 @@ func _render_char() -> void:
 		qn.tooltip_text = PlayUI.quality_bonus_text(uq)
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	name_row.add_child(qn)
-	var pts_txt: String = "" if int(u.pts) <= 1 else " · tu vi %d" % int(u.pts) # tu vi 1 (mặc định) không hiện
+	var pts_txt: String = "" if int(u.pts) <= 1 else " · " + Txt.t("ui.unit.pts", {"n": int(u.pts)}) # tu vi 1 (mặc định) không hiện
 	lv.add_child(rich("[color=%s]%s%s[/color]" % [MUTED, Game.realm_name(u), pts_txt], 12))
 	lv.add_child(_realm_bar(u))
 	lv.add_child(rich("[color=%s]%s[/color]" % [MUTED, PlayUI.next_realm_text(u)], 11))
 	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
-	var stat := "%s Máu %d · %s Công %.1f\n%s Tốc đánh %.1f/s · %s Tầm %.1f" % [
-		_stat_icon("hp"), ceili(G.u_max_hp(u)), _stat_icon("atk"), G.u_dmg(u),
-		_stat_icon("aspd"), G.u_aspd(u), _stat_icon("range"), G.u_range(u)]
+	var stat := "%s %s · %s %s\n%s %s · %s %s" % [
+		_stat_icon("hp"), Txt.t("ui.unit.hp", {"n": ceili(G.u_max_hp(u))}), _stat_icon("atk"), Txt.t("ui.unit.atk", {"n": "%.1f" % G.u_dmg(u)}),
+		_stat_icon("aspd"), Txt.t("ui.unit.aspd", {"n": "%.1f" % G.u_aspd(u)}), _stat_icon("range"), Txt.t("ui.unit.range", {"n": "%.1f" % G.u_range(u)})]
 	if u.sect == "dan" and G.u_heal(u) > 0.0:
-		stat += " · %s Hồi %.1f" % [_stat_icon("heal"), G.u_heal(u)]
+		stat += " · %s %s" % [_stat_icon("heal"), Txt.t("ui.unit.heal", {"n": "%.1f" % G.u_heal(u)})]
 	lv.add_child(rich(stat, 12))
 	row.add_child(VSeparator.new())
 	var sc := ScrollContainer.new()
@@ -1643,12 +1644,12 @@ func _quality_label(q: int, fs := 12) -> RichTextLabel:
 func _quality_bb(q: int) -> String:
 	var col: Color = VK.QUALITY[q].color
 	var c := col.to_html(false)
-	var nm: String = VK.QUALITY[q].name
+	var nm: String = VK.quality_name(q)
 	if q <= 0:
 		return "[color=#%s]%s[/color]" % [c, nm]
 	if q >= 3:
 		nm = "[b]%s[/b]" % nm
-	var txt := "[qfx %s len=%d][color=#%s]%s[/color][/qfx]" % [QUALITY_FX_ARGS[q], VK.QUALITY[q].name.length(), c, nm]
+	var txt := "[qfx %s len=%d][color=#%s]%s[/color][/qfx]" % [QUALITY_FX_ARGS[q], VK.quality_name(q).length(), c, nm]
 	if q >= 2: # viền sáng màu phẩm, độ đục do `glow` trong qfx làm thở
 		txt = "[outline_size=%d][outline_color=#%s]%s[/outline_color][/outline_size]" % [4 if q >= 3 else 3, col.lightened(0.15).to_html(false), txt]
 	return txt
@@ -1663,44 +1664,68 @@ func _stat_icon(key: String) -> String:
 func _char_tree_actions(body: VBoxContainer, u) -> void:
 	var uid: int = u.id
 	if G.trial("pills") and Game.break_pill(u) != "" and not Game.has_pending(u):
-		body.add_child(_small_btn("Đột phá miễn đan", func():
+		body.add_child(_small_btn(Txt.t("ui.unit.free_break"), func():
 			if not rolling and G.phase == "prep" and G.breakthrough(u):
 				_celebrate_breakthrough(u)))
 	if G.mods.get("evolve",false) and u.realm >= 1:
 		if u.get("evolved","") != "":
-			body.add_child(label("Đã tiến hóa · " + Game.skill_name(u.evolved),11,C_GOLD))
+			body.add_child(label(Txt.t("ui.char.evolved", {"skill": Game.skill_name(u.evolved)}),11,C_GOLD))
 		else:
 			for key in u.skills:
-				var upgrade := _small_btn("Tiến hóa · " + Game.skill_name(key),func(): act(func(): G.evolve_passive(uid,key)))
-				upgrade.tooltip_text = "Chọn một công pháp cho đệ tử này · +25% hiệu lực chính · " + {"thu":"+25% công linh hồ","tran":"+6 điểm % tốc đánh vùng","khoi":"+25% công mộc ngẫu","the":"+12% máu","kiem":"+12% công","dan":"+15% hồi","loi":"+10 điểm % làm chậm"}[u.sect]
+				var upgrade := _small_btn(Txt.t("ui.char.evolve", {"skill": Game.skill_name(key)}),func(): act(func(): G.evolve_passive(uid,key)))
+				upgrade.tooltip_text = Txt.t("ui.char.evolve_tip." + u.sect)
 				body.add_child(upgrade)
 	if G.mods.get("heir",false) and G.phase == "prep":
-		var choose := _small_btn("Bỏ Chân Truyền" if G.heir_id == uid else "Chọn Chân Truyền", func(): act(func(): G.choose_heir(uid)))
-		choose.tooltip_text = "+15% máu và công cho một đệ tử"
+		var choose := _small_btn(Txt.t("ui.char.heir_off" if G.heir_id == uid else "ui.char.heir_on"), func(): act(func(): G.choose_heir(uid)))
+		choose.tooltip_text = Txt.t("ui.char.heir_tip")
 		body.add_child(choose)
 	if G.can_truyen_cong(uid): # ◇ Truyền Công: phế bỏ, đồng môn mạnh nhất nhận tu vi
-		var tcb := _small_btn("Truyền Công → đồng môn", func():
+		var tcb := _small_btn(Txt.t("ui.char.transfer"), func():
 			bview.summon_fx.show_unit(uid)
 			act(func(): G.tan_cong(uid, true)))
 		tcb.size_flags_horizontal = SIZE_SHRINK_BEGIN
-		tcb.tooltip_text = "Giải tán đệ tử này; đồng môn tu vi cao nhất nhận +%d tu vi (thay vì linh thạch)" % (int(u.pts) / 3)
+		tcb.tooltip_text = Txt.t("ui.char.transfer_tip", {"n": int(u.pts) / 3})
 		body.add_child(tcb)
 	if G.can_change_element(uid): # ◇ Tẩy Linh Căn: 1 lần mỗi đợt, chỉ Luyện Khí
 		var er := HBoxContainer.new()
 		er.add_theme_constant_override("separation", 2)
-		er.add_child(label("Tẩy Linh Căn:", 11, Color(0.66, 0.6, 0.54)))
+		er.add_child(label(Txt.t("ui.char.change_el"), 11, Color(0.66, 0.6, 0.54)))
 		for el in VK.ELS:
 			if el != u.el:
 				var e2: String = el
-				var eb := _small_btn(e2, func(): act(func(): G.change_element(uid, e2)))
-				eb.tooltip_text = "Đổi linh căn (hành) của đệ tử sang %s (1 lần/đợt)" % e2
+				var eb := _small_btn(VK.el_name(e2), func(): act(func(): G.change_element(uid, e2)))
+				eb.tooltip_text = Txt.t("ui.char.change_el_tip", {"el": VK.el_name(e2)})
 				er.add_child(eb)
 		body.add_child(er)
 
 
-## Một dòng kĩ năng: tên + mô tả ngắn (cắt), rê chuột xem đủ.
+const MINI_IDS := [
+	"thu.thu_hong", "thu.linh_khe", "thu.ho_anh", "thu.an_hon", "thu.hop_nhat", "thu.phe_linh", "tran.phong_an", "tran.cam_lo", "tran.huyen_mon",
+	"khoi.thien_ti", "khoi.lien_no", "khoi.co_quan", "khoi.khien_hon", "khoi.the_menh", "khoi.bao_liet", "the.su_tu_hong", "the.minh_vuong", "the.khang_long",
+	"kiem.luu_tinh", "kiem.dai_canh", "kiem.luc_mach", "loi.tich_ta", "loi.loi_tran", "loi.ngu_loi", "dan.dai_hoan", "dan.tu_linh", "dan.nhuyen_can",
+	"thu.linh_tuc", "thu.liep_nha", "thu.doc_trao", "thu.huyet_khe", "thu.bay_dan", "thu.thu_tinh", "tran.ho_phu", "tran.dinh_an", "tran.lien_hoan",
+	"tran.sinh_khi", "tran.tran_nhan", "tran.phuc_hy", "khoi.phi_luan", "khoi.thiet_xuyen", "khoi.gai_dong", "khoi.lien_kich", "khoi.hoa_duoc", "khoi.xao_thu",
+	"the.a", "the.b", "the.thiet_bo", "the.long_tuong", "the.dich_can", "the.phuc_ma", "kiem.a", "kiem.b", "kiem.doc_co",
+	"kiem.thanh_lien", "kiem.lang_ba", "kiem.tru_tien", "loi.a", "loi.b", "loi.tu_tieu", "loi.oanh_dinh", "loi.dan_loi", "loi.ho_the",
+	"dan.a", "dan.doc_dan", "dan.bo_de", "dan.b", "dan.hoa_huong", "dan.bach_thao", "hanh.kim", "hanh.moc", "hanh.thuy",
+	"hanh.hoa", "hanh.tho", "the.thiet_son", "the.ho_phap", "kiem.pha_giap", "kiem.van_hoa", "loi.loi_hoa", "loi.loi_nguc", "dan.dieu_dan",
+	"dan.kim_dan",
+]
+
+
+func _mini_icon(id: String) -> AtlasTexture:
+	var index := MINI_IDS.find(id)
+	if index < 0:
+		return null
+	var tile := AtlasTexture.new()
+	tile.atlas = preload("res://assets/skills/skill_mini.svg")
+	tile.region = Rect2(index % 9 * 128, floori(index / 9.0) * 76, 128, 76)
+	tile.filter_clip = true
+	return tile
+
+
 ## Một kĩ năng trong panel Nhân vật: dòng tên (đậm) + dòng mô tả tự xuống dòng (không cắt chữ); tooltip = mô tả đủ.
-func _skill_line(parent: Control, title: String, desc: String, tip: String, icon: Texture2D = null, skill_name := "", tag := "", sub := "", illustration := true, accent := C_GOLD) -> void:
+func _skill_line(parent: Control, title: String, desc: String, tip: String, icon: Texture2D = null, skill_name := "", tag := "", sub := "", illustration := true, accent := C_GOLD, mini_id := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = MOUSE_FILTER_PASS
@@ -1713,7 +1738,11 @@ func _skill_line(parent: Control, title: String, desc: String, tip: String, icon
 		picture.clip_contents = true
 		picture.mouse_filter = MOUSE_FILTER_IGNORE
 		row.add_child(picture)
-		_draw_skill_art(picture, icon, accent, false, illustration)
+		var mini := _mini_icon(mini_id)
+		if mini != null:
+			_draw_skill_art(picture, mini, accent, false, true)
+		else:
+			_draw_skill_art(picture, icon, accent, false, illustration)
 		row.accessibility_description = _stat_tags.sub(tip, "", true)
 		row.mouse_entered.connect(func():
 			if row.has_node("SkillPreview"):
@@ -1754,10 +1783,10 @@ func _tab_skill(body: Control, u) -> void:
 	var ult: String = Game.unit_ult(u)
 	var ult_wait: bool = String(u.get("ult", "")) == "" and u.get("boons", []).any(func(e): return String(e.kind) == "pas" and int(e.realm) >= 2)
 	if ult_wait: # còn lượt chọn thần thông: chưa hiện thần thông mặc định
-		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [i]chưa chọn[/i]", "Chọn 1 trong 3 thần thông ở lượt đột phá Kết Đan.", "")
+		_skill_line(body, "[color=#f0c96a]◆ %s[/color] [i]%s[/i]" % [Txt.t("ui.skill.ult_head"), Txt.t("ui.skill.ult_none")], Txt.t("ui.skill.ult_wait"), "")
 	elif ult != "": # thần thông lên đầu: quan trọng nhất với đệ tử Kết Đan
-		var ud: Dictionary = VK.ULTS[ult]
-		_skill_line(body, "[color=#f0c96a]◆ Thần thông:[/color] [b]%s[/b]" % ud.name, ud.desc, _skill_values(ud.desc), _skill_art(ult), ud.name, "Thần thông", VK.SECT[u.sect].name)
+		var ult_title := VK.ult_name(ult)
+		_skill_line(body, "[color=#f0c96a]◆ %s[/color] [b]%s[/b]" % [Txt.t("ui.skill.ult_head"), ult_title], VK.ult_desc(ult), _skill_values(VK.ult_desc(ult)), _skill_art(ult), ult_title, Txt.t("ui.skill.ult"), VK.sect_name(u.sect))
 	var tk: String = Actives.unit_tk(u)
 	var tk_lv: int = Actives.unit_lv(u)
 	var hoa := Actives.is_hoa(u)
@@ -1766,11 +1795,11 @@ func _tab_skill(body: Control, u) -> void:
 	var tk_details := _skill_values(current_tk.detail)
 	# thẻ kĩ năng chỉ hiện số ở cảnh giới hiện tại (không so với cảnh giới kế tiếp)
 	var realm := int(u.realm)
-	var tk_header := "%s · Hồi chiêu %s" % [VK.REALMS[realm], cooldown]
-	_skill_line(body, "[color=#f0c96a]◆ Tuyệt kỹ:[/color] [b]%s[/b]%s · Hồi %s" % [Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", cooldown],
+	var tk_header := Txt.t("ui.skill.level_cd", {"level": VK.realm_name(realm), "cd": cooldown})
+	_skill_line(body, "[color=#f0c96a]◆ %s[/color] [b]%s[/b]%s · %s" % [Txt.t("ui.skill.active_head"), Actives.unit_tk_name(u), " [color=#e3a8ff]◈[/color]" if hoa else "", Txt.t("ui.skill.cd", {"cd": cooldown})],
 		current_tk.detail, tk_details,
-		_cast_image(u, tk), Actives.unit_tk_name(u), "Tuyệt kỹ · Hoá" if hoa else "Tuyệt kỹ",
-		tk_header, false, Color("d7a4ff" if hoa else "88d5ff"))
+		_cast_image(u, tk), Actives.unit_tk_name(u), Txt.t("ui.skill.active_hoa" if hoa else "ui.skill.active"),
+		tk_header, false, Color("d7a4ff" if hoa else "88d5ff"), tk)
 	for b in Actives.unit_buffs(u): # buff thẻ đột phá
 		var preview := _buff_comparison(u, b, "", false)
 		_skill_line(body, "[color=#f0c96a]✦ %s[/color]" % preview.title, preview.summary,
@@ -1788,12 +1817,12 @@ func _tab_skill(body: Control, u) -> void:
 		var evolved: bool = u.get("evolved", "") == id
 		var summary := Passives.summary(id, lvl, own, evolved)
 		var details := _skill_values(summary)
-		var level_text: String = VK.REALMS[realm]
-		_skill_line(body, "[b]%s[/b]%s" % [Game.skill_name(id), " [color=#f0c96a]Tiến hóa[/color]" if evolved else ""],
+		var level_text: String = VK.realm_name(realm)
+		_skill_line(body, "[b]%s[/b]%s" % [Game.skill_name(id), " [color=#f0c96a]%s[/color]" % Txt.t("ui.skill.evolved") if evolved else ""],
 
 			summary, details,
-			_skill_art(id), Game.skill_name(id), "Bị động" if own else "Bị động · Kế thừa",
-			level_text + (" · Tiến hoá" if evolved else ""), true, Color("8ce0c2"))
+			_skill_art(id), Game.skill_name(id), Txt.t("ui.skill.passive" if own else "ui.skill.passive_inherited"),
+			level_text + (" · " + Txt.t("ui.skill.evolved") if evolved else ""), true, Color("8ce0c2"), id)
 
 
 func _toggle_spin_speed() -> void:
@@ -1894,7 +1923,7 @@ func _render_track() -> void:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", -10)
 		v.mouse_filter = MOUSE_FILTER_STOP
-		v.tooltip_text = "Đợt %d / %d" % [t.w, Game.WAVE_COUNT] + (" · boss" + (" (đã hạ)" if t.slain else "") if t.boss else "")
+		v.tooltip_text = Txt.t("ui.wave.track" if not t.boss else ("ui.wave.track_slain" if t.slain else "ui.wave.track_boss"), {"n": t.w, "max": Game.WAVE_COUNT})
 		var n := heading("%02d" % t.w, 34 if cur else 22)
 		n.add_theme_font_override("font", caps_italic)
 		n.add_theme_color_override("font_color", col)
@@ -1914,22 +1943,22 @@ func _render_track() -> void:
 
 
 func _render_header() -> void:
-	p_wave.text = "CHƯƠNG %s" % ["I", "II", "III"][mini(2, (G.wave - 1) / 10)]
-	p_wave.tooltip_text = "Đợt %d / %d" % [G.wave, Game.WAVE_COUNT]
+	p_wave.text = Txt.t("ui.wave.chapter", {"n": ["I", "II", "III"][mini(2, (G.wave - 1) / 10)]})
+	p_wave.tooltip_text = Txt.t("ui.wave.track", {"n": G.wave, "max": Game.WAVE_COUNT})
 	_render_track()
 	var b = bview.battle
 	if b == null:
-		p_phase.text = "CHUẨN BỊ"
+		p_phase.text = Txt.t("ui.play.phase_prep")
 	elif b.over != "":
-		p_phase.text = "HẾT ĐỢT · %.1fs" % b.t
+		p_phase.text = Txt.t("ui.play.phase_over", {"t": "%.1f" % b.t})
 	else:
-		p_phase.text = "GIAO CHIẾN · %.1fs" % b.t
+		p_phase.text = Txt.t("ui.play.phase_battle", {"t": "%.1f" % b.t})
 	p_stones.text = "%d" % G.stones
 	var v: int = maxi(0, G.veins)
 	p_veins.text = "%d" % v
 	p_vein_bar.max_value = G.vein_max
 	p_vein_bar.value = v
-	p_vein_bar.tooltip_text = "Linh mạch (máu tông môn) %d/%d — thua đợt thì mỗi yêu còn sống trừ 1 (boss trừ nhiều hơn), về 0 là thua ván" % [v, G.vein_max]
+	p_vein_bar.tooltip_text = Txt.t("ui.play.veins_tip", {"n": int(v), "max": int(G.vein_max)})
 	var low := PlayUI.low_veins(v, G.vein_max)
 	# màu/khung chỉ đặt lại khi đổi trạng thái (hàm này chạy mỗi khung lúc giao chiến)
 	var style_key := "%s|%s" % [b != null, low]
@@ -1968,7 +1997,7 @@ func _render_header() -> void:
 	last_veins = v
 
 
-## "Về màn chính (bỏ ván)": dừng hẳn trận đang chạy (bview._process vẫn chạy khi màn bị ẩn) và bỏ ván.
+## Txt.t("ui.play.quit_run"): dừng hẳn trận đang chạy (bview._process vẫn chạy khi màn bị ẩn) và bỏ ván.
 func _abandon_run() -> void:
 	bview.battle = null
 	bview.speed = 1.0
@@ -2078,11 +2107,11 @@ func _render_shop() -> void:
 	var missing := PackedStringArray()
 	for pid in needed:
 		if not sh.slots.any(func(slot): return slot.id == pid and not slot.sold):
-			missing.append(Shop.item(pid).name)
+			missing.append(Shop.item_name(pid))
 	pill_hint.visible = not missing.is_empty()
-	pill_hint.text = "Tìm " + ", ".join(missing)
-	pill_hint.tooltip_text = "Chưa có trên kệ · " + ", ".join(missing) + "\nLàm mới hoặc chờ đợt tiếp theo."
-	shop_refresh.text = "Làm mới · %d◆" % sh.refresh_cost()
+	pill_hint.text = Txt.t("ui.shop.find", {"list": Txt.list(missing)})
+	pill_hint.tooltip_text = Txt.t("ui.shop.find_tip", {"list": Txt.list(missing)})
+	shop_refresh.text = Txt.t("ui.shop.refresh", {"n": int(sh.refresh_cost())})
 	shop_refresh.tooltip_text = pill_hint.tooltip_text if pill_hint.visible else ""
 	shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
 	for i in sh.slots.size():
@@ -2092,14 +2121,14 @@ func _render_shop() -> void:
 		while not Shop.is_merchant_wave(nw) and nw <= Game.WAVE_COUNT:
 			nw += 1
 		merch_note.visible = nw <= Game.WAVE_COUNT
-		merch_note.text = "Thương nhân trở lại đợt %d" % nw
+		merch_note.text = Txt.t("ui.shop.merchant_next", {"n": nw})
 		merch_note.disabled = true
 		merch_note.flat = true
 		merch_note.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.5))
 	else:
 		merch_note.visible = true
-		merch_note.text = "✦ Thương Nhân Thần Bí · xem hàng"
-		merch_note.tooltip_text = "Mở lại bảng Thương Nhân (rời đi sau đợt này)"
+		merch_note.text = Txt.t("ui.shop.merchant_open")
+		merch_note.tooltip_text = Txt.t("ui.shop.merchant_open_tip")
 		merch_note.disabled = G.phase != "prep" or rolling or bview.battle != null
 		merch_note.flat = false
 		merch_note.add_theme_color_override("font_color", Color("ffdb82"))
@@ -2112,13 +2141,12 @@ func _render_merchant() -> bool:
 	var key := "%d:%d" % [G.get_instance_id(), G.wave]
 	if sh.merch.is_empty() or merch_seen == key:
 		return false
-	var title := heading("✦   THƯƠNG NHÂN THẦN BÍ   ✦", 26)
+	var title := heading(Txt.t("ui.shop.merchant_title"), 26)
 	title.add_theme_font_override("font", caps_font)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(title)
 	var nw: int = G.wave + Shop.MERCHANT_EVERY
-	var sub := label("Ghé qua đợt %d · rời đi sau đợt này%s  ·  Linh thạch: %d ◆" % [G.wave,
-		(" · trở lại đợt %d" % nw) if nw <= Game.WAVE_COUNT else "", G.stones], 15, Color("ffdb82"))
+	var sub := label(Txt.t("ui.shop.merchant_sub" if nw <= Game.WAVE_COUNT else "ui.shop.merchant_sub_last", {"wave": G.wave, "next": nw, "n": G.stones}), 15, Color("ffdb82"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(sub)
 	var row := HBoxContainer.new()
@@ -2129,10 +2157,10 @@ func _render_merchant() -> bool:
 	for i in sh.merch.size():
 		_shop_card(row, "merch", i, needed)
 	var bought: bool = sh.merch.any(func(slot): return slot.sold)
-	var note := label("Đóng bảng rồi vẫn mở lại được ở tab Phường Thị tới khi vào trận.", 12, Color(0.62, 0.58, 0.5))
+	var note := label(Txt.t("ui.shop.merchant_note"), 12, Color(0.62, 0.58, 0.5))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(note)
-	var skip := btn("Xong" if bought else "Bỏ qua", func():
+	var skip := btn(Txt.t("ui.shop.done" if bought else "ui.shop.skip"), func():
 		merch_seen = key
 		render_play())
 	primary(skip)
@@ -2155,16 +2183,16 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	card.size_flags_stretch_ratio = 1.0
 	card.custom_minimum_size.x = 96 if compact else 120
 	card.add_theme_stylebox_override("panel", skin("shop_ink_paper", 22, 9, box(C_PAPER, Color(0.72, 0.6, 0.37), 1, 10, 9)))
-	card.tooltip_text = PlayUI.relic_tip(sh.relics, it.id, meta.relic_pairs_seen) if it.kind == "co_vat" else it.desc
+	card.tooltip_text = PlayUI.relic_tip(sh.relics, it.id, meta.relic_pairs_seen) if it.kind == "co_vat" else Shop.desc(it.id)
 	var highlight: bool = needed.has(it.id) and not s.sold
 	if highlight:
 		card.add_theme_stylebox_override("panel", _pill_frame(false))
-		card.tooltip_text += "\nĐột phá · " + needed[it.id]
+		card.tooltip_text += "\n" + Txt.t("ui.bag.break_for", {"unit": needed[it.id]})
 	parent.add_child(card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	card.add_child(v)
-	var nm := label(it.name, 12 if compact else 14, C_INK)
+	var nm := label(Shop.item_name(it.id), 12 if compact else 14, C_INK)
 	nm.add_theme_font_override("font", get_theme_font("bold_font", "RichTextLabel"))
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nm.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -2188,9 +2216,9 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		details.add_child(art)
 	details.add_child(nm)
-	var desc := rich("[color=#3a2c1a]%s[/color]" % it.desc, 10 if compact else (11 if arr.size() > 5 else 12))
+	var desc := rich("[color=#3a2c1a]%s[/color]" % Shop.desc(it.id), 10 if compact else (11 if arr.size() > 5 else 12))
 	if highlight:
-		desc.text = "[color=#8a290c][b]✦ Đột phá[/b]\n%s[/color]" % needed[it.id]
+		desc.text = "[color=#8a290c][b]✦ %s[/b]\n%s[/color]" % [Txt.t("ui.bag.break"), needed[it.id]]
 	desc.fit_content = false
 	desc.size_flags_vertical = SIZE_EXPAND_FILL
 	if compact:
@@ -2204,7 +2232,7 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 	var foot := HBoxContainer.new()
 	var tag := ""
 	if s.sect != "":
-		tag = VK.SECT[s.sect].name
+		tag = VK.sect_name(s.sect)
 	if s.el != "":
 		tag += ("" if tag == "" else " · ") + s.el
 	var tl := label(tag, 11, Color(0.42, 0.34, 0.21))
@@ -2222,20 +2250,20 @@ func _shop_card(parent: Control, shelf_name: String, i: int, needed: Dictionary)
 		foot.add_child(tl)
 	if it.kind == "co_vat":
 		card.add_theme_stylebox_override("panel", box(C_PAPER, VK.RELIC_TIER[int(it.tier)].color, 2, 10, 9))
-		tl.text = VK.RELIC_TIER[int(it.tier)].name
+		tl.text = VK.tier_name(int(it.tier))
 	var idx: int = i
 	if shelf_name == "merch" and G.mods.get("shop_hold", false) and not s.sold: # ◇ Ký Gửi: ghim món sang đợt sau
-		var pin := btn("✓ Ghim" if sh.held == idx else "Ghim", func(): act(func(): G.shop.toggle_hold(idx)))
+		var pin := btn(Txt.t("ui.shop.pinned" if sh.held == idx else "ui.shop.pin"), func(): act(func(): G.shop.toggle_hold(idx)))
 		pin.add_theme_font_size_override("font_size", 11)
-		pin.tooltip_text = "Ký Gửi: giữ món này tới lần thương nhân đến sau"
+		pin.tooltip_text = Txt.t("ui.shop.pin_tip")
 		pin.focus_mode = FOCUS_NONE
 		pin.disabled = G.phase != "prep" or rolling
 		_gold_text(pin, sh.held == idx)
 		foot.add_child(pin)
 	var pr: int = sh.price(i, shelf_name)
-	var b := btn("Đã mua" if s.sold else ("Tặng" if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx, shelf_name, card))
+	var b := btn(Txt.t("ui.shop.sold") if s.sold else (Txt.t("ui.shop.free") if pr == 0 else "%d ◆" % pr), _buy_shop_item.bind(idx, shelf_name, card))
 	primary(b, Color("923109") if highlight else Color(0.15, 0.24, 0.17), Color(1.0, 0.96, 0.84))
-	b.add_theme_font_override("font", hand_bold)
+	b.add_theme_font_override("font", text_bold)
 	b.add_theme_font_size_override("font_size", 15 if compact else 18)
 	b.custom_minimum_size = Vector2(62, 26) if compact else Vector2(62, 34)
 	for state in ["normal", "hover", "pressed", "disabled"]:
@@ -2255,40 +2283,37 @@ func _render_board_choices(in_battle: bool) -> void:
 	var busy: bool = rolling or in_battle or G.phase != "prep"
 	hold_btn.visible = G.mods.get("hold_col", false)
 	hold_btn.disabled = busy or G.grid.size() != 9 or (not G.held_center and G.grid[Game.CENTER] == "tap") # không giữ Tạp khí
-	hold_btn.text = ("✓ Đang giữ ô giữa" if G.held_center else "Giữ ô giữa +%d" % Game.HOLD_COST)
+	hold_btn.text = Txt.t("ui.board.holding" if G.held_center else "ui.board.hold", {"n": Game.HOLD_COST})
 	if G.held_center:
-		hold_btn.tooltip_text = "Định Quẻ — đang giữ: lần chiêu mộ sau ô giữa vẫn là %s (đã cộng %d linh thạch vào giá). Bấm lần nữa để bỏ giữ." % [VK.SYM.get(G.grid[Game.CENTER], ""), Game.HOLD_COST]
+		hold_btn.tooltip_text = Txt.t("ui.board.holding_tip", {"sect": VK.sym_name(G.grid[Game.CENTER]), "n": Game.HOLD_COST})
 	elif G.grid.size() == 9 and G.grid[Game.CENTER] == "tap":
-		hold_btn.tooltip_text = "Định Quẻ: ô giữa đang là Tạp khí (ô trống) — không giữ được."
+		hold_btn.tooltip_text = Txt.t("ui.board.hold_tap_tip")
 	else:
-		hold_btn.tooltip_text = "Định Quẻ: bấm để lần chiêu mộ sau ô giữa vẫn giữ nguyên môn hiện tại (+%d linh thạch). Các ô khác rút mới như thường." % Game.HOLD_COST
+		hold_btn.tooltip_text = Txt.t("ui.board.hold_tip", {"n": Game.HOLD_COST})
 	_gold_text(hold_btn, G.held_center)
 	favored_box.visible = G.mods.get("favored_sect", false)
 	tree_row.visible = hold_btn.visible or favored_box.visible
 	var fav_locked: bool = G.wave_spins > 0
-	favored_lbl.text = "Đã khoá:" if fav_locked else "Môn ưu tiên:"
-	favored_lbl.tooltip_text = ("Chủ Môn: môn ưu tiên đã khoá tới hết đợt (chỉ chọn được trước lần chiêu mộ đầu của đợt)." if fav_locked
-		else "Chủ Môn: chọn 1 môn phái để ô của môn đó ra nhiều hơn 30% trong đợt này. Phải chọn trước lần chiêu mộ đầu của đợt.")
+	favored_lbl.text = Txt.t("ui.board.favored_locked" if fav_locked else "ui.board.favored")
+	favored_lbl.tooltip_text = Txt.t("ui.board.favored_locked_tip" if fav_locked else "ui.board.favored_tip")
 	if favored_box.visible:
 		if favored_pick.get_meta("sects", []) != G.sects:
 			favored_pick.clear()
-			favored_pick.add_item("Chọn môn")
+			favored_pick.add_item(Txt.t("ui.board.pick_sect"))
 			favored_pick.set_item_disabled(0, true)
 			for key in G.sects:
-				favored_pick.add_item(VK.SECT[key].name)
+				favored_pick.add_item(VK.sect_name(key))
 			favored_pick.set_meta("sects", G.sects.duplicate())
 		favored_pick.select(G.sects.find(G.favored) + 1)
 		favored_pick.disabled = busy or fav_locked
 		favored_pick.tooltip_text = favored_lbl.tooltip_text
 	preview_lbl.visible = G.mods.get("preview_col", false)
 	if preview_lbl.visible and not rolling:
-		preview_lbl.text = ("Giữa: " if not fate_btn.visible else "") + VK.SYM[G.preview_center()]
+		preview_lbl.text = VK.sym_name(G.preview_center()) if fate_btn.visible else Txt.t("ui.board.center", {"sect": VK.sym_name(G.preview_center())})
 
 
-## Tên cung theo hướng Lạc Thư của ô 0–8 (khớp bat_quai_dial.CELL_ANGLE).
-## Cách đọc bàn chiêu mộ (tooltip / bảng "!").
-const BOARD_HELP := "Đường = 3 ô cùng môn: 3 hàng, 3 cột, 2 chéo, 4 cung tròn ở góc → mỗi đường chiêu mộ 1 đệ tử môn đó.\nHành ở viền ô quyết định linh căn (hành) của đệ tử. Tạp khí (≋) là ô trống, không tạo đường.\nCombo: ô của đường trúng tan đi, ô mới rơi xuống và có thể trúng tiếp. Trúng ≥%d đường một lúc (Tam Tài) được thêm linh thạch." % Game.TAM_TAI_LINES
-const CUNG_NAME := ["Tây Bắc", "Bắc", "Đông Bắc", "Tây", "Trung cung", "Đông", "Tây Nam", "Nam", "Đông Nam"]
+## Id cung theo hướng Lạc Thư của ô 0–8 (khớp bat_quai_dial.CELL_ANGLE); tên ở ui.board.cell.<id>.
+const CUNG_ID := ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]
 
 
 ## Bấm vào một cung: chọn/bỏ chọn nó để rút lại (chỉ khi còn lượt và bàn đang yên).
@@ -2300,34 +2325,31 @@ func _select_cell(i: int) -> void:
 	render_play()
 
 
-## Nút "Cải vận" + vòng chọn trên vòng Bát Quái.
+## Nút Txt.t("ui.board.reroll") + vòng chọn trên vòng Bát Quái.
 func _render_reroll(in_battle: bool) -> void:
 	dial.fate_cells = G.near_cells() if G.fate_power > 0 and not rolling and not in_battle else {}
 	fate_btn.visible = not dial.fate_cells.is_empty()
 	fate_btn.disabled = not dial.fate_cells.has(reroll_sel)
-	fate_btn.tooltip_text = "Nghịch Thiên Cải Mệnh · Chọn ô viền xanh, dùng 1 linh lực để quay lại riêng ô đó. Có thể trượt. Linh lực mất khi đổi bàn hoặc vào trận."
+	fate_btn.tooltip_text = Txt.t("ui.board.fate_tip")
 	if fate_btn.visible and preview_lbl.visible:
-		preview_lbl.text = VK.SYM[G.preview_center()]
+		preview_lbl.text = VK.sym_name(G.preview_center())
 	if not fate_btn.disabled:
 		var targets := PackedStringArray()
 		for sect in dial.fate_cells[reroll_sel]:
-			targets.append(VK.SECT[sect].name)
-		fate_btn.tooltip_text += "\nTrúng nếu ra " + " hoặc ".join(targets) + "."
+			targets.append(VK.sect_name(sect))
+		fate_btn.tooltip_text += "\n" + Txt.t("ui.board.fate_targets", {"list": Txt.t("fmt.or").join(targets)})
 	if (not G.can_reroll() and fate_btn.disabled) or in_battle:
 		reroll_sel = -1
 	dial.sel_cell = reroll_sel
 	var left: int = maxi(0, G.reroll_max() - G.rerolls_used)
 	reroll_btn.disabled = rolling or in_battle or reroll_sel < 0 or not G.can_reroll(reroll_sel)
-	var txt := "Chọn 1 ô để đổi" if reroll_sel < 0 and G.can_reroll() else ("Đổi ô này" if reroll_sel >= 0 else "Đổi 1 ô")
+	var txt := Txt.t("ui.board.reroll_pick" if reroll_sel < 0 and G.can_reroll() else ("ui.board.reroll_this" if reroll_sel >= 0 else "ui.board.reroll_one"))
 	reroll_btn.text = txt if G.reroll_max() <= 1 else "%s (%d)" % [txt, left]
 	if fate_btn.visible:
-		reroll_btn.text = "Cải vận (%d)" % left
-		fate_btn.text = "Chọn ô xanh" if fate_btn.disabled else "Cải Mệnh · 1"
-	var el_note := "\nHoành Chuyển: đổi luôn hành ở viền ô (quyết định linh căn — hành — của đệ tử ra từ ô đó)." if G.mods.get("respin_row", false) else "\nHành ở viền ô giữ nguyên."
-	if reroll_sel >= 0:
-		reroll_btn.tooltip_text = "Cải vận: rút lại riêng ô %s (miễn phí, %d lượt mỗi đợt), các ô khác giữ nguyên.%s" % [CUNG_NAME[reroll_sel], G.reroll_max(), el_note]
-	else:
-		reroll_btn.tooltip_text = "Cải vận: bấm một ô trên vòng rồi bấm nút này để rút lại riêng ô đó (miễn phí, %d lượt mỗi đợt).%s" % [G.reroll_max(), el_note]
+		reroll_btn.text = Txt.t("ui.board.reroll_left", {"n": left})
+		fate_btn.text = Txt.t("ui.board.fate_pick" if fate_btn.disabled else "ui.board.fate")
+	var tip := Txt.t("ui.board.reroll_sel_tip", {"cell": Txt.t("ui.board.cell." + CUNG_ID[reroll_sel]), "n": G.reroll_max()}) if reroll_sel >= 0 else Txt.t("ui.board.reroll_tip", {"n": G.reroll_max()})
+	reroll_btn.tooltip_text = tip + "\n" + Txt.t("ui.board.reroll_el" if G.mods.get("respin_row", false) else "ui.board.reroll_keep_el")
 
 
 ## Mỗi lần linh thạch đổi: một dòng "+N" (xanh) / "−N" (đỏ) ngay dưới số linh thạch, giữ ~1,6 s rồi mờ dần.
@@ -2387,10 +2409,11 @@ func render_play() -> void:
 	var odds: Dictionary = PlayUI.roll_odds(G.sym_weights())
 	var parts := []
 	for k in G.sects + ["tap"]:
-		parts.append("%s %d%%" % [VK.SYM[k], roundi(float(odds[k]) * 100.0)])
+		parts.append("%s %d%%" % [VK.sym_name(k), roundi(float(odds[k]) * 100.0)])
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
-	odds_lbl.tooltip_text = "Tỉ lệ mỗi ô:\n  %s\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~%d%%\n(chưa tính combo, Khí vận)\n\n%s" % ["\n  ".join(parts), hit_pct, BOARD_HELP]
-	odds_box.text = "[color=%s][font_size=11]Tỉ lệ mỗi ô: %s\nTrúng ≥1 đường: ~%d%% (chưa tính combo, Khí vận)\n%s[/font_size][/color]" % [MUTED, " · ".join(parts), hit_pct, BOARD_HELP]
+	var help := Txt.t("ui.board.help", {"n": Game.TAM_TAI_LINES})
+	odds_lbl.tooltip_text = Txt.t("ui.board.odds_tip", {"odds": "\n  ".join(parts), "pct": hit_pct}) + "\n\n" + help
+	odds_box.text = "[color=%s][font_size=11]%s\n%s[/font_size][/color]" % [MUTED, Txt.t("ui.board.odds", {"odds": " · ".join(parts), "pct": hit_pct}), help]
 	_render_reroll(in_battle)
 	_render_board_choices(in_battle)
 	var cost: int = G.spin_cost()
@@ -2398,34 +2421,34 @@ func render_play() -> void:
 	var has_spirit: bool = G.mods.get("tu_linh", false)
 	spirit_lbl.get_parent().visible = has_spirit
 	spin_lbl.get_parent().offset_bottom = -15 if has_spirit else 0
-	spin_lbl.text = "Chiêu mộ · %s" % ("miễn phí" if cost == 0 else str(cost))
+	var price := Txt.t("ui.board.free") if cost == 0 else str(cost)
+	spin_lbl.text = Txt.t("ui.board.spin", {"cost": price})
 	if not rolling:
 		dial.omen_cell = -1 if in_battle else G.omen_cell
 		dial.spirit_ready = G.spirit_ready() and not in_battle
 		dial.soft_light = sfx.low_flash
-		spirit_lbl.text = "Tụ Linh · Chắc trúng" if G.spirit_ready() else "Tụ Linh %d/%d" % [G.spirit, Game.SPIRIT_MAX]
+		spirit_lbl.text = Txt.t("ui.board.spirit_ready" if G.spirit_ready() else "ui.board.spirit", {"n": G.spirit, "max": Game.SPIRIT_MAX})
 		for i in spirit_segments.size():
 			spirit_segments[i].color = (Color("ffe487") if G.spirit_ready() else Color("71ffdd")) if i < G.spirit else Color("60221b")
 		if dial.omen_cell >= 0:
-			spin_lbl.text = "Thiên Cơ · %s" % ("miễn phí" if cost == 0 else str(cost))
+			spin_lbl.text = Txt.t("ui.board.spin_omen", {"cost": price})
 		if G.spirit_ready() and G.held_center:
-			spin_lbl.text = "Định Quẻ · %d" % cost
+			spin_lbl.text = Txt.t("ui.board.spin_hold", {"cost": cost})
 	spin_ico.visible = cost > 0
-	spin_btn.tooltip_text = "Chiêu mộ: %s\n\nKhí vận: trượt %d lần liên tiếp thì lần chiêu mộ kế chắc trúng — cả hàng giữa ra cùng một môn. Trúng thì đếm lại từ 0; Đổi 1 ô không tính." % [
-		"miễn phí" if cost == 0 else "%d linh thạch" % cost, G.qi_need()]
+	spin_btn.tooltip_text = Txt.t("ui.board.spin_tip_free" if cost == 0 else "ui.board.spin_tip", {"cost": cost}) + "\n\n" + Txt.t("ui.board.qi_tip", {"n": G.qi_need()})
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
 	if has_spirit:
-		spin_btn.tooltip_text += "\nTụ Linh · Trượt %d lần cộng dồn, lượt kế miễn phí và chắc trúng hàng giữa. Định Quẻ vẫn tính phụ phí." % Game.SPIRIT_MAX
+		spin_btn.tooltip_text += "\n" + Txt.t("ui.board.spirit_tip", {"n": Game.SPIRIT_MAX})
 	if G.mods.get("max_combo_add", 0) > 0:
-		spin_btn.tooltip_text += "\nLiên Hoàn · Tăng tốc và cao độ theo chuỗi trúng."
+		spin_btn.tooltip_text += "\n" + Txt.t("ui.board.chain_tip")
 	if G.mods.get("thien_co", false):
-		spin_btn.tooltip_text += "\nThiên Cơ · %d%% lượt có ô sao vàng. Tăng một phẩm cho đường đầu đủ điều kiện qua ô đó trên bàn đầu." % roundi(Game.OMEN_RATE * 100)
+		spin_btn.tooltip_text += "\n" + Txt.t("ui.board.omen_tip", {"pct": roundi(Game.OMEN_RATE * 100)})
 	if G.mods.get("co_duyen", false):
-		spin_btn.tooltip_text += "\nCơ Duyên · %d%% lượt trúng cho chọn một trong hai tuyệt kỹ." % roundi(Game.ENCOUNTER_RATE * 100)
+		spin_btn.tooltip_text += "\n" + Txt.t("ui.board.encounter_tip", {"pct": roundi(Game.ENCOUNTER_RATE * 100)})
 	spin_lbl.get_parent().modulate.a = 0.45 if spin_btn.disabled else 1.0
 	var over: int = G.over_cap()
 	btn_go.disabled = rolling or over > 0 # đang quay/rơi: chờ triệu hồi xong; vượt giới hạn đệ tử: xử lý trước
-	btn_go.tooltip_text = "Vượt giới hạn đệ tử (%d/%d): hợp thành hoặc giải tán %d người" % [G.units.size(), G.unit_cap(), over] if over > 0 else "Vào trận"
+	btn_go.tooltip_text = Txt.t("ui.go_over" if over > 0 else "ui.go", {"n": G.units.size(), "max": G.unit_cap(), "over": over})
 
 	_render_shop()
 	_render_bar()

@@ -306,7 +306,7 @@ func _start(i: int) -> void:
 	serial_before = main.bview._tk_serial
 	main.bview.banner_t = 0.0 # bỏ biểu ngữ "ĐỢT N"
 	main.render_play()
-	title.text = "%d/%d · %s (%s)" % [i + 1, SCENES.size(), String(a.name), SECT_NAME[a.sect]]
+	title.text = "%d/%d · %s (%s)" % [i + 1, SCENES.size(), VK.skill_name(id), SECT_NAME[a.sect]]
 	title.visible = not capture
 	if capture:
 		DirAccess.make_dir_recursive_absolute(_dir(i))

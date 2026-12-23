@@ -12,6 +12,7 @@ extends RefCounted
 ## (z top + add: lớp con hoà cộng sáng của view), "ui" (lớp con trên cùng: chữ trạng thái, nhãn, chớp màn).
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Actives = preload("res://scripts/actives.gd")
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 
@@ -1036,7 +1037,7 @@ func _s_su_tu_hong() -> void:
 			knock(e, Vector2(float(a.push), 0.0), 1.22)
 	at(1.4, func():
 		for e in hit:
-			status(e, "Choáng %ss" % _num(float(a.stun) * (0.5 if e.boss else 1.0)), Color(1, 0.89, 0.48))
+			status(e, Txt.t("fx.stun", {"n": _num(float(a.stun) * (0.5 if e.boss else 1.0))}), Color(1, 0.89, 0.48))
 	)
 
 
@@ -1203,7 +1204,7 @@ func _s_minh_vuong() -> void:
 		shake(5.0)
 		snd("ult_the", 0.6, 0.8)
 		var sh := float(a.shield) * float(u.max_hp) * pw
-		status(u, "+%s giáp" % _num(sh), Color(1, 0.89, 0.48))
+		status(u, Txt.t("fx.shield", {"n": _num(sh)}), Color(1, 0.89, 0.48))
 	)
 	for tb in [2.14, 3.36]: # hai nhịp ngân sau (trận đã chạy lại)
 		at(tb, func():
@@ -1716,7 +1717,7 @@ func _s_luu_tinh() -> void:
 	var kt: float = P(tg).k
 	_d25("kiem_thien")
 	mark(tg, 0.7, 1.2, star)
-	var lbl := "nhiều máu nhất" if bool(u.get("tk_hoa", false)) else "gần tông môn nhất" # Lưu Tinh Vũ nhắm yêu nhiều máu
+	var lbl := Txt.t("fx.most_hp" if bool(u.get("tk_hoa", false)) else "fx.nearest_gate") # Lưu Tinh Vũ nhắm yêu nhiều máu
 	at(0.72, func(): status(tg, lbl, star.lerp(Color.WHITE, 0.3)))
 	at(0.3, func(): snd("blade", 0.5, 1.3); dim_to = 0.3)
 	at(1.6, func(): dim_to = 0.0)
@@ -1816,7 +1817,7 @@ func _s_dai_canh() -> void:
 	at(1.4, func():
 		for e in view.battle.enemies:
 			if e.alive and Vector2(float(e.pos) - cpos.x, float(e.row) - cpos.y).length() <= radius + 1e-6:
-				status(e, "Chậm %s" % _pct(float(a.slow)), Color(0.62, 0.78, 1.0))
+				status(e, Txt.t("fx.slow", {"n": _pct(float(a.slow))}), Color(0.62, 0.78, 1.0))
 	)
 	at(0.25, func():
 		ticks.append(func():
@@ -2183,7 +2184,7 @@ func _s_tich_ta() -> void:
 		)
 	at(1.5, func():
 		for e in tgs:
-			status(e, "Chậm %s" % _pct(float(a.slow)), Color(1, 0.89, 0.54))
+			status(e, Txt.t("fx.slow", {"n": _pct(float(a.slow))}), Color(1, 0.89, 0.54))
 	)
 	at(0.25, func():
 		ticks.append(func():
@@ -2365,7 +2366,7 @@ func _s_ngu_loi() -> void:
 	st.lt_lan = []
 	if tg != null:
 		mark(tg, 0.3, 0.8, LT_HUE[id])
-		at(0.32, func(): status(tg, "nhiều máu nhất", LT_HUE[id].lerp(Color.WHITE, 0.3)))
+		at(0.32, func(): status(tg, Txt.t("fx.most_hp"), LT_HUE[id].lerp(Color.WHITE, 0.3)))
 	at(0.3, func(): dim_to = 0.3; snd("arc", 0.4, 0.6))
 	at(0.5, func(): snd("arc", 0.3, 0.8))
 	at(0.75, func(): snd("arc", 0.3, 1.0))
@@ -2477,7 +2478,7 @@ func _strike(v: Dictionary) -> void:
 	shake(16.0)
 	punch_at_p(Vector2(p.x, p.g - 60.0 * kt), 0.06)
 	dim_to = 0.0
-	status(tg, "Choáng %ss" % _num(float(a.stun) * (0.5 if tg.boss else 1.0)), Color(1, 0.89, 0.48))
+	status(tg, Txt.t("fx.stun", {"n": _num(float(a.stun) * (0.5 if tg.boss else 1.0))}), Color(1, 0.89, 0.48))
 	snd("ult_loi", 0.9, 0.7)
 	snd("punch", 0.7, 0.5)
 	focus = focus.lerp(Vector2(p.x, p.mid - 20.0), 0.6) # đòn đã giáng: khung lia về phía đích
@@ -2651,7 +2652,7 @@ func _s_dai_hoan() -> void:
 				snd("ult_dan", 0.5, 1.2)
 		)
 		at(1.32 + i * 0.07, func():
-			status(chosen[ii], "+%s công · +%s tốc" % [_pct(float(a.atk) * pw), _pct(float(a.aspd) * pw)], gold)
+			status(chosen[ii], Txt.t("fx.buff", {"atk": _pct(float(a.atk) * pw), "aspd": _pct(float(a.aspd) * pw)}), gold)
 			var last: Dictionary = fx[fx.size() - 1]
 			if last.get("is_st", false):
 				last.y = float(last.y) - ii * 14.0
@@ -2831,7 +2832,7 @@ func _s_nhuyen_can() -> void:
 		for e in hits:
 			if e.alive:
 				var amt := minf(float(a.cap), float(a.amt) * pw) * (0.5 if e.boss else 1.0)
-				status(e, "−%s công/tốc%s" % [_pct(amt), " (boss nửa)" if e.boss else ""], Color(0.85, 0.66, 0.94))
+				status(e, Txt.t("fx.weaken_boss" if e.boss else "fx.weaken", {"n": _pct(amt)}), Color(0.85, 0.66, 0.94))
 	)
 	at(0.25, func():
 		var tex := img("huong_hoa")
@@ -3120,7 +3121,7 @@ func _target_signs(kind: String, hue: Color) -> void:
 			var q := P(target)
 			var tint := hue if success else Color("ff5340")
 			_ignite(Vector2(q.x, q.mid), tint, 18)
-			status(target, ("Đổi phe · 6s" if success else "Thất bại") if tame else "Truy sát", tint)
+			status(target, Txt.t(("fx.tamed" if success else "fx.tame_fail") if tame else "fx.hunt"), tint)
 			snd("heal" if tame and success else "blade", 0.5, 1.25 if success else 0.65)
 		)
 
@@ -3150,11 +3151,11 @@ func _seal_targets(kind: String, shader: String, mode: int, hue: Color, size: fl
 
 
 func _s_khien_hon() -> void:
-	_seal_targets("tk_khien_hon", "khoi_loi", 0, JADE, 92, "Nối tơ")
+	_seal_targets("tk_khien_hon", "khoi_loi", 0, JADE, 92, Txt.t("fx.thread"))
 
 
 func _s_an_hon() -> void:
-	_seal_targets("tk_an_hon", "ngu_thu", 3, Color("ffb443"), 78, "Ấn Hồn")
+	_seal_targets("tk_an_hon", "ngu_thu", 3, Color("ffb443"), 78, Txt.t("fx.soul_mark"))
 
 
 func _array_intro(field: Dictionary, skill: String) -> void:
@@ -3237,7 +3238,7 @@ func _s_the_menh() -> void:
 		at(impact + SHIFT, func():
 			var o := P(target)
 			_ignite(Vector2(o.x, o.mid), COPPER, 20)
-			status(target, "Thế mệnh", COPPER)
+			status(target, Txt.t("fx.substitute_on"), COPPER)
 			snd("heal", 0.6, 0.8)
 		)
 
@@ -3288,7 +3289,7 @@ func _s_hop_nhat() -> void:
 	)
 	at(impact + SHIFT, func():
 		_ignite(center.call(), Color("ff87bd"), 24)
-		status(u, "Hợp thể", Color("83ffd5"))
+		status(u, Txt.t("fx.merged"), Color("83ffd5"))
 		snd("ult_the", 0.5, 1.3)
 	)
 

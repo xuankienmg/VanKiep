@@ -40,12 +40,12 @@ func render_result() -> void:
 	hv.size_flags_vertical = SIZE_SHRINK_CENTER
 	head.add_child(hv)
 	var cleared: int = Game.WAVE_COUNT if win else G.wave - 1
-	hv.add_child(label("VƯỢT %d/%d ĐỢT · HẠ %d BOSS · %s" % [cleared, Game.WAVE_COUNT, G.stats.bosses.size(), "CHIẾN THẮNG" if win else "THẤT THỦ"], 13, Color(0.66, 0.6, 0.54)))
-	hv.add_child(heading("Tông môn trụ vững" if win else "Thất thủ", 40))
-	var sub_txt: String = "Yêu triều tràn qua sơn môn ở đợt %d." % G.wave
+	hv.add_child(label(Txt.t("ui.result.head_win" if win else "ui.result.head_lose", {"n": cleared, "max": Game.WAVE_COUNT, "bosses": G.stats.bosses.size()}), 13, Color(0.66, 0.6, 0.54)))
+	hv.add_child(heading(Txt.t("ui.result.title_win" if win else "ui.result.title_lose"), 40))
+	var sub_txt: String = Txt.t("ui.result.sub_lose", {"n": G.wave})
 	if win:
 		var last_boss: String = VK.WAVES[Game.WAVE_COUNT - 1][0][0]
-		sub_txt = "%s đã bị hạ. Linh mạch còn %d / %d." % [VK.ENEMY[last_boss].n, maxi(0, G.veins), G.vein_max]
+		sub_txt = Txt.t("ui.result.sub_win", {"enemy": VK.enemy_name(last_boss), "n": maxi(0, G.veins), "max": int(G.vein_max)})
 	hv.add_child(label(sub_txt, 15, Color(0.85, 0.8, 0.72)))
 
 	var cols := HBoxContainer.new()
@@ -54,16 +54,17 @@ func render_result() -> void:
 	r_box.add_child(cols)
 	var st = G.stats
 	var tot: int = maxi(1, st.khac + st.bi + st.neu)
-	var p1 := panel(cols, "Xếp đội theo ngũ hành", true)
+	var p1 := panel(cols, Txt.t("ui.result.panel_el"), true)
 	p1.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
-	p1.add_child(rich("[font_size=40][color=%s]%d%%[/color][/font_size] đòn đánh là đòn khắc" % [GOOD, roundi(100.0 * st.khac / tot)], 13))
-	p1.add_child(rich("[color=%s]Khắc ×1,3[/color]  %d%%\nThường  %d%%\n[color=%s]Bị khắc ×0,8[/color]  %d%%" % [GOOD, roundi(100.0 * st.khac / tot), roundi(100.0 * st.neu / tot), BAD, roundi(100.0 * st.bi / tot)], 13))
+	p1.add_child(rich(Txt.t("ui.result.khac_rate", {"n": "[font_size=40][color=%s]%d%%[/color][/font_size]" % [GOOD, roundi(100.0 * st.khac / tot)]}), 13))
+	p1.add_child(rich("[color=%s]%s[/color]  %d%%\n%s  %d%%\n[color=%s]%s[/color]  %d%%" % [GOOD, Txt.t("ui.result.khac"), roundi(100.0 * st.khac / tot),
+		Txt.t("ui.result.neutral"), roundi(100.0 * st.neu / tot), BAD, Txt.t("ui.result.weak"), roundi(100.0 * st.bi / tot)], 13))
 	var sp = st.spend
-	var p2 := panel(cols, "Hợp thành & tu luyện", true)
+	var p2 := panel(cols, Txt.t("ui.result.panel_merge"), true)
 	p2.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
-	p2.add_child(rich("[font_size=40]%d[/font_size] lần hợp thành" % st.merges, 13))
-	p2.add_child(rich("Kết Đan: %s" % (", ".join(st.ket_dan) if not st.ket_dan.is_empty() else "—"), 13))
-	var p3 := panel(cols, "Đội hình cuối", true)
+	p2.add_child(rich(Txt.t("ui.result.merges", {"n": "[font_size=40]%d[/font_size]" % st.merges}), 13))
+	p2.add_child(rich(Txt.t("ui.result.ket_dan", {"list": Txt.list(st.ket_dan) if not st.ket_dan.is_empty() else "—"}), 13))
+	var p3 := panel(cols, Txt.t("ui.result.panel_team"), true)
 	p3.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
 	for u in G.on_field():
 		var h := HBoxContainer.new()
@@ -72,15 +73,15 @@ func render_result() -> void:
 		var sk_list := []
 		for sk in u.skills:
 			sk_list.append(Game.skill_name(sk))
-		var extra: String = ", ".join(sk_list) if not sk_list.is_empty() else "—"
-		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.SECT[u.sect].name, Game.realm_name(u), GOLD if u.realm == 2 else MUTED, u.el, extra], 13))
+		var extra: String = Txt.list(sk_list) if not sk_list.is_empty() else "—"
+		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm == 2 else MUTED, VK.el_name(u.el), extra], 13))
 		p3.add_child(h)
 
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 30)
 	r_box.add_child(foot)
-	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]lần chiêu mộ[/color]" % [st.spins, MUTED], 12))
-	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]đệ tử chiêu mộ[/color]" % [st.recruited, MUTED], 12))
+	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]%s[/color]" % [st.spins, MUTED, Txt.t("ui.result.spins")], 12))
+	foot.add_child(rich("[font_size=24][b]%d[/b][/font_size]\n[color=%s]%s[/color]" % [st.recruited, MUTED, Txt.t("ui.result.recruited")], 12))
 	var spc := Control.new()
 	spc.size_flags_horizontal = SIZE_EXPAND_FILL
 	foot.add_child(spc)
@@ -92,7 +93,7 @@ func render_result() -> void:
 	dh.add_theme_constant_override("separation", 12)
 	dv.add_child(dh)
 	dh.add_child(texrect(VK.ICON_DAO_VAN, 44))
-	var dvl := rich("[font_size=28][color=#f0c96a][b]+%d[/b][/color][/font_size]\nĐạo Vận" % G.dao_van_earned, 12)
+	var dvl := rich("[font_size=28][color=#f0c96a][b]+%d[/b][/color][/font_size]\n%s" % [G.dao_van_earned, Txt.t("ui.dao_van")], 12)
 	dvl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	dvl.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	dh.add_child(dvl)
@@ -101,7 +102,7 @@ func render_result() -> void:
 		br.append("%s +%d" % [b[0], b[1]])
 	var bl := label("\n".join(br), 11, Color(0.66, 0.6, 0.54))
 	dh.add_child(bl)
-	var back := primary(btn("Về màn hình chính  →", func():
+	var back := primary(btn(Txt.t("ui.result.home"), func():
 		G = null
 		bview.game = null
 		show_screen("home")))
@@ -193,23 +194,23 @@ func _render_overlay() -> void:
 	if String(head.get("kind", "")) == "tk":
 		_render_tk_boon(u, head)
 		return
-	var step := " · Bước 2/2" if not head.is_empty() else ""
+	var two_step := not head.is_empty() # còn lượt tuyệt kĩ đứng trước: đây là bước 2/2
 	if int(head.get("realm", 1)) >= 2:
-		_render_ult_boon(u, step)
+		_render_ult_boon(u, two_step)
 		return
-	var cards := _skill_row(u, "Chọn một kỹ năng bị động", "Trúc Cơ" + step)
+	var cards := _skill_row(u, Txt.t("ui.pick.passive_title"), Txt.t("ui.pick.step2" if two_step else "ui.pick.step", {"realm": VK.realm_name(1)}))
 	for sid in u.choice:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
-		var tag: String = "Ngũ hành " + String(p.element) if p.tier == "truc_co_hanh" else "Môn " + String(VK.SECT[u.sect].short)
+		var tag := Txt.t("ui.pick.tag_el", {"el": VK.el_name(p.element)}) if p.tier == "truc_co_hanh" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
 		var pv: int = Game.choice_ver(u)
 		var b := btn("", func():
 			G.choose_passive(uid, skill_id, pv)
 			sfx.play("unlock")
 			render_play())
-		cards.add_child(_passive_card(u, b, skill_id, tag, "Lĩnh ngộ", u.choice.size()))
+		cards.add_child(_passive_card(u, b, skill_id, tag, Txt.t("ui.pick.learn"), u.choice.size()))
 	if G.can_reroll_offer(uid): # ◇ Tái Ngộ: rút lại bảng chọn, 1 lần mỗi ván
-		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
+		var rr := btn(Txt.t("ui.pick.reoffer"), func():
 			G.reroll_offer(uid)
 			render_play())
 		rr.add_theme_color_override("font_color", C_GOLD)
@@ -217,9 +218,9 @@ func _render_overlay() -> void:
 
 
 ## Lượt bị động Kết Đan: chọn 1 trong 3 thần thông của môn (thẻ "ult:<id>", spec v2 §5.1).
-func _render_ult_boon(u, step: String) -> void:
+func _render_ult_boon(u, two_step: bool) -> void:
 	var uid: int = int(u.id)
-	var cards := _skill_row(u, "Chọn một thần thông", "Kết Đan" + step)
+	var cards := _skill_row(u, Txt.t("ui.pick.ult_title"), Txt.t("ui.pick.step2" if two_step else "ui.pick.step", {"realm": VK.realm_name(2)}))
 	for card in u.choice:
 		var cid: String = card
 		var uv: int = Game.choice_ver(u)
@@ -232,8 +233,8 @@ func _render_ult_boon(u, step: String) -> void:
 
 func _ult_card(id: String, pick: Button) -> Control:
 	var d: Dictionary = VK.ULTS[id]
-	return _choice_card(pick, d.name, "Thần thông", C_GOLD, _skill_art(id),
-		VK.SECT[d.sect].name, _skill_values(d.desc), "Lĩnh ngộ", 368, false, true)
+	return _choice_card(pick, VK.ult_name(id), Txt.t("ui.skill.ult"), C_GOLD, _skill_art(id),
+		VK.sect_name(d.sect), _skill_values(VK.ult_desc(id)), Txt.t("ui.pick.learn"), 368, false, true)
 
 
 ## Lượt tuyệt kĩ của thẻ đột phá: Tăng lực / Đổi chiêu (spec 2026-12-16-bi-dong-ba-canh-gioi-v2, giai đoạn 1).
@@ -245,10 +246,10 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 	var own: Array = Actives.unit_buffs(u)
 	var name_now := Actives.unit_tk_name(u)
 	var can_switch: bool = u.choice.any(func(c): return String(c).begins_with("tks:"))
-	var title := "Nâng cấp hoặc đổi %s" % name_now if can_switch else "Chọn cách nâng cấp %s" % name_now
-	var info := "%s · Bước 1/2" % VK.REALMS[realm]
+	var title := Txt.t("ui.pick.upgrade_or_switch" if can_switch else "ui.pick.upgrade", {"skill": name_now})
+	var info := Txt.t("ui.pick.step1", {"realm": VK.realm_name(realm)})
 	if not own.is_empty():
-		info += "   |   Đang dùng " + ", ".join(own.map(func(b): return Actives.buff_name(b)))
+		info += "   |   " + Txt.t("ui.pick.using", {"list": Txt.list(own.map(func(b): return Actives.buff_name(b)))})
 	var cards := _skill_row(u, title, info)
 	var picked := [false] # khoá sau lần nhấn đầu (chống nhấn kép)
 	for c in u.choice:
@@ -270,16 +271,16 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 		var accent := C_GOLD if buff else Color("88d5ff" if change else "d7a4ff")
 		var preview := _buff_comparison(u, id) if buff else _transform_comparison(u, card, realm)
 		var detail: String = preview.detail
-		var action := "Đổi chiêu" if change else "Hoá tuyệt kỹ"
+		var action := Txt.t("ui.pick.switch" if change else "ui.pick.transform")
 		if buff:
-			action = "Chọn tăng lực cần bỏ" if Game.needs_replace(u, card) else "Nâng cấp"
+			action = Txt.t("ui.pick.choose_drop" if Game.needs_replace(u, card) else "ui.pick.do_upgrade")
 			if Game.needs_replace(u, card):
-				detail += "\n\nTạm tính khi giữ các tăng lực cũ. Chọn để xem từng phương án thay."
+				detail += "\n\n" + Txt.t("ui.pick.estimate")
 		b.accessibility_description = _stat_tags.sub(preview.sub + "\n" + detail, "", true)
 		var art := _skill_art(id) if buff else _cast_image(u, target, card == "tkh")
 		cards.add_child(_choice_card(b, preview.title, preview.badge, accent, art, preview.sub, detail, action, 398, false, buff))
 	if G.can_reroll_offer(uid):
-		var rr := btn("Tái Ngộ · rút lại bảng chọn (1 lần/ván)", func():
+		var rr := btn(Txt.t("ui.pick.reoffer"), func():
 			G.reroll_offer(uid)
 			render_play())
 		rr.add_theme_color_override("font_color", C_GOLD)
@@ -289,79 +290,44 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 func _transform_comparison(u, card: String, realm: int) -> Dictionary:
 	var result := Actives.transform_preview(u, card, realm)
 	var current := Actives.unit_preview(u, Actives.unit_lv(u))
-	var level: String = VK.REALMS[int(u.get("realm", 0))]
+	var level: String = VK.realm_name(int(u.get("realm", 0)))
 	var lines := PackedStringArray()
 	for note in result.notes:
 		var color := "#87e7bd"
-		if note.begins_with("Thay") or note.begins_with("Mất"):
+		if result.losses.has(note):
 			color = "#ffb282"
 		lines.append("[color=%s][b]%s[/b][/color]" % [color, note])
 	# Hai chiêu khác nhau không có cùng thứ tự chỉ số. Chỉ so sánh trực tiếp khi Hoá giữ mẫu mô tả.
 	var same_effect: bool = card == "tkh" and VK.ACTIVES[Actives.unit_tk(u)].kind != "sky_strike"
 	lines.append(_skill_values(result.detail, current.detail if same_effect else "", 1))
 	return {
-		"title": result.title, "badge": "Hoá" if card == "tkh" else "Đổi chiêu",
-		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(result.cd, current.cd, -1)],
+		"title": result.title, "badge": Txt.t("ui.pick.badge_hoa" if card == "tkh" else "ui.pick.switch"),
+		"sub": Txt.t("ui.skill.level_cd", {"level": level, "cd": _skill_values(result.cd, current.cd, -1)}),
 		"detail": "\n".join(lines),
 	}
 
 
 ## Tiêu đề nói rõ công dụng. Tên tăng lực vẫn hiện trên ảnh để đối chiếu với panel Nhân vật.
 func _buff_title(id: String, tk: String) -> String:
-	var kind: String = VK.ACTIVES[tk].kind
-	match id:
-		"lv": return "Tuyệt kỹ mạnh thêm một bậc"
-		"cd": return "Giảm thời gian hồi chiêu"
-		"first_power": return "Tăng sức mạnh lần dùng đầu"
-		"crit": return "Thêm cơ hội bạo kích"
-		"pow":
-			return {
-				"guard": "Tăng lượng giáp",
-				"heal_array": "Tăng lượng máu hồi",
-				"buff": "Tăng công và tốc đánh",
-				"puppet": "Tăng máu và sát thương khôi lỗi",
-				"overdrive": "Tăng công cho khôi lỗi",
-				"soul_link": "Tăng sát thương và phần san",
-				"tame": "Tăng xác suất thu phục",
-				"substitute": "Tăng lượng máu giữ lại",
-				"bomb": "Tăng máu rối và sát thương nổ",
-				"merge": "Tăng công và tốc đánh khi hợp thể",
-				"debuff": "Tăng mức suy yếu",
-			}.get(kind, "Tăng sát thương tuyệt kỹ")
-		"area":
-			return {
-				"dash": "Tăng tầm lao và xuyên",
-				"net": "Đánh thêm một mục tiêu",
-				"smite": "Mở rộng vùng sét lan",
-				"buff": "Buff thêm một đồng đội",
-				"soul_link": "Nối thêm một yêu",
-				"mark": "Kéo dài ấn",
-				"substitute": "Kéo dài rối thế thân",
-				"bomb": "Mở rộng vùng nổ",
-				"merge": "Kéo dài hợp thể",
-				"tame": "Tăng tầm thu phục",
-				"puppet": "Kéo dài triệu hồi",
-				"overdrive": "Kéo dài cường hóa",
-				"stampede": "Tăng quãng đường đàn thú lao tới",
-				"roar": "Mở rộng phạm vi tác động",
-			}.get(kind, "Tăng phạm vi và thời gian")
-	return Actives.buff_name(id)
+	if id in ["pow", "area"]: # hai loại này tác động khác nhau theo loại tuyệt kĩ
+		return Txt.t_or("ui.buff.%s.%s" % [id, VK.ACTIVES[tk].kind], "ui.buff.%s.default" % id)
+	return Txt.t("ui.buff." + id)
 
 
 ## compare = false: chỉ hiện số sau khi có buff (thẻ kĩ năng ở tab Nhân vật), không "cũ → mới".
 func _buff_comparison(u, added: String, removed := "", compare := true) -> Dictionary:
 	var pair := Actives.buff_preview(u, added, removed)
-	var level: String = VK.REALMS[int(u.get("realm", 0))] + (" · Thăng Cấp" if added == "lv" else "")
-	var intro := Actives.buff_text(added, Actives.unit_tk(u)) if removed.is_empty() else "Hiệu ứng bị mất · " + _buff_title(removed, Actives.unit_tk(u)).to_lower()
+	var level: String = VK.realm_name(int(u.get("realm", 0))) + (" · " + VK.buff_name("lv") if added == "lv" else "")
+	var intro := Actives.buff_text(added, Actives.unit_tk(u)) if removed.is_empty() else Txt.t("ui.pick.effect_lost", {"effect": _buff_title(removed, Actives.unit_tk(u)).to_lower()})
 	var timing := ""
 	var base: Dictionary = pair[0] if compare else pair[1]
 	if pair[1].first != pair[0].first:
-		timing = "Dùng lần đầu sau %s.\n" % _skill_values(pair[1].first, base.first, -1)
+		timing = Txt.t("ui.pick.first_cast", {"time": _skill_values(pair[1].first, base.first, -1)}) + "\n"
 	return {
 		"title": _buff_title(added, Actives.unit_tk(u)),
-		"badge": "Tăng lực · " + Actives.buff_name(added),
+		"badge": Txt.t("ui.pick.badge_buff", {"buff": Actives.buff_name(added)}),
 		"summary": intro,
-		"sub": "%s · Hồi chiêu %s" % [level, _skill_values(pair[1].cd, base.cd, -1)],
+		"sub": Txt.t("ui.skill.level_cd", {"level": level, "cd": _skill_values(pair[1].cd, base.cd, -1)}),
 		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, base.detail, 1),
 	}
 
@@ -372,7 +338,7 @@ func _render_buff_replace(u, card: String, ver: int) -> void:
 	var uid: int = int(u.id)
 	var nb := card.substr(4)
 	var tk := Actives.unit_tk(u)
-	var cards := _skill_row(u, "Bỏ tăng lực nào để nhận %s?" % Actives.buff_name(nb), Actives.unit_tk_name(u) + " · " + _buff_title(nb, tk))
+	var cards := _skill_row(u, Txt.t("ui.pick.drop_title", {"buff": Actives.buff_name(nb)}), Actives.unit_tk_name(u) + " · " + _buff_title(nb, tk))
 	var picked := [false]
 	for ob in Actives.unit_buffs(u):
 		var old: String = ob
@@ -384,9 +350,9 @@ func _render_buff_replace(u, card: String, ver: int) -> void:
 			sfx.play("unlock")
 			render_play())
 		var preview := _buff_comparison(u, nb, old)
-		cards.add_child(_choice_card(b, "Bỏ " + Actives.buff_name(old), "Đang dùng", Color("ffa891"), _skill_art(old),
-			preview.sub, preview.detail, "Đổi lấy " + Actives.buff_name(nb), 368, false, true))
-	var back := btn("← Quay lại bảng thẻ", func(): _render_overlay())
+		cards.add_child(_choice_card(b, Txt.t("ui.pick.drop", {"buff": Actives.buff_name(old)}), Txt.t("ui.pick.in_use"), Color("ffa891"), _skill_art(old),
+			preview.sub, preview.detail, Txt.t("ui.pick.trade_for", {"buff": Actives.buff_name(nb)}), 368, false, true))
+	var back := btn(Txt.t("ui.pick.back"), func(): _render_overlay())
 	back.add_theme_color_override("font_color", C_GOLD)
 	modal_box.add_child(back)
 
@@ -396,7 +362,7 @@ func _skill_row(u, title: String, detail := "") -> HBoxContainer:
 	h.add_theme_font_override("font", caps_font)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(h)
-	var info := label("%s · Linh căn %s" % [VK.SECT[u.sect].name, u.el] + ("   |   " + detail if detail else ""), 15)
+	var info := label(Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}) + ("   |   " + detail if detail else ""), 15)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	modal_box.add_child(info)
@@ -413,7 +379,7 @@ func _passive_card(u, b: Button, id: String, tag: String, action: String, count:
 	var realm := int(u.realm)
 	var lv := Passives.realm_lv(realm)
 	b.tooltip_text = Passives.tooltip(id, realm)
-	return _choice_card(b, Game.skill_name(id), tag, Color("8ce0c2"), art, VK.REALMS[realm],
+	return _choice_card(b, Game.skill_name(id), tag, Color("8ce0c2"), art, VK.realm_name(realm),
 		_skill_values(Passives.summary(id, lv, Passives.stat_active(u, id) if u.skills.has(id) else true)), action, mini(368, int(1260.0 / count)), false, true)
 
 
@@ -479,32 +445,33 @@ func _skill_art(id: String) -> Texture2D:
 		art.region = Rect2(col * w, edges[y] * scale_y, w, (edges[y + 1] - edges[y]) * scale_y).grow(-5)
 		art.filter_clip = true
 		return art
-	push_warning("Thiếu tranh kỹ năng " + id)
+	push_warning("Thiếu tranh kĩ năng " + id)
 	return Passives.icon(id)
 
 
 const EncounterPose = preload("res://scripts/tk_scene.gd")
-const ENCOUNTER_TYPES := {
-	"soul_link": ["Nối tơ", "68e1dc"], "mark": ["Đánh dấu", "ffbc74"],
-	"substitute": ["Thế mạng", "ff9947"], "bomb": ["Tự bạo", "ff9581"],
-	"merge": ["Hợp thể", "ff91bd"], "devour": ["Cắn nuốt", "ff9581"],
-	"puppet": ["Triệu hồi", "e7b870"], "overdrive": ["Cường hóa khôi lỗi", "68e1dc"],
-	"hunt": ["Lệnh truy sát", "ff91bd"], "tame": ["Đổi phe 6 giây", "76efbb"],
-	"stampede": ["Đàn thú xung phong", "ffbc74"], "roar": ["Choáng diện rộng", "ffbc74"], "guard": ["Phòng thủ", "80d6ff"],
-	"dash": ["Đẩy lùi", "ff9581"], "sky_strike": ["Đơn mục tiêu", "ffb36e"],
-	"sword_array": ["Làm chậm", "84d8d2"], "six_beams": ["Xuyên phá", "b7b1ff"],
-	"net": ["Đa mục tiêu", "b1ccff"], "field": ["Khống chế", "c9a2ff"],
-	"smite": ["Sát thương lan", "ffd080"], "buff": ["Tăng sức mạnh", "ffbd77"],
-	"heal_array": ["Hồi máu", "81e6b0"], "debuff": ["Suy yếu", "dbabff"],
+## Màu nhãn theo loại tuyệt kĩ; chữ ở ui.encounter.type.<loại>.
+const ENCOUNTER_COLORS := {
+	"soul_link": "68e1dc", "mark": "ffbc74",
+	"substitute": "ff9947", "bomb": "ff9581",
+	"merge": "ff91bd", "devour": "ff9581",
+	"puppet": "e7b870", "overdrive": "68e1dc",
+	"hunt": "ff91bd", "tame": "76efbb",
+	"stampede": "ffbc74", "roar": "ffbc74", "guard": "80d6ff",
+	"dash": "ff9581", "sky_strike": "ffb36e",
+	"sword_array": "84d8d2", "six_beams": "b7b1ff",
+	"net": "b1ccff", "field": "c9a2ff",
+	"smite": "ffd080", "buff": "ffbd77",
+	"heal_array": "81e6b0", "debuff": "dbabff",
 }
 
 
 func _render_encounter(u: Dictionary) -> void:
-	var title := heading("✦   CƠ DUYÊN   ✦", 26)
+	var title := heading(Txt.t("ui.encounter.title"), 26)
 	title.add_theme_font_override("font", caps_font)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(title)
-	var info := label("%s    ·    %s    ·    Linh căn %s" % [VK.SECT[u.sect].name, VK.QUALITY[u.q].name, u.el], 17, VK.QUALITY[u.q].color.lightened(0.35))
+	var info := label(Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q), "el": VK.el_name(u.el)}), 17, VK.QUALITY[u.q].color.lightened(0.35))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_box.add_child(info)
 	var cards := HBoxContainer.new()
@@ -517,15 +484,16 @@ func _render_encounter(u: Dictionary) -> void:
 func _encounter_card(u: Dictionary, tk: String, right: bool) -> Control:
 	var run_g = G
 	var uid: int = u.id
-	var tag: Array = ENCOUNTER_TYPES.get(VK.ACTIVES[tk].kind, ["Tuyệt kỹ", "efd695"])
+	var kind: String = VK.ACTIVES[tk].kind
+	var tag := [Txt.t_or("ui.encounter.type." + kind, "ui.encounter.type.default"), ENCOUNTER_COLORS.get(kind, "efd695")]
 	var pick := btn("", func():
 		if G == run_g and G.choose_encounter(uid, tk):
 			sfx.play("summon_win")
 			render_play()
-			bview.show_banner("Cơ Duyên · " + Actives.tk_name(tk), C_GOLD, 1.4))
-	pick.accessibility_name = "Chọn %s · %s" % [VK.SECT[u.sect].name, Actives.tk_name(tk)]
+			bview.show_banner(Txt.t("ui.encounter.got", {"skill": Actives.tk_name(tk)}), C_GOLD, 1.4))
+	pick.accessibility_name = Txt.t("ui.encounter.pick_name", {"sect": VK.sect_name(u.sect), "skill": Actives.tk_name(tk)})
 	return _choice_card(pick, Actives.tk_name(tk), tag[0], Color(tag[1]), _cast_image(u, tk),
-		"Hồi chiêu  ·  %s giây" % Actives.num(Actives.cd(tk, 1)), _skill_values(Actives.effect_text(tk, 1)), "Chọn đệ tử", 372, right, false, 228)
+		Txt.t("ui.encounter.cd", {"n": Actives.num(Actives.cd(tk, 1))}), _skill_values(Actives.effect_text(tk, 1)), Txt.t("ui.encounter.pick"), 372, right, false, 228)
 
 
 func _cast_image(u: Dictionary, tk: String, preview_hoa := false) -> Texture2D:
@@ -576,13 +544,14 @@ var _stat_tags := RegEx.create_from_string(r"\[/?(?:color(?:=#[0-9a-fA-F]+)?|b|u
 func _skill_values(value: String, previous := "", better_direction := 0) -> String:
 	var old := _stat_pattern.search_all(previous)
 	var out := ""
+	var unit := Txt.t("fmt.seconds", {"n": ""}) # " giây": số đứng trước đơn vị này là thời gian
 	var start := 0
 	var index := 0
 	for hit in _stat_pattern.search_all(value):
 		out += value.substr(start, hit.get_start() - start)
 		var token := hit.get_string()
 		var current := old[index].get_string() if index < old.size() else token
-		var time := token.ends_with("s") or value.substr(hit.get_end(), 5) == " giây"
+		var time := token.ends_with("s") or value.substr(hit.get_end(), unit.length()) == unit
 		out += "[color=%s]%s[/color]" % ["#87dfff" if time else "#ffcf69", current]
 		if current != token:
 			# Giữ hai giá trị trên cùng dòng khi mô tả xuống hàng.
@@ -663,20 +632,19 @@ func _render_swap(u) -> void:
 	var uid: int = u.id
 	var e: Array = u.swap[0]
 	var new_id: String = e[0]
-	var cards := _skill_row(u, "Thay bị động để nhận %s" % Game.skill_name(new_id),
+	var cards := _skill_row(u, Txt.t("ui.pick.swap_title", {"skill": Game.skill_name(new_id)}),
 		Passives.summary(new_id, Passives.realm_lv(int(u.realm)), true))
-	var keep := btn("Giữ bị động hiện có (bỏ %s)" % Game.skill_name(new_id), func():
+	var keep := btn(Txt.t("ui.pick.swap_keep", {"skill": Game.skill_name(new_id)}), func():
 		G.resolve_swap(uid, "")
 		render_play())
 	keep.custom_minimum_size.y = 40
 	modal_box.add_child(keep)
 	for sid in u.skills:
 		var old_id: String = sid
-		var note := "" if Passives.stat_active(u, old_id) else " (kế thừa)"
 		var b := btn("", func():
 			G.resolve_swap(uid, old_id)
 			sfx.play("unlock")
 			render_play())
 		cards.add_child(_passive_card(u, b, old_id,
-			"Đang có" + note,
- "Thay bị động này", u.skills.size()))
+			Txt.t("ui.pick.owned" if Passives.stat_active(u, old_id) else "ui.pick.owned_inherited"),
+ Txt.t("ui.pick.swap_this"), u.skills.size()))

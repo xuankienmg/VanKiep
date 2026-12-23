@@ -1,7 +1,12 @@
 extends RefCounted
 ## Đọc vị trí lúc chuẩn bị. Mỗi thế chỉ tính một lần cho từng người dù nhiều nhóm giao nhau.
-const NAMES := {"line":"Nhất Tự Trường Xà", "triangle":"Tam Tài Trận", "square":"Tứ Tượng Trận", "elements":"Ngũ Hành Trận", "heart":"Hộ Tâm Trận", "wind":"Phong Lôi Trận", "swords":"Kiếm Trận"}
+const Txt = preload("res://scripts/text.gd")
 const ALIGN := 0.22
+
+
+## Tên thế trận (khoá name.formation.<thế>).
+static func title(key: String) -> String:
+	return Txt.t("name.formation." + key)
 
 
 static func _join(groups: Dictionary, key: String, ids: Array, recipients: Array = []) -> void:

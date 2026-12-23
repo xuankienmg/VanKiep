@@ -1091,7 +1091,7 @@ func test_innate() -> void:
 	check(float(ak0[1].get("psn_t", 0.0)) == 0.0, "Kiếm không bị động: không gây độc")
 
 	print("== Nổ lan cộng thêm (splash_up, gắn tay)")
-	check(VK.PASSIVES["loi.ho_the"].name == "Chưởng Tâm Lôi", "loi.ho_the vẫn tên Chưởng Tâm Lôi")
+	check(VK.passive_name("loi.ho_the") == "Chưởng Tâm Lôi", "loi.ho_the vẫn tên Chưởng Tâm Lôi")
 	var ac := arena([["loi", {}, 3.0, 1.0]])
 	inject(ac[0].units[0], [{"type": "splash_up", "r": 0.6, "pct": 0.30}])
 	var cf = add_dummy(ac[0], 4.8, 1.0) # cách mục tiêu 1,3: ngoài 0,8 nhưng trong 0,8 + 0,6
@@ -1101,7 +1101,7 @@ func test_innate() -> void:
 	check(Passives.icon("loi.ho_the") != null, "Chưởng Tâm Lôi có icon")
 
 	print("== Lò đan (lo_power, gắn tay)")
-	check(VK.PASSIVES["dan.kim_dan"].name == "Bạo Khí Đan Hương", "dan.kim_dan vẫn tên Bạo Khí Đan Hương")
+	check(VK.passive_name("dan.kim_dan") == "Bạo Khí Đan Hương", "dan.kim_dan vẫn tên Bạo Khí Đan Hương")
 	var al := arena([["dan", {}, 3.0, 1.0], ["kiem", {}, 3.0, 0.0], ["kiem", {}, 3.0 + VK.DAN_LO_RADIUS + 0.5, 1.0]])
 	var ld = at(al[0], "dan", 3.0, 1.0)
 	inject(ld, [{"type": "lo_power", "pct": 0.20}]) # kiểu cũ của Bạo Khí (nay là tk_ally_cdr): gắn tay

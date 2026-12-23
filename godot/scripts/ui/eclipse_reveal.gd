@@ -1,6 +1,7 @@
 extends Control
 ## Hoạt cảnh Thiên kiêu dùng đồng hồ của lượt quay, không thay đổi mô phỏng.
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const ECLIPSE = preload("res://assets/fx/shader/summon_eclipse.gdshader")
 const DURATION := 2.95
 const GOLD := Color("ffcc73")
@@ -35,7 +36,7 @@ func _ready() -> void:
 
 
 func begin(u: Dictionary, speed: float, low_flash: bool, caps: Font, script_font: Font) -> void:
-	sect = VK.SECT[u.sect].name
+	sect = VK.sect_name(u.sect)
 	element = u.el
 	art = VK.tex(VK.SECT[u.sect].portrait)
 	title_font = caps
@@ -85,8 +86,8 @@ func _paint() -> void:
 	for y in [border, size.y - border]:
 		foreground.draw_line(Vector2(0,y), Vector2(size.x,y), Color(GOLD, 0.55), 1.5)
 	var k := smoothstep(0.57, 1.02, age)
-	_caption(title_font, "KIM Ô GIÁNG THẾ", 0.32, 24, Color(GOLD, k))
-	_caption(brush, "Thiên Kiêu", 0.505 + 0.03 * (1.0 - k), 110, Color(PAPER, k))
+	_caption(title_font, Txt.t("ui.reveal.title"), 0.32, 24, Color(GOLD, k))
+	_caption(brush, Txt.t("ui.reveal.quality"), 0.505 + 0.03 * (1.0 - k), 110, Color(PAPER, k))
 	var mid := Vector2(size.x * 0.735, size.y * 0.56)
 	var extent := Vector2(size.x * 0.155 * light, 0)
 	foreground.draw_line(mid - extent, mid + extent, Color(GOLD, light), 1.5)
@@ -94,4 +95,4 @@ func _paint() -> void:
 	foreground.draw_rect(Rect2(-5,-5,10,10), Color(GOLD, light))
 	foreground.draw_set_transform(Vector2.ZERO)
 	_caption(title_font, sect, 0.65, 38, Color(PAPER, light))
-	_caption(title_font, "Linh căn " + element, 0.716, 23, Color(VK.EL_COLOR[element].lightened(0.45), light))
+	_caption(title_font, Txt.t("ui.reveal.element", {"el": VK.el_name(element)}), 0.716, 23, Color(VK.EL_COLOR[element].lightened(0.45), light))

@@ -23,6 +23,36 @@ func check(cond: bool, name: String) -> void:
 		print("  FAIL ", name)
 
 
+## Mô tả phải là câu trọn vẹn (kết thúc bằng dấu chấm), không sót chỗ trống {tên} hay tên biến — để đọc hiểu và dịch được.
+func _check_descriptions() -> void:
+	print("== Mô tả: câu trọn vẹn, dịch được")
+	const Passives = preload("res://scripts/passives.gd")
+	const Actives = preload("res://scripts/actives.gd")
+	var texts := {}
+	for f in [["skill_tree", "nodes"], ["relics", "relics"], ["relic_pairs", "pairs"], ["items", "items"]]:
+		for it in JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % f[0]))[f[1]]:
+			if it.id != "goc":
+				texts["%s %s" % [f[0], it.id]] = {"skill_tree": func(): return Meta.node_desc(it), "relics": func(): return PlayUI.Shop.desc(it.id), "items": func(): return PlayUI.Shop.desc(it.id), "relic_pairs": func(): return PlayUI.Shop.Relics.pair_desc(it.id)}[f[0]].call()
+			if it.has("trial"):
+				texts["kiếp " + it.id] = VK.Txt.t("trial." + it.id)
+	for id in VK.ULTS:
+		texts["thần thông " + id] = VK.ult_desc(id)
+	for id in VK.PASSIVES:
+		for lv in [3, 5]:
+			for e in Passives.fx_at(id, lv):
+				texts["bị động %s %d" % [id, lv]] = Passives.fx_text(e)
+	for id in VK.ACTIVES:
+		texts["tuyệt kĩ " + id] = Actives.effect_text(id, 3)
+		texts["Hoá " + id] = Actives.hoa_text(id, 3)
+		for b in VK.TK_BUFFS:
+			texts["tăng lực %s %s" % [id, b]] = Actives.buff_text(b, id)
+	for k in texts:
+		var s: String = texts[k]
+		check(s.ends_with(".") and not s.contains("{") and not s.contains("_") and not s.contains("  "), "Mô tả %s: %s" % [k, s])
+		if OS.get_environment("VK_DUMP") != "":
+			print(k, " | ", s)
+
+
 func _init() -> void:
 	var relics = Game.new(43).shop.relics
 	relics.add("kiem_y_phu")
@@ -31,7 +61,8 @@ func _init() -> void:
 	check(known.contains("Phong Hành Ngọc") and not known.contains("✦"), "Cặp đã lộ")
 	relics.add("phong_hanh_ngoc")
 	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("✦"), "Cặp đang kích hoạt")
-	print("== So sánh chỉ số kỹ năng")
+	_check_descriptions()
+	print("== So sánh chỉ số kĩ năng")
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
 	for ult_id in VK.ULTS:
 		var image := cards._skill_art(ult_id)
@@ -93,7 +124,7 @@ func _init() -> void:
 	var g10: Array = PlayUI.wave_groups(10)
 	check(g10[0].boss and g10[0].type == "lang_vuong" and g10[0].name == "Lang Vương", "đợt 10: nhóm boss Lang Vương mang tên boss")
 	check(PlayUI.wave_groups(20)[0].name == "Hồ Vương" and PlayUI.wave_groups(30)[0].name == "Huyền Quy", "đợt 20/30: Hồ Vương, Huyền Quy")
-	check(g10[1].name == VK.ENEMY.lang.n and not g10[1].boss, "nhóm thường mang tên loài")
+	check(g10[1].name == VK.enemy_name("lang") and not g10[1].boss, "nhóm thường mang tên loài")
 
 	print("== Nhãn đợt & chấm chương")
 	check(PlayUI.wave_label(1, []) == "Đợt 1/30  ○○○", "đợt 1: chưa hạ boss nào")
@@ -115,7 +146,7 @@ func _init() -> void:
 
 	print("== Tóm tắt đội hình")
 	var G2 = Game.new(3)
-	check(PlayUI.team_summary(G2).begins_with("Đội hình: 0/%d đệ tử trên sân · khắc 0/" % G2.unit_cap()), "ván mới: chưa có đệ tử")
+	check(PlayUI.team_summary(G2).begins_with("0/%d đệ tử trên sân · khắc 0/" % G2.unit_cap()), "ván mới: chưa có đệ tử")
 
 	print("== Chữ cảnh giới kế")
 	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d tu vi → Viên Mãn" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
@@ -138,7 +169,7 @@ func _init() -> void:
 	check(PlayUI.realm_badge(gt, ut) == Color.TRANSPARENT, "Ẩn badge sau khi đột phá")
 	check(PlayUI.realm_badge(gt, {"realm": 2, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
 	var tip: Array = PlayUI.unit_tip(gt, ut)
-	check(tip.size() >= 4 and tip[0].begins_with(VK.SECT[ut.sect].name) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
+	check(tip.size() >= 4 and tip[0].begins_with(VK.sect_name(ut.sect)) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
 	var joined := "\n".join(tip)
 	check(joined.contains("Máu %d" % ceili(gt.u_max_hp(ut))) and joined.contains("Công %.1f" % gt.u_dmg(ut)) \
@@ -177,7 +208,7 @@ func _init() -> void:
 	check(tr[10].state == "cur" and tr[11].state == "todo" and not tr[10].boss, "đợt 11 đang đánh, 12 chưa tới")
 	check(not tr[19].slain and tr[19].boss, "đợt 20: boss chưa hạ")
 	var wb: Dictionary = PlayUI.wave_brief(1)
-	check(wb.text == "3× %s" % VK.ENEMY.lang.n and wb.el == "Mộc" and not wb.boss, "đợt 1: 3× Yêu lang Mộc")
+	check(wb.text == "3× %s" % VK.enemy_name("lang") and wb.el == "Mộc" and not wb.boss, "đợt 1: 3× Yêu lang Mộc")
 	check(PlayUI.wave_brief(10).boss, "đợt 10 có boss")
 	check(PlayUI.wave_brief(Game.WAVE_COUNT + 1).is_empty(), "sau đợt cuối: rỗng")
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## Thuần logic (không Node, không UI). Luồng ngẫu nhiên riêng nên không làm lệch bàn quay.
 
 const VK = preload("res://scripts/data.gd")
+const Txt = preload("res://scripts/text.gd")
 const Relics = preload("res://scripts/relics.gd")
 const ITEMS_PATH := "res://data/items.json"
 const COUNTER_SLOTS := 3
@@ -68,6 +69,16 @@ static func items() -> Dictionary:
 
 static func item(id: String) -> Dictionary:
 	return items()[id]
+
+
+## Tên món / cổ vật (locale/vi.po, khoá name.item.<id>).
+static func item_name(id: String) -> String:
+	return Txt.t("name.item." + id)
+
+
+## Mô tả món / cổ vật (locale/vi.po, khoá item.<id>).
+static func desc(id: String) -> String:
+	return Txt.t("item." + id)
 
 
 func _init(seed_val: int, m: Dictionary = {}) -> void:
@@ -233,6 +244,14 @@ func _relic_ok(id: String, sect_only := false) -> bool:
 	return s == "" or not mods.get("shop_relic_sect", false) or team_sects.has(s)
 
 
+## Luyện Hư Đỉnh thừa khi cây đã đưa khí vận về sàn 1 lần trượt (Khí Vận Hanh Thông): không bày, không tặng —
+## trừ khi đang có món ghép cặp với nó (cặp vẫn cho hiệu ứng riêng).
+func relic_useful(id: String) -> bool:
+	if int(mods.get("qi_need_add", 0)) >= 0 or not item(id).effects.any(func(e): return e.stat == "qi_need_minus"):
+		return true
+	return relics.matches_owned(id)
+
+
 ## Rút một cổ vật chưa sở hữu, không nằm trong taken, theo trọng số phẩm tw (Phàm..Thần); "" nếu hết.
 ## sect_only: chỉ cổ vật của môn đang có trong đội.
 func _pick_relic(tw: Array, taken: Array, sect_only := false, stream: RandomNumberGenerator = null) -> String:
@@ -241,7 +260,7 @@ func _pick_relic(tw: Array, taken: Array, sect_only := false, stream: RandomNumb
 	var by_tier := []
 	var total := 0
 	for t in tw.size():
-		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id) and _relic_ok(id, sect_only))
+		var ids: Array = Relics.ids_of_tier(t).filter(func(id): return not relics.has(id) and not taken.has(id) and _relic_ok(id, sect_only) and relic_useful(id))
 		by_tier.append(ids)
 		if not ids.is_empty():
 			total += int(tw[t])
@@ -360,7 +379,7 @@ func buy(g, idx: int, sh := "counter") -> bool:
 			g.recruit(s.sect, int(it.pts), s.el, rng) # rng của cửa hàng: không làm lệch bàn quay
 		_:
 			grant(s.id, s.sect)
-	g.add_log("Mua %s (−%d linh thạch)." % [it.name, p])
+	g.add_log(Txt.t("log.buy", {"item": item_name(it.id), "n": int(p)}))
 	return true
 
 
@@ -380,7 +399,7 @@ func sell_pill(g, bag_idx: int) -> bool:
 	var gain := int(it.price) / 2
 	g.stones += gain
 	bag.remove_at(bag_idx)
-	g.add_log("Bán %s: +%d linh thạch." % [it.name, gain])
+	g.add_log(Txt.t("log.sell", {"item": item_name(it.id), "n": gain}))
 	return true
 
 
@@ -447,7 +466,7 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 	bag.remove_at(bag_idx)
 	if mods.get("alchemy",false):
 		g.pill_stacks = mini(5,g.pill_stacks + 1)
-	g.add_log("Dùng %s." % it.name)
+	g.add_log(Txt.t("log.use", {"item": item_name(it.id)}))
 	return true
 
 

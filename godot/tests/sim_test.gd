@@ -198,7 +198,7 @@ func test_30_dot_boss() -> void:
 		var b2 = r2[0]
 		var e2 = r2[1]
 		var s2: Dictionary = Battle.S2[e2.s2]
-		var nm: String = "%s — %s" % [e2.name, s2.name]
+		var nm: String = "%s — %s" % [e2.name, e2.s2]
 		while b2.units.size() < 3:
 			var cp2: Dictionary = b2.units[0].duplicate()
 			cp2.ord = 2000 + b2.units.size()
@@ -486,8 +486,8 @@ func test_relics() -> void:
 	for p in Relics.pairs().values():
 		var r = Relics.new()
 		r.add(p.b)
-		check(r.active_pairs().is_empty() and r.matches_owned(p.a), "Thiếu một món " + p.name)
-		check(r.add(p.a) == [p.id] and r.add(p.a).is_empty(), "Cộng hưởng một lần " + p.name)
+		check(r.active_pairs().is_empty() and r.matches_owned(p.a), "Thiếu một món " + p.id)
+		check(r.add(p.a) == [p.id] and r.add(p.a).is_empty(), "Cộng hưởng một lần " + p.id)
 	var g = Game.new(718)
 	var r = g.shop.relics
 	r.add("ban_co_phu")
@@ -1016,7 +1016,7 @@ func _init() -> void:
 	var shg = Shop.new(1)
 	shg.grant("thanh_moc_tam")
 	check(shg.relics.has("thanh_moc_tam") and shg.active.is_empty() and shg.has_active("thanh_moc_tam") and is_equal_approx(shg.eff("hp_pct"), 15.0), "grant cổ vật vào relics, eff cộng cổ vật")
-	check(VK.RELIC_TIER.size() == 5 and VK.RELIC_TIER[4].name == "Hỗn Độn", "5 phẩm cổ vật")
+	check(VK.RELIC_TIER.size() == 5 and VK.tier_name(4) == "Hỗn Độn", "5 phẩm cổ vật")
 	var shp_a = Shop.new(77)
 	shp_a.restock()
 	var shp_b = Shop.new(77)
@@ -2091,8 +2091,8 @@ func test_tree_v3_data() -> void:
 		else:
 			buy += 1
 			cost += int(n.cost)
-	check(buy == 116 and soon == 3, "116 nút mua được + 3 Sắp có (%d / %d)" % [buy, soon])
-	check(cost == 631, "Tổng giá 631 Đạo Vận (%d)" % cost)
+	check(buy == 115 and soon == 4, "115 nút mua được + 4 Sắp có (%d / %d)" % [buy, soon])
+	check(cost == 623, "Tổng giá 623 Đạo Vận (%d)" % cost)
 	var cap_nodes := 0
 	for n in mt.tree.nodes:
 		for e in n.get("effects", []):
@@ -2123,8 +2123,8 @@ func test_tree_v3_data() -> void:
 		for n in full.tree.nodes:
 			if full.unlock(n.id):
 				changed = true
-	check(full.owned.size() == 117, "Mở hết được 116 nút + gốc (%d)" % full.owned.size())
-	check(full.spent() == 631, "spent() = 631")
+	check(full.owned.size() == 116, "Mở hết được 115 nút + gốc (%d)" % full.owned.size())
+	check(full.spent() == 623, "spent() = 623")
 	var novice = Meta.new("")
 	var basic_mods: Dictionary = novice.run_mods()
 	var all_mods: Dictionary = full.run_mods()
@@ -2436,6 +2436,25 @@ func test_tree_shop() -> void:
 	var w0: Array = Shop.new(47).merchant_tier_w(5)
 	var w1: Array = gr.shop.merchant_tier_w(5)
 	check(w1[2] == w0[2] * 2 and w1[3] == w0[3] * 2 and w1[0] == w0[0], "Bảo Các: trọng số Tiên/Thần ×2")
+	# Khí Vận Hanh Thông đã đưa khí vận về sàn 1 → Luyện Hư Đỉnh thừa: không bày, trừ khi ghép được cặp Định Mệnh
+	var kv = Shop.new(5, {"qi_need_add": -1})
+	check(not kv.relic_useful("luyen_hu_dinh") and kv.relic_useful("tu_linh_tran"), "Khí Vận Hanh Thông: Luyện Hư Đỉnh thừa, món khác vẫn bày")
+	check(Shop.new(5).relic_useful("luyen_hu_dinh"), "Không có nút Khí Vận: Luyện Hư Đỉnh vẫn bày")
+	var others: Array = Relics.ids_of_tier(1).filter(func(id): return id != "luyen_hu_dinh")
+	check(kv._pick_relic([0, 1, 0, 0], others) == "", "Khí Vận Hanh Thông: kệ không rút ra Luyện Hư Đỉnh")
+	kv.relics.add("bat_quai_la_ban")
+	check(kv._pick_relic([0, 1, 0, 0], others) == "luyen_hu_dinh", "Có Bát Quái La Bàn: Luyện Hư Đỉnh bày lại vì ghép cặp")
+	var tran_son_ok := true
+	for sd in range(1, 41):
+		tran_son_ok = tran_son_ok and not Game.new(sd, {"start_relic": 1, "qi_need_add": -1}).shop.relics.has("luyen_hu_dinh")
+	check(tran_son_ok, "Trấn Sơn Chi Bảo không tặng Luyện Hư Đỉnh khi đã có Khí Vận Hanh Thông")
+	# Cây: Song Truyền khoá (game chỉ hợp cùng môn), tên nút không trùng nhau
+	var tree_mt = Meta.new("")
+	check(tree_mt.is_soon("cp.hop_hai"), "Song Truyền: chưa mở bán")
+	var node_names := {}
+	for tn in tree_mt.tree.nodes:
+		node_names[Meta.node_name(tn)] = true
+	check(node_names.size() == tree_mt.tree.nodes.size(), "Tên nút cây không trùng nhau")
 
 
 func test_tree_board_choice() -> void:
@@ -2807,7 +2826,7 @@ func test_hop_thanh_binh_canh() -> void:
 	gq.units.append_array([qt, qd])
 	var qpv: Dictionary = gq.merge_preview(qt.id, qd.id)
 	check(qpv.q_from == 0 and qpv.q_to == 3 and qpv.el_from == "Kim" and qpv.el_to == "Hỏa", "Xem trước: phẩm 0→3, linh căn Kim→Hỏa")
-	check(Game.merge_preview_lines(qpv).has("Phẩm %s · linh căn Hỏa" % VK.QUALITY[3].name), "Dòng xem trước báo phẩm và linh căn mới")
+	check(Game.merge_preview_lines(qpv).has("Phẩm %s · linh căn Hỏa" % VK.quality_name(3)), "Dòng xem trước báo phẩm và linh căn mới")
 	gq.merge(qt.id, qd.id)
 	check(int(qt.q) == 3 and qt.el == "Hỏa" and qt.sect == "kiem", "Hợp vào người phẩm thấp: lấy phẩm và linh căn người phẩm cao, giữ môn")
 	check(is_equal_approx(qpv.atk_to, gq.u_dmg(qt)) and int(qpv.hp_to) == ceili(gq.u_max_hp(qt)), "Xem trước tính chỉ số với phẩm mới")
@@ -2925,7 +2944,7 @@ func test_paths() -> void:
 	for i in 8:
 		for node in mt.tree.nodes:
 			mt.unlock(node.id)
-	check(mt.peak == 116 and paths.rank(mt.peak) == 109,"Phi Thăng")
+	check(mt.peak == 115 and paths.rank(mt.peak) == 109,"Phi Thăng")
 	var choices := mt.owned.filter(func(id): return id.begins_with("kn."))
 	for name in paths.WAYS:
 		var variant := paths.configure(mt,name,choices,true,true)
@@ -3001,7 +3020,7 @@ func test_paths() -> void:
 	mt.way = "war"
 	mt.trials = choices
 	mt.reset_tree()
-	check(mt.peak==116 and mt.trials.is_empty() and mt.way=="war","Tẩy Tủy giữ cảnh giới, bỏ Kiếp mất điều kiện")
+	check(mt.peak==115 and mt.trials.is_empty() and mt.way=="war","Tẩy Tủy giữ cảnh giới, bỏ Kiếp mất điều kiện")
 	DirAccess.remove_absolute(profile)
 
 

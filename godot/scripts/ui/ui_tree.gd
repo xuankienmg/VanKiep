@@ -11,14 +11,14 @@ var tree_pin: Button
 var tree_status: Label
 var tree_results := []
 var detail_scroll: ScrollContainer
-const TREE_SECTS := {"thu":"Ngự Thú sư", "tran":"Trận sư", "khoi":"Khôi Lỗi sư", "the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư"}
+const TREE_SECTS := ["thu", "tran", "khoi", "the", "kiem", "loi", "dan"]
 
 
 func _matches_sect(n: Dictionary, sect: String) -> bool:
 	for effect in n.effects:
 		if effect.get("sect", "") == sect or str(effect.get("passive", "")).begins_with(sect + "."):
 			return true
-	return String(n.desc).to_lower().contains(TREE_SECTS[sect].to_lower())
+	return n.get("sects", []).has(sect) # nút không có hiệu ứng gắn môn khai "sects"; không dò theo chữ mô tả (còn dịch)
 
 
 func _tree_filter_update() -> void:
@@ -28,7 +28,7 @@ func _tree_filter_update() -> void:
 	var idx := tree_filter.selected
 	tv.filtering = idx > 0 or query != ""
 	for n in meta.tree.nodes:
-		if n.id == "goc" or (query != "" and not String(n.name).to_lower().contains(query)):
+		if n.id == "goc" or (query != "" and not Meta.node_name(n).to_lower().contains(query)):
 			continue
 		if idx == 1 and not meta.can_unlock_route(n.id):
 			continue
@@ -44,10 +44,10 @@ func _tree_filter_update() -> void:
 		tree_results.append(n.id)
 		tv.matches_filter[n.id] = true
 	if tv.filtering:
-		tree_hits.text = "%d nút" % tree_results.size()
+		tree_hits.text = Txt.t("ui.tree.hits", {"n": tree_results.size()})
 	else:
 		var available: Array = meta.tree.nodes.filter(func(n): return n.id != "goc" and not meta.is_soon(n.id))
-		tree_hits.text = "%d / %d đã mở" % [meta.owned.size() - 1, available.size()]
+		tree_hits.text = Txt.t("ui.tree.owned_count", {"n": int(meta.owned.size() - 1), "max": available.size()})
 
 
 func _tree_jump(id: String) -> void:
@@ -66,7 +66,7 @@ func _build_tree() -> void:
 	tree_scr = full(Control.new())
 	tree_scr.theme = Theme.new()
 	tree_scr.theme.default_font = TreeView.CAPTION_FONT
-	tree_scr.theme.default_font_size = 14
+	tree_scr.theme.default_font_size = 16
 	add_child(tree_scr)
 	var h := full(HBoxContainer.new())
 	h.add_theme_constant_override("separation", 0)
@@ -78,14 +78,14 @@ func _build_tree() -> void:
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 8)
 	left.add_child(lv)
-	var back := btn("←  Màn hình chính", func(): show_screen("home"))
+	var back := btn(Txt.t("ui.tree.home"), func(): show_screen("home"))
 	back.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	back.custom_minimum_size.y = 42
 	var nav := HBoxContainer.new()
 	lv.add_child(nav)
 	nav.add_child(back)
 	nav.add_spacer(false)
-	nav.add_child(heading("Thiên Bàn", 20))
+	nav.add_child(heading(Txt.t("ui.tree.title"), 20))
 	var details := ScrollContainer.new()
 	detail_scroll = details
 	details.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -97,7 +97,7 @@ func _build_tree() -> void:
 	t_detail.minimum_size_changed.connect(func():
 		details.custom_minimum_size.y = clampf(t_detail.get_combined_minimum_size().y + 28, 210, 390))
 	# danh sách dài (cây đầy) → cuộn dọc trong khung, không đẩy tràn cột trái
-	var sp := panel(lv, "Áp dụng cho ván kế", true)
+	var sp := panel(lv, Txt.t("ui.tree.summary"), true)
 	sp.get_parent().add_theme_stylebox_override("panel", box(Color("#131f27"), Color("#37454d"), 1, 10, 12))
 	var ss := ScrollContainer.new()
 	ss.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -126,21 +126,21 @@ func _build_tree() -> void:
 	bm.add_child(bar)
 	right.add_child(bm)
 	tree_search = LineEdit.new()
-	tree_search.placeholder_text = "Tìm kỹ năng"
+	tree_search.placeholder_text = Txt.t("ui.tree.search")
 	tree_search.clear_button_enabled = true
 	tree_search.custom_minimum_size.x = 170
 	tree_search.text_changed.connect(func(_text): _tree_filter_update())
 	tree_search.text_submitted.connect(func(_text): _tree_next())
 	bar.add_child(tree_search)
 	tree_filter = OptionButton.new()
-	for title in ["Tất cả", "Đủ Đạo Vận", "Đã mở"]:
-		tree_filter.add_item(title)
+	for key in ["all", "affordable", "owned"]:
+		tree_filter.add_item(Txt.t("ui.tree.filter_" + key))
 	for reg in meta.tree.regions:
 		if reg.has("angle"):
-			tree_filter.add_item(reg.name)
+			tree_filter.add_item(Meta.region_name(reg.id))
 			tree_filter.set_item_metadata(tree_filter.item_count - 1, reg.id)
 	for key in TREE_SECTS:
-		tree_filter.add_item(TREE_SECTS[key])
+		tree_filter.add_item(VK.sect_name(key))
 		tree_filter.set_item_metadata(tree_filter.item_count - 1, key)
 	tree_filter.item_selected.connect(func(idx):
 		_tree_filter_update()
@@ -154,7 +154,7 @@ func _build_tree() -> void:
 	bar.add_child(tree_filter)
 	tree_hits = label("", 12)
 	bar.add_child(tree_hits)
-	bar.add_child(btn("Tiếp", _tree_next))
+	bar.add_child(btn(Txt.t("ui.tree.next"), _tree_next))
 	var spc := Control.new()
 	spc.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.add_child(spc)
@@ -163,7 +163,7 @@ func _build_tree() -> void:
 	bar.add_child(t_dao)
 	bar.add_child(btn("+", func(): tv.zoom_by(1.15)))
 	bar.add_child(btn("−", func(): tv.zoom_by(1.0 / 1.15)))
-	bar.add_child(btn("Về gốc", func(): tv.reset_view()))
+	bar.add_child(btn(Txt.t("ui.tree.reset"), func(): tv.reset_view()))
 	tv = TreeView.new()
 	tv.meta = meta
 	tv.unlock_beat.connect(sfx.play_unlock_beat)
@@ -184,7 +184,7 @@ func _build_tree() -> void:
 	backdrop.add_child(full(tv))
 	var foot := HBoxContainer.new()
 	right.add_child(foot)
-	foot.add_child(label("   Kéo để di chuyển  ·  Cuộn để thu phóng  ·  Chuột phải để ghim hoặc bỏ ghim", 12))
+	foot.add_child(label(Txt.t("ui.tree.controls"), 12))
 	foot.add_spacer(false)
 	tree_pin = btn("", func(): _tree_jump(meta.target))
 	tree_pin.clip_text = true
@@ -194,14 +194,14 @@ func _build_tree() -> void:
 
 
 func render_tree() -> void:
-	t_dao.text = "%d Đạo Vận" % meta.dao_van
-	t_dao.tooltip_text = "Đạo Vận: nhận sau mỗi ván (thắng hay thua), dùng để mở nút trên cây."
+	t_dao.text = Txt.t("ui.tree.dao_van", {"n": int(meta.dao_van)})
+	t_dao.tooltip_text = Txt.t("ui.tree.dao_van_tip")
 	t_dao.mouse_filter = MOUSE_FILTER_STOP
 	_tree_filter_update()
-	tree_status.text = Paths.progress(meta.peak) + " · Đã dùng %d" % meta.spent()
+	tree_status.text = Txt.t("ui.tree.status", {"progress": Paths.progress(meta.peak), "n": meta.spent()})
 	tree_pin.visible = meta.nodes.has(meta.target)
 	if tree_pin.visible:
-		tree_pin.text = "Mục tiêu · " + meta.nodes[meta.target].name
+		tree_pin.text = Txt.t("ui.tree.target", {"node": Meta.node_name(meta.nodes[meta.target])})
 	detail_scroll.scroll_vertical = 0
 	clear(t_detail)
 	var n = meta.nodes[tv.selected]
@@ -227,17 +227,22 @@ func render_tree() -> void:
 	var nv := VBoxContainer.new()
 	nv.add_theme_constant_override("separation", 0)
 	nv.size_flags_horizontal = SIZE_EXPAND_FILL
-	var title := heading(n.name, 17)
+	var title := heading(Meta.node_name(n), 17)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nv.add_child(title)
-	var unlock_pid := "" # nút "Truyền: …": id bị động được mở
-	for e in n.get("effects", []):
-		if e.get("type", "") == "passive.unlock":
-			unlock_pid = e.passive
-	var kind_txt: String = " · Sắp có" if st == "soon" else ((" · ◇ Mở bị động mới" if unlock_pid != "" else " · ◇ Thêm thao tác trong ván") if n.get("kind", "") == "choice" else "")
-	var sub: String = ("%s · %s%s" % [reg.name, {"tieu":"Tiểu", "trung":"Trung", "dai":"Đại"}[n.tier], kind_txt]) if n.id != "goc" else "Gốc của cây"
-	if String(n.id).begins_with("ch."):
-		sub = "Cộng hưởng · " + reg.name
+	var unlock_pid := Meta.unlock_passive(n) # nút "Truyền: …": id bị động được mở
+	var region := Meta.region_name(reg.id)
+	var sub := ""
+	if n.id == "goc":
+		sub = Txt.t("ui.tree.root")
+	elif String(n.id).begins_with("ch."):
+		sub = Txt.t("ui.tree.resonance", {"region": region})
+	else:
+		sub = "%s · %s" % [region, Txt.t("ui.tree.tier." + n.tier)]
+		if st == "soon":
+			sub += " · " + Txt.t("ui.tree.soon")
+		elif n.get("kind", "") == "choice":
+			sub += " · " + Txt.t("ui.tree.choice_passive" if unlock_pid != "" else "ui.tree.choice_action")
 	var subtitle := label(sub, 11, Color(reg.color).lightened(0.2))
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nv.add_child(subtitle)
@@ -259,15 +264,15 @@ func render_tree() -> void:
 			bar.custom_minimum_size.y = 5
 			bar.add_theme_stylebox_override("background", box(Color("#0b151b"), Color.TRANSPARENT, 0, 2, 0))
 			bar.add_theme_stylebox_override("fill", box(Color(reg.color), Color.TRANSPARENT, 0, 2, 0))
-			bar.tooltip_text = "%s · %d / %d" % [reg.name, count, total]
+			bar.tooltip_text = "%s · %d / %d" % [region, count, total]
 			t_detail.add_child(bar)
-	t_detail.add_child(rich(n.desc if n.id != "goc" else "Chọn một kỹ năng để xem đường lĩnh ngộ và tổng Đạo Vận cần dùng.", 14))
+	t_detail.add_child(rich(meta.node_desc(n) if n.id != "goc" else Txt.t("ui.tree.root_help"), 14))
 	if n.has("trial") and st == "owned":
-		t_detail.add_child(label("Bật Kiếp tại màn hình chính trước ván.",12,C_GOLD))
+		t_detail.add_child(label(Txt.t("ui.tree.trial_note"),12,C_GOLD))
 	if n.id == "goc":
-		t_detail.add_child(rich("Nguyên Anh · 50 nút mở Đại Đạo\nHóa Thần · 70 nút bật Vạn Kiếp\nLuyện Hư · 90 nút mở biến thể Đại Đạo\nĐại Thừa · 100 nút mở Nhất Mạch\nPhi Thăng · 109 nút mở hào quang",12))
-		t_detail.add_child(rich("[color=#ffda83]Giá vàng · Đủ điểm[/color]    [color=#ff9484]Giá đỏ · Thiếu điểm[/color]", 12))
-		t_detail.add_child(rich("Vòng đơn · Tiểu    Vòng đôi · Trung    Thoi · Đại", 11))
+		t_detail.add_child(rich(Txt.t("ui.tree.ranks"),12))
+		t_detail.add_child(rich("[color=#ffda83]%s[/color]    [color=#ff9484]%s[/color]" % [Txt.t("ui.tree.legend_ok"), Txt.t("ui.tree.legend_short")], 12))
+		t_detail.add_child(rich(Txt.t("ui.tree.legend_tier"), 11))
 	if st in ["avail", "locked"] and route.cost >= 0:
 		# Dùng cùng giới hạn và cách gộp với ván chơi, kể cả khi đã có bonus cùng loại.
 		var before := {}
@@ -281,22 +286,20 @@ func render_tree() -> void:
 	if n.id != "goc":
 		if st == "locked" and route.cost >= 0:
 			var gap := maxi(0, route.cost - meta.dao_van)
-			var cost_text := "Cả lộ trình · %d Đạo Vận" % route.cost
-			if gap > 0:
-				cost_text += "  ·  Thiếu %d" % gap
+			var cost_text := Txt.t("ui.tree.route_cost_short" if gap > 0 else "ui.tree.route_cost", {"cost": int(route.cost), "gap": gap})
 			t_detail.add_child(label(cost_text, 12, Color("#ffab98") if gap else C_GOLD))
 		var req: Dictionary = n.requires
 		var lst: Array = req.get("all", req.get("any", []))
 		var parts := []
 		for r in lst:
-			parts.append("[color=%s]%s %s[/color]" % [GOOD if meta.is_owned(r) else BAD, "✓" if meta.is_owned(r) else "✗", meta.nodes[r].name])
-		var joiner := " và " if req.has("all") else " hoặc "
-		t_detail.add_child(rich("[color=%s]Yêu cầu:[/color] %s" % [MUTED, joiner.join(parts)], 12))
+			parts.append("[color=%s]%s %s[/color]" % [GOOD if meta.is_owned(r) else BAD, "✓" if meta.is_owned(r) else "✗", Meta.node_name(meta.nodes[r])])
+		var joiner := Txt.t("fmt.and" if req.has("all") else "fmt.or")
+		t_detail.add_child(rich("[color=%s]%s[/color] %s" % [MUTED, Txt.t("ui.tree.requires"), joiner.join(parts)], 12))
 		var b: Button
 		if st == "owned":
-			b = btn("Đã mở", func(): pass, false)
+			b = btn(Txt.t("ui.tree.filter_owned"), func(): pass, false)
 		elif st == "soon" or route.cost < 0:
-			b = btn("Sắp có", func(): pass, false)
+			b = btn(Txt.t("ui.tree.soon"), func(): pass, false)
 		else:
 			var nid: String = n.id
 			var do_unlock := func():
@@ -307,9 +310,8 @@ func render_tree() -> void:
 				if meta.unlock_route(nid):
 					tv.play_unlock(nid, route.edges, previous, sfx.low_flash)
 				render_tree()
-			var text := "Mở cả lộ trình" if st == "locked" else "Mở"
-			b = btn("%s · %d Đạo Vận" % [text, route.cost], do_unlock, route.cost <= meta.dao_van)
-			b.tooltip_text = "Đã mở sẽ không thể hoàn Đạo Vận."
+			b = btn(Txt.t("ui.tree.open_route" if st == "locked" else "ui.tree.open", {"cost": int(route.cost)}), do_unlock, route.cost <= meta.dao_van)
+			b.tooltip_text = Txt.t("ui.tree.no_refund")
 			if not b.disabled:
 				primary(b, Color(reg.color), Color(0.06, 0.05, 0.04))
 		b.custom_minimum_size.y = 44
@@ -320,7 +322,7 @@ func render_tree() -> void:
 		c.queue_free()
 	var sm: Array = meta.summary()
 	if sm.is_empty():
-		t_summary.add_child(label("Chưa mở nút nào.", 12, Color(0.66, 0.6, 0.54)))
+		t_summary.add_child(label(Txt.t("ui.tree.summary_empty"), 12, Color(0.66, 0.6, 0.54)))
 	for line in sm:
 		var r2 := HBoxContainer.new()
 		var l := label(line[0], 13)
