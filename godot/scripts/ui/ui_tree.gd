@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_home.gd"
 ## Màn Tông Môn Truyền Thừa (cây kĩ năng).
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_stage → ui_dock → ui_play → ui_admin → main).
 
 
 const BonusTree = preload("res://scripts/tree_effects.gd")

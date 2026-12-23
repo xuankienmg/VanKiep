@@ -1,4 +1,4 @@
-# Cân bằng Vận Kiếp
+# Cân bằng Cultivation Slots
 
 Cập nhật: 2026-12-22 (mốc hiện hành ở cuối mục lịch sử; bảng mục 2 là mốc 2026-12-05). Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
 
@@ -370,3 +370,36 @@ Người dùng chấp nhận mốc này dù cây trống dưới mục tiêu 15�
 **Ba nút mở môn làm bot yếu đi:** trên seed 1–100, cây đầy thắng 56%; bỏ `tm.mon_ngu_thu`, `tm.mon_tran`, `tm.mon_khoi_loi` thì thắng 92% và hợp/ván tăng từ ~64 lên 110. Khả năng cao do 7 môn làm loãng bàn chiêu mộ nên khó trúng và khó gom đồng môn. Bot không dùng Chủ Môn, Định Quẻ nên người chơi có thể bị ảnh hưởng ít hơn. Sửa chỗ này thì cây đầy sẽ dễ lên nhiều: phải đo lại.
 
 **Sau mốc này (2026-12-22, chưa đo lại):** khoá nút Song Truyền (vốn không có tác dụng) và không bày / tặng Luyện Hư Đỉnh khi đã có Khí Vận Hanh Thông, trừ khi ghép được cặp với Bát Quái La Bàn (`Shop.relic_useful`). Cây trống không đổi; cây đầy có thể lệch nhẹ.
+
+### Chỉ số bẩm sinh dao động (2026-12-23, không đổi núm)
+
+Mỗi đệ tử rút riêng máu/công ±15%, tốc đánh ±10%, tầm ±0,3 ô (cận chiến ±0,1), `Game.STAT_ROLL`; hợp thành giữ của người nhận. Đo có phẩm, seed 1–300, cùng seed cho hai chế độ, mã `c16f46f` + thay đổi này:
+
+| Phương án (có phẩm) | Thắng | Hợp/ván | Tu vi max | Kết Đan | Đợt TB | Thua/ván |
+|---|---|---|---|---|---|---|
+| Cây trống, `STAT_ROLL` tắt | 7,3% | 56,0 | 14,3 | 91,0% | 26,5 | 1,05 |
+| **Cây trống, `STAT_ROLL` bật** | **9,7%** | 56,3 | 14,3 | 90,3% | 26,5 | 1,15 |
+| Cây đầy, `STAT_ROLL` tắt | 63,0% | 63,4 | 14,9 | 99,0% | 29,8 | 0,60 |
+| **Cây đầy, `STAT_ROLL` bật** | **61,3%** | 63,1 | 14,9 | 99,3% | 29,7 | 0,57 |
+
+Chênh +2,4 / −1,7 điểm đều trong sai số (so cặp theo seed: p = 0,25 / 0,50). Bot không xét chỉ số bẩm sinh khi chọn người nhận (trung bình cuối ván ≈ gốc), nên phần lợi của người chơi biết chọn chưa được đo.
+
+### Boss kháng 50% hiệu ứng xấu (2026-12-23, chưa đo)
+
+`VK.BOSS_RESIST` = 0,5. Choáng và Nhuyễn Cân lên boss đã giảm nửa từ trước, giữ nguyên. Mới giảm nửa: chậm, độc, tăng sát thương nhận (Ấn Hồn, Kiếm Vực, Thực Cốt), Bách Hoa Mê Hương, thời gian khiêu khích. Boss khó hơn trước, nên đo lại `balance.gd`.
+
+### Tăng nhẹ công yêu (2026-12-23, chưa đo)
+
+`Battle.ENEMY_DMG_MULT` 1,15 → 1,2 (+4,3%) theo yêu cầu, áp cho cả yêu thường và boss (`BOSS_DMG_MULT` giữ ×1,65). Cộng dồn với thay đổi boss kháng hiệu ứng ở trên: cả hai đều làm game khó hơn, cần đo lại `balance.gd`.
+
+### Hạ chỉ số cổ vật (2026-12-23, chưa đo)
+
+Theo yêu cầu, giảm khoảng 20–50% các món cộng chỉ số, giữ thứ bậc theo phẩm (trước → sau):
+
+- **Phàm khí:** Bích Tiêu Kiếm, Hỗn Thiên Nghi 20 → 10% tốc đánh; Bạch Ngọc Hồ 20 → 10% công; Kim Cang Xử, Trận Kỳ 25 → 12% máu; Ngọc Liên Đài 30 → 15% hồi; Lôi Ấn 1 → 0,5 ô; Thiết Giáp Phiến 8 → 5%; Phong Hành Ngọc 10 → 5%.
+- **Linh khí:** Huyền Thiết Lệnh 10 → 8%; Thanh Mộc Tâm 15 → 10%; Ngũ Hành Châu 20 → 12%; Tịnh Tâm Hương 15 → 10%.
+- **Bậc 2:** Bát Quái La Bàn 30 → 20%; Kết Đan Bảo Lục 20 → 12%; Thiên Lôi Chung 15 → 12%; Thiết Kỳ Lân 12 → 10%.
+- **Bậc 3:** Thái Cực Đồ 20 → 15%; Cửu Thiên Tháp 25 → 20%.
+- **Cộng hưởng:** `kiem_phong` 15 → 8%; `kim_than` 10 → 6%; `dan_dao` 15 → 10%; `thu_tran` 10 → 6%; `luan_chuyen` 15 → 8%.
+
+Giá, món kinh tế khác và món có cơ chế riêng giữ nguyên.

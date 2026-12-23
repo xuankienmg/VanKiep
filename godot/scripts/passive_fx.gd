@@ -553,7 +553,7 @@ static func weaken_mult(b, src) -> float:
 		for e in fx(s, "weaken_aura"):
 			if b.dist(s, src) <= float(e.radius) + EPS:
 				w = maxf(w, float(e.pct))
-	return 1.0 - minf(w, float(VK.FX_CAPS.weaken))
+	return 1.0 - minf(w, float(VK.FX_CAPS.weaken)) * VK.effect_k(src)
 
 
 ## Gây độc per_sec/giây trong dur giây lên yêu tg: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn.
@@ -607,7 +607,7 @@ static func tick_poison(b, dt: float) -> void:
 		var acc := 0.0
 		if float(en.get("psn_t", 0.0)) > 0.0:
 			var step: float = minf(dt, float(en.psn_t))
-			var dmg: float = b.enemy_dmg(en, float(en.psn) * step)
+			var dmg: float = b.enemy_dmg(en, float(en.psn) * step * VK.effect_k(en))
 			b.credit(en.get("psn_src"), en, dmg)
 			en.hp -= dmg
 			acc += dmg
@@ -615,7 +615,7 @@ static func tick_poison(b, dt: float) -> void:
 		var keep: Array = []
 		for l in dk: # lớp Độc Kinh: mỗi lớp ghi công cho nguồn của nó
 			var st: float = minf(dt, float(l.t))
-			var dl: float = b.enemy_dmg(en, float(l.ps) * st)
+			var dl: float = b.enemy_dmg(en, float(l.ps) * st * VK.effect_k(en))
 			b.credit(l.src, en, dl)
 			en.hp -= dl
 			acc += dl

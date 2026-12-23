@@ -15,6 +15,7 @@ Bạn là chưởng môn giữ sơn môn qua **{{ waves.count }} đợt** yêu t
 - Ba cung cùng môn nằm trên một **đường** — hàng, cột, chéo, hoặc ba cung liền nhau trên vòng — thì chiêu mộ được một đệ tử môn đó.
 - Linh căn (hành) của đệ tử: hành chiếm ít nhất 2/3 cung của đường; ba hành khác nhau thì lấy hành cung giữa.
 - **Cải vận**: rút lại riêng một cung, có số lượt miễn phí mỗi đợt.
+- Mỗi đệ tử có máu, công, tốc đánh và tầm riêng, dao động quanh chỉ số của môn. Màu con số cho biết bậc: trắng 1/5, lục 2/5, lam 3/5, tím 4/5, vàng 5/5.
 - Càng nhiều cung cùng môn, đệ tử càng dễ ra phẩm chất cao:
   <span v-for="q in quality" :key="q.id" :style="{ color: q.color, marginRight: '10px' }">{{ q.name }}</span>
 
@@ -24,9 +25,16 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu chạy vào từ phải sa
 
 ## Hợp thành & cảnh giới
 
-- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn.
+- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn. Máu, công, tốc đánh và tầm bẩm sinh giữ của người nhận.
 - Cảnh giới: {{ realms.join(' → ') }}. Đủ tu vi thì đệ tử **Viên Mãn**: không hợp thành thêm được tới khi dùng **đan đột phá** (Trúc Cơ Đan, Kết Đan Đan — mua ở [Phường Thị](./phuong-thi)).
 - Mỗi lần đột phá, chọn **thẻ đột phá**: tăng lực / hoá / đổi [tuyệt kĩ](./tuyet-ky), chọn [bị động](./bi-dong) Trúc Cơ, hoặc [thần thông](./than-thong) khi lên Kết Đan.
+
+## Dùng đan
+
+- Đan mua ở [Phường Thị](./phuong-thi) nằm trong **Túi trữ vật**. Chọn viên đan, bấm **Chọn người**, rồi bấm đệ tử trên sân hoặc thẻ ở hàng dưới.
+- Người dùng được sáng lên, người khác mờ đi kèm lý do. Rê chuột vào một người để xem trước thay đổi. Bấm nhầm người chưa dùng được thì không mất đan.
+- Đan cho cả tông môn (như Hồi Linh Đan) chỉ cần bấm **Dùng**.
+- Bấm nhãn **Đột phá** trên đệ tử đang Viên Mãn để vào thẳng bước này.
 
 ## Ngũ hành
 
@@ -35,3 +43,5 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu chạy vào từ phải sa
 ## Thắng & thua
 
 Đợt thua khi cả đội gục hoặc hết giờ: mỗi yêu còn sống (kể cả chưa kịp xuất hiện) làm mất linh mạch, boss mất nhiều hơn. Thua đợt thì phải đánh lại đợt đó; hết linh mạch là thua ván, còn vượt hết các đợt là thắng ván. Sau mỗi đợt bạn nhận linh thạch. Sau mỗi ván, **Đạo Vận** dùng để mở [Cây Truyền Thừa](./cay-truyen-thua).
+
+Muốn nghỉ giữa chừng, bấm ⚙ → **Về màn chính (giữ ván)**, sau đó bấm **Tiếp tục** để chơi tiếp. Ván được tự lưu nên tắt game cũng không mất; nếu tắt hẳn game giữa trận thì bạn bắt đầu lại từ pha chuẩn bị của đợt đó.

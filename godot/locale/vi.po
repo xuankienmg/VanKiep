@@ -1,7 +1,7 @@
-# Vận Kiếp: toàn bộ chữ trong game, tiếng Việt (bản gốc). Cách sửa và thêm ngôn ngữ: docs/dich.md.
+# Cultivation Slots: toàn bộ chữ trong game, tiếng Việt (bản gốc). Cách sửa và thêm ngôn ngữ: docs/dich.md.
 msgid ""
 msgstr ""
-"Project-Id-Version: Van Kiep\n"
+"Project-Id-Version: Cultivation Slots\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -835,15 +835,15 @@ msgstr "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa 
 
 #. Yêu thú · Lang Vương
 msgid "enemy.lang_vuong"
-msgstr "BOSS · Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."
+msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."
 
 #. Yêu thú · Hồ Vương
 msgid "enemy.ho_vuong"
-msgstr "BOSS · Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt."
+msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt."
 
 #. Yêu thú · Huyền Quy
 msgid "enemy.huyen_quy"
-msgstr "BOSS · Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."
+msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Địa Chấn (hồi 6 giây): nhấc mình tụ lực 0,7 giây rồi dậm, vết nứt lan khắp sân phía trước, 180% công lên mọi đệ tử trước mặt (≤ 6,5). Huyền Giáp (còn ≤ 50% máu, hồi 10 giây): giảm 60% sát thương nhận trong 4 giây."
 
 #. Yêu thú · Loài không có mô tả riêng
 msgid "enemy.default"
@@ -925,7 +925,7 @@ msgstr "Giá làm mới Phường Thị giảm 1 linh thạch."
 
 #. Cây truyền thừa · Càn Khôn Đại
 msgid "tree.pt.tui_dan"
-msgstr "Túi đan chứa thêm 1 viên đan."
+msgstr "Túi trữ vật chứa thêm 1 viên đan."
 
 #. Cây truyền thừa · Đan Thương
 msgid "tree.pt.ban_dan"
@@ -1375,19 +1375,19 @@ msgstr "Độ khó"
 
 #. Cổ vật · Bích Tiêu Kiếm
 msgid "item.kiem_y_phu"
-msgstr "Kiếm tu đánh nhanh hơn 20%."
+msgstr "Kiếm tu đánh nhanh hơn 10%."
 
 #. Cổ vật · Kim Cang Xử
 msgid "item.kim_cang_phu"
-msgstr "Thể tu tăng 25% máu tối đa."
+msgstr "Thể tu tăng 12% máu tối đa."
 
 #. Cổ vật · Lôi Ấn
 msgid "item.loi_an"
-msgstr "Lôi phù sư đánh xa thêm 1 ô."
+msgstr "Lôi phù sư đánh xa thêm 0,5 ô."
 
 #. Cổ vật · Ngọc Liên Đài
 msgid "item.dan_huong_phu"
-msgstr "Đan sư hồi máu cho đồng đội nhiều hơn 30%."
+msgstr "Đan sư hồi máu cho đồng đội nhiều hơn 15%."
 
 #. Cổ vật · Tụ Linh Trận
 msgid "item.tu_linh_tran"
@@ -1399,27 +1399,27 @@ msgstr "Chỉ cần chiêu mộ trượt 1 lần (thay vì 2 lần liên tiếp)
 
 #. Cổ vật · Huyền Thiết Lệnh
 msgid "item.huyen_thiet_lenh"
-msgstr "Cả đội tăng 10% công."
+msgstr "Cả đội tăng 8% công."
 
 #. Cổ vật · Thanh Mộc Tâm
 msgid "item.thanh_moc_tam"
-msgstr "Cả đội tăng 15% máu tối đa."
+msgstr "Cả đội tăng 10% máu tối đa."
 
 #. Cổ vật · Bát Quái La Bàn
 msgid "item.bat_quai_la_ban"
-msgstr "Giá mỗi lần chiêu mộ giảm 30%."
+msgstr "Giá mỗi lần chiêu mộ giảm 20%."
 
 #. Cổ vật · Bạch Ngọc Hồ
 msgid "item.linh_thu_phu"
-msgstr "Ngự Thú sư tăng 20% công."
+msgstr "Ngự Thú sư tăng 10% công."
 
 #. Cổ vật · Trận Kỳ
 msgid "item.tran_ky"
-msgstr "Trận sư tăng 25% máu tối đa."
+msgstr "Trận sư tăng 12% máu tối đa."
 
 #. Cổ vật · Hỗn Thiên Nghi
 msgid "item.co_quan_phu"
-msgstr "Khôi Lỗi sư đánh nhanh hơn 20%."
+msgstr "Khôi Lỗi sư đánh nhanh hơn 10%."
 
 #. Cổ vật · Ngũ Đế Tiền
 msgid "item.ngu_de_tien"
@@ -1427,23 +1427,23 @@ msgstr "Cuối mỗi đợt nhận thêm 2 linh thạch."
 
 #. Cổ vật · Thiết Giáp Phiến
 msgid "item.thiet_giap_phien"
-msgstr "Cả đội tăng 8% máu tối đa."
+msgstr "Cả đội tăng 5% máu tối đa."
 
 #. Cổ vật · Phong Hành Ngọc
 msgid "item.phong_hanh_ngoc"
-msgstr "Cả đội đánh nhanh hơn 10%."
+msgstr "Cả đội đánh nhanh hơn 5%."
 
 #. Cổ vật · Ngũ Hành Châu
 msgid "item.ngu_hanh_chau"
-msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 20% sát thương."
+msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 12% sát thương."
 
 #. Cổ vật · Tịnh Tâm Hương
 msgid "item.tinh_tam_huong"
-msgstr "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 15%."
+msgstr "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 10%."
 
 #. Cổ vật · Hộ Sơn Đại Trận
 msgid "item.ho_son_dai_tran"
-msgstr "Khi thua đợt, mất ít hơn 1 linh mạch nhưng vẫn mất ít nhất 1."
+msgstr "Mỗi lần thua đợt, số linh mạch bị mất giảm 1 (tối thiểu vẫn mất 1)."
 
 #. Cổ vật · Tụ Bảo Bồn
 msgid "item.tu_bao_bon"
@@ -1459,7 +1459,7 @@ msgstr "Được đưa thêm 1 đệ tử vào trận, tối đa 10 người."
 
 #. Cổ vật · Kết Đan Bảo Lục
 msgid "item.ket_dan_bao_luc"
-msgstr "Đệ tử đã Kết Đan tăng 20% công và máu tối đa."
+msgstr "Đệ tử đã Kết Đan tăng 12% công và máu tối đa."
 
 #. Cổ vật · Huyết Ngọc Bội
 msgid "item.huyet_ngoc_boi"
@@ -1467,7 +1467,7 @@ msgstr "Mỗi đòn đánh thường hồi cho người đánh lượng máu b�
 
 #. Cổ vật · Thiên Lôi Chung
 msgid "item.thien_loi_chung"
-msgstr "Tuyệt kĩ của cả đội gây thêm 15% sát thương."
+msgstr "Tuyệt kĩ của cả đội gây thêm 12% sát thương."
 
 #. Cổ vật · Vạn Lý Sơn Hà Đồ
 msgid "item.van_ly_phu_do"
@@ -1475,11 +1475,11 @@ msgstr "Đệ tử mới chiêu mộ có thêm 1 tu vi."
 
 #. Cổ vật · Thiết Kỳ Lân
 msgid "item.thiet_ky_lan"
-msgstr "Thể tu và Trận sư nhận ít hơn 12% sát thương."
+msgstr "Thể tu và Trận sư nhận ít hơn 10% sát thương."
 
 #. Cổ vật · Thái Cực Đồ
 msgid "item.thai_cuc_do"
-msgstr "Đội ra trận có đủ 5 hành: cả đội tăng 20% công và máu tối đa."
+msgstr "Đội ra trận có đủ 5 hành: cả đội tăng 15% công và máu tối đa."
 
 #. Cổ vật · Phá Quân Kiếm
 msgid "item.pha_quan_kiem"
@@ -1491,7 +1491,7 @@ msgstr "Mỗi khi thắng đợt, đệ tử tu vi thấp nhất (chưa Viên M�
 
 #. Cổ vật · Cửu Thiên Tháp
 msgid "item.cuu_thien_thap"
-msgstr "Cả đội gây thêm 25% sát thương lên boss."
+msgstr "Cả đội gây thêm 20% sát thương lên boss."
 
 #. Cổ vật · Hỗn Độn Chung
 msgid "item.hon_don_chung"
@@ -1513,11 +1513,11 @@ msgstr "Cả đội tăng thêm 5% công và máu tối đa."
 
 #. Cổ vật: cặp cộng hưởng · Kiếm Phong
 msgid "relic_pair.kiem_phong"
-msgstr "Kiếm tu tăng 15% công."
+msgstr "Kiếm tu tăng 8% công."
 
 #. Cổ vật: cặp cộng hưởng · Kim Thân
 msgid "relic_pair.kim_than"
-msgstr "Thể tu nhận ít hơn 10% sát thương."
+msgstr "Thể tu nhận ít hơn 6% sát thương."
 
 #. Cổ vật: cặp cộng hưởng · Lôi Động Cửu Thiên
 msgid "relic_pair.loi_dong"
@@ -1525,11 +1525,11 @@ msgstr "Tuyệt kĩ của Lôi phù sư hồi chiêu nhanh hơn 1 giây."
 
 #. Cổ vật: cặp cộng hưởng · Đan Đạo
 msgid "relic_pair.dan_dao"
-msgstr "Cuồng Bạo Đan và Hộ Thể Đan mạnh thêm 15%."
+msgstr "Cuồng Bạo Đan và Hộ Thể Đan mạnh thêm 10%."
 
 #. Cổ vật: cặp cộng hưởng · Thú Trận
 msgid "relic_pair.thu_tran"
-msgstr "Ngự Thú sư và Trận sư tăng 10% công và máu tối đa."
+msgstr "Ngự Thú sư và Trận sư tăng 6% công và máu tối đa."
 
 #. Cổ vật: cặp cộng hưởng · Thiên Cơ
 msgid "relic_pair.thien_co"
@@ -1541,7 +1541,7 @@ msgstr "Giá mỗi lần chiêu mộ giảm thêm 10%."
 
 #. Cổ vật: cặp cộng hưởng · Ngũ Hành Luân Chuyển
 msgid "relic_pair.luan_chuyen"
-msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 15% sát thương nữa."
+msgstr "Đánh yêu bị hành của đệ tử khắc: gây thêm 8% sát thương nữa."
 
 #. Cổ vật: cặp cộng hưởng · Tâm Lôi
 msgid "relic_pair.tam_loi"
@@ -3389,65 +3389,85 @@ msgstr "Vào trận"
 msgid "ui.full_badge"
 msgstr "Viên Mãn"
 
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.break_for"
 msgstr "Đột phá · {unit}"
 
-#. Túi đan
-msgid "ui.bag.need_target"
-msgstr "Chọn một đệ tử trước khi dùng."
-
-#. Túi đan
-msgid "ui.bag.cannot_use"
-msgstr "{sect} ({realm}) không dùng được đan này."
-
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.block_trial"
 msgstr "Vô Đan Kiếp cấm dùng đan."
 
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.block_war"
 msgstr "Tu La Đạo cấm hồi linh mạch."
 
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.block_full"
 msgstr "Linh mạch đã đầy."
 
-#. Túi đan
-msgid "ui.bag.pick_unit"
-msgstr "Chọn đệ tử"
-
-#. Túi đan
-msgid "ui.bag.break"
-msgstr "Đột phá"
-
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.sell_tip"
 msgstr "Đan Thương: bán {pill} lấy nửa giá"
 
-#. Túi đan
-msgid "ui.bag.active"
-msgstr "Đang hiệu lực:"
-
-#. Túi đan
-msgid "ui.bag.left_waves"
-msgstr "({n} trận)"
-
-#. Túi đan
-msgid "ui.bag.left_spins"
-msgstr "({n} lần chiêu mộ)"
-
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.empty"
-msgstr "(trống) — mua đan ở Phường Thị."
+msgstr "Túi chưa có gì. Mua đan ở Phường Thị."
 
-#. Túi đan
+#. Túi trữ vật
+msgid "ui.bag.sub"
+msgstr "Đan, bùa và cổ vật của tông môn."
+
+#. Túi trữ vật
+msgid "ui.bag.none"
+msgstr "Không có món nào thuộc loại này."
+
+#. Túi trữ vật
+msgid "ui.bag.all"
+msgstr "Tất cả {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.dan"
+msgstr "Đan {n}/{max}"
+
+#. Túi trữ vật
+msgid "ui.bag.bua"
+msgstr "Bùa {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.co_vat"
+msgstr "Cổ vật {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.is_dan"
+msgstr "Đan, có {n} viên"
+
+#. Túi trữ vật
+msgid "ui.bag.is_bua"
+msgstr "Đang có tác dụng"
+
+#. Túi trữ vật
+msgid "ui.bag.is_co_vat"
+msgstr "Cổ vật, {tier}"
+
+#. Túi trữ vật
+msgid "ui.bag.always"
+msgstr "Luôn có tác dụng"
+
+#. Túi trữ vật
+msgid "ui.bag.last_waves"
+msgstr "Còn {n} trận"
+
+#. Túi trữ vật
+msgid "ui.bag.last_spins"
+msgstr "Còn {n} lần chiêu mộ"
+
+#. Túi trữ vật
 msgid "ui.bag.use"
 msgstr "Dùng"
 
-#. Túi đan
+#. Túi trữ vật
 msgid "ui.bag.sell"
-msgstr "Bán +{n}◆"
+msgstr "Bán, được {n}"
 
 #. Bàn chiêu mộ · Tooltip ô
 msgid "ui.board.cell_tap"
@@ -3618,10 +3638,6 @@ msgid "ui.board.odds_tip"
 msgstr "Tỉ lệ mỗi ô:\n  {odds}\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~{pct}%\n(chưa tính combo, Khí vận)"
 
 #. Bàn chiêu mộ
-msgid "ui.board.odds"
-msgstr "Tỉ lệ mỗi ô: {odds}\nTrúng ≥1 đường: ~{pct}% (chưa tính combo, Khí vận)"
-
-#. Bàn chiêu mộ
 msgid "ui.board.free"
 msgstr "miễn phí"
 
@@ -3641,34 +3657,6 @@ msgstr "Tụ Linh · Chắc trúng"
 msgid "ui.board.spirit"
 msgstr "Tụ Linh {n}/{max}"
 
-#. Bàn chiêu mộ
-msgid "ui.board.spin_tip"
-msgstr "Chiêu mộ: {cost} linh thạch"
-
-#. Bàn chiêu mộ
-msgid "ui.board.spin_tip_free"
-msgstr "Chiêu mộ: miễn phí"
-
-#. Bàn chiêu mộ
-msgid "ui.board.qi_tip"
-msgstr "Khí vận: trượt {n} lần liên tiếp thì lần chiêu mộ kế chắc trúng — cả hàng giữa ra cùng một môn. Trúng thì đếm lại từ 0; Đổi 1 ô không tính."
-
-#. Bàn chiêu mộ
-msgid "ui.board.spirit_tip"
-msgstr "Tụ Linh · Trượt {n} lần cộng dồn, lượt kế miễn phí và chắc trúng hàng giữa. Định Quẻ vẫn tính phụ phí."
-
-#. Bàn chiêu mộ
-msgid "ui.board.chain_tip"
-msgstr "Liên Hoàn · Tăng tốc và cao độ theo chuỗi trúng."
-
-#. Bàn chiêu mộ
-msgid "ui.board.omen_tip"
-msgstr "Thiên Cơ · {pct}% lượt có ô sao vàng. Tăng một phẩm cho đường đầu đủ điều kiện qua ô đó trên bàn đầu."
-
-#. Bàn chiêu mộ
-msgid "ui.board.encounter_tip"
-msgstr "Cơ Duyên · {pct}% lượt trúng cho chọn một trong hai tuyệt kĩ."
-
 #. Bàn chiêu mộ · Dòng báo
 msgid "ui.board.spirit_go"
 msgstr "Tụ Linh · Chắc trúng hàng giữa"
@@ -3686,20 +3674,12 @@ msgid "ui.board.vision"
 msgstr "Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền {sect}"
 
 #. Bàn chiêu mộ
-msgid "ui.board.reroll"
-msgstr "Cải vận"
-
-#. Bàn chiêu mộ
 msgid "ui.board.speed_tip"
 msgstr "Tốc độ chiêu mộ · Bấm để chuyển giữa thường và nhanh gấp 3. Không đổi kết quả."
 
 #. Bàn chiêu mộ
 msgid "ui.board.preview_tip"
 msgstr "Tiên Tri: biết trước ô giữa của lần chiêu mộ sau sẽ ra môn gì"
-
-#. Bàn chiêu mộ
-msgid "ui.board.locked"
-msgstr "Đang giao chiến\nChiêu mộ mở lại khi hết đợt."
 
 #. Bàn chiêu mộ
 msgid "ui.board.holding_tip"
@@ -3925,17 +3905,17 @@ msgstr "Tẩy Linh Căn:"
 msgid "ui.char.change_el_tip"
 msgstr "Đổi linh căn (hành) của đệ tử sang {el} (1 lần/đợt)"
 
-#. Tên tab dưới sân
-msgid "ui.dock.roster"
-msgstr "Đội hình"
+#. Phướn khung phải
+msgid "ui.stage.recruit"
+msgstr "Chiêu mộ"
 
-#. Tên tab dưới sân
-msgid "ui.dock.shop"
+#. Phướn khung phải
+msgid "ui.stage.shop"
 msgstr "Phường Thị"
 
-#. Tên tab dưới sân
-msgid "ui.dock.bag"
-msgstr "Túi đan"
+#. Phướn khung phải
+msgid "ui.stage.bag"
+msgstr "Túi trữ vật"
 
 #. Tên tab dưới sân
 msgid "ui.dock.stats"
@@ -3951,7 +3931,7 @@ msgstr "Cần mua {pill} · {unit}"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.info"
-msgstr "{sect}    ·    {quality}    ·    Linh căn {el}"
+msgstr "{sect}, {quality}, linh căn {el}. Chọn một tuyệt kĩ."
 
 #. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
 msgid "ui.encounter.type.soul_link"
@@ -4051,7 +4031,7 @@ msgstr "Tuyệt kĩ"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.cd"
-msgstr "Hồi chiêu  ·  {n} giây"
+msgstr "Hồi chiêu {n} giây"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.got"
@@ -4059,11 +4039,7 @@ msgstr "Cơ Duyên · {skill}"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.title"
-msgstr "✦   CƠ DUYÊN   ✦"
-
-#. Bảng Cơ Duyên · Cho trình đọc màn hình
-msgid "ui.encounter.pick_name"
-msgstr "Chọn {sect} · {skill}"
+msgstr "Cơ Duyên"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.pick"
@@ -4155,7 +4131,7 @@ msgstr "Đội hình vượt giới hạn"
 
 #. Panel Nhân vật khi chưa chọn ai
 msgid "ui.guide.over_tip"
-msgstr "Chọn đệ tử rồi kéo thẻ có viền xanh ngọc vào người đã chọn để hợp thành, hoặc giải tán người dư."
+msgstr "Kéo một đệ tử trên sân thả lên người cùng môn để hợp thành, hoặc giải tán người dư trong Hồ sơ."
 
 #. Panel Nhân vật khi chưa chọn ai · Tiêu đề
 msgid "ui.guide.place"
@@ -4171,7 +4147,7 @@ msgstr "Bản thử · {n} đợt · 3 boss · 1 sơn môn · 7 môn phái · 5 
 
 #. Màn chính
 msgid "ui.home.title"
-msgstr "VẬN KIẾP"
+msgstr "Cultivation Slots"
 
 #. Màn chính
 msgid "ui.home.slogan"
@@ -4180,6 +4156,30 @@ msgstr "CHIÊU MỘ · HỢP THÀNH · HỘ TÔNG MÔN"
 #. Màn chính
 msgid "ui.home.start"
 msgstr "KHAI TÔNG — VÁN MỚI"
+
+#. Màn chính · Tiếp tục ván đang dở
+msgid "ui.home.resume"
+msgstr "TIẾP TỤC — ĐỢT {n}"
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Tiêu đề
+msgid "ui.drop.title"
+msgstr "Bỏ ván đang dở?"
+
+#. Bảng hỏi lại khi bỏ ván đang dở
+msgid "ui.drop.text"
+msgstr "Ván đang ở đợt {n} sẽ mất hẳn và không nhận Đạo Vận."
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Nút
+msgid "ui.drop.ok"
+msgstr "Bỏ ván"
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Nút (bấm Ván mới ở màn chính)
+msgid "ui.drop.new"
+msgstr "Bỏ và mở ván mới"
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Nút
+msgid "ui.drop.cancel"
+msgstr "Giữ ván"
 
 #. Màn chính
 msgid "ui.home.options"
@@ -4215,11 +4215,11 @@ msgstr "Nhận cổ vật · {item}"
 
 #. Thưởng boss
 msgid "ui.loot.title"
-msgstr "✦   CHIẾN LỢI PHẨM   ✦"
+msgstr "Chiến lợi phẩm"
 
 #. Thưởng boss
 msgid "ui.loot.sub"
-msgstr "Hạ boss đợt {n} · chọn 1 cổ vật mang theo cả ván"
+msgstr "Đã hạ boss đợt {n}. Chọn một cổ vật mang theo cả ván."
 
 #. Thưởng boss
 msgid "ui.loot.pick"
@@ -4339,11 +4339,11 @@ msgstr "{realm}"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.step1"
-msgstr "{realm} · Bước 1/2"
+msgstr "{realm}, lượt 1 trên 2"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.step2"
-msgstr "{realm} · Bước 2/2"
+msgstr "{realm}, lượt 2 trên 2"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.tag_el"
@@ -4419,7 +4419,7 @@ msgstr "Đổi lấy {buff}"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.sect_el"
-msgstr "{sect} · Linh căn {el}"
+msgstr "{sect}, linh căn {el}"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.owned"
@@ -4439,7 +4439,7 @@ msgstr "Lĩnh ngộ"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.reoffer"
-msgstr "Tái Ngộ · rút lại bảng chọn (1 lần/ván)"
+msgstr "Tái Ngộ: rút lại bảng chọn, mỗi ván 1 lần"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.ult_title"
@@ -4447,7 +4447,7 @@ msgstr "Chọn một thần thông"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.back"
-msgstr "← Quay lại bảng thẻ"
+msgstr "Quay lại bảng thẻ"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.swap_title"
@@ -4455,7 +4455,7 @@ msgstr "Thay bị động để nhận {skill}"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.swap_keep"
-msgstr "Giữ bị động hiện có (bỏ {skill})"
+msgstr "Giữ như cũ, bỏ {skill}"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.swap_this"
@@ -4463,39 +4463,31 @@ msgstr "Thay bị động này"
 
 #. Màn chơi
 msgid "ui.play.title"
-msgstr "Vạn Kiếp"
-
-#. Màn chơi
-msgid "ui.play.stones"
-msgstr "Linh thạch"
+msgstr "Cultivation Slots"
 
 #. Màn chơi
 msgid "ui.play.stones_tip"
 msgstr "Linh thạch: tiền duy nhất trong ván"
 
 #. Màn chơi
-msgid "ui.play.veins"
-msgstr "Linh mạch"
-
-#. Màn chơi
 msgid "ui.play.quit_run"
-msgstr "Về màn chính (bỏ ván)"
+msgstr "Bỏ ván"
+
+#. Menu ⚙ màn chơi
+msgid "ui.play.to_menu"
+msgstr "Về màn chính (giữ ván)"
 
 #. Màn chơi
 msgid "ui.play.skip"
-msgstr "Bỏ qua ⏭"
-
-#. Màn chơi
-msgid "ui.play.phase_prep"
-msgstr "CHUẨN BỊ"
+msgstr "Bỏ qua trận"
 
 #. Màn chơi
 msgid "ui.play.phase_over"
-msgstr "HẾT ĐỢT · {t}s"
+msgstr "Xong trong {t} giây"
 
 #. Màn chơi
 msgid "ui.play.phase_battle"
-msgstr "GIAO CHIẾN · {t}s"
+msgstr "Giao chiến {t} giây"
 
 #. Màn chơi
 msgid "ui.play.veins_tip"
@@ -4678,10 +4670,6 @@ msgid "ui.roster.fit_tip"
 msgstr "Vượt giới hạn {n} người — tự làm:"
 
 #. Đội hình
-msgid "ui.roster.see_shop"
-msgstr "Xem tại Phường Thị"
-
-#. Đội hình
 msgid "ui.roster.merge_tip"
 msgstr "Hợp vào đệ tử đang chọn"
 
@@ -4691,7 +4679,7 @@ msgstr "Chọn đệ tử để đột phá miễn đan"
 
 #. Đội hình
 msgid "ui.roster.badge_bag"
-msgstr "Mở Túi đan"
+msgstr "Dùng đan để đột phá"
 
 #. Đội hình
 msgid "ui.roster.badge_shop"
@@ -4706,16 +4694,8 @@ msgid "ui.roster.fit"
 msgstr "Tự sắp xếp"
 
 #. Đội hình
-msgid "ui.roster.in_battle"
-msgstr "máu cập nhật theo trận"
-
-#. Đội hình
 msgid "ui.roster.formations"
 msgstr "Thế trận · {n}"
-
-#. Đội hình
-msgid "ui.roster.fit_over"
-msgstr "Dư {n} · Tự sắp xếp"
 
 #. Đội hình
 msgid "ui.roster.empty"
@@ -4726,16 +4706,12 @@ msgid "ui.roster.empty_tip"
 msgstr "Bấm Chiêu mộ để nhận đệ tử đầu tiên."
 
 #. Đội hình
-msgid "ui.roster.go_shop"
-msgstr "Vào Phường Thị"
-
-#. Đội hình
 msgid "ui.roster.extra_tip"
 msgstr "Thừa người: vượt giới hạn {n} đệ tử — hợp thành hoặc giải tán trước khi vào trận."
 
 #. Phường Thị
 msgid "ui.shop.find"
-msgstr "Tìm {list}"
+msgstr "Kệ chưa có {list}, làm mới để tìm."
 
 #. Phường Thị
 msgid "ui.shop.find_tip"
@@ -4743,11 +4719,11 @@ msgstr "Chưa có trên kệ · {list}\nLàm mới hoặc chờ đợt tiếp th
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub"
-msgstr "Ghé qua đợt {wave} · rời đi sau đợt này · trở lại đợt {next}  ·  Linh thạch: {n} ◆"
+msgstr "Thương nhân rời đi sau đợt này, trở lại ở đợt {next}."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub_last"
-msgstr "Ghé qua đợt {wave} · rời đi sau đợt này  ·  Linh thạch: {n} ◆"
+msgstr "Thương nhân rời đi sau đợt này."
 
 #. Phường Thị
 msgid "ui.shop.done"
@@ -4769,33 +4745,41 @@ msgstr "Ghim"
 msgid "ui.shop.sold"
 msgstr "Đã mua"
 
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.lack"
+msgstr "Thiếu {n} linh thạch"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.bag_full"
+msgstr "Túi đầy đan"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.owned"
+msgstr "Đã có món này"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.wait"
+msgstr "Chờ hết trận"
+
 #. Phường Thị
 msgid "ui.shop.free"
 msgstr "Tặng"
 
 #. Phường Thị
 msgid "ui.shop.refresh"
-msgstr "Làm mới · {n}◆"
+msgstr "Làm mới, {n} linh thạch"
+
+#. Phường Thị · mục trong cuộn lụa
+msgid "ui.shop.counter"
+msgstr "Quầy Đan"
+
+#. Phường Thị · mục trong cuộn lụa
+msgid "ui.shop.merchant"
+msgstr "Thương Nhân"
 
 #. Phường Thị
 msgid "ui.shop.merchant_next"
-msgstr "Thương nhân trở lại đợt {n}"
-
-#. Phường Thị
-msgid "ui.shop.merchant_open"
-msgstr "✦ Thương Nhân Thần Bí · xem hàng"
-
-#. Phường Thị
-msgid "ui.shop.merchant_open_tip"
-msgstr "Mở lại bảng Thương Nhân (rời đi sau đợt này)"
-
-#. Phường Thị
-msgid "ui.shop.merchant_title"
-msgstr "✦   THƯƠNG NHÂN THẦN BÍ   ✦"
-
-#. Phường Thị
-msgid "ui.shop.merchant_note"
-msgstr "Đóng bảng rồi vẫn mở lại được ở tab Phường Thị tới khi vào trận."
+msgstr "Thương nhân thần bí ghé lại ở đợt {n}."
 
 #. Phường Thị
 msgid "ui.shop.pin_tip"
@@ -5031,7 +5015,7 @@ msgstr "Viên Mãn · Đột phá miễn đan"
 
 #. Giao diện
 msgid "ui.unit.full_use"
-msgstr "Viên Mãn · Dùng {pill} trong Túi đan"
+msgstr "Viên Mãn · Dùng {pill} trong Túi trữ vật"
 
 #. Chỉ số đệ tử
 msgid "ui.unit.pts"
@@ -5056,6 +5040,14 @@ msgstr "Tốc đánh {n}/s"
 #. Chỉ số đệ tử
 msgid "ui.unit.range"
 msgstr "Tầm {n}"
+
+#. Chỉ số đệ tử: đầu tooltip bậc chỉ số bẩm sinh
+msgid "ui.unit.roll_head"
+msgstr "Chỉ số bẩm sinh (chưa tính tu vi, phẩm, bị động)"
+
+#. Chỉ số đệ tử: {stat} là một chỉ số đã ghép số, {lo}–{hi} là khoảng dao động của môn
+msgid "ui.unit.roll_line"
+msgstr "{stat} · bậc {tier}/5 · khoảng {lo}–{hi}"
 
 #. Chỉ số đệ tử
 msgid "ui.unit.heal"
@@ -5090,28 +5082,12 @@ msgid "ui.unit.full_buy"
 msgstr "Viên Mãn · Mua {pill} tại Phường Thị"
 
 #. Dải yêu triều
-msgid "ui.wave.alive"
-msgstr "còn {n}/{max}"
-
-#. Dải yêu triều
-msgid "ui.wave.boss_now"
-msgstr "☠ Boss đợt này"
-
-#. Dải yêu triều
-msgid "ui.wave.follow"
-msgstr "▸ Theo sau"
-
-#. Dải yêu triều
 msgid "ui.wave.enemy_tip"
 msgstr "{enemy} · HP {hp} · tốc độ {sp} · sát thương {dmg}"
 
 #. Dải yêu triều
 msgid "ui.wave.follow_tip"
 msgstr "▸ Theo sau: ra trận khi các nhóm đầu đã ra hết."
-
-#. Dải yêu triều
-msgid "ui.wave.surge"
-msgstr "Yêu triều ×{mult}"
 
 #. Thanh tiến độ
 msgid "ui.wave.track"
@@ -5125,17 +5101,9 @@ msgstr "Đợt {n} / {max} · boss"
 msgid "ui.wave.track_slain"
 msgstr "Đợt {n} / {max} · boss (đã hạ)"
 
-#. Thanh tiến độ
-msgid "ui.wave.chapter"
-msgstr "CHƯƠNG {n}"
-
 #. Dải yêu triều
 msgid "ui.wave.dots"
 msgstr "Đợt {n}/{max}  {dots}"
-
-#. Dải yêu triều
-msgid "ui.wave.more_groups"
-msgstr " +{n} nhóm"
 
 #. Dải yêu triều
 msgid "ui.wave.surge_tip"
@@ -5144,14 +5112,6 @@ msgstr "Yêu triều cảm ứng: số yêu thường và máu/công boss ×{mul
 #. Dải yêu triều
 msgid "ui.wave.next"
 msgstr "Đợt sau"
-
-#. Dải yêu triều
-msgid "ui.wave.boss_in"
-msgstr "{enemy} · còn {n} đợt"
-
-#. Dải yêu triều
-msgid "ui.wave.boss_at"
-msgstr "Boss đợt {n}"
 
 # ==== Hợp thành ====
 
@@ -5959,7 +5919,7 @@ msgstr "Đệ tử khởi đầu mang linh căn khắc yêu đợt 1"
 
 #. Tóm tắt cây
 msgid "stat.start_bag"
-msgstr "Túi đan khởi đầu"
+msgstr "Túi trữ vật khởi đầu"
 
 #. Tóm tắt cây
 msgid "stat.start_relic"
@@ -6034,3 +5994,173 @@ msgstr "Tru!"
 #. Bảng tuỳ chỉnh
 msgid "ui.options.done"
 msgstr "Xong"
+
+#. Lộ trình
+msgid "ui.wave.boss_left"
+msgstr "Còn {n} đợt tới {enemy}"
+
+#. Lộ trình
+msgid "ui.wave.boss_here"
+msgstr "{enemy} xuất hiện đợt này"
+
+#. Lộ trình
+msgid "ui.wave.now"
+msgstr "Đợt {n}"
+
+#. Dock
+msgid "ui.go_pick"
+msgstr "Chọn thẻ trước"
+
+#. Dock
+msgid "ui.go_pick_tip"
+msgstr "Còn lựa chọn đang chờ. Chọn xong mới vào trận được."
+
+#. Dock
+msgid "ui.go_rolling"
+msgstr "Đang chiêu mộ"
+
+#. Dock
+msgid "ui.go_extra"
+msgstr "Dư {n} đệ tử"
+
+#. Dock
+msgid "ui.stage.close"
+msgstr "Đóng"
+
+#. Dock
+msgid "ui.char.profile"
+msgstr "Hồ sơ"
+
+#. Dock
+msgid "ui.char.hp"
+msgstr "Máu"
+
+#. Dock
+msgid "ui.char.atk"
+msgstr "Công"
+
+#. Dock
+msgid "ui.char.range"
+msgstr "Tầm"
+
+#. Dock
+msgid "ui.char.slot_empty"
+msgstr "Còn học được một bị động nữa"
+
+#. Dock
+msgid "ui.unit.full"
+msgstr "Viên Mãn"
+
+#. Dock
+msgid "ui.unit.need"
+msgstr "còn {n} tu vi"
+
+#. Dock
+msgid "ui.roster.room"
+msgstr "Còn {n} chỗ"
+
+#. Dock
+msgid "ui.roster.khac"
+msgstr "{el} khắc"
+
+#. Dock
+msgid "ui.roster.extra"
+msgstr "Dư"
+
+#. Dock
+msgid "ui.roster.break"
+msgstr "Đột phá"
+
+#. Dock
+msgid "ui.roster.dmg"
+msgstr "Sát thương"
+
+#. Dock
+msgid "ui.roster.skills"
+msgstr "Kĩ năng: {list}"
+
+#. Dock
+msgid "ui.foes.title"
+msgstr "Yêu đợt này"
+
+#. Dock
+msgid "ui.foes.left"
+msgstr "Yêu còn lại {n}/{max}"
+
+#. Dock
+msgid "ui.foes.item"
+msgstr "{n} {enemy} ({el})"
+
+#. Dock
+msgid "ui.foes.win"
+msgstr "Thắng trận"
+
+#. Dock
+msgid "ui.foes.lose"
+msgstr "Thua trận"
+
+msgid "ui.aim.title"
+msgstr "Chọn đệ tử dùng đan"
+
+msgid "ui.aim.cancel"
+msgstr "Hủy"
+
+msgid "ui.aim.sub"
+msgstr "Bấm người trên sân hoặc thẻ ở hàng dưới."
+
+msgid "ui.aim.count"
+msgstr "{n} đệ tử dùng được, còn {pills} viên"
+
+msgid "ui.aim.ok"
+msgstr "Dùng được"
+
+msgid "ui.aim.no"
+msgstr "Chưa dùng được: {why}."
+
+msgid "ui.aim.kept"
+msgstr "Đan vẫn còn trong túi."
+
+msgid "ui.aim.is_full"
+msgstr "Đang Viên Mãn"
+
+msgid "ui.aim.past"
+msgstr "Đã {realm}"
+
+msgid "ui.aim.early"
+msgstr "Chưa {realm}"
+
+msgid "ui.aim.realm"
+msgstr "Cảnh giới"
+
+msgid "ui.aim.change"
+msgstr "{what}: {from} → {to}"
+
+msgid "ui.aim.then_passive"
+msgstr "Sau đó chọn một thẻ tuyệt kĩ và một công pháp."
+
+msgid "ui.aim.then_ult"
+msgstr "Sau đó chọn một thẻ tuyệt kĩ và một thần thông."
+
+msgid "ui.aim.then_full"
+msgstr "Đạt Viên Mãn, sẵn sàng đột phá."
+
+msgid "ui.bag.aim"
+msgstr "Chọn người"
+
+msgid "ui.bag.no_unit"
+msgstr "Chưa có đệ tử nào."
+
+msgid "ui.bag.no_full"
+msgstr "Chưa có đệ tử {realm} nào Viên Mãn."
+
+msgid "ui.bag.all_full"
+msgstr "Mọi đệ tử đang Viên Mãn."
+
+msgid "ui.aim.need"
+msgstr "Còn {n} tu vi"
+
+msgid "ui.char.passives"
+msgstr "Bị động {n}/{max}"
+
+msgid "ui.skill.from"
+msgstr "Kế thừa từ môn {sect}"

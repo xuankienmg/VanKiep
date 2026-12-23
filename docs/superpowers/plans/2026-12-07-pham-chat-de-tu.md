@@ -436,7 +436,7 @@ godot --headless --path godot --check-only -s res://scripts/ui/ui_board.gd
 godot --headless --path godot -s res://tests/audio_test.gd
 godot --path godot -s res://tests/shot.gd
 ```
-Expected: không lỗi parse; audio_test 0 FAIL (chỉ dùng âm có sẵn `unlock`, `recruit`). Mở ảnh `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\shot_*.png` màn chơi: vòng phẩm hiện dưới chân (nếu ảnh chụp không có đệ tử phẩm > 0, tạm đặt `Game.Q_WEIGHTS[3] = [0,0,0,100]` trong shot để thấy rồi bỏ).
+Expected: không lỗi parse; audio_test 0 FAIL (chỉ dùng âm có sẵn `unlock`, `recruit`). Mở ảnh `%APPDATA%\Godot\app_userdata\Cultivation Slots\shot_*.png` màn chơi: vòng phẩm hiện dưới chân (nếu ảnh chụp không có đệ tử phẩm > 0, tạm đặt `Game.Q_WEIGHTS[3] = [0,0,0,100]` trong shot để thấy rồi bỏ).
 
 - [ ] **Step 5: Commit**
 

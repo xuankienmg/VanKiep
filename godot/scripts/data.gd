@@ -1,5 +1,5 @@
 extends RefCounted
-## Dữ liệu tĩnh của Vận Kiếp — lấy từ van-kiep-dac-ta.md (bản 1 sơn môn).
+## Dữ liệu tĩnh của Cultivation Slots — lấy từ van-kiep-dac-ta.md (bản 1 sơn môn).
 
 const Txt = preload("res://scripts/text.gd")
 
@@ -47,6 +47,8 @@ const QUALITY := [
 	{"color": Color("b46cff")},
 	{"color": Color("ffc83d")},
 ]
+## Màu bậc chỉ số bẩm sinh (Game.stat_tier 1..5): trắng, lục, lam, tím, vàng.
+const STAT_TIER := [Color("ffffff"), Color("5fd45f"), Color("4fa3ff"), Color("b46cff"), Color("ffc83d")]
 ## Phẩm cổ vật (Phường Thị v2): 4 bậc đầu cùng màu phẩm đệ tử, Hỗn Độn chỉ từ thưởng boss.
 const RELIC_TIER := [
 	{"color": Color("9aa0a6")},
@@ -252,6 +254,9 @@ const TK_HOA := {
 	"dan.tu_linh": {"drain_k": 0.5},
 	"dan.nhuyen_can": {"amp": 0.15},
 }
+## Boss kháng mọi hiệu ứng xấu: choáng, chậm, độc, suy yếu, tăng sát thương nhận, san sát thương, thời gian khiêu khích
+## chỉ còn (1 − BOSS_RESIST). Hiệu ứng có số riêng cho boss (boss_dur, boss_stun, boss_push, boss_pull) đã giảm sẵn, không nhân thêm.
+static var BOSS_RESIST := 0.5
 ## Trần chung của các hiệu ứng "yêu nhận thêm % sát thương" (Nhuyễn Cân Thực Cốt; giai đoạn 3 thêm Kiếm Vực).
 const AMP_CAP := 0.35
 ## ---- Thẻ đột phá (Boon) — spec docs/superpowers/specs/2026-12-16-bi-dong-ba-canh-gioi-v2-design.md ----
@@ -622,6 +627,11 @@ static func wave_scale(w: int) -> Vector2:
 ## Pha ra trận của một nhóm trong WAVES (phần tử thứ 4, mặc định 0).
 static func group_phase(g: Array) -> int:
 	return int(g[3]) if g.size() > 3 else 0
+
+
+## Phần hiệu ứng xấu còn tác dụng lên yêu e (boss: 1 − BOSS_RESIST).
+static func effect_k(e) -> float:
+	return 1.0 - BOSS_RESIST if e.get("boss", false) else 1.0
 
 
 static func is_boss(type: String) -> bool:

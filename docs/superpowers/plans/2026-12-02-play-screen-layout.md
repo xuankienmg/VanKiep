@@ -532,7 +532,7 @@ Tạo `godot/tests/ui_shot.gd` (dùng tiếp ở các task sau):
 ```gdscript
 extends SceneTree
 ## Chụp các trạng thái màn chơi: godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd
-## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\).
+## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Cultivation Slots\).
 
 var main
 var f := 0
@@ -581,7 +581,7 @@ Chạy:
 & (Get-Command Godot_v4.7.2-stable_win64.exe).Source --path D:\projects\VanKiep\godot --resolution 1920x1080 -s res://tests/ui_shot.gd 2>&1 | Select-String "SCRIPT ERROR|Parse"
 ```
 
-Mở `ui_prep_none.png`, `ui_battle.png`, `ui_battle_end.png` trong `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Expected: sân rộng gần hết cột giữa; "⚔ VÀO TRẬN →" ở góc dưới phải sân; lúc giao chiến thấy cụm 1×/2×/4×/Bỏ qua ở góc đó; hết đợt thấy "Tiếp tục →". Bấm thử bằng tay trong game: kéo thả đệ tử vẫn rơi đúng chỗ con trỏ.
+Mở `ui_prep_none.png`, `ui_battle.png`, `ui_battle_end.png` trong `%APPDATA%\Godot\app_userdata\Cultivation Slots\`. Expected: sân rộng gần hết cột giữa; "⚔ VÀO TRẬN →" ở góc dưới phải sân; lúc giao chiến thấy cụm 1×/2×/4×/Bỏ qua ở góc đó; hết đợt thấy "Tiếp tục →". Bấm thử bằng tay trong game: kéo thả đệ tử vẫn rơi đúng chỗ con trỏ.
 
 - [ ] **Step 8: Checkpoint** — chạy `sim_test.gd` và `ui_test.gd`, đều `FAILS: 0`.
 
@@ -1194,7 +1194,7 @@ Ghi đè toàn bộ `godot/tests/ui_shot.gd` bằng:
 ```gdscript
 extends SceneTree
 ## Chụp các trạng thái màn chơi: godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd
-## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\).
+## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Cultivation Slots\).
 
 var main
 var f := 0
@@ -1266,10 +1266,10 @@ Expected `ui_dragging.png`: vùng xếp quân tô vàng, vạch "giữa sân", t
 $gw = (Get-Command Godot_v4.7.2-stable_win64.exe).Source
 & $gw --path D:\projects\VanKiep\godot --resolution 1920x1080 -s res://tests/ui_shot.gd 2>&1 | Select-String "SCRIPT ERROR|Parse"
 New-Item -ItemType Directory -Force D:\projects\VanKiep\output\2026-12-02_ui_layout\1920x1080 | Out-Null
-Copy-Item "$env:APPDATA\Godot\app_userdata\Vận Kiếp Demo\ui_*.png" D:\projects\VanKiep\output\2026-12-02_ui_layout\1920x1080
+Copy-Item "$env:APPDATA\Godot\app_userdata\Cultivation Slots\ui_*.png" D:\projects\VanKiep\output\2026-12-02_ui_layout\1920x1080
 & $gw --path D:\projects\VanKiep\godot --resolution 1280x720 -s res://tests/ui_shot.gd 2>&1 | Select-String "SCRIPT ERROR|Parse"
 New-Item -ItemType Directory -Force D:\projects\VanKiep\output\2026-12-02_ui_layout\1280x720 | Out-Null
-Copy-Item "$env:APPDATA\Godot\app_userdata\Vận Kiếp Demo\ui_*.png" D:\projects\VanKiep\output\2026-12-02_ui_layout\1280x720
+Copy-Item "$env:APPDATA\Godot\app_userdata\Cultivation Slots\ui_*.png" D:\projects\VanKiep\output\2026-12-02_ui_layout\1280x720
 ```
 
 Xem từng ảnh ở cả hai thư mục. Expected: không có chữ bị cắt, thanh dưới không tràn khỏi màn, sân không đè lên dải yêu triều hay thanh dưới.

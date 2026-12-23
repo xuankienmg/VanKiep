@@ -1254,7 +1254,7 @@ Run: test luật + test UI (`FAILS: 0`), rồi:
 & $G --quit-after 400 --resolution 1600x900 --path godot -s res://tests/shot.gd 2>&1 | Select-String "SCRIPT ERROR|Parse"
 ```
 
-Expected: không có `Parse Error` / lỗi từ `main.gd`. Mở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\shot_prep.png` và nhìn: cột trái có bàn quay, nút Khai quẻ, dưới là "Phường Thị" với 4 dòng hàng có nút giá, nút "Làm mới · 3◆", dòng "Túi đan (trống)". Không chồng chữ, không tràn ra ngoài cột.
+Expected: không có `Parse Error` / lỗi từ `main.gd`. Mở `%APPDATA%\Godot\app_userdata\Cultivation Slots\shot_prep.png` và nhìn: cột trái có bàn quay, nút Khai quẻ, dưới là "Phường Thị" với 4 dòng hàng có nút giá, nút "Làm mới · 3◆", dòng "Túi đan (trống)". Không chồng chữ, không tràn ra ngoài cột.
 
 - [ ] **Step 5: Thử tay**
 

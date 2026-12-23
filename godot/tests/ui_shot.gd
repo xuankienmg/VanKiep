@@ -1,10 +1,14 @@
 extends SceneTree
 ## Chụp các trạng thái màn chơi: godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd
+## Cuối cùng là bảng `scenes`: đội 1–12 người, dùng đan, Hồ sơ, từng bảng chọn, giao chiến 10 người. Đổi --resolution để xem tỉ lệ màn khác.
 ## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\).
 
 var main
 var f := 0
 var k
+var scenes: Array = [] # [tên ảnh, hàm dựng cảnh]; mỗi cảnh đợi SCENE_WAIT khung rồi chụp
+var scene_i := -1
+const SCENE_WAIT := 6
 
 
 func _initialize() -> void:
@@ -40,7 +44,7 @@ func _process(_d: float) -> bool:
 			main._set_dock_tab("bag")
 		26:
 			snap("tab_bag")
-			main._set_dock_tab("roster")
+			main._set_dock_tab("recruit")
 			main.G.sel = -1
 			main.render_play()
 			# giả lập đang kéo Kiếm tu lên thân Thể tu (viền sáng = sẽ hợp thành)
@@ -89,5 +93,112 @@ func _process(_d: float) -> bool:
 			main.do_reroll()
 		140:
 			snap("reroll_rolling") # chỉ cung được chọn đang nhảy hình
+			main.start_run()
+			_list_scenes()
+	if f > 140 and (f - 141) % SCENE_WAIT == 0:
+		if scene_i >= 0:
+			snap(scenes[scene_i][0])
+		scene_i += 1
+		if scene_i >= scenes.size():
 			return true
+		scenes[scene_i][1].call()
+		main.render_play()
 	return false
+
+
+## Đội n người đủ môn, phẩm và tu vi khác nhau.
+func team(n: int) -> void:
+	var G = main.G
+	G.units.clear()
+	for i in n:
+		var u = G.make_unit(["the", "kiem", "loi", "dan"][i % 4])
+		u.q = i % 4
+		u.pts = 1 + i % 4
+		G.units.append(u)
+		G.place(u.id, 5.0 - i % 5, float(i % 3))
+	G.sel = -1
+
+
+func bag(ids: Array) -> void:
+	main.G.shop.bag = ids.map(func(id): return {"id": id})
+
+
+## Đệ tử thứ hai (Kiếm tu) với lượt thẻ đột phá cho sẵn.
+func boon(realm: int, kind: String, choice: Array) -> void:
+	team(5)
+	var u = main.G.units[1]
+	u.realm = realm
+	u.boons = [{"kind": kind, "realm": realm}]
+	u.tk = "kiem.dai_canh"
+	u.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}] if realm == 2 else []
+	u.choice = choice
+
+
+## Chạy sau khi render_play dựng xong (thanh cuộn cần một khung để biết chiều dài).
+func _late(cb: Callable) -> void:
+	await process_frame
+	await process_frame
+	cb.call()
+
+
+func _list_scenes() -> void:
+	var VK = main.VK
+	for n in [1, 5, 7, 8, 10, 12]:
+		scenes.append(["team_%d" % n, team.bind(n)])
+	scenes.append_array([
+		["aim", func():
+			team(10)
+			main.G.set_pts(main.G.units[1], 5)
+			bag(["truc_co_dan", "tay_tuy_dan"])
+			main._aim_start("truc_co_dan")],
+		["profile", func():
+			team(5)
+			var u = main.G.units[1]
+			u.realm = 1
+			u.tk_buffs = [{"id": "cd", "realm": 1}]
+			u.skills = {}
+			for id in VK.PASSIVES.keys().filter(func(id): return String(id).begins_with("kiem.")).slice(0, 4) + ["loi.a"]:
+				u.skills[id] = 1
+			main.G.sel = u.id
+			main.side = "char"],
+		["profile_scroll", func(): _late(func(): main.char_scroll.scroll_vertical = 9999)],
+		["pick_tk", func():
+			main.side = ""
+			boon(1, "tk", ["tkh", "tkb:crit", "tks:kiem.luu_tinh"])],
+		["pick_passive", boon.bind(1, "pas", ["kiem.lang_ba", "kiem.thanh_lien", "kiem.tru_tien"])],
+		["pick_ult", boon.bind(2, "pas", VK.SECT_ULTS["kiem"].map(func(id): return "ult:" + id))],
+		["pick_buff_replace", func():
+			boon(2, "tk", ["tkh", "tkb:crit"])
+			main.render_play()
+			main.pick_drop = "tkb:crit"],
+		["pick_swap", func():
+			team(5)
+			var u = main.G.units[1]
+			u.skills = {}
+			for id in VK.PASSIVES.keys().filter(func(id): return String(id).begins_with("kiem.")).slice(0, 5):
+				u.skills[id] = 1
+			u.swap = [["dan.a", 1]]],
+		["pick_encounter", func():
+			team(5)
+			main.G.encounter = {"uid": main.G.units[1].id, "options": ["kiem.dai_canh", "kiem.luc_mach"]}],
+		["pick_relic", func():
+			main.G.encounter = {}
+			main.G.wave = 11
+			main.G.shop.relic_offer = main.Shop.items().keys().filter(func(id): return main.Shop.item(id).get("kind", "") == "co_vat").slice(0, 4)
+			main.G.phase = "relic_pick"],
+		["battle_10", func():
+			main.G.shop.relic_offer = []
+			main.G.phase = "prep"
+			team(10)
+			preload("res://scripts/game.gd").MAX_UNITS_BASE = 10
+			main.start_battle()
+			_late(func(): # khung phải và dock vào chỗ ngay, khỏi chụp lúc đang trượt
+				for i in 40:
+					main.bview.battle.step()
+				main._slide_stage(false, true)
+				main.dock_tween.kill()
+				main._place_dock(1.0))],
+		["battle_10_profile", func():
+			main._pick_unit(main.G.units[1].id)
+			_late(func(): main._slide_stage(true, true))],
+	])

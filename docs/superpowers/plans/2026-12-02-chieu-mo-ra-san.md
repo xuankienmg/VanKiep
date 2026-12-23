@@ -828,7 +828,7 @@ Expected:
 
 - [ ] **Step 8: Xem ảnh chụp**
 
-Ảnh nằm ở `%APPDATA%/Godot/app_userdata/Vận Kiếp Demo/shot_*.png`.
+Ảnh nằm ở `%APPDATA%/Godot/app_userdata/Cultivation Slots/shot_*.png`.
 - `shot_summon.png`: thấy trận pháp màu linh căn ở chân đệ tử mới, cột sáng đang lên.
 - `shot_recruit.png`: cột trái chỉ còn bàn quay, thanh trên có "Trên sân: N đệ tử".
 - `shot_prep.png`: đệ tử mới hiện đủ.

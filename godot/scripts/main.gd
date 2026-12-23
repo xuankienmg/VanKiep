@@ -1,5 +1,5 @@
 extends "res://scripts/ui/ui_admin.gd"
-## Giao diện Vận Kiếp: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
+## Giao diện Cultivation Slots: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
 ## Mã từng màn nằm ở scripts/ui/ (chuỗi kế thừa, cùng chung trạng thái); file này chỉ khởi động và nhịp khung.
 
 
@@ -26,15 +26,19 @@ func _ready() -> void:
 	add_child(pointer_layer)
 	pointer_layer.add_child(preload("res://scripts/ui/ink_pointer.gd").new())
 	bview.sfx = sfx
+	if run_path == "" and get_tree().current_scene == self: # test dựng main bằng tay thì không đụng ván của người chơi
+		run_path = "user://profile_run.dat"
+	if run_path != "":
+		G = RunSave.read(run_path)
+		if G != null:
+			_bind_run()
 	show_screen("home")
 
 
 func _process(_d: float) -> void:
 	sfx.combat = screen == "play" and bview.battle != null and bview.battle.over == ""
-	if screen == "play" and btn_go != null and btn_go.visible:
-		var dragging := get_viewport().gui_is_dragging()
-		btn_go.modulate.a = 0.0 if dragging else 1.0
-		btn_go.mouse_filter = MOUSE_FILTER_IGNORE if dragging else MOUSE_FILTER_STOP
+	if not sfx.combat:
+		preload("res://scripts/cutout_rig.gd").warm_next() # dựng sẵn rối xương đệ tử, mỗi khung một môn (chỉ lúc chưa giao chiến)
 	if rolling and roll_t > -100.0:
 		_roll_process(_d)
 	if screen == "play" and G != null and bview.battle != null:
@@ -43,7 +47,7 @@ func _process(_d: float) -> void:
 		strip_t -= _d
 		if strip_t <= 0.0:
 			strip_t = 0.25
-			_render_wave_strip()
-			_render_roster() # máu trên thẻ đội hình
-			if dock_tab == "stats":
+			_render_foes()
+			_tick_roster() # máu trên thẻ đội hình
+			if side == "stats":
 				_render_stats() # sát thương cập nhật theo trận

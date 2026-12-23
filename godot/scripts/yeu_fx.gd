@@ -39,8 +39,6 @@ const EXTENT := {9: Vector2(596, 570), 10: Vector2(220, 300), 11: Vector2(430, 4
 const DEMO_W := {"lang_vuong": 264.0, "ho_vuong": 260.0, "huyen_quy": 268.0, "thi": 158.0, "vu": 167.0}
 ## Thời lượng hiển thị kéo dài (chỉ để vẽ) cho chiêu sim ghi ngắn.
 const EXT_LIFE := {"thi_boom": 0.9, "vu_heal": 0.9, "claw": 0.65, "enemy_bolt": 0.8, "dia_chan": 3.0} # dia_chan: vết cháy đất nứt tắt hẳn ở ~2,9 s
-## Tụ khí Huyết Lang Quang sống thêm ngần này giây (chỉ vẽ) để không hở một khung trước khi vfx phun (bước sim 0,1 s) tới.
-const CHARGE_PAD := 0.12
 
 var view
 var items: Array = []
@@ -88,8 +86,6 @@ static func u_of(v) -> float:
 			return age - 0.2
 		"huyet_trao":
 			return age - 0.1
-		"lang_charge":
-			return age - float(v.max) + float(v.get("pad", 0.0))
 		"vi_phong":
 			return age - 0.25
 		"ho_hieu_lenh":
@@ -157,8 +153,13 @@ func update() -> void:
 			if e.alive and e.boss and String(e.get("s2", "")) == "dia_chan" and float(e.get("s2_c", 0.0)) > 0.0:
 				var it := _caster(15, e.pos, e.row, String(e.type), -float(e.s2_c))
 				items.append(it)
-	if items.any(func(x): return String(x.get("kind", "")) == "lang_beam"): # phun rồi: bỏ phần đệm của tụ khí
-		items = items.filter(func(x): return String(x.get("kind", "")) != "lang_charge")
+			# Huyết Lang Quang đang tụ khí: theo bộ đếm beam_c của boss, không theo tuổi vfx — boss bị choáng thì bộ đếm dừng,
+			# vfx chạy tiếp sẽ phun tia giả trước tia thật.
+			if e.alive and e.boss and float(e.get("beam_c", 0.0)) > 0.0:
+				var it := _item({"kind": "lang_charge", "from": e.pos, "fr": e.row}, minf(view._beam_u(e), -0.001))
+				if not it.is_empty():
+					it.kind = "lang_charge"
+					items.append(it)
 	_place_veils()
 	_place_impacts()
 	_place_claws()

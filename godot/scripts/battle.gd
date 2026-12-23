@@ -14,7 +14,7 @@ const Actives = preload("res://scripts/actives.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 3.8 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2; 2026-12-21: 4,2 → 3,8)
-static var ENEMY_DMG_MULT := 1.15 # 2026-12-08: 1 → 1,1 → 1,2; 2026-12-11: 1,2 → 1,26; 2026-12-21: 1,26 → 1,15
+static var ENEMY_DMG_MULT := 1.2 # 2026-12-08: 1 → 1,1 → 1,2; 2026-12-11: 1,2 → 1,26; 2026-12-21: 1,26 → 1,15; 2026-12-23: 1,15 → 1,2
 ## Hệ số riêng cho boss (nhân thêm sau ENEMY_*_MULT): boss không được nhân số lượng theo đợt nên tụt sau yêu thường.
 static var BOSS_HP_MULT := 2.2 # 2026-12-07: 1 → 2; 2026-12-08: 2 → 2,2
 static var BOSS_DMG_MULT := 1.65 # 2026-12-07: 1 → 1,5; 2026-12-08: 1,5 → 1,65
@@ -345,7 +345,7 @@ func _vu_heal() -> void:
 ## Sát thương thật yêu e nhận từ d (Huyền Giáp giảm SHELL_CUT; Nhuyễn Cân Thực Cốt tăng, trần VK.AMP_CAP).
 ## Mọi nguồn gây sát thương lên yêu đi qua đây.
 func enemy_dmg(e, d: float) -> float:
-	d *= 1.0 + minf(VK.AMP_CAP, Actives.amp(e) + Actives.mark_amp(e) + float(e.get("kv", 0.0))) # Nhuyễn Cân + Ấn Hồn + Kiếm Vực, trần chung
+	d *= 1.0 + minf(VK.AMP_CAP, Actives.amp(e) + Actives.mark_amp(e) + float(e.get("kv", 0.0))) * VK.effect_k(e) # Nhuyễn Cân + Ấn Hồn + Kiếm Vực, trần chung; boss kháng
 
 	return d * (1.0 - SHELL_CUT) if float(e.get("shell_t", 0.0)) > 0.0 else d
 
@@ -1009,7 +1009,7 @@ func step() -> void:
 			continue
 		var tu = _enemy_target(e, alive_u)
 		if tu != null:
-			var factor: float = ((1.0 - e.slow_amt) if e.slow_t > 0.0 else 1.0) * (1.0 - Actives.weak(e))
+			var factor: float = ((1.0 - e.slow_amt * VK.effect_k(e)) if e.slow_t > 0.0 else 1.0) * (1.0 - Actives.weak(e))
 			if e.ai != "": # yêu đánh xa (Hắc Nha, Yêu Vu): đứng ở mép tầm, không áp sát
 				approach(e, tu, e.sp * factor, float(e.range) - 0.1)
 			else:

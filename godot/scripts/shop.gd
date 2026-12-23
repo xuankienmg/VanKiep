@@ -244,9 +244,13 @@ func _relic_ok(id: String, sect_only := false) -> bool:
 	return s == "" or not mods.get("shop_relic_sect", false) or team_sects.has(s)
 
 
+## Cổ vật có nên bày / tặng không. Cổ vật riêng của môn chưa mở trong Cây Truyền Thừa (Ngự Thú, Trận Đạo, Khôi Lỗi): không.
 ## Luyện Hư Đỉnh thừa khi cây đã đưa khí vận về sàn 1 lần trượt (Khí Vận Hanh Thông): không bày, không tặng —
 ## trừ khi đang có món ghép cặp với nó (cặp vẫn cho hiệu ứng riêng).
 func relic_useful(id: String) -> bool:
+	var s := Relics.sect_of(id)
+	if s != "" and not VK.available_sects(mods).has(s):
+		return false
 	if int(mods.get("qi_need_add", 0)) >= 0 or not item(id).effects.any(func(e): return e.stat == "qi_need_minus"):
 		return true
 	return relics.matches_owned(id)

@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_tree.gd"
 ## Màn tổng kết + lớp phủ hộp thoại.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_stage → ui_dock → ui_play → ui_admin → main).
 
 
 # ================= TỔNG KẾT =================
@@ -111,7 +111,7 @@ func render_result() -> void:
 	foot.add_child(back)
 
 
-# ================= OVERLAY (chọn pháp bảo) =================
+# ================= CẢNH ĐỘT PHÁ, HÌNH VÀ SỐ LIỆU KĨ NĂNG =================
 const RealmReveal = preload("res://scripts/ui/realm_reveal.gd")
 var realm_reveal: RealmReveal
 
@@ -122,7 +122,6 @@ func _celebrate_breakthrough(u: Dictionary) -> void:
 		bview.add_child(realm_reveal)
 		realm_reveal.finished.connect(_render_overlay)
 	G.sel = u.id
-	dock_tab = "roster"
 	bview.summon_fx.show_unit(u.id)
 	bview.banner_t = 0.0
 	realm_reveal.begin(u, sfx.low_flash)
@@ -130,161 +129,26 @@ func _celebrate_breakthrough(u: Dictionary) -> void:
 	render_play()
 	var index: int = G.units.find(u)
 	if index >= 0:
-		var scroll := roster_row.get_parent() as ScrollContainer
-		scroll.ensure_control_visible.call_deferred(roster_row.get_child(index))
+		roster_scroll.ensure_control_visible.call_deferred(roster_row.get_child(index))
 
 
+## Lớp phủ giữa màn: chặn thao tác khi diễn cảnh đột phá, rồi hiện bảng nâng cấp 3 thẻ (ui_pick.gd `_render_mid`).
 func _build_overlay() -> void:
 	overlay = full(Control.new())
 	overlay.visible = false
 	add_child(overlay)
+	mid = full(Control.new())
+	mid.mouse_filter = MOUSE_FILTER_IGNORE
+	mid.visible = false
+	overlay.add_child(mid)
 	var dim := full(ColorRect.new())
-	dim.color = Color(0, 0, 0, 0.65)
-	overlay.add_child(dim)
+	dim.color = Color(0.02, 0.06, 0.06, 0.72)
+	mid.add_child(dim)
 	var cc := full(CenterContainer.new())
-	overlay.add_child(cc)
-	var mp := PanelContainer.new()
-	mp.add_theme_stylebox_override("panel", box(C_PANEL, C_GOLD, 1, 12, 20))
-	mp.custom_minimum_size.x = 540
-	cc.add_child(mp)
-	modal_box = VBoxContainer.new()
-	modal_box.add_theme_constant_override("separation", 8)
-	mp.add_child(modal_box)
-
-
-## Bảng chọn bị động: Trúc Cơ (`choice`) trước, rồi giữ/thay khi đã đủ bị động (`swap`); hiện lần lượt từng đệ tử,
-## không hiện khi đang quay/trong trận.
-func _render_overlay() -> void:
-	clear(modal_box)
-	overlay.visible = false
-	overlay.modulate.a = 1.0
-	if G == null or screen != "play" or bview.battle != null or rolling:
-		return
-	if G.phase == "relic_pick":
-		overlay.visible = _render_relic_pick()
-		return
-	if G.phase != "prep":
-		return
-	if realm_reveal != null and realm_reveal.visible:
-		# Giữ lớp chặn thao tác, đợi hiệu ứng trên sân xong mới hiện bảng chọn.
-		overlay.modulate.a = 0.0
-		overlay.visible = true
-		return
-	if not G.encounter.is_empty():
-		var candidate = G.get_unit(G.encounter.uid)
-		if candidate != null:
-			overlay.visible = true
-			_render_encounter(candidate)
-			return
-		G.encounter = {}
-	var ids: Array = G.pending_choice_ids()
-	if ids.is_empty():
-		overlay.visible = _render_relic_pick() or _render_merchant() # thưởng boss chọn cổ vật; Thương Nhân Thần Bí ghé: bảng hàng giữa màn
-		return
-	var uid: int = ids[0]
-	var u = G.get_unit(uid)
-	overlay.visible = true
-	if u.choice.is_empty():
-		if u.get("swap", []).is_empty(): # chỉ còn lượt chưa rút (không xảy ra trong luồng thường)
-			overlay.visible = false
-			return
-		_render_swap(u)
-		return
-	var head: Dictionary = Game.boon_head(u)
-	if String(head.get("kind", "")) == "tk":
-		_render_tk_boon(u, head)
-		return
-	var two_step := not head.is_empty() # còn lượt tuyệt kĩ đứng trước: đây là bước 2/2
-	if int(head.get("realm", 1)) >= 2:
-		_render_ult_boon(u, two_step)
-		return
-	var cards := _skill_row(u, Txt.t("ui.pick.passive_title"), Txt.t("ui.pick.step2" if two_step else "ui.pick.step", {"realm": VK.realm_name(1)}))
-	for sid in u.choice:
-		var skill_id: String = sid
-		var p: Dictionary = VK.PASSIVES[skill_id]
-		var tag := Txt.t("ui.pick.tag_el", {"el": VK.el_name(p.element)}) if p.tier == "truc_co_hanh" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
-		var pv: int = Game.choice_ver(u)
-		var b := btn("", func():
-			G.choose_passive(uid, skill_id, pv)
-			sfx.play("unlock")
-			render_play())
-		cards.add_child(_passive_card(u, b, skill_id, tag, Txt.t("ui.pick.learn"), u.choice.size()))
-	if G.can_reroll_offer(uid): # ◇ Tái Ngộ: rút lại bảng chọn, 1 lần mỗi ván
-		var rr := btn(Txt.t("ui.pick.reoffer"), func():
-			G.reroll_offer(uid)
-			render_play())
-		rr.add_theme_color_override("font_color", C_GOLD)
-		modal_box.add_child(rr)
-
-
-## Lượt bị động Kết Đan: chọn 1 trong 3 thần thông của môn (thẻ "ult:<id>", spec v2 §5.1).
-func _render_ult_boon(u, two_step: bool) -> void:
-	var uid: int = int(u.id)
-	var cards := _skill_row(u, Txt.t("ui.pick.ult_title"), Txt.t("ui.pick.step2" if two_step else "ui.pick.step", {"realm": VK.realm_name(2)}))
-	for card in u.choice:
-		var cid: String = card
-		var uv: int = Game.choice_ver(u)
-		var b := btn("", func():
-			G.choose_passive(uid, cid, uv)
-			sfx.play("unlock")
-			render_play())
-		cards.add_child(_ult_card(cid.substr(4), b))
-
-
-func _ult_card(id: String, pick: Button) -> Control:
-	var d: Dictionary = VK.ULTS[id]
-	return _choice_card(pick, VK.ult_name(id), Txt.t("ui.skill.ult"), C_GOLD, _skill_art(id),
-		VK.sect_name(d.sect), _skill_values(VK.ult_desc(id)), Txt.t("ui.pick.learn"), 368, false, true)
-
-
-## Lượt tuyệt kĩ của thẻ đột phá: Tăng lực / Đổi chiêu (spec 2026-12-16-bi-dong-ba-canh-gioi-v2, giai đoạn 1).
-func _render_tk_boon(u, head: Dictionary) -> void:
-	var uid: int = u.id
-	var realm := int(head.realm)
-	var ver: int = Game.choice_ver(u) # gửi kèm khi chọn: bảng đã đổi (nhấn kép, thẻ cũ) thì Game từ chối
-	var tk := Actives.unit_tk(u)
-	var own: Array = Actives.unit_buffs(u)
-	var name_now := Actives.unit_tk_name(u)
-	var can_switch: bool = u.choice.any(func(c): return String(c).begins_with("tks:"))
-	var title := Txt.t("ui.pick.upgrade_or_switch" if can_switch else "ui.pick.upgrade", {"skill": name_now})
-	var info := Txt.t("ui.pick.step1", {"realm": VK.realm_name(realm)})
-	if not own.is_empty():
-		info += "   |   " + Txt.t("ui.pick.using", {"list": Txt.list(own.map(func(b): return Actives.buff_name(b)))})
-	var cards := _skill_row(u, title, info)
-	var picked := [false] # khoá sau lần nhấn đầu (chống nhấn kép)
-	for c in u.choice:
-		var card: String = c
-		var b := btn("", func():
-			if picked[0]:
-				return
-			if Game.needs_replace(u, card): # đủ ô buff: chọn buff cũ để thay trước
-				_render_buff_replace(u, card, ver)
-				return
-			picked[0] = true
-			G.pick_boon(uid, card, "", ver)
-			sfx.play("unlock")
-			render_play())
-		var buff := card.begins_with("tkb:")
-		var change := card.begins_with("tks:")
-		var id := card.substr(4).get_slice("+", 0)
-		var target := id if change else tk
-		var accent := C_GOLD if buff else Color("88d5ff" if change else "d7a4ff")
-		var preview := _buff_comparison(u, id) if buff else _transform_comparison(u, card, realm)
-		var detail: String = preview.detail
-		var action := Txt.t("ui.pick.switch" if change else "ui.pick.transform")
-		if buff:
-			action = Txt.t("ui.pick.choose_drop" if Game.needs_replace(u, card) else "ui.pick.do_upgrade")
-			if Game.needs_replace(u, card):
-				detail += "\n\n" + Txt.t("ui.pick.estimate")
-		b.accessibility_description = _stat_tags.sub(preview.sub + "\n" + detail, "", true)
-		var art := _skill_art(id) if buff else _cast_image(u, target, card == "tkh")
-		cards.add_child(_choice_card(b, preview.title, preview.badge, accent, art, preview.sub, detail, action, 398, false, buff))
-	if G.can_reroll_offer(uid):
-		var rr := btn(Txt.t("ui.pick.reoffer"), func():
-			G.reroll_offer(uid)
-			render_play())
-		rr.add_theme_color_override("font_color", C_GOLD)
-		modal_box.add_child(rr)
+	mid.add_child(cc)
+	mid_box = VBoxContainer.new()
+	mid_box.add_theme_constant_override("separation", 8)
+	cc.add_child(mid_box)
 
 
 func _transform_comparison(u, card: String, realm: int) -> Dictionary:
@@ -330,57 +194,6 @@ func _buff_comparison(u, added: String, removed := "", compare := true) -> Dicti
 		"sub": Txt.t("ui.skill.level_cd", {"level": level, "cd": _skill_values(pair[1].cd, base.cd, -1)}),
 		"detail": ("" if added == "lv" else _skill_values(intro) + "\n\n") + timing + _skill_values(pair[1].detail, base.detail, 1),
 	}
-
-
-## Thẻ Tăng lực khi đã đủ ô buff: chọn buff cũ để thay (hoặc quay lại bảng thẻ).
-func _render_buff_replace(u, card: String, ver: int) -> void:
-	clear(modal_box)
-	var uid: int = int(u.id)
-	var nb := card.substr(4)
-	var tk := Actives.unit_tk(u)
-	var cards := _skill_row(u, Txt.t("ui.pick.drop_title", {"buff": Actives.buff_name(nb)}), Actives.unit_tk_name(u) + " · " + _buff_title(nb, tk))
-	var picked := [false]
-	for ob in Actives.unit_buffs(u):
-		var old: String = ob
-		var b := btn("", func():
-			if picked[0]:
-				return
-			picked[0] = true
-			G.pick_boon(uid, card, old, ver)
-			sfx.play("unlock")
-			render_play())
-		var preview := _buff_comparison(u, nb, old)
-		cards.add_child(_choice_card(b, Txt.t("ui.pick.drop", {"buff": Actives.buff_name(old)}), Txt.t("ui.pick.in_use"), Color("ffa891"), _skill_art(old),
-			preview.sub, preview.detail, Txt.t("ui.pick.trade_for", {"buff": Actives.buff_name(nb)}), 368, false, true))
-	var back := btn(Txt.t("ui.pick.back"), func(): _render_overlay())
-	back.add_theme_color_override("font_color", C_GOLD)
-	modal_box.add_child(back)
-
-
-func _skill_row(u, title: String, detail := "") -> HBoxContainer:
-	var h := heading(title, 23)
-	h.add_theme_font_override("font", caps_font)
-	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_box.add_child(h)
-	var info := label(Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}) + ("   |   " + detail if detail else ""), 15)
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	modal_box.add_child(info)
-	var cards := HBoxContainer.new()
-	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	cards.add_theme_constant_override("separation", 14)
-	modal_box.add_child(cards)
-	return cards
-
-
-## Thẻ bị động: hiệu ứng ở bậc theo cảnh giới hiện tại của u (kĩ năng không còn cấp riêng).
-func _passive_card(u, b: Button, id: String, tag: String, action: String, count: int) -> Control:
-	var art := _skill_art(id)
-	var realm := int(u.realm)
-	var lv := Passives.realm_lv(realm)
-	b.tooltip_text = Passives.tooltip(id, realm)
-	return _choice_card(b, Game.skill_name(id), tag, Color("8ce0c2"), art, VK.realm_name(realm),
-		_skill_values(Passives.summary(id, lv, Passives.stat_active(u, id) if u.skills.has(id) else true)), action, mini(368, int(1260.0 / count)), false, true)
 
 
 # Thứ tự từng hàng trong bộ tranh, độc lập với thứ tự dữ liệu cân bằng.
@@ -466,36 +279,6 @@ const ENCOUNTER_COLORS := {
 }
 
 
-func _render_encounter(u: Dictionary) -> void:
-	var title := heading(Txt.t("ui.encounter.title"), 26)
-	title.add_theme_font_override("font", caps_font)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_box.add_child(title)
-	var info := label(Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q), "el": VK.el_name(u.el)}), 17, VK.QUALITY[u.q].color.lightened(0.35))
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_box.add_child(info)
-	var cards := HBoxContainer.new()
-	cards.add_theme_constant_override("separation", 18)
-	modal_box.add_child(cards)
-	for option in G.encounter.options:
-		cards.add_child(_encounter_card(u, option, cards.get_child_count() == 1))
-
-
-func _encounter_card(u: Dictionary, tk: String, right: bool) -> Control:
-	var run_g = G
-	var uid: int = u.id
-	var kind: String = VK.ACTIVES[tk].kind
-	var tag := [Txt.t_or("ui.encounter.type." + kind, "ui.encounter.type.default"), ENCOUNTER_COLORS.get(kind, "efd695")]
-	var pick := btn("", func():
-		if G == run_g and G.choose_encounter(uid, tk):
-			sfx.play("summon_win")
-			render_play()
-			bview.show_banner(Txt.t("ui.encounter.got", {"skill": Actives.tk_name(tk)}), C_GOLD, 1.4))
-	pick.accessibility_name = Txt.t("ui.encounter.pick_name", {"sect": VK.sect_name(u.sect), "skill": Actives.tk_name(tk)})
-	return _choice_card(pick, Actives.tk_name(tk), tag[0], Color(tag[1]), _cast_image(u, tk),
-		Txt.t("ui.encounter.cd", {"n": Actives.num(Actives.cd(tk, 1))}), _skill_values(Actives.effect_text(tk, 1)), Txt.t("ui.encounter.pick"), 372, right, false, 228)
-
-
 func _cast_image(u: Dictionary, tk: String, preview_hoa := false) -> Texture2D:
 	var key := tk.replace(".", "_")
 	# Khi đổi chiêu, đệ tử đã Hoá vẫn giữ Hoá trên chiêu mới.
@@ -563,24 +346,22 @@ func _skill_values(value: String, previous := "", better_direction := 0) -> Stri
 	return out + value.substr(start)
 
 
-func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, image: Texture2D,
-		sub: String, description: String, action_text: String, width: int, right := false, illustration := false, art_height := 190) -> Control:
-	var compact := width < 290
+## Thẻ kĩ năng dọc: hiện khi rê chuột (dock, Hồ sơ), và là thân của thẻ nâng cấp giữa màn.
+func _preview_card(name_text: String, tag: String, accent: Color, image: Texture2D, sub: String, description: String,
+		illustration := false, width := 484.0, art_height := 214.0) -> Control:
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size.x = width
-	frame.add_theme_stylebox_override("panel", box(Color("211c18"), C_LINE, 1, 10, 4))
+	frame.add_theme_stylebox_override("panel", box(Color("12302e"), Color("a9843f"), 1, 4, 4))
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 9)
 	frame.add_child(body)
 	var art := Control.new()
-	art.custom_minimum_size.y = 155 if compact else art_height
-	if _is_cast_art(image):
-		# Tranh toàn cảnh có mục tiêu ở cả hai mép, kể cả trên thẻ Cơ Duyên hẹp.
-		var inner_width := width - frame.get_theme_stylebox("panel").get_minimum_size().x
-		art.custom_minimum_size.y = ceilf(inner_width * image.get_height() / image.get_width())
+	art.custom_minimum_size.y = art_height
+	if _is_cast_art(image): # tranh toàn cảnh có mục tiêu ở cả hai mép
+		art.custom_minimum_size.y = ceilf((width - 8.0) * image.get_height() / image.get_width())
 	art.clip_contents = true
 	body.add_child(art)
-	_draw_skill_art(art, image, accent, right, illustration)
+	_draw_skill_art(art, image, accent, false, illustration)
 	var badge := label(tag, 12, accent)
 	badge.add_theme_stylebox_override("normal", box(Color("181515ed"), accent.darkened(0.35), 1, 6, 6))
 	if _is_cast_art(image):
@@ -589,10 +370,10 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	else:
 		art.add_child(badge)
 		badge.position = Vector2(9, 9)
-	var title := heading(name_text, 17 if compact else 20)
+	var title := heading(name_text, 20)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title.custom_minimum_size.y = 46 if compact else 30
+	title.custom_minimum_size.y = 30
 	title.add_theme_font_override("font", caps_font)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(title)
@@ -601,50 +382,10 @@ func _choice_card(pick: Button, name_text: String, tag: String, accent: Color, i
 	cooldown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cooldown.visible = not sub.is_empty()
 	body.add_child(cooldown)
-	var desc := rich(description, 13 if compact or pick == null else 14)
+	var desc := rich(description, 13)
 	desc.add_theme_color_override("default_color", C_TEXT)
 	desc.add_theme_stylebox_override("normal", box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0, 12))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size.y = 140 if pick != null else 0
 	desc.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(desc)
-	if pick == null: # Thẻ xem nhanh trong panel Nhân vật
-		return frame
-	var action := heading(action_text, 16 if compact else 18)
-	action.add_theme_font_override("font", caps_font)
-	action.add_theme_color_override("font_color", Color("fff1c9"))
-	action.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	action.add_theme_stylebox_override("normal", skin("btn_red", 20, 12, box(Color("742816"), C_GOLD, 1, 6, 12)))
-	body.add_child(action)
-	# Một nút phủ trọn thẻ để ảnh, lời mô tả và nút chọn cùng nhận thao tác.
-	if pick.accessibility_name.is_empty():
-		pick.accessibility_name = action_text + " · " + name_text
-	pick.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	pick.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	for state in ["hover", "focus", "pressed"]:
-		pick.add_theme_stylebox_override(state, box(Color(accent, 0.09 if state == "pressed" else 0.035), accent, 2, 8, 0))
-	frame.add_child(pick)
 	return frame
-
-
-## Đã đủ Game.MAX_PASSIVES bị động mà có bị động mới: giữ nguyên, hoặc chọn 1 bị động cũ để thay.
-func _render_swap(u) -> void:
-	var uid: int = u.id
-	var e: Array = u.swap[0]
-	var new_id: String = e[0]
-	var cards := _skill_row(u, Txt.t("ui.pick.swap_title", {"skill": Game.skill_name(new_id)}),
-		Passives.summary(new_id, Passives.realm_lv(int(u.realm)), true))
-	var keep := btn(Txt.t("ui.pick.swap_keep", {"skill": Game.skill_name(new_id)}), func():
-		G.resolve_swap(uid, "")
-		render_play())
-	keep.custom_minimum_size.y = 40
-	modal_box.add_child(keep)
-	for sid in u.skills:
-		var old_id: String = sid
-		var b := btn("", func():
-			G.resolve_swap(uid, old_id)
-			sfx.play("unlock")
-			render_play())
-		cards.add_child(_passive_card(u, b, old_id,
-			Txt.t("ui.pick.owned" if Passives.stat_active(u, old_id) else "ui.pick.owned_inherited"),
- Txt.t("ui.pick.swap_this"), u.skills.size()))

@@ -96,7 +96,7 @@ func _init() -> void:
 			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	check(View.BOSS_FX.values().all(func(x): return x.get("custom", false)), "Chiêu boss vẽ tay theo Yêu Thú v3 (yeu_fx.gd), không phát sheet boss_*")
 	check(ResourceLoader.exists(YeuFx.SPIRIT) and ResourceLoader.exists(YeuFx.QI), "Có shader hồn khí / dải khí yêu thú")
-	for kind in ["thi_boom", "vu_heal", "huyet_trao", "lang_charge", "lang_beam", "vi_phong", "ho_hieu_lenh", "dia_chan", "huyen_giap"]:
+	for kind in ["thi_boom", "vu_heal", "huyet_trao", "lang_beam", "vi_phong", "ho_hieu_lenh", "dia_chan", "huyen_giap"]:
 		check(not is_nan(YeuFx.u_of({"kind": kind, "life": 0.3, "max": 0.5})), "Kĩ năng yêu %s có nhịp vẽ Yêu Thú v3" % kind)
 	check(ResourceLoader.exists(YeuFx.IMPACT), "Có shader vệt trúng đánh thường yêu")
 	check(ResourceLoader.exists(YeuFx.CLAW) and ResourceLoader.exists(YeuFx.FAULT), "Có shader vệt móng Huyết Trảo v3 và đất nứt Địa Chấn v3")

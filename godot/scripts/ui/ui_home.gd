@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_base.gd"
 ## Màn hình chính.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_stage → ui_dock → ui_play → ui_admin → main).
 
 
 # ================= MÀN HÌNH CHÍNH =================
@@ -40,7 +40,7 @@ func _build_home() -> void:
 	seal.add_child(label("劫", 40, Color(0.96, 0.9, 0.81)))
 	seal.size_flags_vertical = SIZE_SHRINK_CENTER
 	title_row.add_child(seal)
-	var t := label(Txt.t("ui.home.title"), 76, C_GOLD)
+	var t := label(Txt.t("ui.home.title"), 60, C_GOLD)
 	t.add_theme_font_override("font", logo_font)
 	t.add_theme_constant_override("outline_size", 10)
 	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
@@ -53,12 +53,21 @@ func _build_home() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size.y = 40
 	v.add_child(sp)
+	home_resume_btn = primary(btn("", resume_run))
+	home_resume_btn.custom_minimum_size = Vector2(430, 60)
+	home_resume_btn.add_theme_font_size_override("font_size", 19)
+	v.add_child(home_resume_btn)
 	# ◇ Truyền Nhân: chọn môn của đệ tử khởi đầu (nút dựng lại trong render_home)
 	home_sect_row = HBoxContainer.new()
 	home_sect_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	home_sect_row.add_theme_constant_override("separation", 6)
 	v.add_child(home_sect_row)
-	var go := primary(btn(Txt.t("ui.home.start"), start_run))
+	var go := primary(btn(Txt.t("ui.home.start"), func():
+		if G == null:
+			start_run()
+		else:
+			_confirm_drop_run("ui.drop.new", start_run)))
+	home_start_btn = go
 	go.custom_minimum_size = Vector2(430, 60)
 	go.add_theme_font_size_override("font_size", 19)
 	v.add_child(go)
@@ -106,6 +115,12 @@ func _build_home() -> void:
 
 
 func render_home() -> void:
+	home_resume_btn.visible = G != null
+	if G != null:
+		home_resume_btn.text = Txt.t("ui.home.resume", {"n": int(G.wave)})
+		primary(home_start_btn, C_PANEL2, C_TEXT) # còn ván dở: nút vàng là Tiếp tục
+	else:
+		primary(home_start_btn)
 	var path_name: String = Paths.way_name(meta.way) if Paths.WAYS.has(meta.way) else Txt.t("ui.home.no_way")
 	paths_button.text = Txt.t("ui.home.paths", {"rank": Paths.rank_name(Paths.rank(meta.peak)), "way": path_name, "n": meta.trials.size(), "pct": int(meta.run_mods().trial_bonus)})
 	home_tree_btn.text = Txt.t("ui.home.tree", {"n": int(meta.dao_van)})

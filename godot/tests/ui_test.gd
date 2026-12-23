@@ -8,7 +8,7 @@ const TreeView = preload("res://scripts/tree_view.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Battle = preload("res://scripts/battle.gd")
 ## Chưa có tranh thẻ (docs/TODO.md): thẻ dùng sprite của môn. Có tranh thì xoá id khỏi đây.
-const NO_CAST_ART := ["khoi.khien_hon", "thu.an_hon", "khoi.the_menh", "khoi.bao_liet", "thu.hop_nhat", "thu.phe_linh"]
+const NO_CAST_ART: Array[String] = []
 
 var fails := 0
 ## Mặc định chỉ in FAIL + tổng kết (đỡ ồn log); đặt VK_VERBOSE=1 để in cả PASS.
@@ -21,6 +21,142 @@ func check(cond: bool, name: String) -> void:
 	else:
 		fails += 1
 		print("  FAIL ", name)
+
+
+## Dock: lưới thẻ đội, hàng kĩ năng, chữ nút Vào trận.
+func _check_dock() -> void:
+	print("== Dock")
+	var want := {0: [1, 1, false], 1: [1, 1, false], 5: [5, 1, false], 7: [7, 1, false], 8: [5, 2, false], 10: [5, 2, false], 12: [6, 2, true]}
+	for n in want:
+		var l: Dictionary = PlayUI.roster_layout(n, false)
+		check([l.cols, l.rows, l.scroll] == want[n] and l.cols * l.rows >= n, "Lưới %d thẻ" % n)
+	check(PlayUI.roster_layout(10, true) == {"cols": 10, "rows": 1, "scroll": false}, "Giao chiến: 10 thẻ một hàng")
+
+	var g = Game.new(7)
+	var u = g.make_unit("the")
+	var own: Array = VK.PASSIVES.keys().filter(func(id): return String(id).begins_with("the."))
+	var other: Array = VK.PASSIVES.keys().filter(func(id): return String(id).begins_with("kiem."))
+	var kinds := func(x) -> Array: return PlayUI.skill_strip(x).map(func(i): return i.kind)
+	u.skills = {}
+	check(kinds.call(u) == ["empty", "empty", "empty", "empty", "empty"], "Chưa có bị động: 5 ô trống")
+	u.skills = {own[0]: 1}
+	check(kinds.call(u) == ["own", "empty", "empty", "empty", "empty"], "1 bị động")
+	u.skills = {other[0]: 1, own[0]: 1, own[1]: 1}
+	check(kinds.call(u) == ["own", "own", "inherit", "empty", "empty"], "Kế thừa xếp sau bị động của môn")
+	u.skills = {other[0]: 1, own[0]: 1, own[1]: 1, own[2]: 1, other[1]: 1}
+	u.realm = 2
+	check(kinds.call(u) == ["ult", "own", "own", "own", "inherit", "inherit"], "Đủ 5 bị động và thần thông")
+	u.boons = [{"kind": "pas", "realm": 2}]
+	check(not kinds.call(u).has("ult"), "Chưa chọn thần thông thì chưa hiện")
+	check(PlayUI.strip_icon(6, 282.0, 6.0) * 6 + 30.0 <= 282.0 and PlayUI.strip_icon(6, 282.0, 6.0) == 42.0, "6 ô vừa hàng 282 px")
+	check(PlayUI.strip_icon(20, 282.0, 6.0) == 30.0, "Ô không nhỏ hơn 30 px")
+
+	var p = g.make_unit("kiem")
+	p.pts = 3
+	check(PlayUI.realm_pips(p) == Vector2i(3, 5), "Tu vi 3/5")
+	p.pts = 7
+	p.realm = 1
+	check(PlayUI.realm_pips(p) == Vector2i(2, 5), "Trúc Cơ tu vi 7: 2/5")
+	p.arts = true
+	p.realm = 0
+	p.pts = 6
+	check(PlayUI.realm_pips(p) == Vector2i(6, 6), "Mốc cộng 1: 6 viên")
+
+	g.units.clear()
+	g.units.append(g.make_unit("the"))
+	var st: Dictionary = PlayUI.go_state(g, false)
+	check(st.enabled and st.text == VK.Txt.t("ui.go"), "Vào trận được")
+	check(not PlayUI.go_state(g, true).enabled and PlayUI.go_state(g, true).text == VK.Txt.t("ui.go_rolling"), "Đang quay")
+	while g.over_cap() < 2:
+		g.units.append(g.make_unit("the"))
+	st = PlayUI.go_state(g, false)
+	check(not st.enabled and st.fit and st.text == VK.Txt.t("ui.go_extra", {"n": 2}), "Dư 2 đệ tử: có nút Tự sắp xếp")
+	g.shop.relic_offer = ["kiem_y_phu"]
+	st = PlayUI.go_state(g, false)
+	check(not st.enabled and not st.fit and st.text == VK.Txt.t("ui.go_pick"), "Còn lựa chọn bắt buộc: báo trước mọi việc khác")
+
+
+## Dùng đan: ai dùng được, lý do (đặc tả giao diện §5.2) và số xem trước.
+func _check_pills() -> void:
+	print("== Dùng đan")
+	var g = Game.new(7)
+	g.units.clear()
+	var low = g.make_unit("the")
+	low.pts = 3
+	var full = g.make_unit("kiem")
+	full.pts = 5
+	var mid = g.make_unit("loi")
+	mid.realm = 1
+	mid.pts = 8
+	var mid_full = g.make_unit("dan")
+	mid_full.realm = 1
+	mid_full.pts = 10
+	g.units.append_array([low, full, mid, mid_full])
+	var why := func(id: String) -> Array:
+		g.shop.bag = [{"id": id}]
+		return PlayUI.pill_targets(g, 0).map(func(t): return "ok" if t.ok else t.reason)
+	check(why.call("truc_co_dan") == ["Còn 2 tu vi", "ok", "Đã Trúc Cơ", "Đã Trúc Cơ"], "Trúc Cơ Đan")
+	check(PlayUI.pill_block(g, 0) == "", "Có người dùng được thì không khoá")
+	check(why.call("ket_dan_dan") == ["Chưa Trúc Cơ", "Chưa Trúc Cơ", "Còn 2 tu vi", "ok"], "Kết Đan Đan")
+	check(why.call("tay_tuy_dan") == ["ok", "Đang Viên Mãn", "ok", "Đang Viên Mãn"], "Đan tu vi")
+	g.shop.bag = [{"id": "hoi_linh_dan"}]
+	g.veins = g.vein_max
+	check(PlayUI.pill_block(g, 0) == VK.Txt.t("ui.bag.block_full"), "Linh mạch đầy")
+	g.veins -= 1
+	check(PlayUI.pill_block(g, 0) == "", "Đan cả tông môn dùng được ngay")
+	# số xem trước phải khớp kết quả thật, và xem trước không đổi gì
+	for alchemy in [false, true]:
+		g.shop.mods = {"alchemy": alchemy}
+		for t in [["truc_co_dan", full], ["ket_dan_dan", mid_full], ["tay_tuy_dan", low], ["dich_can_dan", mid]]:
+			var u = t[1]
+			var before: Dictionary = u.duplicate(true)
+			g.shop.bag = [{"id": t[0]}]
+			var lines := "\n".join(PlayUI.pill_preview(g, 0, u))
+			check(u == before and g.shop.bag.size() == 1, "Xem trước không đổi trạng thái " + t[0])
+			var hp0 := ceili(g.u_max_hp(u))
+			check(g.shop.use_pill(g, 0, u.id), "Dùng " + t[0])
+			var hp1 := ceili(g.u_max_hp(u))
+			check(lines.contains("%d → %d" % [hp0, hp1]) if hp0 != hp1 else not lines.contains("Máu"), "Máu xem trước đúng %s: %s, thật %d" % [t[0], lines, hp1])
+			u.clear()
+			u.merge(before)
+	g.units = [full]
+	g.shop.bag = [{"id": "tay_tuy_dan"}]
+	check(PlayUI.pill_block(g, 0) == VK.Txt.t("ui.bag.all_full"), "Mọi người Viên Mãn")
+	g.shop.bag = [{"id": "ket_dan_dan"}]
+	check(PlayUI.pill_block(g, 0) == VK.Txt.t("ui.bag.no_full", {"realm": VK.realm_name(1)}), "Chưa ai Viên Mãn đúng cảnh giới")
+	g.units = []
+	check(PlayUI.pill_block(g, 0) == VK.Txt.t("ui.bag.no_unit"), "Chưa có đệ tử")
+
+
+## Túi trữ vật và lý do khoá nút mua (khung phải).
+func _check_bag() -> void:
+	print("== Túi trữ vật, lý do chưa mua được")
+	var g = Game.new(7)
+	var sh = g.shop
+	sh.bag = [{"id": "hoi_linh_dan"}, {"id": "truc_co_dan"}, {"id": "hoi_linh_dan"}]
+	sh.active = [{"id": "cuong_phong_phu", "sect": "", "dur": "waves", "left": 2}]
+	sh.relics.add("kiem_y_phu")
+	var all: Array = PlayUI.bag_items(g)
+	check(all.map(func(i): return i.id) == ["hoi_linh_dan", "truc_co_dan", "cuong_phong_phu", "kiem_y_phu"], "Túi: đan, bùa, cổ vật")
+	check(all[0].n == 2 and all[0].bag_idx == 0 and all[1].bag_idx == 1, "Đan cùng loại gộp một ô")
+	check(all[2].left == 2 and all[2].bag_idx == -1, "Bùa ghi hạn còn lại, không dùng được")
+	check(PlayUI.bag_items(g, "dan").size() == 2 and PlayUI.bag_items(g, "co_vat").size() == 1, "Lọc theo loại")
+	var keys := {}
+	for i in all:
+		keys[i.key] = true
+	check(keys.size() == all.size(), "Mỗi ô một khoá riêng")
+	sh.bag = []
+	sh.slots = [{"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false, "free": false}, {"id": "kiem_y_phu", "sect": "", "el": "", "sold": false, "free": false}]
+	g.stones = 0
+	check(PlayUI.buy_block(g, 0, "counter") == VK.Txt.t("ui.shop.lack", {"n": sh.price(0)}), "Thiếu linh thạch: ghi số thiếu")
+	g.stones = 99
+	check(PlayUI.buy_block(g, 0, "counter") == "" and sh.can_buy(g, 0), "Đủ điều kiện: không có lý do khoá")
+	check(PlayUI.buy_block(g, 1, "counter") == VK.Txt.t("ui.shop.owned") and not sh.can_buy(g, 1), "Cổ vật đã có")
+	for i in sh.bag_max():
+		sh.bag.append({"id": "tay_tuy_dan"})
+	check(PlayUI.buy_block(g, 0, "counter") == VK.Txt.t("ui.shop.bag_full"), "Túi đầy đan")
+	sh.slots[0].sold = true
+	check(PlayUI.buy_block(g, 0, "counter") == VK.Txt.t("ui.shop.sold"), "Đã mua")
 
 
 ## Mô tả phải là câu trọn vẹn (kết thúc bằng dấu chấm), không sót chỗ trống {tên} hay tên biến — để đọc hiểu và dịch được.
@@ -63,6 +199,19 @@ func _init() -> void:
 	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("✦"), "Cặp đang kích hoạt")
 	_check_descriptions()
 	print("== So sánh chỉ số kĩ năng")
+	var stage := preload("res://scripts/ui/ui_stage.gd").new()
+	var pill_icons := {}
+	for id in PlayUI.Shop.items():
+		if PlayUI.Shop.item(id).kind == "dan":
+			var icon := stage._shop_item_icon(id)
+			check(icon != null, "Ảnh đan " + id)
+			if icon != null:
+				var key := icon.resource_path
+				if icon is AtlasTexture:
+					key = icon.atlas.resource_path + str(icon.region)
+				check(not pill_icons.has(key), "Ảnh đan riêng " + id)
+				pill_icons[key] = id
+	stage.free()
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
 	for ult_id in VK.ULTS:
 		var image := cards._skill_art(ult_id)
@@ -105,9 +254,21 @@ func _init() -> void:
 	check("Thay · Quảng Vực → Tốc Thành" in switched.detail and "4,32" in switched.sub, "Đổi chiêu cập nhật cả hồi chiêu và thay thế")
 	cards.free()
 	print("== Phóng sân")
-	check(is_equal_approx(PlayUI.field_scale(Vector2(1098, 600)), 1098.0 / 900.0), "giới hạn theo chiều rộng")
-	check(is_equal_approx(PlayUI.field_scale(Vector2(2000, 380)), 1.0), "giới hạn theo chiều cao")
-	check(is_equal_approx(PlayUI.field_scale(Vector2(100, 100)), 0.5), "không nhỏ hơn 0,5")
+	const FieldView = preload("res://scripts/battle_view.gd")
+	for view in [Vector2(1440, 810), Vector2(1890, 810), Vector2(1440, 1080)]:
+		var fit := PlayUI.field_fit(view)
+		var k: float = fit.k
+		var tag := " %d×%d" % [view.x, view.y]
+		check(is_equal_approx(PlayUI.FIELD_W * k, view.x), "Sân phủ hết bề ngang" + tag)
+		var zone_r := (FieldView.FIELD_X0 + 5.25 * 76.0) * k
+		check(zone_r < view.x - PlayUI.STAGE_W, "Khung phải không đè vùng xếp quân" + tag)
+		var feet: float = fit.pos.y + FieldView.ROW_Y[2] * k
+		check(feet < view.y - PlayUI.DOCK_TOP, "Chân hàng gần nằm trên dock" + tag)
+		var head: float = fit.pos.y + (FieldView.ROW_Y[0] - 88.0) * k
+		check(head > 110.0, "Đầu hàng xa nằm dưới thanh cổ vật" + tag)
+	print("== Câu báo boss")
+	check(PlayUI.road_note(7) == "Còn 3 đợt tới Lang Vương", "Đếm tới boss kế: " + PlayUI.road_note(7))
+	check(PlayUI.road_note(10) == "Lang Vương xuất hiện đợt này", "Đợt boss: " + PlayUI.road_note(10))
 
 	print("== Ngân sách đóng băng tuyệt kĩ")
 	check(PlayUI.tk_freeze_ok([], 1, 3.0, 2.2), "lần đầu của đệ tử, chưa dùng ngân sách: đóng băng")
@@ -173,7 +334,18 @@ func _init() -> void:
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
 	var joined := "\n".join(tip)
 	check(joined.contains("Máu %d" % ceili(gt.u_max_hp(ut))) and joined.contains("Công %.1f" % gt.u_dmg(ut)) \
-		and joined.contains("Tốc đánh %.1f/s" % gt.u_aspd(ut)) and joined.contains("Tầm %.1f" % gt.u_range(ut)), "đủ 4 chỉ số lúc chuẩn bị")
+		and joined.contains("Tốc đánh %.2f/s (%d/5)" % [gt.u_aspd(ut), Game.stat_tier(ut, "aspd")]) and joined.contains("Tầm %.2f" % gt.u_range(ut)), "đủ 4 chỉ số lúc chuẩn bị")
+	var cols := []
+	for r in [-0.9, -0.5, 0.0, 0.5, 0.9]:
+		cols.append(PlayUI.tier_color({"roll": {"hp": r}}, "hp").to_html(false))
+	check(cols == ["ffffff", "5fd45f", "4fa3ff", "b46cff", "ffc83d"], "Màu bậc 1→5: trắng, lục, lam, tím, vàng")
+	var um: Dictionary = ut.duplicate(true)
+	um.roll.atk = 0.9
+	check(PlayUI.stat_bb(um, "atk", "7.5") == "[color=#ffc83d]7.5[/color]", "Panel: số tô màu theo bậc")
+	var tip_m: Array = PlayUI.unit_tip(gt, um, null, true)
+	check(tip_m[2].contains(char(PlayUI.TIER_MARK + 5) + "%.1f" % gt.u_dmg(um) + char(PlayUI.TIER_MARK)), "Tooltip trên sân: số công mang dấu bậc 5")
+	check(PlayUI.strip_marks(tip_m[2]) == "♥ Máu %d · ⚔ Công %.1f" % [ceili(gt.u_max_hp(um)), gt.u_dmg(um)], "Bỏ dấu màu còn chữ thường")
+	check(PlayUI.roll_tip(um).contains("bậc 5/5 · khoảng 3.1–4.1"), "Tooltip panel ghi bậc và khoảng của môn")
 	check(tip[1].begins_with("Trúc Cơ") and joined.contains("Hồi %.1f" % gt.u_heal(ut)) == (gt.u_heal(ut) > 0.0), "Đan sư Trúc Cơ: có cảnh giới; chỉ hiện Hồi khi có chỉ số hồi")
 	ut.skills = {"dan.a": 1}
 	check("\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư có Hồi Xuân Đan: hiện chỉ số Hồi")
@@ -207,10 +379,6 @@ func _init() -> void:
 	check(tr[9].boss and tr[9].slain and tr[9].state == "done", "đợt 10: boss đã hạ")
 	check(tr[10].state == "cur" and tr[11].state == "todo" and not tr[10].boss, "đợt 11 đang đánh, 12 chưa tới")
 	check(not tr[19].slain and tr[19].boss, "đợt 20: boss chưa hạ")
-	var wb: Dictionary = PlayUI.wave_brief(1)
-	check(wb.text == "3× %s" % VK.enemy_name("lang") and wb.el == "Mộc" and not wb.boss, "đợt 1: 3× Yêu lang Mộc")
-	check(PlayUI.wave_brief(10).boss, "đợt 10 có boss")
-	check(PlayUI.wave_brief(Game.WAVE_COUNT + 1).is_empty(), "sau đợt cuối: rỗng")
 
 	print("== Chữ số sát thương")
 	check(Battle.dmg_text(38.0) == "38" and Battle.dmg_text(12.6) == "13" and Battle.dmg_text(0.4) == "0.4", "chữ số sát thương: số nguyên, dưới 1 thì 1 chữ số thập phân")
@@ -282,5 +450,8 @@ func _init() -> void:
 	mt = Meta.new("")
 	mt.dao_van = 13
 	check(mt.unlock("kim.thien_co") and mt.unlock_route("kim.dai_dien") and mt.dao_van == 0, "Không tính lại tiền đề đã mở")
+	_check_bag()
+	_check_dock()
+	_check_pills()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

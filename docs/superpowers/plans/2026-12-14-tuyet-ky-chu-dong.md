@@ -1839,7 +1839,7 @@ bằng
 
 - [ ] **Step 4: Kiểm**
 
-Run: `--check-only` cho `ui_play.gd`, `ui_board.gd`; `ui_test`. Rồi chụp màn: `"$GODOT" --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd` (cần cửa sổ, timeout 180) — mở ảnh `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\ui_*.png` xem panel Nhân vật có dòng "◆ Tuyệt kĩ".
+Run: `--check-only` cho `ui_play.gd`, `ui_board.gd`; `ui_test`. Rồi chụp màn: `"$GODOT" --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd` (cần cửa sổ, timeout 180) — mở ảnh `%APPDATA%\Godot\app_userdata\Cultivation Slots\ui_*.png` xem panel Nhân vật có dòng "◆ Tuyệt kĩ".
 Expected: không lỗi, `ui_test` 0 FAIL, dòng tuyệt kĩ hiện trong panel.
 
 - [ ] **Step 5: Commit** — `git commit -am "feat(tuyệt kĩ): panel Nhân vật và banner chiêu mộ"`.

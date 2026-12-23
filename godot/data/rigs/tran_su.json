@@ -1,0 +1,37 @@
+{
+ "_ghi_chu": "Rối xương Trận sư — xem quy ước ở kiem_tu.json. Bát quái liền tay (arm2).",
+ "src": "res://assets/characters_chibi/tran_su.png",
+ "cell": 8,
+ "bones": [
+  {"name": "root", "a": [145, 240], "b": [145, 210], "r": 30, "s": 1.0},
+  {"name": "foot_l", "parent": "root", "a": [113, 220], "b": [113, 240], "r": 14, "s": 3.0},
+  {"name": "foot_r", "parent": "root", "a": [168, 220], "b": [172, 240], "r": 14, "s": 3.0},
+  {"name": "pelvis", "parent": "root", "a": [150, 210], "b": [150, 160], "r": 42, "s": 1.2},
+  {"name": "chest", "parent": "pelvis", "a": [150, 160], "b": [150, 105], "r": 36, "s": 1.5},
+  {"name": "head", "parent": "chest", "a": [150, 95], "b": [142, 25], "r": 34, "s": 3.0},
+  {"name": "hair1", "parent": "head", "a": [130, 45], "b": [100, 75], "r": 22, "s": 2.0, "chain": true, "k": 170, "c": 13, "wa": 0.03, "wp": 0.0},
+  {"name": "hair2", "parent": "hair1", "a": [100, 75], "b": [75, 100], "r": 26, "s": 2.5, "chain": true, "k": 150, "c": 12, "wa": 0.05, "wp": 0.7},
+  {"name": "hair3", "parent": "hair2", "a": [75, 100], "b": [55, 125], "r": 28, "s": 3.0, "chain": true, "k": 130, "c": 11, "wa": 0.07, "wp": 1.4},
+  {"name": "rib1", "parent": "head", "a": [110, 40], "b": [75, 50], "r": 14, "s": 3.0, "chain": true, "k": 120, "c": 10, "wa": 0.06, "wp": 0.4},
+  {"name": "rib2", "parent": "rib1", "a": [75, 50], "b": [48, 85], "r": 18, "s": 3.0, "chain": true, "k": 100, "c": 9, "wa": 0.1, "wp": 1.2},
+  {"name": "rib3", "parent": "chest", "a": [110, 135], "b": [70, 145], "r": 16, "s": 2.5, "chain": true, "k": 120, "c": 10, "wa": 0.06, "wp": 0.8},
+  {"name": "rib4", "parent": "rib3", "a": [70, 145], "b": [40, 165], "r": 18, "s": 3.0, "chain": true, "k": 100, "c": 9, "wa": 0.09, "wp": 1.6},
+  {"name": "arm1", "parent": "chest", "a": [168, 102], "b": [185, 85], "r": 14, "s": 2.5},
+  {"name": "arm2", "parent": "arm1", "a": [185, 85], "b": [196, 55], "r": 24, "s": 3.0},
+  {"name": "barm1", "parent": "chest", "a": [125, 130], "b": [100, 152], "r": 16, "s": 2.5},
+  {"name": "fsl1", "parent": "chest", "a": [185, 115], "b": [195, 165], "r": 18, "s": 2.0, "chain": true, "k": 240, "c": 20, "lmax": 0.1, "wa": 0.03, "wp": 0.4},
+  {"name": "fsl2", "parent": "fsl1", "a": [195, 165], "b": [212, 200], "r": 20, "s": 2.5, "chain": true, "k": 210, "c": 18, "lmax": 0.12, "wa": 0.05, "wp": 1.0},
+  {"name": "hem1", "parent": "pelvis", "a": [110, 175], "b": [78, 195], "r": 22, "s": 2.0, "chain": true, "k": 130, "c": 12, "wa": 0.04, "wp": 0.5},
+  {"name": "hem2", "parent": "hem1", "a": [78, 195], "b": [48, 210], "r": 26, "s": 2.5, "chain": true, "k": 110, "c": 10, "wa": 0.07, "wp": 1.2}
+ ],
+ "idle": [["arm2", "y", 1.8, 1.6, 0.0]],
+ "attack": {
+  "keys": {
+   "root.rot": [[0, 0], [0.08, 0.04], [0.42, 0]],
+   "chest.rot": [[0, 0], [0.08, 0.05], [0.42, 0]],
+   "arm1.rot": [[0, 0], [0.08, 0.25], [0.42, 0]],
+   "arm2.rot": [[0, 0], [0.08, 0.3], [0.42, 0]],
+   "arm2.x": [[0, 0], [0.08, 8], [0.2, 7], [0.42, 0]]
+  }
+ }
+}

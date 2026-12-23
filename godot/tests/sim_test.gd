@@ -494,7 +494,7 @@ func test_relics() -> void:
 	r.add("huyen_thiet_lenh")
 	r.add("thanh_moc_tam")
 	r.add("tu_linh_tran")
-	check(r.eff("atk_pct") == 17.5 and r.eff("wave_reward_add") == 3 and r.eff("relic_amp_pct") == 25, "Bàn Cổ Phủ chỉ nhân % của món khác")
+	check(r.eff("atk_pct") == 15.0 and r.eff("wave_reward_add") == 3 and r.eff("relic_amp_pct") == 25, "Bàn Cổ Phủ chỉ nhân % của món khác")
 	r.add("tu_bao_bon")
 	g.stones = 150
 	check(g.interest_gain() == 8, "Tụ Bảo Bồn + Tài Nguyên Quảng Tiến")
@@ -511,7 +511,7 @@ func test_relics() -> void:
 	r.add("ngoc_tinh_binh")
 	r.add("dan_huong_phu")
 	g.shop.bag.append({"id": "cuong_bao_dan"})
-	check(g.shop.use_pill(g, 0) and g.shop.active[0].left == 2 and is_equal_approx(g.shop.eff("atk_pct"), 52.0), "Đan Đạo: +15% hiệu lực và thêm một trận")
+	check(g.shop.use_pill(g, 0) and g.shop.active[0].left == 2 and is_equal_approx(g.shop.eff("atk_pct"), 48.0), "Đan Đạo: +10% hiệu lực và thêm một trận")
 	g = Game.new(719)
 	r = g.shop.relics
 	var u = g.recruit("kiem", 1, "Kim")
@@ -522,7 +522,7 @@ func test_relics() -> void:
 	for el in VK.ELS:
 		if el != "Kim":
 			g.recruit("kiem", 1, el)
-	check(is_equal_approx(g.u_max_hp(u), hp * 1.2), "Đủ năm hành tăng máu")
+	check(is_equal_approx(g.u_max_hp(u), hp * 1.15), "Đủ năm hành tăng máu")
 	g = Game.new(720)
 	r = g.shop.relics
 	u = g.recruit("kiem")
@@ -530,7 +530,7 @@ func test_relics() -> void:
 	atk = g.u_dmg(u)
 	hp = g.u_max_hp(u)
 	r.add("ket_dan_bao_luc")
-	check(is_equal_approx(g.u_dmg(u), atk * 1.2) and is_equal_approx(g.u_max_hp(u), hp * 1.2), "Kết Đan Bảo Lục")
+	check(is_equal_approx(g.u_dmg(u), atk * 1.12) and is_equal_approx(g.u_max_hp(u), hp * 1.12), "Kết Đan Bảo Lục")
 	r.add("kim_dan_lo")
 	var v = g.recruit("loi")
 	r.add("van_ly_phu_do")
@@ -577,9 +577,9 @@ func test_relic_battle() -> void:
 	var e = b.spawn({"type":"lang_vuong", "el":"Mộc", "row":1.0}, 10.0)
 	e.hp = 1000.0
 	u.hp = 5.0
-	var dmg := 10.0 * 1.3 * 1.2 * 1.25
+	var dmg := 10.0 * 1.3 * 1.12 * 1.2
 	b.hit(u, e, 10.0, false, 0)
-	check(is_equal_approx(e.hp, 1000.0 - dmg * 1.15) and u.hp == 5.0, "Tuyệt kĩ khắc hành lên boss không hút máu")
+	check(is_equal_approx(e.hp, 1000.0 - dmg * 1.12) and u.hp == 5.0, "Tuyệt kĩ khắc hành lên boss không hút máu")
 	var prev: float = e.hp
 	b.hit(u, e, 10.0, false, -1, true)
 	b.hit(u, e, 10.0, false, -1, true)
@@ -588,7 +588,7 @@ func test_relic_battle() -> void:
 	b.t = u.act_next
 	var cd: float = acts._cast_cd(u.tk, u.tk_lv, u.tkb)
 	acts.try_cast(b, u, [])
-	check(is_equal_approx(u.tk_cdv, maxf(VK.TK_CD_FLOOR, cd * 0.8 - 1)), "Tâm Lôi và Lôi Động áp dụng cùng sàn hồi chiêu")
+	check(is_equal_approx(u.tk_cdv, maxf(VK.TK_CD_FLOOR, cd * 0.85 - 1)), "Tâm Lôi và Lôi Động áp dụng cùng sàn hồi chiêu")
 	b._lose()
 	check(b.veins_lost == maxi(1, VK.BOSS_LOSS - 1), "Hộ Sơn Đại Trận")
 	g = Game.new(723)
@@ -598,7 +598,7 @@ func test_relic_battle() -> void:
 	b = g.begin_battle()
 	u = b.units[0]
 	e = b.spawn({"type":"lang", "el":"Mộc", "row":1.0}, 10.0)
-	check(is_equal_approx(b._unit_take(e, u, 10), 8.8), "Thiết Kỳ Lân giảm sát thương")
+	check(is_equal_approx(b._unit_take(e, u, 10), 9.0), "Thiết Kỳ Lân giảm sát thương")
 	u.hp = 0.0
 	b.step()
 	check(u.alive and is_equal_approx(u.hp, u.max_hp * 0.3), "Hỗn Độn Chung hồi sinh")
@@ -609,6 +609,7 @@ func test_relic_battle() -> void:
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
+	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	test_relics()
 	print("== Khởi đầu")
@@ -1012,10 +1013,10 @@ func _init() -> void:
 	rl.add("kiem_y_phu")
 	check(rl.owned.size() == 1 and rl.has("kiem_y_phu"), "Cổ vật không trùng")
 	rl.add("huyen_thiet_lenh")
-	check(is_equal_approx(rl.eff("aspd_pct", "kiem"), 20.0) and is_equal_approx(rl.eff("aspd_pct", "the"), 0.0) and is_equal_approx(rl.eff("atk_pct", "the"), 10.0), "Relics.eff: theo môn và cả đội")
+	check(is_equal_approx(rl.eff("aspd_pct", "kiem"), 10.0) and is_equal_approx(rl.eff("aspd_pct", "the"), 0.0) and is_equal_approx(rl.eff("atk_pct", "the"), 8.0), "Relics.eff: theo môn và cả đội")
 	var shg = Shop.new(1)
 	shg.grant("thanh_moc_tam")
-	check(shg.relics.has("thanh_moc_tam") and shg.active.is_empty() and shg.has_active("thanh_moc_tam") and is_equal_approx(shg.eff("hp_pct"), 15.0), "grant cổ vật vào relics, eff cộng cổ vật")
+	check(shg.relics.has("thanh_moc_tam") and shg.active.is_empty() and shg.has_active("thanh_moc_tam") and is_equal_approx(shg.eff("hp_pct"), 10.0), "grant cổ vật vào relics, eff cộng cổ vật")
 	check(VK.RELIC_TIER.size() == 5 and VK.tier_name(4) == "Hỗn Độn", "5 phẩm cổ vật")
 	var shp_a = Shop.new(77)
 	shp_a.restock()
@@ -1059,7 +1060,7 @@ func _init() -> void:
 	check(sh.buy(gs1, 0) and gs1.stones == 13 and sh.slots[0].sold, "Mua trừ đúng linh thạch, ô đánh dấu đã bán")
 	check(not sh.buy(gs1, 0), "Ô đã bán không mua lại được")
 	check(not sh.buy(gs1, 2), "Thiếu linh thạch không mua được")
-	check(is_equal_approx(sh.eff("aspd_pct", "kiem"), 20.0) and is_equal_approx(sh.eff("aspd_pct", "the"), 0.0), "Bùa theo môn chỉ cộng cho môn đó")
+	check(is_equal_approx(sh.eff("aspd_pct", "kiem"), 10.0) and is_equal_approx(sh.eff("aspd_pct", "the"), 0.0), "Bùa theo môn chỉ cộng cho môn đó")
 	gs1.stones = 100
 	check(sh.buy(gs1, 2) and gs1.units.size() == 1 and gs1.units[0].sect == "loi" and gs1.units[0].el == "Thủy" and int(gs1.units[0].pts) == 3, "Mua đệ tử: đúng môn, linh căn, tu vi, ra sân")
 	check(sh.buy(gs1, 1) and sh.bag.size() == 1, "Đan dược vào túi")
@@ -1162,15 +1163,15 @@ func _init() -> void:
 	gw2.shop.grant("huyen_thiet_lenh")
 	gw2.shop.grant("thanh_moc_tam")
 	gw2.shop.grant("kiem_y_phu")
-	check(is_equal_approx(gw2.u_dmg(ku), base_dmg * 1.15) and is_equal_approx(gw2.u_max_hp(ku), base_hp * 1.20) and is_equal_approx(gw2.u_aspd(ku), base_as * 1.2), "Item cộng vào công / máu / tốc đánh")
+	check(is_equal_approx(gw2.u_dmg(ku), base_dmg * 1.13) and is_equal_approx(gw2.u_max_hp(ku), base_hp * 1.15) and is_equal_approx(gw2.u_aspd(ku), base_as * 1.1), "Item cộng vào công / máu / tốc đánh")
 	var lu = gw2.recruit("loi")
 	var lr: float = gw2.u_range(lu)
 	gw2.shop.grant("loi_an")
-	check(is_equal_approx(gw2.u_range(lu), lr + 1.0) and is_equal_approx(gw2.u_range(ku), base_rg), "Lôi Ấn chỉ cộng tầm cho Lôi phù sư")
+	check(is_equal_approx(gw2.u_range(lu), lr + 0.5) and is_equal_approx(gw2.u_range(ku), base_rg), "Lôi Ấn chỉ cộng tầm cho Lôi phù sư")
 	var gsp = Game.new(81)
 	var c0: int = gsp.spin_cost()
 	gsp.shop.grant("bat_quai_la_ban")
-	check(c0 == 10 and gsp.spin_cost() == 7, "Bát Quái La Bàn: −30% giá quay (10 → 7)")
+	check(c0 == 10 and gsp.spin_cost() == 8, "Bát Quái La Bàn: −20% giá quay (10 → 8)")
 	check(gsp.qi_need() == 2, "Khí vận mặc định 2")
 	gsp.shop.grant("luyen_hu_dinh")
 	check(gsp.qi_need() == 1, "Luyện Hư Đỉnh: khí vận 1")
@@ -2062,6 +2063,7 @@ func _init() -> void:
 	test_tree_board_choice()
 	test_tree_unit_choice()
 	test_pham_chat()
+	test_chi_so_bam_sinh()
 	test_yeu_moi()
 	test_hop_thanh_binh_canh()
 	print("FAILS: ", fails)
@@ -2440,6 +2442,22 @@ func test_tree_shop() -> void:
 	var kv = Shop.new(5, {"qi_need_add": -1})
 	check(not kv.relic_useful("luyen_hu_dinh") and kv.relic_useful("tu_linh_tran"), "Khí Vận Hanh Thông: Luyện Hư Đỉnh thừa, món khác vẫn bày")
 	check(Shop.new(5).relic_useful("luyen_hu_dinh"), "Không có nút Khí Vận: Luyện Hư Đỉnh vẫn bày")
+	# cổ vật riêng của môn chưa mở: không bày, không tặng
+	var sect_relics := {"thu": "linh_thu_phu", "tran": "tran_ky", "khoi": "co_quan_phu"}
+	for k in sect_relics:
+		var others: Array = sect_relics.keys().filter(func(o): return o != k)
+		var opened = Game.new(7, {"sects_unlocked": [k]}).shop
+		check(not Shop.new(5).relic_useful(sect_relics[k]) and opened.relic_useful(sect_relics[k]), "Cổ vật môn %s chỉ ra khi đã mở môn" % k)
+		check(others.all(func(o): return not opened.relic_useful(sect_relics[o])), "Mở môn %s không kéo theo cổ vật môn khác" % k)
+	check(["kiem_y_phu", "kim_cang_phu", "loi_an", "dan_huong_phu", "thiet_ky_lan"].all(func(id): return Shop.new(5).relic_useful(id)), "Cổ vật của 4 môn gốc luôn ra được")
+	var drawn: Array = []
+	var locked_shop = Game.new(9).shop
+	while true:
+		var rid: String = locked_shop._pick_relic([1, 1, 1, 1, 1], drawn)
+		if rid == "":
+			break
+		drawn.append(rid)
+	check(drawn.size() > 20 and sect_relics.values().all(func(id): return not drawn.has(id)), "Rút cạn cổ vật vẫn không ra món của môn chưa mở")
 	var others: Array = Relics.ids_of_tier(1).filter(func(id): return id != "luyen_hu_dinh")
 	check(kv._pick_relic([0, 1, 0, 0], others) == "", "Khí Vận Hanh Thông: kệ không rút ra Luyện Hư Đỉnh")
 	kv.relics.add("bat_quai_la_ban")
@@ -2584,6 +2602,63 @@ func test_tree_unit_choice() -> void:
 	var x: Dictionary = g0.recruit("kiem", 3)
 	g0.recruit("kiem", 1)
 	check(not g0.can_truyen_cong(x.id), "Không có nút: không truyền")
+
+
+func test_chi_so_bam_sinh() -> void:
+	print("== Chỉ số bẩm sinh")
+	Game.STAT_ROLL = true
+	var in_range := true
+	var varied := true
+	var tiers_ok := true
+	for sect in VK.SECT_KEYS:
+		var g = Game.new(500)
+		var seen := {}
+		for i in 200:
+			var u: Dictionary = g.make_unit(sect)
+			for key in Game.STAT_KEYS:
+				var v: float = Game.base_stat(u, key)
+				var base: float = VK.SECT[sect]["dmg" if key == "atk" else key]
+				var span: float = (0.1 if sect in ["the", "kiem"] else 0.3) if key == "range" else base * (0.1 if key == "aspd" else 0.15)
+				in_range = in_range and absf(v - base) <= span + 1e-6
+				var t: int = Game.stat_tier(u, key)
+				tiers_ok = tiers_ok and t == clampi(floori((v - base + span) / (span * 0.4) + 1e-9) + 1, 1, 5)
+				seen["%s%d" % [key, t]] = true
+		varied = varied and seen.size() == 20
+	check(in_range, "Mọi môn: chỉ số nằm trong khoảng (máu/công ±15%, tốc đánh ±10%, tầm ±0,1 cận chiến / ±0,3 đánh xa)")
+	check(varied, "Mọi môn: cả bốn chỉ số ra đủ năm bậc")
+	check(tiers_ok, "Bậc = vị trí trong khoảng, chia năm phần đều")
+	var edge: Array = [-1.0, -0.61, -0.59, 0.0, 0.59, 0.61, 1.0].map(func(r): return Game.stat_tier({"roll": {"hp": r}}, "hp"))
+	check(edge == [1, 1, 2, 3, 4, 5, 5] and Game.stat_tier({}, "hp") == 3, "Biên các bậc; thiếu roll coi là đúng gốc (3/5)")
+	# cùng seed → cùng kết quả; rút chỉ số không lệch luồng khác
+	var a = Game.new(77)
+	var b = Game.new(77)
+	Game.STAT_ROLL = false
+	var c = Game.new(77)
+	var flat: Dictionary = c.recruit("the")
+	Game.STAT_ROLL = true
+	var ua: Dictionary = a.recruit("the")
+	check(ua.roll == b.recruit("the").roll and ua.roll != Game.new(78).recruit("the").roll, "Cùng seed ra cùng chỉ số, khác seed ra khác")
+	check(ua.el == flat.el and ua.skills == flat.skills and ua.tk == flat.tk and a.rng.state == c.rng.state and a.q_rng.state == c.q_rng.state \
+		and a.tk_rng.state == c.tk_rng.state, "Rút chỉ số không làm lệch luồng ngẫu nhiên khác")
+	check(is_equal_approx(c.u_max_hp(flat), VK.SECT.the.hp) and is_equal_approx(c.u_range(flat), VK.SECT.the.range), "STAT_ROLL tắt: đúng chỉ số gốc")
+	# chỉ số thật và trận đều dùng số đã rút
+	ua.roll = {"hp": 1.0, "atk": -1.0, "aspd": 1.0, "range": -1.0}
+	check(is_equal_approx(a.u_max_hp(ua), 58.0 * 1.15) and is_equal_approx(a.u_dmg(ua), 4.2 * 0.85) \
+		and is_equal_approx(a.u_aspd(ua), 1.25 * 1.1) and is_equal_approx(a.u_range(ua), 0.9), "Máu, công, tốc đánh, tầm theo chỉ số đã rút")
+	var f = Battle.new(a).units[0]
+	check(is_equal_approx(f.max_hp, a.u_max_hp(ua)) and is_equal_approx(f.range, 0.9), "Trận đọc chỉ số đã rút")
+	# hợp thành: giữ chỉ số của người nhận, xem trước khớp kết quả
+	var g = Game.new(79)
+	g.units.clear()
+	var t: Dictionary = g.recruit("kiem", 1, "Kim")
+	var d: Dictionary = g.recruit("kiem", 1, "Kim", null, "", 2)
+	t.roll = {"hp": -0.5, "atk": 0.3, "aspd": -0.9, "range": 0.7}
+	d.roll = {"hp": 1.0, "atk": 1.0, "aspd": 1.0, "range": 1.0}
+	var keep: Dictionary = t.roll.duplicate()
+	var pv: Dictionary = g.merge_preview(t.id, d.id)
+	check(g.merge(t.id, d.id) and t.roll == keep and int(t.q) == 2, "Hợp thành giữ chỉ số bẩm sinh của người nhận, kể cả khi nhận phẩm cao hơn")
+	check(int(pv.hp_to) == ceili(g.u_max_hp(t)) and is_equal_approx(pv.atk_to, g.u_dmg(t)), "Xem trước hợp thành khớp chỉ số sau khi hợp")
+	Game.STAT_ROLL = false
 
 
 func test_pham_chat() -> void:
@@ -2975,7 +3050,7 @@ func test_paths() -> void:
 		var boss := boss_test.spawn(spawn_data,5.0)
 		boss_test.t = 5.0
 		boss_test._trial_tick(boss_test.units,boss_test.enemies)
-		check(boss.ki_next > 5.0,"Vạn Kiếp · boss %d" % wave)
+		check(boss.ki_next > 5.0,"Cultivation Slots · boss %d" % wave)
 	hard.wave = 10
 	hard.veins = 0
 	hard.finish_wave("lose")

@@ -1143,12 +1143,10 @@ func _stu_tick() -> void:
 
 func _s_minh_vuong() -> void:
 	# Port output/minh-vuong-godot-v1 (GUARD): Thể tu kết ấn tụ lực, chuông đồng kim quang hiện từ dưới lên trùm người,
-	# thành chuông ở 0,95 (cột sáng, vòng ngân, sóng vòm), ngân thêm 2 nhịp 2,14 / 3,36 rồi tan 4,53–4,95 — khớp 4 s giáp.
+	# thành chuông ở 0,95 (cột sáng, sóng sát đất), ngân thêm 2 nhịp 2,14 / 3,36 rồi tan 4,53–4,95 — khớp 4 s giáp.
 	# Giáp vỡ / người gục sớm thì chuông tan ngay. Chuông thay vòm + giáp pixelfx cũ (tk_minh_vuong_halo/giap trong OWNS).
 	var pu := P(u)
 	var k: float = pu.k
-	var r_x: float = float(a.r) * 76.0 * pu.s
-	var r_y: float = float(a.r) * ROW_PX
 	_d25("the_an", Vector2(0.57, 0.43), "the_motion")
 	look_ents[view._rkey(u)] = u
 	looks[view._rkey(u)] = func(tt: float) -> Dictionary:
@@ -1161,7 +1159,6 @@ func _s_minh_vuong() -> void:
 	at(0.3, func():
 		st.mv_aura = _sh_rect("minh_vuong_khi", 0.9)
 		st.mv_bell = _sh_sprite("minh_vuong_chuong", "minh_vuong_chuong", 0.85)
-		st.mv_r = Vector2(r_x, r_y)
 		ticks.append(_mv_tick)
 		_mv_tick()
 	)
@@ -1265,12 +1262,9 @@ func _mv_tick() -> void:
 	var au = st.get("mv_aura")
 	if au != null:
 		var mw: ShaderMaterial = au
-		var rr: Vector2 = st.mv_r
 		mw.set_shader_parameter("t", clk)
 		mw.set_shader_parameter("feet", Vector2(p.x, p.g) + off)
 		mw.set_shader_parameter("m", m)
-		mw.set_shader_parameter("ring", rr.x / m)
-		mw.set_shader_parameter("asp", rr.x / maxf(1.0, rr.y))
 
 
 ## Px demo Kháng Long / Minh Vương → px sân (ô 256 demo vẽ ở tỉ lệ 0,88; trên sân ô cao 88·sc).

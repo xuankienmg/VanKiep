@@ -13,6 +13,7 @@ var seed_val := 0
 var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tông Môn Chiêu Mộ
 var skill_rng := RandomNumberGenerator.new() # luồng riêng cho bảng chọn Trúc Cơ: không làm lệch luồng của bàn quay
 var q_rng := RandomNumberGenerator.new() # luồng riêng rút phẩm chất: không làm lệch luồng của bàn quay
+var roll_rng := RandomNumberGenerator.new() # luồng riêng rút chỉ số bẩm sinh (u.roll): không làm lệch các luồng khác
 var tk_rng := RandomNumberGenerator.new() # luồng riêng rút tuyệt kĩ khi chiêu mộ: không làm lệch luồng của bàn quay
 const OMEN_RATE := 0.30
 const ENCOUNTER_RATE := 0.20
@@ -178,6 +179,7 @@ func _init(s: int, m: Dictionary = {}) -> void:
 	skill_rng.seed = s ^ 0x5EED
 	q_rng.seed = s ^ 0x9A11
 	tk_rng.seed = s ^ 0x7C1D
+	roll_rng.seed = s ^ 0x57A7
 	omen_rng.seed = s ^ 0x42A7
 	encounter_rng.seed = s ^ 0xC0DE
 	boon_rng.seed = s ^ 0xB00E
@@ -256,6 +258,7 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	# ult: thần thông Kết Đan đã chọn (id VK.ULTS, rỗng = chưa chọn; Kết Đan chưa chọn dùng mặc định — unit_ult).
 	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
 		"tk": Actives.roll(sect, tk_rng), "tk_up": 0, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0, "ult": ""}
+	u["roll"] = _roll_stats()
 	u["arts"] = way == "arts"
 	u["no_pills"] = trial("pills")
 	if u.arts and pool.size() > 1:
@@ -390,6 +393,48 @@ static var Q_WEIGHTS := {
 }
 
 
+## Chỉ số bẩm sinh: mỗi đệ tử rút riêng máu, công, tốc đánh, tầm một lần lúc tạo (u.roll = khoá → -1..1, 0 = đúng chỉ số
+## gốc của môn); độc lập với phẩm, hợp thành giữ của người nhận. STAT_ROLL = false: mọi chỉ số đúng gốc (test số cũ).
+const STAT_KEYS := ["hp", "atk", "aspd", "range"]
+static var STAT_ROLL := true
+## Biên độ ± (tỉ lệ) quanh chỉ số gốc. Núm cân bằng.
+static var STAT_SPREAD := {"hp": 0.15, "atk": 0.15, "aspd": 0.10}
+## Biên độ ± của tầm (ô): môn cận chiến (tầm gốc < MELEE_RANGE) hẹp hơn vì yêu áp sát ở Battle.UNIT_GAP.
+static var RANGE_SPREAD := 0.3
+static var RANGE_SPREAD_MELEE := 0.1
+const MELEE_RANGE := 2.0
+
+
+## Luôn rút đủ 4 lần trên roll_rng, kể cả khi STAT_ROLL tắt.
+func _roll_stats() -> Dictionary:
+	var out := {}
+	for key in STAT_KEYS:
+		var r := roll_rng.randf_range(-1.0, 1.0)
+		out[key] = r if STAT_ROLL else 0.0
+	return out
+
+
+static func stat_roll(u, key: String) -> float:
+	return clampf(float(u.get("roll", {}).get(key, 0.0)), -1.0, 1.0)
+
+
+## Chỉ số của môn tại vị trí r (-1..1) trong khoảng dao động, chưa nhân tu vi / phẩm / bị động.
+static func stat_at(sect: String, key: String, r: float) -> float:
+	var base := float(VK.SECT[sect]["dmg" if key == "atk" else key])
+	if key == "range":
+		return base + r * (RANGE_SPREAD_MELEE if base < MELEE_RANGE else RANGE_SPREAD)
+	return base * (1.0 + r * float(STAT_SPREAD[key]))
+
+
+static func base_stat(u, key: String) -> float:
+	return stat_at(u.sect, key, stat_roll(u, key))
+
+
+## Bậc 1..5 của chỉ số bẩm sinh: khoảng dao động chia năm phần bằng nhau.
+static func stat_tier(u, key: String) -> int:
+	return clampi(floori((stat_roll(u, key) + 1.0) * 2.5) + 1, 1, 5)
+
+
 func q_mult(u) -> float:
 	return float(Q_MULT[clampi(int(u.get("q", 0)), 0, Q_MULT.size() - 1)])
 
@@ -443,7 +488,7 @@ func _relic_stats(u) -> float:
 
 
 func u_max_hp(u) -> float:
-	var h: float = VK.SECT[u.sect].hp + float(skill_bonus(u, "hp")) + sect_stat(u, "hp") + all_stat("hp")
+	var h: float = base_stat(u, "hp") + float(skill_bonus(u, "hp")) + sect_stat(u, "hp") + all_stat("hp")
 	h *= pts_mult(u) * q_mult(u)
 	if u.realm >= 2:
 		h *= 1.25
@@ -456,7 +501,7 @@ func u_max_hp(u) -> float:
 
 
 func u_dmg(u) -> float:
-	var d: float = VK.SECT[u.sect].dmg + float(skill_bonus(u, "atk")) + sect_stat(u, "atk")
+	var d: float = base_stat(u, "atk") + float(skill_bonus(u, "atk")) + sect_stat(u, "atk")
 	if way == "war":
 		d *= 1.4
 	if u.get("evolved","") != "" and u.sect == "kiem":
@@ -468,12 +513,12 @@ func u_dmg(u) -> float:
 func u_aspd(u) -> float:
 	var ua: float = float(VK.ULTS.loi_bao.aspd_pct) if unit_ult(u) == "loi_bao" else 0.0 # Lôi Bạo Thể
 	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct") + ua)
-	return (0.85 if way == "body" else 1.0) * float(VK.SECT[u.sect].aspd) * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
+	return (0.85 if way == "body" else 1.0) * base_stat(u, "aspd") * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
 
 
 ## Tầm đánh (ô trên sân, đo theo khoảng cách thẳng cả ngang lẫn độ sâu).
 func u_range(u) -> float:
-	return float(VK.SECT[u.sect].range) + shop.eff("range_add", u.sect) + sect_stat(u, "range") + float(Q_RANGE[_q(u)])
+	return base_stat(u, "range") + shop.eff("range_add", u.sect) + sect_stat(u, "range") + float(Q_RANGE[_q(u)])
 
 
 func _q(u) -> int:
@@ -1265,7 +1310,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 			learned.append([id, 1])
 			inherit.append(skill_name(id))
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
-	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1]}
+	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1], "roll": t.get("roll", {})} # chỉ số bẩm sinh giữ của người nhận
 	var left: int = maxi(0, unit_threshold(sim) - pts_to)
 	var pill := break_pill(sim)
 	var tk: Array = Actives.merged(t, d)
@@ -1345,7 +1390,8 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 
 
 ## Hợp thành: người bị hợp biến mất, người nhận cộng tu vi, bị động đổi theo merged_skills, có thể lên cảnh giới.
-## Chỉ hợp cùng môn (can_merge); phẩm/linh căn lấy theo người phẩm cao hơn (merged_q_el).
+## Chỉ hợp cùng môn (can_merge); phẩm/linh căn lấy theo người phẩm cao hơn (merged_q_el);
+## chỉ số bẩm sinh (roll) giữ của người nhận.
 func merge(target_id: int, donor_id: int) -> bool:
 	if not can_merge(target_id, donor_id):
 		return false

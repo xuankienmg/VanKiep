@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_result.gd"
 ## Hiệu ứng khai quẻ (quay, rơi, combo), kéo-thả đệ tử, nút tắt tiếng.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_stage → ui_dock → ui_play → ui_admin → main).
 
 
 # ================= HIỆU ỨNG CHIÊU MỘ =================
@@ -112,7 +112,7 @@ func do_spin() -> void:
 	if locked_idx >= 0:
 		_set_cell(locked_idx, roll_info.steps[0].grid[locked_idx])
 	spin_btn.disabled = true
-	btn_go.disabled = true
+	_sync_go()
 	_render_header()
 
 
@@ -157,7 +157,7 @@ func do_reroll(use_fate := false) -> void:
 	dial.start_highlight(roll_info.new_units)
 	dial.advance_highlight(float(roll_stop.max()))
 	spin_btn.disabled = true
-	btn_go.disabled = true
+	_sync_go()
 	reroll_btn.disabled = true
 	_render_header()
 

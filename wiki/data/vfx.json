@@ -1,0 +1,758 @@
+{
+  "atk-dan": {
+    "cols": 7,
+    "h": 64,
+    "n": 54,
+    "poster": 4,
+    "w": 76
+  },
+  "atk-khoi": {
+    "cols": 7,
+    "h": 92,
+    "n": 54,
+    "poster": 22,
+    "w": 112
+  },
+  "atk-kiem": {
+    "cols": 8,
+    "h": 88,
+    "n": 48,
+    "poster": 2,
+    "w": 84
+  },
+  "atk-loi": {
+    "cols": 10,
+    "h": 180,
+    "n": 46,
+    "poster": 16,
+    "w": 96
+  },
+  "atk-the": {
+    "cols": 8,
+    "h": 88,
+    "n": 49,
+    "poster": 17,
+    "w": 80
+  },
+  "atk-thu": {
+    "cols": 8,
+    "h": 92,
+    "n": 54,
+    "poster": 18,
+    "w": 88
+  },
+  "atk-tran": {
+    "cols": 8,
+    "h": 100,
+    "n": 45,
+    "poster": 13,
+    "w": 88
+  },
+  "dan.dai_hoan": {
+    "cols": 9,
+    "h": 108,
+    "n": 73,
+    "poster": 60,
+    "w": 108
+  },
+  "dan.dai_hoan_hoa": {
+    "cols": 9,
+    "h": 108,
+    "n": 84,
+    "poster": 81,
+    "w": 132
+  },
+  "dan.nhuyen_can": {
+    "cols": 7,
+    "h": 96,
+    "n": 75,
+    "poster": 4,
+    "w": 148
+  },
+  "dan.nhuyen_can_hoa": {
+    "cols": 8,
+    "h": 96,
+    "n": 80,
+    "poster": 6,
+    "w": 148
+  },
+  "dan.tu_linh": {
+    "cols": 7,
+    "h": 112,
+    "n": 75,
+    "poster": 40,
+    "w": 196
+  },
+  "dan.tu_linh_hoa": {
+    "cols": 7,
+    "h": 112,
+    "n": 84,
+    "poster": 71,
+    "w": 216
+  },
+  "defeat": {
+    "cols": 3,
+    "h": 60,
+    "n": 5,
+    "poster": 1,
+    "w": 60
+  },
+  "enemy-bang_lang": {
+    "cols": 7,
+    "h": 76,
+    "n": 51,
+    "poster": 47,
+    "w": 88
+  },
+  "enemy-ho": {
+    "cols": 7,
+    "h": 80,
+    "n": 51,
+    "poster": 26,
+    "w": 108
+  },
+  "enemy-hoa_ho": {
+    "cols": 7,
+    "h": 68,
+    "n": 51,
+    "poster": 13,
+    "w": 80
+  },
+  "enemy-kim_ho": {
+    "cols": 7,
+    "h": 72,
+    "n": 51,
+    "poster": 17,
+    "w": 80
+  },
+  "enemy-lang": {
+    "cols": 7,
+    "h": 76,
+    "n": 51,
+    "poster": 17,
+    "w": 80
+  },
+  "enemy-ngoc_quy": {
+    "cols": 6,
+    "h": 72,
+    "n": 35,
+    "poster": 31,
+    "w": 80
+  },
+  "enemy-nha": {
+    "cols": 7,
+    "h": 84,
+    "n": 49,
+    "poster": 40,
+    "w": 112
+  },
+  "enemy-quy": {
+    "cols": 6,
+    "h": 76,
+    "n": 32,
+    "poster": 28,
+    "w": 88
+  },
+  "enemy-thi": {
+    "cols": 6,
+    "h": 68,
+    "n": 45,
+    "poster": 22,
+    "w": 92
+  },
+  "enemy-tu_lang": {
+    "cols": 7,
+    "h": 72,
+    "n": 48,
+    "poster": 22,
+    "w": 88
+  },
+  "enemy-vu": {
+    "cols": 6,
+    "h": 76,
+    "n": 36,
+    "poster": 1,
+    "w": 80
+  },
+  "ho_vuong": {
+    "cols": 10,
+    "h": 194,
+    "n": 114,
+    "poster": 56,
+    "w": 264
+  },
+  "huyen_quy": {
+    "cols": 10,
+    "h": 188,
+    "n": 104,
+    "poster": 53,
+    "w": 224
+  },
+  "khoi.bao_liet": {
+    "cols": 8,
+    "h": 104,
+    "n": 117,
+    "poster": 40,
+    "w": 228
+  },
+  "khoi.bao_liet_hoa": {
+    "cols": 8,
+    "h": 108,
+    "n": 118,
+    "poster": 40,
+    "w": 216
+  },
+  "khoi.co_quan": {
+    "cols": 8,
+    "h": 120,
+    "n": 76,
+    "poster": 11,
+    "w": 156
+  },
+  "khoi.co_quan_hoa": {
+    "cols": 8,
+    "h": 128,
+    "n": 77,
+    "poster": 11,
+    "w": 168
+  },
+  "khoi.khien_hon": {
+    "cols": 11,
+    "h": 132,
+    "n": 119,
+    "poster": 8,
+    "w": 136
+  },
+  "khoi.khien_hon_hoa": {
+    "cols": 11,
+    "h": 132,
+    "n": 119,
+    "poster": 8,
+    "w": 144
+  },
+  "khoi.lien_no": {
+    "cols": 7,
+    "h": 92,
+    "n": 86,
+    "poster": 12,
+    "w": 164
+  },
+  "khoi.lien_no_hoa": {
+    "cols": 8,
+    "h": 104,
+    "n": 86,
+    "poster": 12,
+    "w": 164
+  },
+  "khoi.the_menh": {
+    "cols": 10,
+    "h": 108,
+    "n": 119,
+    "poster": 23,
+    "w": 132
+  },
+  "khoi.the_menh_hoa": {
+    "cols": 10,
+    "h": 104,
+    "n": 119,
+    "poster": 23,
+    "w": 128
+  },
+  "khoi.thien_ti": {
+    "cols": 9,
+    "h": 108,
+    "n": 81,
+    "poster": 11,
+    "w": 108
+  },
+  "khoi.thien_ti_hoa": {
+    "cols": 10,
+    "h": 132,
+    "n": 81,
+    "poster": 11,
+    "w": 112
+  },
+  "kiem.dai_canh": {
+    "cols": 8,
+    "h": 136,
+    "n": 68,
+    "poster": 26,
+    "w": 180
+  },
+  "kiem.dai_canh_hoa": {
+    "cols": 7,
+    "h": 136,
+    "n": 70,
+    "poster": 20,
+    "w": 236
+  },
+  "kiem.luc_mach": {
+    "cols": 4,
+    "h": 112,
+    "n": 19,
+    "poster": 6,
+    "w": 168
+  },
+  "kiem.luc_mach_hoa": {
+    "cols": 5,
+    "h": 116,
+    "n": 23,
+    "poster": 15,
+    "w": 160
+  },
+  "kiem.luu_tinh": {
+    "cols": 5,
+    "h": 198,
+    "n": 19,
+    "poster": 9,
+    "w": 184
+  },
+  "kiem.luu_tinh_hoa": {
+    "cols": 4,
+    "h": 196,
+    "n": 14,
+    "poster": 6,
+    "w": 216
+  },
+  "lang_vuong": {
+    "cols": 10,
+    "h": 188,
+    "n": 114,
+    "poster": 65,
+    "w": 256
+  },
+  "loi.loi_tran": {
+    "cols": 11,
+    "h": 210,
+    "n": 79,
+    "poster": 54,
+    "w": 156
+  },
+  "loi.loi_tran_hoa": {
+    "cols": 11,
+    "h": 202,
+    "n": 80,
+    "poster": 56,
+    "w": 152
+  },
+  "loi.ngu_loi": {
+    "cols": 5,
+    "h": 198,
+    "n": 20,
+    "poster": 11,
+    "w": 164
+  },
+  "loi.ngu_loi_hoa": {
+    "cols": 6,
+    "h": 190,
+    "n": 25,
+    "poster": 11,
+    "w": 164
+  },
+  "loi.tich_ta": {
+    "cols": 7,
+    "h": 206,
+    "n": 27,
+    "poster": 5,
+    "w": 140
+  },
+  "loi.tich_ta_hoa": {
+    "cols": 7,
+    "h": 202,
+    "n": 27,
+    "poster": 5,
+    "w": 144
+  },
+  "the.khang_long": {
+    "cols": 3,
+    "h": 108,
+    "n": 12,
+    "poster": 5,
+    "w": 220
+  },
+  "the.khang_long_hoa": {
+    "cols": 3,
+    "h": 124,
+    "n": 12,
+    "poster": 5,
+    "w": 220
+  },
+  "the.minh_vuong": {
+    "cols": 8,
+    "h": 214,
+    "n": 56,
+    "poster": 4,
+    "w": 244
+  },
+  "the.minh_vuong_hoa": {
+    "cols": 9,
+    "h": 214,
+    "n": 79,
+    "poster": 4,
+    "w": 248
+  },
+  "the.su_tu_hong": {
+    "cols": 3,
+    "h": 152,
+    "n": 11,
+    "poster": 8,
+    "w": 200
+  },
+  "the.su_tu_hong_hoa": {
+    "cols": 5,
+    "h": 152,
+    "n": 29,
+    "poster": 8,
+    "w": 200
+  },
+  "thi-boom": {
+    "cols": 4,
+    "h": 136,
+    "n": 14,
+    "poster": 1,
+    "w": 156
+  },
+  "thu.an_hon": {
+    "cols": 9,
+    "h": 188,
+    "n": 114,
+    "poster": 71,
+    "w": 308
+  },
+  "thu.an_hon_hoa": {
+    "cols": 9,
+    "h": 188,
+    "n": 114,
+    "poster": 71,
+    "w": 308
+  },
+  "thu.ho_anh": {
+    "cols": 11,
+    "h": 124,
+    "n": 88,
+    "poster": 7,
+    "w": 100
+  },
+  "thu.ho_anh_hoa": {
+    "cols": 10,
+    "h": 116,
+    "n": 86,
+    "poster": 7,
+    "w": 104
+  },
+  "thu.hop_nhat": {
+    "cols": 10,
+    "h": 104,
+    "n": 138,
+    "poster": 22,
+    "w": 160
+  },
+  "thu.hop_nhat_hoa": {
+    "cols": 11,
+    "h": 116,
+    "n": 139,
+    "poster": 22,
+    "w": 160
+  },
+  "thu.linh_khe": {
+    "cols": 10,
+    "h": 112,
+    "n": 88,
+    "poster": 7,
+    "w": 112
+  },
+  "thu.linh_khe_hoa": {
+    "cols": 10,
+    "h": 120,
+    "n": 88,
+    "poster": 7,
+    "w": 112
+  },
+  "thu.phe_linh": {
+    "cols": 11,
+    "h": 120,
+    "n": 118,
+    "poster": 24,
+    "w": 124
+  },
+  "thu.phe_linh_hoa": {
+    "cols": 10,
+    "h": 108,
+    "n": 118,
+    "poster": 97,
+    "w": 128
+  },
+  "thu.thu_hong": {
+    "cols": 8,
+    "h": 136,
+    "n": 85,
+    "poster": 8,
+    "w": 224
+  },
+  "thu.thu_hong_hoa": {
+    "cols": 8,
+    "h": 132,
+    "n": 85,
+    "poster": 8,
+    "w": 228
+  },
+  "tran.cam_lo": {
+    "cols": 8,
+    "h": 148,
+    "n": 84,
+    "poster": 9,
+    "w": 244
+  },
+  "tran.cam_lo_hoa": {
+    "cols": 8,
+    "h": 156,
+    "n": 84,
+    "poster": 11,
+    "w": 244
+  },
+  "tran.huyen_mon": {
+    "cols": 8,
+    "h": 148,
+    "n": 84,
+    "poster": 7,
+    "w": 220
+  },
+  "tran.huyen_mon_hoa": {
+    "cols": 8,
+    "h": 148,
+    "n": 84,
+    "poster": 7,
+    "w": 220
+  },
+  "tran.phong_an": {
+    "cols": 8,
+    "h": 144,
+    "n": 84,
+    "poster": 12,
+    "w": 192
+  },
+  "tran.phong_an_hoa": {
+    "cols": 8,
+    "h": 116,
+    "n": 84,
+    "poster": 12,
+    "w": 192
+  },
+  "ui-dial": {
+    "cols": 9,
+    "h": 192,
+    "n": 60,
+    "poster": 31,
+    "w": 176
+  },
+  "ui-eclipse": {
+    "cols": 5,
+    "h": 216,
+    "n": 42,
+    "poster": 13,
+    "w": 472
+  },
+  "ui-realm1": {
+    "cols": 6,
+    "h": 144,
+    "n": 26,
+    "poster": 16,
+    "w": 136
+  },
+  "ui-realm2": {
+    "cols": 6,
+    "h": 156,
+    "n": 31,
+    "poster": 22,
+    "w": 136
+  },
+  "ui-shop": {
+    "cols": 5,
+    "h": 112,
+    "n": 60,
+    "poster": 1,
+    "w": 388
+  },
+  "ui-summon0": {
+    "cols": 4,
+    "h": 84,
+    "n": 25,
+    "poster": 15,
+    "w": 180
+  },
+  "ui-summon1": {
+    "cols": 4,
+    "h": 104,
+    "n": 27,
+    "poster": 15,
+    "w": 184
+  },
+  "ui-summon2": {
+    "cols": 4,
+    "h": 188,
+    "n": 30,
+    "poster": 15,
+    "w": 472
+  },
+  "ui-summon3": {
+    "cols": 4,
+    "h": 216,
+    "n": 34,
+    "poster": 15,
+    "w": 472
+  },
+  "ult-bach_ho": {
+    "cols": 9,
+    "h": 100,
+    "n": 54,
+    "poster": 18,
+    "w": 84
+  },
+  "ult-ban_thach": {
+    "cols": 4,
+    "h": 100,
+    "n": 22,
+    "poster": 5,
+    "w": 152
+  },
+  "ult-cuu_chuyen": {
+    "cols": 6,
+    "h": 80,
+    "n": 25,
+    "poster": 1,
+    "w": 68
+  },
+  "ult-da_liep": {
+    "cols": 8,
+    "h": 84,
+    "n": 54,
+    "poster": 18,
+    "w": 88
+  },
+  "ult-dia_phuc": {
+    "cols": 4,
+    "h": 124,
+    "n": 32,
+    "poster": 3,
+    "w": 284
+  },
+  "ult-doan_hon": {
+    "cols": 3,
+    "h": 92,
+    "n": 8,
+    "poster": 1,
+    "w": 116
+  },
+  "ult-doc_kinh": {
+    "cols": 10,
+    "h": 100,
+    "n": 75,
+    "poster": 22,
+    "w": 84
+  },
+  "ult-dong_giap": {
+    "cols": 8,
+    "h": 100,
+    "n": 48,
+    "poster": 22,
+    "w": 88
+  },
+  "ult-ho_giao": {
+    "cols": 7,
+    "h": 108,
+    "n": 54,
+    "poster": 16,
+    "w": 148
+  },
+  "ult-kiem_vuc": {
+    "cols": 6,
+    "h": 112,
+    "n": 54,
+    "poster": 53,
+    "w": 172
+  },
+  "ult-kim_than": {
+    "cols": 6,
+    "h": 68,
+    "n": 31,
+    "poster": 1,
+    "w": 80
+  },
+  "ult-loi_bao": {
+    "cols": 9,
+    "h": 196,
+    "n": 54,
+    "poster": 5,
+    "w": 164
+  },
+  "ult-loi_kiep": {
+    "cols": 3,
+    "h": 186,
+    "n": 19,
+    "poster": 1,
+    "w": 438
+  },
+  "ult-pha_quan": {
+    "cols": 8,
+    "h": 120,
+    "n": 49,
+    "poster": 10,
+    "w": 112
+  },
+  "ult-sinh_mon": {
+    "cols": 5,
+    "h": 136,
+    "n": 43,
+    "poster": 4,
+    "w": 236
+  },
+  "ult-than_thu": {
+    "cols": 8,
+    "h": 88,
+    "n": 54,
+    "poster": 18,
+    "w": 84
+  },
+  "ult-thien_can": {
+    "cols": 6,
+    "h": 136,
+    "n": 45,
+    "poster": 5,
+    "w": 236
+  },
+  "ult-thien_co_no": {
+    "cols": 8,
+    "h": 120,
+    "n": 49,
+    "poster": 10,
+    "w": 96
+  },
+  "ult-thien_loi": {
+    "cols": 5,
+    "h": 72,
+    "n": 17,
+    "poster": 9,
+    "w": 68
+  },
+  "ult-van_kiem": {
+    "cols": 4,
+    "h": 96,
+    "n": 11,
+    "poster": 1,
+    "w": 96
+  },
+  "ult-van_linh": {
+    "cols": 4,
+    "h": 128,
+    "n": 26,
+    "poster": 11,
+    "w": 332
+  },
+  "vu-heal": {
+    "cols": 3,
+    "h": 96,
+    "n": 14,
+    "poster": 5,
+    "w": 172
+  }
+}

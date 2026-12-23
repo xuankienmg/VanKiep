@@ -24,6 +24,7 @@ func check(cond: bool, name: String) -> void:
 
 
 func _init() -> void:
+	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn
 	test_data()
 	test_buff_preview()
 	test_unit_preview()
@@ -353,15 +354,15 @@ func test_mark() -> void:
 	ev.clear()
 	Actives.cast(b, u, ev)
 	check(boss.ah_t > 0.0, "Boss được ưu tiên dù ít máu hơn")
-	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 118.0), "Khuếch đại 18%")
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 109.0), "Khuếch đại 18%, boss kháng nửa còn 9%")
 	boss.kv = 0.2
-	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 135.0), "Chung trần 35% với Kiếm Vực")
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 117.5), "Chung trần 35% với Kiếm Vực (boss: 17,5%)")
 	boss.kv = 0.0
 	boss.nc_t = 1.0
 	boss.nc_amp = 0.15
-	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 133.0), "Cộng với Nhuyễn Cân")
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 116.5), "Cộng với Nhuyễn Cân (boss: nửa của 33%)")
 	boss.kv = 0.2
-	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 135.0), "Cả ba nguồn vẫn không quá 35%")
+	check(is_equal_approx(b.enemy_dmg(boss, 100.0), 117.5), "Cả ba nguồn vẫn không quá trần (boss: 17,5%)")
 	boss.kv = 0.0
 	boss.nc_t = 0.0
 	u.alive = false
@@ -888,6 +889,32 @@ func test_sua_loi() -> void:
 	bs["body"] = 0.5
 	Actives.cast(b2, b2.units[0], [])
 	check(Actives.taunter(b2, bs, b2.units) == b2.units[0], "Boss có body 0,5 cách 2,3: khiêu khích tới (d - body <= 2)")
+	b2.units[0].taunt_t = float(b2.units[0].taunt_dur) * 0.5
+	check(Actives.taunter(b2, bs, b2.units) == null, "Boss kháng 50%: hết bị khiêu khích sau nửa thời gian")
+	bs.boss = false
+	check(Actives.taunter(b2, bs, b2.units) == b2.units[0], "Yêu thường vẫn bị khiêu khích tới hết giờ")
+	b2.units[0].taunt_t = b2.units[0].taunt_dur
+	print("== Boss kháng 50% hiệu ứng xấu")
+	var br = arena([["dan", "dan.nhuyen_can", 0.5, 1.0]])
+	br.units[0].dmg = 0.0
+	var loss := []
+	var moved := []
+	for is_b in [false, true]:
+		var eb = dummy(br, 9.0, 1.0, is_b)
+		eb.ai = ""
+		PassiveFx.apply_poison(eb, br.units[0], 10.0, 1.0)
+		PassiveFx.tick_poison(br, 0.1)
+		loss.append(lost(eb))
+		eb.psn_t = 0.0
+		eb.sp = 1.0
+		eb.slow_amt = 0.4
+		eb.slow_t = 5.0
+		var p0 := float(eb.pos)
+		br.step()
+		moved.append(p0 - float(eb.pos))
+		eb.alive = false
+	check(is_equal_approx(loss[1], loss[0] * 0.5) and loss[0] > 0.0, "Độc lên boss chỉ còn nửa (%s / %s)" % [loss[1], loss[0]])
+	check(moved[0] > 0.0 and absf(moved[1] / moved[0] - 0.8 / 0.6) < 0.02, "Chậm 40% lên boss chỉ còn 20% (%s / %s)" % [moved[1], moved[0]])
 	var bn = dummy(b2, 5.3, 1.0, true)
 	check(Actives.taunter(b2, bn, b2.units) == null, "Không có body cách 2,3: ngoài tầm")
 	# 3. Hẹn giờ không mất 0,1s ở bước thi triển (đo bằng step)

@@ -2437,7 +2437,7 @@ Expected: mọi dòng `PASS`.
 
 - [ ] **Step 6: Kiểm tra bằng mắt**
 
-Chạy game (`"$GODOT" --path godot`), chơi một đợt với đệ tử có bị động Lv3 (tạm sửa skill đệ tử trong `tests/shot.gd` hoặc đặt cấp bằng debug), xem các hiệu ứng pixelfx phát trên sân: kích thước hợp lý so với đệ tử, đúng vị trí (trên yêu hoặc trên đệ tử), không che kín sân khi nhiều hiệu ứng, màu theo linh căn. Nếu lệch, chỉnh `SCALE` và `foot` (vd. cộng/trừ độ lệch theo `pivot`) trong `skill_vfx.gd`. Có thể chụp ảnh bằng `godot --path godot -s res://tests/shot.gd` rồi mở ảnh trong `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`.
+Chạy game (`"$GODOT" --path godot`), chơi một đợt với đệ tử có bị động Lv3 (tạm sửa skill đệ tử trong `tests/shot.gd` hoặc đặt cấp bằng debug), xem các hiệu ứng pixelfx phát trên sân: kích thước hợp lý so với đệ tử, đúng vị trí (trên yêu hoặc trên đệ tử), không che kín sân khi nhiều hiệu ứng, màu theo linh căn. Nếu lệch, chỉnh `SCALE` và `foot` (vd. cộng/trừ độ lệch theo `pivot`) trong `skill_vfx.gd`. Có thể chụp ảnh bằng `godot --path godot -s res://tests/shot.gd` rồi mở ảnh trong `%APPDATA%\Godot\app_userdata\Cultivation Slots\`.
 
 - [ ] **Step 7: Commit**
 

@@ -439,10 +439,13 @@ func _adm_render_unit() -> void:
 	var ps: Array = []
 	for id in u.skills:
 		ps.append(VK.passive_name(id))
+	var tiers: Array = []
+	for key in Game.STAT_KEYS:
+		tiers.append("%s %s" % [{"hp": "Máu", "atk": "Công", "aspd": "Tốc đánh", "range": "Tầm"}[key], PlayUI.stat_bb(u, key, "%d/5" % Game.stat_tier(u, key))])
 	var tk := Actives.unit_tk(u)
-	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nTuyệt kĩ: %s%s\nBị động: %s" % [
+	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nBậc chỉ số: %s\nTuyệt kĩ: %s%s\nBị động: %s" % [
 		int(u.id), VK.sect_name(u.sect), u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.quality_name(int(u.q)),
-		VK.skill_name(tk), " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
+		" · ".join(tiers), VK.skill_name(tk), " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
 
 
 

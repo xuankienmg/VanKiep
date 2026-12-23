@@ -158,7 +158,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "Kiếm tu đánh nhanh hơn 20%.",
+    "desc": "Kiếm tu đánh nhanh hơn 10%.",
     "icon": "img/items/kiem_y_phu.png"
   },
   {
@@ -167,7 +167,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "Thể tu tăng 25% máu tối đa.",
+    "desc": "Thể tu tăng 12% máu tối đa.",
     "icon": "img/items/kim_cang_phu.png"
   },
   {
@@ -176,7 +176,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "Lôi phù sư đánh xa thêm 1 ô.",
+    "desc": "Lôi phù sư đánh xa thêm 0,5 ô.",
     "icon": "img/items/loi_an.png"
   },
   {
@@ -185,7 +185,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "Đan sư hồi máu cho đồng đội nhiều hơn 30%.",
+    "desc": "Đan sư hồi máu cho đồng đội nhiều hơn 15%.",
     "icon": "img/items/dan_huong_phu.png"
   },
   {
@@ -212,7 +212,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Cả đội tăng 10% công.",
+    "desc": "Cả đội tăng 8% công.",
     "icon": "img/items/huyen_thiet_lenh.png"
   },
   {
@@ -221,7 +221,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Cả đội tăng 15% máu tối đa.",
+    "desc": "Cả đội tăng 10% máu tối đa.",
     "icon": "img/items/thanh_moc_tam.png"
   },
   {
@@ -230,7 +230,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Giá mỗi lần chiêu mộ giảm 30%.",
+    "desc": "Giá mỗi lần chiêu mộ giảm 20%.",
     "icon": "img/items/bat_quai_la_ban.png"
   },
   {
@@ -239,7 +239,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "Ngự Thú sư tăng 20% công.",
+    "desc": "Ngự Thú sư tăng 10% công.",
     "icon": "img/items/linh_thu_phu.png"
   },
   {
@@ -248,7 +248,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "Trận sư tăng 25% máu tối đa.",
+    "desc": "Trận sư tăng 12% máu tối đa.",
     "icon": "img/items/tran_ky.png"
   },
   {
@@ -257,7 +257,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 7.0,
-    "desc": "Khôi Lỗi sư đánh nhanh hơn 20%.",
+    "desc": "Khôi Lỗi sư đánh nhanh hơn 10%.",
     "icon": "img/items/co_quan_phu.png"
   },
   {
@@ -275,7 +275,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "Cả đội tăng 8% máu tối đa.",
+    "desc": "Cả đội tăng 5% máu tối đa.",
     "icon": "img/items/thiet_giap_phien.png"
   },
   {
@@ -284,7 +284,7 @@
     "kind": "Cổ vật",
     "rarity": "Phàm khí",
     "price": 6.0,
-    "desc": "Cả đội đánh nhanh hơn 10%.",
+    "desc": "Cả đội đánh nhanh hơn 5%.",
     "icon": "img/items/phong_hanh_ngoc.png"
   },
   {
@@ -293,7 +293,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 12.0,
-    "desc": "Đánh yêu bị hành của đệ tử khắc: gây thêm 20% sát thương.",
+    "desc": "Đánh yêu bị hành của đệ tử khắc: gây thêm 12% sát thương.",
     "icon": "img/items/ngu_hanh_chau.png"
   },
   {
@@ -302,7 +302,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 12.0,
-    "desc": "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 15%.",
+    "desc": "Thời gian hồi chiêu tuyệt kĩ của cả đội giảm 10%.",
     "icon": "img/items/tinh_tam_huong.png"
   },
   {
@@ -311,7 +311,7 @@
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 10.0,
-    "desc": "Khi thua đợt, mất ít hơn 1 linh mạch nhưng vẫn mất ít nhất 1.",
+    "desc": "Mỗi lần thua đợt, số linh mạch bị mất giảm 1 (tối thiểu vẫn mất 1).",
     "icon": "img/items/ho_son_dai_tran.png"
   },
   {
@@ -347,7 +347,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Đệ tử đã Kết Đan tăng 20% công và máu tối đa.",
+    "desc": "Đệ tử đã Kết Đan tăng 12% công và máu tối đa.",
     "icon": "img/items/ket_dan_bao_luc.png"
   },
   {
@@ -365,7 +365,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 16.0,
-    "desc": "Tuyệt kĩ của cả đội gây thêm 15% sát thương.",
+    "desc": "Tuyệt kĩ của cả đội gây thêm 12% sát thương.",
     "icon": "img/items/thien_loi_chung.png"
   },
   {
@@ -383,7 +383,7 @@
     "kind": "Cổ vật",
     "rarity": "Tiên khí",
     "price": 14.0,
-    "desc": "Thể tu và Trận sư nhận ít hơn 12% sát thương.",
+    "desc": "Thể tu và Trận sư nhận ít hơn 10% sát thương.",
     "icon": "img/items/thiet_ky_lan.png"
   },
   {
@@ -392,7 +392,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 24.0,
-    "desc": "Đội ra trận có đủ 5 hành: cả đội tăng 20% công và máu tối đa.",
+    "desc": "Đội ra trận có đủ 5 hành: cả đội tăng 15% công và máu tối đa.",
     "icon": "img/items/thai_cuc_do.png"
   },
   {
@@ -419,7 +419,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 22.0,
-    "desc": "Cả đội gây thêm 25% sát thương lên boss.",
+    "desc": "Cả đội gây thêm 20% sát thương lên boss.",
     "icon": "img/items/cuu_thien_thap.png"
   },
   {

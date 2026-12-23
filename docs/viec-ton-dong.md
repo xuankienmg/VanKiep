@@ -1,4 +1,4 @@
-# Việc tồn đọng & chỗ lệch — Vận Kiếp
+# Việc tồn đọng & chỗ lệch — Cultivation Slots
 
 Rà soát ngày 2026-12-03 trên nhánh `main` (commit `19e265b`): đối chiếu toàn bộ đặc tả (`van-kiep-dac-ta.md`, `cay-ky-nang-dac-ta.md`) và `docs/superpowers/specs|plans/` với code trong `godot/`. Chỉ ghi điều đã xác minh trong code; mục chưa xác minh có ghi rõ.
 

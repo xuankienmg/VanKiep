@@ -29,31 +29,28 @@ func review():
 			var u := {"id":1, "sect":sect, "tk":id, "realm":0}
 			var info := A.unit_preview(u, A.unit_lv(u))
 			var art := ui._cast_image(u,id)
-			var tip := ui._choice_card(null,A.tk_name(id),"Tuyệt kỹ",Color("88d5ff"),art,
-				"Luyện Khí · Hồi chiêu " + info.cd,ui._skill_values(info.detail),"",484,false,false,214)
-			var encounter := ui._encounter_card(u,id,col == 1)
+			var tip := ui._preview_card(A.tk_name(id),"Tuyệt kỹ",Color("88d5ff"),art,
+				"Luyện Khí · Hồi chiêu " + info.cd,ui._skill_values(info.detail))
 			u.realm = 1
-			var p := ui._transform_comparison(u,"tkh",1)
-			var upgrade := ui._choice_card(Button.new(),p.title,p.badge,Color("d7a4ff"),ui._cast_image(u,id,true),p.sub,p.detail,"Hoá tuyệt kỹ",398)
+			u.realm = 1
+			u.tk_hoa = true
 			u.tk_hoa = true
 			var evolved := A.unit_preview(u, A.unit_lv(u))
-			var hoa_tip := ui._choice_card(null,A.unit_tk_name(u),"Tuyệt kỹ · Hoá",Color("d7a4ff"),ui._cast_image(u,id),
-				"Trúc Cơ · Hồi chiêu " + evolved.cd,ui._skill_values(evolved.detail),"",484,false,false,214)
-			for card in [tip, encounter, upgrade, hoa_tip]:
+			var hoa_tip := ui._preview_card(A.unit_tk_name(u),"Tuyệt kỹ · Hoá",Color("d7a4ff"),ui._cast_image(u,id),
+				"Trúc Cơ · Hồi chiêu " + evolved.cd,ui._skill_values(evolved.detail))
+			for card in [tip, hoa_tip]:
 				group.add_child(card)
-				card.position = Vector2(col*500 + (500-card.custom_minimum_size.x)/2, [8,510,1170,1800][card.get_index()%4])
+				card.position = Vector2(col*500 + (500-card.custom_minimum_size.x)/2, [8,1800][card.get_index()%2])
 			col += 1
 		col = 0
 		for id in VK.ULTS:
 			var d: Dictionary = VK.ULTS[id]
 			if d.sect != sect:
 				continue
-			var pick := ui._ult_card(id, Button.new())
-			var preview := ui._choice_card(null,VK.ult_name(id),"Thần thông",ui.C_GOLD,ui._skill_art(id),
-				VK.sect_name(sect),ui._skill_values(VK.ult_desc(id)),"",484,false,true,214)
-			for card in [pick, preview]:
-				group.add_child(card)
-				card.position = Vector2(col*500 + (500-card.custom_minimum_size.x)/2, 2410 if card==pick else 2970)
+			var preview := ui._preview_card(VK.ult_name(id),"Thần thông",ui.C_GOLD,ui._skill_art(id),
+				VK.sect_name(sect),ui._skill_values(VK.ult_desc(id)),true)
+			group.add_child(preview)
+			preview.position = Vector2(col*500 + (500-preview.custom_minimum_size.x)/2, 2410)
 			col += 1
 		for i in 5:
 			await process_frame
@@ -63,19 +60,19 @@ func review():
 		await RenderingServer.frame_post_draw
 		for card in group.get_children():
 			var body = card.get_child(0)
-			var desc = body.get_child(4)
+			var desc = body.get_child(body.get_child_count() - 1)
 			var figure = body.get_child(0).get_child(0)
 			var ult: bool = card.position.y >= 2400
-			var max_y: int = [510,1170,1800,2400][card.get_index()%4]
+			var max_y: int = [1800,2400][card.get_index()%2]
 			if ult:
-				max_y = 2970 if card.position.y < 2970 else vp.size.y
+				max_y = vp.size.y
 				if not figure.texture.resource_path.ends_with("_ult_cast.png"):
 					failures += 1
 					push_error("Sai tranh thần thông %s" % sect)
-			elif figure.texture.resource_path.ends_with("_hoa_cast.png") != (card.get_index()%4 >= 2):
+			elif ui._is_cast_art(figure.texture) and figure.texture.resource_path.ends_with("_hoa_cast.png") != (card.get_index()%2 == 1):
 				failures += 1
 				push_error("Sai tranh Hoá %s" % sect)
-			if figure.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or absf(figure.size.y - figure.size.x * figure.texture.get_height() / figure.texture.get_width()) > 1.0:
+			if ui._is_cast_art(figure.texture) and (figure.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or absf(figure.size.y - figure.size.x * figure.texture.get_height() / figure.texture.get_width()) > 1.0): # chiêu chưa có tranh riêng dùng ảnh lùi, không xét tỉ lệ
 				failures += 1
 				push_error("Sai tỉ lệ tranh %s" % sect)
 			if desc.get_content_height() > desc.size.y or card.get_rect().end.y > max_y:

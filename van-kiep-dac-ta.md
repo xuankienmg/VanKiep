@@ -1,6 +1,6 @@
-# Vận Kiếp — đặc tả cơ chế game
+# Cultivation Slots — đặc tả cơ chế game
 
-Vận Kiếp là roguelite thủ thành chơi đơn theo chủ đề tu tiên. Người chơi chiêu mộ trên bàn Tông Môn Chiêu Mộ 3×3 để nhận đệ tử bảo vệ tông môn trước yêu triều. Mỗi đệ tử mang một linh căn ngũ hành và có thể tu luyện qua ba cảnh giới. Linh thạch là loại tiền duy nhất trong ván. Người chơi phải quyết định tiêu linh thạch để chiêu mộ tìm đệ tử hay bồi linh mạch; giữ đệ tử hay phế bỏ; và hợp thành đệ tử cùng môn để lên cảnh giới.
+Cultivation Slots là roguelite thủ thành chơi đơn theo chủ đề tu tiên. Người chơi chiêu mộ trên bàn Tông Môn Chiêu Mộ 3×3 để nhận đệ tử bảo vệ tông môn trước yêu triều. Mỗi đệ tử mang một linh căn ngũ hành và có thể tu luyện qua ba cảnh giới. Linh thạch là loại tiền duy nhất trong ván. Người chơi phải quyết định tiêu linh thạch để chiêu mộ tìm đệ tử hay bồi linh mạch; giữ đệ tử hay phế bỏ; và hợp thành đệ tử cùng môn để lên cảnh giới.
 
 Mọi con số trong tài liệu là giá trị đề xuất để thử nghiệm.
 
