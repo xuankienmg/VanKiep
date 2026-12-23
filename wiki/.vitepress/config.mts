@@ -31,6 +31,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/img/sects/kiem.png',
     nav: [
+      { text: 'VFX', link: '/vfx' },
       { text: 'Cách chơi', link: '/cach-choi' },
       { text: 'Đệ tử', link: '/mon-phai' },
       { text: 'Yêu thú', link: '/yeu-thu' },
@@ -41,6 +42,7 @@ export default defineConfig({
       { text: 'Nhập môn', items: [
         { text: 'Cách chơi', link: '/cach-choi' },
         { text: 'Ngũ hành', link: '/ngu-hanh' },
+        { text: 'Thư viện VFX', link: '/vfx' },
       ] },
       { text: 'Đệ tử', items: [
         { text: 'Môn phái', link: '/mon-phai' },
