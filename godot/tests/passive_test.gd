@@ -74,6 +74,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # bảng chọn Trúc Cơ kiểu cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	Battle.TK_ON = false # tuyệt kĩ có bài riêng (active_test.gd); tắt để số đo bị động không lệch
 	test_data()

@@ -1,9 +1,9 @@
 ---
 name: balancing-van-kiep
-description: Use when tuning Vận Kiếp game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá chiêu mộ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~20% / ~60% target.
+description: Use when tuning Cultivation Slots game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá chiêu mộ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~20% / ~60% target.
 ---
 
-# Cân bằng Vận Kiếp
+# Cân bằng Cultivation Slots
 
 ## Tổng quan
 

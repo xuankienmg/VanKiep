@@ -163,8 +163,8 @@ static func items() -> Array:
 		if UiPlay.RELIC_ICONS.has(it.id):
 			var art: Array = UiPlay.RELIC_ICONS[it.id]
 			icon = _img("img/items/%s.png" % it.id, art[0].resource_path, art[1])
-		elif UiPlay.BREAK_PILL_ART.has(it.id):
-			icon = _img("img/items/%s.png" % it.id, UiPlay.BREAK_PILL_ART[it.id].resource_path)
+		elif UiPlay.PILL_ART.has(it.id):
+			icon = _img("img/items/%s.png" % it.id, UiPlay.PILL_ART[it.id].resource_path)
 		elif idx >= 0:
 			var col: int = idx % 5
 			var row: int = floori(idx / 5.0)

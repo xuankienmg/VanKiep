@@ -1,4 +1,4 @@
-# Vận Kiếp — Mở rộng roguelite: cấu trúc ván, thăng cấp, độ khó, meta
+# Cultivation Slots — Mở rộng roguelite: cấu trúc ván, thăng cấp, độ khó, meta
 
 Ngày: 2026-12-02 · Trạng thái: chờ duyệt · Liên quan: `van-kiep-dac-ta.md`, `cay-ky-nang-dac-ta.md`, `design/codex-asset-brief.md`
 

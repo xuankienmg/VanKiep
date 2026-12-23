@@ -1,6 +1,6 @@
-# Brief cho Codex — Bộ âm thanh demo Vận Kiếp
+# Brief cho Codex — Bộ âm thanh demo Cultivation Slots
 
-Bạn là Codex. Nhiệm vụ: **tạo bộ file âm thanh demo** cho game *Vận Kiếp* (roguelite thủ thành tu tiên, Godot 4.7), lưu đúng đường dẫn và tên file bên dưới, rồi làm **một trang nghe thử** để duyệt.
+Bạn là Codex. Nhiệm vụ: **tạo bộ file âm thanh demo** cho game *Cultivation Slots* (roguelite thủ thành tu tiên, Godot 4.7), lưu đúng đường dẫn và tên file bên dưới, rồi làm **một trang nghe thử** để duyệt.
 
 - **Không sửa** `godot/scripts/sfx.gd` hay code gameplay. `sfx.gd` đã tự ưu tiên file `res://assets/sfx/<tên>.ogg` (hoặc `.wav`) nếu tồn tại, nên chỉ cần đặt file đúng tên là game dùng ngay.
 - Tham khảo `design/sfx-demo.html` (cột **Đề xuất**) để biết **ý tưởng và nhịp** của từng âm. Bản đó thuần nhạc cụ cổ và hơi mộc. Bản của bạn phải **hiện đại hơn**, theo mục 1.

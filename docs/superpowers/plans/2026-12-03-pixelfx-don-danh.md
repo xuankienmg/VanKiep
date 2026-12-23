@@ -236,7 +236,7 @@ Lưu ý `el` rỗng (vfx cũ không có hành) → `sheet` trả theo `EL_KEY.ge
 
 - [ ] **Step 4:** Chạy `fx_test.gd` → `FAILS: 0`; chạy sim_test, passive_test, ui_test, audio_test → 0 FAIL.
 
-- [ ] **Step 5: Kiểm bằng mắt** — `& $g --path godot --quit-after 100000 -s res://tests/shot.gd`; Read `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\shot_battle.png` và `shot_hit.png`: thấy sprite pixelfx tại yêu/đệ tử, không còn nét vẽ tay của các đòn đó; cỡ không lấn át nhân vật. Nếu quá to/nhỏ: thêm `const ATK_SCALE := 0.8` riêng trong `skill_vfx.gd` (item mang `"k"` scale) và chỉnh; ghi lại giá trị.
+- [ ] **Step 5: Kiểm bằng mắt** — `& $g --path godot --quit-after 100000 -s res://tests/shot.gd`; Read `%APPDATA%\Godot\app_userdata\Cultivation Slots\shot_battle.png` và `shot_hit.png`: thấy sprite pixelfx tại yêu/đệ tử, không còn nét vẽ tay của các đòn đó; cỡ không lấn át nhân vật. Nếu quá to/nhỏ: thêm `const ATK_SCALE := 0.8` riêng trong `skill_vfx.gd` (item mang `"k"` scale) và chỉnh; ghi lại giá trị.
 
 - [ ] **Step 6: Commit** — `feat(fx): đòn đánh dùng pixelfx (atk_*), skill_vfx thành lớp phát chung; fx_test`.
 

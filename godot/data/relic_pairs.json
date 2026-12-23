@@ -2,14 +2,14 @@
   "pairs": [
     {"id":"tai_nguyen","a":"tu_linh_tran","b":"tu_bao_bon","effects":[{"stat":"interest_cap_add","value":3}]},
     {"id":"cuong_nhu","a":"huyen_thiet_lenh","b":"thanh_moc_tam","effects":[{"stat":"atk_pct","value":5},{"stat":"hp_pct","value":5}]},
-    {"id":"kiem_phong","a":"kiem_y_phu","b":"phong_hanh_ngoc","effects":[{"stat":"atk_pct","value":15,"sect":"kiem"}]},
-    {"id":"kim_than","a":"kim_cang_phu","b":"thiet_giap_phien","effects":[{"stat":"dr_pct","value":10,"sect":"the"}]},
+    {"id":"kiem_phong","a":"kiem_y_phu","b":"phong_hanh_ngoc","effects":[{"stat":"atk_pct","value":8,"sect":"kiem"}]},
+    {"id":"kim_than","a":"kim_cang_phu","b":"thiet_giap_phien","effects":[{"stat":"dr_pct","value":6,"sect":"the"}]},
     {"id":"loi_dong","a":"loi_an","b":"thien_loi_chung","effects":[{"stat":"tk_cd_sect_s","value":1,"sect":"loi"}]},
-    {"id":"dan_dao","a":"dan_huong_phu","b":"ngoc_tinh_binh","effects":[{"stat":"pill_buff_pct","value":15}]},
-    {"id":"thu_tran","a":"linh_thu_phu","b":"tran_ky","effects":[{"stat":"atk_pct","value":10,"sect":"thu"},{"stat":"hp_pct","value":10,"sect":"thu"},{"stat":"atk_pct","value":10,"sect":"tran"},{"stat":"hp_pct","value":10,"sect":"tran"}]},
+    {"id":"dan_dao","a":"dan_huong_phu","b":"ngoc_tinh_binh","effects":[{"stat":"pill_buff_pct","value":10}]},
+    {"id":"thu_tran","a":"linh_thu_phu","b":"tran_ky","effects":[{"stat":"atk_pct","value":6,"sect":"thu"},{"stat":"hp_pct","value":6,"sect":"thu"},{"stat":"atk_pct","value":6,"sect":"tran"},{"stat":"hp_pct","value":6,"sect":"tran"}]},
     {"id":"thien_co","a":"co_quan_phu","b":"bat_quai_la_ban","effects":[{"stat":"reroll_add","value":1}]},
     {"id":"dinh_menh","a":"luyen_hu_dinh","b":"bat_quai_la_ban","effects":[{"stat":"spin_discount_pct","value":10}]},
-    {"id":"luan_chuyen","a":"ngu_hanh_chau","b":"thai_cuc_do","effects":[{"stat":"khac_dmg_pct","value":15}]},
+    {"id":"luan_chuyen","a":"ngu_hanh_chau","b":"thai_cuc_do","effects":[{"stat":"khac_dmg_pct","value":8}]},
     {"id":"tam_loi","a":"tinh_tam_huong","b":"thien_loi_chung","effects":[{"stat":"tk_cd_pct","value":5}]},
     {"id":"dan_thanh","a":"ket_dan_bao_luc","b":"kim_dan_lo","effects":[{"stat":"wave_pts_low","value":1}]}
   ]

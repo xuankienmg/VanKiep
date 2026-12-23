@@ -1,0 +1,34 @@
+{
+ "_ghi_chu": "Rối xương Lôi tu — xem quy ước ở kiem_tu.json. Bùa sét liền với tay (không tách mảnh): theo xương arm2.",
+ "src": "res://assets/characters_chibi/loi_phu_su.png",
+ "cell": 8,
+ "bones": [
+  {"name": "root", "a": [125, 233], "b": [125, 205], "r": 30, "s": 1.0},
+  {"name": "foot_l", "parent": "root", "a": [80, 212], "b": [78, 233], "r": 14, "s": 3.0},
+  {"name": "foot_r", "parent": "root", "a": [158, 212], "b": [160, 233], "r": 14, "s": 3.0},
+  {"name": "pelvis", "parent": "root", "a": [128, 200], "b": [128, 155], "r": 40, "s": 1.2},
+  {"name": "chest", "parent": "pelvis", "a": [128, 155], "b": [132, 105], "r": 36, "s": 1.5},
+  {"name": "head", "parent": "chest", "a": [136, 102], "b": [132, 40], "r": 32, "s": 3.0},
+  {"name": "hair1", "parent": "head", "a": [112, 48], "b": [85, 68], "r": 20, "s": 2.0, "chain": true, "k": 170, "c": 13, "wa": 0.03, "wp": 0.0},
+  {"name": "hair2", "parent": "hair1", "a": [85, 68], "b": [60, 92], "r": 24, "s": 2.5, "chain": true, "k": 150, "c": 12, "wa": 0.05, "wp": 0.7},
+  {"name": "hair3", "parent": "hair2", "a": [60, 92], "b": [38, 122], "r": 28, "s": 3.0, "chain": true, "k": 130, "c": 11, "wa": 0.08, "wp": 1.4},
+  {"name": "arm1", "parent": "chest", "a": [158, 108], "b": [180, 90], "r": 14, "s": 2.5},
+  {"name": "arm2", "parent": "arm1", "a": [180, 90], "b": [195, 45], "r": 20, "s": 3.0},
+  {"name": "bsl1", "parent": "chest", "a": [102, 122], "b": [75, 138], "r": 18, "s": 2.0, "chain": true, "k": 140, "c": 12, "wa": 0.04, "wp": 0.3},
+  {"name": "bsl2", "parent": "bsl1", "a": [75, 138], "b": [42, 168], "r": 24, "s": 2.5, "chain": true, "k": 120, "c": 11, "wa": 0.07, "wp": 1.0},
+  {"name": "hem1", "parent": "pelvis", "a": [95, 175], "b": [65, 190], "r": 22, "s": 2.0, "chain": true, "k": 130, "c": 12, "wa": 0.04, "wp": 0.5},
+  {"name": "hem2", "parent": "hem1", "a": [65, 190], "b": [38, 205], "r": 26, "s": 2.5, "chain": true, "k": 110, "c": 10, "wa": 0.07, "wp": 1.2},
+  {"name": "sash1", "parent": "pelvis", "a": [165, 160], "b": [190, 175], "r": 14, "s": 2.0, "chain": true, "k": 200, "c": 18, "lmax": 0.12, "wa": 0.04, "wp": 0.6},
+  {"name": "sash2", "parent": "sash1", "a": [190, 175], "b": [210, 192], "r": 14, "s": 2.5, "chain": true, "k": 170, "c": 15, "lmax": 0.15, "wa": 0.06, "wp": 1.2}
+ ],
+ "idle": [["arm2", "rot", 0.04, 3.1, 0.0]],
+ "attack": {
+  "keys": {
+   "root.rot": [[0, 0], [0.08, 0.05], [0.42, 0]],
+   "chest.rot": [[0, 0], [0.08, 0.06], [0.42, 0]],
+   "head.rot": [[0, 0], [0.1, 0.03], [0.42, 0]],
+   "arm1.rot": [[0, 0], [0.08, 0.45], [0.18, 0.4], [0.42, 0]],
+   "arm2.rot": [[0, 0], [0.08, 0.3], [0.18, 0.25], [0.42, 0]]
+  }
+ }
+}

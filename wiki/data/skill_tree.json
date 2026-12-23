@@ -267,7 +267,7 @@
       "region": "phuong_thi",
       "tier": "tieu",
       "cost": 3.0,
-      "desc": "Túi đan chứa thêm 1 viên đan.",
+      "desc": "Túi trữ vật chứa thêm 1 viên đan.",
       "choice": false,
       "soon": false,
       "icon": "img/tree/pt_tui_dan.png"

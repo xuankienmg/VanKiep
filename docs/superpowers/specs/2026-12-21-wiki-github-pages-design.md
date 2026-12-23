@@ -1,4 +1,4 @@
-# Wiki Vận Kiếp trên GitHub Pages — thiết kế
+# Wiki Cultivation Slots trên GitHub Pages — thiết kế
 
 Ngày: 2026-12-21
 

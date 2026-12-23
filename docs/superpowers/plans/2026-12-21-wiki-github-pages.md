@@ -1,4 +1,4 @@
-# Wiki Vận Kiếp trên GitHub Pages — kế hoạch triển khai
+# Wiki Cultivation Slots trên GitHub Pages — kế hoạch triển khai
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -427,8 +427,8 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'vi-VN',
-  title: 'Vận Kiếp Wiki',
-  description: 'Cẩm nang Vận Kiếp — roguelite thủ thành tu tiên',
+  title: 'Cultivation Slots Wiki',
+  description: 'Cẩm nang Cultivation Slots — roguelite thủ thành tu tiên',
   base: '/VanKiep/',
   cleanUrls: true,
   lastUpdated: true,
@@ -640,7 +640,7 @@ dt { color: var(--vp-c-text-2); } dd { margin: 0; }
 ---
 layout: home
 hero:
-  name: Vận Kiếp
+  name: Cultivation Slots
   text: Cẩm nang tu tiên thủ thành
   tagline: Chiêu mộ đệ tử ngũ hành trên vòng Bát Quái, giữ sơn môn qua các đợt yêu thú.
   image: { src: /img/sects/kiem.png, alt: Kiếm tu }

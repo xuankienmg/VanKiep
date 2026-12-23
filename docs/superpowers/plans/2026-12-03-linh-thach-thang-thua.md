@@ -259,7 +259,7 @@ git commit -m "feat(kinh tế): chuỗi thua gỡ thế, wave_end_reward, reset 
 
 (`_render_bar_battle` chạy trước `_continue_after_battle` → `G.finish_wave`, nên `loss_streak` chưa tăng; dùng `loss_streak + 1` giống `wave_end_reward`. `GOLD` là hằng chuỗi màu `"#d4a64a"` trong `main.gd:26`.)
 
-- [ ] **Step 2: Kiểm tra** — chạy `& $GODOT --path godot -s res://tests/shot.gd`, không có `SCRIPT ERROR`; mở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\shot_battle.png` thấy dòng "+N linh thạch" dưới "Đợt 1 đã bị đẩy lùi!".
+- [ ] **Step 2: Kiểm tra** — chạy `& $GODOT --path godot -s res://tests/shot.gd`, không có `SCRIPT ERROR`; mở `%APPDATA%\Godot\app_userdata\Cultivation Slots\shot_battle.png` thấy dòng "+N linh thạch" dưới "Đợt 1 đã bị đẩy lùi!".
 
 - [ ] **Step 3: Commit**
 

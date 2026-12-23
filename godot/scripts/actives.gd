@@ -621,6 +621,8 @@ static func taunter(b, e, pool: Array):
 	for u in pool:
 		if not u.alive or float(u.get("taunt_t", 0.0)) <= 0.0:
 			continue
+		if float(u.taunt_t) <= float(u.get("taunt_dur", 0.0)) * (1.0 - VK.effect_k(e)): # boss hết bị khiêu khích sớm hơn
+			continue
 		var d: float = b.dist(u, e)
 		if d - float(e.get("body", 0.0)) > float(u.taunt_r) + EPS: # trừ thân boss to như _roar
 			continue
@@ -892,7 +894,7 @@ static func _behind(b, tg, r: float):
 
 
 static func _stun(e, s: float) -> void:
-	e.stun_t = maxf(float(e.stun_t), s * (0.5 if e.boss else 1.0))
+	e.stun_t = maxf(float(e.stun_t), s * VK.effect_k(e))
 
 
 ## Phát vfx "tk_<kind>" cho lớp hiển thị (from/to: người, yêu hoặc tâm vùng {pos,row}). hold: lặp suốt dur; ent: bám theo người này.
@@ -1085,7 +1087,7 @@ static func share_damage(b, e, d: float, hp0: float) -> void:
 		return
 	var src = _unit_by_ord(b, int(e.kh_src))
 	for o in link_group(b, e):
-		var dd: float = b.enemy_dmg(o, part * (0.5 if o.boss else 1.0))
+		var dd: float = b.enemy_dmg(o, part * VK.effect_k(o))
 		b.credit(src, o, dd)
 		o["last_src"] = src
 		o.last_khac = false
@@ -1402,6 +1404,7 @@ static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	u.tk_sh = float(u.tk_sh) + sh
 	u.tk_sh_t = float(a.dur)
 	u.taunt_t = float(a.dur)
+	u.taunt_dur = float(a.dur)
 	u.taunt_r = float(a.r)
 	var cur: float = float(u.dr_pct) if float(u.dr_t) > 0.0 else 0.0
 	u.dr_pct = maxf(cur, float(a.dr))
@@ -1651,7 +1654,7 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		if e.alive and float(b.dist(e, c)) <= float(a.r) + EPS:
 			if float(e.get("nc_t", 0.0)) <= 0.0:
 				e.nc_amp = 0.0 # khuếch đại cũ đã hết hạn: bản thường không kéo dài nó
-			e.nc_amt = maxf(weak(e), amt * (0.5 if e.boss else 1.0))
+			e.nc_amt = maxf(weak(e), amt * VK.effect_k(e))
 			e.nc_t = maxf(float(e.nc_t), float(a.dur))
 			if a.has("amp"): # Nhuyễn Cân Thực Cốt
 				e.nc_amp = maxf(amp(e), float(a.amp))

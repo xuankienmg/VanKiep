@@ -15,3 +15,13 @@ Các lệnh khác:
 - `import <sheet|thư mục> <tên> [--loop N --fade k]` — nhập hoạt ảnh xuất từ công cụ ngoài (Mfarn…): cắt lưới (đoán từ tên `…_9x14_120f`), tìm đoạn nối vòng ít giật, chuẩn hoá chân 92% / cao 85%, khung rộng thêm nếu hiệu ứng lan ngang (`battle_view` vẽ theo tỉ lệ w/h).
 
 Đầu ra: `godot/assets/anim/<tên file chibi>_idle.png/.json/.tres` (cùng canvas với ảnh chibi) + `output/anim_preview/*.gif`; `VK.idle_anim` / `battle_view.sprite()` tự phát nếu có, thiếu thì vẽ ảnh tĩnh. Sau khi thêm sheet chạy `godot --headless --path godot --import`.
+
+## Rối xương đệ tử (đang dùng trong trận, 2026-12-23)
+
+Đệ tử 7 môn không còn dùng ảnh tĩnh + shader (`battle_view.D25_IDLE`) hay sheet `*_attack`/`*_step` mà vẽ bằng **rối xương**: `godot/scripts/cutout_rig.gd` + cấu hình `godot/data/rigs/<tên ảnh>.json`.
+
+- Một ảnh `characters_chibi/<tên>.png` → lưới tam giác (ô `cell` px) phủ phần đục; mỗi đỉnh gắn tối đa 4 xương theo trọng số Gauss quanh đoạn xương (`r`, `s`), tỉa trọng số < 4%. Không cắt lớp, không vẽ lại phần bị che → chỉ hợp cử động vừa phải (tay xoay ~30–40°). Mảnh rời theo alpha có tâm ngang ≥ `pieces[].min_cx` (kiếm bay của Kiếm tu) thành mảnh riêng gắn cứng một xương.
+- Xương `chain` (tóc, tay áo, vạt áo, dây, khói) là lò xo: `k` cứng, `c` cản, `lmax` trần trễ (rad — quá lớn thì lưới gập thành răng cưa), `wa`/`wp` gió. Tên chung `root`, `foot_l`, `foot_r`, `chest`, `head`, `arm1`, `arm2` nhận nhịp thở/bước chung; `idle` thêm nhịp riêng; `attack.keys` là khoá theo giây kể từ `attack_started` (lúc đòn trúng — không có nhịp dồn đà trước).
+- `battle_view._rig_of(u)` giữ một thể hiện mỗi đệ tử; `_unit_idle` đưa `_rot`/`_sq` (trúng đòn, nhún) vào xương gốc, dời chỗ giữa hai khung truyền quán tính cho lò xo; viền vẽ bằng dời transform (`_xf`). `RIG_ON = false` = về cách cũ. Thiếu file JSON thì môn đó vẽ như cũ.
+- Dữ liệu dựng một lần mỗi ảnh (~0,1 s), `main._process` gọi `warm_next()` dựng sẵn lúc chưa giao chiến. Chi phí ~3,5 ms/khung cho 12 đệ tử (CPU).
+- Xem / chỉnh: `godot --path godot -s res://tests/cutout_demo.gd` (7 môn; 1–4 đổi trạng thái, D xương/lưới, R viền; `VK_DEMO_CAPTURE=1` + `--fixed-fps 30` quay khung). Thêm nhân vật: vẽ lưới toạ độ lên ảnh, khai xương theo mẫu `kiem_tu.json`, soi bằng D.

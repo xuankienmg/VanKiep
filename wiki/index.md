@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Vận Kiếp
+  name: Cultivation Slots
   text: Cẩm nang tu tiên thủ thành
   tagline: Chiêu mộ đệ tử ngũ hành trên vòng Bát Quái, giữ sơn môn qua các đợt yêu thú.
   image: { src: /img/sects/kiem.png, alt: Kiếm tu }

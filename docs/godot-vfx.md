@@ -1,4 +1,4 @@
-# Quy ước hiệu ứng Vạn Kiếp
+# Quy ước hiệu ứng Cultivation Slots
 
 Áp dụng khi dùng [godot-shader-vfx](../skills/godot-shader-vfx/SKILL.md) trong dự án này. Các gói trong `output/` là bản tham khảo cục bộ, có thể thiếu trên máy khác. Đối chiếu với mã đang chạy trong `godot/scripts/` và shader trong `godot/assets/fx/shader/`.
 

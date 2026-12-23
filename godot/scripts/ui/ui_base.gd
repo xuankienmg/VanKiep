@@ -1,6 +1,6 @@
 extends Control
 ## Nền giao diện: hằng, trạng thái dùng chung, theme, hàm dựng control, chuyển màn.
-## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_play → ui_admin → main).
+## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → ui_home → ui_tree → ui_result → ui_board → ui_stage → ui_dock → ui_play → ui_admin → main).
 
 
 const VK = preload("res://scripts/data.gd")
@@ -29,29 +29,23 @@ const Shop = preload("res://scripts/shop.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Actives = preload("res://scripts/actives.gd")
 ## Tab của panel phải dock dưới (thứ tự hiển thị) và tên hiện
-const DOCK_TABS := ["roster", "shop", "bag", "stats"]
 
 
 const Passives = preload("res://scripts/passives.gd")
 
 
 ## Chiều cao dành cho mọi thứ không phải sân trong cột giữa (đo thực tế): thanh trên 61, lề 28, dải yêu triều 32, khoảng cách 24, thanh dưới 124.
-const FIELD_RESERVED_H := 422.0 # thanh trên + dải dự báo + dock dưới + lề: phần chiều cao sân không được dùng
+const Da = preload("res://scripts/ui/skin.gd")
+const STAGE_Y := 86.0 # mép trên khung phải (bàn chiêu mộ)
 
 
 const DOCK_H := 196.0
-
-
-const CELL_W := 96.0 # bề rộng nút xoay lại cột của bàn Bát Quái
 
 
 const CELL_H := 84.0
 
 
 const CELL_GAP := 8
-
-
-const SYM_SZ := 76.0 # biểu tượng phủ kín chiều cao ô (ô 84 − lề 2×4); trước 58
 
 
 const C_BG := Color(0.067, 0.055, 0.047)
@@ -75,12 +69,6 @@ const C_TEXT := Color(0.945, 0.91, 0.847)
 const C_RED := Color(0.79, 0.27, 0.18)
 
 
-const F_BODY = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
-
-
-const F_BOLD = preload("res://assets/fonts/BeVietnamPro-Bold.ttf")
-
-
 ## Bộ chữ (2026-12-22, so sánh ở design/demo-font.html): Alegreya Sans chữ thường, Alegreya tiêu đề, Charm logo.
 const F_TEXT = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
 const F_TEXT_BOLD = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
@@ -90,12 +78,6 @@ const F_LOGO = preload("res://assets/fonts/Charm-Bold.ttf")
 const UI := "res://assets/ui/"
 ## Alegreya Sans có chữ thường thấp: phóng cỡ chữ trong label()/rich() để giữ độ dễ đọc.
 const FONT_K := 1.15
-
-
-const C_PAPER := Color(0.91, 0.86, 0.74) # lá phù Phường Thị
-
-
-const C_INK := Color(0.16, 0.12, 0.07)
 
 
 const GOOD := "#7fdb98"
@@ -110,21 +92,13 @@ const MUTED := "#a99a87"
 const GOLD := "#d4a64a"
 
 
-
-
-const REST_Y := 0.0 # vị trí nghỉ của icon trong cung (sát mép trên: icon phủ kín ô)
-
-
-const PITCH := CELL_H + CELL_GAP # khoảng cách giữa 2 hàng cung
-
-
 var meta
 
 
 var sfx
 
 
-var logo_font: Font # chữ "Vạn Kiếp" (Charm)
+var logo_font: Font # chữ "Cultivation Slots" (Charm)
 var serif_font: FontVariation # tiêu đề — xem heading() (Alegreya 700)
 var text_bold: Font # chữ đậm, chữ trên nút (Alegreya Sans Bold)
 var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Alegreya 700)
@@ -132,6 +106,7 @@ var caps_italic: FontVariation # như caps_font, nghiêng (số đợt)
 
 
 var G = null
+var run_path := "" # file lưu ván đang dở (run_save.gd); rỗng = không lưu (test)
 
 
 # hiệu ứng chiêu mộ
@@ -181,11 +156,17 @@ var result_scr: Control
 var overlay: Control
 
 
-var modal_box: VBoxContainer
+var modal_box: VBoxContainer # nội dung bảng chọn bắt buộc, trong cuộn lụa của khung phải
+var mid: Control # bảng nâng cấp 3 thẻ giữa màn (con của overlay), nội dung ở mid_box
+var mid_box: VBoxContainer
+var pick_open := false # đang có bảng chọn bắt buộc trong khung phải
+var aim_pill := "" # id đan đang chọn người dùng; rỗng = không. Giữ id vì túi đổi thứ tự sau mỗi lần dùng
 
 
 # home
 var home_tree_btn: Button
+var home_start_btn: Button
+var home_resume_btn: Button # tiếp tục ván đang dở, chỉ hiện khi còn ván (G)
 
 
 var home_sect_row: HBoxContainer # ◇ Truyền Nhân: chọn môn khởi đầu, ẩn khi chưa mở nút
@@ -208,47 +189,37 @@ var t_summary: VBoxContainer
 
 
 # play
-var p_wave: Label # "Đợt 1 / 30 · Chương I"
+var p_wave: Label # "Đợt 7"
 
 
-var p_track: HBoxContainer # thanh tiến độ 30 đợt, ô boss ở đợt 10/20/30
+var p_track: Control # lộ trình 30 đợt (wave_road.gd)
 
 
 var track_key := ""
 
 
-var p_vein_bar: ProgressBar
-
-
-var char_box: VBoxContainer # panel Nhân vật (trái dock): nội dung đệ tử đang chọn
-var char_discard: Button # nút Phế bỏ ở tiêu đề panel Nhân vật (chỉ lúc chuẩn bị)
-var dock_tab := "roster" # tab đang mở ở panel phải dock: roster | shop | bag | stats
-var dock_tab_prev := "roster" # tab trước khi vào trận (hết trận quay lại)
+var char_box: Control # vùng đệ tử đang chọn (trái dock)
+var side := "" # cuộn thêm đang mở ở khung phải: "" | char (Hồ sơ) | stats (Thống kê)
+var side_last := "" # cuộn thêm mở gần nhất trong trận này (giữ nội dung lúc khung trượt ra)
+var stage_tab := "recruit" # mục đang mở ở khung phải: recruit | shop | bag (ui_stage.gd)
 var stats_scope := "wave" # tab Thống kê: wave (đợt này) | run (cả ván)
-var tab_btns := {} # khoá tab → Button trên hàng tab
-var tab_panes := {} # khoá tab → Control nội dung
-var tab_extra := {} # khoá tab → Control vùng phụ bên phải hàng tab
-var bag_list: HBoxContainer # thẻ đan trong tab Túi đan
-var bag_active: RichTextLabel # dòng "Đang hiệu lực" trong tab Túi đan
 var stats_list: VBoxContainer # các hàng tab Thống kê
 var stats_total: Label
-var stats_scope_btns := {} # "wave"/"run" → Button
 
 
-var roster_row: HBoxContainer # thẻ chân dung đội hình (dock dưới)
+var roster_scroll: ScrollContainer
+var roster_row: GridContainer # thẻ chân dung đội hình (dock dưới)
 
 
-var roster_hint: Label
 var roster_fit: Button # "Tự sắp xếp": chỉ hiện khi vượt giới hạn đệ tử (Game.fit_cap)
 
 
-var roster_t := 0.0
 
 
 var speed_btns: Array = [] # [[tốc độ, Button]]
 
 
-var p_phase: Label # nhãn pha CHUẨN BỊ / GIAO CHIẾN · 12.4s
+var p_phase: Label # chuẩn bị: còn mấy đợt tới boss; giao chiến: đồng hồ trận
 
 
 var p_stones: Label
@@ -257,7 +228,7 @@ var p_stones: Label
 var p_veins: Label
 
 
-var p_relics: GridContainer # thanh cổ vật/bùa đang hiệu lực (biểu tượng, hover xem chi tiết)
+var p_relics: GridContainer # thanh cổ vật (biểu tượng, hover xem chi tiết)
 
 
 var gear: MenuButton
@@ -326,29 +297,23 @@ var dial # = board_grid, kiểu bat_quai_dial.gd
 const SECT_COL := {"the": Color(1.0, 0.68, 0.36), "kiem": Color(1.0, 0.78, 0.23), "loi": Color(0.73, 0.63, 1.0), "dan": Color(0.5, 0.89, 0.67)}
 
 
-
-
 var reroll_btn: Button # Cải vận: rút lại cung đang chọn (Game.reroll_cell), ghi số lượt còn khi có Tái Chuyển
 var fate_btn: Button
 var reroll_sel := -1 # cung (0–8) người chơi đang chọn để rút lại; -1 = chưa chọn
 
 
-var tree_row: HBoxContainer # hàng nút ◇ dưới vòng Bát Quái (Định Quẻ + Chủ Môn)
 var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
 
 
 var favored_pick: OptionButton
-var favored_box: HBoxContainer
+var favored_box: BoxContainer
 var favored_lbl: Label # nhãn đầu favored_box ("Môn ưu tiên:" / "Đã khoá:")
 
 
 var preview_lbl: Label # ◇ Tiên Tri: trung cung của lần chiêu mộ kế
 
 
-var odds_lbl: Label # nút "!" ở góc bàn quay: bấm để mở/đóng bảng tỉ lệ (kèm tooltip)
-
-
-var odds_box: RichTextLabel # bảng tỉ lệ chiêu mộ, ẩn mặc định
+var odds_lbl: Label # nút "!" ở góc bàn quay: rê chuột xem tỉ lệ chiêu mộ (tooltip)
 
 
 var speed_btn: Button
@@ -359,15 +324,15 @@ var spin_lbl: Label # chữ trên nút Chiêu mộ (nút để text rỗng; ch�
 var spin_ico: TextureRect
 
 
-var shop_list: HBoxContainer # các lá phù Phường Thị (quầy + thương nhân, một hàng)
-var merch_note: Button # tiêu đề tab Phường Thị: thương nhân đang ghé → bấm mở lại bảng; chưa ghé → ghi đợt trở lại
-var merch_seen := "" # "<ván>:<đợt>" đã bấm Bỏ qua bảng Thương Nhân (mỗi lần đến hiện một lần)
+var shop_list: VBoxContainer # các món của kệ đang mở, mỗi món một hàng
+var merch_seen := "" # "<ván>:<đợt>" đã xem kệ Thương Nhân (mỗi lần đến tự mở một lần)
 
 
 var shop_refresh: Button
 
 
-var left_lock: Control
+var dock_wrap: Control
+var top_shade: TextureRect # nền tối dần ở đầu màn, che cả mép trên tranh khi màn cao
 
 
 var bview
@@ -376,24 +341,19 @@ var bview
 var field_wrap: Control
 
 
-var field_btns: HBoxContainer
+var field_btns: BoxContainer # cột phải dock: Vào trận / tốc độ
 
 
 var btn_go: Button
 
 
-var speed_box: HBoxContainer
-
-
-var wave_strip: HBoxContainer
+var speed_box: BoxContainer
 
 
 var strip_t := 0.0
 
 
 var strip_key := "" # dữ liệu dải yêu triều lần dựng gần nhất
-
-
 
 
 # result
@@ -490,16 +450,6 @@ func skin_button(b: Button, name: String, fg: Color) -> Button:
 		b.add_theme_color_override(k, fg)
 	b.add_theme_color_override("font_disabled_color", Color(fg, 0.55))
 	return b
-
-
-## Trang trí vẽ sau nền panel, dưới con: ảnh assets/ui/<name>.png đặt ở góc dưới trái (mờ).
-func deco(pc: Control, name: String, sz: float, alpha := 0.35, at := Vector2(0, 1)) -> void:
-	var t: Texture2D = VK.tex(UI + name + ".png")
-	if t == null:
-		return
-	pc.draw.connect(func():
-		var p := Vector2(at.x * (pc.size.x - sz), at.y * (pc.size.y - sz))
-		pc.draw_texture_rect(t, Rect2(p, Vector2(sz, sz)), false, Color(1, 1, 1, alpha)))
 
 
 func panel(parent: Control, title: String, expand := false) -> VBoxContainer:
@@ -624,6 +574,7 @@ func show_screen(s: String) -> void:
 	tree_scr.visible = s == "tree"
 	play.visible = s == "play"
 	result_scr.visible = s == "result"
+	bview.process_mode = PROCESS_MODE_INHERIT if s == "play" else PROCESS_MODE_DISABLED # rời màn chơi thì trận tạm dừng
 	match s:
 		"home": render_home()
 		"tree":
@@ -660,6 +611,18 @@ func start_run() -> void:
 	pass
 
 
+func start_battle() -> void:
+	pass
+
+
+func resume_run() -> void:
+	pass
+
+
+func _confirm_drop_run(_ok_key: String, _cb: Callable) -> void:
+	pass
+
+
 func _render_header() -> void:
 	pass
 
@@ -668,12 +631,32 @@ func _render_shop() -> void:
 	pass
 
 
-func _render_merchant() -> bool:
+func _sync_go() -> void:
+	pass
+
+
+func _fit_field() -> void:
+	pass
+
+
+func _render_dock() -> void:
+	pass
+
+
+func _build_picks() -> void:
+	pass
+
+
+func _aiming() -> bool:
 	return false
 
 
-func _render_relic_pick() -> bool:
-	return false
+func _aim_start(_pid: String, _uid := -1) -> void:
+	pass
+
+
+func _use_pill(_bi: int, _uid := -1) -> void:
+	pass
 
 
 func render_play() -> void:

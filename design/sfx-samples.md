@@ -1,4 +1,4 @@
-# Nguồn hiệu ứng trong demo Vận Kiếp
+# Nguồn hiệu ứng trong demo Cultivation Slots
 
 Các mẫu dưới đây dùng giấy phép CC0. Dữ liệu MP3 nằm trong sfx-sample-data.js để bản nghe thử mở trực tiếp từ ổ đĩa. Bản đàn tranh dùng 100.001 byte đầu của tệp nghe thử, các mẫu còn lại dùng tệp nghe thử chất lượng cao. Mỗi lớp được cắt và chỉnh tốc độ khi phối trong trình duyệt.
 

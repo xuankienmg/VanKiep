@@ -1,4 +1,4 @@
-# Vận Kiếp — Jackpot, Phường Thị và độ khó (ván 6 đợt)
+# Cultivation Slots — Jackpot, Phường Thị và độ khó (ván 6 đợt)
 
 Ngày: 2026-12-02 · Trạng thái: chờ duyệt · Liên quan: `van-kiep-dac-ta.md`, `docs/superpowers/specs/2026-12-02-roguelite-mo-rong-design.md` (bản 30 đợt, để sau)
 

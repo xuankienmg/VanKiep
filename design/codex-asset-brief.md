@@ -1,6 +1,6 @@
-# Brief cho Codex — Asset đồ hoạ Vận Kiếp
+# Brief cho Codex — Asset đồ hoạ Cultivation Slots
 
-Bạn là Codex. Nhiệm vụ: **tạo asset đồ hoạ** cho game *Vận Kiếp* (roguelite thủ thành tu tiên, Godot 4) theo đúng danh sách bên dưới, lưu đúng đường dẫn và tên file. **Không sửa code** trong `godot/scripts/`. Khi xong, ghi `godot/assets/MANIFEST.md` liệt kê từng file, kích thước và mô tả ngắn.
+Bạn là Codex. Nhiệm vụ: **tạo asset đồ hoạ** cho game *Cultivation Slots* (roguelite thủ thành tu tiên, Godot 4) theo đúng danh sách bên dưới, lưu đúng đường dẫn và tên file. **Không sửa code** trong `godot/scripts/`. Khi xong, ghi `godot/assets/MANIFEST.md` liệt kê từng file, kích thước và mô tả ngắn.
 
 Tham khảo phong cách giao diện: `design/index.html` (4 màn hình mẫu), đặc tả cơ chế: `van-kiep-dac-ta.md`.
 

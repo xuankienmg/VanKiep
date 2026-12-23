@@ -22,8 +22,8 @@ const INDEX: Record<string, () => string> = {
 
 export default defineConfig({
   lang: 'vi-VN',
-  title: 'Vận Kiếp Wiki',
-  description: 'Cẩm nang Vận Kiếp — roguelite thủ thành tu tiên',
+  title: 'Cultivation Slots Wiki',
+  description: 'Cẩm nang Cultivation Slots — roguelite thủ thành tu tiên',
   base: '/VanKiep/',
   cleanUrls: true,
   lastUpdated: true,

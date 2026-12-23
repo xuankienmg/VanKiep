@@ -1,4 +1,4 @@
-# Vận Kiếp — Tông Môn Truyền Thừa (cây kĩ năng)
+# Cultivation Slots — Tông Môn Truyền Thừa (cây kĩ năng)
 
 Bổ sung cho `van-kiep-dac-ta.md`. Cây kĩ năng nằm ở **màn hình chính**, giữ lại giữa các ván, và **áp dụng cho mọi ván mới**. Mọi con số là giá trị đề xuất để thử nghiệm.
 

@@ -1,4 +1,4 @@
-# Tham khảo: cơ chế "Absorb" của Slotbound so với hợp thành của Vận Kiếp
+# Tham khảo: cơ chế "Absorb" của Slotbound so với hợp thành của Cultivation Slots
 
 > Tài liệu nghiên cứu, chưa sửa code. Ngày 2026-12-02.
 > Nguồn về Slotbound phần lớn là **wiki do người chơi viết** (wikily.gg) và trang Steam. Chưa có patch note chính thức nào nói về absorb. Chỗ nào nguồn không nói rõ thì ghi **[chưa rõ]**.
@@ -7,7 +7,7 @@
 
 Roguelite thủ thành kiểu autobattler. Người chơi quay bàn slot 3×3 để chiêu mộ đơn vị, một nhà phát triển làm (Optima Arch), ra Steam ngày 12/11/2026, bản demo từ 10/7/2026. Ba biểu tượng giống nhau trên một trong 8 đường của bàn 3×3 thì chiêu mộ một đơn vị. Mỗi đơn vị khi xuất hiện rút ngẫu nhiên một bộ "Random Stats". [S1][S2]
 
-Thể loại rất gần Vận Kiếp, nên đáng tham khảo trực tiếp.
+Thể loại rất gần Cultivation Slots, nên đáng tham khảo trực tiếp.
 
 ## 2. Cơ chế Absorb của Slotbound
 
@@ -30,7 +30,7 @@ Slotbound không dùng chữ "merge". Họ gọi là **Absorb**: hiến đơn v�
 - trait Lunchbox: +1 đến +5;
 - nếu người nhận đã đầy ô Imprint, Imprint mới được **đổi thành Absorb LV**: Normal +1, Advanced +2, Rare +3, Legendary +5, Prism +8.
 
-→ Đơn vị bị hấp thụ **càng xịn thì cho càng nhiều**, nhưng không cộng nguyên cấp như Vận Kiếp.
+→ Đơn vị bị hấp thụ **càng xịn thì cho càng nhiều**, nhưng không cộng nguyên cấp như Cultivation Slots.
 
 **Chỉ số.** Mỗi Absorb LV cộng rất ít. Dưới LV 30, mỗi cấp cho +1,5% HP, +1% tấn công, +0,5% tốc đánh; trên mốc đó tăng chậm lại. Ví dụ LV 10 chỉ được +13,5% HP và +9% tấn công. [S3]
 
@@ -69,7 +69,7 @@ Ví dụ Imprint: *Pierce* xuyên thêm 1 mục tiêu với 25% ATK ở Lv.1, l�
 
 **[chưa rõ]** Không nguồn nào mô tả màn xem trước kết quả hấp thụ (chẳng hạn LV trước và sau, sao, Imprint nhận được) [S3][S5][S6]. Hướng dẫn chỉ khuyên xem random stats, Imprint và vai trò của cả hai đơn vị trước khi hấp thụ [S5]. Muốn chắc thì phải chơi demo xem tận mắt.
 
-## 3. Hợp thành hiện tại của Vận Kiếp (theo code)
+## 3. Hợp thành hiện tại của Cultivation Slots (theo code)
 
 - **Điều kiện**: `Game.can_merge()` ([game.gd:358](../godot/scripts/game.gd)) chỉ kiểm tra hai người **cùng môn**. Hợp được trên sân hoặc trong Tàng Kinh Các, không tốn gì.
 - **Kết quả**: `Game.merge()` ([game.gd:365](../godot/scripts/game.gd)):
@@ -95,7 +95,7 @@ Ví dụ Imprint: *Pierce* xuyên thêm 1 mục tiêu với 25% ATK ở Lv.1, l�
 
 ## 4. Bảng so sánh
 
-| Khía cạnh | Slotbound (Absorb) | Vận Kiếp (Hợp thành) |
+| Khía cạnh | Slotbound (Absorb) | Cultivation Slots (Hợp thành) |
 |---|---|---|
 | Điều kiện | Có vẻ mọi đơn vị, trừ đơn vị đã khoá, Shadow và golem [chưa rõ chuyện khác lớp] | Chỉ cùng môn phái |
 | Lúc nào | Giữa hai trận | Pha chuẩn bị |
@@ -120,7 +120,7 @@ Khi kéo một đệ tử lên người cùng môn, nhãn nổi trên người n
 
 > Tu vi 3→5 · +50%→+100% · thừa kế Phân Quang Kiếm · còn 1 lần → Trúc Cơ
 
-Nếu lần hợp này đủ đột phá thì tô vàng và ghi "Đột phá Trúc Cơ: mở Ngự Kiếm Phi Hành". Nút "+ Kiếm tu Kim (tu vi 1)" trong panel cũng ghi kết quả sau khi hợp. Slotbound không có tài liệu nào về phần này, nên đây là chỗ Vận Kiếp có thể làm tốt hơn họ.
+Nếu lần hợp này đủ đột phá thì tô vàng và ghi "Đột phá Trúc Cơ: mở Ngự Kiếm Phi Hành". Nút "+ Kiếm tu Kim (tu vi 1)" trong panel cũng ghi kết quả sau khi hợp. Slotbound không có tài liệu nào về phần này, nên đây là chỗ Cultivation Slots có thể làm tốt hơn họ.
 
 - **Cân bằng**: không ảnh hưởng.
 - **Code phải sửa**:
@@ -131,7 +131,7 @@ Nếu lần hợp này đủ đột phá thì tô vàng và ghi "Đột phá Tr�
 
 ### Đề xuất 2. Tách hợp thành khỏi đổi chỗ để chống hợp nhầm (nên học, rủi ro thấp)
 
-Hiện nay thả một Kiếm tu lên Kiếm tu khác trên sân là **hợp luôn**, nên không thể đổi chỗ hai người cùng môn bằng cách thả lên nhau, và cũng không hoàn tác được. Slotbound tránh chuyện này bằng Absorb Mode riêng và nút Lock. Với Vận Kiếp, cách gọn nhất là:
+Hiện nay thả một Kiếm tu lên Kiếm tu khác trên sân là **hợp luôn**, nên không thể đổi chỗ hai người cùng môn bằng cách thả lên nhau, và cũng không hoàn tác được. Slotbound tránh chuyện này bằng Absorb Mode riêng và nút Lock. Với Cultivation Slots, cách gọn nhất là:
 
 - (a) Thả trên sân mặc định là **đổi chỗ**. Muốn hợp thì giữ Shift khi thả, hoặc thả lên ô "Hợp" nhỏ hiện ra trên đầu người nhận khi đang kéo.
 - hoặc (b) giữ hành vi hiện tại nhưng thêm **"Hoàn tác hợp thành"** một bước, chỉ trong pha chuẩn bị và trước khi khai quẻ tiếp, để luồng ngẫu nhiên vẫn tái lập được.
@@ -145,7 +145,7 @@ Hiện nay thả một Kiếm tu lên Kiếm tu khác trên sân là **hợp lu�
 
 ### Đề xuất 3. Hợp khác môn với lượng tu vi giảm (học có chọn lọc, cân bằng lớn nhất)
 
-Đây là nút thắt chính. Mỗi ván chỉ chiêu mộ khoảng 6 đệ tử chia cho 4 môn, nên cùng-môn-mới-hợp gần như không bao giờ chạm Trúc Cơ. Slotbound cho hấp thụ rộng rãi (có vẻ khác lớp cũng được). Đề xuất cho Vận Kiếp: **cho phép hợp khác môn**, nhưng người bị hợp khác môn chỉ cho `max(1, pts / 2)` tu vi, không truyền công pháp, và tên gọi đổi thành "Thôn phệ" hay "Luyện hoá" cho hợp chủ đề. Hợp cùng môn vẫn cộng đủ và truyền công pháp, nên vẫn có lý do theo đuổi một môn.
+Đây là nút thắt chính. Mỗi ván chỉ chiêu mộ khoảng 6 đệ tử chia cho 4 môn, nên cùng-môn-mới-hợp gần như không bao giờ chạm Trúc Cơ. Slotbound cho hấp thụ rộng rãi (có vẻ khác lớp cũng được). Đề xuất cho Cultivation Slots: **cho phép hợp khác môn**, nhưng người bị hợp khác môn chỉ cho `max(1, pts / 2)` tu vi, không truyền công pháp, và tên gọi đổi thành "Thôn phệ" hay "Luyện hoá" cho hợp chủ đề. Hợp cùng môn vẫn cộng đủ và truyền công pháp, nên vẫn có lý do theo đuổi một môn.
 
 - **Cân bằng**: tác động lớn.
   - Mỗi ván sẽ hợp nhiều hơn hẳn, tỷ lệ lên Trúc Cơ có thể tăng từ khoảng 2,5% lên vài chục phần trăm.
@@ -161,7 +161,7 @@ Hiện nay thả một Kiếm tu lên Kiếm tu khác trên sân là **hợp lu�
 
 ### Đề xuất 4. Công pháp trùng đổi thành tu vi, thay vì mất trắng (nên học, rủi ro thấp)
 
-Slotbound không để Imprint bị phí: Imprint trùng lên cấp, đầy ô thì đổi thành Absorb LV. Ở Vận Kiếp, nếu người bị hợp mang bị động mà người nhận đã có thì phần đó mất trắng. Đề xuất: **mỗi bị động trùng cho thêm +1 tu vi**, hoặc +0,5 tu vi nếu muốn nhẹ hơn. Nhờ vậy người chơi có lý do chọn ai làm người nhận và ai làm người bị hợp, dù chỉ được rút 1 trong 2 bị động.
+Slotbound không để Imprint bị phí: Imprint trùng lên cấp, đầy ô thì đổi thành Absorb LV. Ở Cultivation Slots, nếu người bị hợp mang bị động mà người nhận đã có thì phần đó mất trắng. Đề xuất: **mỗi bị động trùng cho thêm +1 tu vi**, hoặc +0,5 tu vi nếu muốn nhẹ hơn. Nhờ vậy người chơi có lý do chọn ai làm người nhận và ai làm người bị hợp, dù chỉ được rút 1 trong 2 bị động.
 
 - **Cân bằng**: nhỏ đến vừa. Một lần hợp có thể cho 2 tu vi thay vì 1, nên tới Trúc Cơ nhanh hơn khoảng 30-50% trong những trường hợp trùng. Cần chạy lại `balance.gd`, có thể phải tăng ngưỡng thêm 1.
 - **Code phải sửa**:
@@ -172,12 +172,12 @@ Slotbound không để Imprint bị phí: Imprint trùng lên cấp, đầy ô t
 
 ### Đề xuất 5. Đột phá có lựa chọn rẽ nhánh (học có chọn lọc). Tránh copy kiểu chỉ số nhỏ giọt và giới hạn quân cứng
 
-Cái hay nhất của Slotbound là **chọn lớp phụ khi lên sao**. Vận Kiếp hiện cho mọi thứ tự động khi đột phá. Đề xuất cho Kết Đan **chọn 1 trong 2 thần thông** của môn, hoặc cho Trúc Cơ chọn 1 trong 2 biến thể chủ động. UI chọn và cờ `pending` đã có sẵn trong code nhưng chưa dùng, nên chi phí làm thấp.
+Cái hay nhất của Slotbound là **chọn lớp phụ khi lên sao**. Cultivation Slots hiện cho mọi thứ tự động khi đột phá. Đề xuất cho Kết Đan **chọn 1 trong 2 thần thông** của môn, hoặc cho Trúc Cơ chọn 1 trong 2 biến thể chủ động. UI chọn và cờ `pending` đã có sẵn trong code nhưng chưa dùng, nên chi phí làm thấp.
 
 Những điểm **không nên học**:
 
-- **Chỉ số tăng nhỏ giọt mỗi cấp** (+1% ATK): hợp được nhiều lần thì hợp lý, nhưng Vận Kiếp chỉ hợp vài lần mỗi ván. Nên giữ mức thưởng lớn mỗi tu vi.
-- **Giới hạn quân cứng chặn luôn việc quay** cùng Absorb All: Vận Kiếp đã chọn sân không giới hạn và cho tự tán công khi tràn. Ép hợp kiểu Slotbound sẽ đổi hẳn nhịp chơi, không đáng nếu chỉ để tăng số lần hợp.
+- **Chỉ số tăng nhỏ giọt mỗi cấp** (+1% ATK): hợp được nhiều lần thì hợp lý, nhưng Cultivation Slots chỉ hợp vài lần mỗi ván. Nên giữ mức thưởng lớn mỗi tu vi.
+- **Giới hạn quân cứng chặn luôn việc quay** cùng Absorb All: Cultivation Slots đã chọn sân không giới hạn và cho tự tán công khi tràn. Ép hợp kiểu Slotbound sẽ đổi hẳn nhịp chơi, không đáng nếu chỉ để tăng số lần hợp.
 
 - **Cân bằng**: vừa. Cần thêm 4 thần thông mới (một mỗi môn), và bot phải chọn ngẫu nhiên hoặc theo luật để đo tỷ lệ từng lựa chọn. Đặc tả vốn đã muốn đo "thần thông nào được chọn".
 - **Code phải sửa**:

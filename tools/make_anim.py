@@ -1,4 +1,4 @@
-"""Tạo sprite sheet hoạt ảnh nhân vật/yêu (idle…) cho Vận Kiếp.
+"""Tạo sprite sheet hoạt ảnh nhân vật/yêu (idle…) cho Cultivation Slots.
 
 Ba lệnh (chạy từ thư mục gốc, cần Pillow):
 
