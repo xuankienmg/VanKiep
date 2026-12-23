@@ -20,9 +20,11 @@ func _update_cells() -> void:
 		c.tr.modulate = Color.WHITE
 		c.tr.scale = Vector2.ONE
 		c.tr.position.y = c.sz * 0.12
+		c.pc.modulate = Color.WHITE
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
 	# đường trúng cuối cùng giữ sáng trên vòng
 	dial.hit_lines = []
+	dial.trace = INF # bàn đứng yên: đường hiện đủ, không vẽ lại từ đầu
 	if not empty:
 		for li in G.hits:
 			dial.hit_lines.append({"li": li, "col": SECT_COL.get(G.grid[Game.LINES[li][0]], C_GOLD)})
@@ -45,12 +47,14 @@ func _set_el(i: int, el: String, hit := false, hit_col := C_GOLD) -> void:
 	var ec: Color = VK.EL_COLOR[el] if el != "" else C_GOLD.darkened(0.3)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.16, 0.1, 0.05, 0.96) if not hit else Color(0.3, 0.19, 0.07, 0.98)
-	sb.border_color = hit_col.lightened(0.2) if hit else ec
-	sb.set_border_width_all(4 if hit else (3 if i == Game.CENTER else 2))
+	if i == Game.CENTER: # trung cung trong suốt: thấy Thái Cực của vòng bên dưới
+		sb.bg_color = Color(0.3, 0.19, 0.07, 0.35) if hit else Color(0, 0, 0, 0.12)
+	sb.border_color = hit_col.lerp(Color(1.0, 0.97, 0.9), 0.6) if hit else ec.darkened(0.1)
+	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(int(c.sz / 2.0))
 	sb.set_content_margin_all(0)
-	sb.shadow_color = Color(hit_col if hit else ec, 0.75 if hit else 0.45)
-	sb.shadow_size = 12 if hit else 5
+	sb.shadow_color = Color(hit_col if hit else ec, 0.3) # quầng cung trúng do shader dial_light
+	sb.shadow_size = 0 if i == Game.CENTER else 4 # bóng tô cả lòng ô, che mất Thái Cực
 	sb.anti_aliasing = true
 	c.pc.add_theme_stylebox_override("panel", sb)
 
@@ -232,6 +236,24 @@ func _wait(t: float, rate := -1.0) -> void:
 	await get_tree().create_timer(t / (dial.rate if rate < 0.0 else rate)).timeout
 
 
+## Giây giữ các đường trúng trên bàn trước khi ô vỡ, để người chơi kịp thấy đường nào trúng: đủ thời gian vẽ lần lượt
+## từng đường + HIT_HOLD để nhìn. Combo sau ngắn dần theo pace; nút ×3 rút ngắn nhưng không dưới HIT_HOLD_MIN giây thật.
+const HIT_HOLD := 1.1
+const HIT_HOLD_MIN := 0.8
+
+
+func _hit_hold(n: int, pace: float) -> float:
+	var draw_t: float = dial.TRACE_SEC * (1.0 + dial.TRACE_GAP * (n - 1))
+	return maxf(HIT_HOLD_MIN, (draw_t + HIT_HOLD * pace) / dial.rate)
+
+
+## Làm mờ các cung không trúng (cells = các cung trúng; rỗng = sáng lại hết).
+func _dim_cells(hcells: Array) -> void:
+	for i in 9:
+		var to := Color.WHITE if hcells.is_empty() or hcells.has(i) else Color(0.42, 0.42, 0.42)
+		create_tween().set_speed_scale(dial.rate).tween_property(cells[i].pc, "modulate", to, 0.15)
+
+
 ## Chuỗi hiệu ứng sau khi quay: sáng ô của đường trúng (hàng, cột, chéo) → vỡ → rơi theo cột, ô mới rơi vào → xét combo.
 func _play_cascade() -> void:
 	var linked: bool = G.mods.get("max_combo_add", 0) > 0
@@ -268,13 +290,18 @@ func _play_cascade() -> void:
 			sfx.play("summon_lock", 0.85 + 0.1 * si, -5.0)
 		dial.hit_lines = []
 		var cell_col := {}
+		var cell_at := {} # cung → giây đường đầu tiên đi qua nó bắt đầu vẽ
+		var hold := _hit_hold(hits.size(), pace)
+		_dim_cells(hcells)
 		for li in hits:
+			for ci in Game.LINES[li]:
+				if not cell_at.has(ci):
+					cell_at[ci] = dial.hit_lines.size() * dial.TRACE_GAP * dial.TRACE_SEC
 			var lc: Color = SECT_COL.get(st.grid[Game.LINES[li][0]], C_GOLD)
 			dial.hit_lines.append({"li": li, "col": lc})
 			for ci in Game.LINES[li]:
 				cell_col[ci] = lc
 		for i in hcells:
-			var c: int = i % 3
 			var cell: Dictionary = cells[i]
 			_set_el(i, _cell_el(i), true, cell_col.get(i, C_GOLD))
 			var g: TextureRect = cell.glow
@@ -284,7 +311,7 @@ func _play_cascade() -> void:
 			tw.tween_property(g, "modulate:a", 0.5, 0.16 * pace)
 			var tr: TextureRect = cell.tr
 			var tb := create_tween().set_speed_scale(dial.rate)
-			tb.tween_interval(c * 0.05)
+			tb.tween_interval(cell_at.get(i, 0.0) + 0.01) # nảy lên khi đường của nó được vẽ
 			tb.tween_property(tr, "scale", Vector2(1.3, 1.3), 0.1)
 			tb.tween_property(tr, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
 		# triệu hồi: đốm sáng bay từ ô giữa của đường trúng xuống chỗ đứng của đệ tử mới
@@ -349,13 +376,14 @@ func _play_cascade() -> void:
 					await get_tree().process_frame
 				if G != run_g:
 					return
+				await _wait(HIT_HOLD_MIN, 1.0) # dị tượng vừa che bàn: cho nhìn lại đường trúng
 			else:
 				_banner("Dị Tượng · Tử Nguyệt Hiện Thân\nChân truyền %s" % VK.SECT[best.sect].name, VK.QUALITY[bq].color.lightened(0.28), 25)
 		if not spectacle or best.q != 3:
 			if spectacle:
-				await _wait(0.88, 1.0)
+				await _wait(maxf(0.88, hold - 0.7), 1.0)
 			else:
-				await _wait(maxf(0.5, 0.65 * pace))
+				await _wait(hold, 1.0)
 		if G != run_g:
 			return
 		dial.omen_cell = -1
@@ -364,6 +392,7 @@ func _play_cascade() -> void:
 		# 2. vỡ
 		sfx.play("pop", 1.0 / sqrt(pace))
 		dial.hit_lines = []
+		_dim_cells([])
 		for i in hcells:
 			var cell: Dictionary = cells[i]
 			var tr: TextureRect = cell.tr

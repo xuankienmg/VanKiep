@@ -178,6 +178,9 @@ func _build_play() -> void:
 	bq_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bq_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bq_bg.mouse_filter = MOUSE_FILTER_IGNORE
+	var sky := ShaderMaterial.new()
+	sky.shader = preload("res://assets/fx/shader/dial_sky.gdshader") # thiên hà xoáy, mây trôi, sao lấp lánh
+	bq_bg.material = sky
 	bpc.add_child(bq_bg)
 	# dải tối trên/dưới để tiêu đề, nút xoay lại và nút Chiêu mộ dễ đọc trên nền sáng
 	var shade := TextureRect.new()
@@ -2376,6 +2379,7 @@ func render_play() -> void:
 	_sync_field_buttons()
 	_render_wave_strip()
 	left_lock.visible = in_battle
+	dial.paused = in_battle # bàn bị phủ mờ: khỏi vẽ lại mỗi khung
 
 	# Tông Môn Chiêu Mộ
 	if not rolling:

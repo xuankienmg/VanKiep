@@ -612,13 +612,19 @@ func add_fx(pos: float, text: String, col: Color, dy := 0.0, big := false, on_un
 	fx.append({"pos": pos, "text": text, "col": col, "life": 0.9, "dy": dy - 22.0 * n, "dy0": dy - 22.0 * n, "jx": jx, "big": big, "on_unit": on_unit, "row": row})
 
 
+const BOSS_NUM_SEC := 0.6
+
+
 ## Số sát thương / hồi máu lên một mục tiêu. Đòn cùng loại dồn dập vào cùng mục tiêu (số cũ còn mới, life > 0,5)
 ## được cộng dồn vào số đang hiện thay vì bật thêm số mới — đỡ rối khi nhiều đệ tử đánh một yêu.
+## Boss bị đánh liên tục nên số gộp quá BOSS_NUM_SEC giây (f.age, giờ hiển thị do battle_view cộng) thì chốt, bật số mới.
 ## kind: "khac" (khắc, to), "bi" (bị khắc, nhỏ), "" (thường), "hurt" (đệ tử bị đánh), "heal" (hồi máu, có dấu +).
 func add_num(tgt, val: float, kind: String, col: Color, dy := 0.0) -> void:
 	for i in range(fx.size() - 1, maxi(-1, fx.size() - 16), -1):
 		var o: Dictionary = fx[i]
 		if is_same(o.get("key"), tgt) and o.get("kind") == kind and o.life > 0.5:
+			if tgt.get("boss", false) and float(o.get("age", 0.0)) >= BOSS_NUM_SEC:
+				break
 			o.val += val
 			o.text = ("+%d" % roundi(o.val)) if kind == "heal" else dmg_text(o.val)
 			o.life = 0.9 # bật lại (phóng to) và giữ chỗ cũ
