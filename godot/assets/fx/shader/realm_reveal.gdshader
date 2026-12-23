@@ -4,8 +4,8 @@ shader_type canvas_item;
 // Toạ độ px của khung, gốc ở chân đệ tử, y hướng xuống; chia cho s để mọi số đo theo người ở độ sâu giữa.
 render_mode blend_add, unshaded;
 
-uniform vec2 box = vec2(460.0, 520.0);
-uniform vec2 foot = vec2(230.0, 430.0);
+uniform vec2 box = vec2(640.0, 560.0);
+uniform vec2 foot = vec2(320.0, 450.0);
 uniform float s = 1.0;
 uniform float age = 0.0;
 uniform float peak = 0.55; // lúc phá cảnh (khớp âm summon_*)
@@ -82,7 +82,7 @@ void fragment() {
 		float t0 = peak + float(i) * 0.12;
 		float sw = clamp((age - t0) / 0.75, 0.0, 1.0);
 		float e = 1.0 - pow(1.0 - sw, 3.0);
-		float rad = 40.0 + 260.0 * e;
+		float rad = 40.0 + 230.0 * e;
 		float wk = step(t0, age) * (1.0 - sw) * (i == 0 ? 1.0 : 0.55);
 		c += col * exp(-abs(r - rad) / (4.0 + 16.0 * e)) * wk * 0.9;
 		h += hot * line(r - rad, 2.0 + 3.0 * e) * wk * 0.6;
@@ -97,7 +97,7 @@ void fragment() {
 	float pil = 0.14 * charge * (1.0 - release) + 1.25 * burst * mix(0.6, 1.0, flare)
 		+ 0.2 * release * (1.0 - smoothstep(peak + 0.7, peak + 1.3, age));
 	c += col * exp(-abs(p.x) / W) * vert * streak * pil;
-	h += hot * exp(-abs(p.x) / (W * 0.22)) * vert * pil * 0.9;
+	h += hot * exp(-abs(p.x) / (W * 0.22)) * vert * pil * 0.6;
 
 	// --- quầng quanh thân ---
 	float body = length(vec2(p.x / 30.0, (p.y + 58.0) / 62.0));
@@ -111,12 +111,14 @@ void fragment() {
 		float turn = age < peak ? -age * 1.2 : age * 0.45;
 		float rays = pow(0.5 + 0.5 * cos(ang * 12.0 + turn + sin(ang * 5.0 + age) * 0.6), 7.0);
 		rays += 0.5 * pow(0.5 + 0.5 * cos(ang * 31.0 - turn * 1.6), 14.0);
-		float rk = 0.25 * charge * (1.0 - release) + 1.4 * burst * mix(0.55, 1.0, flare) + 0.35 * release;
-		c += col * rays * exp(-rr / 120.0) * rk;
-		c += col * exp(-rr / 34.0) * (0.6 * charge + 0.6 * burst) * (1.0 - 0.6 * release);
+		float rk = 0.2 * charge * (1.0 - release) + 0.75 * burst * mix(0.55, 1.0, flare) + 0.16 * release;
+		c += col * rays * exp(-rr / 70.0) * rk;
+		c += col * exp(-rr / 28.0) * (0.45 * charge + 0.4 * burst) * (1.0 - 0.6 * release);
 		h += hot * exp(-rr / 11.0) * charge * (1.0 - release);
 	}
 
-	vec3 o = (c + h) * power * fade;
+	vec2 e = min(UV, 1.0 - UV);
+	float edge = smoothstep(0.0, 0.12, e.x) * smoothstep(0.0, 0.08, e.y);
+	vec3 o = (c + h) * power * fade * edge;
 	COLOR = vec4(o, 1.0);
 }
