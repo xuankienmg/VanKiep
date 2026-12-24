@@ -307,6 +307,7 @@ func _adm_jump(w: int) -> String:
 	G.shop.restock()
 	G.offer_route()
 	G.phase = G.next_phase()
+	stage_folded = false # nhảy khỏi ngã rẽ đang thu bảng thì khung phải hiện lại
 	adm_wave.value = w
 	return "Chuyển tới đợt %d." % w
 

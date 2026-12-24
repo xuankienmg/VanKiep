@@ -4,6 +4,7 @@ extends "res://scripts/ui/ui_stage.gd"
 
 const CARD_ROW_H := 120.0 # chiều cao tối thiểu của một thẻ; từ 4 thẻ thì CARD_ROW_LOW. Chữ dài thì thẻ tự cao thêm
 const CARD_ROW_LOW := 100.0
+const ROUTE_GUARD_MS := 400 # bảng ngã rẽ vừa hiện thì bỏ qua lần bấm: nhấn đúp thẻ cổ vật thưởng trúng luôn thẻ đường
 const CARD_ART := Vector2(172, 102)
 ## Màu số liệu của _skill_values (cho nền tối) → màu đọc được trên lụa.
 const SILK_COLORS := {"#87dfff": "#1d62a8", "#ffcf69": "#8a5200", "#79ffb5": "#1c7446", "#ff956b": "#a12c1f", "#87e7bd": "#1c7446", "#ffb282": "#a12c1f",
@@ -16,6 +17,7 @@ var aim_bad := false # vừa bấm người không dùng được: nhắc đan v
 var aim_box: VBoxContainer
 var aim_info: HBoxContainer
 var aim_body: HBoxContainer
+var route_shown_ms := 0 # lúc bảng ngã rẽ hiện
 var pick_key := "" # bảng đang hiện; đổi bảng thì chọn sẵn người liên quan và đóng Hồ sơ
 var pick_drop := "" # thẻ Tăng lực đang chờ chọn buff cũ để thay
 
@@ -604,6 +606,7 @@ func _render_route_pick() -> void:
 	var key := "duong:%d" % int(G.wave)
 	if pick_key != key:
 		stage_folded = false # ngã rẽ mới thì luôn mở bảng
+		route_shown_ms = Time.get_ticks_msec()
 	_focus_pick(key, -1)
 	var list := _pick_list(Txt.t("ui.route.title"), Txt.t("ui.route.sub"))
 	for id in G.route_offer:
@@ -631,12 +634,14 @@ func _route_card(id: String) -> Control:
 	lines.append(Txt.t("ui.route.loss", {"n": info.loss}))
 	plain.append(lines.back())
 	var art := _card_art(VK.tex(VK.enemy_tex(Game.Routes.route(id).icon)), C_GOLD, false, 2)
-	var card := _pick_card(_once(func():
-		if G == run_g and G.pick_route(id):
+	var card := _pick_card(func():
+		if Time.get_ticks_msec() - route_shown_ms < ROUTE_GUARD_MS:
+			return
+		if G == run_g and G.pick_route(id): # pick_route tự từ chối lần bấm thứ hai
 			sfx.play("unlock")
 			_save_run()
 			render_play()
-			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4)),
+			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4),
 		2, Game.Routes.title(id), info.reward, Color("1c6a4f"), art, "", "\n".join(lines), Txt.t("ui.route.pick"))
 	var b: Button = card.find_children("*", "Button", true, false)[0]
 	b.name = "duong_" + id

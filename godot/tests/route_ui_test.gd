@@ -6,7 +6,7 @@ const Meta = preload("res://scripts/meta.gd")
 const Game = preload("res://scripts/game.gd")
 const RunSave = preload("res://scripts/run_save.gd")
 const PATH := "user://test_route_run.dat"
-const TIMEOUT_F := 3000 # lỗi giữa chừng thì chuỗi await dừng hẳn: tự thoát
+const TIMEOUT_F := 6000 # lỗi giữa chừng thì chuỗi await dừng hẳn: tự thoát
 
 var main
 var f := 0
@@ -151,6 +151,7 @@ func _run() -> void:
 	await _test_reload()
 	await _test_pick()
 	await _test_admin()
+	await _test_reward_chain()
 	RunSave.erase(PATH)
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
@@ -221,11 +222,19 @@ func _test_locked() -> void:
 	key(KEY_ESCAPE)
 	await settle(30)
 	check(main.side == "" and main.stage_folded, "Esc đóng Hồ sơ, bảng vẫn thu")
+	var u = G.units[0] # có sẵn đan và người Viên Mãn: ở pha chuẩn bị thì cả ba lệnh dưới đều có tác dụng
+	G.set_pts(u, Game.TRUC_CO_PTS)
+	G.shop.bag.append({"id": "truc_co_dan"})
+	check(G.bottleneck(u) and int(u.realm) == 0, "Có người Viên Mãn chờ đột phá")
+	was = snapshot()
 	main.do_spin()
-	main._open_breakthrough(G.units[0].id)
-	main._use_pill(0, G.units[0].id)
+	main._open_breakthrough(u.id)
+	main._use_pill(0, u.id)
 	await settle()
-	check(snapshot() == was and not main.rolling and main.stage_folded, "Không chiêu mộ, đột phá, dùng đan được")
+	check(snapshot() == was and int(u.realm) == 0 and not main.overlay.visible and not main.rolling and main.stage_folded, "Không chiêu mộ, đột phá, dùng đan được")
+	G.shop.bag.clear()
+	G.set_pts(u, 1)
+	check(main.foe_note.visible and not main.foe_box.visible and main.foe_note.text == main.Txt.t("ui.route.unknown"), "Chưa chọn đường thì khung yêu chưa báo yêu")
 	check(not main.btn_go.disabled and main.btn_go.text == main.Txt.t("ui.route.open"), "Nút Vào trận thành nút Chọn đường")
 	click(main.btn_go)
 	await settle(8)
@@ -251,6 +260,7 @@ func _test_reload() -> void:
 
 func _test_pick() -> void:
 	var G = main.G
+	await past_guard()
 	var was := snapshot()
 	var at: Vector2 = cards()[0].get_global_rect().get_center()
 	click_at(at)
@@ -261,9 +271,51 @@ func _test_pick() -> void:
 	check(G.routes_taken == {0: "phong_lam"} and G.phase == "prep", "Bấm thẻ thì chọn đường, nhấn đúp không chọn hai lần")
 	check(snapshot() == was, "Nhấn đúp không bấm lọt xuống kệ hàng")
 	check(not main.pick_open and not main.stage_panes.pick.visible, "Chọn xong thì đóng bảng") # đợt 3 có thương nhân nên có thể mở Phường Thị
+	check(main.foe_box.visible and foe_text().contains("7 " + main.VK.enemy_name("ho")), "Khung yêu theo đường đã chọn (%s)" % foe_text()) # đợt gốc: 6 con
+	check(main.p_track.next_tip.contains(main.VK.enemy_name("nha")), "Đợt sau theo đường đã chọn") # đợt 4 gốc không có Hắc Nha
 	check(RunSave.read(PATH).routes_taken == {0: "phong_lam"}, "Chọn xong thì lưu ván")
 	main.start_battle()
 	check(main.bview.battle != null, "Vào trận được")
+
+
+## Thắng đợt cuối chặng: cổ vật → ngã rẽ → chuẩn bị. Nhấn đúp thẻ cổ vật không được chọn luôn đường hiện ra dưới con trỏ.
+func _test_reward_chain() -> void:
+	main.start_run()
+	await settle(8)
+	var G = main.G
+	G.wave = 3
+	G.offer_route()
+	G.phase = G.next_phase()
+	check(G.pick_route("thach_coc"), "Đi Thạch Cốc")
+	G.wave = 5
+	G.finish_wave("win")
+	main.render_play()
+	await settle(8)
+	check(G.phase == "relic_pick" and main.pick_open, "Hết chặng 1: bảng cổ vật")
+	var at: Vector2 = main.modal_box.get_child(2).find_children("*", "Button", true, false)[0].get_global_rect().get_center()
+	click_at(at)
+	await settle(6)
+	check(G.phase == "route_pick" and cards().size() == 2 and cards()[0].get_global_rect().has_point(at), "Nhận cổ vật xong thì hiện ngã rẽ ngay dưới con trỏ")
+	click_at(at)
+	await settle(6)
+	check(G.phase == "route_pick" and not G.routes_taken.has(1), "Nhấn đúp thẻ cổ vật không chọn luôn đường")
+	await past_guard()
+	click_at(at)
+	await settle(8)
+	check(G.phase == "prep" and G.routes_taken.get(1, "") == "hac_nha_linh" and not main.pick_open, "Bấm lại sau đó thì chọn được")
+
+
+## Bảng ngã rẽ vừa hiện thì chưa nhận bấm (ui_pick.ROUTE_GUARD_MS).
+func past_guard() -> void:
+	await create_timer(0.5, true, false, true).timeout
+
+
+func foe_text() -> String:
+	var out := ""
+	for l in main.foe_box.find_children("*", "", true, false):
+		if "text" in l:
+			out += str(l.text) + " "
+	return out
 
 
 func _test_admin() -> void:
@@ -274,14 +326,17 @@ func _test_admin() -> void:
 		main._adm_do(main._adm_jump.bind(w))
 		await settle(8)
 		check(main.G.wave == w and main.pick_open and main.stage_panes.pick.visible and cards().size() == 2, "Admin nhảy tới đợt %d: bảng hiện" % w)
+		main._toggle_fold()
 		main._adm_do(main._adm_jump.bind(w + 1))
 		await settle(8)
+		check(not main.stage_folded and main.stage.visible, "Nhảy khỏi ngã rẽ đang thu bảng: khung phải hiện lại")
 		check(main.G.wave == w + 1 and main.G.phase == "prep" and not main.pick_open and not main.stage_panes.pick.visible and cards().is_empty(), "Nhảy khỏi đợt %d: bảng biến mất" % w)
 		main._adm_do(main._adm_jump.bind(w))
 		await settle(8)
 		if cards().size() == 2:
 			var list: Control = main.modal_box.get_child(2)
 			check(list.get_child(0).size.y <= list.size.y + 1.0, "Đợt %d: hai thẻ nằm gọn, không phải cuộn (%d / %d)" % [w, list.get_child(0).size.y, list.size.y])
+			await past_guard()
 			click(cards()[1])
 		await settle(8)
 		check(main.G.routes_taken.get(step[1], "") == step[2] and main.G.phase == "prep" and not main.pick_open, "Admin đợt %d: chọn được đường" % w)
