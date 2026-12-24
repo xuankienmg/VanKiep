@@ -74,7 +74,7 @@ Yêu triều 1,0; chưa nhân `wave_scale` và `ENEMY_HP_MULT`. Mỗi ô: máu /
 - `pick_route(id) -> bool`: sai nếu không ở pha `route_pick` hoặc id không có trong `route_offer`, nên nhấn kép không có tác dụng.
 - Thứ tự pha sau khi thắng: `relic_pick` (nếu có) → `route_pick` (nếu có) → `prep`. Một hàm duy nhất quyết định pha kế; `finish_wave`, `choose_relic` và `pick_route` đều gọi nó.
 - Pha `route_pick` tự khoá vào trận, chiêu mộ và mua bán vì các hàm đó đòi `phase == "prep"`. Hợp thành và tán công trong `game.gd` không tự kiểm pha, nên giao diện phải khoá chúng khi `route_pick`, kể cả lúc bảng đang thu lại (như `pick_open` đang làm).
-- Phát thưởng đan trước khi tính `shop.need_pills` và làm mới kệ, để Quầy Đan không bày dư đan vừa được thưởng.
+- Phát thưởng trước khi quyết định pha kế. Quầy Đan giữ luật chung: còn đệ tử Viên Mãn thì vẫn bày đan đột phá họ cần, kể cả khi túi đã có viên vừa được thưởng.
 
 ### `shop.gd`
 - Thêm hàm rút cổ vật thưởng đường theo bậc và số lượng, đặt vào `relic_offer` và tăng `offer_ver`. `roll_relic_offer` của boss giữ nguyên. Nhật ký phân biệt thưởng boss và thưởng đường.

@@ -468,7 +468,7 @@ Trong `finish_wave`, ngay **trước** `shop.need_pills = needed_pills()`:
 
 ```gdscript
 	if res == "win":
-		_pay_route(Routes.leg_ending(wave - 1)) # trước need_pills: Quầy Đan không bày dư đan vừa thưởng
+		_pay_route(Routes.leg_ending(wave - 1)) # trước next_phase: nhận cổ vật rồi mới chọn đường
 ```
 
 Trong `choose_relic`, đọc nguồn và chọn câu nhật ký:
