@@ -67,7 +67,6 @@ func _init() -> void:
 	print("== Khoá theo dữ liệu")
 	for id in Shop.items(): used["item." + id] = "món"
 	for id in Shop.Relics.pairs(): used["relic_pair." + id] = "cặp cộng hưởng"
-	for id in VK.ULTS: used["ult." + id] = "thần thông"
 	for id in Paths.WAYS:
 		used["way." + id] = "Đại Đạo"
 		used["way_variant." + id] = "Đại Đạo"
@@ -80,7 +79,7 @@ func _init() -> void:
 	var formations := RegEx.create_from_string("_join\\(groups, *\"(\\w+)\"").search_all(FileAccess.get_file_as_string("res://scripts/formations.gd")).map(func(m): return m.get_string(1))
 	var names := {
 		"item": Shop.items(), "pair": Shop.Relics.pairs(), "sect": VK.SECT, "sect_short": VK.SECT, "skill": VK.ACTIVES, "hoa": VK.TK_HOA,
-		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "ult": VK.ULTS, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,
+		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,
 		"formation": formations, "boss_skill": Battle.S2, "boss_variant": range(3), "boss_title": VK.ENEMY.keys().filter(func(k): return VK.is_boss(k)),
 		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size()),
 		"el": VK.ELS.map(func(el): return String(VK.HANH_ID[el]).trim_prefix("hanh."))}

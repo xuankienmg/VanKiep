@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_stage.gd"
 ## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss.
-## Giữa màn: bảng nâng cấp khi đột phá, 3 thẻ dọc (tuyệt kĩ, tăng lực cần thay, công pháp, thần thông). Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
+## Giữa màn: bảng nâng cấp khi đột phá, 3 thẻ dọc (tuyệt kĩ, tăng lực cần thay, công pháp). Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
 
 const CARD_ROW_H := 120.0 # chiều cao tối thiểu của một thẻ; từ 4 thẻ thì CARD_ROW_LOW. Chữ dài thì thẻ tự cao thêm
 const CARD_ROW_LOW := 100.0
@@ -244,11 +244,7 @@ func _render_mid() -> bool:
 		else:
 			_render_tk_boon(u, head)
 		return true
-	var two_step := not head.is_empty() # còn lượt tuyệt kĩ đứng trước: đây là bước 2/2
-	if int(head.get("realm", 1)) >= 2:
-		_render_ult_boon(u, two_step)
-	else:
-		_render_passive_boon(u, two_step)
+	_render_passive_boon(u, not head.is_empty()) # còn lượt tuyệt kĩ đứng trước: đây là bước 2/2
 	return true
 
 
@@ -464,23 +460,6 @@ func _render_passive_boon(u, two_step: bool) -> void:
 	_pick_reoffer(uid)
 
 
-## Lượt bị động Kết Đan: chọn 1 trong 3 thần thông của môn (thẻ "ult:<id>", spec v2 §5.1).
-func _render_ult_boon(u, two_step: bool) -> void:
-	var uid: int = int(u.id)
-	var ver: int = Game.choice_ver(u)
-	var list := _mid_row(u, Txt.t("ui.pick.ult_title"), Txt.t("ui.pick.step2" if two_step else "ui.pick.step", {"realm": VK.realm_name(2)}))
-	for card in u.choice:
-		var cid: String = card
-		list.add_child(_ult_card(cid.substr(4), _once(func():
-			G.choose_passive(uid, cid, ver)
-			sfx.play("unlock")
-			render_play())))
-
-
-func _ult_card(id: String, cb: Callable) -> Control:
-	return _mid_card(cb, VK.ult_name(id), Txt.t("ui.skill.ult"), C_GOLD, _skill_art(id), "", _skill_values(VK.ult_desc(id)), Txt.t("ui.pick.learn"), true)
-
-
 func _mid_passive(u, cb: Callable, id: String, tag: String) -> Control:
 	return _mid_card(cb, Game.skill_name(id), tag, Color("8ce0c2"), _skill_art(id), "", _skill_values(Passives.summary(id, Passives.realm_lv(int(u.realm)), true)), Txt.t("ui.pick.learn"), true)
 
@@ -492,7 +471,7 @@ func _render_tk_boon(u, head: Dictionary) -> void:
 	var ver: int = Game.choice_ver(u) # gửi kèm khi chọn: bảng đã đổi (nhấn kép, thẻ cũ) thì Game từ chối
 	var own: Array = Actives.unit_buffs(u)
 	var can_switch: bool = u.choice.any(func(c): return String(c).begins_with("tks:"))
-	var info := Txt.t("ui.pick.step1", {"realm": VK.realm_name(realm)})
+	var info := Txt.t("ui.pick.step1" if realm == 1 else "ui.pick.step", {"realm": VK.realm_name(realm)})
 	if not own.is_empty():
 		info += ". " + Txt.t("ui.pick.using", {"list": Txt.list(own.map(func(b): return Actives.buff_name(b)))})
 	var list := _mid_row(u, Txt.t("ui.pick.upgrade_or_switch" if can_switch else "ui.pick.upgrade", {"skill": Actives.unit_tk_name(u)}), info)

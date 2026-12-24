@@ -121,7 +121,6 @@ func _build_admin() -> void:
 	_adm_row(v, [
 		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
 		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
-		["Thần thông kế", _adm_unit_op.bind("ult_next", 0)],
 	])
 	var pr := HBoxContainer.new()
 	adm_passive = OptionButton.new()
@@ -382,9 +381,6 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"buff_pop":
 			if not u.get("tk_buffs", []).is_empty():
 				u.tk_buffs.pop_back()
-		"ult_next": # vòng: chưa chọn → 3 thần thông của môn (chỉ có hiệu lực khi Kết Đan, Game.unit_ult)
-			var ul: Array = [""] + VK.SECT_ULTS[u.sect]
-			u.ult = ul[(ul.find(String(u.get("ult", ""))) + 1) % ul.size()]
 		"el_next":
 			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":

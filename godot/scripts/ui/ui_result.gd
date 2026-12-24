@@ -221,14 +221,7 @@ const SKILL_ROWS := [
 	["loi.loi_hoa", "loi.loi_nguc", "dan.dieu_dan"],
 	["dan.kim_dan", "lv", "cd"],
 	["pow", "first_power", "area"],
-	["crit", "than_thu", "bach_ho"],
-	["da_liep", "thien_can", "dia_phuc"],
-	["sinh_mon", "thien_co_no", "dong_giap"],
-	["pha_quan", "kim_than", "ban_thach"],
-	["ho_giao", "van_kiem", "doan_hon"],
-	["kiem_vuc", "thien_loi", "loi_kiep"],
-	["loi_bao", "cuu_chuyen", "van_linh"],
-	["doc_kinh"],
+	["crit"], # các ô sau trong tranh là thần thông cũ, không dùng
 ]
 # Mốc chia theo chiều dọc của từng tấm, đo trên bản xem trước rộng 450.
 const SKILL_EDGES := [
@@ -242,10 +235,6 @@ const SKILL_EDGES := [
 
 
 func _skill_art(id: String) -> Texture2D:
-	if VK.ULTS.has(id):
-		var portrait := VK.tex("res://assets/skills/%s_ult_cast.png" % id)
-		if portrait != null:
-			return portrait
 	for row in SKILL_ROWS.size():
 		var col: int = SKILL_ROWS[row].find(id)
 		if col < 0:

@@ -75,8 +75,6 @@ const ATTACK_FX := {
 	"loi": {"from": false, "enemy": true, "flip": false, "custom": true}, # sét tím (Tam-Tu-Thuong)
 	"heal": {"from": false, "enemy": false, "flip": false, "proj": "missile"},
 	"claw": {"from": false, "enemy": false, "flip": true, "body": true, "custom": true}, # đánh thường yêu: vệt trúng + dải khí theo loài (yeu_fx.gd, Yêu Thú V2/V3)
-	"van_kiem": {"from": false, "enemy": true, "flip": false, "proj": "sword", "proj_scale": 1.4},
-	"thien_loi": {"from": false, "enemy": true, "flip": false},
 }
 ## Tuyệt kĩ (Actives → battle.vfx kind "tk_<k>") → sheet assets/fx/tk_<k>_<hành> (tools/active_fx_config.json).
 ## from: neo tại người ra chiêu (v.from) thay vì đích; enemy: đích là yêu; body: tâm khung vào tâm thân;
@@ -592,7 +590,7 @@ func _vfx_sound(v) -> void:
 		"kiem": snd("hit_kiem")
 		"loi": snd("hit_loi")
 		"dan": snd("hit_dan")
-		"heal", "van_linh": snd("heal")
+		"heal": snd("heal")
 		"khoi_no": # Bạo Liệt Khôi; rối con (bán kính nhỏ) nhẹ hơn
 			var big: bool = float(v.get("r", 1.0)) > 1.0
 			snd("punch", 0.5 if big else 0.8, 0.0 if big else -5.0)
@@ -604,8 +602,6 @@ func _vfx_sound(v) -> void:
 			snd("punch", 0.6)
 			shake = maxf(shake, 0.4)
 		"vu_heal": snd("heal", 0.8, -4.0)
-		"van_kiem", "doan_hon": snd("ult_kiem")
-		"thien_loi", "loi_kiep": snd("ult_loi")
 		"lang_charge": snd("ult", 0.7, -3.0)
 		"lang_beam": snd("zap", 0.45)
 		"huyet_trao": snd("claw", 0.6)
@@ -1899,10 +1895,9 @@ func _chem_pose(strike: float) -> Dictionary:
 	return {"tex": dz[0], "rim": dz[1], "k": 1.0, "lean": 0.0, "hop": 0.0}
 
 
-## Bàn Thạch Trấn Địa (thần thông Thể tu, output/ban-thach-tran-dia-demo-v1): vfx "ban_thach" (ent = Thể tu, r = bán kính, sống
-## BT_DUR) → đất nứt nóng đỏ + sóng chấn dưới chân (shader ban_thach_fault qua SubViewport, vẽ ở lớp sàn — _bt_floor), vành bụi
-## trên nhân vật (ban_thach_dust — _bt_update), 52 hòn đá văng (_bt_rocks). Demo: bán kính r = 300 px → k = r·76/300.
-## Chữ "Trấn Địa!" dùng add_fx của trận; nhảy dậm trước đòn và sao choáng của gói không port (trận ra hiệu ứng lúc trúng).
+## Đất nứt Bạo Liệt Khôi (port từ output/ban-thach-tran-dia-demo-v1): vfx "khoi_no" (r = bán kính) → đất nứt nóng đỏ + sóng chấn
+## (shader ban_thach_fault qua SubViewport, vẽ ở lớp sàn — _bt_floor), vành bụi (ban_thach_dust — _bt_update), đá văng (_bt_rocks).
+## Demo: bán kính r = 300 px → k = r·76/300.
 const BT_DUR := 2.6
 
 
@@ -1933,15 +1928,6 @@ func _bell_shards(feet: Vector2, k: float, age: float) -> void:
 ## người che. Khung 672×420 px demo, tâm khung ảnh người được che ở (240,210). Luồng từ người che tắt (uniform link = 0, không vẽ
 ## dây liên kết giữa đồng đội).
 const LT_DUR := 0.8
-
-
-## Lôi Bạo Thể (output/loi-bao-the-demo-v1, shader loi_bao_aura / loi_bao_splash): vfx "loi_bao" (ent = Lôi tu, to/tr = mục tiêu,
-## r = bán kính nổ lan, sống LB_DUR) → hào quang sét tím quanh Lôi tu + vòng nổ tím ở mục tiêu (LB_SPLASH giây đầu).
-## Demo: ảnh nhân vật rộng 232 px, hào quang 460² quanh tâm khung ảnh; vòng nổ bán kính ngang 195 px demo = bán kính nổ lan.
-## v2 (output/loi-bao-the-demo-v2): hào quang thường trực quanh mỗi Lôi tu còn sống có thần thông (_lb_aura: phase = clock,
-## age = từ vfx "loi_bao" gần nhất của người đó — nhịp bùng 4 s; ảnh rộng 206 px demo); vòng nổ ở MỖI đòn nổ lan: vfx
-## "loi_bao_hit" (ent = Lôi tu, to/tr = mục tiêu, r = bán kính, sống LB_SPLASH) — 1 đơn vị sân = 146 px demo ngang.
-const LB_DUR := 1.32
 
 
 ## Đặt ColorRect vòng chém cho mỗi vfx "kiem" đang chạy (gọi đầu _draw_battle).
@@ -2933,15 +2919,15 @@ func _lunge(t: float, dir: float, amt: float) -> float:
 	return sin(p * PI) * amt * dir
 
 
-## Chống rối hình khi nhiều hiệu ứng bị động/thần thông cùng nổ (chỉ hiển thị, không đụng luật):
+## Chống rối hình khi nhiều hiệu ứng bị động cùng nổ (chỉ hiển thị, không đụng luật):
 ## (A) FX_CAP — mỗi loại vfx chỉ vẽ tối đa N cái cùng lúc; cái vượt trần được đánh dấu v.hid ngay lần đầu thấy và bỏ hẳn
 ##     (không hiện giữa chừng khi cái cũ tan); các hàm _xx_update bỏ qua v.hid.
-## (B) đếm số lần kích hoạt bị động/thần thông đang diễn (vfx thuộc FX_BURST, không tính cái bị trần A bỏ, không tính dấu
+## (B) đếm số lần kích hoạt bị động đang diễn (vfx thuộc FX_BURST, không tính cái bị trần A bỏ, không tính dấu
 ##     thường trực); quá FX_DIM_N thì giảm sáng chung
 ##     √(FX_DIM_N / n), sàn FX_DIM_MIN — tránh cộng sáng cháy trắng.
 ## (C) đang trình diễn tuyệt kĩ (_tk_cur) thì nhân thêm FX_TK_K để chiêu nổi lên trên.
 ## Hệ số chung đặt vào biến shader toàn cục vk_fx_k (project.godot [shader_globals]); đổi mượt FX_DIM_RATE/giây.
-const FX_CAP := {"ho_giao": 3, "loi_kiep": 4, "van_linh": 2, "van_linh_heal": 5, "doan_hon": 3, "ban_thach": 2, "chuong_tam_loi": 2, "tru_tien": 2, "tru_tien_cut": 3, "bao_khi": 2, "phuc_ma": 3, "doc_kinh": 3, "loi_bao_hit": 3, "kiem_vuc": 3, "ho_phap": 3}
+const FX_CAP := {"chuong_tam_loi": 2, "tru_tien": 2, "tru_tien_cut": 3, "bao_khi": 2, "phuc_ma": 3, "ho_phap": 3}
 static var FX_GUARD := true # tắt = hành vi cũ (chụp so sánh trước/sau)
 const FX_DIM_N := 3
 const FX_DIM_MIN := 0.4
@@ -2949,7 +2935,7 @@ const FX_TK_K := 0.3
 const FX_LAYER_A := 0.6 # độ đục tối thiểu của lớp shader hiệu ứng (_atk_sh/_tk_sh) khi hình dày — để thấy đệ tử và yêu
 const FX_TK_LAYER_A := 0.69
 const FX_DIM_RATE := 5.0
-const FX_BURST := ["ho_giao", "kiem_vuc", "loi_bao", "loi_bao_hit", "doc_kinh", "long_tuong", "phuc_ma", "lang_ba", "tru_tien", "tru_tien_cut", "chuong_tam_loi", "ban_thach", "doan_hon", "loi_kiep", "van_linh", "van_linh_heal", "dich_can", "loi_nguc", "bao_khi", "ho_phap"]
+const FX_BURST := ["long_tuong", "phuc_ma", "lang_ba", "tru_tien", "tru_tien_cut", "chuong_tam_loi", "dich_can", "loi_nguc", "bao_khi", "ho_phap"]
 var _fx_k := 1.0
 var _fx_clk := 0.0
 
@@ -3005,17 +2991,7 @@ func _draw_battle() -> void:
 	_fx_mark()
 	_fx_dim()
 	_chem_update()
-	_hg_update()
-	_hg_aura()
-	_kv_domain()
-	_dh_update()
 	_dc_update()
-	_vl_update()
-	_lb_aura()
-	_lk_update()
-	_kv_update()
-	_lb_update()
-	_dk_update()
 	_lt_update()
 	_pm_update()
 	_lv_update()
@@ -3057,9 +3033,7 @@ func _draw_battle() -> void:
 		sc_.draw_pass(self, "floor")
 	_hn_draw() # Nhân Thú Hợp Nhất: bóng linh hồ sau lưng
 	_kh_draw() # Thiên Ti Khiên Hồn: tơ dưới lớp nhân vật
-	_lk_floor() # Lôi Kiếp: mây giông phủ trời, dưới nhân vật
-	_hg_floor() # Hộ Giáo: pháp tướng vàng sau lưng
-	_bt_floor() # Bàn Thạch Trấn Địa: đất nứt dưới chân
+	_bt_floor() # Bạo Liệt Khôi: đất nứt dưới chân
 	_arrays.floor_pass(self)
 	_yeu.draw_floor(self) # Huyết Trảo quầng đỏ, Địa Chấn đất nứt + đá nhô (Huyet-Trao-v3 / Dia-Chan-v3, yeu_fx.gd)
 	_xf(Vector2.ZERO)
@@ -3104,8 +3078,7 @@ func _draw_battle() -> void:
 	_phan_chan_update()
 	_arrays.top_pass(self)
 	_kn_draw() # Bạo Liệt Khôi: cầu lửa
-	_bt_rocks() # Bàn Thạch Trấn Địa: đá văng
-	_dk_stacks() # Độc Kinh: "Độc ×N" + giọt độc trên yêu
+	_bt_rocks() # Bạo Liệt Khôi: đá văng
 	_tm_draw() # Thế Mệnh Khôi: rối nhỏ bên vai
 	_pl_stacks() # Phệ Linh: số tầng
 	_ct_stacks() # Chưởng Tâm Lôi v3: "Lôi ấn ×N" trên thanh máu Lôi tu
@@ -3202,7 +3175,7 @@ func _draw_companion(p) -> void:
 	var role := String(p.get("role", ""))
 	var tank := role == "guard"
 	var powered: bool = p.owner.sect == "khoi" and battle.puppet_bonus("atk") > 0
-	var height := (88.0 if tank else (62.0 if role == "bomber" else 50.0 if role == "archer" else (72.0 if p.power_until > battle.t else 49.0))) * sc(p.row)
+	var height := (88.0 if tank else (62.0 if role == "bomber" else 50.0 if role == "archer" else 49.0)) * sc(p.row)
 	var tint := Color("83ffd5") if p.fox or p.has("beast") else Color("ffd284")
 	var phase := float(battle.t) + acc
 	var strike := phase - float(p.get("strike", -100.0))
@@ -3599,7 +3572,6 @@ func _draw_enemy(e, alpha: float) -> void:
 			track.position.y -= bounds.size.y
 			bounds.position.y -= bounds.size.y
 		_enemy_bars.append(bounds)
-		_ebar_y[_rkey(e)] = track.position.y
 		_enemy_labels.append([e, track, st.gh])
 		if e.alive and not _tk_hp0.has(_rkey(e)):
 			if e.slow_t > 0.0:
@@ -4017,24 +3989,6 @@ func _draw_vfx(v) -> void:
 				draw_line(Vector2(x - 4, y), Vector2(x + 4, y), Color(1, 1, 1, a), 1.5)
 				draw_line(Vector2(x, y - 4), Vector2(x, y + 4), Color(1, 1, 1, a), 1.5)
 			# không vẽ dây nối Đan sư → người được hồi (quy ước docs/godot-vfx.md), chỉ hạt "+" bay lên ở người được hồi
-		"van_kiem":
-			var t := Vector2(ex(v.to), ey(tr))
-			for i in 4:
-				var sx := t.x + (i - 1.5) * 12.0
-				var fall := clampf(p * 1.4 - i * 0.08, 0.0, 1.0)
-				var top := Vector2(sx - 30, -20).lerp(t + Vector2((i - 1.5) * 6.0, 0), fall)
-				draw_line(top - Vector2(-12, -34).normalized() * 30, top, Color(col, 0.4 * a), 7.0, true)
-				draw_line(top - Vector2(-12, -34).normalized() * 30, top, Color(1, 1, 1, a), 2.0, true)
-		"thien_loi":
-			var t := Vector2(ex(v.to), ey(tr) + 10)
-			if p < 0.5:
-				var pts := PackedVector2Array([Vector2(t.x + randf_range(-20, 20), 0)])
-				for i in range(1, 7):
-					pts.append(Vector2(t.x + randf_range(-16, 16), t.y * i / 7.0))
-				pts.append(t)
-				draw_polyline(pts, Color(1, 0.95, 0.6, 0.5 * a), 10.0, true)
-				draw_polyline(pts, Color(1, 1, 1, a), 3.0, true)
-				draw_rect(Rect2(0, 0, W, H), Color(1, 1, 0.9, 0.12 * (1.0 - p * 2.0)))
 		"enemy_die":
 			var t := Vector2(ex(v.to), ey(tr))
 			draw_arc(t, 6 + p * 34, 0, TAU, 28, Color(0.95, 0.85, 0.7, a * 0.8), 3.0 * (1.0 - p) + 0.5, true)

@@ -22,7 +22,6 @@ const DAN_ACTIVE_HEAL := 18.0 * DAN_HEAL_MULT # (cũ) Linh Đan Phổ Tế hồi
 const DAN_LO_RADIUS := 2.5
 ## Thời gian (giây) hương Bạo Khí Đan Hương còn sau mỗi lần dùng tuyệt kĩ khác Tụ Linh Trận (Tụ Linh Trận dùng thời hạn của trận).
 const BAO_KHI_DUR := 5.0
-const DAN_REVIVE_INV := 1.5 # Cửu Chuyển Hoàn Hồn Đan: miễn sát thương sau khi hồi sinh
 ## Đặc tính bẩm sinh theo môn (static var để test/bot cân bằng chỉnh thử; spec 2026-12-07-vai-mon-phai-design.md).
 static var LOI_SPLASH_PCT := 0.30 # Lôi bạo: % sát thương đòn thường lan ra yêu quanh mục tiêu
 static var LOI_SPLASH_R := 0.8    # bán kính lan quanh mục tiêu
@@ -81,55 +80,9 @@ const SECT := {
 		"sprite": A + "characters/dan_su.png", "portrait": A + "characters/portrait_dan_su.png",
 	},
 }
-## ---- Thần thông Kết Đan (spec 2026-12-16 v2 §5.1) ----
-## Mỗi môn 3 thần thông; mục đầu = thần thông cũ (mặc định khi chưa chọn: BOON_ON tắt, Admin, hồ sơ cũ).
-## Đệ tử lưu id ở u.ult (rỗng nếu chưa chọn); trong trận Battle đọc id (Game.unit_ult). Luật ở battle.gd.
-const SECT_ULTS := {
-	"thu": ["than_thu", "bach_ho", "da_liep"],
-	"tran": ["thien_can", "dia_phuc", "sinh_mon"],
-	"khoi": ["thien_co_no", "dong_giap", "pha_quan"],
-	"the": ["kim_than", "ban_thach", "ho_giao"], "kiem": ["van_kiem", "doan_hon", "kiem_vuc"],
-	"loi": ["thien_loi", "loi_kiep", "loi_bao"], "dan": ["cuu_chuyen", "van_linh", "doc_kinh"],
-}
-const ULTS := {
-	"than_thu": {"sect": "thu", "first": 3.0, "every": 12},
-	"bach_ho": {"sect": "thu", "first": 3.0, "every": 6},
-	"da_liep": {"sect": "thu", "first": 3.0, "every": 5},
-	"thien_can": {"sect": "tran", "first": 3.0, "every": 6},
-	"dia_phuc": {"sect": "tran", "first": 3.0, "every": 5},
-	"sinh_mon": {"sect": "tran", "first": 3.0, "every": 6},
-	"thien_co_no": {"sect": "khoi", "first": 3.0, "every": 5},
-	"dong_giap": {"sect": "khoi", "first": 3.0, "every": 6},
-	"pha_quan": {"sect": "khoi", "first": 3.0, "every": 6},
-	"kim_than": {"sect": "the", },
-	"ban_thach": {"sect": "the", "first": 3.0, "every": 8.0, "r": 1.2, "stun": 1.0, "boss_stun": 0.5, "hp_k": 0.08},
-	"ho_giao": {"sect": "the", "r": 1.5, "share": 0.25, "dr": 0.30},
-	"van_kiem": {"sect": "kiem", },
-	"doan_hon": {"sect": "kiem", "first": 6.0, "every": 6.0, "mult": 4.0},
-	"kiem_vuc": {"sect": "kiem", "amp": 0.20},
-	"thien_loi": {"sect": "loi", },
-	"loi_kiep": {"sect": "loi", "first": 4.0, "every": 8.0, "n": 3, "dmg": 15.0},
-	"loi_bao": {"sect": "loi", "r_k": 2.0, "aspd_pct": 40.0},
-	"cuu_chuyen": {"sect": "dan", },
-	"van_linh": {"sect": "dan", "first": 5.0, "every": 10.0, "pct": 0.20},
-	"doc_kinh": {"sect": "dan", "layers": 3, "heal": 0.03, "r": 1.5},
-}
-
-
-## Mô tả thần thông id (locale/vi.po, khoá ult.<id>).
-static func ult_desc(id: String) -> String:
-	return Txt.t("ult." + id)
-
-
 ## Mô tả yêu ("" nếu loài chưa có mô tả riêng).
 static func enemy_desc(id: String) -> String:
 	return Txt.opt("enemy." + id)
-
-
-## ---- Tên hiển thị (locale/vi.po, khoá name.<nhóm>.<id>); dữ liệu chỉ giữ id ----
-## Tên thần thông id ("" nếu không có).
-static func ult_name(id: String) -> String:
-	return Txt.opt("name.ult." + id) if id != "" else ""
 
 
 static func sect_name(id: String) -> String:

@@ -172,13 +172,6 @@ static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 
 	return picks
 
 
-## Bảng chọn lượt bị động Kết Đan (thẻ đột phá): 3 thần thông của môn, thẻ "ult:<id>". Rỗng nếu đã có thần thông.
-static func offer_ult(u) -> Array:
-	if String(u.get("ult", "")) != "":
-		return []
-	return VK.SECT_ULTS.get(String(u.sect), []).map(func(id): return "ult:" + id)
-
-
 ## Chữ số gọn theo ngôn ngữ: 3.0 → "3", 0.25 → "0,25".
 static func num(x: float) -> String:
 	return Txt.num(x)

@@ -116,7 +116,7 @@ static func pill_preview(g, bi: int, u) -> Array:
 		if old[i] != now[i]:
 			out.append(Txt.t("ui.aim.change", {"what": Txt.t("ui.char.hp" if i == 0 else "ui.char.atk"), "from": _vn_num(old[i]), "to": _vn_num(now[i])}))
 	if int(v.realm) > int(u.realm):
-		out.append(Txt.t("ui.aim.then_ult" if int(v.realm) >= 2 else "ui.aim.then_passive"))
+		out.append(Txt.t("ui.aim.then_passive" if int(v.realm) == 1 else "ui.aim.then_tk"))
 	elif Game.bottleneck(v):
 		out.append(Txt.t("ui.aim.then_full"))
 	return out
@@ -451,23 +451,15 @@ static func roster_layout(n: int, in_battle: bool) -> Dictionary:
 	return {"cols": maxi(5, ceili(n / 2.0)), "rows": 2, "scroll": n > 10}
 
 
-## Các ô kĩ năng của đệ tử trong dock: thần thông (đã chọn), bị động cùng môn / ngũ hành, bị động kế thừa,
-## rồi ô trống tới Game.MAX_PASSIVES. [{id, kind: "ult" | "own" | "inherit" | "empty"}]
+## Các ô kĩ năng của đệ tử trong dock: bị động cùng môn / ngũ hành, bị động kế thừa,
+## rồi ô trống tới Game.MAX_PASSIVES. [{id, kind: "own" | "inherit" | "empty"}]
 static func skill_strip(u) -> Array:
 	var out := []
-	var ult: String = "" if ult_waiting(u) else Game.unit_ult(u)
-	if ult != "":
-		out.append({"id": ult, "kind": "ult"})
 	for id in passive_order(u):
 		out.append({"id": id, "kind": "own" if Passives.stat_active(u, id) else "inherit"})
 	for i in Game.MAX_PASSIVES - u.skills.size():
 		out.append({"id": "", "kind": "empty"})
 	return out
-
-
-## Còn lượt chọn thần thông Kết Đan: chưa hiện thần thông mặc định.
-static func ult_waiting(u) -> bool:
-	return String(u.get("ult", "")) == "" and u.get("boons", []).any(func(e): return String(e.kind) == "pas" and int(e.realm) >= 2)
 
 
 ## Bị động của u: cùng môn / ngũ hành trước, rồi kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số).

@@ -12,5 +12,5 @@ hero:
 features:
   - { title: Vòng Bát Quái, details: Chiêu mộ trên bàn 3×3 — ba cung cùng môn thẳng hàng thành đệ tử. }
   - { title: Ngũ hành tương khắc, details: Đặt đúng linh căn để khắc chế yêu thú từng đợt. }
-  - { title: Tu luyện & đột phá, details: "Hợp thành, dùng đan đột phá, chọn thẻ tuyệt kĩ và thần thông." }
+  - { title: Tu luyện & đột phá, details: "Hợp thành, dùng đan đột phá, chọn thẻ cường hoá tuyệt kĩ." }
 ---

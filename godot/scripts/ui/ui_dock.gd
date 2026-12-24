@@ -13,7 +13,7 @@ const CARD_MAX_W := 150.0
 const CARD_GAP := 7.0
 const STRIP_GAP := 6.0
 const KHAC_COLOR := {1: Color("6fdc9a"), -1: Color("f08b78"), 0: Color.TRANSPARENT} # bị người đang chọn khắc | khắc lại
-const KIND_COLOR := {"ult": Color("ffd977"), "own": Color("c79d50"), "inherit": Color("8fa79d")}
+const KIND_COLOR := {"own": Color("c79d50"), "inherit": Color("8fa79d")}
 
 var dock_k := 0.0 # 0 = chuẩn bị, 1 = giao chiến (hàng thẻ giãn hết bề ngang)
 var dock_battle := false
@@ -338,14 +338,14 @@ func _render_char() -> void:
 		pair.add_child(_ink(Txt.t("ui.char." + s[0]), 15, Da.SILK2))
 		pair.add_child(_ink(s[1], 19, PlayUI.tier_color(u, s[0]), true, true))
 		st.add_child(pair)
-	# tuyệt kĩ, rồi hàng thần thông và bị động
+	# tuyệt kĩ, rồi hàng bị động
 	var entries := {}
 	for e in _skill_entries(u):
 		entries[e.id] = e
 	_info_skill(entries[Actives.unit_tk(u)], 91.0)
 	var strip := PlayUI.skill_strip(u)
 	var known := strip.filter(func(i): return i.kind != "empty")
-	if known.size() == 1 and known[0].kind != "ult":
+	if known.size() == 1:
 		_info_skill(entries[known[0].id], 143.0)
 		return
 	var size_px := PlayUI.strip_icon(strip.size(), INFO.size.x, STRIP_GAP)
@@ -361,7 +361,7 @@ func _render_char() -> void:
 					ring.draw_arc(ring.size / 2.0, size_px / 2.0 - 1.0, a * TAU / 14.0, (a + 0.55) * TAU / 14.0, 4, Color("6f8f85"), 1.5, true))
 			char_box.add_child(ring)
 		else:
-			_skill_orb(entries[strip[i].id], at, size_px, KIND_COLOR[strip[i].kind], 3 if strip[i].kind == "ult" else 2)
+			_skill_orb(entries[strip[i].id], at, size_px, KIND_COLOR[strip[i].kind], 2)
 
 
 ## Chưa chọn ai: lời hướng dẫn theo tình huống.
@@ -668,7 +668,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	var elc: Color = VK.EL_COLOR[u.el]
 	var pc := Panel.new()
 	var bands := [] # phần thêm dưới thẻ tooltip
-	var names: Array = PlayUI.skill_strip(u).filter(func(i): return i.kind != "empty").map(func(i): return VK.ult_name(i.id) if i.kind == "ult" else Game.skill_name(i.id))
+	var names: Array = PlayUI.skill_strip(u).filter(func(i): return i.kind != "empty").map(func(i): return Game.skill_name(i.id))
 	if not names.is_empty():
 		bands.append({"text": Txt.t("ui.roster.skills", {"list": ", ".join(names)}), "col": Da.DONG})
 	var aiming := _aiming()
@@ -1107,18 +1107,11 @@ func _mini_icon(id: String) -> AtlasTexture:
 	return tile
 
 
-## Các kĩ năng của u theo thứ tự hiện: thần thông, tuyệt kĩ, buff thẻ, bị động.
+## Các kĩ năng của u theo thứ tự hiện: tuyệt kĩ, buff thẻ, bị động.
 ## {id, name, cd, title (BBCode), desc, tip, icon, tag, sub, art, accent, mini}
 func _skill_entries(u) -> Array:
 	var out := []
 	var realm: String = VK.realm_name(int(u.realm))
-	var ult: String = Game.unit_ult(u)
-	if PlayUI.ult_waiting(u):
-		out.append({"id": "", "name": "", "title": "[color=#f0c96a]◆ %s[/color] [i]%s[/i]" % [Txt.t("ui.skill.ult_head"), Txt.t("ui.skill.ult_none")], "desc": Txt.t("ui.skill.ult_wait"), "icon": null})
-	elif ult != "":
-		var ult_title := VK.ult_name(ult)
-		out.append({"id": ult, "name": ult_title, "title": "[color=#f0c96a]◆ %s[/color] [b]%s[/b]" % [Txt.t("ui.skill.ult_head"), ult_title], "desc": VK.ult_desc(ult), "tip": _skill_values(VK.ult_desc(ult)),
-			"icon": _skill_art(ult), "tag": Txt.t("ui.skill.ult"), "sub": VK.sect_name(u.sect), "art": true, "accent": C_GOLD, "mini": ""})
 	var tk: String = Actives.unit_tk(u)
 	var hoa := Actives.is_hoa(u)
 	var now := Actives.unit_preview(u, Actives.unit_lv(u))

@@ -929,15 +929,6 @@ func test_fx_heal() -> void:
 	aw3[0].hit(aw3[1], wk3, 10.0)
 	check(is_equal_approx(1000.0 - wk3.hp, 10.0), "Đan sư đã bị hạ: mê hương mất tác dụng")
 
-	print("== Đan sư: Cửu Chuyển Hoàn Hồn Đan")
-	var ar := arena([["dan", {}, 2.0, 1.0], ["kiem", {}, 3.0, 1.0]])
-	var rd = at(ar[0], "dan", 2.0, 1.0)
-	rd.ult = "cuu_chuyen"
-	var rk = at(ar[0], "kiem", 3.0, 1.0)
-	rk.hp = -1.0
-	ar[0].step()
-	check(rk.alive and is_equal_approx(rk.hp, rk.max_hp * 0.5), "Hồi sinh với 50% máu")
-	check(rk.inv_t > 1.3 and rk.inv_t <= VK.DAN_REVIVE_INV, "Người được hồi sinh miễn sát thương ~1,5s (còn %.2f)" % rk.inv_t)
 
 func test_vfx_assets() -> void:
 	print("== Hình ảnh: mọi vfx của bị động có sprite sheet")

@@ -19,8 +19,6 @@ func review():
 	ui._build_theme()
 	var path := ProjectSettings.globalize_path("res://../output/cast_cards/")
 	DirAccess.make_dir_recursive_absolute(path)
-	var ult_path := ProjectSettings.globalize_path("res://../output/ult_cards/")
-	DirAccess.make_dir_recursive_absolute(ult_path)
 	for sect in ["kiem","the","dan","loi","thu","tran","khoi"]:
 		var group := Control.new()
 		ui.add_child(group)
@@ -42,16 +40,6 @@ func review():
 				group.add_child(card)
 				card.position = Vector2(col*500 + (500-card.custom_minimum_size.x)/2, [8,1800][card.get_index()%2])
 			col += 1
-		col = 0
-		for id in VK.ULTS:
-			var d: Dictionary = VK.ULTS[id]
-			if d.sect != sect:
-				continue
-			var preview := ui._preview_card(VK.ult_name(id),"Thần thông",ui.C_GOLD,ui._skill_art(id),
-				VK.sect_name(sect),ui._skill_values(VK.ult_desc(id)),true)
-			group.add_child(preview)
-			preview.position = Vector2(col*500 + (500-preview.custom_minimum_size.x)/2, 2410)
-			col += 1
 		for i in 5:
 			await process_frame
 			for card in group.get_children():
@@ -62,14 +50,8 @@ func review():
 			var body = card.get_child(0)
 			var desc = body.get_child(body.get_child_count() - 1)
 			var figure = body.get_child(0).get_child(0)
-			var ult: bool = card.position.y >= 2400
 			var max_y: int = [1800,2400][card.get_index()%2]
-			if ult:
-				max_y = vp.size.y
-				if not figure.texture.resource_path.ends_with("_ult_cast.png"):
-					failures += 1
-					push_error("Sai tranh thần thông %s" % sect)
-			elif ui._is_cast_art(figure.texture) and figure.texture.resource_path.ends_with("_hoa_cast.png") != (card.get_index()%2 == 1):
+			if ui._is_cast_art(figure.texture) and figure.texture.resource_path.ends_with("_hoa_cast.png") != (card.get_index()%2 == 1):
 				failures += 1
 				push_error("Sai tranh Hoá %s" % sect)
 			if ui._is_cast_art(figure.texture) and (figure.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or absf(figure.size.y - figure.size.x * figure.texture.get_height() / figure.texture.get_width()) > 1.0): # chiêu chưa có tranh riêng dùng ảnh lùi, không xét tỉ lệ
@@ -79,9 +61,6 @@ func review():
 				failures += 1
 				push_error("Tràn thẻ %s %s" % [sect, card.get_rect()])
 		var shot := vp.get_texture().get_image()
-		if shot.get_region(Rect2i(0,2400,1500,1100)).save_png(ult_path + sect + ".png") != OK:
-			failures += 1
-			push_error("Không lưu được ảnh thần thông %s" % sect)
 		if shot.get_region(Rect2i(0,0,1500,2400)).save_png(path + sect + ".png") != OK:
 			failures += 1
 			push_error("Không lưu được ảnh %s" % sect)

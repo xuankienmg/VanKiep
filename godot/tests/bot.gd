@@ -12,15 +12,13 @@ const Relics = preload("res://scripts/relics.gd")
 ## "first" = ưu tiên Tăng lực (thẻ đầu mọi lượt); "hoa" = Hoá nếu có, còn lại thẻ đầu;
 ## "random" = rút bằng RNG riêng (seed RAND_SEED ^ seed ván, không đụng luồng của Game); "synergy" = lượt công pháp
 ## ưu tiên công pháp nhóm tuyệt kĩ (bổ trợ chiêu đang có), rồi công pháp đồng môn khi có đồng môn trên sân trong tầm,
-## hoà thẻ đầu. Thần thông: ULT_PICK (random: ngẫu nhiên). Đủ ô buff mà chọn Tăng lực: thay buff cũ nhất.
+## hoà thẻ đầu. Đủ ô buff mà chọn Tăng lực: thay buff cũ nhất.
 static var BOON_PICK := "first"
 static var RAND_SEED := 7
 static var rng := RandomNumberGenerator.new()
 ## Kiểu công pháp nhóm tuyệt kĩ / nhóm đồng môn (chiến lược synergy).
 const TK_TYPES := ["tk_cast_heal", "tk_charge_on_hurt", "tk_execute", "tk_charge_stacks", "tk_ally_cdr"]
 const KIN_TYPES := ["kin_bond", "kin_link", "guard_behind"]
-## Thần thông bot chọn ở lượt Kết Đan: chỉ số trong VK.SECT_ULTS[môn] (0 = thần thông cũ).
-static var ULT_PICK := 0
 
 
 static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
@@ -56,7 +54,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 	return G
 
 
-## Chọn hết lượt đang chờ theo _pick (BOON_PICK / ULT_PICK); Tăng lực lúc đủ ô buff thì thay buff cũ nhất;
+## Chọn hết lượt đang chờ theo _pick (BOON_PICK); Tăng lực lúc đủ ô buff thì thay buff cũ nhất;
 ## bảng giữ/thay như Game.auto_choose_all.
 static func choose_boons(G) -> void:
 	for u in G.units:
@@ -75,15 +73,13 @@ static func choose_boons(G) -> void:
 
 
 
-## Thẻ bot chọn ở lượt h của u theo BOON_PICK / ULT_PICK.
+## Thẻ bot chọn ở lượt h của u theo BOON_PICK.
 static func _pick(G, u, h: Dictionary) -> String:
 	var ch: Array = u.choice
 	if BOON_PICK == "random":
 		return ch[rng.randi_range(0, ch.size() - 1)]
 	if String(h.get("kind", "pas")) == "tk":
 		return "tkh" if BOON_PICK == "hoa" and ch.has("tkh") else ch[0]
-	if int(h.get("realm", 1)) >= 2:
-		return ch[ULT_PICK % ch.size()]
 	if BOON_PICK == "synergy":
 		for c in ch:
 			if _cp_type(c) in TK_TYPES:

@@ -96,8 +96,6 @@ func build_all_cards() -> void:
 	holder.size = Vector2(536, 10)
 	main.add_child(holder)
 	var none := func(): pass
-	for id in main.VK.ULTS:
-		cards.append(main._ult_card(id, none))
 	var u = G.make_unit("the")
 	u.realm = 2
 	for id in main.VK.PASSIVES:

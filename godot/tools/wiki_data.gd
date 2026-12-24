@@ -75,7 +75,7 @@ static func sects() -> Array:
 			"hp": s.hp, "dmg": s.dmg, "aspd": s.aspd, "range": s.range,
 			"img": _img("img/sects/%s.png" % k, _sprite(s.sprite)),
 			"portrait": _img("img/sects/%s_portrait.png" % k, s.portrait),
-			"actives": Actives.pool(k), "ults": VK.SECT_ULTS[k],
+			"actives": Actives.pool(k),
 			"passives_lk": VK.pool(k, "luyen_khi", VK.PASSIVES.keys()),
 			"passives_tc": VK.pool(k, "truc_co_mon", VK.PASSIVES.keys()),
 		})
@@ -103,15 +103,6 @@ static func passives() -> Array:
 			"unlock": _nz(p.get("unlock")), "text": Passives.summary(id, Passives.realm_lv(0), true),
 			"icon": _tex_img("img/passives/%s.png" % id.replace(".", "_"), Passives.icon(id)),
 		})
-	return out
-
-
-static func ults() -> Array:
-	var out := []
-	for id in VK.ULTS:
-		var u: Dictionary = VK.ULTS[id]
-		out.append({"id": id, "name": VK.ult_name(id), "sect": u.sect, "desc": VK.ult_desc(id),
-			"default": VK.SECT_ULTS[u.sect][0] == id})
 	return out
 
 
@@ -195,6 +186,6 @@ static func all() -> Dictionary:
 	images = {}
 	return {
 		"elements": elements(), "quality": quality(), "realms": range(VK.REALM_COUNT).map(func(i): return VK.realm_name(i)), "sects": sects(),
-		"actives": actives(), "passives": passives(), "ults": ults(), "enemies": enemies(),
+		"actives": actives(), "passives": passives(), "enemies": enemies(),
 		"waves": waves(), "items": items(), "skill_tree": skill_tree(), "images": images,
 	}

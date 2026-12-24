@@ -1,5 +1,5 @@
 extends Control
-## Lớp cha của battle_view.gd: hình bị động / thần thông / công pháp port từ gói demo (output/*-demo-v*).
+## Lớp cha của battle_view.gd: hình bị động / công pháp port từ gói demo (output/*-demo-v*).
 ## Mỗi kiểu vfx một hàm _xx_update (pool ColorRect shader trong _atk_sh), cùng các lớp _xx_aura / _xx_floor / _xx_stacks;
 ## battle_view._draw_battle gọi theo thứ tự vẽ. Chỉ hình ảnh, đọc battle.vfx / trạng thái người & yêu, không đổi sim.
 ## Cùng một đối tượng với battle_view (chuỗi kế thừa như ui_base → … → main): biến/hằng dùng chung khai báo ở đây,
@@ -26,10 +26,9 @@ var clock := 0.0
 var acc := 0.0 # giây đã trôi từ bước sim gần nhất (0..0,1)
 var _atk_sh: Node2D = null # lớp con: vòng chém shader của đánh thường Kiếm tu (_chem_update)
 var _arrays := preload("res://scripts/tran_fx.gd").new()
-var _ebar_y := {} # _rkey(yêu) → toạ độ y thanh máu khung trước (dấu Kiếm Vực đặt ngay trên)
 ## Hình bị động (chỉ hiển thị, luật vẫn chạy): false = không phát sprite sk_*, hình riêng công pháp Trúc Cơ (PASSIVE_VFX),
 ## trận đồ bị động Trận tu (kind "tran.*") và các hình thường trực Vạn Hoa / Lăng Ba / Long Tượng / Trận Nhãn / Phục Ma /
-## Dịch Cân. Giữ: tên bị động nét bút, chữ "Lôi ấn ×N", thần thông Kết Đan.
+## Dịch Cân. Giữ: tên bị động nét bút, chữ "Lôi ấn ×N".
 static var PASSIVE_FX := false
 const PASSIVE_VFX := ["phuc_ma", "lang_ba", "long_tuong", "ho_phap", "dich_can", "bao_khi", "chuong_tam_loi", "loi_nguc", "tru_tien", "tru_tien_cut"]
 
@@ -37,24 +36,11 @@ const PASSIVE_VFX := ["phuc_ma", "lang_ba", "long_tuong", "ho_phap", "dich_can",
 static func is_passive_vfx(kind: String) -> bool:
 	return kind.begins_with("sk_") or kind.begins_with("tran.") or kind in PASSIVE_VFX
 
-# ---------------- hình bị động / thần thông ----------------
+# ---------------- hình bị động ----------------
 const _PFX = preload("res://scripts/passive_fx.gd") # chỉ đọc (kin_count) cho hình Vạn Hoa Kiếm Trận
-var _kv_dom: Array = [] # ColorRect ranh giới vực thường trực quanh Kiếm tu Kiếm Vực (_kv_domain, v2)
-var _kv_mk: Array = [] # ColorRect (+ Label) dấu kiếm chéo "+20%" trên yêu trong vực (_kv_domain, v2)
-var _lk_bolt: Array = [] # ColorRect cột sét Lôi Kiếp (_lk_update)
-var _lk_vp: SubViewport = null # mây giông Lôi Kiếp, vẽ ở lớp sàn (_lk_floor)
-var _lk_cloud: ColorRect = null
-var _lb_au: Array = [] # ColorRect hào quang thường trực Lôi Bạo Thể (_lb_aura, v2)
-var _vl: Array = [] # ColorRect sóng ngọc Vạn Linh Đan Hải (_vl_update)
-var _vl_heal: Array = [] # ColorRect vòng hồi trên người được hồi (_vl_update)
 var _dc_ring: Array = [] # ColorRect vòng hồi Dịch Cân Kinh (_dc_update)
 var _dc: Dictionary = {} # _rkey(đệ tử) → trạng thái giáp Dịch Cân {cr, t0, hit, broken, last, full} (_dc_update)
 var _dc_b = null # trận đang theo dõi (đổi trận thì xoá trạng thái)
-var _dh: Array = [] # ColorRect nhát chém Nhất Kiếm Đoạn Hồn (_dh_update)
-var _hg_ring: Array = [] # ColorRect vòng trận thường trực quanh người Hộ Giáo (_hg_aura, v2)
-var _hg_av: Array = [] # [SubViewport, Sprite2D] pháp tướng vàng sau lưng người Hộ Giáo (_hg_floor, v2)
-var _hg: Array = [] # ColorRect khiên + luồng Hộ Giáo Pháp Tướng (_hg_update)
-var _lb: Array = [] # ColorRect vòng nổ lan Lôi Bạo Thể mỗi vfx loi_bao_hit (_lb_update)
 var _bt_vp: Array = [] # [SubViewport, ColorRect] đất nứt Bàn Thạch Trấn Địa (_bt_floor)
 var _bt_dust: Array = [] # ColorRect bụi Bàn Thạch (_bt_update)
 var _ncm: Array = [] # ColorRect dấu dễ vỡ Nhuyễn Cân Thực Cốt (_ncm_update)
@@ -75,291 +61,6 @@ var _lv: Array = [] # mỗi Kiếm tu đang Lăng Ba: [ColorRect sóng, 4 Sprite
 var _lv_in: Dictionary = {} # _rkey(đệ tử) → battle.t lúc bắt đầu đứng một mình (bóng mờ hiện dần)
 var _pm: Array = [] # ColorRect Phục Ma (_pm_update)
 var _lt: Array = [] # ColorRect khiên Long Tượng (_lt_update)
-var _dk: Array = [] # ColorRect bùng độc Độc Kinh (_dk_update)
-var _kv: Array = [] # mỗi vfx Kiếm Vực: [ColorRect vòng trận, 8 ColorRect kiếm] (_kv_update)
-## Hộ Giáo Pháp Tướng (output/ho-giao-demo-v1, shader ho_giao): vfx "ho_giao" (from = người Hộ Giáo, to = đồng đội được che,
-## sống HG_DUR) → khiên vàng trên đồng đội + luồng sáng chạy về người Hộ Giáo. Demo: ảnh nhân vật cao 220 px, khung 768×384
-## quanh tâm ảnh đồng đội (528,192), người Hộ Giáo bên trái 354 px; ở đây khung nới để chứa người Hộ Giáo ở bất kì đâu.
-## v2 (output/ho-giao-demo-v2): thêm vòng trận vàng thường trực (shader ho_giao_ring, bán kính = bán kính che 1,5) và pháp tướng
-## vàng (ảnh người Hộ Giáo qua shader ho_giao_avatar, cao 320/207 ảnh thật, lệch (−36,−193) so với chân, render SubViewport, vẽ
-## ở lớp sàn sau lưng nhân vật) quanh mỗi đệ tử còn sống có thần thông ho_giao trong trận; cả hai loé khi vừa che đòn (pulse theo
-## vfx ho_giao gần nhất có ent = người đó). Khiên (ho_giao.gdshader) không đổi so với v1; luồng nối đồng đội → người Hộ Giáo tắt
-## (uniform link = 0, không vẽ dây liên kết giữa đồng đội).
-const HG_DUR := 0.8
-const HG_RING := "res://assets/fx/shader/ho_giao_ring.gdshader"
-const HG_AVATAR := "res://assets/fx/shader/ho_giao_avatar.gdshader"
-
-
-## Người Hộ Giáo đang đứng trong trận: [[đệ tử, pulse], ...].
-func _hg_guards() -> Array:
-	var out: Array = []
-	if battle == null:
-		return out
-	for u in battle.units:
-		if not u.alive or String(u.get("ult", "")) != "ho_giao":
-			continue
-		var age := 99.0
-		for v in battle.vfx:
-			if v.kind == "ho_giao" and v.get("ent") == u:
-				age = minf(age, float(v.max) - float(v.life))
-		out.append([u, exp(-absf(age - 0.49) * 9.0)])
-	return out
-
-
-func _hg_aura() -> void:
-	var gs := _hg_guards()
-	while _hg_ring.size() < gs.size():
-		if not ResourceLoader.exists(HG_RING):
-			return
-		_hg_ring.append(_kv_rect(HG_RING))
-	var r: float = float(VK.ULTS.ho_giao.r)
-	for n in _hg_ring.size():
-		var cr: ColorRect = _hg_ring[n]
-		cr.visible = n < gs.size()
-		if not cr.visible:
-			continue
-		var u = gs[n][0]
-		var row: float = float(u.row)
-		var kr := r * 76.0 / 321.0 # vòng trận khớp bán kính che
-		var kc := 88.0 * sc(row) / 207.0 # theo cỡ ảnh nhân vật
-		var feet := Vector2(ux(float(u.pos)), gy(row))
-		cr.size = Vector2(700, 456) * kr
-		cr.position = feet - Vector2(350, 362) * kr
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("phase", clock)
-		mt.set_shader_parameter("pulse", gs[n][1])
-		mt.set_shader_parameter("hoff", Vector2(36, 222) * kc / kr)
-
-
-func _hg_floor() -> void:
-	var gs := _hg_guards()
-	while _hg_av.size() < gs.size():
-		if not ResourceLoader.exists(HG_AVATAR):
-			return
-		var sh := Shader.new() # nền trong suốt: tắt blend để màu không bị cộng/nhân alpha hai lần
-		sh.code = (load(HG_AVATAR) as Shader).code.replace("render_mode unshaded, blend_add;", "render_mode unshaded, blend_disabled;")
-		var vp := SubViewport.new()
-		vp.transparent_bg = true
-		vp.disable_3d = true
-		var sp := Sprite2D.new()
-		sp.centered = false
-		sp.region_enabled = true
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var m := ShaderMaterial.new()
-		m.shader = sh
-		sp.material = m
-		vp.add_child(sp)
-		add_child(vp)
-		_hg_av.append([vp, sp])
-	_xf(Vector2.ZERO)
-	for n in gs.size():
-		var u = gs[n][0]
-		var row: float = float(u.row)
-		var kc := 88.0 * sc(row) / 207.0
-		var an: Dictionary = VK.anim(unit_sprite(u), "idle")
-		var tex: Texture2D
-		var reg: Rect2
-		var grid := Vector2.ONE
-		if not an.is_empty():
-			var fr: int = posmod(int(floor(clock * float(an.fps))), int(an.n))
-			tex = an.tex
-			reg = Rect2((fr % int(an.cols)) * float(an.w), (fr / int(an.cols)) * float(an.h), float(an.w), float(an.h))
-			grid = Vector2(float(tex.get_width()) / float(an.w), float(tex.get_height()) / float(an.h))
-		else:
-			tex = VK.tex(unit_sprite(u))
-			if tex == null:
-				continue
-			reg = Rect2(Vector2.ZERO, tex.get_size())
-		var hgt := 320.0 * kc
-		var wdt := hgt * reg.size.x / reg.size.y
-		var vp: SubViewport = _hg_av[n][0]
-		var sp: Sprite2D = _hg_av[n][1]
-		vp.size = Vector2i(maxi(8, ceili(wdt)), maxi(8, ceili(hgt)))
-		sp.texture = tex
-		sp.region_rect = reg
-		sp.scale = Vector2.ONE * hgt / reg.size.y
-		var mt: ShaderMaterial = sp.material
-		mt.set_shader_parameter("phase", clock)
-		mt.set_shader_parameter("pulse", gs[n][1])
-		mt.set_shader_parameter("grid", grid)
-		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-		var c := Vector2(ux(float(u.pos)), gy(row)) + Vector2(-36.0, -193.0 + 4.0 * sin(clock * 2.0)) * kc
-		draw_texture_rect(vp.get_texture(), Rect2(c - Vector2(wdt, hgt) * 0.5, Vector2(wdt, hgt)), false)
-
-
-const HG_SHADER := "res://assets/fx/shader/ho_giao.gdshader"
-
-
-func _hg_update() -> void:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "ho_giao" and not v.get("hid", false):
-				live.append(v)
-	while _hg.size() < live.size():
-		var sh: Shader = _hg[0].material.shader if not _hg.is_empty() else load(HG_SHADER)
-		if sh == null:
-			return
-		var cr := ColorRect.new()
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var mt := ShaderMaterial.new()
-		mt.shader = sh
-		cr.material = mt
-		_atk_sh.add_child(cr)
-		_hg.append(cr)
-	for i in _hg.size():
-		var cr: ColorRect = _hg[i]
-		if i >= live.size():
-			cr.visible = false
-			continue
-		var v = live[i]
-		var age: float = float(v.max) - float(v.life)
-		var fr: float = float(v.get("fr", 1.0))
-		var tr: float = float(v.get("tr", 1.0))
-		var k := 88.0 * sc(tr) / 220.0 # px sân / px demo (theo cỡ ảnh đồng đội)
-		var c := Vector2(ux(float(v.to)), gy(tr) - 44.0 * sc(tr))
-		var g := Vector2(ux(float(v.from)), gy(fr) - 44.0 * sc(fr))
-		var gp := (g - c) / k
-		var lo := Vector2(minf(-240.0, gp.x - 70.0), minf(-192.0, gp.y - 70.0))
-		var hi := Vector2(maxf(240.0, gp.x + 70.0), maxf(192.0, gp.y + 70.0))
-		cr.visible = age >= 0.0 and age < HG_DUR
-		cr.position = c + lo * k
-		cr.size = (hi - lo) * k
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("age", age)
-		mt.set_shader_parameter("extent", hi - lo)
-		mt.set_shader_parameter("anchor", -lo)
-		mt.set_shader_parameter("gpos", gp)
-
-
-## Lôi Kiếp (thần thông Lôi tu, output/loi-kiep-demo-v1, shader loi_kiep_cloud / loi_kiep_bolt): mỗi yêu trúng một vfx "loi_kiep"
-## (ent = yêu, seed, sống 1,42 s) → mây giông phủ cả sân (một lớp theo vfx mới nhất, SubViewport nửa độ phân giải, vẽ ở lớp sàn —
-## _lk_floor) + cột sét từ mép trên sân giáng xuống chân yêu trong LK_BOLT s (_lk_update). Demo: Lôi tu rộng 202 px, khung sét
-## 252 px ngang. Chữ "Lôi Kiếp!" dùng add_fx của trận; pha tụ mây trước đòn và yêu loé tím của gói không port.
-const LK_BOLT := 0.76
-const LK_CLOUD := "res://assets/fx/shader/loi_kiep_cloud.gdshader"
-const LK_SHADER := "res://assets/fx/shader/loi_kiep_bolt.gdshader"
-
-
-func _lk_live() -> Array:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "loi_kiep" and not v.get("hid", false):
-				live.append(v)
-	return live
-
-
-func _lk_floor() -> void:
-	var age := INF
-	for v in _lk_live():
-		age = minf(age, float(v.max) - float(v.life))
-	if age == INF or age >= 1.42:
-		return
-	if _lk_vp == null:
-		if not ResourceLoader.exists(LK_CLOUD):
-			return
-		var sh := Shader.new() # nền trong suốt: tắt blend để màu không bị nhân alpha hai lần
-		sh.code = (load(LK_CLOUD) as Shader).code.replace("render_mode unshaded;", "render_mode unshaded,blend_disabled;")
-		_lk_vp = SubViewport.new()
-		_lk_vp.transparent_bg = true
-		_lk_vp.disable_3d = true
-		_lk_vp.size = Vector2i(480, 240)
-		_lk_cloud = ColorRect.new()
-		_lk_cloud.size = Vector2(480, 240)
-		var m := ShaderMaterial.new()
-		m.shader = sh
-		_lk_cloud.material = m
-		_lk_vp.add_child(_lk_cloud)
-		add_child(_lk_vp)
-	(_lk_cloud.material as ShaderMaterial).set_shader_parameter("age", maxf(age, 0.0))
-	_lk_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_xf(Vector2.ZERO)
-	draw_texture_rect(_lk_vp.get_texture(), Rect2(0, 0, W, W * 0.5), false)
-
-
-func _lk_update() -> void:
-	var live: Array = []
-	for v in _lk_live():
-		if float(v.max) - float(v.life) < LK_BOLT:
-			live.append(v)
-	while _lk_bolt.size() < live.size():
-		if not ResourceLoader.exists(LK_SHADER):
-			return
-		_lk_bolt.append(_kv_rect(LK_SHADER))
-	for n in _lk_bolt.size():
-		var cr: ColorRect = _lk_bolt[n]
-		if n >= live.size():
-			cr.visible = false
-			continue
-		var v = live[n]
-		var t: float = float(v.max) - float(v.life)
-		var e = v.get("ent")
-		var row: float = float(e.row) if e != null else float(v.get("tr", 1.0))
-		var k := 88.0 * sc(row) / 202.0
-		var ft := Vector2(ex(float(e.pos) if e != null else float(v.to)), gy(row))
-		var foot: float = maxf(ft.y, 40.0) / k # chân yêu tính từ mép trên sân, px demo
-		var ext := Vector2(252.0, foot + 40.0)
-		cr.visible = t >= 0.0
-		cr.size = ext * k
-		cr.position = Vector2(ft.x - 126.0 * k, 0.0)
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("age", t)
-		mt.set_shader_parameter("seed", float(v.get("seed", 3.0)))
-		mt.set_shader_parameter("foot", foot)
-		mt.set_shader_parameter("extent", ext)
-
-
-## Vạn Linh Đan Hải (thần thông Đan sư, output/van-linh-dan-hai-demo-v1, shader van_linh_sea / van_linh_heal): vfx "van_linh"
-## (ent = Đan sư, sống 2,1 s) → ba sóng ngọc lan khắp sân từ chân Đan sư + hoa sen ở tâm (khung = cả sân, k theo ảnh rộng
-## 194 px demo); mỗi đồng đội được hồi một vfx "van_linh_heal" (ent = người đó, sống 1,75 s) → vòng ngọc dưới chân + đốm sáng
-## bay lên (ảnh rộng 178). Chữ "Vạn Linh!" và số hồi dùng add_fx/add_num của trận; vệt vàng trên thanh máu của gói không port.
-func _vl_update() -> void:
-	var seas: Array = []
-	var heals: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "van_linh" and not v.get("hid", false):
-				seas.append(v)
-			elif v.kind == "van_linh_heal" and not v.get("hid", false):
-				heals.append(v)
-	var sea_sh := "res://assets/fx/shader/van_linh_sea.gdshader"
-	var heal_sh := "res://assets/fx/shader/van_linh_heal.gdshader"
-	if not ResourceLoader.exists(sea_sh) or not ResourceLoader.exists(heal_sh):
-		return
-	while _vl.size() < seas.size():
-		_vl.append(_kv_rect(sea_sh))
-	while _vl_heal.size() < heals.size():
-		_vl_heal.append(_kv_rect(heal_sh))
-	for n in _vl.size():
-		var cr: ColorRect = _vl[n]
-		cr.visible = n < seas.size()
-		if not cr.visible:
-			continue
-		var v = seas[n]
-		var u = v.get("ent")
-		var row: float = float(u.row) if u != null else float(v.get("fr", 1.0))
-		var k := 88.0 * sc(row) / 194.0
-		var ft := Vector2(ux(float(u.pos) if u != null else float(v.from)), gy(row))
-		cr.position = Vector2.ZERO
-		cr.size = Vector2(W, H)
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("age", float(v.max) - float(v.life))
-		mt.set_shader_parameter("origin", ft / k)
-		mt.set_shader_parameter("extent", Vector2(W, H) / k)
-	for n in _vl_heal.size():
-		var cr: ColorRect = _vl_heal[n]
-		cr.visible = n < heals.size()
-		if not cr.visible:
-			continue
-		var v = heals[n]
-		var o = v.get("ent")
-		var row: float = float(o.row) if o != null else float(v.get("tr", 1.0))
-		var k := 88.0 * sc(row) / 178.0
-		var ft := Vector2(ux(float(o.pos) if o != null else float(v.to)), gy(row))
-		cr.size = Vector2(218, 252) * k
-		cr.position = ft - Vector2(109, 203) * k
-		(cr.material as ShaderMaterial).set_shader_parameter("age", float(v.max) - float(v.life))
 
 
 ## Dịch Cân Kinh (bị động Thể tu, output/dich-can-kinh-demo-v1, shader van_linh_heal — trùng healing.gdshader của gói — và
@@ -391,7 +92,7 @@ func _dc_update() -> void:
 			if not _dc.has(key) or float(_dc[key].t0) < float(battle.t) - age - 1e-4: # lần nhận giáp mới
 				var st: Dictionary = _dc.get(key, {})
 				if st.is_empty():
-					st.cr = _kv_rect(arm_sh)
+					st.cr = _sh_quad(arm_sh)
 				st.t0 = float(battle.t) - age
 				st.hit = -10.0
 				st.broken = -1.0
@@ -400,7 +101,7 @@ func _dc_update() -> void:
 				st.u = v.ent
 				_dc[key] = st
 	while _dc_ring.size() < rings.size():
-		_dc_ring.append(_kv_rect(heal_sh))
+		_dc_ring.append(_sh_quad(heal_sh))
 	for n in _dc_ring.size():
 		var cr: ColorRect = _dc_ring[n]
 		cr.visible = n < rings.size()
@@ -440,42 +141,6 @@ func _dc_update() -> void:
 		mt.set_shader_parameter("fracture", now - float(st.broken) if float(st.broken) >= 0.0 else -1.0)
 
 
-## Nhất Kiếm Đoạn Hồn (thần thông Kiếm tu, output/nhat-kiem-doan-hon-demo-v1, shader doan_hon): vfx "doan_hon" (ent = yêu bị chém,
-## sống DH_DUR) → nhát chém cong ở tâm thân yêu, bám theo yêu. Demo: Kiếm tu rộng 222 px, khung 742×480 quanh tâm thân yêu.
-## Chữ "Đoạn Hồn!" dùng add_fx của trận; yêu loé đỏ do phản ứng nhận đòn sẵn có; nhún người Kiếm tu của gói không port.
-const DH_DUR := 0.76
-const DH_SHADER := "res://assets/fx/shader/doan_hon.gdshader"
-
-
-func _dh_update() -> void:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "doan_hon" and not v.get("hid", false):
-				live.append(v)
-	while _dh.size() < live.size():
-		if not ResourceLoader.exists(DH_SHADER):
-			return
-		_dh.append(_kv_rect(DH_SHADER))
-	for n in _dh.size():
-		var cr: ColorRect = _dh[n]
-		if n >= live.size():
-			cr.visible = false
-			continue
-		var v = live[n]
-		var t: float = float(v.max) - float(v.life)
-		var e = v.get("ent")
-		var tr: float = float(e.row) if e != null else float(v.get("tr", 1.0))
-		var k := 88.0 * sc(tr) / 222.0
-		var c := Vector2(ex(float(e.pos) if e != null else float(v.to)), ey(tr))
-		cr.visible = t >= 0.0 and t < DH_DUR
-		cr.size = Vector2(742, 480) * k
-		cr.position = c - Vector2(371, 240) * k
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("age", t)
-		mt.set_shader_parameter("height", 240.0)
-
-
 const BT_FAULT := "res://assets/fx/shader/ban_thach_fault.gdshader"
 const BT_DUST := "res://assets/fx/shader/ban_thach_dust.gdshader"
 
@@ -484,12 +149,12 @@ func _bt_live() -> Array:
 	var live: Array = []
 	if battle != null:
 		for v in battle.vfx:
-			if v.kind in ["ban_thach", "khoi_no"] and not v.get("hid", false): # khoi_no: Bạo Liệt Khôi nổ
+			if v.kind == "khoi_no" and not v.get("hid", false):
 				live.append(v)
 	return live
 
 
-## Chỗ dậm (chân Thể tu) và hệ số demo px → px sân.
+## Chỗ nổ (chân mộc ngẫu) và hệ số demo px → px sân.
 func _bt_at(v) -> Array:
 	var u = v.get("ent")
 	var row: float = float(u.row) if u != null else float(v.fr)
@@ -535,7 +200,7 @@ func _bt_update() -> void:
 	while _bt_dust.size() < live.size():
 		if not ResourceLoader.exists(BT_DUST):
 			return
-		_bt_dust.append(_kv_rect(BT_DUST))
+		_bt_dust.append(_sh_quad(BT_DUST))
 	for n in _bt_dust.size():
 		var cr: ColorRect = _bt_dust[n]
 		if n >= live.size():
@@ -596,7 +261,7 @@ func _ncm_update() -> void:
 		var sh := "res://assets/fx/shader/nhuyen_can_mark.gdshader"
 		if not ResourceLoader.exists(sh):
 			return
-		_ncm.append(_kv_rect(sh))
+		_ncm.append(_sh_quad(sh))
 	for n in _ncm.size():
 		var cr: ColorRect = _ncm[n]
 		if n >= live.size():
@@ -680,7 +345,7 @@ func _tm_update() -> void:
 		if not _tm.has(key):
 			if float(u.get("tm_t", 0.0)) <= 0.0 or _tk_pending(u, "khoi.the_menh"):
 				continue
-			var cr := _kv_rect("res://assets/fx/shader/dich_can_armor.gdshader")
+			var cr := _sh_quad("res://assets/fx/shader/dich_can_armor.gdshader")
 			var m0: ShaderMaterial = cr.material
 			m0.set_shader_parameter("main_col", Vector3(0.92, 0.33, 0.12))
 			m0.set_shader_parameter("hot_col", Vector3(0.38, 0.94, 0.88))
@@ -747,7 +412,7 @@ func _tc_update() -> void:
 	if battle != null:
 		live = battle.vfx.filter(func(v): return v.kind == "thu_cao" or v.get("claw", false))
 	while _tc.size() < live.size():
-		_tc.append(_kv_rect("res://assets/fx/shader/yeu_claw.gdshader"))
+		_tc.append(_sh_quad("res://assets/fx/shader/yeu_claw.gdshader"))
 		(_tc.back().material as ShaderMaterial).set_shader_parameter("jade", 1.0)
 	for n in _tc.size():
 		var cr: ColorRect = _tc[n]
@@ -817,7 +482,7 @@ func _tld_update() -> void:
 	while _tld.size() < live.size():
 		if not ResourceLoader.exists(TLD_SHADER):
 			return
-		_tld.append(_kv_rect(TLD_SHADER))
+		_tld.append(_sh_quad(TLD_SHADER))
 	for n in _tld.size():
 		var cr: ColorRect = _tld[n]
 		if n >= live.size():
@@ -852,7 +517,7 @@ func _ltp_update() -> void:
 	while _ltp.size() < live.size():
 		if not ResourceLoader.exists(LTP_SHADER):
 			return
-		_ltp.append(_kv_rect(LTP_SHADER))
+		_ltp.append(_sh_quad(LTP_SHADER))
 	for n in _ltp.size():
 		var cr: ColorRect = _ltp[n]
 		if n >= live.size():
@@ -896,7 +561,7 @@ func _lmc_update() -> void:
 	while _lmc.size() < live.size():
 		if not ResourceLoader.exists(LMC_SHADER):
 			return
-		_lmc.append(_kv_rect(LMC_SHADER))
+		_lmc.append(_sh_quad(LMC_SHADER))
 	for n in _lmc.size():
 		var cr: ColorRect = _lmc[n]
 		if n >= live.size():
@@ -941,7 +606,7 @@ func _ct_update() -> void:
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fl := _kv_rect(CT_SHADER)
+		var fl := _sh_quad(CT_SHADER)
 		_atk_sh.add_child(lb) # sau cánh sét: chữ nằm trên
 		_ct.append([fl, lb])
 	for n in _ct.size():
@@ -995,7 +660,7 @@ func _phan_chan_update() -> void:
 			if v.kind != "tk_minh_vuong_phan_chan" or v.get("hid", false):
 				continue
 			if n == _phan_chan.size():
-				_phan_chan.append(_kv_rect("res://assets/fx/shader/minh_vuong_phan_chan.gdshader"))
+				_phan_chan.append(_sh_quad("res://assets/fx/shader/minh_vuong_phan_chan.gdshader"))
 			var cr := _phan_chan[n]
 			n += 1
 			var row := float(v.fr)
@@ -1020,7 +685,7 @@ func _hong_chan_update() -> void:
 			if v.kind != "tk_hong_chan" or v.get("hid", false):
 				continue
 			if n == _hong_chan.size():
-				_hong_chan.append(_kv_rect("res://assets/fx/shader/hong_chan.gdshader"))
+				_hong_chan.append(_sh_quad("res://assets/fx/shader/hong_chan.gdshader"))
 			var cr := _hong_chan[n]
 			n += 1
 			var row := float(v.fr)
@@ -1042,7 +707,7 @@ func _tt_update() -> void:
 	while _tt.size() < live.size():
 		if not ResourceLoader.exists(TT_SHADER):
 			return
-		_tt.append(_kv_rect(TT_SHADER))
+		_tt.append(_sh_quad(TT_SHADER))
 	for n in _tt.size():
 		var cr: ColorRect = _tt[n]
 		if n >= live.size():
@@ -1067,7 +732,7 @@ func _tt_update() -> void:
 	while _tt_cut.size() < cuts.size():
 		if not ResourceLoader.exists(TT_CUT):
 			return
-		_tt_cut.append(_kv_rect(TT_CUT))
+		_tt_cut.append(_sh_quad(TT_CUT))
 	for n in _tt_cut.size():
 		var cr: ColorRect = _tt_cut[n]
 		cr.visible = n < cuts.size()
@@ -1123,7 +788,7 @@ func _vh_update() -> void:
 	while _vh.size() < spots.size():
 		if not ResourceLoader.exists(VH_SHADER):
 			return
-		_vh.append(_kv_rect(VH_SHADER))
+		_vh.append(_sh_quad(VH_SHADER))
 	for n in _vh.size():
 		var cr: ColorRect = _vh[n]
 		cr.visible = n < spots.size()
@@ -1167,7 +832,7 @@ func _ln_update() -> void:
 	while _ln.size() < items.size():
 		if not ResourceLoader.exists(LN_SHADER):
 			return
-		_ln.append(_kv_rect(LN_SHADER))
+		_ln.append(_sh_quad(LN_SHADER))
 	for n in _ln.size():
 		var cr: ColorRect = _ln[n]
 		cr.visible = n < items.size()
@@ -1198,7 +863,7 @@ func _bk_update() -> void:
 	while _bk.size() < live.size():
 		if not ResourceLoader.exists(BK_SHADER):
 			return
-		var cr := _kv_rect(BK_SHADER)
+		var cr := _sh_quad(BK_SHADER)
 		(cr.material as ShaderMaterial).set_shader_parameter("center", Vector2(480, 313))
 		_bk.append(cr)
 	for n in _bk.size():
@@ -1232,9 +897,9 @@ func _hpk_update() -> void:
 	while _hpk.size() < live.size():
 		if not ResourceLoader.exists(HPK_SHADER):
 			return
-		var bar_r := _kv_rect(HPK_SHADER)
+		var bar_r := _sh_quad(HPK_SHADER)
 		(bar_r.material as ShaderMaterial).set_shader_parameter("foot_on", 0.0)
-		var foot_r := _kv_rect(HPK_SHADER)
+		var foot_r := _sh_quad(HPK_SHADER)
 		(foot_r.material as ShaderMaterial).set_shader_parameter("bar_on", 0.0)
 		_hpk.append([bar_r, foot_r])
 	for n in _hpk.size():
@@ -1325,7 +990,7 @@ func _lv_update() -> void:
 	while _lv.size() < live.size():
 		if not ResourceLoader.exists(LV_SHADER) or not ResourceLoader.exists(LV_ECHO):
 			return
-		var set_: Array = [_kv_rect(LV_SHADER)]
+		var set_: Array = [_sh_quad(LV_SHADER)]
 		var esh: Shader = load(LV_ECHO)
 		for i in 4:
 			var sp := Sprite2D.new()
@@ -1397,7 +1062,7 @@ func _pm_update() -> void:
 	while _pm.size() < live.size():
 		if not ResourceLoader.exists(PM_SHADER):
 			return
-		_pm.append(_kv_rect(PM_SHADER))
+		_pm.append(_sh_quad(PM_SHADER))
 	for n in _pm.size():
 		var cr: ColorRect = _pm[n]
 		if n >= live.size():
@@ -1456,7 +1121,7 @@ func _lt_update() -> void:
 	while _lt.size() < live.size():
 		if not ResourceLoader.exists(LT_SHADER):
 			return
-		_lt.append(_kv_rect(LT_SHADER))
+		_lt.append(_sh_quad(LT_SHADER))
 	for n in _lt.size():
 		var cr: ColorRect = _lt[n]
 		cr.visible = n < live.size()
@@ -1477,154 +1142,8 @@ func _lt_update() -> void:
 		mt.set_shader_parameter("source", (sc_ - c) / k)
 
 
-## Độc Kinh (output/doc-kinh-demo-v1, shader doc_kinh): vfx "doc_kinh" (from/fr = chỗ yêu gục, r = bán kính hồi, sống DK_DUR)
-## → vòng hồi ngọc trên sàn đúng bán kính + khói độc tím bốc lên. Demo: 1 ô sân = 180 px demo, khung 720×444, chân ở (360,326).
-## v2 (output/doc-kinh-demo-v2): shader lúc gục làm lại (khói cuộn + hoa độc); thêm chữ "Độc ×N" + DK_PIPS giọt độc trên thanh
-## máu yêu đang có Độc Kinh (N = số lớp e.dk + 1 nếu đang trúng độc thường — độc thường chiếm một chỗ), _dk_stacks.
-const DK_DUR := 1.92
-const DK_PIPS := 3 # dự phòng; số giọt lấy theo VK.ULTS.doc_kinh.layers
-const DK_SHADER := "res://assets/fx/shader/doc_kinh.gdshader"
-
-
-func _dk_stacks() -> void:
-	if battle == null:
-		return
-	_xf(Vector2.ZERO)
-	for e in battle.enemies:
-		if not e.alive or e.get("dk", []).is_empty():
-			continue
-		var n: int = e.dk.size() + (1 if float(e.get("psn_t", 0.0)) > 0.0 else 0)
-		var row: float = float(e.row)
-		var s := 0.75 * sc(row)
-		var sz: float = float(VK.ENEMY[e.type].size) * sc(row) if VK.ENEMY.has(String(e.type)) else 88.0 * sc(row)
-		var base := Vector2(ex(float(e.pos)), float(_ebar_y.get(_rkey(e), gy(row) - sz)) - 11.0 * s - 3.0)
-		for i in int(VK.ULTS.doc_kinh.get("layers", DK_PIPS)):
-			var c := base + Vector2((i - 1) * 27.0 * s, 0.0)
-			var pts := PackedVector2Array()
-			for j in 32:
-				var a := j * TAU / 32.0
-				pts.append(c + Vector2(9.0 * cos(a) * (1.0 + 0.46 * sin(a)), 13.0 * sin(a)) * s)
-			var lit := i < n
-			draw_colored_polygon(pts, Color("c34aff") if lit else Color("261d32"))
-			pts.append(pts[0])
-			draw_polyline(pts, Color("ffc7ff") if lit else Color("84688d"), maxf(1.0, 2.0 * s), true)
-			if lit:
-				draw_circle(c + Vector2(-3, 3) * s, 2.6 * s, Color.WHITE)
-		var fs := maxi(12, roundi(27.0 * s))
-		var txt := Txt.t("fx.poison_stacks", {"n": n})
-		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var tp := base + Vector2(-tw * 0.5, -16.0 * s - 4.0)
-		draw_string_outline(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, roundi(fs * 0.26)), Color("281636"))
-		draw_string(CT_FONT, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("f6c5ff"))
-
-
-func _dk_update() -> void:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "doc_kinh" and not v.get("hid", false):
-				live.append(v)
-	while _dk.size() < live.size():
-		if not ResourceLoader.exists(DK_SHADER):
-			return
-		_dk.append(_kv_rect(DK_SHADER))
-	for n in _dk.size():
-		var cr: ColorRect = _dk[n]
-		if n >= live.size():
-			cr.visible = false
-			continue
-		var v = live[n]
-		var t: float = float(v.max) - float(v.life)
-		var k := 76.0 / 180.0 # px sân / px demo (một ô sân)
-		cr.visible = t >= 0.0 and t < DK_DUR
-		cr.size = Vector2(720, 444) * k
-		cr.position = Vector2(ex(float(v.from)), gy(float(v.get("fr", 1.0)))) - Vector2(360, 326) * k
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("age", t)
-		mt.set_shader_parameter("radius", float(v.get("r", 1.5)) * 180.0)
-
-
-const LB_SPLASH := 0.46
-const LB_AURA := "res://assets/fx/shader/loi_bao_aura.gdshader"
-const LB_BLAST := "res://assets/fx/shader/loi_bao_splash.gdshader"
-
-
-func _lb_aura() -> void:
-	var gs: Array = []
-	if battle != null:
-		for u in battle.units:
-			if not u.alive or String(u.get("ult", "")) != "loi_bao":
-				continue
-			var age := 99.0
-			for v in battle.vfx:
-				if v.kind == "loi_bao" and v.get("ent") == u:
-					age = minf(age, float(v.max) - float(v.life))
-			gs.append([u, age])
-	while _lb_au.size() < gs.size():
-		if not ResourceLoader.exists(LB_AURA):
-			return
-		_lb_au.append(_kv_rect(LB_AURA))
-	for n in _lb_au.size():
-		var cr: ColorRect = _lb_au[n]
-		cr.visible = n < gs.size()
-		if not cr.visible:
-			continue
-		var u = gs[n][0]
-		var row: float = float(u.row)
-		var size := 88.0 * sc(row)
-		cr.size = Vector2(460, 460) * size / 206.0
-		cr.position = Vector2(ux(float(u.pos)), gy(row) - size * 0.5) - cr.size * 0.5
-		var mt: ShaderMaterial = cr.material
-		mt.set_shader_parameter("phase", clock + float(u.ord) * 1.7)
-		mt.set_shader_parameter("age", gs[n][1])
-
-
-func _lb_update() -> void:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "loi_bao_hit" and not v.get("hid", false):
-				live.append(v)
-	while _lb.size() < live.size():
-		if not ResourceLoader.exists(LB_BLAST):
-			return
-		_lb.append(_kv_rect(LB_BLAST))
-	for n in _lb.size():
-		var blast: ColorRect = _lb[n]
-		if n >= live.size():
-			blast.visible = false
-			continue
-		var v = live[n]
-		var t: float = float(v.max) - float(v.life)
-		var r: float = float(v.get("r", 1.6))
-		var tr: float = float(v.get("tr", 1.0))
-		var kb := 76.0 / 146.0 # px sân / px demo (1 đơn vị sân = 146 px demo)
-		var ext := Vector2(146.0, 61.3) * r * 2.0 + Vector2(80, 80)
-		blast.visible = t >= 0.0 and t < LB_SPLASH
-		blast.size = ext * kb
-		blast.position = Vector2(ex(float(v.to)), gy(tr)) - blast.size * 0.5
-		var mt: ShaderMaterial = blast.material
-		mt.set_shader_parameter("age", t)
-		mt.set_shader_parameter("radius", r)
-		mt.set_shader_parameter("extent", ext)
-
-
-## Kiếm Vực (output/kiem-vuc-demo-v1, shader kiem_vuc_aura / kiem_vuc_blade): vfx "kiem_vuc" (ent = Kiếm tu, sống KV_DUR)
-## → vòng trận ngọc trên sàn đúng tầm + 8 thanh kiếm ngọc xoay quanh người. Demo: ảnh nhân vật rộng 207 px, chân ở tâm,
-## vòng bán kính 268,8 px demo = tầm 1,6. Lớp _atk_sh nằm trên nhân vật: kiếm đang ở phía sau người thì làm mờ (KV_BACK).
-## v2 (output/kiem-vuc-demo-v2): kiếm xoay gần hơn (bán kính 164), nhỏ hơn (0,73 + 0,08·sâu), độ sáng ×0,65 (KV_BLADE_K);
-## thêm ranh giới vực thường trực (kiem_vuc_domain) quanh mỗi Kiếm tu còn sống có thần thông, và dấu kiếm chéo + "+20%"
-## (kiem_vuc_mark) trên thanh máu mỗi yêu có e.kv > 0 (_kv_domain).
-const KV_DUR := 1.62
-const KV_BACK := 0.45
-const KV_BLADE_K := 0.65
-const KV_DOMAIN := "res://assets/fx/shader/kiem_vuc_domain.gdshader"
-const KV_MARK := "res://assets/fx/shader/kiem_vuc_mark.gdshader"
-const KV_AURA := "res://assets/fx/shader/kiem_vuc_aura.gdshader"
-const KV_BLADE := "res://assets/fx/shader/kiem_vuc_blade.gdshader"
-
-
-func _kv_rect(path: String) -> ColorRect:
+## ColorRect mang shader path, thêm vào lớp _atk_sh.
+func _sh_quad(path: String) -> ColorRect:
 	var cr := ColorRect.new()
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mt := ShaderMaterial.new()
@@ -1632,119 +1151,6 @@ func _kv_rect(path: String) -> ColorRect:
 	cr.material = mt
 	_atk_sh.add_child(cr)
 	return cr
-
-
-func _kv_domain() -> void:
-	var gs: Array = []
-	var es: Array = []
-	if battle != null:
-		for u in battle.units:
-			if u.alive and String(u.get("ult", "")) == "kiem_vuc":
-				gs.append(u)
-		for e in battle.enemies:
-			if e.alive and float(e.get("kv", 0.0)) > 0.0:
-				es.append(e)
-	while _kv_dom.size() < gs.size():
-		if not ResourceLoader.exists(KV_DOMAIN):
-			return
-		_kv_dom.append(_kv_rect(KV_DOMAIN))
-	for n in _kv_dom.size():
-		var cr: ColorRect = _kv_dom[n]
-		cr.visible = n < gs.size()
-		if not cr.visible:
-			continue
-		var u = gs[n]
-		var kr := float(u.range) * 76.0 / 268.8
-		cr.size = Vector2(600, 220) * kr
-		cr.position = Vector2(ux(float(u.pos)), gy(float(u.row))) - cr.size * 0.5
-		(cr.material as ShaderMaterial).set_shader_parameter("phase", clock)
-	while _kv_mk.size() < es.size():
-		if not ResourceLoader.exists(KV_MARK):
-			return
-		var cr := _kv_rect(KV_MARK)
-		var lb := Label.new()
-		lb.add_theme_font_override("font", CT_FONT)
-		lb.add_theme_color_override("font_color", Color("ffdc78"))
-		lb.add_theme_color_override("font_outline_color", Color("112932"))
-		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cr.add_child(lb)
-		_kv_mk.append(cr)
-	var txt := "+%d%%" % roundi(float(VK.ULTS.kiem_vuc.amp) * 100.0)
-	for n in _kv_mk.size():
-		var cr: ColorRect = _kv_mk[n]
-		cr.visible = n < es.size()
-		if not cr.visible:
-			continue
-		var e = es[n]
-		var row: float = float(e.row)
-		var km := 0.42 * sc(row)
-		var sz: float = float(VK.ENEMY[e.type].size) * sc(row) if VK.ENEMY.has(String(e.type)) else 88.0 * sc(row)
-		var bar_y: float = float(_ebar_y.get(_rkey(e), gy(row) - sz))
-		cr.size = Vector2(148, 110) * km
-		cr.position = Vector2(ex(float(e.pos)), bar_y - 3.0 + 3.0 * sin(clock * 4.0 + float(e.ord))) - Vector2(74, 66) * km
-		(cr.material as ShaderMaterial).set_shader_parameter("phase", clock)
-		var lb: Label = cr.get_child(0)
-		var fs := maxi(10, roundi(22.0 * km * 1.4))
-		lb.text = txt
-		lb.add_theme_font_size_override("font_size", fs)
-		lb.add_theme_constant_override("outline_size", maxi(3, roundi(fs * 0.27)))
-		lb.size = Vector2(148.0 * km + 40.0, fs * 1.6)
-		lb.position = Vector2(-20.0, -fs * 1.6 - 2.0 + 10.0 * km) # chữ ngay trên hai kiếm
-		lb.material = null
-
-
-func _kv_update() -> void:
-	var live: Array = []
-	if battle != null:
-		for v in battle.vfx:
-			if v.kind == "kiem_vuc" and not v.get("hid", false):
-				live.append(v)
-	while _kv.size() < live.size():
-		if not ResourceLoader.exists(KV_AURA) or not ResourceLoader.exists(KV_BLADE):
-			return
-		var set_: Array = [_kv_rect(KV_AURA)]
-		for i in 8:
-			set_.append(_kv_rect(KV_BLADE))
-		_kv.append(set_)
-	for n in _kv.size():
-		var set_: Array = _kv[n]
-		if n >= live.size():
-			for cr in set_:
-				cr.visible = false
-			continue
-		var v = live[n]
-		var t: float = float(v.max) - float(v.life)
-		var u = v.get("ent")
-		var pos: float = float(u.pos) if u != null else float(v.from)
-		var row: float = float(u.row) if u != null else float(v.get("fr", 1.0))
-		var rng: float = float(u.range) if u != null and u.has("range") else 1.6
-		var ft := Vector2(ux(pos), gy(row))
-		var kr := rng * 76.0 / 268.8 # vòng: px sân / px demo theo tầm thật
-		var kb := 88.0 * sc(row) / 207.0 # kiếm: theo cỡ người
-		var ring: ColorRect = set_[0]
-		ring.visible = t >= 0.0 and t < KV_DUR
-		ring.size = Vector2(660, 276) * kr
-		ring.position = ft - ring.size * 0.5
-		(ring.material as ShaderMaterial).set_shader_parameter("age", t)
-		for i in 8:
-			var bl: ColorRect = set_[i + 1]
-			var a := TAU * i / 8.0 + t * 0.86 + 0.46 * smoothstep(0.0, 0.45, t)
-			var depth := sin(a)
-			var age := t - 0.032 * (i % 4)
-			bl.visible = age >= 0.0 and age < 1.48
-			if not bl.visible:
-				continue
-			var r := 164.0 - 78.0 * (1.0 - smoothstep(0.0, 0.29, age)) + 31.0 * smoothstep(1.0, 1.48, age)
-			var c := ft + Vector2(r * cos(a), r * 0.32 * depth - 95.0 + 6.0 * sin(5.0 * t + i)) * kb
-			bl.size = Vector2(100, 240) * kb
-			bl.pivot_offset = bl.size * 0.5
-			bl.position = c - bl.pivot_offset
-			bl.rotation = 0.22 * cos(a)
-			bl.scale = Vector2.ONE * (0.73 + 0.08 * depth)
-			var mt: ShaderMaterial = bl.material
-			mt.set_shader_parameter("age", age)
-			mt.set_shader_parameter("dim", KV_BLADE_K * (1.0 if depth > 0.0 else lerpf(1.0, KV_BACK, smoothstep(0.0, 0.35, -depth))))
 
 
 # ---------------- HÀM KHAI BÁO TRƯỚC (battle_view.gd ghi đè) ----------------

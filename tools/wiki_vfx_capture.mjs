@@ -40,37 +40,33 @@ if(s.includes('DirAccess.remove_absolute') || !s.includes('atlas.blit_rect') || 
 const data = name => JSON.parse(fs.readFileSync('wiki/data/'+name+'.json'))
 const sects = [...new Set(data('actives').map(x=>x.sect))]
 const battles=[]
-function battle(sect,key,ult='',skills=[],enemy='lang'){
+function battle(sect,key,enemy='lang'){
  const id=data('actives').find(x=>x.sect===sect).id
- battles.push({id,key,ult,skills,el:'Kim',at:[2.5,1],cast:999,t:skills.length?5:3.6,
+ battles.push({id,key,el:'Kim',at:[2.5,1],cast:999,t:3.6,
  allies:[[sect==='the'?'kiem':'the','Mộc',2.2,0.3,0.52]],
  enemies:[[enemy,'Hỏa',3.3,1],['ho','Mộc',3.6,0.4],['quy','Thủy',3.7,1.6]]})
 }
-for(const a of data('ults')) battle(a.sect,'ult-'+a.id,a.id, a.id==='doc_kinh'?['dan.doc_dan']:[])
 for(const sect of sects){
  battle(sect,'atk-'+sect)
 }
-for(const e of data('enemies').filter(e=>!e.boss)) battle('the','enemy-'+e.id,'',[],e.id)
-battle('the','thi-boom','',[],'thi')
-battle('the','vu-heal','',[],'vu')
+for(const e of data('enemies').filter(e=>!e.boss)) battle('the','enemy-'+e.id,e.id)
+battle('the','thi-boom','thi')
+battle('the','vu-heal','vu')
 battle('the','defeat')
 let extra=s.replace(/var SCENES := \[[^]*?\n\]/,'var SCENES := '+JSON.stringify(battles))
  .replace(/\tfor n in order.duplicate[^]*?root.add_child\(main\)/,'\troot.add_child(main)')
- .replace('G.units.append(caster)',`caster.ult=sc.ult
-	caster.realm=1
-	for skill in sc.skills: caster.skills[skill]=3
+ .replace('G.units.append(caster)',`caster.realm=1
 	G.units.append(caster)`)
- .replace('fu.act_next =',`fu.next_ult=0.6
-		fu.cd=0.2
+ .replace('fu.act_next =',`fu.cd=0.2
 		fu.act_next =`)
- .replace('main.field_btns.visible = false',`if not staged and sim.t>0.55 and (cfg.ult in ["cuu_chuyen","kim_than","ho_giao"] or cfg.key in ["thi-boom","vu-heal","defeat"]):
+ .replace('main.field_btns.visible = false',`if not staged and sim.t>0.55 and cfg.key in ["thi-boom","vu-heal","defeat"]:
 		staged=true
 		if cfg.key=="thi-boom": sim.hit(sim.units[0],sim.enemies[0],100000.0)
 		if cfg.key=="vu-heal":
 			sim.enemies[1].hp*=0.5
 			sim.enemies[0].vu_t=0.1
-		var target=sim.units.filter(func(o): return (o.u.id==main.G.units[0].id) != (cfg.ult in ["cuu_chuyen","ho_giao"]))[0]
-		if cfg.key not in ["thi-boom","vu-heal"]: sim.hit(sim.enemies[0],target,target.max_hp*(2.0 if cfg.key=="defeat" or cfg.ult in ["cuu_chuyen","kim_than"] else 0.18))
+		var target=sim.units.filter(func(o): return o.u.id==main.G.units[0].id)[0]
+		if cfg.key=="defeat": sim.hit(sim.enemies[0],target,target.max_hp*2.0)
 	main.field_btns.visible = false`)
  .replace('if main.bview._tk_serial <= serial_before:', 'if false:')
  .replace(/var key=cfg.id.*/, 'var key=cfg.key')
@@ -133,7 +129,7 @@ function isolate(script){
 	for enemy in b.enemies:
 		enemy.cd=0.3 if str(sc.get("key","")).begins_with("enemy-") and enemy==b.enemies[0] else 99.0
 	for actor in b.units:
-		if not (str(sc.get("key","")).begins_with("atk-") and actor.u.id==caster.id) and sc.get("ult","") not in ["loi_bao","doc_kinh"]:
+		if not (str(sc.get("key","")).begins_with("atk-") and actor.u.id==caster.id):
 			actor.cd=99.0
 			actor.acd=99.0`)
  .replace('main.field_btns.visible = false',`main.bview.position=Vector2(55,10)

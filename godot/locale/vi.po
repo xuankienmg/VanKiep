@@ -713,92 +713,6 @@ msgstr "Tăng lực · {name}"
 msgid "skill.card.full"
 msgstr "Đã đủ {n} tăng lực. Chọn một tăng lực để thay."
 
-# ==== Thần thông ====
-
-#. Thần thông · Thần Thú Giáng Lâm
-msgid "ult.than_thu"
-msgstr "Cứ 12 giây, linh hồ gây sát thương gấp đôi trong 8 giây."
-
-#. Thần thông · Bạch Hồ Hộ Chủ
-msgid "ult.bach_ho"
-msgstr "Cứ 6 giây, linh hồ hồi 25% máu tối đa và chủ nhân hồi 8% máu tối đa."
-
-#. Thần thông · Dạ Liệp
-msgid "ult.da_liep"
-msgstr "Cứ 5 giây, linh hồ vồ yêu còn ít máu nhất trên sân, gây sát thương bằng 250% công của chủ nhân."
-
-#. Thần thông · Thiên Cang Trận
-msgid "ult.thien_can"
-msgstr "Cứ 6 giây, bản thân và đồng đội trong 2 ô nhận khiên bằng 12% máu tối đa."
-
-#. Thần thông · Địa Phược Trận
-msgid "ult.dia_phuc"
-msgstr "Cứ 5 giây, mọi yêu trong tầm đánh bị trói trong 1 giây. Boss chỉ bị trói 0,4 giây."
-
-#. Thần thông · Sinh Môn Trận
-msgid "ult.sinh_mon"
-msgstr "Cứ 6 giây, bản thân và đồng đội trong 2 ô hồi 10% máu tối đa."
-
-#. Thần thông · Thiên Cơ Nỗ
-msgid "ult.thien_co_no"
-msgstr "Cứ 5 giây, mộc ngẫu bắn 4 phát vào yêu gần nhất. Mỗi phát gây sát thương bằng 80% công của chủ nhân."
-
-#. Thần thông · Đồng Giáp Vệ
-msgid "ult.dong_giap"
-msgstr "Cứ 6 giây, mộc ngẫu tạo khiên cho đồng đội có tỉ lệ máu thấp nhất. Khiên bằng 22% máu tối đa của người đó."
-
-#. Thần thông · Phá Quân Pháo
-msgid "ult.pha_quan"
-msgstr "Cứ 6 giây, mộc ngẫu bắn nổ yêu gần nhất. Yêu trong bán kính 1,5 ô chịu sát thương bằng 180% công của chủ nhân."
-
-#. Thần thông · Kim Thân Bất Diệt
-msgid "ult.kim_than"
-msgstr "Lần đầu hết máu trong mỗi trận, bản thân giữ lại 1 máu và miễn sát thương trong 2 giây."
-
-#. Thần thông · Bàn Thạch Trấn Địa
-msgid "ult.ban_thach"
-msgstr "Từ giây thứ 3, cứ 8 giây giẫm đất một lần. Yêu trong bán kính 1,2 ô chịu sát thương bằng 8% máu tối đa của người thi triển và choáng 1 giây. Boss chỉ choáng 0,5 giây."
-
-#. Thần thông · Hộ Giáo Pháp Tướng
-msgid "ult.ho_giao"
-msgstr "Gánh thay 25% sát thương cho đồng đội trong bán kính 1,5 ô. Bản thân nhận ít hơn 30% sát thương."
-
-#. Thần thông · Vạn Kiếm Quy Tông
-msgid "ult.van_kiem"
-msgstr "Cứ 5 giây, gây 12 sát thương cho mỗi yêu trong tầm đánh."
-
-#. Thần thông · Nhất Kiếm Đoạn Hồn
-msgid "ult.doan_hon"
-msgstr "Cứ 6 giây, chém yêu còn nhiều máu nhất trong tầm đánh, gây sát thương bằng 4 lần công."
-
-#. Thần thông · Kiếm Vực
-msgid "ult.kiem_vuc"
-msgstr "Yêu trong tầm đánh nhận thêm 20% sát thương từ mọi nguồn. Khi cộng với hiệu ứng tương tự của Nhuyễn Cân Thực Cốt, tổng mức tăng tối đa là 35%."
-
-#. Thần thông · Thiên Lôi Dẫn
-msgid "ult.thien_loi"
-msgstr "Từ giây thứ 3, cứ 6 giây làm choáng yêu gần nhất trong tầm đánh trong 1,5 giây. Boss chỉ choáng 0,75 giây."
-
-#. Thần thông · Lôi Kiếp
-msgid "ult.loi_kiep"
-msgstr "Từ giây thứ 4, cứ 8 giây giáng sét xuống 3 yêu còn nhiều máu nhất trên sân. Mỗi tia gây 15 sát thương (tăng theo tu vi)."
-
-#. Thần thông · Lôi Bạo Thể
-msgid "ult.loi_bao"
-msgstr "Đòn đánh thường nổ lan với bán kính gấp đôi. Tăng 40% tốc đánh."
-
-#. Thần thông · Cửu Chuyển Hoàn Hồn Đan
-msgid "ult.cuu_chuyen"
-msgstr "Mỗi trận một lần, hồi sinh đồng đội vừa bị hạ với 50% máu tối đa. Người đó miễn sát thương trong 1,5 giây."
-
-#. Thần thông · Vạn Linh Đan Hải
-msgid "ult.van_linh"
-msgstr "Cứ 10 giây, mỗi người trong đội hồi 20% máu tối đa."
-
-#. Thần thông · Độc Kinh
-msgid "ult.doc_kinh"
-msgstr "Độc của bản thân cộng dồn tối đa 3 lớp trên một yêu. Khi yêu trúng độc này bị hạ, đồng đội trong bán kính 1,5 ô quanh nó hồi 3% máu tối đa."
-
 # ==== Yêu thú ====
 
 #. Yêu thú · Băng Lang
@@ -2320,92 +2234,6 @@ msgstr "Diệu Đan Bạo Phát"
 #. Tên · Bị động
 msgid "name.passive.dan.kim_dan"
 msgstr "Bạo Khí Đan Hương"
-
-# ==== Tên · Thần thông ====
-
-#. Tên · Thần thông
-msgid "name.ult.than_thu"
-msgstr "Thần Thú Giáng Lâm"
-
-#. Tên · Thần thông
-msgid "name.ult.bach_ho"
-msgstr "Bạch Hồ Hộ Chủ"
-
-#. Tên · Thần thông
-msgid "name.ult.da_liep"
-msgstr "Dạ Liệp"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_can"
-msgstr "Thiên Cang Trận"
-
-#. Tên · Thần thông
-msgid "name.ult.dia_phuc"
-msgstr "Địa Phược Trận"
-
-#. Tên · Thần thông
-msgid "name.ult.sinh_mon"
-msgstr "Sinh Môn Trận"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_co_no"
-msgstr "Thiên Cơ Nỗ"
-
-#. Tên · Thần thông
-msgid "name.ult.dong_giap"
-msgstr "Đồng Giáp Vệ"
-
-#. Tên · Thần thông
-msgid "name.ult.pha_quan"
-msgstr "Phá Quân Pháo"
-
-#. Tên · Thần thông
-msgid "name.ult.kim_than"
-msgstr "Kim Thân Bất Diệt"
-
-#. Tên · Thần thông
-msgid "name.ult.ban_thach"
-msgstr "Bàn Thạch Trấn Địa"
-
-#. Tên · Thần thông
-msgid "name.ult.ho_giao"
-msgstr "Hộ Giáo Pháp Tướng"
-
-#. Tên · Thần thông
-msgid "name.ult.van_kiem"
-msgstr "Vạn Kiếm Quy Tông"
-
-#. Tên · Thần thông
-msgid "name.ult.doan_hon"
-msgstr "Nhất Kiếm Đoạn Hồn"
-
-#. Tên · Thần thông
-msgid "name.ult.kiem_vuc"
-msgstr "Kiếm Vực"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_loi"
-msgstr "Thiên Lôi Dẫn"
-
-#. Tên · Thần thông
-msgid "name.ult.loi_kiep"
-msgstr "Lôi Kiếp"
-
-#. Tên · Thần thông
-msgid "name.ult.loi_bao"
-msgstr "Lôi Bạo Thể"
-
-#. Tên · Thần thông
-msgid "name.ult.cuu_chuyen"
-msgstr "Cửu Chuyển Hoàn Hồn Đan"
-
-#. Tên · Thần thông
-msgid "name.ult.van_linh"
-msgstr "Vạn Linh Đan Hải"
-
-#. Tên · Thần thông
-msgid "name.ult.doc_kinh"
-msgstr "Độc Kinh"
 
 # ==== Tên · Món / cổ vật ====
 
@@ -4454,10 +4282,6 @@ msgid "ui.pick.reoffer"
 msgstr "Tái Ngộ: rút lại bảng chọn, mỗi ván 1 lần"
 
 #. Bảng chọn thẻ đột phá
-msgid "ui.pick.ult_title"
-msgstr "Chọn một thần thông"
-
-#. Bảng chọn thẻ đột phá
 msgid "ui.pick.back"
 msgstr "Quay lại bảng thẻ"
 
@@ -4788,22 +4612,6 @@ msgstr "Thương nhân thần bí ghé lại ở đợt {n}."
 #. Phường Thị
 msgid "ui.shop.pin_tip"
 msgstr "Ký Gửi: giữ món này tới lần thương nhân đến sau"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult"
-msgstr "Thần thông"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_head"
-msgstr "Thần thông:"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_none"
-msgstr "chưa chọn"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_wait"
-msgstr "Chọn 1 trong 3 thần thông ở lượt đột phá Kết Đan."
 
 #. Danh sách kĩ năng
 msgid "ui.skill.level_cd"
@@ -5139,10 +4947,6 @@ msgstr "{realm} · cần {pill} để đột phá"
 msgid "merge.lost_hoa"
 msgstr "Hoá {skill}"
 
-#. Xem trước hợp thành · Trong danh sách bị mất
-msgid "merge.lost_ult"
-msgstr "thần thông {ult}"
-
 #. Xem trước hợp thành
 msgid "merge.lost"
 msgstr "Mất: {list}"
@@ -5186,10 +4990,6 @@ msgstr "Tuyệt kĩ đổi: {skill}"
 #. Xem trước hợp thành
 msgid "merge.hoa"
 msgstr "Nhận Hoá: {skill}"
-
-#. Xem trước hợp thành
-msgid "merge.ult"
-msgstr "Nhận thần thông: {ult}"
 
 #. Xem trước hợp thành
 msgid "merge.over"
@@ -5276,10 +5076,6 @@ msgstr "{sect} {realm}: cần {pill} để đột phá."
 #. Nhật ký
 msgid "log.boon_skill"
 msgstr "{sect} đột phá {realm}: chọn 1 trong {n} thẻ tuyệt kĩ."
-
-#. Nhật ký
-msgid "log.boon_ult"
-msgstr "{sect} đột phá {realm}: chọn 1 trong {n} thẻ thần thông."
 
 #. Nhật ký
 msgid "log.boon_passive"
@@ -5454,10 +5250,6 @@ msgid "log.swap_done"
 msgstr "{sect} bỏ {old}, học {skill}."
 
 #. Nhật ký
-msgid "log.got_ult"
-msgstr "{sect} ngưng tụ thần thông {ult}."
-
-#. Nhật ký
 msgid "log.got_passive"
 msgstr "{sect} lĩnh ngộ bị động {skill}."
 
@@ -5552,10 +5344,6 @@ msgid "fx.immune"
 msgstr "miễn"
 
 #. Chữ nổi trong trận
-msgid "fx.golden_body"
-msgstr "Kim Thân!"
-
-#. Chữ nổi trong trận
 msgid "fx.iron_fist"
 msgstr "Thiết Quyền"
 
@@ -5592,10 +5380,6 @@ msgid "fx.burst"
 msgstr "Phần Thiên!"
 
 #. Chữ nổi trong trận
-msgid "fx.soul_back"
-msgstr "Hoàn Hồn!"
-
-#. Chữ nổi trong trận
 msgid "fx.undying"
 msgstr "Bất Diệt Đan!"
 
@@ -5612,30 +5396,6 @@ msgid "fx.untamed"
 msgstr "Thoát khế"
 
 #. Chữ nổi trong trận
-msgid "fx.ult_swords"
-msgstr "Vạn Kiếm!"
-
-#. Chữ nổi trong trận
-msgid "fx.stunned"
-msgstr "Choáng!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_quake"
-msgstr "Trấn Địa!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_sever"
-msgstr "Đoạn Hồn!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_thunder"
-msgstr "Lôi Kiếp!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_elixir"
-msgstr "Vạn Linh!"
-
-#. Chữ nổi trong trận
 msgid "fx.pact"
 msgstr "Khế {n}"
 
@@ -5646,10 +5406,6 @@ msgstr "Phệ ×{n}"
 #. Chữ nổi trong trận
 msgid "fx.thunder_stacks"
 msgstr "Lôi ấn ×{n}"
-
-#. Chữ nổi trong trận
-msgid "fx.poison_stacks"
-msgstr "Độc ×{n}"
 
 #. Chữ nổi trong trận
 msgid "fx.dodge"
@@ -6158,8 +5914,8 @@ msgstr "{what}: {from} → {to}"
 msgid "ui.aim.then_passive"
 msgstr "Sau đó chọn một thẻ tuyệt kĩ và một công pháp."
 
-msgid "ui.aim.then_ult"
-msgstr "Sau đó chọn một thẻ tuyệt kĩ và một thần thông."
+msgid "ui.aim.then_tk"
+msgstr "Sau đó chọn một thẻ tuyệt kĩ."
 
 msgid "ui.aim.then_full"
 msgstr "Đạt Viên Mãn, sẵn sàng đột phá."

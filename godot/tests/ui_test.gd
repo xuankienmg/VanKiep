@@ -46,9 +46,7 @@ func _check_dock() -> void:
 	check(kinds.call(u) == ["own", "own", "inherit", "empty", "empty"], "Kế thừa xếp sau bị động của môn")
 	u.skills = {other[0]: 1, own[0]: 1, own[1]: 1, own[2]: 1, other[1]: 1}
 	u.realm = 2
-	check(kinds.call(u) == ["ult", "own", "own", "own", "inherit", "inherit"], "Đủ 5 bị động và thần thông")
-	u.boons = [{"kind": "pas", "realm": 2}]
-	check(not kinds.call(u).has("ult"), "Chưa chọn thần thông thì chưa hiện")
+	check(kinds.call(u) == ["own", "own", "own", "inherit", "inherit"], "Đủ 5 bị động")
 	check(PlayUI.strip_icon(6, 282.0, 6.0) * 6 + 30.0 <= 282.0 and PlayUI.strip_icon(6, 282.0, 6.0) == 42.0, "6 ô vừa hàng 282 px")
 	check(PlayUI.strip_icon(20, 282.0, 6.0) == 30.0, "Ô không nhỏ hơn 30 px")
 
@@ -172,8 +170,6 @@ func _check_descriptions() -> void:
 				texts["%s %s" % [f[0], it.id]] = {"skill_tree": func(): return Meta.node_desc(it), "relics": func(): return PlayUI.Shop.desc(it.id), "items": func(): return PlayUI.Shop.desc(it.id), "relic_pairs": func(): return PlayUI.Shop.Relics.pair_desc(it.id)}[f[0]].call()
 			if it.has("trial"):
 				texts["kiếp " + it.id] = VK.Txt.t("trial." + it.id)
-	for id in VK.ULTS:
-		texts["thần thông " + id] = VK.ult_desc(id)
 	for id in VK.PASSIVES:
 		for lv in [3, 5]:
 			for e in Passives.fx_at(id, lv):
@@ -215,10 +211,6 @@ func _init() -> void:
 				pill_icons[key] = id
 	stage.free()
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
-	for ult_id in VK.ULTS:
-		var image := cards._skill_art(ult_id)
-		var path := "res://assets/skills/%s_ult_cast.png" % ult_id
-		check(image != null and image.resource_path == path and image.get_width() > image.get_height(), "Tranh thần thông " + ult_id)
 	for skill_id in VK.ACTIVES:
 		var sect_id := String(skill_id).get_slice(".", 0)
 		var figure := cards._cast_image({"sect": sect_id}, skill_id)

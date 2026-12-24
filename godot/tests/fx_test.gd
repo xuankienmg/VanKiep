@@ -108,29 +108,24 @@ func _init() -> void:
 	for kind in ["claw", "enemy_bolt"]:
 		check(not is_nan(YeuFx.u_of({"kind": kind, "life": 0.3, "max": 0.5})), "Đánh thường yêu %s có nhịp vẽ" % kind)
 	print("== Sprite sheet đòn đánh")
-	check(View.ATTACK_FX.size() == 8, "Bảng ATTACK_FX có 8 đòn (thần thông cũ chuyển sang ACTIVE_FX)")
+	check(View.ATTACK_FX.size() == 6, "Bảng ATTACK_FX có 6 đòn")
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
 			check(not sh.is_empty() and int(sh.frames) > 0, "atk_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	var worst_atk := 0.0
-	var worst_act := 0.0
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
 			if sh.is_empty():
 				continue
 			var d := float(sh.frames) / (float(sh.fps) * float(sh.speed))
-			if kind == "van_kiem" or kind == "thien_loi":
-				worst_act = maxf(worst_act, d)
-			else:
-				worst_atk = maxf(worst_atk, d)
+			worst_atk = maxf(worst_atk, d)
 	check(worst_atk <= 0.45 + 1e-6, "Đánh thường phát không quá 0,45 s (dài nhất %.2f s)" % worst_atk)
-	check(worst_act <= 1.0 + 1e-6, "Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
 	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
 	print("== Đạn bay (proj_*)")
-	var with_proj := ["van_kiem", "heal"] # đánh thường 4 môn tự vẽ (chém ngang, Tam-Tu-Thuong), không đạn bay
+	var with_proj := ["heal"] # đánh thường 4 môn tự vẽ (chém ngang, Tam-Tu-Thuong), không đạn bay
 	for kind in View.ATTACK_FX:
 		var has: bool = View.ATTACK_FX[kind].has("proj")
 		check(has == (kind in with_proj), "%s %s đạn bay" % [kind, "có" if kind in with_proj else "không có"])
@@ -138,7 +133,7 @@ func _init() -> void:
 	for kind in View.ATTACK_FX:
 		if View.ATTACK_FX[kind].has("proj"):
 			names[String(View.ATTACK_FX[kind].proj)] = true
-	check(names.keys().size() == 2, "Dùng 2 loại đạn: sword (Vạn Kiếm), missile (hồi máu) — đánh thường tự vẽ")
+	check(names.keys() == ["missile"], "Chỉ dùng đạn missile (hồi máu) — đánh thường tự vẽ")
 	for proj in names:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.proj_sheet(proj, el)

@@ -166,7 +166,6 @@ func _list_scenes() -> void:
 			main.side = ""
 			boon(1, "tk", ["tkh", "tkb:crit", "tks:kiem.luu_tinh"])],
 		["pick_passive", boon.bind(1, "pas", ["kiem.lang_ba", "kiem.thanh_lien", "kiem.tru_tien"])],
-		["pick_ult", boon.bind(2, "pas", VK.SECT_ULTS["kiem"].map(func(id): return "ult:" + id))],
 		["pick_buff_replace", func():
 			boon(2, "tk", ["tkh", "tkb:crit"])
 			main.render_play()

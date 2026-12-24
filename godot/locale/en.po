@@ -713,92 +713,6 @@ msgstr "Boost · {name}"
 msgid "skill.card.full"
 msgstr "Already at {n} boosts. Choose one to replace."
 
-# ==== Thần thông ====
-
-#. Thần thông · Thần Thú Giáng Lâm
-msgid "ult.than_thu"
-msgstr "Every 12s, the spirit fox deals double damage for 8s."
-
-#. Thần thông · Bạch Hồ Hộ Chủ
-msgid "ult.bach_ho"
-msgstr "Every 6s, the spirit fox recovers 25% of max HP and its master 8%."
-
-#. Thần thông · Dạ Liệp
-msgid "ult.da_liep"
-msgstr "Every 5s, the spirit fox pounces on the demon with the least HP on the field for 250% of its master's ATK."
-
-#. Thần thông · Thiên Cang Trận
-msgid "ult.thien_can"
-msgstr "Every 6s, self and allies within 2 tiles gain a shield equal to 12% of max HP."
-
-#. Thần thông · Địa Phược Trận
-msgid "ult.dia_phuc"
-msgstr "Every 5s, all demons in attack range are bound for 1s. Bosses are bound for only 0.4s."
-
-#. Thần thông · Sinh Môn Trận
-msgid "ult.sinh_mon"
-msgstr "Every 6s, self and allies within 2 tiles recover 10% of max HP."
-
-#. Thần thông · Thiên Cơ Nỗ
-msgid "ult.thien_co_no"
-msgstr "Every 5s, the wooden puppet fires 4 shots at the nearest demon. Each deals 80% of its master's ATK."
-
-#. Thần thông · Đồng Giáp Vệ
-msgid "ult.dong_giap"
-msgstr "Every 6s, the wooden puppet shields the ally with the lowest HP ratio for 22% of that ally's max HP."
-
-#. Thần thông · Phá Quân Pháo
-msgid "ult.pha_quan"
-msgstr "Every 6s, the wooden puppet fires an explosive shot at the nearest demon. Demons within 1.5 tiles take 180% of its master's ATK."
-
-#. Thần thông · Kim Thân Bất Diệt
-msgid "ult.kim_than"
-msgstr "The first time HP runs out in each battle, keep 1 HP and become immune to damage for 2s."
-
-#. Thần thông · Bàn Thạch Trấn Địa
-msgid "ult.ban_thach"
-msgstr "From second 3, stomp the ground every 8s. Demons within 1.2 tiles take damage equal to 8% of the caster's max HP and are stunned for 1s. Bosses are stunned for only 0.5s."
-
-#. Thần thông · Hộ Giáo Pháp Tướng
-msgid "ult.ho_giao"
-msgstr "Takes 25% of the damage dealt to allies within 1.5 tiles in their place. Self takes 30% less damage."
-
-#. Thần thông · Vạn Kiếm Quy Tông
-msgid "ult.van_kiem"
-msgstr "Every 5s, deal 12 damage to every demon in attack range."
-
-#. Thần thông · Nhất Kiếm Đoạn Hồn
-msgid "ult.doan_hon"
-msgstr "Every 6s, slash the demon with the most HP in attack range for 4× ATK."
-
-#. Thần thông · Kiếm Vực
-msgid "ult.kiem_vuc"
-msgstr "Demons in attack range take 20% more damage from all sources. Combined with the similar effect of Bone-Eroding Powder, the total is capped at 35%."
-
-#. Thần thông · Thiên Lôi Dẫn
-msgid "ult.thien_loi"
-msgstr "From second 3, stun the nearest demon in attack range for 1.5s every 6s. Bosses are stunned for only 0.75s."
-
-#. Thần thông · Lôi Kiếp
-msgid "ult.loi_kiep"
-msgstr "From second 4, strike the 3 demons with the most HP on the field with lightning every 8s. Each bolt deals 15 damage (grows with cultivation)."
-
-#. Thần thông · Lôi Bạo Thể
-msgid "ult.loi_bao"
-msgstr "Basic attack splash has double the radius. Attack speed +40%."
-
-#. Thần thông · Cửu Chuyển Hoàn Hồn Đan
-msgid "ult.cuu_chuyen"
-msgstr "Once per battle, revive an ally who just fell with 50% of max HP. That ally is immune to damage for 1.5s."
-
-#. Thần thông · Vạn Linh Đan Hải
-msgid "ult.van_linh"
-msgstr "Every 10s, everyone on the team recovers 20% of max HP."
-
-#. Thần thông · Độc Kinh
-msgid "ult.doc_kinh"
-msgstr "Own poison stacks up to 3 times on a demon. When a demon with this poison is slain, allies within 1.5 tiles of it recover 3% of max HP."
-
 # ==== Yêu thú ====
 
 #. Yêu thú · Băng Lang
@@ -2320,92 +2234,6 @@ msgstr "Wondrous Pill Burst"
 #. Tên · Bị động
 msgid "name.passive.dan.kim_dan"
 msgstr "Raging Pill Incense"
-
-# ==== Tên · Thần thông ====
-
-#. Tên · Thần thông
-msgid "name.ult.than_thu"
-msgstr "Divine Beast Descent"
-
-#. Tên · Thần thông
-msgid "name.ult.bach_ho"
-msgstr "White Fox Guardian"
-
-#. Tên · Thần thông
-msgid "name.ult.da_liep"
-msgstr "Night Hunt"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_can"
-msgstr "Heavenly Dipper Array"
-
-#. Tên · Thần thông
-msgid "name.ult.dia_phuc"
-msgstr "Earthbind Array"
-
-#. Tên · Thần thông
-msgid "name.ult.sinh_mon"
-msgstr "Gate of Life Array"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_co_no"
-msgstr "Heavenly Crossbow"
-
-#. Tên · Thần thông
-msgid "name.ult.dong_giap"
-msgstr "Bronze Armor Guard"
-
-#. Tên · Thần thông
-msgid "name.ult.pha_quan"
-msgstr "Army-Breaking Cannon"
-
-#. Tên · Thần thông
-msgid "name.ult.kim_than"
-msgstr "Undying Golden Body"
-
-#. Tên · Thần thông
-msgid "name.ult.ban_thach"
-msgstr "Earth-Suppressing Bedrock"
-
-#. Tên · Thần thông
-msgid "name.ult.ho_giao"
-msgstr "Guardian Dharma Form"
-
-#. Tên · Thần thông
-msgid "name.ult.van_kiem"
-msgstr "Ten Thousand Swords Return"
-
-#. Tên · Thần thông
-msgid "name.ult.doan_hon"
-msgstr "Soul-Severing Sword"
-
-#. Tên · Thần thông
-msgid "name.ult.kiem_vuc"
-msgstr "Sword Domain"
-
-#. Tên · Thần thông
-msgid "name.ult.thien_loi"
-msgstr "Heavenly Thunder Call"
-
-#. Tên · Thần thông
-msgid "name.ult.loi_kiep"
-msgstr "Thunder Tribulation"
-
-#. Tên · Thần thông
-msgid "name.ult.loi_bao"
-msgstr "Thunder Burst Body"
-
-#. Tên · Thần thông
-msgid "name.ult.cuu_chuyen"
-msgstr "Nine-Turn Soul Return Pill"
-
-#. Tên · Thần thông
-msgid "name.ult.van_linh"
-msgstr "Myriad Spirit Pill Sea"
-
-#. Tên · Thần thông
-msgid "name.ult.doc_kinh"
-msgstr "Poison Scripture"
 
 # ==== Tên · Món / cổ vật ====
 
@@ -4454,10 +4282,6 @@ msgid "ui.pick.reoffer"
 msgstr "Second Insight: redraw the choices, once per run"
 
 #. Bảng chọn thẻ đột phá
-msgid "ui.pick.ult_title"
-msgstr "Choose a divine power"
-
-#. Bảng chọn thẻ đột phá
 msgid "ui.pick.back"
 msgstr "Back to cards"
 
@@ -4788,22 +4612,6 @@ msgstr "The Mysterious Merchant returns on wave {n}."
 #. Phường Thị
 msgid "ui.shop.pin_tip"
 msgstr "Consignment: keep this item until the merchant's next visit"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult"
-msgstr "Divine power"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_head"
-msgstr "Divine power:"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_none"
-msgstr "not chosen"
-
-#. Danh sách kĩ năng
-msgid "ui.skill.ult_wait"
-msgstr "Choose 1 of 3 divine powers at the Core Formation breakthrough."
 
 #. Danh sách kĩ năng
 msgid "ui.skill.level_cd"
@@ -5139,10 +4947,6 @@ msgstr "{realm} · needs {pill} to break through"
 msgid "merge.lost_hoa"
 msgstr "Transformation {skill}"
 
-#. Xem trước hợp thành · Trong danh sách bị mất
-msgid "merge.lost_ult"
-msgstr "divine power {ult}"
-
 #. Xem trước hợp thành
 msgid "merge.lost"
 msgstr "Lost: {list}"
@@ -5186,10 +4990,6 @@ msgstr "Skill changes: {skill}"
 #. Xem trước hợp thành
 msgid "merge.hoa"
 msgstr "Gains Transformation: {skill}"
-
-#. Xem trước hợp thành
-msgid "merge.ult"
-msgstr "Gains divine power: {ult}"
 
 #. Xem trước hợp thành
 msgid "merge.over"
@@ -5276,10 +5076,6 @@ msgstr "{sect} {realm}: needs {pill} to break through."
 #. Nhật ký
 msgid "log.boon_skill"
 msgstr "{sect} broke through to {realm}: choose 1 of {n} skill cards."
-
-#. Nhật ký
-msgid "log.boon_ult"
-msgstr "{sect} broke through to {realm}: choose 1 of {n} divine power cards."
 
 #. Nhật ký
 msgid "log.boon_passive"
@@ -5454,10 +5250,6 @@ msgid "log.swap_done"
 msgstr "{sect} dropped {old} and learned {skill}."
 
 #. Nhật ký
-msgid "log.got_ult"
-msgstr "{sect} manifested the divine power {ult}."
-
-#. Nhật ký
 msgid "log.got_passive"
 msgstr "{sect} learned the passive {skill}."
 
@@ -5552,10 +5344,6 @@ msgid "fx.immune"
 msgstr "immune"
 
 #. Chữ nổi trong trận
-msgid "fx.golden_body"
-msgstr "Golden Body!"
-
-#. Chữ nổi trong trận
 msgid "fx.iron_fist"
 msgstr "Iron Fist"
 
@@ -5592,10 +5380,6 @@ msgid "fx.burst"
 msgstr "Heaven-Burning!"
 
 #. Chữ nổi trong trận
-msgid "fx.soul_back"
-msgstr "Soul Return!"
-
-#. Chữ nổi trong trận
 msgid "fx.undying"
 msgstr "Undying Pill!"
 
@@ -5612,30 +5396,6 @@ msgid "fx.untamed"
 msgstr "Pact broken"
 
 #. Chữ nổi trong trận
-msgid "fx.ult_swords"
-msgstr "Ten Thousand Swords!"
-
-#. Chữ nổi trong trận
-msgid "fx.stunned"
-msgstr "Stunned!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_quake"
-msgstr "Earth Quelled!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_sever"
-msgstr "Soul Severed!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_thunder"
-msgstr "Thunder Tribulation!"
-
-#. Chữ nổi trong trận
-msgid "fx.ult_elixir"
-msgstr "Myriad Spirits!"
-
-#. Chữ nổi trong trận
 msgid "fx.pact"
 msgstr "Pact {n}"
 
@@ -5646,10 +5406,6 @@ msgstr "Devour ×{n}"
 #. Chữ nổi trong trận
 msgid "fx.thunder_stacks"
 msgstr "Thunder mark ×{n}"
-
-#. Chữ nổi trong trận
-msgid "fx.poison_stacks"
-msgstr "Poison ×{n}"
 
 #. Chữ nổi trong trận
 msgid "fx.dodge"
@@ -6158,8 +5914,8 @@ msgstr "{what}: {from} → {to}"
 msgid "ui.aim.then_passive"
 msgstr "Then choose a skill card and a technique."
 
-msgid "ui.aim.then_ult"
-msgstr "Then choose a skill card and a divine power."
+msgid "ui.aim.then_tk"
+msgstr "Then choose one active skill card."
 
 msgid "ui.aim.then_full"
 msgstr "Reaches Peak, ready to break through."

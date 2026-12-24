@@ -4,7 +4,5 @@
   "dan": "arcane/mana-burst",
   "loi": "lightning/zap-hit",
   "heal": "holy/heal",
-  "claw": "melee/claw-swipe",
-  "van_kiem": "melee/dagger-flurry",
-  "thien_loi": "lightning/storm-cloud"
+  "claw": "melee/claw-swipe"
 }

@@ -3146,7 +3146,6 @@ func test_schools() -> void:
 			var owner = arena.recruit(key)
 			owner.tk = preload("res://scripts/actives.gd").pool(key)[j]
 			owner.tk_hoa = true
-			owner.ult = VK.SECT_ULTS[key][j]
 			owner.realm = 2
 			owner.pts = 10
 			arena.wave = 10
@@ -3178,21 +3177,6 @@ func _check_school_bonus(b) -> void:
 	u.hp = u.max_hp * 0.5
 	var shield: float = u.shield
 	var ev := []
-	b._ult_tick(u, [foe], ev)
-	var ok := false
-	match u.ult:
-		"than_thu": ok = b.companions[0].power_until == b.t + 8.0
-		"bach_ho": ok = is_equal_approx(u.hp, u.max_hp * 0.58)
-		"da_liep": ok = ev.size() == 1 and ev[0][1] == foe
-		"thien_can": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.12)
-		"dia_phuc": ok = foe.stun_t > 0.0
-		"sinh_mon": ok = is_equal_approx(u.hp, u.max_hp * 0.6)
-		"thien_co_no": ok = ev.size() == 4
-		"dong_giap": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.22)
-		"pha_quan": ok = ev.size() == 1 and ev[0][1] == foe
-	check(ok, "Hiệu ứng thần thông " + u.ult)
-	shield = u.shield
-	ev.clear()
 	b.school_cast(u, ev)
 	match u.sect:
 		"thu":
