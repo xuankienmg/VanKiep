@@ -29,20 +29,20 @@ const ARTS := ["chuong_an", "kiem_sao_bang", "phu_tich_ta", "may_loi", "huong_ho
 ## Tư thế thi triển: [ảnh, t0, t1 (giây demo), điểm tay trong ô 256 (null = tay mặc định), ngả, nhún].
 const POSE := {
 	"thu.thu_hong": ["../characters/ngu_thu", 0.4, 1.75, null, 0.04, 6.0],
-	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
-	"thu.an_hon": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.linh_khe": ["../characters/ngu_thu", 0.38, 1.35, Vector2(207, 58), 0.0, 0.0],
+	"thu.an_hon": ["../characters/ngu_thu", 0.38, 1.35, Vector2(207, 58), 0.0, 0.0],
 	"thu.hop_nhat": ["../characters/ngu_thu", 0.3, 1.5, Vector2(127, 10), 0.0, 4.0],
-	"thu.phe_linh": ["../characters/ngu_thu", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
+	"thu.phe_linh": ["../characters/ngu_thu", 0.38, 1.35, Vector2(207, 58), 0.0, 0.0],
 	"thu.ho_anh": ["../characters/ngu_thu", 0.28, 1.45, Vector2(127, 10), 0.04, 4.0],
-	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
-	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
-	"tran.huyen_mon": ["../characters/tran_su", 0.38, 1.0, Vector2(224, 70), 0.0, 0.0],
-	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
-	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(213, 82), 0.04, 0.0],
-	"khoi.khien_hon": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
-	"khoi.the_menh": ["../characters/khoi_loi", 0.3, 1.4, Vector2(200, 60), 0.04, 0.0],
-	"khoi.bao_liet": ["../characters/khoi_loi", 0.3, 1.3, Vector2(213, 82), 0.04, 0.0],
-	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(170, 36), 0.04, 0.0],
+	"tran.phong_an": ["../characters/tran_su", 0.28, 1.1, Vector2(207, 60), 0.04, 0.0],
+	"tran.cam_lo": ["../characters/tran_su", 0.28, 1.15, Vector2(207, 60), 0.0, 0.0],
+	"tran.huyen_mon": ["../characters/tran_su", 0.38, 1.0, Vector2(207, 60), 0.0, 0.0],
+	"khoi.thien_ti": ["../characters/khoi_loi", 0.3, 1.4, Vector2(207, 54), 0.04, 0.0],
+	"khoi.lien_no": ["../characters/khoi_loi", 0.3, 1.75, Vector2(212, 58), 0.04, 0.0],
+	"khoi.khien_hon": ["../characters/khoi_loi", 0.3, 1.4, Vector2(207, 54), 0.04, 0.0],
+	"khoi.the_menh": ["../characters/khoi_loi", 0.3, 1.4, Vector2(207, 54), 0.04, 0.0],
+	"khoi.bao_liet": ["../characters/khoi_loi", 0.3, 1.3, Vector2(212, 58), 0.04, 0.0],
+	"khoi.co_quan": ["../characters/khoi_loi", 0.28, 1.6, Vector2(207, 54), 0.04, 0.0],
 	"the.su_tu_hong": ["the_gam", 0.4, 1.75, null, 0.04, 6.0],
 	"the.minh_vuong": ["the_an", 0.5, 5.0, null, 0.04, 0.0],
 	"the.khang_long": ["the_chuong", 0.9, 1.9, Vector2(240, 82), 0.06, 0.0],
@@ -53,9 +53,9 @@ const POSE := {
 	"loi.loi_tran": ["loi_phu", 0.28, 1.1, Vector2(218, 92), 0.04, 0.0],
 	"loi.ngu_loi": ["loi_dan", 0.28, 1.5, Vector2(172, 24), 0.04, 0.0],
 	# Đan sư: mọi chiêu một tư thế kết ấn dẫn đan (gói Dan-Motion-Godot; bỏ dan_holo/dan_an/dan_nem), tay = quả đan tụ
-	"dan.dai_hoan": ["dan_ket_an", 0.38, 1.35, Vector2(224, 70), 0.0, 0.0],
-	"dan.tu_linh": ["dan_ket_an", 0.28, 1.15, Vector2(224, 70), 0.0, 0.0],
-	"dan.nhuyen_can": ["dan_ket_an", 0.38, 1.0, Vector2(224, 70), 0.0, 0.0],
+	"dan.dai_hoan": ["dan_ket_an", 0.38, 1.35, Vector2(210, 82), 0.0, 0.0],
+	"dan.tu_linh": ["dan_ket_an", 0.28, 1.15, Vector2(210, 82), 0.0, 0.0],
+	"dan.nhuyen_can": ["dan_ket_an", 0.38, 1.0, Vector2(210, 82), 0.0, 0.0],
 }
 ## Điểm trúng (số sát thương hiện) và hết pha đóng băng, giây demo. wait: chờ sự kiện sim tại giây demo ấy
 ## (từ giây demo sim_from trận chạy chậm wait_k — trước đó đứng hẳn): "strike" = thiên lôi giáng (vfx tk_ngu_loi, sim tụ
@@ -186,6 +186,9 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 ## Tiến dt giây cảnh (dt_real: giờ thật cho ngưng khung). Đang chờ sự kiện sim thì t đứng ở wait_t, hiệu ứng vẫn chạy.
 # Chỉ tăng tốc đoạn trình diễn. Các nhịp duy trì vẫn theo đồng hồ trận.
 func intro_rate() -> float:
+	# Để thấy từng con lao qua. Sau khi hết đứng hình, cảnh tiếp tục theo nhịp trận.
+	if id == "thu.thu_hong":
+		return 1.5
 	if a.sect in ["dan", "tran"] or id == "thu.linh_khe":
 		return 4.6
 	return 3.4 if id in ["loi.tich_ta", "khoi.thien_ti"] else 3.0
@@ -2919,7 +2922,7 @@ func _targets() -> Array:
 
 func _num(x: float) -> String:
 	var r := snappedf(x, 0.1)
-	return str(int(r)) if is_equal_approx(r, roundf(r)) else String.num(r, 1).replace(".", ",")
+	return str(int(r)) if is_equal_approx(r, roundf(r)) else String.num(r, 1).replace(".", Txt.t("fmt.decimal"))
 
 
 func _pct(x: float) -> String:

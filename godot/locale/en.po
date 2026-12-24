@@ -1,0 +1,6166 @@
+# Cultivation Slots: toàn bộ chữ trong game, bản tiếng Anh (gốc: vi.po). Cách sửa và thêm ngôn ngữ: docs/dich.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cultivation Slots\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# ==== Định dạng chung ====
+
+#. Định dạng chung · Dấu thập phân
+msgid "fmt.decimal"
+msgstr "."
+
+#. Định dạng chung
+msgid "fmt.seconds"
+msgstr "{n}s"
+
+# ==== Bị động ====
+
+#. Bị động
+msgid "passive.extra_strike"
+msgstr "About every {n} attacks, launch an extra strike for {dmg} damage."
+
+#. Bị động
+msgid "passive.bounce"
+msgstr "Attacks bounce to {n} more demons, dealing {dmg} of the original damage."
+
+#. Bị động
+msgid "passive.chain"
+msgstr "Attacks spread to {n} demons near the target, each taking {dmg} of the original damage."
+
+#. Bị động
+msgid "passive.crit"
+msgstr "About every {n} attacks, land a critical hit for {mult}× damage."
+
+#. Bị động
+msgid "passive.pierce"
+msgstr "Every {n} attacks, one attack pierces every demon in the row for {dmg} damage."
+
+#. Bị động
+msgid "passive.blast"
+msgstr "Every {n} attacks, one attack explodes in a {r}-tile radius for {dmg} damage."
+
+#. Bị động
+msgid "passive.stun_on_hit"
+msgstr "About every {n} attacks, stun the target for {dur}s. Bosses are stunned for only {boss}s."
+
+#. Bị động
+msgid "passive.slow_override"
+msgstr "Attacks slow the target by {pct}."
+
+#. Bị động
+msgid "passive.thorns_pct"
+msgstr "Reflect {pct} of damage taken back at the attacker."
+
+#. Bị động
+msgid "passive.thorns_flat"
+msgstr "About every {n} hits taken, deal {dmg} damage to the attacker and slow it."
+
+#. Bị động
+msgid "passive.shield_start"
+msgstr "At the start of battle, gain a shield equal to {pct} of max HP."
+
+#. Bị động
+msgid "passive.dodge"
+msgstr "About every {n} attacks received, dodge one."
+
+#. Bị động
+msgid "passive.regen"
+msgstr "Recover {pct}% of max HP every second."
+
+#. Bị động
+msgid "passive.on_hit_heal"
+msgstr "Each attack that lands restores {hp} HP to self."
+
+#. Bị động
+msgid "passive.bonus_vs_status"
+msgstr "Deal {pct} more damage to stunned or slowed demons."
+
+#. Bị động
+msgid "passive.execute"
+msgstr "Deal {pct} more damage to demons below {hp} HP."
+
+#. Bị động
+msgid "passive.aura_aspd"
+msgstr "Self and same-class allies within {r} tiles gain {pct} attack speed."
+
+#. Bị động
+msgid "passive.heal_speed"
+msgstr "Heal allies {pct} more often."
+
+#. Bị động
+msgid "passive.heal_targets"
+msgstr "Each heal can reach up to {n} allies."
+
+#. Bị động
+msgid "passive.heal_crit"
+msgstr "About every {n} heals, one heal restores {mult}× the normal amount."
+
+#. Bị động
+msgid "passive.heal_hot"
+msgstr "Healed allies keep recovering {hp} HP per second for {dur}s."
+
+#. Bị động
+msgid "passive.heal_dr"
+msgstr "Healed allies take {pct} less damage for {dur}s."
+
+#. Bị động
+msgid "passive.team_shield_pulse"
+msgstr "Every {every}s, self and allies in attack range gain a shield that absorbs {amt} damage. The shield grows with cultivation."
+
+#. Bị động
+msgid "passive.wave_buff"
+msgstr "For the first {dur}s of battle, gain {pct} ATK and healing."
+
+#. Bị động
+msgid "passive.on_kill_heal"
+msgstr "Whenever a demon is slain, recover {pct} of max HP."
+
+#. Bị động
+msgid "passive.hit_slow_attacker"
+msgstr "Attackers are slowed by {pct} for {dur}s."
+
+#. Bị động
+msgid "passive.aura_power"
+msgstr "Self and allies within {r} tiles gain {pct} ATK and healing."
+
+#. Bị động
+msgid "passive.low_hp_dr"
+msgstr "While below {hp} HP, take {pct} less damage."
+
+#. Bị động
+msgid "passive.poison_on_hit"
+msgstr "Attacks poison the target, draining {hp} HP per second (grows with cultivation) for {dur}s."
+
+#. Bị động
+msgid "passive.weaken_aura"
+msgstr "Demons within {r} tiles deal {pct} less damage."
+
+#. Bị động
+msgid "passive.splash_up"
+msgstr "The Thunder Adept's splash reaches {r} tiles farther and deals {pct} more damage."
+
+#. Bị động
+msgid "passive.first_strike"
+msgstr "The first hit on each demon deals {pct} more damage."
+
+#. Bị động
+msgid "passive.guard_behind"
+msgstr "Allies standing behind, within {r} tiles and {depth} rows, take {pct} less damage."
+
+#. Bị động
+msgid "passive.tk_cast_heal"
+msgstr "On skill use, recover {pct} of max HP and gain a shield equal to {pct} of max HP."
+
+#. Bị động
+msgid "passive.kin_bond_crit"
+msgstr "Each same-class ally within {r} tiles adds {crit}% critical chance to self, counting up to {max} allies. Critical hits deal {mult}× damage."
+
+#. Bị động
+msgid "passive.kin_bond"
+msgstr "Each same-class ally within {r} tiles gives self {atk} ATK and {dr} less damage taken, counting up to {max} allies."
+
+#. Bị động
+msgid "passive.tk_charge_on_hurt"
+msgstr "For every {step} of max HP lost, the skill recharges {secs}s faster."
+
+#. Bị động
+msgid "passive.alone_bonus"
+msgstr "With no ally within {r} tiles, gain {dodge} dodge chance and {aspd} attack speed."
+
+#. Bị động
+msgid "passive.tk_execute"
+msgstr "Skills instantly slay normal demons below {hp} HP. Each demon slain by a skill refunds {refund} of its cooldown, up to {cap} per use."
+
+#. Bị động
+msgid "passive.tk_charge_stacks"
+msgstr "Each basic attack stores 1 thunder mark, up to {max}. On skill use, each mark adds {pct}% skill damage and is consumed."
+
+#. Bị động
+msgid "passive.kin_link"
+msgstr "With another Thunder Adept within {r} tiles, a bolt links the two every {every}s. Demons in its path take damage equal to {dmg} of ATK."
+
+#. Bị động
+msgid "passive.tk_ally_cdr"
+msgstr "On skill use, the skills of allies within {r} tiles recharge {secs}s faster."
+
+#. Bị động
+msgid "passive.lo_power"
+msgstr "When an Alchemist uses a skill, nearby allies gain {pct} ATK for {dur}s. With Spirit Gathering Array, the effect is centered on the array."
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.atk"
+msgstr "+{n} ATK"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.hp"
+msgstr "+{n} HP"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.heal"
+msgstr "+{n} healing"
+
+#. Bị động · Chỉ số bị động cộng thêm
+msgid "passive.stat.aspd_pct"
+msgstr "+{n}% attack speed"
+
+#. Bị động
+msgid "passive.inherited"
+msgstr "inherited: no stat bonus"
+
+#. Bị động
+msgid "passive.tip_head"
+msgstr "Grows stronger with realm:"
+
+#. Bị động
+msgid "passive.tip_stat"
+msgstr "Stats apply only within the same class; passives inherited from another class grant only their effect."
+
+# ==== Tuyệt kĩ: cơ chế Hoá ====
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.puppet_guard"
+msgstr "The guardian puppet's HP is increased by {pct}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.puppet_archer"
+msgstr "Each shot from the puppet deals {pct} more damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.overdrive"
+msgstr "Lasts {dur}s longer. Puppets take {dr} less damage instead of {old}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.tame"
+msgstr "Base taming chance rises from {old} to {pct}. The chance after all boosts is capped at 90%."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.hunt"
+msgstr "The spirit fox hunts the target for {dur}s. During that time, its basic attacks deal {pct} more damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.stampede"
+msgstr "After {t}s, a second herd charges the same path, dealing {dmg} of the first herd's damage and stunning for {stun}s."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.soul_link"
+msgstr "Links up to {n} demons. When a linked demon falls, the others are stunned for {stun}s. Bosses are stunned for half as long."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.mark"
+msgstr "When the target falls, the mark jumps to another demon within {r} tiles and keeps its remaining duration."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.substitute"
+msgstr "When the puppet breaks, demons within {r} tiles of the saved ally are stunned for {stun}s. Bosses are stunned for half as long."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.bomb"
+msgstr "After {t}s, {n} small puppets drop on the demons closest to the blast center within {reach} tiles. Each explodes in a {r}-tile radius for {dmg} of ATK."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.merge"
+msgstr "When the fusion ends, the spirit fox pounces on the nearest demon for {mult}× ATK."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.devour"
+msgstr "If this skill slays a demon, refund {refund} of its cooldown. Refunds from all sources are capped at {cap} per use."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.roar"
+msgstr "After {t}s, roar again for {dmg} of the first roar's damage and stun for {stun}s."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.guard"
+msgstr "When the shield breaks or expires, it explodes in a {r}-tile radius for {pct} of the damage it absorbed."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.dash"
+msgstr "Normal demons hit are dragged to the stopping point, then an explosion in a {r}-tile radius deals {dmg} of the original damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sky_strike"
+msgstr "Drop {n} swords on up to {n} demons with the most HP. Each sword deals {dmg} of base damage. If there are fewer demons than swords, spare swords strike them again for {extra} of base damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sword_array_follow"
+msgstr "The sword array follows the target and has {k}× the radius. When the target is slain, the array stays in place."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.sword_array"
+msgstr "The sword array's radius grows from {old} to {r} tiles."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.six_beams"
+msgstr "All {n} sword beams focus on the nearest demon. If all {n} hit, the last one deals {k}× damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.net"
+msgstr "When the target is slain, the thunder net spreads to a demon within {r} tiles for half the duration. Each net spreads only once."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.field"
+msgstr "Each pulse pulls demons {pull} tiles toward the center (bosses {boss}). In exchange, damage per pulse is reduced by {less}."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.smite"
+msgstr "A second bolt strikes the remaining demon with the most HP for {dmg} of the first bolt's damage."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.buff"
+msgstr "Empowered allies recover {hp} of max HP per second. On expiry, the effect passes to an ally within {r} tiles for half the duration."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.heal_array"
+msgstr "Each healing pulse also damages demons inside the array for {pct} of the amount healed."
+
+#. Tuyệt kĩ: cơ chế Hoá
+msgid "skill.hoa.debuff"
+msgstr "Weakened demons take {pct} more damage from all sources."
+
+# ==== Tuyệt kĩ: hiệu ứng ====
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.puppet_guard"
+msgstr "Summon a guardian puppet to the front line for {dur}s that taunts normal demons within 2 tiles. It has {hp} of its owner's max HP and hits for {dmg} of its owner's ATK. Summoning again replaces the old one."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.puppet_archer"
+msgstr "Summon an archer puppet to the back line for {dur}s that fires every 0.7s. It has {hp} of its owner's max HP and each shot deals {dmg} of its owner's ATK. Summoning again replaces the old one."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.overdrive"
+msgstr "For {dur}s, all allied puppets gain {atk} ATK and take {dr} less damage. Newly summoned puppets benefit too."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.tame"
+msgstr "{pct} chance to tame the nearest normal demon within {r} tiles. A tamed demon fights for you for {dur}s, then turns hostile again if still alive. A failed attempt still triggers the cooldown."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.soul_link"
+msgstr "Link up to {n} of the nearest demons in attack range, dealing {dmg} of ATK to each. For {dur}s, when a linked demon is hit, the others take {share} of that damage. Bosses take only half of this share."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.mark"
+msgstr "The spirit fox pounces on the demon with the most HP, prioritizing bosses, within attack range plus {extra} tiles. The pounce deals {mult}× ATK. For {dur}s, the target takes {amp} more damage from all sources."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.substitute"
+msgstr "For {dur}s, attach a substitute puppet to the ally with the lowest HP ratio. The first time that ally runs out of HP, the puppet breaks instead. The ally keeps {keep} of max HP and is immune to damage for {inv}s."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.bomb"
+msgstr "Send a puppet running into the densest group of demons within attack range plus {extra} tiles, where it explodes. The blast deals {dmg} of ATK to every demon within {r} tiles. The puppet has {hp} of its owner's max HP and explodes on the spot if destroyed on the way."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.merge"
+msgstr "The spirit fox merges with its master for {dur}s. The master gains +{atk} ATK, +{aspd} attack speed and heals for {leech} of damage dealt. Afterwards the fox returns to the field at full HP."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.devour"
+msgstr "Bite the demon with the least HP in attack range for {mult}× ATK. If it is slain, master and fox gain {atk} ATK until the battle ends, stacking up to {max} times."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.hunt"
+msgstr "The spirit fox pounces on the demon with the least HP for {mult}× ATK, then focuses on that target for {dur}s."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.stampede"
+msgstr "A herd of spirit beasts charges {r} tiles straight ahead in a {w}-tile wide path. Demons hit take {dmg} damage (grows with cultivation) and are stunned for {stun}s. Normal demons are knocked back. Bosses are stunned for half as long."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.roar"
+msgstr "Demons within {r} tiles take {dmg} damage (grows with cultivation) and are stunned for {stun}s. Normal demons are knocked back. Bosses are stunned for half as long."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.guard"
+msgstr "For {dur}s, gain a shield equal to {shield} of max HP, take {dr} less damage and taunt demons within {r} tiles."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.dash"
+msgstr "Dash to the nearest demon within {reach} tiles, dealing {mult}× ATK and knocking it back. Demons in the same row, up to {r} tiles behind the target, take {pierce} of this damage."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sky_strike_many"
+msgstr "Drop {n} swords on the demons with the most HP."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sky_strike"
+msgstr "Drop a sword on the demon closest to the sect anywhere on the field for {mult}× ATK."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sword_array_confine"
+msgstr "Raise a sword array with a {r}-tile radius for {dur}s. Demons inside cannot leave and are slowed by {slow}. Every {every}s, the array strikes one demon in turn for {mult}× ATK."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.sword_array"
+msgstr "Raise a sword array with a {r}-tile radius for {dur}s. Demons inside are slowed by {slow}. Every {every}s, the array strikes one demon for {mult}× ATK."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.six_beams"
+msgstr "Fire {n} sword beams within attack range plus {extra} tiles. Each deals {mult}× ATK, then pierces to one demon behind for {pierce} of the original damage."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.net"
+msgstr "Strike up to {n} demons in attack range. Each takes {dmg} damage (grows with cultivation) and is slowed by {slow} for {dur}s. Ranged demons take {ranged}× damage."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.field"
+msgstr "Create an array with a {r}-tile radius for {dur}s. Every {every}s, demons inside take {dmg} damage (grows with cultivation) and are slowed by {slow}."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.smite"
+msgstr "Gather thunder for {windup}s, then strike the demon with the most HP within attack range plus {extra} tiles. The bolt deals {mult}× ATK and stuns for {stun}s. Bosses are stunned for half as long. Other demons within {r} tiles take {splash} of that damage."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.buff"
+msgstr "Empower the {n} allies with the highest ATK within {r} tiles. They gain +{atk} ATK and +{aspd} attack speed for {dur}s."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.heal_array"
+msgstr "Create a healing zone with a {r}-tile radius for {dur}s. Allies inside recover {hp} HP per second (grows with cultivation)."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.effect.debuff"
+msgstr "Demons within {r} tiles lose {pct} ATK, move speed and attack speed for {dur}s. Bosses lose only half as much."
+
+#. Tuyệt kĩ: hiệu ứng · Câu nối sau hiệu ứng tuyệt kĩ của Ngự Thú sư
+msgid "skill.school.thu"
+msgstr "Summon an extra spirit fox for 5s."
+
+#. Tuyệt kĩ: hiệu ứng · Câu nối sau hiệu ứng tuyệt kĩ của Trận sư
+msgid "skill.school.tran"
+msgstr "Self and allies within 2 tiles gain a shield equal to 6% of max HP."
+
+#. Tuyệt kĩ: hiệu ứng
+msgid "skill.text"
+msgstr "Cooldown {cd}s. {effect}"
+
+# ==== Tuyệt kĩ: thẻ tăng lực ====
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.lv"
+msgstr "Raises the skill by one level: {pow} stronger and {cd} faster cooldown. Can be taken only once."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.cd"
+msgstr "Reduces cooldown by {pct}. At the start of battle, the skill is ready {secs}s sooner."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.first_power"
+msgstr "The first skill use in each battle is {k}× as strong."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.crit"
+msgstr "Skills have a {rate} chance to deal {k}× damage."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.default"
+msgstr "Skill damage +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.guard"
+msgstr "Shield gained +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.heal_array"
+msgstr "Healing +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.soul_link"
+msgstr "Damage and the share spread to linked demons +{pct}. The share is capped at 50%."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.mark"
+msgstr "Pounce damage +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.substitute"
+msgstr "HP kept when saved +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.bomb"
+msgstr "Puppet HP and blast damage +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.merge"
+msgstr "ATK and attack speed bonuses +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.puppet"
+msgstr "Puppet HP and damage +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.overdrive"
+msgstr "Puppet ATK bonus +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.tame"
+msgstr "Taming chance +{pct}. The chance is capped at 90%."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.buff"
+msgstr "ATK and attack speed bonuses +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.pow.debuff"
+msgstr "Reduction to demons' ATK, move speed and attack speed +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.default"
+msgstr "Radius and duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.soul_link"
+msgstr "Links 1 more demon. Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.mark"
+msgstr "Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.substitute"
+msgstr "Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.merge"
+msgstr "Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.puppet"
+msgstr "Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.overdrive"
+msgstr "Duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.bomb"
+msgstr "Blast radius +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.tame"
+msgstr "Taming range +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.stampede"
+msgstr "Herd charge distance +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.roar"
+msgstr "Radius +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.dash"
+msgstr "Dash and pierce range +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.net"
+msgstr "Strikes 1 more demon. Slow duration +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.smite"
+msgstr "Thunder splash radius +{pct}."
+
+#. Tuyệt kĩ: thẻ tăng lực
+msgid "skill.buff.area.buff"
+msgstr "Empowers 1 more ally. Radius and duration +{pct}."
+
+# ==== Tuyệt kĩ: câu ngắn khi xem trước ====
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.sky_strike_many"
+msgstr "Each sword deals {mult}× ATK. Spare swords strike the same demons again for {extra}× ATK."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.soul_link"
+msgstr "Each demon takes {dmg} of ATK, spreading {share} of damage."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.guard"
+msgstr "Shield equal to {v} of max HP."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.substitute"
+msgstr "Keeps {v} of max HP."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.bomb"
+msgstr "The blast deals {v} of ATK."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.debuff"
+msgstr "ATK, move speed and attack speed −{v}."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.heal_array"
+msgstr "Heals {v} HP per second (grows with cultivation)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.tame"
+msgstr "Taming chance {v}."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.damage"
+msgstr "{v} damage (grows with cultivation)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.field"
+msgstr "{v} damage per pulse (grows with cultivation)."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.six_beams"
+msgstr "{v}× ATK per beam."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.sword_array"
+msgstr "{v}× ATK per strike."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.default"
+msgstr "{v}× ATK."
+
+#. Tuyệt kĩ: câu ngắn khi xem trước
+msgid "skill.short.buff"
+msgstr "+{atk} ATK and +{aspd} attack speed."
+
+# ==== Tuyệt kĩ: nhãn khi xem trước và chọn thẻ ====
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first"
+msgstr "First use after {n}s."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first_power"
+msgstr "Head Start · First use: {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.crit"
+msgstr "Outburst · On critical ({rate}): {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa"
+msgstr "◈ Transformed · {effect}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_follow"
+msgstr "The array follows its target until the target is slain."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_still"
+msgstr "The sword array stays in place and traps demons in a wider area."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.hoa_field"
+msgstr "Each pulse pulls demons {pull} tiles toward the center (bosses {boss})."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.crit_rate"
+msgstr "Skill critical chance {v}."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.first_mult"
+msgstr "First-use power ×{v}."
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head_first"
+msgstr "First use"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head_crit"
+msgstr "Damage on skill critical"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.preview.head"
+msgstr "Skill effect"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.keep_hoa"
+msgstr "Transformation is kept"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.kept"
+msgstr "Kept · {names}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.lost"
+msgstr "Lost · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.replaced"
+msgstr "Replaced · {old} → {new}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.gift"
+msgstr "Also gain · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_hoa"
+msgstr "Transform · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_swap"
+msgstr "Switch skill · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.title_buff"
+msgstr "Boost · {name}"
+
+#. Tuyệt kĩ: nhãn khi xem trước và chọn thẻ
+msgid "skill.card.full"
+msgstr "Already at {n} boosts. Choose one to replace."
+
+# ==== Thần thông ====
+
+#. Thần thông · Thần Thú Giáng Lâm
+msgid "ult.than_thu"
+msgstr "Every 12s, the spirit fox deals double damage for 8s."
+
+#. Thần thông · Bạch Hồ Hộ Chủ
+msgid "ult.bach_ho"
+msgstr "Every 6s, the spirit fox recovers 25% of max HP and its master 8%."
+
+#. Thần thông · Dạ Liệp
+msgid "ult.da_liep"
+msgstr "Every 5s, the spirit fox pounces on the demon with the least HP on the field for 250% of its master's ATK."
+
+#. Thần thông · Thiên Cang Trận
+msgid "ult.thien_can"
+msgstr "Every 6s, self and allies within 2 tiles gain a shield equal to 12% of max HP."
+
+#. Thần thông · Địa Phược Trận
+msgid "ult.dia_phuc"
+msgstr "Every 5s, all demons in attack range are bound for 1s. Bosses are bound for only 0.4s."
+
+#. Thần thông · Sinh Môn Trận
+msgid "ult.sinh_mon"
+msgstr "Every 6s, self and allies within 2 tiles recover 10% of max HP."
+
+#. Thần thông · Thiên Cơ Nỗ
+msgid "ult.thien_co_no"
+msgstr "Every 5s, the wooden puppet fires 4 shots at the nearest demon. Each deals 80% of its master's ATK."
+
+#. Thần thông · Đồng Giáp Vệ
+msgid "ult.dong_giap"
+msgstr "Every 6s, the wooden puppet shields the ally with the lowest HP ratio for 22% of that ally's max HP."
+
+#. Thần thông · Phá Quân Pháo
+msgid "ult.pha_quan"
+msgstr "Every 6s, the wooden puppet fires an explosive shot at the nearest demon. Demons within 1.5 tiles take 180% of its master's ATK."
+
+#. Thần thông · Kim Thân Bất Diệt
+msgid "ult.kim_than"
+msgstr "The first time HP runs out in each battle, keep 1 HP and become immune to damage for 2s."
+
+#. Thần thông · Bàn Thạch Trấn Địa
+msgid "ult.ban_thach"
+msgstr "From second 3, stomp the ground every 8s. Demons within 1.2 tiles take damage equal to 8% of the caster's max HP and are stunned for 1s. Bosses are stunned for only 0.5s."
+
+#. Thần thông · Hộ Giáo Pháp Tướng
+msgid "ult.ho_giao"
+msgstr "Takes 25% of the damage dealt to allies within 1.5 tiles in their place. Self takes 30% less damage."
+
+#. Thần thông · Vạn Kiếm Quy Tông
+msgid "ult.van_kiem"
+msgstr "Every 5s, deal 12 damage to every demon in attack range."
+
+#. Thần thông · Nhất Kiếm Đoạn Hồn
+msgid "ult.doan_hon"
+msgstr "Every 6s, slash the demon with the most HP in attack range for 4× ATK."
+
+#. Thần thông · Kiếm Vực
+msgid "ult.kiem_vuc"
+msgstr "Demons in attack range take 20% more damage from all sources. Combined with the similar effect of Bone-Eroding Powder, the total is capped at 35%."
+
+#. Thần thông · Thiên Lôi Dẫn
+msgid "ult.thien_loi"
+msgstr "From second 3, stun the nearest demon in attack range for 1.5s every 6s. Bosses are stunned for only 0.75s."
+
+#. Thần thông · Lôi Kiếp
+msgid "ult.loi_kiep"
+msgstr "From second 4, strike the 3 demons with the most HP on the field with lightning every 8s. Each bolt deals 15 damage (grows with cultivation)."
+
+#. Thần thông · Lôi Bạo Thể
+msgid "ult.loi_bao"
+msgstr "Basic attack splash has double the radius. Attack speed +40%."
+
+#. Thần thông · Cửu Chuyển Hoàn Hồn Đan
+msgid "ult.cuu_chuyen"
+msgstr "Once per battle, revive an ally who just fell with 50% of max HP. That ally is immune to damage for 1.5s."
+
+#. Thần thông · Vạn Linh Đan Hải
+msgid "ult.van_linh"
+msgstr "Every 10s, everyone on the team recovers 20% of max HP."
+
+#. Thần thông · Độc Kinh
+msgid "ult.doc_kinh"
+msgstr "Own poison stacks up to 3 times on a demon. When a demon with this poison is slain, allies within 1.5 tiles of it recover 3% of max HP."
+
+# ==== Yêu thú ====
+
+#. Yêu thú · Băng Lang
+msgid "enemy.bang_lang"
+msgstr "Rushes the front line, bites, then slashes."
+
+#. Yêu thú · Hỏa Hồ
+msgid "enemy.hoa_ho"
+msgstr "Closes in very fast with a flurry of bites and scratches."
+
+#. Yêu thú · Ngọc Quy
+msgid "enemy.ngoc_quy"
+msgstr "Thick shell, slow steps, strong bite."
+
+#. Yêu thú · Tử Lang
+msgid "enemy.tu_lang"
+msgstr "Sturdy, with slow and heavy claw swipes."
+
+#. Yêu thú · Kim Hồ
+msgid "enemy.kim_ho"
+msgstr "Sticks to the front line, alternating bites and scratches."
+
+#. Yêu thú · Hắc Nha
+msgid "enemy.nha"
+msgstr "Flying demon crow that keeps its distance (range 2.6) and pecks the disciple with the lowest max HP, usually an Alchemist or Thunder Adept in the back."
+
+#. Yêu thú · Bạo Thi
+msgid "enemy.thi"
+msgstr "Fast demon corpse; explodes when slain, dealing 200% ATK to every disciple within 1 tile."
+
+#. Yêu thú · Yêu Vu
+msgid "enemy.vu"
+msgstr "Demon shaman that stays behind (range 2.2); every 4s heals demons around it (2.5-tile radius) for 12% of max HP. Each demon can be healed only once every 4s."
+
+#. Yêu thú · Lang Vương
+msgid "enemy.lang_vuong"
+msgstr "BOSS · Resists 50% of all debuffs. Blood Claw (5s cooldown): pounces for 250% ATK on the target and disciples right beside it (≤ 0.8). Blood Wolf Ray (≤ 50% HP, 4s cooldown): charges for 1.4s, then sweeps a beam across the field for 200% ATK to every disciple ahead in the same lane."
+
+#. Yêu thú · Hồ Vương
+msgid "enemy.ho_vuong"
+msgstr "BOSS · Resists 50% of all debuffs. Tail Gale (5s cooldown): sweeps its tails for 160% ATK on every disciple around it (≤ 1.5). Nine-Tailed Summons (≤ 50% HP, 6s cooldown): howls for 0.7s, then 9 fox cubs of the same element rush in from the far end, each with the full stats of a normal Wind Fox of that wave."
+
+#. Yêu thú · Huyền Quy
+msgid "enemy.huyen_quy"
+msgstr "BOSS · Resists 50% of all debuffs. Earthquake (6s cooldown): rears up for 0.7s, then stomps; cracks spread across the field ahead for 180% ATK to every disciple in front (≤ 6.5). Dark Carapace (≤ 50% HP, 10s cooldown): takes 60% less damage for 4s."
+
+#. Yêu thú · Loài không có mô tả riêng
+msgid "enemy.default"
+msgstr "Demons spread across the field and target whoever stands foremost."
+
+# ==== Cây truyền thừa ====
+
+#. Cây truyền thừa · Nhập Môn
+msgid "tree.goc"
+msgstr "Root"
+
+#. Cây truyền thừa · Tịnh Khí
+msgid "tree.kim.thien_co"
+msgstr "Impure Qi cells (blanks) appear less often on the recruit board."
+
+#. Cây truyền thừa · Tam Tài Linh Ứng
+msgid "tree.tc.tam_tai"
+msgstr "When 3 or more lines hit at once (Three Powers), gain 8 spirit stones instead of 5."
+
+#. Cây truyền thừa · Hoàn Khí
+msgid "tree.tc.tap_hoan"
+msgstr "A missed recruit refunds 2 spirit stones."
+
+#. Cây truyền thừa · Tái Chuyển
+msgid "tree.tc.xoay_them"
+msgstr "1 extra Reroll each wave (redraws one cell on the board)."
+
+#. Cây truyền thừa · Đại Diễn
+msgid "tree.kim.dai_dien"
+msgstr "The first paid recruit each wave costs 20% less."
+
+#. Cây truyền thừa · Khí Vận Hanh Thông
+msgid "tree.tc.khi_van"
+msgstr "Fortune fills sooner: a single miss (instead of 2 in a row) guarantees the next recruit."
+
+#. Cây truyền thừa · Hoành Chuyển
+msgid "tree.tc.xoay_hang"
+msgstr "Reroll also changes the element on the cell's rim. Disciples recruited through that cell may have a different spirit root."
+
+#. Cây truyền thừa · Tịnh Khí II
+msgid "tree.tc.thien_co_2"
+msgstr "Impure Qi cells appear even less often. Stacks with Purified Qi."
+
+#. Cây truyền thừa · Tiên Tri
+msgid "tree.tc.xem_truoc"
+msgstr "Reveals which class the center cell of the next recruit will be."
+
+#. Cây truyền thừa · Chủ Môn
+msgid "tree.tc.chu_mon"
+msgstr "Each wave, before the first recruit, choose 1 favored class. It appears 30% more often on the board."
+
+#. Cây truyền thừa · Liên Hoàn
+msgid "tree.tc.combo"
+msgstr "Each recruit can cascade up to 3 times instead of 2."
+
+#. Cây truyền thừa · Nghịch Thiên Cải Mệnh
+msgid "tree.tc.cai_menh"
+msgstr "When a miss is just one cell short of a hit, gain 1 spirit force. Spend it to redraw a green-rimmed cell. Does not use a Reroll."
+
+#. Cây truyền thừa · Tụ Linh
+msgid "tree.tc.tu_linh"
+msgstr "After 3 misses in total (carried across waves), the next recruit is free and guarantees the middle row. Holding the center cell still costs its fee."
+
+#. Cây truyền thừa · Thiên Cơ
+msgid "tree.tc.thien_co"
+msgstr "Each recruit has a 30% chance to show a golden star cell. The first line hit through it gives a disciple one quality higher, up to Prodigy."
+
+#. Cây truyền thừa · Cơ Duyên
+msgid "tree.tc.co_duyen"
+msgstr "On a successful recruit, 20% chance to choose 1 of 2 skills for the highest-quality disciple just gained."
+
+#. Cây truyền thừa · Định Quẻ
+msgid "tree.tc.giu_cot"
+msgstr "You can hold the center cell for the next recruit. That recruit costs 5 more spirit stones."
+
+#. Cây truyền thừa · Thương Lộ
+msgid "tree.pt.lam_moi_re"
+msgstr "Refreshing the Market costs 1 less spirit stone."
+
+#. Cây truyền thừa · Càn Khôn Đại
+msgid "tree.pt.tui_dan"
+msgstr "The storage bag holds 1 more pill."
+
+#. Cây truyền thừa · Đan Thương
+msgid "tree.pt.ban_dan"
+msgstr "You can sell pills from the bag for half their price."
+
+#. Cây truyền thừa · Song Tu
+msgid "tree.moc.song_tu"
+msgstr "Start the run with 1 Marrow Cleansing Pill in the bag. It gives one disciple 1 cultivation."
+
+#. Cây truyền thừa · Tân Hoá
+msgid "tree.pt.lam_moi_free"
+msgstr "The first Market refresh each wave is free."
+
+#. Cây truyền thừa · Khách Quen
+msgid "tree.pt.khach_quen"
+msgstr "The first purchase each wave costs 2 fewer spirit stones."
+
+#. Cây truyền thừa · Ký Gửi
+msgid "tree.pt.giu_hang"
+msgstr "You can pin 1 unsold item to keep it for the next wave."
+
+#. Cây truyền thừa · Bảo Các
+msgid "tree.pt.hang_hiem"
+msgstr "The Mysterious Merchant offers Immortal and Divine relics more often."
+
+#. Cây truyền thừa · Thương Hội
+msgid "tree.pt.thuong_hoi"
+msgstr "Gain 1 more spirit stone at the end of each wave."
+
+#. Cây truyền thừa · Đại Thị
+msgid "tree.pt.o_hang"
+msgstr "The Pill Counter offers 1 more item."
+
+#. Cây truyền thừa · Tuyển Tú
+msgid "tree.pt.de_tu_khac"
+msgstr "The Market no longer offers relics for classes you do not have. The Mysterious Merchant always has at least 1 relic for a class on your team, if any remain."
+
+#. Cây truyền thừa · Vạn Bảo Lâu
+msgid "tree.pt.dai_thuong"
+msgstr "After slaying a boss, choose from 4 relics instead of 3."
+
+#. Cây truyền thừa · Pháp Bảo Các
+msgid "tree.pt.mo_phap_bao"
+msgstr "Adds items with permanent effects to the Market."
+
+#. Cây truyền thừa · Phù Lục Đường
+msgid "tree.pt.mo_bua_hiem"
+msgstr "Adds rare talismans to the Market."
+
+#. Cây truyền thừa · Đan Đỉnh Phòng
+msgid "tree.pt.mo_dan_hiem"
+msgstr "Adds rare pills to the Market."
+
+#. Cây truyền thừa · Luyện Thể
+msgid "tree.cc.luyen_the"
+msgstr "All disciples gain 3 max HP."
+
+#. Cây truyền thừa · Bàn Thạch
+msgid "tree.tho.ban_thach"
+msgstr "Body Cultivators gain 8 max HP. Below 30% HP, they take 10% less damage."
+
+#. Cây truyền thừa · Thiết Quyền
+msgid "tree.cc.the_cong"
+msgstr "Body Cultivators gain 1 ATK. Every 5 times a demon's attack costs them HP, they strike back for 100% ATK."
+
+#. Cây truyền thừa · Đồng Bì
+msgid "tree.cc.the_hp2"
+msgstr "Body Cultivators gain 8 max HP."
+
+#. Cây truyền thừa · Kim Cốt
+msgid "tree.cc.the_giap"
+msgstr "Body Cultivators take 5% less damage."
+
+#. Cây truyền thừa · Phong Nhận
+msgid "tree.hoa.phong_nhan"
+msgstr "Sword Cultivators gain 1 ATK."
+
+#. Cây truyền thừa · Kiếm Cốt
+msgid "tree.cc.kiem_hp"
+msgstr "Sword Cultivators gain 6 max HP. Whenever they slay a demon, they recover 3% of max HP."
+
+#. Cây truyền thừa · Tật Phong
+msgid "tree.cc.kiem_toc"
+msgstr "Sword Cultivators gain 8% attack speed. Consecutive basic attacks on the same demon add 3% attack speed each, up to 12%."
+
+#. Cây truyền thừa · Kiếm Khí Tung Hoành
+msgid "tree.cc.kiem_tam"
+msgstr "Sword Cultivators gain 0.5 tiles of range."
+
+#. Cây truyền thừa · Lôi Động
+msgid "tree.hoa.loi_dong"
+msgstr "Thunder Adepts' basic attacks slow demons by 10% more."
+
+#. Cây truyền thừa · Lôi Ấn Tâm
+msgid "tree.cc.loi_cong"
+msgstr "Thunder Adepts gain 1 ATK and deal 10% more damage to slowed demons."
+
+#. Cây truyền thừa · Lôi Thân
+msgid "tree.cc.loi_hp"
+msgstr "Thunder Adepts gain 6 max HP."
+
+#. Cây truyền thừa · Lôi Vực
+msgid "tree.cc.loi_tam"
+msgstr "Thunder Adepts gain 0.5 tiles of range."
+
+#. Cây truyền thừa · Thanh Tâm
+msgid "tree.thuy.thanh_tam"
+msgstr "Alchemists gain 1 healing."
+
+#. Cây truyền thừa · Ngọc Dịch
+msgid "tree.thuy.ngoc_dich"
+msgstr "Alchemists gain 2 healing. Excess healing becomes a shield, up to 15% of the target's max HP."
+
+#. Cây truyền thừa · Dược Thể
+msgid "tree.cc.dan_hp"
+msgstr "Alchemists gain 6 max HP."
+
+#. Cây truyền thừa · Tông Môn Hộ Thể
+msgid "tree.cc.ton_mon_hp"
+msgstr "All disciples gain 5% max HP. At the start of each battle, each gains a shield equal to 5% of max HP."
+
+#. Cây truyền thừa · Tông Môn Sát Khí
+msgid "tree.cc.ton_mon_cong"
+msgstr "The team deals 2% more damage for each different class on the field, up to 8%."
+
+#. Cây truyền thừa · Ngộ Tính
+msgid "tree.moc.ngo_tinh"
+msgstr "The first merge of the run grants 1 extra cultivation."
+
+#. Cây truyền thừa · Bác Lãm
+msgid "tree.cp.bang_chon"
+msgstr "When a disciple reaches Foundation Establishment, the choice includes 1 more passive."
+
+#. Cây truyền thừa · Ngũ Hành Tinh Thông
+msgid "tree.hoa.ngu_hanh_tinh_thong"
+msgstr "Attacking demons your element counters deals ×1.35 damage instead of ×1.3."
+
+#. Cây truyền thừa · Truyền: Thiết Sơn Kháo
+msgid "tree.cp.the_lk"
+msgstr "Newly recruited Body Cultivators may have the Iron Mountain Lean passive."
+
+#. Cây truyền thừa · Truyền: Phá Giáp Kiếm
+msgid "tree.cp.kiem_lk"
+msgstr "Newly recruited Sword Cultivators may have the Armor-Breaking Sword passive."
+
+#. Cây truyền thừa · Truyền: Lôi Hỏa Phù
+msgid "tree.cp.loi_lk"
+msgstr "Newly recruited Thunder Adepts may have the Thunderfire Talisman passive."
+
+#. Cây truyền thừa · Truyền: Diệu Đan Bạo Phát
+msgid "tree.cp.dan_lk"
+msgstr "Newly recruited Alchemists may have the Wondrous Pill Burst passive."
+
+#. Cây truyền thừa · Truyền: Hộ Pháp Kim Thân
+msgid "tree.cp.the_tc"
+msgstr "When a Body Cultivator reaches Foundation Establishment, the Golden Guardian Body passive can be offered."
+
+#. Cây truyền thừa · Truyền: Vạn Hoa Kiếm Trận
+msgid "tree.cp.kiem_tc"
+msgstr "When a Sword Cultivator reaches Foundation Establishment, the Myriad Blossom Sword Array passive can be offered."
+
+#. Cây truyền thừa · Truyền: Cửu Thiên Lôi Ngục
+msgid "tree.cp.loi_tc"
+msgstr "When a Thunder Adept reaches Foundation Establishment, the Nine Heavens Thunder Prison passive can be offered."
+
+#. Cây truyền thừa · Truyền: Bạo Khí Đan Hương
+msgid "tree.cp.dan_tc"
+msgstr "When an Alchemist reaches Foundation Establishment, the Raging Pill Incense passive can be offered."
+
+#. Cây truyền thừa · Tái Ngộ
+msgid "tree.cp.chon_lai"
+msgstr "Once per run, you can redraw the Foundation Establishment choices."
+
+#. Cây truyền thừa · Phần Thiên
+msgid "tree.hoa.phan_thien"
+msgstr "Demons slain by a countering element explode, dealing 6 damage to demons within 1 tile."
+
+#. Cây truyền thừa · Song Truyền
+msgid "tree.cp.hop_hai"
+msgstr "When merging two disciples of different classes, the receiver learns 2 passives."
+
+#. Cây truyền thừa · Thu Đồ
+msgid "tree.tm.them_de_tu"
+msgstr "Start the run with 1 more Qi Condensation disciple."
+
+#. Cây truyền thừa · Thiên Phú
+msgid "tree.moc.can_cot"
+msgstr "The first disciple of the run has a spirit root that counters the demons of wave 1."
+
+#. Cây truyền thừa · Chọn Truyền Nhân
+msgid "tree.tm.chon_mon"
+msgstr "You can choose the starting disciple's class on the main menu."
+
+#. Cây truyền thừa · Tiên Thiên
+msgid "tree.tm.tu_vi_khoi_dau"
+msgstr "Starting disciples have 1 more cultivation."
+
+#. Cây truyền thừa · Hoàn Nguyên
+msgid "tree.tm.phe_bo"
+msgstr "Dismissing a disciple gives 3 spirit stones per cultivation instead of 2. Higher quality still gives more."
+
+#. Cây truyền thừa · Kết Đan Đạo Quả
+msgid "tree.tm.ket_dan"
+msgstr "At the end of the run, each disciple who reached Core Formation gives 2 Dao Essence instead of 1."
+
+#. Cây truyền thừa · Truyền Công
+msgid "tree.tm.truyen_cong"
+msgstr "When dismissing a disciple with 3 or more cultivation, you can pass a third of it to the strongest same-class ally on the field instead of taking spirit stones."
+
+#. Cây truyền thừa · Tẩy Linh Căn
+msgid "tree.tm.doi_linh_can"
+msgstr "Once per wave, you can change the spirit root of 1 Qi Condensation disciple."
+
+#. Cây truyền thừa · Khuếch Sơn Môn
+msgid "tree.tm.khai_son_1"
+msgstr "1 more disciple can join the battle."
+
+#. Cây truyền thừa · Vạn Đồ Phong
+msgid "tree.tm.khai_son_2"
+msgstr "1 more disciple can join the battle. Stacks with Expanded Gates."
+
+#. Cây truyền thừa · Thiên Môn Vạn Đệ
+msgid "tree.tm.khai_son_3"
+msgstr "1 more disciple can join the battle. Stacks with the previous nodes, up to 10 disciples."
+
+#. Cây truyền thừa · Song Môn Khai Sơn
+msgid "tree.tm.song_khoi"
+msgstr "Start the run with 1 more Qi Condensation disciple. Stacks with New Pupil."
+
+#. Cây truyền thừa · Ngự Thú Tông
+msgid "tree.tm.mon_ngu_thu"
+msgstr "Unlocks the Beast Tamer class. Beast Tamers have a spirit fox that blocks demons and returns 5s after falling. Most of their skills summon an extra spirit fox for 5s."
+
+#. Cây truyền thừa · Trận Đạo Tông
+msgid "tree.tm.mon_tran"
+msgstr "Unlocks the Array Master class. Array Masters give 12% attack speed to self and allies within 2 tiles. Each skill use shields them for 6% of max HP."
+
+#. Cây truyền thừa · Khôi Lỗi Tông
+msgid "tree.tm.mon_khoi_loi"
+msgstr "Unlocks the Puppeteer class. Puppeteers control a wooden puppet that shoots demons from afar. Their skills build or empower puppets."
+
+#. Cây truyền thừa · Tụ Bảo
+msgid "tree.kim.tu_bao"
+msgstr "Start the run with 1 more spirit stone."
+
+#. Cây truyền thừa · Địa Mạch
+msgid "tree.tho.dia_mach"
+msgstr "+1 starting and maximum spirit veins. Spirit veins are the sect's life."
+
+#. Cây truyền thừa · Linh Khố
+msgid "tree.kim.linh_kho"
+msgstr "Gain 1 more spirit stone at the end of each wave. Stacks with Merchant Guild."
+
+#. Cây truyền thừa · Thanh Mộc Hộ Mạch
+msgid "tree.moc.tang_kinh_mo_rong"
+msgstr "+1 starting and maximum spirit veins. Stacks with Earth Veins."
+
+#. Cây truyền thừa · Hộ Sơn Trận
+msgid "tree.tho.ho_son_tran"
+msgstr "The first lost wave of the run costs only half the spirit veins."
+
+#. Cây truyền thừa · Tụ Bảo II
+msgid "tree.hs.tu_bao_2"
+msgstr "Start the run with 5 more spirit stones. Stacks with Treasure Gathering."
+
+#. Cây truyền thừa · Bại Trung Cầu Thắng
+msgid "tree.hs.chuoi_thua"
+msgstr "Each lost wave gives 3 more consolation spirit stones."
+
+#. Cây truyền thừa · Hồi Nguyên
+msgid "tree.thuy.hoi_nguyen"
+msgstr "Alchemists heal allies below 30% HP for double."
+
+#. Cây truyền thừa · Hộ Sơn Đại Trận
+msgid "tree.hs.ho_son_2"
+msgstr "After winning waves 10 and 20, Mountain Guard Array can trigger one more time."
+
+#. Cây truyền thừa · Sinh Lợi
+msgid "tree.hs.lai"
+msgstr "At the end of each wave, gain 1 more spirit stone for every 20 held, up to 2."
+
+#. Cây truyền thừa · Trảm Yêu Hồi Mạch
+msgid "tree.hs.hoi_mach_boss"
+msgstr "Winning a boss wave restores 2 spirit veins."
+
+#. Cây truyền thừa · Bất Diệt Đan
+msgid "tree.thuy.bat_diet_dan"
+msgstr "In each battle, the first disciple to fall revives with 30% HP."
+
+#. Cây truyền thừa · Trấn Sơn Chi Bảo
+msgid "tree.tho.tran_son_chi_bao"
+msgstr "Start the run with 1 random Spirit relic."
+
+#. Cây truyền thừa · Đạo Tâm
+msgid "tree.hs.dao_van"
+msgstr "Each of the first 2 bosses slain gives 1 more Dao Essence. Winning the run gives 2 more."
+
+#. Cây truyền thừa · Nhất Tự Trường Xà
+msgid "tree.tp.line"
+msgstr "When 3 disciples stand in the same row, neighbors at most 1.3 tiles apart, all 3 gain 10% attack speed."
+
+#. Cây truyền thừa · Tam Tài Trận
+msgid "tree.tp.triangle"
+msgstr "When 3 disciples form a triangle with sides of 0.6 to 1.6 tiles, all 3 take 10% less damage."
+
+#. Cây truyền thừa · Tứ Tượng Trận
+msgid "tree.tp.square"
+msgstr "When 4 disciples stand at the corners of a rectangle with sides of 0.6 to 1.6 tiles, each gains a shield equal to 12% of max HP at the start of battle."
+
+#. Cây truyền thừa · Ngũ Hành Trận
+msgid "tree.tp.elements"
+msgstr "When all 5 elements are on the field, the team deals 12% more damage."
+
+#. Cây truyền thừa · Hộ Tâm Trận
+msgid "tree.tp.heart"
+msgstr "When a disciple has allies on all 4 sides within 1.3 tiles, the one in the middle takes 20% less damage."
+
+#. Cây truyền thừa · Phong Lôi Trận
+msgid "tree.tp.wind"
+msgstr "When a Thunder Adept stands behind a Body Cultivator, in the same row and at most 1.6 tiles away, the Thunder Adept's basic attacks slow demons by 10% more."
+
+#. Cây truyền thừa · Kiếm Trận
+msgid "tree.tp.swords"
+msgstr "When 3 Sword Cultivators stand at most 1.3 tiles apart, each fires a sword wave at the nearest demon every 4s for 60% ATK."
+
+#. Cây truyền thừa · Bát Quái Đại Trận
+msgid "tree.tp.bagua"
+msgstr "In the Team tab, choose an active formation to make it 50% more effective."
+
+#. Cây truyền thừa · Chân Truyền Đệ Tử
+msgid "tree.tm.heir"
+msgstr "During preparation, choose 1 disciple as Heir. The Heir gains 15% max HP and ATK."
+
+#. Cây truyền thừa · Tông Môn Tinh Nhuệ
+msgid "tree.tm.elite"
+msgstr "If at most 6 disciples join the battle, the team gains 20% max HP and ATK."
+
+#. Cây truyền thừa · Thiên Cơ Thương Đạo
+msgid "tree.ch.trade"
+msgstr "Each missed recruit makes the next purchase 1 spirit stone cheaper. Stacks up to 3, minimum price 1."
+
+#. Cây truyền thừa · Kim Đan Đại Đạo
+msgid "tree.ch.alchemy"
+msgstr "Each pill used gives the team 1% max HP for the rest of the run, up to 5%."
+
+#. Cây truyền thừa · Thể Pháp Song Tu
+msgid "tree.ch.body"
+msgstr "Each disciple gains 3% max HP per passive learned."
+
+#. Cây truyền thừa · Vạn Pháp Truyền Thừa
+msgid "tree.ch.inherit"
+msgstr "Every 3rd disciple to join learns an extra passive from a same-class ally on the team, if any."
+
+#. Cây truyền thừa · Tông Môn Đại Trận
+msgid "tree.ch.master"
+msgstr "Formations that include the Heir are 20% more effective."
+
+#. Cây truyền thừa · Bất Phá Sơn Hà
+msgid "tree.ch.fortress"
+msgstr "At the start of battle, each active formation gives the team a shield equal to 2% of max HP, up to 8% in total."
+
+#. Cây truyền thừa · Nghịch Thiên Tục Mạch
+msgid "tree.ch.defy"
+msgstr "Slaying each of the first 2 bosses gives 1 maximum spirit vein and restores 1."
+
+#. Cây truyền thừa · Thiên Đạo Luân Hồi
+msgid "tree.ch.cycle"
+msgstr "After slaying a boss, the next wave has 1 extra Reroll."
+
+#. Cây truyền thừa · Công Pháp Tiến Hóa
+msgid "tree.cp.evolve"
+msgstr "Each disciple at Foundation Establishment or above can choose 1 passive to evolve for the rest of the run. It becomes 25% stronger and the disciple gains an extra class trait."
+
+# ==== Kiếp nạn ====
+
+#. Kiếp nạn · Huyết Kiếp
+msgid "trial.kn.blood"
+msgstr "Demons have 25% more HP."
+
+#. Kiếp nạn · Sát Kiếp
+msgid "trial.kn.wrath"
+msgstr "Demons deal 20% more damage."
+
+#. Kiếp nạn · Bần Kiếp
+msgid "trial.kn.poverty"
+msgstr "End-of-wave spirit stones and interest are reduced by 20%."
+
+#. Kiếp nạn · Tán Linh Kiếp
+msgid "trial.kn.veins"
+msgstr "Starting and maximum spirit veins are reduced by 30%."
+
+#. Kiếp nạn · Thiên Lôi Kiếp
+msgid "trial.kn.storm"
+msgstr "Every 6s, lightning strikes an area marked 1s in advance, removing 12% of max HP."
+
+#. Kiếp nạn · Vô Đan Kiếp
+msgid "trial.kn.pills"
+msgstr "Pills cannot be used. Disciples with enough cultivation break through without pills."
+
+#. Kiếp nạn · Cô Đạo Kiếp
+msgid "trial.kn.alone"
+msgstr "At most 5 disciples can join the battle."
+
+#. Kiếp nạn · Vạn Kiếp
+msgid "trial.kn.boss"
+msgstr "Bosses have variants and new moves. Requires Soul Transformation."
+
+#. Kiếp nạn · Câu nối sau luật kiếp nạn trên cây
+msgid "trial.reward"
+msgstr "Enable before a run to gain {pct}% more Dao Essence."
+
+# ==== Nhánh cây ====
+
+#. Nhánh cây · Thiên Cơ
+msgid "tree_region.thien_co"
+msgstr "Recruit board"
+
+#. Nhánh cây · Phường Thị
+msgid "tree_region.phuong_thi"
+msgstr "Goods · storage bag"
+
+#. Nhánh cây · Căn Cốt
+msgid "tree_region.can_cot"
+msgstr "Class stats"
+
+#. Nhánh cây · Công Pháp
+msgid "tree_region.cong_phap"
+msgstr "Passives · counters"
+
+#. Nhánh cây · Tông Môn
+msgid "tree_region.tong_mon"
+msgstr "Starting disciples · characters"
+
+#. Nhánh cây · Trận Pháp
+msgid "tree_region.tran_phap"
+msgstr "Battle formations"
+
+#. Nhánh cây · Hộ Sơn
+msgid "tree_region.ho_son"
+msgstr "Resources · survival"
+
+#. Nhánh cây · Kiếp Nạn
+msgid "tree_region.kiep_nan"
+msgstr "Difficulty"
+
+# ==== Cổ vật ====
+
+#. Cổ vật · Bích Tiêu Kiếm
+msgid "item.kiem_y_phu"
+msgstr "Sword Cultivators attack 10% faster."
+
+#. Cổ vật · Kim Cang Xử
+msgid "item.kim_cang_phu"
+msgstr "Body Cultivators gain 12% max HP."
+
+#. Cổ vật · Lôi Ấn
+msgid "item.loi_an"
+msgstr "Thunder Adepts gain 0.5 tiles of range."
+
+#. Cổ vật · Ngọc Liên Đài
+msgid "item.dan_huong_phu"
+msgstr "Alchemists heal allies for 15% more."
+
+#. Cổ vật · Tụ Linh Trận
+msgid "item.tu_linh_tran"
+msgstr "Gain 3 more spirit stones at the end of each wave."
+
+#. Cổ vật · Luyện Hư Đỉnh
+msgid "item.luyen_hu_dinh"
+msgstr "A single missed recruit (instead of 2 in a row) guarantees the next one."
+
+#. Cổ vật · Huyền Thiết Lệnh
+msgid "item.huyen_thiet_lenh"
+msgstr "The team gains 8% ATK."
+
+#. Cổ vật · Thanh Mộc Tâm
+msgid "item.thanh_moc_tam"
+msgstr "The team gains 10% max HP."
+
+#. Cổ vật · Bát Quái La Bàn
+msgid "item.bat_quai_la_ban"
+msgstr "Recruiting costs 20% less."
+
+#. Cổ vật · Bạch Ngọc Hồ
+msgid "item.linh_thu_phu"
+msgstr "Beast Tamers gain 10% ATK."
+
+#. Cổ vật · Trận Kỳ
+msgid "item.tran_ky"
+msgstr "Array Masters gain 12% max HP."
+
+#. Cổ vật · Hỗn Thiên Nghi
+msgid "item.co_quan_phu"
+msgstr "Puppeteers attack 10% faster."
+
+#. Cổ vật · Ngũ Đế Tiền
+msgid "item.ngu_de_tien"
+msgstr "Gain 2 more spirit stones at the end of each wave."
+
+#. Cổ vật · Thiết Giáp Phiến
+msgid "item.thiet_giap_phien"
+msgstr "The team gains 5% max HP."
+
+#. Cổ vật · Phong Hành Ngọc
+msgid "item.phong_hanh_ngoc"
+msgstr "The team attacks 5% faster."
+
+#. Cổ vật · Ngũ Hành Châu
+msgid "item.ngu_hanh_chau"
+msgstr "Attacking demons your element counters deals 12% more damage."
+
+#. Cổ vật · Tịnh Tâm Hương
+msgid "item.tinh_tam_huong"
+msgstr "The team's skill cooldowns are 10% shorter."
+
+#. Cổ vật · Hộ Sơn Đại Trận
+msgid "item.ho_son_dai_tran"
+msgstr "Each lost wave costs 1 fewer spirit vein (at least 1)."
+
+#. Cổ vật · Tụ Bảo Bồn
+msgid "item.tu_bao_bon"
+msgstr "At the end of each wave, gain 1 more spirit stone for every 15 held, up to 5."
+
+#. Cổ vật · Ngọc Tịnh Bình
+msgid "item.ngoc_tinh_binh"
+msgstr "Berserk Pill and Body Guard Pill last 1 more battle."
+
+#. Cổ vật · Chiêu Hiền Lệnh
+msgid "item.chieu_hien_lenh"
+msgstr "1 more disciple can join the battle, up to 10."
+
+#. Cổ vật · Kết Đan Bảo Lục
+msgid "item.ket_dan_bao_luc"
+msgstr "Core Formation disciples gain 12% ATK and max HP."
+
+#. Cổ vật · Huyết Ngọc Bội
+msgid "item.huyet_ngoc_boi"
+msgstr "Each basic attack heals the attacker for 3% of damage dealt."
+
+#. Cổ vật · Thiên Lôi Chung
+msgid "item.thien_loi_chung"
+msgstr "The team's skills deal 12% more damage."
+
+#. Cổ vật · Vạn Lý Sơn Hà Đồ
+msgid "item.van_ly_phu_do"
+msgstr "Newly recruited disciples have 1 more cultivation."
+
+#. Cổ vật · Thiết Kỳ Lân
+msgid "item.thiet_ky_lan"
+msgstr "Body Cultivators and Array Masters take 10% less damage."
+
+#. Cổ vật · Thái Cực Đồ
+msgid "item.thai_cuc_do"
+msgstr "With all 5 elements in battle, the team gains 15% ATK and max HP."
+
+#. Cổ vật · Phá Quân Kiếm
+msgid "item.pha_quan_kiem"
+msgstr "In each battle, each disciple's first basic attack deals triple damage."
+
+#. Cổ vật · Kim Đan Lô
+msgid "item.kim_dan_lo"
+msgstr "Whenever a wave is won, the disciple with the lowest cultivation (not at Peak) gains 1 cultivation."
+
+#. Cổ vật · Cửu Thiên Tháp
+msgid "item.cuu_thien_thap"
+msgstr "The team deals 20% more damage to bosses."
+
+#. Cổ vật · Hỗn Độn Chung
+msgid "item.hon_don_chung"
+msgstr "In each battle, each disciple revives with 30% HP the first time they fall."
+
+#. Cổ vật · Bàn Cổ Phủ
+msgid "item.ban_co_phu"
+msgstr "Percentage effects of other relics are 25% stronger (resonance not included)."
+
+# ==== Cổ vật: cặp cộng hưởng ====
+
+#. Cổ vật: cặp cộng hưởng · Tài Nguyên Quảng Tiến
+msgid "relic_pair.tai_nguyen"
+msgstr "Maximum interest per wave is raised by 3 spirit stones."
+
+#. Cổ vật: cặp cộng hưởng · Cương Nhu Tương Tế
+msgid "relic_pair.cuong_nhu"
+msgstr "The team gains 5% more ATK and max HP."
+
+#. Cổ vật: cặp cộng hưởng · Kiếm Phong
+msgid "relic_pair.kiem_phong"
+msgstr "Sword Cultivators gain 8% ATK."
+
+#. Cổ vật: cặp cộng hưởng · Kim Thân
+msgid "relic_pair.kim_than"
+msgstr "Body Cultivators take 6% less damage."
+
+#. Cổ vật: cặp cộng hưởng · Lôi Động Cửu Thiên
+msgid "relic_pair.loi_dong"
+msgstr "Thunder Adepts' skill cooldown is 1s shorter."
+
+#. Cổ vật: cặp cộng hưởng · Đan Đạo
+msgid "relic_pair.dan_dao"
+msgstr "Berserk Pill and Body Guard Pill are 10% stronger."
+
+#. Cổ vật: cặp cộng hưởng · Thú Trận
+msgid "relic_pair.thu_tran"
+msgstr "Beast Tamers and Array Masters gain 6% ATK and max HP."
+
+#. Cổ vật: cặp cộng hưởng · Thiên Cơ
+msgid "relic_pair.thien_co"
+msgstr "1 extra Reroll each wave."
+
+#. Cổ vật: cặp cộng hưởng · Định Mệnh
+msgid "relic_pair.dinh_menh"
+msgstr "Recruiting costs a further 10% less."
+
+#. Cổ vật: cặp cộng hưởng · Ngũ Hành Luân Chuyển
+msgid "relic_pair.luan_chuyen"
+msgstr "Attacking demons your element counters deals a further 8% more damage."
+
+#. Cổ vật: cặp cộng hưởng · Tâm Lôi
+msgid "relic_pair.tam_loi"
+msgstr "The team's skill cooldowns are a further 5% shorter."
+
+#. Cổ vật: cặp cộng hưởng · Đan Thành
+msgid "relic_pair.dan_thanh"
+msgstr "Golden Core Furnace gives cultivation to 2 disciples instead of 1."
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.active"
+msgstr "✦ Resonating with {item} ({pair}):"
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.possible"
+msgstr "Resonates if you also have {item} ({pair}):"
+
+#. Cổ vật: cặp cộng hưởng
+msgid "relic_tip.hidden"
+msgstr "Resonance: ??? ({n} pairs undiscovered)\nOwning a matching pair of relics grants an extra effect"
+
+# ==== Đan, bùa, đệ tử ====
+
+#. Đan, bùa, đệ tử · Cuồng Phong Phù
+msgid "item.cuong_phong_phu"
+msgstr "The team attacks 25% faster for 2 battles."
+
+#. Đan, bùa, đệ tử · Huyết Chiến Phù
+msgid "item.huyet_chien_phu"
+msgstr "The team gains 30% ATK for 2 battles."
+
+#. Đan, bùa, đệ tử · Tụ Khí Phù
+msgid "item.tu_khi_phu"
+msgstr "For the next 3 recruits, Impure Qi cells appear less than half as often."
+
+#. Đan, bùa, đệ tử · Nhất Môn Phù
+msgid "item.nhat_mon_phu"
+msgstr "For the next 3 recruits, the class written on the talisman appears twice as often."
+
+#. Đan, bùa, đệ tử · Hồi Linh Đan
+msgid "item.hoi_linh_dan"
+msgstr "Restores 2 spirit veins (the sect's life)."
+
+#. Đan, bùa, đệ tử · Tẩy Tủy Đan
+msgid "item.tay_tuy_dan"
+msgstr "The selected disciple gains 1 cultivation."
+
+#. Đan, bùa, đệ tử · Trúc Cơ Đan
+msgid "item.truc_co_dan"
+msgstr "Lets a Peak Qi Condensation disciple break through to Foundation Establishment."
+
+#. Đan, bùa, đệ tử · Kết Đan Đan
+msgid "item.ket_dan_dan"
+msgstr "Lets a Peak Foundation Establishment disciple break through to Core Formation."
+
+#. Đan, bùa, đệ tử · Cuồng Bạo Đan
+msgid "item.cuong_bao_dan"
+msgstr "The team gains 30% ATK in the next battle."
+
+#. Đan, bùa, đệ tử · Hộ Thể Đan
+msgid "item.ho_the_dan"
+msgstr "The team gains 30% max HP in the next battle."
+
+#. Đan, bùa, đệ tử · Dịch Cân Đan
+msgid "item.dich_can_dan"
+msgstr "The selected disciple gains 2 cultivation, up to Peak."
+
+#. Đan, bùa, đệ tử · Đại Hồi Linh Đan
+msgid "item.dai_hoi_linh_dan"
+msgstr "Restores 4 spirit veins (the sect's life)."
+
+#. Đan, bùa, đệ tử · Thượng phẩm Cuồng Bạo Đan
+msgid "item.cuong_bao_dan_thuong"
+msgstr "The team gains 50% ATK in the next battle."
+
+#. Đan, bùa, đệ tử · Thượng phẩm Hộ Thể Đan
+msgid "item.ho_the_dan_thuong"
+msgstr "The team gains 50% max HP in the next battle."
+
+#. Đan, bùa, đệ tử · Cửu Chuyển Kim Đan
+msgid "item.cuu_chuyen_dan"
+msgstr "The selected disciple gains 3 cultivation, up to Peak."
+
+#. Đan, bùa, đệ tử · Đệ tử Luyện Khí
+msgid "item.de_tu_luyen_khi"
+msgstr "Immediately gain 1 disciple with 1 cultivation."
+
+#. Đan, bùa, đệ tử · Đệ tử tu vi 3
+msgid "item.de_tu_tu_vi_3"
+msgstr "Immediately gain 1 disciple with 3 cultivation."
+
+# ==== Đại Đạo ====
+
+#. Đại Đạo · Thiên Cơ Đạo
+msgid "way.fate"
+msgstr "2 more Rerolls each wave · Recruit cost +20%"
+
+#. Đại Đạo · Thương Đạo
+msgid "way.trade"
+msgstr "Prices −30% · Wave rewards −20%"
+
+#. Đại Đạo · Bá Thể Đạo
+msgid "way.body"
+msgstr "HP +40% · Attack and basic healing speed −15%"
+
+#. Đại Đạo · Vạn Pháp Đạo
+msgid "way.arts"
+msgstr "1 more innate passive · Breakthroughs need 1 more cultivation"
+
+#. Đại Đạo · Độc Tôn Đạo
+msgid "way.one"
+msgstr "Heir +100% HP and ATK · At most 5 disciples"
+
+#. Đại Đạo · Trận Đạo
+msgid "way.array"
+msgstr "Formation effects +80% · −15% ATK outside formations"
+
+#. Đại Đạo · Trường Sinh Đạo
+msgid "way.life"
+msgstr "Victory restores 1 spirit vein · Wave rewards and interest −25%"
+
+#. Đại Đạo · Tu La Đạo
+msgid "way.war"
+msgstr "ATK +40% · Spirit veins cannot be restored"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.fate"
+msgstr "Misses refund 2 more spirit stones"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.trade"
+msgstr "First purchase each wave costs 2 less"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.body"
+msgstr "The whole team gains 10 HP"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.arts"
+msgstr "1 more passive to choose from"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.one"
+msgstr "Heir gains 25% more HP and ATK"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.array"
+msgstr "Formations are 20 percentage points stronger"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.life"
+msgstr "Starting and maximum spirit veins +2"
+
+#. Đại Đạo · Biến thể
+msgid "way_variant.war"
+msgstr "The whole team gains 10% ATK"
+
+# ==== Tên · Ngũ hành ====
+
+#. Tên · Ngũ hành
+msgid "name.el.kim"
+msgstr "Metal"
+
+#. Tên · Ngũ hành
+msgid "name.el.moc"
+msgstr "Wood"
+
+#. Tên · Ngũ hành
+msgid "name.el.thuy"
+msgstr "Water"
+
+#. Tên · Ngũ hành
+msgid "name.el.hoa"
+msgstr "Fire"
+
+#. Tên · Ngũ hành
+msgid "name.el.tho"
+msgstr "Earth"
+
+# ==== Tên · Môn phái ====
+
+#. Tên · Môn phái
+msgid "name.sect.thu"
+msgstr "Beast Tamer"
+
+#. Tên · Môn phái
+msgid "name.sect.tran"
+msgstr "Array Master"
+
+#. Tên · Môn phái
+msgid "name.sect.khoi"
+msgstr "Puppeteer"
+
+#. Tên · Môn phái
+msgid "name.sect.the"
+msgstr "Body Cultivator"
+
+#. Tên · Môn phái
+msgid "name.sect.kiem"
+msgstr "Sword Cultivator"
+
+#. Tên · Môn phái
+msgid "name.sect.loi"
+msgstr "Thunder Adept"
+
+#. Tên · Môn phái
+msgid "name.sect.dan"
+msgstr "Alchemist"
+
+# ==== Tên · Môn phái · Tên ngắn ====
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.thu"
+msgstr "Beast"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.tran"
+msgstr "Array"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.khoi"
+msgstr "Puppet"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.the"
+msgstr "Body"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.kiem"
+msgstr "Sword"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.loi"
+msgstr "Thunder"
+
+#. Tên · Môn phái · Tên ngắn
+msgid "name.sect_short.dan"
+msgstr "Pill"
+
+# ==== Tên · Ô trống trên bàn chiêu mộ ====
+
+#. Tên · Ô trống trên bàn chiêu mộ
+msgid "name.sym.tap"
+msgstr "Impure Qi"
+
+# ==== Tên · Cảnh giới ====
+
+#. Tên · Cảnh giới
+msgid "name.realm.0"
+msgstr "Qi Condensation"
+
+#. Tên · Cảnh giới
+msgid "name.realm.1"
+msgstr "Foundation Establishment"
+
+#. Tên · Cảnh giới
+msgid "name.realm.2"
+msgstr "Core Formation"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.0"
+msgstr "Qi"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.1"
+msgstr "Foundation"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.2"
+msgstr "Core"
+
+# ==== Tên · Phẩm chất đệ tử ====
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.0"
+msgstr "Outer"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.1"
+msgstr "Inner"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.2"
+msgstr "Core"
+
+#. Tên · Phẩm chất đệ tử
+msgid "name.quality.3"
+msgstr "Prodigy"
+
+# ==== Tên · Phẩm cổ vật ====
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.0"
+msgstr "Mortal"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.1"
+msgstr "Spirit"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.2"
+msgstr "Immortal"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.3"
+msgstr "Divine"
+
+#. Tên · Phẩm cổ vật
+msgid "name.tier.4"
+msgstr "Primordial"
+
+# ==== Tên · Tuyệt kĩ ====
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.thu_hong"
+msgstr "Myriad Beast Stampede"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.linh_khe"
+msgstr "Taming"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.ho_anh"
+msgstr "Soul-Chasing Fox Shadow"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.an_hon"
+msgstr "Spirit Fox Soul Mark"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.hop_nhat"
+msgstr "Man-Beast Fusion"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.thu.phe_linh"
+msgstr "Spirit Devour"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.phong_an"
+msgstr "Sealing Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.cam_lo"
+msgstr "Sweet Dew Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.tran.huyen_mon"
+msgstr "Mystic Gate Lock"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.thien_ti"
+msgstr "Ironclad Guard"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.lien_no"
+msgstr "Repeating Crossbow Puppet"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.co_quan"
+msgstr "Mechanism Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.khien_hon"
+msgstr "Soul-Pulling Threads"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.the_menh"
+msgstr "Substitute Puppet"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.khoi.bao_liet"
+msgstr "Exploding Puppet"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.su_tu_hong"
+msgstr "Lion's Roar"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.minh_vuong"
+msgstr "Immovable Wisdom King"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.the.khang_long"
+msgstr "Dragon Claw"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.luu_tinh"
+msgstr "Meteor Sword"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.dai_canh"
+msgstr "Great Geng Sword Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.kiem.luc_mach"
+msgstr "Six Meridians Sword"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.tich_ta"
+msgstr "Evil-Warding Thunder"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.loi_tran"
+msgstr "Thunder Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.loi.ngu_loi"
+msgstr "Thunder Command Art"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.dai_hoan"
+msgstr "Great Restoration Pill"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.tu_linh"
+msgstr "Spirit Gathering Array"
+
+#. Tên · Tuyệt kĩ
+msgid "name.skill.dan.nhuyen_can"
+msgstr "Sinew-Softening Powder"
+
+# ==== Tên · Tuyệt kĩ đã Hoá ====
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.thu_hong"
+msgstr "Homage of All Beasts"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.linh_khe"
+msgstr "True Beast Seal"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.ho_anh"
+msgstr "Nine-Tailed Pursuit"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.an_hon"
+msgstr "Soul-Hunting Mark"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.hop_nhat"
+msgstr "Beast Soul Unbound"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.thu.phe_linh"
+msgstr "Heaven-Swallowing Devour"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.phong_an"
+msgstr "Essence-Draining Array"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.cam_lo"
+msgstr "Life-Death Reversal"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.tran.huyen_mon"
+msgstr "Eight Gates Seal"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.thien_ti"
+msgstr "Dark Armor Divine Guard"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.lien_no"
+msgstr "Cloud-Piercing Crossbow"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.co_quan"
+msgstr "Grand Heavenly Mechanism"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.khien_hon"
+msgstr "Fate-Severing Threads"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.the_menh"
+msgstr "Substitute's Backlash"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.khoi.bao_liet"
+msgstr "Chain Cluster Puppets"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.su_tu_hong"
+msgstr "Roar of Three Realms"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.minh_vuong"
+msgstr "Wisdom King's Reprisal"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.the.khang_long"
+msgstr "Dragon March"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.luu_tinh"
+msgstr "Meteor Rain"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.dai_canh"
+msgstr "Shifting Sword Array"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.kiem.luc_mach"
+msgstr "Six Meridians as One"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.tich_ta"
+msgstr "Spreading Thunder Net"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.loi_tran"
+msgstr "Magnetic Thunder Array"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.loi.ngu_loi"
+msgstr "Twin Thunder"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.dai_hoan"
+msgstr "Flowing Restoration"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.tu_linh"
+msgstr "Retaliating Spirit Array"
+
+#. Tên · Tuyệt kĩ đã Hoá
+msgid "name.hoa.dan.nhuyen_can"
+msgstr "Bone-Eroding Powder"
+
+# ==== Tên · Thẻ Tăng lực ====
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.lv"
+msgstr "Level Up"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.cd"
+msgstr "Swift Casting"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.pow"
+msgstr "Might"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.first_power"
+msgstr "Head Start"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.area"
+msgstr "Wide Reach"
+
+#. Tên · Thẻ Tăng lực
+msgid "name.buff.crit"
+msgstr "Outburst"
+
+# ==== Tên · Bị động ====
+
+#. Tên · Bị động
+msgid "name.passive.thu.linh_tuc"
+msgstr "Spirit Breath"
+
+#. Tên · Bị động
+msgid "name.passive.thu.liep_nha"
+msgstr "Hunting Fang"
+
+#. Tên · Bị động
+msgid "name.passive.thu.doc_trao"
+msgstr "Poison Claw"
+
+#. Tên · Bị động
+msgid "name.passive.thu.huyet_khe"
+msgstr "Blood Pact"
+
+#. Tên · Bị động
+msgid "name.passive.thu.bay_dan"
+msgstr "Pack Bond"
+
+#. Tên · Bị động
+msgid "name.passive.thu.thu_tinh"
+msgstr "Wild Nature"
+
+#. Tên · Bị động
+msgid "name.passive.tran.ho_phu"
+msgstr "Guardian Talisman"
+
+#. Tên · Bị động
+msgid "name.passive.tran.dinh_an"
+msgstr "Stilling Seal"
+
+#. Tên · Bị động
+msgid "name.passive.tran.lien_hoan"
+msgstr "Chained Seals"
+
+#. Tên · Bị động
+msgid "name.passive.tran.sinh_khi"
+msgstr "Vitality Array"
+
+#. Tên · Bị động
+msgid "name.passive.tran.tran_nhan"
+msgstr "Array Eye"
+
+#. Tên · Bị động
+msgid "name.passive.tran.phuc_hy"
+msgstr "Fuxi Seal"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.phi_luan"
+msgstr "Flying Wheel"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.thiet_xuyen"
+msgstr "Iron Piercer"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.gai_dong"
+msgstr "Bronze Thorns"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.lien_kich"
+msgstr "Combo Strike"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.hoa_duoc"
+msgstr "Fire Powder"
+
+#. Tên · Bị động
+msgid "name.passive.khoi.xao_thu"
+msgstr "Deft Hands"
+
+#. Tên · Bị động
+msgid "name.passive.the.a"
+msgstr "Indestructible Body"
+
+#. Tên · Bị động
+msgid "name.passive.the.b"
+msgstr "Golden Bell Shield"
+
+#. Tên · Bị động
+msgid "name.passive.the.thiet_bo"
+msgstr "Iron Shirt"
+
+#. Tên · Bị động
+msgid "name.passive.the.long_tuong"
+msgstr "Dragon-Elephant Prajna Art"
+
+#. Tên · Bị động
+msgid "name.passive.the.dich_can"
+msgstr "Sinew-Changing Scripture"
+
+#. Tên · Bị động
+msgid "name.passive.the.phuc_ma"
+msgstr "Vajra Demon-Subduing Art"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.a"
+msgstr "One Sword Break"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.b"
+msgstr "Split Light Sword"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.doc_co"
+msgstr "Nine Swords of Dugu"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.thanh_lien"
+msgstr "Azure Lotus Sword Song"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.lang_ba"
+msgstr "Wave-Treading Steps"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.tru_tien"
+msgstr "Immortal-Slaying Intent"
+
+#. Tên · Bị động
+msgid "name.passive.loi.a"
+msgstr "Immobilizing Talisman"
+
+#. Tên · Bị động
+msgid "name.passive.loi.b"
+msgstr "Five Thunders Orthodoxy"
+
+#. Tên · Bị động
+msgid "name.passive.loi.tu_tieu"
+msgstr "Purple Firmament Thunder"
+
+#. Tên · Bị động
+msgid "name.passive.loi.oanh_dinh"
+msgstr "Five Thunders Strike"
+
+#. Tên · Bị động
+msgid "name.passive.loi.dan_loi"
+msgstr "Thunder Guiding Art"
+
+#. Tên · Bị động
+msgid "name.passive.loi.ho_the"
+msgstr "Palm Thunder"
+
+#. Tên · Bị động
+msgid "name.passive.dan.a"
+msgstr "Rejuvenation Pill"
+
+#. Tên · Bị động
+msgid "name.passive.dan.doc_dan"
+msgstr "Wood Spirit Poison Pill"
+
+#. Tên · Bị động
+msgid "name.passive.dan.bo_de"
+msgstr "Jade Dew Elixir"
+
+#. Tên · Bị động
+msgid "name.passive.dan.b"
+msgstr "Heart Guard Pill"
+
+#. Tên · Bị động
+msgid "name.passive.dan.hoa_huong"
+msgstr "Hundred Flowers Incense"
+
+#. Tên · Bị động
+msgid "name.passive.dan.bach_thao"
+msgstr "Hundred Herbs Art"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.kim"
+msgstr "Geng Metal Divine Light"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.moc"
+msgstr "Yi Wood Longevity"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.thuy"
+msgstr "Gui Water Dark Ice"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.hoa"
+msgstr "Li Fire Divine Art"
+
+#. Tên · Bị động
+msgid "name.passive.hanh.tho"
+msgstr "Deep Earth Bedrock"
+
+#. Tên · Bị động
+msgid "name.passive.the.thiet_son"
+msgstr "Iron Mountain Lean"
+
+#. Tên · Bị động
+msgid "name.passive.the.ho_phap"
+msgstr "Golden Guardian Body"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.pha_giap"
+msgstr "Armor-Breaking Sword"
+
+#. Tên · Bị động
+msgid "name.passive.kiem.van_hoa"
+msgstr "Myriad Blossom Sword Array"
+
+#. Tên · Bị động
+msgid "name.passive.loi.loi_hoa"
+msgstr "Thunderfire Talisman"
+
+#. Tên · Bị động
+msgid "name.passive.loi.loi_nguc"
+msgstr "Nine Heavens Thunder Prison"
+
+#. Tên · Bị động
+msgid "name.passive.dan.dieu_dan"
+msgstr "Wondrous Pill Burst"
+
+#. Tên · Bị động
+msgid "name.passive.dan.kim_dan"
+msgstr "Raging Pill Incense"
+
+# ==== Tên · Thần thông ====
+
+#. Tên · Thần thông
+msgid "name.ult.than_thu"
+msgstr "Divine Beast Descent"
+
+#. Tên · Thần thông
+msgid "name.ult.bach_ho"
+msgstr "White Fox Guardian"
+
+#. Tên · Thần thông
+msgid "name.ult.da_liep"
+msgstr "Night Hunt"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_can"
+msgstr "Heavenly Dipper Array"
+
+#. Tên · Thần thông
+msgid "name.ult.dia_phuc"
+msgstr "Earthbind Array"
+
+#. Tên · Thần thông
+msgid "name.ult.sinh_mon"
+msgstr "Gate of Life Array"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_co_no"
+msgstr "Heavenly Crossbow"
+
+#. Tên · Thần thông
+msgid "name.ult.dong_giap"
+msgstr "Bronze Armor Guard"
+
+#. Tên · Thần thông
+msgid "name.ult.pha_quan"
+msgstr "Army-Breaking Cannon"
+
+#. Tên · Thần thông
+msgid "name.ult.kim_than"
+msgstr "Undying Golden Body"
+
+#. Tên · Thần thông
+msgid "name.ult.ban_thach"
+msgstr "Earth-Suppressing Bedrock"
+
+#. Tên · Thần thông
+msgid "name.ult.ho_giao"
+msgstr "Guardian Dharma Form"
+
+#. Tên · Thần thông
+msgid "name.ult.van_kiem"
+msgstr "Ten Thousand Swords Return"
+
+#. Tên · Thần thông
+msgid "name.ult.doan_hon"
+msgstr "Soul-Severing Sword"
+
+#. Tên · Thần thông
+msgid "name.ult.kiem_vuc"
+msgstr "Sword Domain"
+
+#. Tên · Thần thông
+msgid "name.ult.thien_loi"
+msgstr "Heavenly Thunder Call"
+
+#. Tên · Thần thông
+msgid "name.ult.loi_kiep"
+msgstr "Thunder Tribulation"
+
+#. Tên · Thần thông
+msgid "name.ult.loi_bao"
+msgstr "Thunder Burst Body"
+
+#. Tên · Thần thông
+msgid "name.ult.cuu_chuyen"
+msgstr "Nine-Turn Soul Return Pill"
+
+#. Tên · Thần thông
+msgid "name.ult.van_linh"
+msgstr "Myriad Spirit Pill Sea"
+
+#. Tên · Thần thông
+msgid "name.ult.doc_kinh"
+msgstr "Poison Scripture"
+
+# ==== Tên · Món / cổ vật ====
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_phong_phu"
+msgstr "Gale Talisman"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyet_chien_phu"
+msgstr "Blood Battle Talisman"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_khi_phu"
+msgstr "Qi Gathering Talisman"
+
+#. Tên · Món / cổ vật
+msgid "name.item.nhat_mon_phu"
+msgstr "One Class Talisman"
+
+#. Tên · Món / cổ vật
+msgid "name.item.hoi_linh_dan"
+msgstr "Spirit Restoring Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tay_tuy_dan"
+msgstr "Marrow Cleansing Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.truc_co_dan"
+msgstr "Foundation Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ket_dan_dan"
+msgstr "Core Formation Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_bao_dan"
+msgstr "Berserk Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_the_dan"
+msgstr "Body Guard Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dich_can_dan"
+msgstr "Sinew-Changing Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dai_hoi_linh_dan"
+msgstr "Greater Spirit Restoring Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuong_bao_dan_thuong"
+msgstr "Superior Berserk Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_the_dan_thuong"
+msgstr "Superior Body Guard Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuu_chuyen_dan"
+msgstr "Nine-Turn Golden Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.de_tu_luyen_khi"
+msgstr "Qi Condensation Disciple"
+
+#. Tên · Món / cổ vật
+msgid "name.item.de_tu_tu_vi_3"
+msgstr "Cultivation 3 Disciple"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kiem_y_phu"
+msgstr "Azure Sky Sword"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kim_cang_phu"
+msgstr "Vajra Pestle"
+
+#. Tên · Món / cổ vật
+msgid "name.item.loi_an"
+msgstr "Thunder Seal"
+
+#. Tên · Món / cổ vật
+msgid "name.item.dan_huong_phu"
+msgstr "Jade Lotus Dais"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_linh_tran"
+msgstr "Spirit Gathering Disk"
+
+#. Tên · Món / cổ vật
+msgid "name.item.luyen_hu_dinh"
+msgstr "Void Refining Cauldron"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyen_thiet_lenh"
+msgstr "Dark Iron Token"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thanh_moc_tam"
+msgstr "Green Wood Heart"
+
+#. Tên · Món / cổ vật
+msgid "name.item.bat_quai_la_ban"
+msgstr "Bagua Compass"
+
+#. Tên · Món / cổ vật
+msgid "name.item.linh_thu_phu"
+msgstr "White Jade Fox"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tran_ky"
+msgstr "Array Banner"
+
+#. Tên · Món / cổ vật
+msgid "name.item.co_quan_phu"
+msgstr "Celestial Globe"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngu_de_tien"
+msgstr "Five Emperors Coins"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thiet_giap_phien"
+msgstr "Iron Armor Plate"
+
+#. Tên · Món / cổ vật
+msgid "name.item.phong_hanh_ngoc"
+msgstr "Windwalker Jade"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngu_hanh_chau"
+msgstr "Five Elements Pearl"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tinh_tam_huong"
+msgstr "Tranquil Heart Incense"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ho_son_dai_tran"
+msgstr "Grand Mountain Guard"
+
+#. Tên · Món / cổ vật
+msgid "name.item.tu_bao_bon"
+msgstr "Treasure Basin"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ngoc_tinh_binh"
+msgstr "Jade Purity Vase"
+
+#. Tên · Món / cổ vật
+msgid "name.item.chieu_hien_lenh"
+msgstr "Recruitment Token"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ket_dan_bao_luc"
+msgstr "Core Formation Codex"
+
+#. Tên · Món / cổ vật
+msgid "name.item.huyet_ngoc_boi"
+msgstr "Blood Jade Pendant"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thien_loi_chung"
+msgstr "Heavenly Thunder Bell"
+
+#. Tên · Món / cổ vật
+msgid "name.item.van_ly_phu_do"
+msgstr "Map of Rivers and Mountains"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thiet_ky_lan"
+msgstr "Iron Qilin"
+
+#. Tên · Món / cổ vật
+msgid "name.item.thai_cuc_do"
+msgstr "Taiji Diagram"
+
+#. Tên · Món / cổ vật
+msgid "name.item.pha_quan_kiem"
+msgstr "Army-Breaking Sword"
+
+#. Tên · Món / cổ vật
+msgid "name.item.kim_dan_lo"
+msgstr "Golden Core Furnace"
+
+#. Tên · Món / cổ vật
+msgid "name.item.cuu_thien_thap"
+msgstr "Nine Heavens Pagoda"
+
+#. Tên · Món / cổ vật
+msgid "name.item.hon_don_chung"
+msgstr "Primordial Chaos Bell"
+
+#. Tên · Món / cổ vật
+msgid "name.item.ban_co_phu"
+msgstr "Pangu's Axe"
+
+# ==== Tên · Cặp cộng hưởng ====
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.tai_nguyen"
+msgstr "Flowing Riches"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.cuong_nhu"
+msgstr "Hard and Soft in Harmony"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.kiem_phong"
+msgstr "Sword Wind"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.kim_than"
+msgstr "Golden Body"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.loi_dong"
+msgstr "Thunder Shakes Nine Heavens"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dan_dao"
+msgstr "Way of Pills"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.thu_tran"
+msgstr "Beast Array"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.thien_co"
+msgstr "Heavenly Secrets"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dinh_menh"
+msgstr "Destiny"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.luan_chuyen"
+msgstr "Five Elements Cycle"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.tam_loi"
+msgstr "Heart Thunder"
+
+#. Tên · Cặp cộng hưởng
+msgid "name.pair.dan_thanh"
+msgstr "Pill Perfected"
+
+# ==== Tên · Yêu ====
+
+#. Tên · Yêu
+msgid "name.enemy.bang_lang"
+msgstr "Ice Wolf"
+
+#. Tên · Yêu
+msgid "name.enemy.hoa_ho"
+msgstr "Fire Fox"
+
+#. Tên · Yêu
+msgid "name.enemy.ngoc_quy"
+msgstr "Jade Turtle"
+
+#. Tên · Yêu
+msgid "name.enemy.tu_lang"
+msgstr "Purple Wolf"
+
+#. Tên · Yêu
+msgid "name.enemy.kim_ho"
+msgstr "Golden Fox"
+
+#. Tên · Yêu
+msgid "name.enemy.lang"
+msgstr "Demon Wolf"
+
+#. Tên · Yêu
+msgid "name.enemy.ho"
+msgstr "Wind Fox"
+
+#. Tên · Yêu
+msgid "name.enemy.quy"
+msgstr "Stone Turtle"
+
+#. Tên · Yêu
+msgid "name.enemy.nha"
+msgstr "Black Crow"
+
+#. Tên · Yêu
+msgid "name.enemy.thi"
+msgstr "Exploding Corpse"
+
+#. Tên · Yêu
+msgid "name.enemy.vu"
+msgstr "Demon Shaman"
+
+#. Tên · Yêu
+msgid "name.enemy.lang_vuong"
+msgstr "Wolf King"
+
+#. Tên · Yêu
+msgid "name.enemy.ho_vuong"
+msgstr "Fox King"
+
+#. Tên · Yêu
+msgid "name.enemy.huyen_quy"
+msgstr "Black Tortoise"
+
+#. Tên · Yêu
+msgid "name.enemy.fox_cub"
+msgstr "Fox Cub"
+
+# ==== Tên · Chiêu boss ====
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.huyet_trao"
+msgstr "Blood Claw"
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.vi_phong"
+msgstr "Tail Gale"
+
+#. Tên · Chiêu boss
+msgid "name.boss_skill.dia_chan"
+msgstr "Earthquake"
+
+# ==== Tên · Boss khi bật Kiếp ====
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.0"
+msgstr "Enraged · {name}"
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.1"
+msgstr "Bloodsucking · {name}"
+
+#. Tên · Boss khi bật Kiếp
+msgid "name.boss_variant.2"
+msgstr "Heaven's Wrath · {name}"
+
+# ==== Tên · Danh hiệu boss ====
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.lang_vuong"
+msgstr "Lord of the Blood Moon"
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.ho_vuong"
+msgstr "Nine-Tailed Demon Queen"
+
+#. Tên · Danh hiệu boss
+msgid "name.boss_title.huyen_quy"
+msgstr "Earth-Quelling Ancient Beast"
+
+# ==== Tên · Thế trận ====
+
+#. Tên · Thế trận
+msgid "name.formation.line"
+msgstr "Long Serpent Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.triangle"
+msgstr "Three Powers Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.square"
+msgstr "Four Symbols Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.elements"
+msgstr "Five Elements Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.heart"
+msgstr "Heart Guard Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.wind"
+msgstr "Wind and Thunder Formation"
+
+#. Tên · Thế trận
+msgid "name.formation.swords"
+msgstr "Sword Formation"
+
+# ==== Tên · Nhánh cây ====
+
+#. Tên · Nhánh cây
+msgid "name.region.goc"
+msgstr "Initiation"
+
+#. Tên · Nhánh cây
+msgid "name.region.thien_co"
+msgstr "Heavenly Secrets"
+
+#. Tên · Nhánh cây
+msgid "name.region.phuong_thi"
+msgstr "Market"
+
+#. Tên · Nhánh cây
+msgid "name.region.can_cot"
+msgstr "Constitution"
+
+#. Tên · Nhánh cây
+msgid "name.region.cong_phap"
+msgstr "Techniques"
+
+#. Tên · Nhánh cây
+msgid "name.region.tong_mon"
+msgstr "Sect"
+
+#. Tên · Nhánh cây
+msgid "name.region.tran_phap"
+msgstr "Formations"
+
+#. Tên · Nhánh cây
+msgid "name.region.ho_son"
+msgstr "Mountain Guard"
+
+#. Tên · Nhánh cây
+msgid "name.region.kiep_nan"
+msgstr "Tribulations"
+
+# ==== Tên · Nút cây ====
+
+#. Tên · Nút cây
+msgid "name.node.goc"
+msgstr "Initiation"
+
+#. Tên · Nút cây
+msgid "name.node.kim.thien_co"
+msgstr "Purified Qi"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tam_tai"
+msgstr "Three Powers Response"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tap_hoan"
+msgstr "Qi Refund"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xoay_them"
+msgstr "Second Turn"
+
+#. Tên · Nút cây
+msgid "name.node.kim.dai_dien"
+msgstr "Great Derivation"
+
+#. Tên · Nút cây
+msgid "name.node.tc.khi_van"
+msgstr "Smooth Fortune"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xoay_hang"
+msgstr "Shifting Elements"
+
+#. Tên · Nút cây
+msgid "name.node.tc.thien_co_2"
+msgstr "Purified Qi II"
+
+#. Tên · Nút cây
+msgid "name.node.tc.xem_truoc"
+msgstr "Foresight"
+
+#. Tên · Nút cây
+msgid "name.node.tc.chu_mon"
+msgstr "Favored Class"
+
+#. Tên · Nút cây
+msgid "name.node.tc.combo"
+msgstr "Chain Cascade"
+
+#. Tên · Nút cây
+msgid "name.node.tc.cai_menh"
+msgstr "Defy Fate"
+
+#. Tên · Nút cây
+msgid "name.node.tc.tu_linh"
+msgstr "Spirit Gathering"
+
+#. Tên · Nút cây
+msgid "name.node.tc.thien_co"
+msgstr "Heavenly Secrets"
+
+#. Tên · Nút cây
+msgid "name.node.tc.co_duyen"
+msgstr "Lucky Encounter"
+
+#. Tên · Nút cây
+msgid "name.node.tc.giu_cot"
+msgstr "Fixed Hexagram"
+
+#. Tên · Nút cây
+msgid "name.node.pt.lam_moi_re"
+msgstr "Trade Route"
+
+#. Tên · Nút cây
+msgid "name.node.pt.tui_dan"
+msgstr "Bag of Holding"
+
+#. Tên · Nút cây
+msgid "name.node.pt.ban_dan"
+msgstr "Pill Trader"
+
+#. Tên · Nút cây
+msgid "name.node.moc.song_tu"
+msgstr "Dual Cultivation"
+
+#. Tên · Nút cây
+msgid "name.node.pt.lam_moi_free"
+msgstr "Fresh Goods"
+
+#. Tên · Nút cây
+msgid "name.node.pt.khach_quen"
+msgstr "Regular Customer"
+
+#. Tên · Nút cây
+msgid "name.node.pt.giu_hang"
+msgstr "Consignment"
+
+#. Tên · Nút cây
+msgid "name.node.pt.hang_hiem"
+msgstr "Treasure Pavilion"
+
+#. Tên · Nút cây
+msgid "name.node.pt.thuong_hoi"
+msgstr "Merchant Guild"
+
+#. Tên · Nút cây
+msgid "name.node.pt.o_hang"
+msgstr "Grand Market"
+
+#. Tên · Nút cây
+msgid "name.node.pt.de_tu_khac"
+msgstr "Talent Scouting"
+
+#. Tên · Nút cây
+msgid "name.node.pt.dai_thuong"
+msgstr "Hall of Myriad Treasures"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_phap_bao"
+msgstr "Artifact Pavilion"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_bua_hiem"
+msgstr "Talisman Hall"
+
+#. Tên · Nút cây
+msgid "name.node.pt.mo_dan_hiem"
+msgstr "Pill Furnace Room"
+
+#. Tên · Nút cây
+msgid "name.node.cc.luyen_the"
+msgstr "Body Tempering"
+
+#. Tên · Nút cây
+msgid "name.node.tho.ban_thach"
+msgstr "Bedrock"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_cong"
+msgstr "Iron Fist"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_hp2"
+msgstr "Bronze Skin"
+
+#. Tên · Nút cây
+msgid "name.node.cc.the_giap"
+msgstr "Vajra Bones"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.phong_nhan"
+msgstr "Wind Blade"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_hp"
+msgstr "Sword Bones"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_toc"
+msgstr "Swift Wind"
+
+#. Tên · Nút cây
+msgid "name.node.cc.kiem_tam"
+msgstr "Sweeping Sword Qi"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.loi_dong"
+msgstr "Thunderclap"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_cong"
+msgstr "Thunder Seal Heart"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_hp"
+msgstr "Thunder Body"
+
+#. Tên · Nút cây
+msgid "name.node.cc.loi_tam"
+msgstr "Thunder Domain"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.thanh_tam"
+msgstr "Clear Heart"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.ngoc_dich"
+msgstr "Jade Elixir"
+
+#. Tên · Nút cây
+msgid "name.node.cc.dan_hp"
+msgstr "Medicinal Body"
+
+#. Tên · Nút cây
+msgid "name.node.cc.ton_mon_hp"
+msgstr "Sect Body Guard"
+
+#. Tên · Nút cây
+msgid "name.node.cc.ton_mon_cong"
+msgstr "Sect Killing Intent"
+
+#. Tên · Nút cây
+msgid "name.node.moc.ngo_tinh"
+msgstr "Comprehension"
+
+#. Tên · Nút cây
+msgid "name.node.cp.bang_chon"
+msgstr "Broad Learning"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.ngu_hanh_tinh_thong"
+msgstr "Five Elements Mastery"
+
+#. Tên · Nút cây
+msgid "name.node.cp.chon_lai"
+msgstr "Second Insight"
+
+#. Tên · Nút cây
+msgid "name.node.hoa.phan_thien"
+msgstr "Heaven-Burning"
+
+#. Tên · Nút cây
+msgid "name.node.cp.hop_hai"
+msgstr "Dual Transmission"
+
+#. Tên · Nút cây
+msgid "name.node.tm.them_de_tu"
+msgstr "New Pupil"
+
+#. Tên · Nút cây
+msgid "name.node.moc.can_cot"
+msgstr "Innate Talent"
+
+#. Tên · Nút cây
+msgid "name.node.tm.chon_mon"
+msgstr "Choose Successor"
+
+#. Tên · Nút cây
+msgid "name.node.tm.tu_vi_khoi_dau"
+msgstr "Born Gifted"
+
+#. Tên · Nút cây
+msgid "name.node.tm.phe_bo"
+msgstr "Return to Origin"
+
+#. Tên · Nút cây
+msgid "name.node.tm.ket_dan"
+msgstr "Core Dao Fruit"
+
+#. Tên · Nút cây
+msgid "name.node.tm.truyen_cong"
+msgstr "Power Transfer"
+
+#. Tên · Nút cây
+msgid "name.node.tm.doi_linh_can"
+msgstr "Root Cleansing"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_1"
+msgstr "Expanded Gates"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_2"
+msgstr "Peak of Many Pupils"
+
+#. Tên · Nút cây
+msgid "name.node.tm.khai_son_3"
+msgstr "Myriad Disciples"
+
+#. Tên · Nút cây
+msgid "name.node.tm.song_khoi"
+msgstr "Twin Founders"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_ngu_thu"
+msgstr "Beast Taming Sect"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_tran"
+msgstr "Array Dao Sect"
+
+#. Tên · Nút cây
+msgid "name.node.tm.mon_khoi_loi"
+msgstr "Puppet Sect"
+
+#. Tên · Nút cây
+msgid "name.node.kim.tu_bao"
+msgstr "Treasure Gathering"
+
+#. Tên · Nút cây
+msgid "name.node.tho.dia_mach"
+msgstr "Earth Veins"
+
+#. Tên · Nút cây
+msgid "name.node.kim.linh_kho"
+msgstr "Spirit Vault"
+
+#. Tên · Nút cây
+msgid "name.node.moc.tang_kinh_mo_rong"
+msgstr "Green Wood Vein Ward"
+
+#. Tên · Nút cây
+msgid "name.node.tho.ho_son_tran"
+msgstr "Mountain Guard Array"
+
+#. Tên · Nút cây
+msgid "name.node.hs.tu_bao_2"
+msgstr "Treasure Gathering II"
+
+#. Tên · Nút cây
+msgid "name.node.hs.chuoi_thua"
+msgstr "Victory from Defeat"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.hoi_nguyen"
+msgstr "Essence Recovery"
+
+#. Tên · Nút cây
+msgid "name.node.hs.ho_son_2"
+msgstr "Grand Mountain Guard"
+
+#. Tên · Nút cây
+msgid "name.node.hs.lai"
+msgstr "Interest"
+
+#. Tên · Nút cây
+msgid "name.node.hs.hoi_mach_boss"
+msgstr "Demon-Slaying Renewal"
+
+#. Tên · Nút cây
+msgid "name.node.thuy.bat_diet_dan"
+msgstr "Undying Pill"
+
+#. Tên · Nút cây
+msgid "name.node.tho.tran_son_chi_bao"
+msgstr "Mountain-Quelling Treasure"
+
+#. Tên · Nút cây
+msgid "name.node.hs.dao_van"
+msgstr "Dao Heart"
+
+#. Tên · Nút cây
+msgid "name.node.tp.line"
+msgstr "Long Serpent Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.triangle"
+msgstr "Three Powers Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.square"
+msgstr "Four Symbols Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.elements"
+msgstr "Five Elements Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.heart"
+msgstr "Heart Guard Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.wind"
+msgstr "Wind and Thunder Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.swords"
+msgstr "Sword Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tp.bagua"
+msgstr "Grand Bagua Formation"
+
+#. Tên · Nút cây
+msgid "name.node.tm.heir"
+msgstr "Heir Disciple"
+
+#. Tên · Nút cây
+msgid "name.node.tm.elite"
+msgstr "Sect Elite"
+
+#. Tên · Nút cây
+msgid "name.node.ch.trade"
+msgstr "Heavenly Trade"
+
+#. Tên · Nút cây
+msgid "name.node.ch.alchemy"
+msgstr "Great Dao of Pills"
+
+#. Tên · Nút cây
+msgid "name.node.ch.body"
+msgstr "Body and Art as One"
+
+#. Tên · Nút cây
+msgid "name.node.ch.inherit"
+msgstr "Inheritance of All Arts"
+
+#. Tên · Nút cây
+msgid "name.node.ch.master"
+msgstr "Grand Sect Formation"
+
+#. Tên · Nút cây
+msgid "name.node.ch.fortress"
+msgstr "Unbreakable Realm"
+
+#. Tên · Nút cây
+msgid "name.node.ch.defy"
+msgstr "Defiant Vein Renewal"
+
+#. Tên · Nút cây
+msgid "name.node.ch.cycle"
+msgstr "Cycle of Heaven"
+
+#. Tên · Nút cây
+msgid "name.node.kn.blood"
+msgstr "Blood Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.wrath"
+msgstr "Slaughter Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.poverty"
+msgstr "Poverty Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.veins"
+msgstr "Spirit Loss Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.storm"
+msgstr "Heavenly Thunder Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.pills"
+msgstr "Pill-less Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.alone"
+msgstr "Lone Path Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.kn.boss"
+msgstr "Myriad Tribulation"
+
+#. Tên · Nút cây
+msgid "name.node.cp.evolve"
+msgstr "Technique Evolution"
+
+#. Tên · Nút cây mở bị động
+msgid "name.node_unlock"
+msgstr "Teaching: {skill}"
+
+# ==== Tên · Cảnh giới cây (số nút đã mở) ====
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.0"
+msgstr "Mortal Sect"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.5"
+msgstr "Qi Condensation"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.15"
+msgstr "Foundation Establishment"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.30"
+msgstr "Core Formation"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.50"
+msgstr "Nascent Soul"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.70"
+msgstr "Soul Transformation"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.90"
+msgstr "Void Refinement"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.100"
+msgstr "Great Ascension"
+
+#. Tên · Cảnh giới cây (số nút đã mở)
+msgid "name.rank.109"
+msgstr "Immortal Ascent"
+
+# ==== Tên · Đại Đạo ====
+
+#. Tên · Đại Đạo
+msgid "name.way.fate"
+msgstr "Dao of Fate"
+
+#. Tên · Đại Đạo
+msgid "name.way.trade"
+msgstr "Dao of Trade"
+
+#. Tên · Đại Đạo
+msgid "name.way.body"
+msgstr "Dao of the Body"
+
+#. Tên · Đại Đạo
+msgid "name.way.arts"
+msgstr "Dao of All Arts"
+
+#. Tên · Đại Đạo
+msgid "name.way.one"
+msgstr "Dao of the One"
+
+#. Tên · Đại Đạo
+msgid "name.way.array"
+msgstr "Dao of Arrays"
+
+#. Tên · Đại Đạo
+msgid "name.way.life"
+msgstr "Dao of Longevity"
+
+#. Tên · Đại Đạo
+msgid "name.way.war"
+msgstr "Dao of the Asura"
+
+# ==== Định dạng chung (tiếp) ====
+
+#. Định dạng chung · Dấu ngăn danh sách
+msgid "fmt.list_sep"
+msgstr ", "
+
+#. Định dạng chung · Nối các lựa chọn
+msgid "fmt.or"
+msgstr " or "
+
+#. Định dạng chung · Nối các điều kiện
+msgid "fmt.and"
+msgstr " and "
+
+# ==== Giao diện ====
+
+#. Tiến độ cảnh giới cây
+msgid "ui.rank_progress"
+msgstr "{rank} · {n}/{need} → {next}"
+
+#. Tiến độ cảnh giới cây
+msgid "ui.rank_max"
+msgstr "{rank} · Complete"
+
+#. Tên tiền dùng giữa các ván
+msgid "ui.dao_van"
+msgstr "Dao Essence"
+
+#. Nút Vào trận
+msgid "ui.go_over"
+msgstr "Over the disciple limit ({n}/{max}): merge or dismiss {over}"
+
+#. Nút Vào trận
+msgid "ui.go"
+msgstr "Battle"
+
+#. Nhãn đệ tử đủ tu vi
+msgid "ui.full_badge"
+msgstr "Peak"
+
+#. Túi trữ vật
+msgid "ui.bag.break_for"
+msgstr "Break through · {unit}"
+
+#. Túi trữ vật
+msgid "ui.bag.block_trial"
+msgstr "Pill-less Tribulation forbids pills."
+
+#. Túi trữ vật
+msgid "ui.bag.block_war"
+msgstr "Dao of the Asura forbids restoring spirit veins."
+
+#. Túi trữ vật
+msgid "ui.bag.block_full"
+msgstr "Spirit veins are already full."
+
+#. Túi trữ vật
+msgid "ui.bag.sell_tip"
+msgstr "Pill Trader: sell {pill} for half its price"
+
+#. Túi trữ vật
+msgid "ui.bag.empty"
+msgstr "The bag is empty. Buy pills at the Market."
+
+#. Túi trữ vật
+msgid "ui.bag.sub"
+msgstr "The sect's pills, talismans and relics."
+
+#. Túi trữ vật
+msgid "ui.bag.none"
+msgstr "Nothing of this kind."
+
+#. Túi trữ vật
+msgid "ui.bag.all"
+msgstr "All {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.dan"
+msgstr "Pills {n}/{max}"
+
+#. Túi trữ vật
+msgid "ui.bag.bua"
+msgstr "Talismans {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.co_vat"
+msgstr "Relics {n}"
+
+#. Túi trữ vật
+msgid "ui.bag.is_dan"
+msgstr "Pill, {n} held"
+
+#. Túi trữ vật
+msgid "ui.bag.is_bua"
+msgstr "Active"
+
+#. Túi trữ vật
+msgid "ui.bag.is_co_vat"
+msgstr "Relic, {tier}"
+
+#. Túi trữ vật
+msgid "ui.bag.always"
+msgstr "Always active"
+
+#. Túi trữ vật
+msgid "ui.bag.last_waves"
+msgstr "{n} battles left"
+
+#. Túi trữ vật
+msgid "ui.bag.last_spins"
+msgstr "{n} recruits left"
+
+#. Túi trữ vật
+msgid "ui.bag.use"
+msgstr "Use"
+
+#. Túi trữ vật
+msgid "ui.bag.sell"
+msgstr "Sell for {n}"
+
+#. Bàn chiêu mộ · Tooltip ô
+msgid "ui.board.cell_tap"
+msgstr "Impure Qi: a blank cell that never forms a line."
+
+#. Bàn chiêu mộ · Tooltip ô
+msgid "ui.board.cell_sect"
+msgstr "{sect}: 3 {sect} cells in a line → recruit 1 {sect}.\nThe element on the rim decides the disciple's spirit root (element)."
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.spirit_full"
+msgstr "Spirit Gathering full · Next recruit is free and guaranteed"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_spirit"
+msgstr "Miss · Spirit Gathering {n}/{max}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_spirit_qi"
+msgstr "Miss · Spirit Gathering {n}/{max} · Fortune full"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.fate_gain"
+msgstr "+1 spirit force · Choose a green-rimmed cell to Defy Fate"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss"
+msgstr "Miss"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.miss_qi"
+msgstr "Miss · Fortune full, next one is guaranteed"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.recruit_many"
+msgstr "{n} {sect}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.recruited"
+msgstr "Recruited {list}!"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.lines_hit"
+msgstr "{n} lines hit"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.chain"
+msgstr "CHAIN ×{n} · {text}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.combo"
+msgstr "Combo ×{n} · {text}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.omen_up"
+msgstr "Heavenly Secrets · {sect} raised to {quality}"
+
+#. Bàn chiêu mộ · Cách đọc bàn
+msgid "ui.board.help"
+msgstr "A line = 3 cells of the same class: 3 rows, 3 columns, 2 diagonals, 4 corner arcs → each line recruits 1 disciple of that class.\nThe element on the rim decides the disciple's spirit root (element). Impure Qi (≋) is a blank and never forms a line.\nCombo: cells in a hit line vanish, new ones drop in and may hit again. Hitting ≥{n} lines at once (Three Powers) gives bonus spirit stones."
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.nw"
+msgstr "Northwest"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.n"
+msgstr "North"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.ne"
+msgstr "Northeast"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.w"
+msgstr "West"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.c"
+msgstr "Center"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.e"
+msgstr "East"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.sw"
+msgstr "Southwest"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.s"
+msgstr "South"
+
+#. Bàn chiêu mộ · Tên cung
+msgid "ui.board.cell.se"
+msgstr "Southeast"
+
+#. Bàn chiêu mộ
+msgid "ui.board.holding"
+msgstr "✓ Holding center"
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold"
+msgstr "Hold center +{n}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored"
+msgstr "Favored class:"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_locked"
+msgstr "Locked:"
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_tip"
+msgstr "Favored Class: choose 1 class whose cells appear 30% more often this wave. Choose before the wave's first recruit."
+
+#. Bàn chiêu mộ
+msgid "ui.board.favored_locked_tip"
+msgstr "Favored Class: locked until the wave ends (can only be chosen before the wave's first recruit)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.center"
+msgstr "Center: {sect}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_targets"
+msgstr "Hits on {list}."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_pick"
+msgstr "Choose a cell"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_this"
+msgstr "Redraw this"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_one"
+msgstr "Redraw 1"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_pick"
+msgstr "Choose green"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate"
+msgstr "Defy Fate · 1"
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_el"
+msgstr "Shifting Elements: also changes the element on the rim (which decides the spirit root of disciples from that cell)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_keep_el"
+msgstr "The element on the rim stays the same."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_sel_tip"
+msgstr "Reroll: redraw only the {cell} cell (free, {n} per wave); the others stay."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_tip"
+msgstr "Reroll: click a cell on the ring, then this button, to redraw only that cell (free, {n} per wave)."
+
+#. Bàn chiêu mộ
+msgid "ui.board.odds_tip"
+msgstr "Chance per cell:\n  {odds}\n\n≥1 line per recruit: ~{pct}%\n(combos and Fortune not included)"
+
+#. Bàn chiêu mộ
+msgid "ui.board.free"
+msgstr "free"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin"
+msgstr "Recruit · {cost}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_omen"
+msgstr "Heavenly Secrets · {cost}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spirit_ready"
+msgstr "Spirit Gathering · Guaranteed"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spirit"
+msgstr "Spirit Gathering {n}/{max}"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.spirit_go"
+msgstr "Spirit Gathering · Middle row guaranteed"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.fate_go"
+msgstr "Defy Fate"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.triad"
+msgstr "THREE POWERS UNITE! {n} lines · +{stones} spirit stones"
+
+#. Bàn chiêu mộ · Dòng báo
+msgid "ui.board.vision"
+msgstr "Omen · The Purple Moon Appears\nCore {sect}"
+
+#. Bàn chiêu mộ
+msgid "ui.board.speed_tip"
+msgstr "Recruit speed · Click to switch between normal and 3×. Does not change results."
+
+#. Bàn chiêu mộ
+msgid "ui.board.preview_tip"
+msgstr "Foresight: see which class the center cell of the next recruit will be"
+
+#. Bàn chiêu mộ
+msgid "ui.board.holding_tip"
+msgstr "Fixed Hexagram — holding: the center cell stays {sect} for the next recruit ({n} spirit stones added to the cost). Click again to release."
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold_tap_tip"
+msgstr "Fixed Hexagram: the center is Impure Qi (a blank) and cannot be held."
+
+#. Bàn chiêu mộ
+msgid "ui.board.hold_tip"
+msgstr "Fixed Hexagram: click to keep the center cell's class for the next recruit (+{n} spirit stones). The other cells are redrawn as usual."
+
+#. Bàn chiêu mộ
+msgid "ui.board.pick_sect"
+msgstr "Choose class"
+
+#. Bàn chiêu mộ
+msgid "ui.board.fate_tip"
+msgstr "Defy Fate · Choose a green-rimmed cell and spend 1 spirit force to redraw only that cell. It can miss. Spirit force is lost when the board changes or battle begins."
+
+#. Bàn chiêu mộ
+msgid "ui.board.reroll_left"
+msgstr "Reroll ({n})"
+
+#. Bàn chiêu mộ
+msgid "ui.board.spin_hold"
+msgstr "Fixed Hexagram · {cost}"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.lv"
+msgstr "Skill is one level stronger"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.cd"
+msgstr "Shorter cooldown"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.first_power"
+msgstr "Stronger first use"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.crit"
+msgstr "Adds critical chance"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.guard"
+msgstr "Larger shield"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.heal_array"
+msgstr "More healing"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.buff"
+msgstr "More ATK and attack speed"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.puppet"
+msgstr "More puppet HP and damage"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.overdrive"
+msgstr "More puppet ATK"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.soul_link"
+msgstr "More damage and spread"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.tame"
+msgstr "Higher taming chance"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.substitute"
+msgstr "Keeps more HP"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.bomb"
+msgstr "More puppet HP and blast damage"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.merge"
+msgstr "More ATK and attack speed in fusion"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.debuff"
+msgstr "Stronger weakening"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.pow.default"
+msgstr "More skill damage"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.dash"
+msgstr "Longer dash and pierce"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.net"
+msgstr "Strikes one more target"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.smite"
+msgstr "Wider thunder splash"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.buff"
+msgstr "Empowers one more ally"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.soul_link"
+msgstr "Links one more demon"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.mark"
+msgstr "Longer mark"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.substitute"
+msgstr "Longer substitute puppet"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.bomb"
+msgstr "Wider blast"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.merge"
+msgstr "Longer fusion"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.tame"
+msgstr "Longer taming range"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.puppet"
+msgstr "Longer summon"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.overdrive"
+msgstr "Longer empowerment"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.stampede"
+msgstr "Longer herd charge"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.roar"
+msgstr "Wider area of effect"
+
+#. Thẻ Tăng lực · Tác dụng
+msgid "ui.buff.area.default"
+msgstr "More range and duration"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.thu"
+msgstr "Choose one technique for this disciple · +25% main effect · +25% spirit fox ATK"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.tran"
+msgstr "Choose one technique for this disciple · +25% main effect · +6 points of area attack speed"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.khoi"
+msgstr "Choose one technique for this disciple · +25% main effect · +25% wooden puppet ATK"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.the"
+msgstr "Choose one technique for this disciple · +25% main effect · +12% HP"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.kiem"
+msgstr "Choose one technique for this disciple · +25% main effect · +12% ATK"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.dan"
+msgstr "Choose one technique for this disciple · +25% main effect · +15% healing"
+
+#. Tiến hoá công pháp
+msgid "ui.char.evolve_tip.loi"
+msgstr "Choose one technique for this disciple · +25% main effect · +10 points of slow"
+
+#. Panel Nhân vật
+msgid "ui.char.evolved"
+msgstr "Evolved · {skill}"
+
+#. Panel Nhân vật
+msgid "ui.char.evolve"
+msgstr "Evolve · {skill}"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_off"
+msgstr "Remove Heir"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_on"
+msgstr "Make Heir"
+
+#. Panel Nhân vật
+msgid "ui.char.title"
+msgstr "Character"
+
+#. Panel Nhân vật
+msgid "ui.char.discard"
+msgstr "Dismiss +{n} ◆"
+
+#. Panel Nhân vật
+msgid "ui.char.heir_tip"
+msgstr "+15% HP and ATK for one disciple"
+
+#. Panel Nhân vật
+msgid "ui.char.transfer"
+msgstr "Power Transfer → same class"
+
+#. Panel Nhân vật
+msgid "ui.char.transfer_tip"
+msgstr "Dismiss this disciple; the same-class ally with the highest cultivation gains +{n} (instead of spirit stones)"
+
+#. Panel Nhân vật
+msgid "ui.char.change_el"
+msgstr "Root Cleansing:"
+
+#. Panel Nhân vật
+msgid "ui.char.change_el_tip"
+msgstr "Change the disciple's spirit root (element) to {el} (once per wave)"
+
+#. Phướn khung phải
+msgid "ui.stage.recruit"
+msgstr "Recruit"
+
+#. Phướn khung phải
+msgid "ui.stage.shop"
+msgstr "Market"
+
+#. Phướn khung phải
+msgid "ui.stage.bag"
+msgstr "Storage Bag"
+
+#. Tên tab dưới sân
+msgid "ui.dock.stats"
+msgstr "Stats"
+
+#. Tooltip tab dưới sân
+msgid "ui.dock.use_pill"
+msgstr "Use {pill} · {unit}"
+
+#. Tooltip tab dưới sân
+msgid "ui.dock.buy_pill"
+msgstr "Need {pill} · {unit}"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.info"
+msgstr "{sect}, {quality}, {el} root. Choose a skill."
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.soul_link"
+msgstr "Soul link"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.mark"
+msgstr "Mark"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.substitute"
+msgstr "Substitute"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.bomb"
+msgstr "Self-destruct"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.merge"
+msgstr "Fusion"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.devour"
+msgstr "Devour"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.puppet"
+msgstr "Summon"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.overdrive"
+msgstr "Empower puppets"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.hunt"
+msgstr "Hunt order"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.tame"
+msgstr "Turns sides for 6s"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.stampede"
+msgstr "Beast charge"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.roar"
+msgstr "Area stun"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.guard"
+msgstr "Defense"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.dash"
+msgstr "Knockback"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.sky_strike"
+msgstr "Single target"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.sword_array"
+msgstr "Slow"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.six_beams"
+msgstr "Piercing"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.net"
+msgstr "Multi-target"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.field"
+msgstr "Control"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.smite"
+msgstr "Splash damage"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.buff"
+msgstr "Empower"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.heal_array"
+msgstr "Healing"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.debuff"
+msgstr "Weaken"
+
+#. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
+msgid "ui.encounter.type.default"
+msgstr "Skill"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.cd"
+msgstr "Cooldown {n}s"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.got"
+msgstr "Lucky Encounter · {skill}"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.title"
+msgstr "Lucky Encounter"
+
+#. Bảng Cơ Duyên
+msgid "ui.encounter.pick"
+msgstr "Choose disciple"
+
+#. Chữ trên sân
+msgid "ui.field.lose_timeout"
+msgstr "Time's up   ·   −{n} spirit veins   ·   Try adding damage"
+
+#. Chữ trên sân
+msgid "ui.field.lose_dead"
+msgstr "Team defeated   ·   −{n} spirit veins   ·   Try a Body Cultivator in front"
+
+#. Chữ trên sân
+msgid "ui.field.wave"
+msgstr "WAVE {n}"
+
+#. Chữ trên sân
+msgid "ui.field.win"
+msgstr "Victory"
+
+#. Chữ trên sân
+msgid "ui.field.lose"
+msgstr "DEFEAT"
+
+#. Chữ trên sân
+msgid "ui.field.level"
+msgstr "level {n}"
+
+#. Chữ trên sân
+msgid "ui.field.middle"
+msgstr "midfield"
+
+#. Chữ trên sân
+msgid "ui.field.heir"
+msgstr "Heir"
+
+#. Chữ trên sân
+msgid "ui.field.empty"
+msgstr "Press Recruit to gain disciples"
+
+#. Chữ trên sân
+msgid "ui.field.pos"
+msgstr "position {n}"
+
+#. Chữ trên sân
+msgid "ui.field.over_cap"
+msgstr "Over the limit of {n}/{max} disciples — merge or dismiss before battle"
+
+#. Chữ trên sân
+msgid "ui.field.merged"
+msgstr "Merged! {sect} {realm}"
+
+#. Việc nút Tự sắp xếp sẽ làm
+msgid "ui.fit.merge"
+msgstr "Merge {from} (cultivation {from_pts}) into {to} (cultivation {to_pts})"
+
+#. Việc nút Tự sắp xếp sẽ làm
+msgid "ui.fit.discard"
+msgstr "Dismiss {sect} (cultivation {pts}): +{n} spirit stones"
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.ready"
+msgstr "Ready for battle"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.ready_tip"
+msgstr "Select a disciple to see their stats. A jade rim marks who can merge with the selected disciple."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.battle"
+msgstr "In battle"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.battle_tip"
+msgstr "Select a disciple card to see skills, or open Stats to compare damage."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.first"
+msgstr "Recruit your first disciple"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.first_tip"
+msgstr "Press Recruit below the Bagua ring, then drag the disciple's card onto the left half of the field."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.over"
+msgstr "Too many disciples"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.over_tip"
+msgstr "Drag a disciple on the field onto one of the same class to merge, or dismiss extras in their Profile."
+
+#. Panel Nhân vật khi chưa chọn ai · Tiêu đề
+msgid "ui.guide.place"
+msgstr "Arrange your team"
+
+#. Panel Nhân vật khi chưa chọn ai
+msgid "ui.guide.place_tip"
+msgstr "Drag disciples onto the left half of the field. Put Body Cultivators in front to protect the others."
+
+#. Màn chính
+msgid "ui.home.foot"
+msgstr "Demo · {n} waves · 3 bosses · 1 sect · 7 classes · 5 elements"
+
+#. Màn chính
+msgid "ui.home.title"
+msgstr "Cultivation Slots"
+
+#. Màn chính
+msgid "ui.home.slogan"
+msgstr "RECRUIT · MERGE · DEFEND THE SECT"
+
+#. Màn chính
+msgid "ui.home.start"
+msgstr "FOUND A SECT — NEW RUN"
+
+#. Màn chính · Tiếp tục ván đang dở
+msgid "ui.home.resume"
+msgstr "CONTINUE — WAVE {n}"
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Tiêu đề
+msgid "ui.drop.title"
+msgstr "Abandon the current run?"
+
+#. Bảng hỏi lại khi bỏ ván đang dở
+msgid "ui.drop.text"
+msgstr "Your run at wave {n} will be lost for good and give no Dao Essence."
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Nút (bấm Ván mới ở màn chính)
+msgid "ui.drop.new"
+msgstr "Abandon and start new"
+
+#. Bảng hỏi lại khi bỏ ván đang dở · Nút
+msgid "ui.drop.cancel"
+msgstr "Keep run"
+
+#. Màn chính
+msgid "ui.home.quit"
+msgstr "Quit"
+
+#. Màn chính
+msgid "ui.home.no_way"
+msgstr "Great Dao"
+
+#. Màn chính
+msgid "ui.home.paths"
+msgstr "{rank} · {way} · {n} Tribulations (+{pct}%)"
+
+#. Màn chính
+msgid "ui.home.tree"
+msgstr "  Sect Legacy  ·  {n} Dao Essence"
+
+#. Màn chính
+msgid "ui.home.starter"
+msgstr "Successor:"
+
+#. Màn chính
+msgid "ui.home.starter_tip"
+msgstr "The starting disciple is a {sect}"
+
+#. Thưởng boss
+msgid "ui.loot.got"
+msgstr "Relic gained · {item}"
+
+#. Thưởng boss
+msgid "ui.loot.title"
+msgstr "Spoils of War"
+
+#. Thưởng boss
+msgid "ui.loot.sub"
+msgstr "Boss of wave {n} slain. Choose one relic for the whole run."
+
+#. Thưởng boss
+msgid "ui.loot.pick"
+msgstr "Choose"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.sound"
+msgstr "Sound"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.language"
+msgstr "Language"
+
+#. Bảng tuỳ chỉnh · Tên ngôn ngữ của chính file này (hiện trong danh sách chọn)
+msgid "ui.options.language_name"
+msgstr "English"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.music"
+msgstr "Music"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.battle"
+msgstr "Combat"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.interface"
+msgstr "Interface"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_low"
+msgstr "Battle effects · Low"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_mid"
+msgstr "Battle effects · Medium"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fx_high"
+msgstr "Battle effects · High"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.shake"
+msgstr "Screen shake"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.low_flash"
+msgstr "Reduce flashes"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.title"
+msgstr "Settings"
+
+#. Kết quả đợt
+msgid "ui.over.win"
+msgstr "Wave {wave} has been repelled!"
+
+#. Kết quả đợt
+msgid "ui.over.dead"
+msgstr "Defeat!"
+
+#. Kết quả đợt
+msgid "ui.over.lose"
+msgstr "The team has fallen, −{n} spirit veins — challenge wave {wave} again."
+
+#. Kết quả đợt
+msgid "ui.over.gain"
+msgstr "+{n} spirit stones"
+
+#. Kết quả đợt
+msgid "ui.over.gain_bonus"
+msgstr "+{n} spirit stones (including +{bonus} comeback bonus)"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.title"
+msgstr "Heavenly Dao · {progress}"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.way_head"
+msgstr "GREAT DAO   /   Choose one, click again to clear"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.way_locked"
+msgstr "GREAT DAO   /   Unlocks at Nascent Soul · 50 nodes"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial"
+msgstr "{name}   +{pct}%"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial_locked"
+msgstr "{name}   +{pct}%   ·   Locked"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.variant_none"
+msgstr "Choose a Great Dao to use its variant"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.variant"
+msgstr "−10 starting spirit stones · {effect}"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.ultimate"
+msgstr "Single Vein · All 8 Tribulations on, at most 1 spirit vein"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.trial_head"
+msgstr "TRIBULATIONS   /   Learn them on the Heavenly Chart to enable"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.bonus"
+msgstr "Dao Essence +{pct}% · Up to 150%, counted after clearing at least 3 waves"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.clear"
+msgstr "Clear"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.cancel"
+msgstr "Cancel"
+
+#. Bảng Thiên Đạo
+msgid "ui.paths.apply"
+msgstr "Apply"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step"
+msgstr "{realm}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step1"
+msgstr "{realm}, pick 1 of 2"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.step2"
+msgstr "{realm}, pick 2 of 2"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.tag_el"
+msgstr "{el} element"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.tag_sect"
+msgstr "{sect}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.upgrade_or_switch"
+msgstr "Upgrade or replace {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.upgrade"
+msgstr "Choose how to upgrade {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.using"
+msgstr "Using {list}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.switch"
+msgstr "Switch skill"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.transform"
+msgstr "Transform skill"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.choose_drop"
+msgstr "Choose a boost to drop"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.do_upgrade"
+msgstr "Upgrade"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.estimate"
+msgstr "Estimated with your current boosts kept. Select to compare each replacement."
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.badge_hoa"
+msgstr "Transform"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.effect_lost"
+msgstr "Effect lost · {effect}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.first_cast"
+msgstr "First use after {time}."
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.badge_buff"
+msgstr "Boost · {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.drop_title"
+msgstr "Drop which boost to gain {buff}?"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.drop"
+msgstr "Drop {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.in_use"
+msgstr "In use"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.trade_for"
+msgstr "Trade for {buff}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.sect_el"
+msgstr "{sect}, {el} root"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.owned"
+msgstr "Owned"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.owned_inherited"
+msgstr "Owned (inherited)"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.passive_title"
+msgstr "Choose a passive"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.learn"
+msgstr "Learn"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.reoffer"
+msgstr "Second Insight: redraw the choices, once per run"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.ult_title"
+msgstr "Choose a divine power"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.back"
+msgstr "Back to cards"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_title"
+msgstr "Replace a passive to gain {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_keep"
+msgstr "Keep as is, discard {skill}"
+
+#. Bảng chọn thẻ đột phá
+msgid "ui.pick.swap_this"
+msgstr "Replace this passive"
+
+#. Màn chơi
+msgid "ui.play.stones_tip"
+msgstr "Spirit stones: the only currency in a run"
+
+#. Menu ⚙ màn chơi
+msgid "ui.play.to_menu"
+msgstr "Main menu"
+
+#. Màn chơi
+msgid "ui.play.skip"
+msgstr "Skip battle"
+
+#. Màn chơi
+msgid "ui.play.phase_over"
+msgstr "Done in {t}s"
+
+#. Màn chơi
+msgid "ui.play.phase_battle"
+msgstr "Battle {t}s"
+
+#. Màn chơi
+msgid "ui.play.veins_tip"
+msgstr "Spirit veins (the sect's life) {n}/{max} — each demon left alive after a lost wave costs 1 (bosses cost more); at 0 the run is lost"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.stats"
+msgstr "ATK/HP/healing ×{n}"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.aspd"
+msgstr " · attack speed +{n}%"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.range"
+msgstr " · range +{n}"
+
+#. Thưởng phẩm chất
+msgid "ui.quality.passive"
+msgstr " · passives +{n}% stronger"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.note"
+msgstr "{node} ({reason}): refunded {n} Dao Essence"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.text"
+msgstr "Some nodes are no longer valid. They were removed and their Dao Essence refunded:"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.removed"
+msgstr "removed from the tree"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.soon"
+msgstr "not available yet"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.price"
+msgstr "price changed {old} → {new}"
+
+#. Hộp thoại cây đổi · Lý do hoàn
+msgid "ui.refund.blocked"
+msgstr "unlock conditions no longer met"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.title"
+msgstr "Skill tree updated"
+
+#. Hộp thoại cây đổi
+msgid "ui.refund.ok"
+msgstr "Got it"
+
+#. Màn tổng kết
+msgid "ui.result.head_win"
+msgstr "CLEARED {n}/{max} WAVES · {bosses} BOSSES SLAIN · VICTORY"
+
+#. Màn tổng kết
+msgid "ui.result.head_lose"
+msgstr "CLEARED {n}/{max} WAVES · {bosses} BOSSES SLAIN · DEFEAT"
+
+#. Màn tổng kết
+msgid "ui.result.title_win"
+msgstr "The sect stands firm"
+
+#. Màn tổng kết
+msgid "ui.result.title_lose"
+msgstr "Defeat"
+
+#. Màn tổng kết
+msgid "ui.result.khac_rate"
+msgstr "{n} of attacks countered the enemy element"
+
+#. Màn tổng kết
+msgid "ui.result.khac"
+msgstr "Countering ×1.3"
+
+#. Màn tổng kết
+msgid "ui.result.neutral"
+msgstr "Neutral"
+
+#. Màn tổng kết
+msgid "ui.result.weak"
+msgstr "Countered ×0.8"
+
+#. Màn tổng kết
+msgid "ui.result.merges"
+msgstr "{n} merges"
+
+#. Màn tổng kết
+msgid "ui.result.ket_dan"
+msgstr "Core Formation: {list}"
+
+#. Màn tổng kết
+msgid "ui.result.spins"
+msgstr "recruit attempts"
+
+#. Màn tổng kết
+msgid "ui.result.recruited"
+msgstr "disciples recruited"
+
+#. Màn tổng kết
+msgid "ui.result.sub_lose"
+msgstr "The beast tide overran the mountain gate at wave {n}."
+
+#. Màn tổng kết
+msgid "ui.result.sub_win"
+msgstr "{enemy} has been slain. Spirit veins left: {n} / {max}."
+
+#. Màn tổng kết
+msgid "ui.result.panel_el"
+msgstr "Elemental matchups"
+
+#. Màn tổng kết
+msgid "ui.result.panel_merge"
+msgstr "Merging & cultivation"
+
+#. Màn tổng kết
+msgid "ui.result.panel_team"
+msgstr "Final team"
+
+#. Màn tổng kết
+msgid "ui.result.home"
+msgstr "Main menu  →"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.element"
+msgstr "{el} Root"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.title"
+msgstr "GOLDEN CROW DESCENDS"
+
+#. Cảnh Thiên Kiêu
+msgid "ui.reveal.quality"
+msgstr "Prodigy"
+
+#. Cảnh đột phá
+msgid "ui.reveal.realm"
+msgstr "{sect}  ·  Breakthrough: {realm}"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.waves"
+msgstr "{n} waves cleared"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.bosses"
+msgstr "{n} bosses slain"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.win"
+msgstr "Victory"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.ket_dan"
+msgstr "{n} Core Formation"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.dao_tam"
+msgstr "Dao Heart"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.ultimate"
+msgstr "Great Ascension · Single Vein"
+
+#. Các khoản Đạo Vận cuối ván
+msgid "ui.reward.trials"
+msgstr "Tribulations +{pct}%"
+
+#. Đội hình
+msgid "ui.roster.formation_bagua"
+msgstr "Bagua · Choose a formation for +50% effect"
+
+#. Đội hình
+msgid "ui.roster.formation_tip"
+msgstr "Activates by position when battle begins"
+
+#. Đội hình
+msgid "ui.roster.fit_tip"
+msgstr "{n} over the limit — this will:"
+
+#. Đội hình
+msgid "ui.roster.merge_tip"
+msgstr "Merge into the selected disciple"
+
+#. Đội hình
+msgid "ui.roster.badge_free"
+msgstr "Choose a disciple to break through without a pill"
+
+#. Đội hình
+msgid "ui.roster.badge_bag"
+msgstr "Use a pill to break through"
+
+#. Đội hình
+msgid "ui.roster.badge_shop"
+msgstr "Open Market"
+
+#. Đội hình
+msgid "ui.roster.summary"
+msgstr "{n}/{max} disciples · counters {khac}/{groups}"
+
+#. Đội hình
+msgid "ui.roster.fit"
+msgstr "Auto-arrange"
+
+#. Đội hình
+msgid "ui.roster.formations"
+msgstr "Formations · {n}"
+
+#. Đội hình
+msgid "ui.roster.empty"
+msgstr "No disciples yet"
+
+#. Đội hình
+msgid "ui.roster.empty_tip"
+msgstr "Press Recruit to gain your first disciple."
+
+#. Đội hình
+msgid "ui.roster.extra_tip"
+msgstr "Too many: over the limit of {n} disciples — merge or dismiss before battle."
+
+#. Phường Thị
+msgid "ui.shop.find"
+msgstr "{list} not on the shelf; refresh to look for it."
+
+#. Phường Thị
+msgid "ui.shop.find_tip"
+msgstr "Not on the shelf · {list}\nRefresh or wait for the next wave."
+
+#. Phường Thị
+msgid "ui.shop.merchant_sub"
+msgstr "The merchant leaves after this wave and returns on wave {next}."
+
+#. Phường Thị
+msgid "ui.shop.merchant_sub_last"
+msgstr "The merchant leaves after this wave."
+
+#. Phường Thị
+msgid "ui.shop.done"
+msgstr "Done"
+
+#. Phường Thị
+msgid "ui.shop.skip"
+msgstr "Skip"
+
+#. Phường Thị
+msgid "ui.shop.pinned"
+msgstr "✓ Pinned"
+
+#. Phường Thị
+msgid "ui.shop.pin"
+msgstr "Pin"
+
+#. Phường Thị
+msgid "ui.shop.sold"
+msgstr "Sold"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.lack"
+msgstr "{n} more spirit stones needed"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.bag_full"
+msgstr "Pill slots full"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.owned"
+msgstr "Already owned"
+
+#. Phường Thị · lý do nút giá bị khoá
+msgid "ui.shop.wait"
+msgstr "Wait for battle to end"
+
+#. Phường Thị
+msgid "ui.shop.free"
+msgstr "Free"
+
+#. Phường Thị
+msgid "ui.shop.refresh"
+msgstr "Refresh, {n} spirit stones"
+
+#. Phường Thị · mục trong cuộn lụa
+msgid "ui.shop.counter"
+msgstr "Pill Counter"
+
+#. Phường Thị · mục trong cuộn lụa
+msgid "ui.shop.merchant"
+msgstr "Merchant"
+
+#. Phường Thị
+msgid "ui.shop.merchant_next"
+msgstr "The Mysterious Merchant returns on wave {n}."
+
+#. Phường Thị
+msgid "ui.shop.pin_tip"
+msgstr "Consignment: keep this item until the merchant's next visit"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult"
+msgstr "Divine power"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_head"
+msgstr "Divine power:"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_none"
+msgstr "not chosen"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.ult_wait"
+msgstr "Choose 1 of 3 divine powers at the Core Formation breakthrough."
+
+#. Danh sách kĩ năng
+msgid "ui.skill.level_cd"
+msgstr "{level} · Cooldown {cd}"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active"
+msgstr "Skill"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active_hoa"
+msgstr "Skill · Transformed"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.active_head"
+msgstr "Skill:"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.cd"
+msgstr "Cooldown {cd}"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.evolved"
+msgstr "Evolved"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.passive"
+msgstr "Passive"
+
+#. Danh sách kĩ năng
+msgid "ui.skill.passive_inherited"
+msgstr "Passive · Inherited"
+
+#. Thống kê
+msgid "ui.stats.total"
+msgstr "Total {n}"
+
+#. Thống kê
+msgid "ui.stats.wave"
+msgstr "This wave"
+
+#. Thống kê
+msgid "ui.stats.run"
+msgstr "Whole run"
+
+#. Thống kê
+msgid "ui.stats.empty"
+msgstr "No data yet — start a battle to record some."
+
+#. Cây
+msgid "ui.tree.region_tip"
+msgstr "{desc} · Click to zoom in"
+
+#. Cây
+msgid "ui.tree.route_pin"
+msgstr "Full route · {cost} Dao Essence · Right-click to pin"
+
+#. Cây
+msgid "ui.tree.route_unpin"
+msgstr "Full route · {cost} Dao Essence · Right-click to unpin"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_all"
+msgstr "All"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_affordable"
+msgstr "Affordable"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.filter_owned"
+msgstr "Unlocked"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.status"
+msgstr "{progress} · {n} spent"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.target"
+msgstr "Goal · {node}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.root"
+msgstr "Root of the tree"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.resonance"
+msgstr "Resonance · {region}"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.tieu"
+msgstr "Minor"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.trung"
+msgstr "Medium"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.tier.dai"
+msgstr "Major"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.soon"
+msgstr "Coming soon"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.choice_passive"
+msgstr "◇ Unlocks a new passive"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.choice_action"
+msgstr "◇ Adds an in-run action"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.root_help"
+msgstr "Select a skill to see its route and the total Dao Essence needed."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_ok"
+msgstr "Gold price · Affordable"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_short"
+msgstr "Red price · Not enough"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.route_cost"
+msgstr "Full route · {cost} Dao Essence"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.route_cost_short"
+msgstr "Full route · {cost} Dao Essence  ·  {gap} short"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.requires"
+msgstr "Requires:"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.open_route"
+msgstr "Unlock full route · {cost} Dao Essence"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.open"
+msgstr "Unlock · {cost} Dao Essence"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.hits"
+msgstr "{n} nodes"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.owned_count"
+msgstr "{n} / {max} unlocked"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.home"
+msgstr "←  Main menu"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.title"
+msgstr "Heavenly Chart"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.summary"
+msgstr "Applies to the next run"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.search"
+msgstr "Search skills"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.next"
+msgstr "Next"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.reset"
+msgstr "To root"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.controls"
+msgstr "   Drag to pan  ·  Scroll to zoom  ·  Right-click to pin or unpin"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.dao_van"
+msgstr "{n} Dao Essence"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.dao_van_tip"
+msgstr "Dao Essence: earned after every run (win or lose), spent to unlock nodes on the tree."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.trial_note"
+msgstr "Enable Tribulations on the main menu before a run."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.ranks"
+msgstr "Nascent Soul · 50 nodes unlock the Great Dao\nSoul Transformation · 70 nodes enable Myriad Tribulation\nVoid Refinement · 90 nodes unlock Great Dao variants\nGreat Ascension · 100 nodes unlock Single Vein\nImmortal Ascent · 109 nodes unlock the halo"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.legend_tier"
+msgstr "Single ring · Minor    Double ring · Medium    Diamond · Major"
+
+#. Cây Truyền Thừa
+msgid "ui.tree.no_refund"
+msgstr "Unlocked nodes cannot be refunded."
+
+#. Cây Truyền Thừa
+msgid "ui.tree.summary_empty"
+msgstr "No nodes unlocked yet."
+
+#. Giao diện
+msgid "ui.unit.full_free"
+msgstr "Peak · Break through without a pill"
+
+#. Giao diện
+msgid "ui.unit.full_use"
+msgstr "Peak · Use {pill} from the Storage Bag"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.pts"
+msgstr "cultivation {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.hp"
+msgstr "HP {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.hp_now"
+msgstr "HP {n}/{max}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.atk"
+msgstr "ATK {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.aspd"
+msgstr "Speed {n}/s"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.range"
+msgstr "Range {n}"
+
+#. Chỉ số đệ tử: đầu tooltip bậc chỉ số bẩm sinh
+msgid "ui.unit.roll_head"
+msgstr "Innate stats (before cultivation, quality and passives)"
+
+#. Chỉ số đệ tử: {stat} là một chỉ số đã ghép số, {lo}–{hi} là khoảng dao động của môn
+msgid "ui.unit.roll_line"
+msgstr "{stat} · tier {tier}/5 · range {lo}–{hi}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.heal"
+msgstr "Heal {n}"
+
+#. Cảnh giới đệ tử
+msgid "ui.unit.realm_full"
+msgstr "Peak {realm}"
+
+#. Cảnh giới đệ tử
+msgid "ui.unit.realm_level"
+msgstr "Qi Condensation level {n}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.left"
+msgstr "{n} cultivation → Peak"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.free_break"
+msgstr "Break through, no pill"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.cap"
+msgstr "cultivation is maxed"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.full_pill"
+msgstr "Peak: use {pill} to break through to {realm}"
+
+#. Chỉ số đệ tử
+msgid "ui.unit.full_buy"
+msgstr "Peak · Buy {pill} at the Market"
+
+#. Dải yêu triều
+msgid "ui.wave.enemy_tip"
+msgstr "{enemy} · HP {hp} · speed {sp} · damage {dmg}"
+
+#. Dải yêu triều
+msgid "ui.wave.follow_tip"
+msgstr "▸ Follow-up: enters once the first groups are all out."
+
+#. Thanh tiến độ
+msgid "ui.wave.track"
+msgstr "Wave {n} / {max}"
+
+#. Thanh tiến độ
+msgid "ui.wave.track_boss"
+msgstr "Wave {n} / {max} · boss"
+
+#. Thanh tiến độ
+msgid "ui.wave.track_slain"
+msgstr "Wave {n} / {max} · boss (slain)"
+
+#. Dải yêu triều
+msgid "ui.wave.dots"
+msgstr "Wave {n}/{max}  {dots}"
+
+#. Dải yêu triều
+msgid "ui.wave.surge_tip"
+msgstr "Adaptive beast tide: number of normal demons and boss HP/ATK ×{mult}.\nRises after easy wins (team at ≥ {pct}% HP), falls after close wins or losses ({min} – {max})."
+
+#. Dải yêu triều
+msgid "ui.wave.next"
+msgstr "Next wave"
+
+# ==== Hợp thành ====
+
+#. Xem trước hợp thành
+msgid "merge.realm_up"
+msgstr "Breakthrough: {realm}"
+
+#. Xem trước hợp thành
+msgid "merge.realm_up_pick"
+msgstr "Breakthrough: {realm} · choose 1 new passive"
+
+#. Xem trước hợp thành
+msgid "merge.free_break"
+msgstr "{realm} · Break through without a pill"
+
+#. Xem trước hợp thành
+msgid "merge.need_pill"
+msgstr "{realm} · needs {pill} to break through"
+
+#. Xem trước hợp thành · Trong danh sách bị mất
+msgid "merge.lost_hoa"
+msgstr "Transformation {skill}"
+
+#. Xem trước hợp thành · Trong danh sách bị mất
+msgid "merge.lost_ult"
+msgstr "divine power {ult}"
+
+#. Xem trước hợp thành
+msgid "merge.lost"
+msgstr "Lost: {list}"
+
+#. Xem trước hợp thành
+msgid "merge.learn"
+msgstr "Learns {skill}"
+
+#. Xem trước hợp thành · Kèm chỉ số
+msgid "merge.learn_stat"
+msgstr "Learns {skill} ({stat})"
+
+#. Lý do không hợp thành được
+msgid "merge.block_sect"
+msgstr "Only disciples of the same class can merge"
+
+#. Lý do không hợp thành được
+msgid "merge.block_choice"
+msgstr "A breakthrough choice is still pending"
+
+#. Lý do không hợp thành được
+msgid "merge.block_cap"
+msgstr "{realm}: cultivation is maxed"
+
+#. Lý do không hợp thành được
+msgid "merge.block_pill"
+msgstr "{realm}: needs {pill} to break through"
+
+#. Xem trước hợp thành
+msgid "merge.stats"
+msgstr "Cultivation {pts}→{pts_to} · HP {hp}→{hp_to} · ATK {atk}→{atk_to}"
+
+#. Xem trước hợp thành
+msgid "merge.left"
+msgstr "{realm} · {n} cultivation → Peak"
+
+#. Xem trước hợp thành
+msgid "merge.skill"
+msgstr "Skill changes: {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.hoa"
+msgstr "Gains Transformation: {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.ult"
+msgstr "Gains divine power: {ult}"
+
+#. Xem trước hợp thành
+msgid "merge.over"
+msgstr "Already at {n} passives: keep them or replace one with {skill}"
+
+#. Xem trước hợp thành
+msgid "merge.quality"
+msgstr "{quality} quality · {el} root"
+
+# ==== Nhật ký ====
+
+#. Nhật ký trận
+msgid "log.tame_ok"
+msgstr "Tamed: {enemy}"
+
+#. Nhật ký trận
+msgid "log.tame_fail"
+msgstr "Failed to tame: {enemy}"
+
+#. Nhật ký trận
+msgid "log.boss_skill"
+msgstr "{enemy} uses {skill}, hitting {n} disciples."
+
+#. Nhật ký trận
+msgid "log.kill"
+msgstr "{enemy} slain."
+
+#. Nhật ký trận
+msgid "log.kill_khac"
+msgstr "{enemy} slain by a countering element."
+
+#. Nhật ký
+msgid "log.evolve"
+msgstr "Technique evolved · {skill}"
+
+#. Nhật ký
+msgid "log.pair"
+msgstr "Resonance: {pair}"
+
+#. Nhật ký
+msgid "log.fate_hit"
+msgstr "Defy Fate · Hit!"
+
+#. Nhật ký
+msgid "log.fate_miss"
+msgstr "Defy Fate · Miss."
+
+#. Nhật ký
+msgid "log.recruit"
+msgstr "Recruited {sect} with {el} root ({realm}) → on the field."
+
+#. Nhật ký · Phẩm trên Ngoại môn
+msgid "log.recruit_quality"
+msgstr "Recruited {quality} {sect} with {el} root ({realm}) → on the field."
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.lost"
+msgstr "lost {list}"
+
+#. Nhật ký
+msgid "log.merge"
+msgstr "Merged {sect}: cultivation {pts}."
+
+#. Nhật ký
+msgid "log.merge_changes"
+msgstr "Merged {sect}: cultivation {pts}, {changes}."
+
+#. Nhật ký
+msgid "log.merge_cross"
+msgstr "Merged {sect}: cultivation {pts} (absorbed {from})."
+
+#. Nhật ký
+msgid "log.merge_cross_changes"
+msgstr "Merged {sect}: cultivation {pts} (absorbed {from}), {changes}."
+
+#. Nhật ký
+msgid "log.full_free"
+msgstr "Peak · Choose a disciple to break through without a pill."
+
+#. Nhật ký
+msgid "log.full_pill"
+msgstr "{sect} {realm}: needs {pill} to break through."
+
+#. Nhật ký
+msgid "log.boon_skill"
+msgstr "{sect} broke through to {realm}: choose 1 of {n} skill cards."
+
+#. Nhật ký
+msgid "log.boon_ult"
+msgstr "{sect} broke through to {realm}: choose 1 of {n} divine power cards."
+
+#. Nhật ký
+msgid "log.boon_passive"
+msgstr "{sect} broke through to {realm}: choose 1 of {n} passive cards."
+
+#. Nhật ký
+msgid "log.wave_win"
+msgstr "Cleared wave {wave}: +{n} spirit stones."
+
+#. Nhật ký
+msgid "log.wave_win_surge"
+msgstr "Cleared wave {wave}: +{n} spirit stones (base reward ×{mult} from the beast tide)."
+
+#. Nhật ký
+msgid "log.wave_lose"
+msgstr "Lost wave {wave} (losing streak {streak}), {veins} spirit veins left: +{n} spirit stones — try again."
+
+#. Nhật ký
+msgid "log.wave_lose_bonus"
+msgstr "Lost wave {wave} (losing streak {streak}), {veins} spirit veins left: +{n} spirit stones (including +{bonus} comeback bonus) — try again."
+
+#. Nhật ký trận
+msgid "log.boss_summon"
+msgstr "{enemy} summons 9 fox cubs."
+
+#. Nhật ký trận
+msgid "log.boss_shell"
+msgstr "{enemy} dons its Dark Carapace."
+
+#. Nhật ký trận
+msgid "log.boss_beam"
+msgstr "{enemy} fires Blood Wolf Ray, hitting {n} disciples."
+
+#. Nhật ký trận
+msgid "log.unit_down"
+msgstr "{sect} has fallen."
+
+#. Nhật ký trận
+msgid "log.gate_block"
+msgstr "Mountain Guard Array: this loss costs only {n} spirit veins ({saved} blocked)."
+
+#. Nhật ký trận
+msgid "log.team_down"
+msgstr "The team has fallen, {left} demons left: −{n} spirit veins."
+
+#. Nhật ký
+msgid "log.new_run"
+msgstr "New run. The sect has 1 Body Cultivator with {el} root."
+
+#. Nhật ký
+msgid "log.new_run_empty"
+msgstr "New run. The sect has no disciples yet."
+
+#. Nhật ký
+msgid "log.extra_unit"
+msgstr "New Pupil: gained {sect} with {el} root, cultivation {pts}."
+
+#. Nhật ký
+msgid "log.start_item"
+msgstr "Dual Cultivation: the storage bag starts with {item}."
+
+#. Nhật ký
+msgid "log.start_relic"
+msgstr "Mountain-Quelling Treasure: starting with {item}."
+
+#. Nhật ký
+msgid "log.no_stones"
+msgstr "Not enough spirit stones to recruit."
+
+#. Nhật ký
+msgid "log.spirit_spin"
+msgstr "Spirit Gathering · Free recruit, middle row guaranteed."
+
+#. Nhật ký
+msgid "log.miss_refund"
+msgstr "Recruit missed. Qi Refund: +{n} spirit stones."
+
+#. Nhật ký
+msgid "log.miss"
+msgstr "Recruit missed."
+
+#. Nhật ký
+msgid "log.reroll_miss"
+msgstr "Reroll: miss."
+
+#. Nhật ký
+msgid "log.encounter"
+msgstr "Lucky Encounter · Chose {sect} with {skill}."
+
+#. Nhật ký
+msgid "log.triad"
+msgstr "Three Powers Unite! +{n} spirit stones."
+
+#. Nhật ký
+msgid "log.combo"
+msgstr "Combo ×{n}!"
+
+#. Nhật ký
+msgid "log.omen_up"
+msgstr "Heavenly Secrets · {sect} raised to {quality}."
+
+#. Nhật ký
+msgid "log.talent_el"
+msgstr "Innate Talent: {sect} has {el} root."
+
+#. Nhật ký
+msgid "log.realm_up"
+msgstr "{sect} broke through to {realm}!"
+
+#. Nhật ký
+msgid "log.change_el"
+msgstr "Root Cleansing: {sect} now has {el} root."
+
+#. Nhật ký
+msgid "log.transfer"
+msgstr "Power Transfer: {sect} gains +{n} cultivation."
+
+#. Nhật ký
+msgid "log.discard"
+msgstr "Dismissed {sect} ({el}): +{n} spirit stones."
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.learn"
+msgstr "learned {skill}"
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.hoa"
+msgstr "gained Transformation {skill}"
+
+#. Nhật ký · Một mục trong {changes} của log.merge_changes
+msgid "log.change.quality"
+msgstr "{quality} quality, {el} root"
+
+#. Nhật ký
+msgid "log.offer_passive"
+msgstr "{sect} reached Foundation Establishment: choose 1 of {n} new passives."
+
+#. Nhật ký
+msgid "log.reoffer"
+msgstr "Second Insight: redrew the choices for {sect}."
+
+#. Nhật ký
+msgid "log.got_hoa"
+msgstr "{sect} transformed their skill into {skill}."
+
+#. Nhật ký
+msgid "log.switch_skill"
+msgstr "{sect} switched skill to {skill}."
+
+#. Nhật ký
+msgid "log.drop_buff"
+msgstr "{sect} dropped {buff}."
+
+#. Nhật ký
+msgid "log.got_buff"
+msgstr "{sect} gained {buff} for {skill}."
+
+#. Nhật ký
+msgid "log.boss_relic"
+msgstr "Boss reward: gained {item}."
+
+#. Nhật ký
+msgid "log.swap_ask"
+msgstr "{sect} already has {n} passives: keep them or replace one with {skill}."
+
+#. Nhật ký
+msgid "log.swap_keep"
+msgstr "{sect} kept their passives and discarded {skill}."
+
+#. Nhật ký
+msgid "log.swap_done"
+msgstr "{sect} dropped {old} and learned {skill}."
+
+#. Nhật ký
+msgid "log.got_ult"
+msgstr "{sect} manifested the divine power {ult}."
+
+#. Nhật ký
+msgid "log.got_passive"
+msgstr "{sect} learned the passive {skill}."
+
+#. Nhật ký
+msgid "log.surge"
+msgstr "Adaptive beast tide: ×{from} → ×{to}."
+
+#. Nhật ký
+msgid "log.cap_veins"
+msgstr "Defiant Vein Renewal · +1 maximum spirit vein."
+
+#. Nhật ký
+msgid "log.interest"
+msgstr "Interest: +{n} spirit stones."
+
+#. Nhật ký
+msgid "log.boss_veins"
+msgstr "Demon-Slaying Renewal: +{n} spirit veins."
+
+#. Nhật ký
+msgid "log.buy"
+msgstr "Bought {item} (−{n} spirit stones)."
+
+#. Nhật ký
+msgid "log.sell"
+msgstr "Sold {item}: +{n} spirit stones."
+
+#. Nhật ký
+msgid "log.use"
+msgstr "Used {item}."
+
+# ==== Chữ nổi trong trận ====
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.stun"
+msgstr "Stun {n}s"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.most_hp"
+msgstr "most HP"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.nearest_gate"
+msgstr "closest to the sect"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.weaken"
+msgstr "−{n} ATK/speed"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.weaken_boss"
+msgstr "−{n} ATK/speed (boss half)"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.tamed"
+msgstr "Turned · 6s"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.tame_fail"
+msgstr "Failed"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.hunt"
+msgstr "Hunted"
+
+#. Chữ nổi trong trận
+msgid "fx.cdr"
+msgstr "−{n}s cooldown"
+
+#. Chữ nổi trong trận
+msgid "fx.substitute"
+msgstr "Substituted!"
+
+#. Chữ nổi trong trận
+msgid "fx.boom"
+msgstr "Boom!"
+
+#. Chữ nổi trong trận
+msgid "fx.shell"
+msgstr "Dark Carapace!"
+
+#. Chữ nổi trong trận
+msgid "fx.howl"
+msgstr "Nine-Tailed Summons!"
+
+#. Chữ nổi trong trận
+msgid "fx.beam"
+msgstr "Blood Wolf Ray!"
+
+#. Chữ nổi trong trận
+msgid "fx.immune"
+msgstr "immune"
+
+#. Chữ nổi trong trận
+msgid "fx.golden_body"
+msgstr "Golden Body!"
+
+#. Chữ nổi trong trận
+msgid "fx.iron_fist"
+msgstr "Iron Fist"
+
+#. Chữ nổi trong trận
+msgid "fx.dispel"
+msgstr "Dispelled"
+
+#. Chữ nổi trong trận
+msgid "fx.sky_thunder"
+msgstr "Heavenly Thunder"
+
+#. Chữ nổi trong trận
+msgid "fx.wrath"
+msgstr "Enraged"
+
+#. Chữ nổi trong trận
+msgid "fx.leech"
+msgstr "Bloodsuck"
+
+#. Chữ nổi trong trận
+msgid "fx.punish"
+msgstr "Heaven's Wrath"
+
+#. Chữ nổi trong trận
+msgid "fx.revive"
+msgstr "Revived"
+
+#. Chữ nổi trong trận
+msgid "fx.down"
+msgstr "fallen"
+
+#. Chữ nổi trong trận
+msgid "fx.burst"
+msgstr "Heaven-Burning!"
+
+#. Chữ nổi trong trận
+msgid "fx.soul_back"
+msgstr "Soul Return!"
+
+#. Chữ nổi trong trận
+msgid "fx.undying"
+msgstr "Undying Pill!"
+
+#. Chữ nổi trong trận
+msgid "fx.gate_block"
+msgstr "Mountain Guard blocks {n}!"
+
+#. Chữ nổi trong trận
+msgid "fx.lose_veins"
+msgstr "−{n} veins"
+
+#. Chữ nổi trong trận
+msgid "fx.untamed"
+msgstr "Pact broken"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_swords"
+msgstr "Ten Thousand Swords!"
+
+#. Chữ nổi trong trận
+msgid "fx.stunned"
+msgstr "Stunned!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_quake"
+msgstr "Earth Quelled!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_sever"
+msgstr "Soul Severed!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_thunder"
+msgstr "Thunder Tribulation!"
+
+#. Chữ nổi trong trận
+msgid "fx.ult_elixir"
+msgstr "Myriad Spirits!"
+
+#. Chữ nổi trong trận
+msgid "fx.pact"
+msgstr "Pact {n}"
+
+#. Chữ nổi trong trận
+msgid "fx.devour_stacks"
+msgstr "Devour ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.thunder_stacks"
+msgstr "Thunder mark ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.poison_stacks"
+msgstr "Poison ×{n}"
+
+#. Chữ nổi trong trận
+msgid "fx.dodge"
+msgstr "dodge"
+
+#. Chữ nổi trong trận
+msgid "fx.crit"
+msgstr "Crit!"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.shield"
+msgstr "+{n} shield"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.slow"
+msgstr "Slow {n}"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.buff"
+msgstr "+{atk} ATK · +{aspd} speed"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.thread"
+msgstr "Linked"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.soul_mark"
+msgstr "Soul Mark"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.substitute_on"
+msgstr "Substitute"
+
+#. Chữ nổi khi ra tuyệt kĩ
+msgid "fx.merged"
+msgstr "Fusion"
+
+# ==== Tóm tắt cây ====
+
+#. Tóm tắt cây
+msgid "stat.sect.hp"
+msgstr "{sect} HP"
+
+#. Tóm tắt cây
+msgid "stat.sect.atk"
+msgstr "{sect} ATK"
+
+#. Tóm tắt cây
+msgid "stat.sect.aspd_pct"
+msgstr "{sect} attack speed"
+
+#. Tóm tắt cây
+msgid "stat.sect.range"
+msgstr "{sect} range"
+
+#. Tóm tắt cây
+msgid "stat.sect.heal"
+msgstr "{sect} healing"
+
+#. Tóm tắt cây
+msgid "stat.sect.slow"
+msgstr "{sect} slow"
+
+#. Tóm tắt cây
+msgid "stat.sect.dr"
+msgstr "{sect} damage reduction"
+
+#. Tóm tắt cây
+msgid "stat.all.hp"
+msgstr "HP of all disciples"
+
+#. Tóm tắt cây
+msgid "stat.all.hp_pct"
+msgstr "HP of all disciples"
+
+#. Tóm tắt cây
+msgid "stat.all.atk_pct"
+msgstr "Damage of all disciples"
+
+#. Tóm tắt cây
+msgid "stat.flag.cai_menh"
+msgstr "Defy Fate"
+
+#. Tóm tắt cây
+msgid "stat.flag.tu_linh"
+msgstr "Spirit Gathering"
+
+#. Tóm tắt cây
+msgid "stat.flag.thien_co"
+msgstr "Heavenly Secrets"
+
+#. Tóm tắt cây
+msgid "stat.flag.co_duyen"
+msgstr "Lucky Encounter"
+
+#. Tóm tắt cây
+msgid "stat.flag.respin_row"
+msgstr "Reroll also changes the rim element"
+
+#. Tóm tắt cây
+msgid "stat.flag.favored_sect"
+msgstr "Choose a favored class"
+
+#. Tóm tắt cây
+msgid "stat.flag.preview_col"
+msgstr "Preview the center cell"
+
+#. Tóm tắt cây
+msgid "stat.flag.hold_col"
+msgstr "Hold the center cell"
+
+#. Tóm tắt cây
+msgid "stat.flag.first_refresh_free"
+msgstr "First refresh each wave is free"
+
+#. Tóm tắt cây
+msgid "stat.flag.shop_hold"
+msgstr "Consign goods"
+
+#. Tóm tắt cây
+msgid "stat.flag.sell_pill"
+msgstr "Sell pills"
+
+#. Tóm tắt cây
+msgid "stat.flag.shop_relic_sect"
+msgstr "Class-based relics"
+
+#. Tóm tắt cây
+msgid "stat.flag.boss_free_rare"
+msgstr "1 more relic choice from bosses"
+
+#. Tóm tắt cây
+msgid "stat.flag.choose_starter_sect"
+msgstr "Choose starting class"
+
+#. Tóm tắt cây
+msgid "stat.flag.change_element"
+msgstr "Change spirit root"
+
+#. Tóm tắt cây
+msgid "stat.flag.truyen_cong"
+msgstr "Power Transfer"
+
+#. Tóm tắt cây
+msgid "stat.flag.offer_reroll"
+msgstr "Redraw choices"
+
+#. Tóm tắt cây
+msgid "stat.flag.cross_merge_two"
+msgstr "Cross-class merges teach 2 passives"
+
+#. Tóm tắt cây
+msgid "stat.unlock_sect"
+msgstr "Unlocks {sect}"
+
+#. Tóm tắt cây
+msgid "stat.start_stones"
+msgstr "Starting spirit stones"
+
+#. Tóm tắt cây
+msgid "stat.cap_stones"
+msgstr "Spirit stone limit"
+
+#. Tóm tắt cây
+msgid "stat.veins"
+msgstr "Starting & maximum spirit veins"
+
+#. Tóm tắt cây
+msgid "stat.tap_weight"
+msgstr "Impure Qi chance (weight)"
+
+#. Tóm tắt cây
+msgid "stat.first_spin_free"
+msgstr "First recruit is free"
+
+#. Tóm tắt cây
+msgid "stat.wave_spin"
+msgstr "First recruit each wave"
+
+#. Tóm tắt cây
+msgid "stat.triad"
+msgstr "Three Powers"
+
+#. Tóm tắt cây
+msgid "stat.v.plus_stones"
+msgstr "+{n} spirit stones"
+
+#. Tóm tắt cây
+msgid "stat.miss_refund"
+msgstr "Missed recruit refund"
+
+#. Tóm tắt cây
+msgid "stat.v.stones"
+msgstr "{n} spirit stones"
+
+#. Tóm tắt cây
+msgid "stat.rerolls"
+msgstr "Rerolls per wave"
+
+#. Tóm tắt cây
+msgid "stat.qi_need"
+msgstr "Misses for Fortune"
+
+#. Tóm tắt cây
+msgid "stat.v.times"
+msgstr "{n} times"
+
+#. Tóm tắt cây
+msgid "stat.combo"
+msgstr "Maximum cascades"
+
+#. Tóm tắt cây
+msgid "stat.v.drops"
+msgstr "+{n} drops"
+
+#. Tóm tắt cây
+msgid "stat.refresh_cost"
+msgstr "Market refresh cost"
+
+#. Tóm tắt cây
+msgid "stat.bag"
+msgstr "Storage bag capacity"
+
+#. Tóm tắt cây
+msgid "stat.slots"
+msgstr "Market slots"
+
+#. Tóm tắt cây
+msgid "stat.rare_weight"
+msgstr "Immortal/Divine relic weight"
+
+#. Tóm tắt cây
+msgid "stat.first_buy"
+msgstr "First purchase each wave"
+
+#. Tóm tắt cây
+msgid "stat.wave_reward"
+msgstr "Wave reward"
+
+#. Tóm tắt cây
+msgid "stat.interest"
+msgstr "End-of-wave interest"
+
+#. Tóm tắt cây
+msgid "stat.v.interest"
+msgstr "+1 / {n} (up to {max})"
+
+#. Tóm tắt cây
+msgid "stat.loss_streak"
+msgstr "Spirit stones for losing streaks"
+
+#. Tóm tắt cây
+msgid "stat.boss_veins"
+msgstr "Spirit veins from boss wins"
+
+#. Tóm tắt cây
+msgid "stat.start_unit"
+msgstr "Starting disciples"
+
+#. Tóm tắt cây
+msgid "stat.unit_cap"
+msgstr "Disciple limit in battle"
+
+#. Tóm tắt cây
+msgid "stat.start_pts"
+msgstr "Starting disciple cultivation"
+
+#. Tóm tắt cây
+msgid "stat.starter_el"
+msgstr "Starting disciple's root counters wave 1"
+
+#. Tóm tắt cây
+msgid "stat.start_bag"
+msgstr "Starting storage bag"
+
+#. Tóm tắt cây
+msgid "stat.start_relic"
+msgstr "Starting relic"
+
+#. Tóm tắt cây
+msgid "stat.discard"
+msgstr "Dismissal: per cultivation"
+
+#. Tóm tắt cây
+msgid "stat.first_merge"
+msgstr "First merge"
+
+#. Tóm tắt cây
+msgid "stat.first_leak"
+msgstr "First loss costs only half the spirit veins"
+
+#. Tóm tắt cây
+msgid "stat.v.every_waves"
+msgstr "every {n} waves"
+
+#. Tóm tắt cây
+msgid "stat.leak_block"
+msgstr "Grand Mountain Guard: blocks losses"
+
+#. Tóm tắt cây
+msgid "stat.low_hp_heal"
+msgstr "Alchemist healing for allies below 30% HP"
+
+#. Tóm tắt cây
+msgid "stat.revive_first"
+msgstr "Revive the first disciple / wave"
+
+#. Tóm tắt cây
+msgid "stat.khac"
+msgstr "Countering element damage"
+
+#. Tóm tắt cây
+msgid "stat.khac_burst"
+msgstr "Explosion on countering kills"
+
+#. Tóm tắt cây
+msgid "stat.v.damage"
+msgstr "{n} damage"
+
+#. Tóm tắt cây
+msgid "stat.passives"
+msgstr "New passives unlocked"
+
+#. Tóm tắt cây
+msgid "stat.offer"
+msgstr "Foundation Establishment choices"
+
+#. Tóm tắt cây
+msgid "stat.dao_van_run"
+msgstr "Dao Essence per run"
+
+#. Tóm tắt cây
+msgid "stat.dao_van_ket_dan"
+msgstr "Dao Essence per Core Formation"
+
+# ==== Bổ sung ====
+
+#. Tóm tắt cây
+msgid "stat.v.plus_pts"
+msgstr "+{n} cultivation"
+
+#. Chữ nổi trong trận · Tru Tiên kết liễu
+msgid "fx.execute"
+msgstr "Slain!"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.done"
+msgstr "Done"
+
+#. Lộ trình
+msgid "ui.wave.boss_left"
+msgstr "{enemy} in {n} waves"
+
+#. Lộ trình
+msgid "ui.wave.boss_here"
+msgstr "{enemy} appears this wave"
+
+#. Lộ trình
+msgid "ui.wave.now"
+msgstr "Wave {n}"
+
+#. Dock
+msgid "ui.go_pick"
+msgstr "Choose a card"
+
+#. Dock
+msgid "ui.go_pick_tip"
+msgstr "A choice is still pending. Finish it before battle."
+
+#. Dock
+msgid "ui.go_rolling"
+msgstr "Recruiting"
+
+#. Dock
+msgid "ui.go_extra"
+msgstr "{n} over limit"
+
+#. Dock
+msgid "ui.stage.close"
+msgstr "Close"
+
+#. Dock
+msgid "ui.char.profile"
+msgstr "Profile"
+
+#. Dock
+msgid "ui.char.hp"
+msgstr "HP"
+
+#. Dock
+msgid "ui.char.atk"
+msgstr "ATK"
+
+#. Dock
+msgid "ui.char.range"
+msgstr "Range"
+
+#. Dock
+msgid "ui.char.slot_empty"
+msgstr "Can learn one more passive"
+
+#. Dock
+msgid "ui.unit.full"
+msgstr "Peak"
+
+#. Dock
+msgid "ui.unit.need"
+msgstr "{n} to Peak"
+
+#. Dock
+msgid "ui.roster.room"
+msgstr "Room for {n}"
+
+#. Dock
+msgid "ui.roster.khac"
+msgstr "{el} counters"
+
+#. Dock
+msgid "ui.roster.extra"
+msgstr "Extra"
+
+#. Dock
+msgid "ui.roster.break"
+msgstr "Break through"
+
+#. Dock
+msgid "ui.roster.dmg"
+msgstr "Damage"
+
+#. Dock
+msgid "ui.roster.skills"
+msgstr "Skills: {list}"
+
+#. Dock
+msgid "ui.foes.title"
+msgstr "Demons this wave"
+
+#. Dock
+msgid "ui.foes.left"
+msgstr "Demons left {n}/{max}"
+
+#. Dock
+msgid "ui.foes.item"
+msgstr "{n} {enemy} ({el})"
+
+#. Dock
+msgid "ui.foes.win"
+msgstr "Battle won"
+
+#. Dock
+msgid "ui.foes.lose"
+msgstr "Battle lost"
+
+msgid "ui.aim.title"
+msgstr "Choose who takes the pill"
+
+msgid "ui.aim.cancel"
+msgstr "Cancel"
+
+msgid "ui.aim.sub"
+msgstr "Click a disciple on the field or a card below."
+
+msgid "ui.aim.count"
+msgstr "{n} disciples can use it, {pills} left"
+
+msgid "ui.aim.ok"
+msgstr "Can use"
+
+msgid "ui.aim.no"
+msgstr "Cannot use yet: {why}."
+
+msgid "ui.aim.kept"
+msgstr "The pill is still in your bag."
+
+msgid "ui.aim.is_full"
+msgstr "At Peak"
+
+msgid "ui.aim.past"
+msgstr "Already {realm}"
+
+msgid "ui.aim.early"
+msgstr "Not yet {realm}"
+
+msgid "ui.aim.realm"
+msgstr "Realm"
+
+msgid "ui.aim.change"
+msgstr "{what}: {from} → {to}"
+
+msgid "ui.aim.then_passive"
+msgstr "Then choose a skill card and a technique."
+
+msgid "ui.aim.then_ult"
+msgstr "Then choose a skill card and a divine power."
+
+msgid "ui.aim.then_full"
+msgstr "Reaches Peak, ready to break through."
+
+msgid "ui.bag.aim"
+msgstr "Choose disciple"
+
+msgid "ui.bag.no_unit"
+msgstr "No disciples yet."
+
+msgid "ui.bag.no_full"
+msgstr "No {realm} disciple is at Peak yet."
+
+msgid "ui.bag.all_full"
+msgstr "All disciples are at Peak."
+
+msgid "ui.aim.need"
+msgstr "{n} cultivation to go"
+
+msgid "ui.char.passives"
+msgstr "Passives {n}/{max}"
+
+msgid "ui.skill.from"
+msgstr "Inherited from {sect}"

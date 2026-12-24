@@ -1,26 +1,32 @@
 {
- "_ghi_chu": "Rối xương Ngự Thú — xem quy ước ở kiem_tu.json. Chuông + khói liền tay (arm2); đầu sói trên vai giữ cứng theo ngực (pelt).",
+ "_ghi_chu": "Rối xương Ngự Thú (ảnh chibi_match) — xem quy ước ở kiem_tu.json. Chuông (bell, s lớn để không dính đầu) + khói (smoke) + tua (tua) theo tay arm2; đầu hổ trên vai (pelt) giữ cứng theo ngực. Ảnh nhập bằng tools/import_disciple.py.",
  "src": "res://assets/characters_chibi/ngu_thu.png",
- "cell": 8,
+ "cell": 6,
  "bones": [
-  {"name": "root", "a": [140, 238], "b": [140, 210], "r": 30, "s": 1.0},
-  {"name": "foot_l", "parent": "root", "a": [108, 215], "b": [108, 238], "r": 15, "s": 3.0},
-  {"name": "foot_r", "parent": "root", "a": [168, 215], "b": [172, 238], "r": 15, "s": 3.0},
-  {"name": "pelvis", "parent": "root", "a": [148, 205], "b": [150, 160], "r": 40, "s": 1.2},
-  {"name": "chest", "parent": "pelvis", "a": [150, 160], "b": [152, 112], "r": 36, "s": 1.5},
-  {"name": "pelt", "parent": "chest", "a": [100, 98], "b": [100, 80], "r": 18, "s": 3.0},
-  {"name": "head", "parent": "chest", "a": [154, 105], "b": [150, 40], "r": 32, "s": 3.0},
-  {"name": "hair1", "parent": "head", "a": [128, 50], "b": [95, 52], "r": 18, "s": 2.0, "chain": true, "k": 160, "c": 13, "wa": 0.04, "wp": 0.0},
-  {"name": "hair2", "parent": "hair1", "a": [95, 52], "b": [66, 65], "r": 20, "s": 2.5, "chain": true, "k": 140, "c": 12, "wa": 0.07, "wp": 0.8},
-  {"name": "tail1", "parent": "head", "a": [125, 25], "b": [105, 15], "r": 12, "s": 2.5, "chain": true, "k": 150, "c": 12, "wa": 0.06, "wp": 0.4},
-  {"name": "cape1", "parent": "chest", "a": [110, 112], "b": [75, 140], "r": 26, "s": 2.0, "chain": true, "k": 170, "c": 15, "lmax": 0.2, "wa": 0.03, "wp": 0.3},
-  {"name": "cape2", "parent": "cape1", "a": [75, 140], "b": [48, 170], "r": 28, "s": 2.5, "chain": true, "k": 140, "c": 13, "lmax": 0.25, "wa": 0.05, "wp": 1.0},
-  {"name": "cape3", "parent": "pelvis", "a": [100, 170], "b": [75, 200], "r": 24, "s": 2.0, "chain": true, "k": 150, "c": 13, "lmax": 0.2, "wa": 0.04, "wp": 1.4},
-  {"name": "arm1", "parent": "chest", "a": [175, 118], "b": [188, 105], "r": 14, "s": 2.5},
-  {"name": "arm2", "parent": "arm1", "a": [188, 105], "b": [196, 80], "r": 24, "s": 3.0},
-  {"name": "smoke", "parent": "arm2", "a": [196, 70], "b": [205, 40], "r": 20, "s": 3.0, "chain": true, "k": 90, "c": 8, "wa": 0.12, "wp": 0.5},
-  {"name": "barm1", "parent": "chest", "a": [122, 132], "b": [108, 155], "r": 14, "s": 2.5},
-  {"name": "fsl1", "parent": "chest", "a": [185, 140], "b": [198, 190], "r": 18, "s": 2.0, "chain": true, "k": 220, "c": 18, "lmax": 0.12, "wa": 0.04, "wp": 0.6}
+  {"name": "root", "a": [135, 233], "b": [135, 205], "r": 26, "s": 0.6},
+  {"name": "foot_l", "parent": "root", "a": [104, 208], "b": [104, 230], "r": 15, "s": 3},
+  {"name": "foot_r", "parent": "root", "a": [159, 208], "b": [159, 230], "r": 15, "s": 3},
+  {"name": "pelvis", "parent": "root", "a": [144, 202], "b": [152, 127], "r": 34, "s": 1.2},
+  {"name": "chest", "parent": "pelvis", "a": [152, 123], "b": [146, 89], "r": 24, "s": 1.8},
+  {"name": "pelt", "parent": "chest", "a": [130, 98], "b": [105, 90], "r": 20, "s": 4},
+  {"name": "head", "parent": "chest", "a": [154, 87], "b": [142, 43], "r": 20, "s": 3.5},
+  {"name": "hair1", "parent": "head", "a": [126, 45], "b": [100, 55], "r": 16, "s": 2.2, "chain": true, "k": 160, "c": 13, "lmax": 0.13, "wa": 0.03, "wp": 0},
+  {"name": "hair2", "parent": "hair1", "a": [100, 57], "b": [72, 73], "r": 18, "s": 2.8, "chain": true, "k": 140, "c": 12, "lmax": 0.18, "wa": 0.055, "wp": 0.8},
+  {"name": "tail1", "parent": "head", "a": [124, 29], "b": [107, 32], "r": 11, "s": 2.5, "chain": true, "k": 150, "c": 12, "lmax": 0.14, "wa": 0.04, "wp": 0.4},
+  {"name": "cape1", "parent": "chest", "a": [109, 113], "b": [85, 127], "r": 17, "s": 2.2, "chain": true, "k": 170, "c": 15, "lmax": 0.12, "wa": 0.02, "wp": 0.3},
+  {"name": "cape2", "parent": "cape1", "a": [85, 127], "b": [61, 150], "r": 19, "s": 2.6, "chain": true, "k": 140, "c": 13, "lmax": 0.17, "wa": 0.04, "wp": 1.0},
+  {"name": "cape3", "parent": "pelvis", "a": [96, 158], "b": [63, 174], "r": 22, "s": 2.2, "chain": true, "k": 150, "c": 13, "lmax": 0.15, "wa": 0.035, "wp": 1.2},
+  {"name": "cape4", "parent": "cape3", "a": [76, 179], "b": [63, 202], "r": 20, "s": 2.6, "chain": true, "k": 140, "c": 12, "lmax": 0.16, "wa": 0.045, "wp": 1.8},
+  {"name": "hem1", "parent": "pelvis", "a": [117, 184], "b": [89, 205], "r": 18, "s": 2, "chain": true, "k": 150, "c": 13, "lmax": 0.13, "wa": 0.03, "wp": 1.5},
+  {"name": "hemr", "parent": "pelvis", "a": [177, 160], "b": [194, 194], "r": 18, "s": 2.2, "chain": true, "k": 150, "c": 13, "lmax": 0.15, "wa": 0.035, "wp": 0.9},
+  {"name": "arm1", "parent": "chest", "a": [164, 107], "b": [174, 115], "r": 12, "s": 2.5},
+  {"name": "arm2", "parent": "arm1", "a": [177, 114], "b": [197, 100], "r": 12, "s": 5},
+  {"name": "bell", "parent": "arm2", "a": [198, 97], "b": [200, 77], "r": 14, "s": 500},
+  {"name": "smoke", "parent": "bell", "a": [201, 75], "b": [211, 49], "r": 14, "s": 500, "chain": true, "k": 90, "c": 8, "lmax": 0.25, "wa": 0.09, "wp": 0.5},
+  {"name": "tua", "parent": "arm2", "a": [199, 91], "b": [211, 82], "r": 9, "s": 9, "chain": true, "k": 90, "c": 8, "lmax": 0.25, "wa": 0.05, "wp": 0.7},
+  {"name": "barm1", "parent": "chest", "a": [112, 115], "b": [111, 154], "r": 12, "s": 4},
+  {"name": "fsl1", "parent": "chest", "a": [179, 125], "b": [188, 143], "r": 14, "s": 2.2, "chain": true, "k": 220, "c": 18, "lmax": 0.12, "wa": 0.03, "wp": 0.6},
+  {"name": "chuoi", "parent": "pelvis", "a": [131, 138], "b": [127, 158], "r": 10, "s": 2.5, "chain": true, "k": 100, "c": 9, "lmax": 0.1, "wa": 0.03, "wp": 0.4}
  ],
  "idle": [["arm2", "rot", 0.05, 2.6, 0.0]],
  "attack": {
@@ -28,7 +34,7 @@
    "root.rot": [[0, 0], [0.08, 0.04], [0.42, 0]],
    "chest.rot": [[0, 0], [0.08, 0.04], [0.42, 0]],
    "arm1.x": [[0, 0], [0.06, 6], [0.2, 5], [0.42, 0]],
-   "arm2.rot": [[0, 0], [0.05, 0.35], [0.1, -0.25], [0.15, 0.2], [0.21, -0.1], [0.42, 0]]
+   "arm2.rot": [[0, 0], [0.05, 0.27], [0.1, -0.19], [0.15, 0.15], [0.21, -0.08], [0.42, 0]]
   }
  }
 }

@@ -336,10 +336,10 @@ static func quality_bonus_text(q: int) -> String:
 	return t
 
 
-## Số thập phân kiểu Việt (dấu phẩy), bỏ số 0 thừa: 1.45 → "1,45", 1.9 → "1,9".
+## Số thập phân theo dấu của ngôn ngữ (fmt.decimal), bỏ số 0 thừa: 1.45 → "1,45", 1.9 → "1,9".
 static func _vn_num(x: float) -> String:
 	var s := ("%.2f" % x).rstrip("0").rstrip(".")
-	return s.replace(".", ",")
+	return s.replace(".", Txt.t("fmt.decimal"))
 
 
 ## Linh mạch dưới 30% tối đa.

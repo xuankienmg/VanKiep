@@ -608,6 +608,7 @@ func test_relic_battle() -> void:
 
 
 func _init() -> void:
+	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd

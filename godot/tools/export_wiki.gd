@@ -7,6 +7,7 @@ const KEYS := ["elements", "quality", "realms", "sects", "actives", "passives", 
 
 
 func _init() -> void:
+	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var out := OS.get_environment("VK_WIKI_OUT")
 	if out == "":
 		out = ProjectSettings.globalize_path("res://").path_join("../wiki").simplify_path()

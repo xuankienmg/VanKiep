@@ -514,22 +514,3 @@ func _on_merge(target_id: int, donor_id: int) -> void:
 
 func _field_banner(text: String, col: Color) -> void:
 	bview.show_banner(text, col, 1.6)
-
-
-func _mute_button() -> Button:
-	var b := btn("", _toggle_mute)
-	b.text = _mute_text()
-	mute_btns.append(b)
-	return b
-
-
-func _toggle_mute() -> void:
-	sfx.muted = not sfx.muted
-	for x in mute_btns:
-		x.text = _mute_text()
-	if gear != null: # mục âm thanh trong menu ⚙ của màn chơi
-		gear.get_popup().set_item_text(0, _mute_text())
-
-
-func _mute_text() -> String:
-	return Txt.t("ui.sound_off" if sfx.muted else "ui.sound_on")

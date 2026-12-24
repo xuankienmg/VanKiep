@@ -169,7 +169,7 @@ static func summary(m: Dictionary) -> Array:
 	for s in m.sect_stats:
 		for st in m.sect_stats[s]:
 			var v: float = m.sect_stats[s][st]
-			var txt := "+%d%%" % roundi(v * 100) if st in ["slow", "dr"] else ("+%d%%" % roundi(v) if st == "aspd_pct" else (("+%.1f" % v).replace(".", ",") if st == "range" else ("+%d/s" % roundi(v) if st == "heal" else "+%d" % roundi(v))))
+			var txt := "+%d%%" % roundi(v * 100) if st in ["slow", "dr"] else ("+%d%%" % roundi(v) if st == "aspd_pct" else (("+%.1f" % v).replace(".", Txt.t("fmt.decimal")) if st == "range" else ("+%d/s" % roundi(v) if st == "heal" else "+%d" % roundi(v))))
 			out.append([Txt.t("stat.sect." + st, {"sect": VK.sect_name(s)}), txt])
 	for st in m.all_stats:
 		out.append([Txt.t("stat.all." + st), ("+%d%%" if st.ends_with("_pct") else "+%d") % roundi(m.all_stats[st])])

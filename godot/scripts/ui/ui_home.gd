@@ -66,7 +66,7 @@ func _build_home() -> void:
 		if G == null:
 			start_run()
 		else:
-			_confirm_drop_run("ui.drop.new", start_run)))
+			_confirm_drop_run(start_run)))
 	home_start_btn = go
 	go.custom_minimum_size = Vector2(430, 60)
 	go.add_theme_font_size_override("font_size", 19)
@@ -93,15 +93,9 @@ func _build_home() -> void:
 	home_tree_btn.add_theme_font_size_override("font_size", 16)
 	home_tree_btn.add_theme_stylebox_override("normal", box(Color(0.106, 0.086, 0.071, 0.92), Color(0.42, 0.29, 0.13), 1, 8, 10))
 	v.add_child(home_tree_btn)
-	var mb := _mute_button()
-	mb.custom_minimum_size.y = 40
-	var options := HBoxContainer.new()
-	v.add_child(options)
-	mb.size_flags_horizontal = SIZE_EXPAND_FILL
-	options.add_child(mb)
-	var settings := btn(Txt.t("ui.home.options"), presentation_options)
-	settings.size_flags_horizontal = SIZE_EXPAND_FILL
-	options.add_child(settings)
+	var settings := btn(Txt.t("ui.options.title"), presentation_options)
+	settings.custom_minimum_size.y = 40
+	v.add_child(settings)
 	var quit := btn(Txt.t("ui.home.quit"), func(): get_tree().quit())
 	quit.custom_minimum_size.y = 46
 	quit.add_theme_stylebox_override("normal", box(Color(0.067, 0.055, 0.047, 0.7), C_LINE, 1, 8, 10))

@@ -4,6 +4,22 @@ extends RefCounted
 ## Quy ước: mỗi khoá là câu trọn vẹn, chỗ trống có tên {n}; không ghép câu từ mảnh.
 
 
+## Các ngôn ngữ có file dịch (theo locale/translations trong project.godot).
+static func locales() -> Array:
+	return Array(ProjectSettings.get_setting("internationalization/locale/translations", [])).map(func(p): return String(p).get_file().get_basename())
+
+
+## Ngôn ngữ đang hiển thị; hệ điều hành dùng tiếng khác thì là tiếng Việt (bản dự phòng).
+static func current_locale() -> String:
+	var lang := TranslationServer.get_locale().get_slice("_", 0)
+	return lang if locales().has(lang) else "vi"
+
+
+## Tên ngôn ngữ, viết bằng chính ngôn ngữ đó.
+static func locale_name(loc: String) -> String:
+	return String(TranslationServer.get_translation_object(loc).get_message("ui.options.language_name"))
+
+
 ## Câu theo khoá, điền args vào chỗ trống {tên}. Thiếu khoá thì trả chính khoá (dễ thấy khi chơi thử).
 static func t(key: String, args := {}) -> String:
 	var s := String(TranslationServer.translate(key))

@@ -321,8 +321,8 @@ func _wx_node(k: int, glow: float, face: Color) -> void:
 	cv.draw_arc(p, r, 0.0, TAU, 32, col.lightened(0.4 * glow), 1.6, true)
 	var font := get_theme_default_font()
 	var fs := 8
-	var tw := font.get_string_size(e, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	cv.draw_string(font, p + Vector2(-tw / 2.0, 3.0), e, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
+	var tw := font.get_string_size(VK.el_name(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	cv.draw_string(font, p + Vector2(-tw / 2.0, 3.0), VK.el_name(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
 
 
 ## Phần đổi theo từng khung, vẽ trên ảnh nướng (_paint_face): bụi sáng, nút hành đang sáng, đường trúng, cung chọn.

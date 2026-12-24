@@ -179,6 +179,22 @@ func _ink(s: String, px: int, col := MUC, bold := false, serif := false) -> Labe
 	return l
 
 
+## Thu cỡ chữ một dòng tới khi vừa bề ngang `w` (tên ở ngôn ngữ khác có thể dài hơn tiếng Việt). Cỡ gốc `px` là trần.
+func _fit_label(l: Label, w: float, px: int, min_px := 10) -> void:
+	var font := l.get_theme_font("font")
+	var room := w - l.get_theme_stylebox("normal").get_minimum_size().x
+	while px > min_px and font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	if l.get_theme_font_size("font_size") != px:
+		l.add_theme_font_size_override("font_size", px)
+
+
+## Như _fit_label, bề ngang là phần còn lại của hàng `row` rộng `w` sau khi trừ các ô khác.
+func _fit_in_row(l: Label, row: Container, w: float) -> void:
+	var rest := row.get_combined_minimum_size().x - l.get_combined_minimum_size().x
+	_fit_label(l, w - rest, l.get_theme_font_size("font_size"), 12)
+
+
 ## Chữ nhiều dòng, cắt bằng dấu ba chấm khi quá `lines` dòng (-1 = không giới hạn).
 func _para(s: String, px: int, lines: int, col := MUC) -> Label:
 	var l := _ink(s, px, col)

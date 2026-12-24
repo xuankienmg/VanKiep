@@ -42,6 +42,7 @@ func slots(s: String) -> Array:
 
 
 func _init() -> void:
+	TranslationServer.set_locale("vi")
 	var vi: Translation = load(DIR + "vi.po")
 	var keys: Array = Array(vi.get_message_list()).map(func(k): return String(k))
 	var used := {}
@@ -81,7 +82,7 @@ func _init() -> void:
 		"item": Shop.items(), "pair": Shop.Relics.pairs(), "sect": VK.SECT, "sect_short": VK.SECT, "skill": VK.ACTIVES, "hoa": VK.TK_HOA,
 		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "ult": VK.ULTS, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,
 		"formation": formations, "boss_skill": Battle.S2, "boss_variant": range(3), "boss_title": VK.ENEMY.keys().filter(func(k): return VK.is_boss(k)),
-		"realm": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size()),
+		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size()),
 		"el": VK.ELS.map(func(el): return String(VK.HANH_ID[el]).trim_prefix("hanh."))}
 	for g in names:
 		for id in names[g]: used["name.%s.%s" % [g, id]] = "tên"
@@ -98,22 +99,28 @@ func _init() -> void:
 		if not f.ends_with(".po") or f == "vi.po":
 			continue
 		var tr_file: Translation = load(DIR + f)
+		var done := Array(tr_file.get_message_list()).map(func(k): return String(k))
+		for k in keys:
+			check(done.has(k) and String(tr_file.get_message(k)) != "", "%s: chưa dịch %s" % [f, k])
+		check(Txt.locales().has(f.get_basename()), "%s: chưa đăng ký trong project.godot" % f)
 		for k in tr_file.get_message_list():
 			var s := String(tr_file.get_message(k))
 			check(keys.has(String(k)), "%s: khoá lạ %s" % [f, k])
 			check(s == "" or slots(s) == slots(String(vi.get_message(k))), "%s: sai chỗ trống ở %s" % [f, k])
 	print("== Dự phòng và số thập phân")
 	var old := TranslationServer.get_locale()
-	var en := Translation.new() # ngôn ngữ mới dịch dở: câu nào thiếu thì dùng tiếng Việt
-	en.locale = "en"
-	en.add_message("fmt.decimal", ".")
-	en.add_message("fmt.seconds", "{n} seconds")
-	TranslationServer.add_translation(en)
 	TranslationServer.set_locale("en_US")
-	check(Txt.num(5.4) == "5.4" and Txt.t("fmt.seconds", {"n": 3}) == "3 seconds", "Dùng bản dịch tiếng Anh khi có")
+	check(Txt.num(5.4) == "5.4" and Txt.t("fmt.seconds", {"n": 3}) == "3s", "Máy tiếng Anh thì dùng bản tiếng Anh")
+	check(Txt.current_locale() == "en" and Txt.locale_name("en") == "English" and Txt.locale_name("vi") == "Tiếng Việt", "Danh sách ngôn ngữ trong Cài đặt")
+	var fr := Translation.new() # ngôn ngữ mới dịch dở: câu nào thiếu thì dùng tiếng Việt
+	fr.locale = "fr"
+	fr.add_message("fmt.seconds", "{n} secondes")
+	TranslationServer.add_translation(fr)
+	TranslationServer.set_locale("fr")
+	check(Txt.t("fmt.seconds", {"n": 3}) == "3 secondes", "Dùng bản dịch dở khi có câu")
 	check(Shop.desc("loi_an") == String(vi.get_message("item.loi_an")), "Câu chưa dịch thì về tiếng Việt")
-	TranslationServer.remove_translation(en)
-	check(Txt.num(5.4) == "5,4", "Chưa có file tiếng Anh thì về tiếng Việt")
+	TranslationServer.remove_translation(fr)
+	check(Txt.num(5.4) == "5,4" and Txt.current_locale() == "vi", "Chưa có file dịch thì về tiếng Việt")
 	TranslationServer.set_locale("vi")
 	check(Txt.num(5.4) == "5,4" and Txt.num(3.0) == "3", "Tiếng Việt dùng dấu phẩy thập phân")
 	TranslationServer.set_locale(old)

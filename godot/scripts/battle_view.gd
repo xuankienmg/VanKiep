@@ -1976,7 +1976,7 @@ func _draw_chem_hit(t: Vector2, age: float, k: float) -> void:
 const TAM := {
 	"the": [0, Color("ffab24"), 112.0, Vector2(104, -41), 0.15],
 	"loi": [1, Color("7962ff"), 16.0, Vector2(87, -94), 0.108], # Loi-Tu-Combo-v2: sét giáng từ trời, không dùng shader
-	"dan": [2, Color("56f6ac"), 15.0, Vector2(120, -71), 0.255],
+	"dan": [2, Color("56f6ac"), 15.0, Vector2(104, -68), 0.255], # viên đan trên tay ảnh v5 lúc vươn (211, 74 / 256)
 }
 const TAM_POSE := "res://assets/characters_pose/dan_ket_an.png"
 var _tam: Array = [] # ColorRect dùng lại cho đòn đánh thường 3 môn

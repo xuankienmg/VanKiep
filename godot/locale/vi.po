@@ -1801,6 +1801,18 @@ msgstr "Trúc Cơ"
 msgid "name.realm.2"
 msgstr "Kết Đan"
 
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.0"
+msgstr "Luyện Khí"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.1"
+msgstr "Trúc Cơ"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.2"
+msgstr "Kết Đan"
+
 # ==== Tên · Phẩm chất đệ tử ====
 
 #. Tên · Phẩm chất đệ tử
@@ -3369,14 +3381,6 @@ msgstr "{rank} · Viên mãn"
 msgid "ui.dao_van"
 msgstr "Đạo Vận"
 
-#. Giao diện
-msgid "ui.sound_off"
-msgstr "Âm thanh: Tắt"
-
-#. Giao diện
-msgid "ui.sound_on"
-msgstr "Âm thanh: Bật"
-
 #. Nút Vào trận
 msgid "ui.go_over"
 msgstr "Vượt giới hạn đệ tử ({n}/{max}): hợp thành hoặc giải tán {over} người"
@@ -4169,10 +4173,6 @@ msgstr "Bỏ ván đang dở?"
 msgid "ui.drop.text"
 msgstr "Ván đang ở đợt {n} sẽ mất hẳn và không nhận Đạo Vận."
 
-#. Bảng hỏi lại khi bỏ ván đang dở · Nút
-msgid "ui.drop.ok"
-msgstr "Bỏ ván"
-
 #. Bảng hỏi lại khi bỏ ván đang dở · Nút (bấm Ván mới ở màn chính)
 msgid "ui.drop.new"
 msgstr "Bỏ và mở ván mới"
@@ -4180,10 +4180,6 @@ msgstr "Bỏ và mở ván mới"
 #. Bảng hỏi lại khi bỏ ván đang dở · Nút
 msgid "ui.drop.cancel"
 msgstr "Giữ ván"
-
-#. Màn chính
-msgid "ui.home.options"
-msgstr "Tùy chỉnh"
 
 #. Màn chính
 msgid "ui.home.quit"
@@ -4226,6 +4222,18 @@ msgid "ui.loot.pick"
 msgstr "Chọn"
 
 #. Bảng tuỳ chỉnh
+msgid "ui.options.sound"
+msgstr "Âm thanh"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.language"
+msgstr "Ngôn ngữ"
+
+#. Bảng tuỳ chỉnh · Tên ngôn ngữ của chính file này (hiện trong danh sách chọn)
+msgid "ui.options.language_name"
+msgstr "Tiếng Việt"
+
+#. Bảng tuỳ chỉnh
 msgid "ui.options.music"
 msgstr "Nhạc nền"
 
@@ -4259,7 +4267,7 @@ msgstr "Giảm chớp sáng"
 
 #. Bảng tuỳ chỉnh
 msgid "ui.options.title"
-msgstr "Âm thanh và hiệu ứng"
+msgstr "Cài đặt"
 
 #. Kết quả đợt
 msgid "ui.over.win"
@@ -4462,20 +4470,12 @@ msgid "ui.pick.swap_this"
 msgstr "Thay bị động này"
 
 #. Màn chơi
-msgid "ui.play.title"
-msgstr "Cultivation Slots"
-
-#. Màn chơi
 msgid "ui.play.stones_tip"
 msgstr "Linh thạch: tiền duy nhất trong ván"
 
-#. Màn chơi
-msgid "ui.play.quit_run"
-msgstr "Bỏ ván"
-
 #. Menu ⚙ màn chơi
 msgid "ui.play.to_menu"
-msgstr "Về màn chính (giữ ván)"
+msgstr "Về màn chính"
 
 #. Màn chơi
 msgid "ui.play.skip"

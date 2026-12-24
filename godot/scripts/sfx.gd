@@ -3,6 +3,7 @@ extends Node
 ## File res://assets/sfx/<ten>.ogg|.wav được ưu tiên (bộ "Mẫu mới" sinh bằng tools/sfx/build_sfx.mjs);
 ## thiếu file thì dùng âm tổng hợp bằng code bên dưới làm dự phòng.
 
+const Txt = preload("res://scripts/text.gd")
 const RATE := 22050
 var streams := {}
 var players: Array = []
@@ -15,6 +16,7 @@ var quality := 2
 var quick_spin := false
 var allow_shake := true
 var low_flash := false
+var language := "" # ngôn ngữ người chơi đã chọn; "" = theo hệ điều hành
 var music: Array[AudioStreamPlayer] = []
 var combat := false
 var blend := 0.0
@@ -29,7 +31,7 @@ var muted := false:
 
 func save_options() -> void:
 	var cfg := ConfigFile.new()
-	for key in ["levels", "muted", "quality", "allow_shake", "low_flash", "quick_spin"]:
+	for key in ["levels", "muted", "quality", "allow_shake", "low_flash", "quick_spin", "language"]:
 		cfg.set_value("presentation", key, get(key))
 	if cfg.save(PREFS) != OK:
 		push_warning("Không lưu được tùy chọn âm thanh và hình ảnh.")
@@ -52,6 +54,10 @@ func _setup_music() -> void:
 		var q = cfg.get_value("presentation", "quality", quality)
 		if q is int:
 			quality = clampi(q, 0, 2)
+		var lang = cfg.get_value("presentation", "language", "")
+		if lang is String and Txt.locales().has(lang):
+			language = lang
+			TranslationServer.set_locale(lang)
 		var saved = cfg.get_value("presentation", "levels", [])
 		if saved is Array and saved.size() == 3:
 			for i in 3:

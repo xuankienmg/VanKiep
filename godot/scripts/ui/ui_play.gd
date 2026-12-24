@@ -73,18 +73,14 @@ func _build_hill() -> void:
 	hill.offset_top = -246
 
 
-## Đầu màn: ấn + logo, linh mạch, linh thạch | lộ trình 30 đợt | cài đặt. Cổ vật ở hàng dưới bên trái.
+## Đầu màn: linh mạch, linh thạch | lộ trình 30 đợt | cài đặt. Cổ vật ở hàng dưới bên trái.
 func _build_hud() -> void:
 	var left := HBoxContainer.new()
 	left.position = Vector2(24, 13)
 	left.add_theme_constant_override("separation", 12)
+	left.custom_minimum_size.y = 42
 	left.mouse_filter = MOUSE_FILTER_IGNORE
 	play.add_child(left)
-	left.add_child(texrect(UI + "seal_sword.png", 42))
-	var lt := heading(Txt.t("ui.play.title"), 28)
-	lt.add_theme_font_override("font", logo_font)
-	lt.add_theme_color_override("font_color", Da.SILK)
-	left.add_child(lt)
 	p_veins = _res_pill(left, "res://assets/icons/resources/linh_mach.png")
 	p_stones = _res_pill(left, "res://assets/icons/resources/linh_thach.png")
 	p_stones.tooltip_text = Txt.t("ui.play.stones_tip")
@@ -93,7 +89,7 @@ func _build_hud() -> void:
 	road.mouse_filter = MOUSE_FILTER_IGNORE
 	play.add_child(road)
 	road.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
-	road.offset_left = -190 # lệch phải: tên game dài, tài nguyên đứng cạnh
+	road.offset_left = -190
 	road.offset_right = 330
 	road.offset_top = 13
 	road.offset_bottom = 79
@@ -110,8 +106,11 @@ func _build_hud() -> void:
 	road.add_child(p_track)
 	p_track.position = Vector2(0, 24)
 
-	gear = MenuButton.new()
-	gear.flat = false
+	gear = Button.new()
+	gear.focus_mode = FOCUS_NONE
+	gear.tooltip_text = Txt.t("ui.options.title")
+	gear.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	gear.pressed.connect(presentation_options)
 	gear.icon = VK.tex(UI + "icon_gear.png")
 	gear.add_theme_constant_override("icon_max_width", 25)
 	for st in ["normal", "hover", "pressed"]:
@@ -137,21 +136,6 @@ func _build_hud() -> void:
 	stats_btn.offset_right = -72
 	stats_btn.offset_top = 13
 	stats_btn.offset_bottom = 55
-	var pm := gear.get_popup()
-	pm.add_item(_mute_text(), 0)
-	pm.add_item(Txt.t("ui.options.title"), 2)
-	pm.add_item(Txt.t("ui.play.to_menu"), 3)
-	pm.add_item(Txt.t("ui.play.quit_run"), 1)
-	pm.about_to_popup.connect(func(): pm.set_item_disabled(pm.get_item_index(3), rolling)) # bàn đang quay: đợi xong
-	pm.id_pressed.connect(func(id):
-		if id == 0:
-			_toggle_mute()
-		elif id == 2:
-			presentation_options()
-		elif id == 3:
-			_to_menu()
-		elif id == 1:
-			_confirm_drop_run("ui.drop.ok", _abandon_run))
 
 	p_relics = GridContainer.new()
 	p_relics.columns = 11 # vừa khoảng trống bên trái lộ trình ở màn 1440
@@ -288,11 +272,11 @@ func _notification(what: int) -> void:
 
 
 ## Hỏi lại trước khi bỏ ván đang dở (mất hẳn, không nhận Đạo Vận).
-func _confirm_drop_run(ok_key: String, cb: Callable) -> void:
+func _confirm_drop_run(cb: Callable) -> void:
 	var dlg := ConfirmationDialog.new()
 	dlg.title = Txt.t("ui.drop.title")
 	dlg.dialog_text = Txt.t("ui.drop.text", {"n": int(G.wave)})
-	dlg.ok_button_text = Txt.t(ok_key)
+	dlg.ok_button_text = Txt.t("ui.drop.new")
 	dlg.cancel_button_text = Txt.t("ui.drop.cancel")
 	dlg.confirmed.connect(cb)
 	dlg.confirmed.connect(dlg.queue_free)
@@ -385,18 +369,6 @@ func _render_header() -> void:
 			tw.tween_property(p_veins, "rotation_degrees", a, 0.05)
 	last_stones = G.stones
 	last_veins = v
-
-
-## Txt.t("ui.play.quit_run"): dừng hẳn trận đang chạy (bview._process vẫn chạy khi màn bị ẩn) và bỏ ván.
-func _abandon_run() -> void:
-	bview.battle = null
-	bview.speed = 1.0
-	bview.game = null
-	G = null
-	_save_run() # G = null: xoá bản lưu
-	rolling = false
-	bview.summon_fx.clear_all()
-	show_screen("home")
 
 
 ## Mỗi lần linh thạch đổi: một dòng "+N" (xanh) / "−N" (đỏ) ngay dưới số linh thạch, giữ ~1,6 s rồi mờ dần.
