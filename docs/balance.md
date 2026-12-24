@@ -6,11 +6,11 @@ Cập nhật: 2026-12-22 (mốc hiện hành ở cuối mục lịch sử; bản
 
 | Chỉ số (bot, `balance.gd`, N = 300) | Mục tiêu dài hạn | Chấp nhận |
 |---|---|---|
-| Thắng ván, cây kĩ năng trống | ~20% | 15–25% |
+| Thắng ván, cây kĩ năng trống | ~0% (đổi 2026-12-24, trước là ~20%) | 0–5% |
 | Thắng ván, cây kĩ năng đầy | ~60% | 55–65% |
 
 Hai con số là **hai ràng buộc riêng**:
-- Khoảng cách giữa cây trống và cây đầy (~40 điểm) do **cây kĩ năng** quyết định.
+- Khoảng cách giữa cây trống và cây đầy (~60 điểm) do **cây kĩ năng** quyết định.
 - Mức chung do **kinh tế** và **sức yêu** quyết định.
 
 Bản demo hiện cố ý để dễ hơn mục tiêu; người dùng đã chấp nhận điều này.
@@ -29,7 +29,7 @@ Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa,
 | Yêu ×3,5 / ×1, cây đầy | 60,0% | 131,8 | 26,6 | 0,51 |
 
 Đánh giá:
-- **Đạt cả hai mục tiêu** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
+- **Đạt cả hai mục tiêu lúc đó** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
 - Cây trống thua sớm: đợt TB ~11, phần lớn ván không qua boss đầu (đợt 10). Nếu chơi thử thấy đầu ván quá gắt, núm đầu tiên nên xét là kinh tế đầu ván hoặc `ENEMY_HP_MULT`, không phải số yêu (số yêu không đổi ở đợt 1).
 - Cây kĩ năng (`data/skill_tree.json`) không sửa trong đợt này.
 
@@ -418,3 +418,18 @@ Tỉ trọng sát thương của Lôi phù sư trong đội 7 người (mỗi m�
 ### Huyết Lang Quang rộng hơn (2026-12-24, chưa đo tỉ lệ thắng)
 
 Theo yêu cầu: `Battle.BEAM_HALF` 0,6 → 0,9 (nửa bề rộng theo độ sâu; hình phóng cùng tỉ lệ). Giữ dưới 1,0 vì Lang Vương đứng độ sâu 1: từ 1,0 trở lên là trúng cả sân, không né được bằng xếp đội. Boss đợt 10 khó hơn, cần đo lại `balance.gd`.
+
+### Tăng nhẹ máu yêu (2026-12-24)
+
+Theo yêu cầu: `Battle.ENEMY_HP_MULT` 3,8 → 4,0 (khoảng +5% máu mọi yêu, gồm cả boss vì hệ số boss nhân chồng lên). Công yêu và hệ số riêng của boss giữ nguyên. `VARIANTS` trong `balance.gd` đổi theo.
+
+Đo lại N = 60, seed 1–60 (cùng seed với mốc trước):
+
+| Phương án | Thắng trước → sau | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|
+| Nền tắt phẩm, cây trống | 5,0% → 5,0% | 38,6 | 18,2 | 1,93 |
+| Nền tắt phẩm, cây đầy | 50,0% → 50,0% | 64,0 | 28,6 | 1,22 |
+| Có phẩm, cây trống | 40,0% → 40,0% | 53,7 → 54,4 | 24,4 → 25,0 | 1,52 → 1,75 |
+| Có phẩm, cây đầy | 63,3% → 65,0% | 62,8 → 63,3 | 29,5 → 29,5 | 0,75 → 0,70 |
+
++5% máu không đổi tỉ lệ thắng trong sai số (khoảng ±12 điểm). So mục tiêu mới ~0% / ~60%: cây đầy đạt, cây trống cao hơn 40 điểm; khoảng cách hiện 25 điểm, cần ~60.
