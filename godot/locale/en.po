@@ -3375,7 +3375,7 @@ msgstr "Heavenly Secrets · {sect} raised to {quality}"
 
 #. Bàn chiêu mộ · Cách đọc bàn
 msgid "ui.board.help"
-msgstr "A line = 3 cells of the same class: 3 rows, 3 columns, 2 diagonals, 4 corner arcs → each line recruits 1 disciple of that class.\nThe element on the rim decides the disciple's spirit root (element). Impure Qi (≋) is a blank and never forms a line.\nCombo: cells in a hit line vanish, new ones drop in and may hit again. Hitting ≥{n} lines at once (Three Powers) gives bonus spirit stones."
+msgstr "A line = 3 cells of the same class: 3 rows, 3 columns, 2 diagonals, 4 corner arcs → each line recruits 1 disciple of that class.\nThe element on the rim decides the disciple's spirit root (element). Impure Qi (silver wisps) is a blank and never forms a line.\nCombo: cells in a hit line vanish, new ones drop in and may hit again. Hitting ≥{n} lines at once (Three Powers) gives bonus spirit stones."
 
 #. Bàn chiêu mộ · Tên cung
 msgid "ui.board.cell.nw"
@@ -4611,7 +4611,7 @@ msgstr "Free"
 
 #. Phường Thị
 msgid "ui.shop.refresh"
-msgstr "Refresh, {n} spirit stones"
+msgstr "Refresh · {n}"
 
 #. Phường Thị · mục trong cuộn lụa
 msgid "ui.shop.counter"

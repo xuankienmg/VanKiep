@@ -345,7 +345,15 @@ func _dia(id: String, px: float) -> Control:
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = SIZE_SHRINK_CENTER
 	p.mouse_filter = MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", box(Color("eef1e0"), VK.RELIC_TIER[int(it.tier)].color.darkened(0.15) if relic else Color("a9843f"), 3, int(px / 2.0), 0))
+	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var ring: Color = VK.RELIC_TIER[int(it.tier)].color.darkened(0.15) if relic else Da.NET
+	p.draw.connect(func(): # vẽ tay có khử răng cưa: viền mực ngoài, vành màu, nét mảnh trong (như huy chương boss trên lộ trình)
+		var c := p.size / 2.0
+		var r := minf(c.x, c.y)
+		p.draw_circle(c, r, Da.INK, true, -1.0, true)
+		p.draw_circle(c, r - 1.5, ring, true, -1.0, true)
+		p.draw_circle(c, r - 5.0, Color("eef1e0"), true, -1.0, true)
+		p.draw_arc(c, r - 7.5, 0, TAU, 64, Color(ring, 0.6), 1.0, true))
 	_put_art(p, id, px * (0.6 if relic else 0.74))
 	if relic and G.shop.relics.matches_owned(id):
 		var star := _ink("✦", 20, Color("ffdc64"))
@@ -363,6 +371,7 @@ func _put_art(parent: Control, id: String, px: float) -> void:
 	if tex != null:
 		var t := texrect("", px)
 		t.texture = tex
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # tranh 256 px thu nhỏ: không lọc thì răng cưa
 		c = t
 	else:
 		var l := _ink(String(Shop.item(id).get("glyph", "◆")), int(px * 0.8), Da.INK)
@@ -519,7 +528,7 @@ func _corner_label(text: String) -> Label:
 	return l
 
 
-## Một cung của vòng: quầng trúng, biểu tượng môn, "?" / Tạp khí, tên môn.
+## Một cung của vòng: quầng trúng, biểu tượng môn / Tạp khí, "?" khi trống, tên môn.
 func _build_cell(i: int) -> void:
 	var sz: float = dial.cell_size(i)
 	var pc := PanelContainer.new()
@@ -547,13 +556,12 @@ func _build_cell(i: int) -> void:
 	tr.offset_bottom = (sz + ssz) / 2.0
 	tr.pivot_offset = Vector2(ssz / 2.0, ssz / 2.0)
 	holder.add_child(tr)
-	# Tạp khí (ký hiệu khói) hoặc "?" khi bàn còn trống
+	# "?" khi bàn còn trống
 	var tapl := label("?", int(sz * 0.4), Color(0.78, 0.8, 0.86))
 	tapl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tapl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tapl.anchor_right = 1.0
-	tapl.anchor_bottom = 1.0
 	holder.add_child(tapl)
+	tapl.size = Vector2(sz, sz) # khít cung, không dùng neo: lúc dựng khung cha còn rộng 0, neo làm nhãn thừa cỡ chữ và lệch xuống phải
 	# tên môn dưới cung (3 cung trên: đặt phía trên); viết ở cỡ thật rồi thu lại để nét không mờ theo độ phóng của vòng
 	var l := _ink("", 15, Color(0.95, 0.92, 0.84), true)
 	l.add_theme_color_override("font_outline_color", Color(0.04, 0.09, 0.08, 0.95))
@@ -692,6 +700,9 @@ func _render_shop() -> void:
 		shop_note.text = Txt.t("ui.shop.merchant_sub", {"next": nw}) if nw <= Game.WAVE_COUNT else Txt.t("ui.shop.merchant_sub_last")
 	else:
 		shop_refresh = _silk_btn(Txt.t("ui.shop.refresh", {"n": int(sh.refresh_cost())}), func(): act(func(): G.shop.refresh(G)), false, 17)
+		shop_refresh.icon = VK.tex("res://assets/icons/resources/linh_thach.png") # giá: số + viên linh thạch, như nút Chiêu mộ
+		shop_refresh.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		shop_refresh.add_theme_constant_override("icon_max_width", 22)
 		shop_refresh.size_flags_vertical = SIZE_SHRINK_CENTER
 		shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
 		if G.stones < sh.refresh_cost():

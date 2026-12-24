@@ -3375,7 +3375,7 @@ msgstr "Thiên Cơ · {sect} thăng lên {quality}"
 
 #. Bàn chiêu mộ · Cách đọc bàn
 msgid "ui.board.help"
-msgstr "Đường = 3 ô cùng môn: 3 hàng, 3 cột, 2 chéo, 4 cung tròn ở góc → mỗi đường chiêu mộ 1 đệ tử môn đó.\nHành ở viền ô quyết định linh căn (hành) của đệ tử. Tạp khí (≋) là ô trống, không tạo đường.\nCombo: ô của đường trúng tan đi, ô mới rơi xuống và có thể trúng tiếp. Trúng ≥{n} đường một lúc (Tam Tài) được thêm linh thạch."
+msgstr "Đường = 3 ô cùng môn: 3 hàng, 3 cột, 2 chéo, 4 cung tròn ở góc → mỗi đường chiêu mộ 1 đệ tử môn đó.\nHành ở viền ô quyết định linh căn (hành) của đệ tử. Tạp khí (dải khí màu bạc) là ô trống, không tạo đường.\nCombo: ô của đường trúng tan đi, ô mới rơi xuống và có thể trúng tiếp. Trúng ≥{n} đường một lúc (Tam Tài) được thêm linh thạch."
 
 #. Bàn chiêu mộ · Tên cung
 msgid "ui.board.cell.nw"
@@ -4611,7 +4611,7 @@ msgstr "Tặng"
 
 #. Phường Thị
 msgid "ui.shop.refresh"
-msgstr "Làm mới, {n} linh thạch"
+msgstr "Làm mới · {n}"
 
 #. Phường Thị · mục trong cuộn lụa
 msgid "ui.shop.counter"

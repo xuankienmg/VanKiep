@@ -33,6 +33,110 @@ func kick(final_stop: bool) -> void:
 	kick_time = 0.11
 	kick_strength = (0.023 if final_stop else 0.012) / sqrt(rate)
 
+## Vành quay như bánh răng lúc khai quẻ: lấy đà giật ngược, tăng tốc ngược chiều nhau, giảm một nấc mỗi lần một cung chốt.
+## Nhịp duyệt ở design/demo-quay-banh-rang.html.
+const Fx = preload("res://scripts/ui/dial_fx.gd")
+const WINDUP := 0.15 # giây lấy đà
+const WIND_DEG := 6.0
+const SPIN := {"dial_son": 200.0, "dial_loi": -200.0, "dial_taiji": 520.0} # độ mỗi giây khi hết đà
+var spin_goal := 0.0 # 0..1, ui_board đặt theo số cung đã chốt
+var spin_soft := 1.0 # Cải vận: vành chỉ nhích nhẹ
+var fx: Fx # lớp trên các cung
+var near_lines: Array = [] # đường đang suýt trúng [{"li", "col"}], near_k = độ hiện 0..1
+var near_k := 0.0
+var _spin := 0.0 # tốc độ hiện tại 0..1
+var _turn := 0.0 # quãng đã quay (giây ở tốc độ đầy)
+var _spin_t := 99.0 # giây từ lúc bắt đầu quay
+var _pulse := 0.0 # Thái Cực nảy khi chốt cung cuối
+
+
+func begin_spin(soft: float) -> void:
+	spin_soft = soft
+	_spin_t = 0.0
+	near_lines = []
+	near_k = 0.0
+	fx.rate = rate
+	fx.low = soft_light
+	fx.clear()
+	move_child(fx, -1) # ô cung được thêm sau _ready
+
+
+## Cung cuối đã chốt: vành dừng, vòng sáng lan từ tâm.
+func end_spin() -> void:
+	spinning = false
+	spin_goal = 0.0
+	near_lines = []
+	near_k = 0.0
+	_pulse = 1.0
+	fx.wave(spin_soft)
+
+
+## Bàn chấn động khi ra Chân truyền / Thiên kiêu: rung tăng dần tới giây peak rồi tắt trong QUAKE_TAIL. Cả vòng lắc, từng cung
+## bị xô lệch riêng, vành quay dồn, sóng sáng dội từ tâm. amp = biên độ px của vòng (0 = tắt rung màn: chỉ còn vành và sóng).
+## Giây thật, không theo nút ×3 (như dị tượng).
+const QUAKE_TAIL := 0.55
+var _quake_t := INF
+var _quake_peak := 0.7
+var _quake_amp := 0.0
+var _quake_wave := 0.0 # giây tới đợt sóng kế
+var _quake_cells: Array = []
+
+
+func quake(peak: float, amp: float) -> void:
+	_quake_t = 0.0
+	_quake_peak = peak
+	_quake_amp = amp
+	_quake_wave = 0.0
+	_quake_cells = get_children().filter(func(n): return n is PanelContainer) # 9 cung, theo thứ tự 0–8
+	pivot_offset = center()
+	fx.rate = 1.0
+	fx.low = soft_light
+
+
+func quaking() -> bool:
+	return _quake_t < _quake_peak + QUAKE_TAIL
+
+
+func _shake_board(dt: float) -> void:
+	var before := _quake_t
+	_quake_t += dt
+	if not quaking():
+		_quake_t = INF
+		spin_goal = 0.0
+		position = Vector2.ZERO
+		rotation = 0.0
+		for i in _quake_cells.size():
+			_quake_cells[i].position = cell_center(i) - _quake_cells[i].size / 2.0
+		fx.rate = rate
+		return
+	var k := 0.3 + 0.7 * pow(minf(_quake_t / _quake_peak, 1.0), 1.6)
+	if _quake_t > _quake_peak:
+		k = pow(1.0 - (_quake_t - _quake_peak) / QUAKE_TAIL, 2.0)
+	var t := _quake_t
+	var a := _quake_amp * k
+	position = Vector2(sin(t * 97.0) + 0.6 * sin(t * 61.0 + 1.3), sin(t * 83.0 + 0.7) + 0.6 * sin(t * 113.0)) * a * 0.6
+	rotation = a * 0.0045 * sin(t * 71.0)
+	for i in _quake_cells.size():
+		var jolt := Vector2(sin(t * 103.0 + i * 2.1), sin(t * 89.0 + i * 3.7)) * a * 0.35
+		if i != Game.CENTER: # cung bị hất ra ngoài theo nhịp
+			jolt += (cell_center(i) - center()).normalized() * a * 0.45 * absf(sin(t * 31.0 + i))
+		_quake_cells[i].position = cell_center(i) - _quake_cells[i].size / 2.0 + jolt
+	spin_goal = k if t < _quake_peak else 0.0
+	_quake_wave -= dt
+	if t < _quake_peak and _quake_wave <= 0.0: # sóng dội dày dần
+		_quake_wave = lerpf(0.26, 0.13, t / _quake_peak)
+		fx.wave(0.35 + 0.35 * k)
+	if before < _quake_peak and t >= _quake_peak:
+		_pulse = 1.0
+		fx.wave(1.0)
+		for i in _quake_cells.size():
+			fx.flash(cell_center(i), cell_size(i) / 2.0, GOLD, 0.8)
+
+
+func _wind() -> float:
+	return -WIND_DEG * spin_soft * sin(PI * clampf(_spin_t / (WINDUP * 2.0), 0.0, 1.0))
+
+
 var _lit_index := -1
 var _target_index := 0
 ## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
@@ -117,6 +221,9 @@ func _ready() -> void:
 	sm.set_shader_parameter("ring_r", R)
 	_light.material = sm
 	add_child(_light)
+	fx = Fx.new()
+	fx.center = center()
+	add_child(fx)
 
 
 ## Đưa trạng thái (đường trúng, cung sáng, nút hành, vệt quay) vào shader ánh sáng.
@@ -155,6 +262,13 @@ func _update_light() -> void:
 			hc.append(Vector4(col.r, col.g, col.b, 1.0))
 	for i in cell_k:
 		halo.call(cell_center(i), cell_size(i) * 0.5, cell_k[i][0], cell_k[i][1])
+	var near_seen := {} # nhiều đường chung một cung: chỉ sáng một lần
+	for h in near_lines: # suýt trúng: ba cung của đường đó sáng chập chờn
+		for i in Game.LINES[int(h.li)]:
+			if near_seen.has(i):
+				continue
+			near_seen[i] = true
+			halo.call(cell_center(i), cell_size(i) * 0.5, near_k * (0.55 + 0.12 * sin(_t * 18.0)), h.col)
 	if sel_cell >= 0 and sel_cell <= 8:
 		halo.call(cell_center(sel_cell), cell_size(sel_cell) * 0.5, 0.42 + 0.14 * sin(_t * 3.0), GOLD)
 	if omen_cell >= 0:
@@ -183,7 +297,6 @@ func _update_light() -> void:
 	elif spirit_ready:
 		orb = Vector4(0.33, 1.0, 0.87, 0.75)
 	m.set_shader_parameter("orbit", orb)
-	m.set_shader_parameter("sweep", fmod(_t * 1.4, TAU) if spinning else -1.0)
 	m.set_shader_parameter("t", _t)
 	m.set_shader_parameter("power", 0.6 if soft_light else 1.0)
 
@@ -192,9 +305,21 @@ func _paint_art(node: Node2D, layers: Array) -> void:
 	var rect := Rect2(-Vector2.ONE * BAKE_H, Vector2.ONE * BAKE_H * 2.0)
 	for l in layers:
 		var tex: Texture2D = VK.tex("res://assets/board/bat_quai/%s.png" % l[0])
-		if tex != null:
-			node.draw_set_transform(center(), deg_to_rad(fmod(_t * float(l[1]), 360.0)))
-			node.draw_texture_rect(tex, rect, false)
+		if tex == null:
+			continue
+		var v := float(SPIN.get(l[0], 0.0))
+		var deg := fmod(_t * float(l[1]) + _turn * v + _wind() * (signf(v) if l[0] != "dial_taiji" else 2.0), 360.0)
+		var k := 1.0
+		if l[0] == "dial_taiji":
+			k += 0.07 * _pulse - 0.06 * spin_soft * sin(PI * clampf(_spin_t / 0.3, 0.0, 1.0))
+		else: # nhoè theo chiều quay: vài bản mờ kéo sau
+			var step := _spin * v * rate / 90.0
+			if absf(step) > 0.8:
+				for j in [3, 2, 1]:
+					node.draw_set_transform(center(), deg_to_rad(deg - step * j))
+					node.draw_texture_rect(tex, rect, false, Color(1, 1, 1, 0.34 - j * 0.08))
+		node.draw_set_transform(center(), deg_to_rad(deg), Vector2.ONE * k)
+		node.draw_texture_rect(tex, rect, false)
 	node.draw_set_transform(Vector2.ZERO)
 
 
@@ -241,11 +366,17 @@ func _process(dt: float) -> void:
 	if kick_time > 0.0:
 		kick_time = maxf(0.0, kick_time - dt)
 		rotation = kick_strength * sin(kick_time * TAU / 0.11) * (kick_time / 0.11)
+	if quaking():
+		_shake_board(dt)
 	_hit_t = 0.0 if trace <= 0.0 else _hit_t + dt * rate
 	var trace_end := 1.0 + TRACE_GAP * maxi(hit_lines.size() - 1, 0)
 	trace = minf(trace_end, trace + dt * rate / TRACE_SEC)
-	_t += dt * (6.0 if spinning else 1.0)
-	var busy := spinning or kick_time > 0.0 or trace < trace_end or chain_time > 0.0
+	_t += dt
+	_spin_t += dt * rate
+	_spin = lerpf(_spin, spin_goal * spin_soft, 1.0 - exp(-dt * rate * (11.0 if spinning else 22.0))) if _spin_t >= WINDUP else 0.0
+	_turn += _spin * dt * rate
+	_pulse = maxf(0.0, _pulse - dt * rate * 5.0)
+	var busy := spinning or quaking() or _spin > 0.002 or _pulse > 0.0 or kick_time > 0.0 or trace < trace_end or chain_time > 0.0
 	chain_time = maxf(0.0, chain_time - dt * rate)
 	if paused and not busy:
 		return
@@ -329,6 +460,8 @@ func _wx_node(k: int, glow: float, face: Color) -> void:
 func _draw() -> void:
 	var c := center()
 	_dust(0.85 + 0.15 * sin(_t * 1.7))
+	if _spin > 0.01:
+		_star(c, 14.0, _spin * (0.12 if soft_light else 0.35))
 	for k in 5:
 		var e: String = WX_ORDER[k]
 		var glow := 1.0 if spinning and k == _lit_index else 0.0
@@ -340,6 +473,8 @@ func _draw() -> void:
 			face = face.lerp(col, 0.12 + 0.35 * fade)
 		if glow > 0.0:
 			_wx_node(k, glow, face)
+	for h in near_lines:
+		_draw_line_path(int(h.li), Color(h.col.lightened(0.4), 0.55 * near_k), 1.6)
 	# các đường đang trúng (đậm)
 	for hi in hit_lines.size():
 		var h: Dictionary = hit_lines[hi]

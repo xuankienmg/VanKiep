@@ -106,8 +106,9 @@ var volume_db := -6.0
 ## "big" (ult, boss, đệ tử ngã) luôn phát và nén các nhóm khác DUCK_DB trong DUCK_SEC giây — tiếng chiêu không bị hit đè.
 ## Nhóm hit / enemy / accent / die: nhiều tiếng trong COALESCE_MS gộp làm một (tiếng đầu to thêm chút theo số lần).
 ## "ui" (bàn chiêu mộ, nút, thắng/thua) không bị giới hạn. Âm không có trong CAT coi là "fx".
-const SUMMON := ["summon_seal", "summon_bamboo_0", "summon_bamboo_1", "summon_bamboo_2", "summon_bamboo_3",
-	"summon_latch", "summon_lock", "summon_win", "summon_wind", "summon_triad", "summon_gather",
+const SUMMON := ["summon_seal", "spin_pop_0", "spin_pop_1", "spin_pop_2", "spin_pop_3",
+	"spin_latch_0", "spin_latch_1", "spin_latch_2", "spin_latch_3", "spin_latch_4", "spin_latch_5", "spin_latch_6", "spin_latch_7",
+	"spin_lock", "spin_win", "spin_win_chan", "spin_win_kieu", "summon_win", "summon_wind", "summon_triad", "summon_gather",
 	"summon_q0", "summon_q1", "summon_q2", "summon_q3",
 	"summon_moon", "summon_moon_fast", "summon_eclipse", "summon_eclipse_fast",
 	"summon_truc_co", "summon_ket_dan"]
@@ -230,7 +231,7 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	p.bus = "UI" if cat == "ui" else "SFX"
 	if name == "boss_appear" or name.begins_with("ult"):
 		duck = 1.2
-	if name in ["summon_q2", "summon_q3", "summon_triad", "summon_truc_co", "summon_ket_dan"]:
+	if name in ["spin_win_chan", "spin_win_kieu", "summon_q2", "summon_q3", "summon_triad", "summon_truc_co", "summon_ket_dan"]:
 		duck = maxf(duck, 1.0)
 	if name.begins_with("summon_moon") or name.begins_with("summon_eclipse"):
 		duck = maxf(duck, 0.8 if name.ends_with("_fast") else 2.1)
