@@ -305,6 +305,8 @@ func _adm_jump(w: int) -> String:
 	G.shop.team_sects = G.team_sects()
 	G.shop.merch_wave = -1
 	G.shop.restock()
+	G.offer_route()
+	G.phase = G.next_phase()
 	adm_wave.value = w
 	return "Chuyển tới đợt %d." % w
 

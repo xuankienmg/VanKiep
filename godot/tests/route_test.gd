@@ -7,6 +7,8 @@ const Game = preload("res://scripts/game.gd")
 const Routes = preload("res://scripts/routes.gd")
 const Relics = preload("res://scripts/relics.gd")
 const Shop = preload("res://scripts/shop.gd")
+const RunSave = preload("res://scripts/run_save.gd")
+const Bot = preload("res://tests/bot.gd")
 
 var fails := 0
 
@@ -24,6 +26,8 @@ func _init() -> void:
 	test_data()
 	test_pick()
 	test_reward()
+	test_save()
+	test_bot()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -172,3 +176,31 @@ func test_reward() -> void:
 		before[0] = x.stones)
 	check(g.shop.relic_offer.is_empty() and g.stones - before[0] >= Game.ROUTE_NO_RELIC and g.phase == "route_pick", "Hết cổ vật đúng bậc: nhận linh thạch")
 	check(g.log_lines.has("Thưởng chặng: nhận %d linh thạch." % Game.ROUTE_NO_RELIC), "Hết cổ vật đúng bậc: nhật ký ghi đúng số linh thạch")
+
+
+func test_save() -> void:
+	print("== Lưu ở ngã rẽ")
+	var g = after_leg("phong_lam")
+	var r = RunSave.unpack(RunSave.pack(g))
+	check(r != null and r.phase == "route_pick" and r.route_offer == g.route_offer and r.waves == g.waves, "Mở lại đúng bảng chọn")
+	for x in [g, r]:
+		x.pick_route("u_minh_dam")
+	check(RunSave.pack(g) == RunSave.pack(r), "Chọn tiếp cho cùng kết quả")
+	var d: Dictionary = bytes_to_var(RunSave.pack(g))
+	d.game.routes_taken = {0: "duong_da_xoa"}
+	check(RunSave.unpack(var_to_bytes(d)) == null, "Đường không còn trong game thì bỏ bản lưu")
+
+
+func test_bot() -> void:
+	print("== Bot đi từng đường")
+	for pick in [[0, 0], [1, 1]]:
+		Bot.ROUTE_PICK = pick
+		var deepest := 0
+		for s in 4:
+			var g = Bot.play(s + 1, {"start_stones": 300})
+			check(g.phase == "end", "Bot chơi hết ván, không kẹt ở ngã rẽ (seed %d)" % (s + 1))
+			for leg in g.routes_taken:
+				check(g.routes_taken[leg] == Routes.options(leg)[pick[leg]], "Bot đi đúng đường được đặt")
+			deepest = maxi(deepest, g.routes_taken.size())
+		check(deepest > 0, "Có ván tới ngã rẽ")
+	Bot.ROUTE_PICK = [0, 0]
