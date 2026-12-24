@@ -116,7 +116,6 @@ const CAT := {
 	"ult": "big", "ult_the": "big", "ult_kiem": "big", "ult_loi": "big", "ult_dan": "big", "boss_appear": "big", "unit_die": "big", "leak": "big",
 	"hit_the": "hit", "hit_kiem": "hit", "hit_loi": "hit", "hit_dan": "hit",
 	"claw": "enemy",
-	"khac_kim": "accent", "khac_moc": "accent", "khac_thuy": "accent", "khac_hoa": "accent", "khac_tho": "accent",
 	"enemy_die": "die", "heal": "heal",
 	"click": "ui", "tick": "ui", "stop": "ui", "tam_tai": "ui", "miss": "ui", "recruit": "ui", "unlock": "ui", "drop": "ui", "pop": "ui",
 	"wheel_tick": "ui", "wheel_stop": "ui", "wheel_final": "ui", "win": "ui", "lose": "ui", "wave_start": "ui",
@@ -353,7 +352,7 @@ func _build() -> void:
 		"ult": _mix([_note(0.5, 200, 800, "saw", 0.15), _note(0.4, 6000, 2000, "noise", 0.15)], [0.0, 0.1]),
 	}
 	# Âm chỉ có ở dạng file (không có bản tổng hợp dự phòng)
-	for k in SUMMON + ["khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+	for k in SUMMON + ["boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 		for ext in ["ogg", "wav"]:
 			var path := "res://assets/sfx/%s.%s" % [k, ext]

@@ -2,7 +2,7 @@ extends Control
 ## Lớp phát hiệu ứng pixelfx trên sân: vfx bị động `sk_*` (assets/fx/skill_*), đòn đánh trong ATTACK_FX
 ## của battle_view.gd (assets/fx/atk_*) và tuyệt kĩ trong ACTIVE_FX (assets/fx/tk_*). Chỉ là hình ảnh: nhận sự kiện vfx từ battle.gd, không đụng sim nên
 ## tất định giữ nguyên. Thiếu sprite sheet thì bỏ qua lặng lẽ.
-## Sprite sheet: assets/fx/<prefix>_<kind bỏ sk_>_<hành>.png/.json do tools/export_skill_fx.mjs sinh ra.
+## Sprite sheet: assets/fx/<prefix>_<kind bỏ sk_>_<màu>.png/.json do tools/export_skill_fx.mjs sinh ra.
 ## Tuyệt kĩ vẽ tay (play_paint, assets/fx/tk2/<kind>, bảng battle_view.TK2): giữ nhịp ở đây nhưng battle_view tự vẽ
 ## (draw_paint, lọc linear + mipmap, xếp lớp theo độ sâu cùng nhân vật).
 ## Đạn bay (play_proj, assets/fx/proj_*): đòn xa bay từ tay người ra đòn tới đích rồi mới phát hiệu ứng nổ atk_*.
@@ -20,8 +20,7 @@ const UNTIL_FADE := 0.4 # giây hiệu lực (sim) cuối cùng: hiệu ứng px
 const SCALE := 0.72 # hiệu ứng gốc 100–300 px so với đệ tử chibi trên sân
 const ATK_SCALE := 0.68 # cỡ riêng cho đòn đánh atk_*
 const LINK_REACH := 150.0 # chain-lightning: tia chạm đích xa nhất cách pivot 150 px (pixelfx act.targets)
-const EL_KEY := {"Kim": "kim", "Mộc": "moc", "Thủy": "thuy", "Hỏa": "hoa", "Thổ": "tho"}
-const VK = preload("res://scripts/data.gd") # VK.EL_COLOR: màu hành cho vệt kiếm
+const VK = preload("res://scripts/data.gd") # VK.TONE: bảng màu; VK.TONE_FILE: hậu tố sheet
 
 ## --- Đạn bay ---
 const PROJ_TIME := 0.2 # giây bay (tốc độ trận ×1); ×2 thì bay nhanh gấp đôi
@@ -51,7 +50,7 @@ static var _sword_checked := false
 
 var view = null # FieldView (battle_view.gd): dùng ux/ex/gy/sc/uy/ey/speed
 var items: Array = [] # nổ: {sh, t, k, pos, row, enemy, flip}
-var projs: Array = [] # đạn: {type, sh, el, a, b, fr, tr, p, dur, k, t, v, fx}
+var projs: Array = [] # đạn: {type, sh, tone, a, b, fr, tr, p, dur, k, t, v, fx}
 
 
 func _ready() -> void:
@@ -60,10 +59,10 @@ func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 
 
-## Sprite sheet của (prefix, kind, linh căn): {tex, fw, fh, cols, frames, fps, pivot, loop, speed}; rỗng nếu chưa xuất.
+## Sprite sheet của (prefix, kind, màu): {tex, fw, fh, cols, frames, fps, pivot, loop, speed}; rỗng nếu chưa xuất.
 ## speed = tốc độ phát: max(MIN_SPEED, thời lượng gốc / max_dur(kind, prefix)) — cache theo key nên đã tính riêng từng loại đòn.
-static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
-	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_").trim_prefix("tk_"), EL_KEY.get(el, "kim")]
+static func sheet(kind: String, tone: String, prefix := "skill") -> Dictionary:
+	var key := "%s_%s_%s" % [prefix, kind.trim_prefix("sk_").trim_prefix("tk_"), VK.TONE_FILE.get(tone, "kim")]
 	if _sheets.has(key):
 		return _sheets[key]
 	var base := "res://assets/fx/%s" % key
@@ -84,7 +83,7 @@ static func sheet(kind: String, el: String, prefix := "skill") -> Dictionary:
 	return info
 
 
-## Sheet tuyệt kĩ vẽ tay (assets/fx/tk2/<kind>.png/.json — một sheet mỗi kind, không chia hành; JSON kiểu
+## Sheet tuyệt kĩ vẽ tay (assets/fx/tk2/<kind>.png/.json — một sheet mỗi kind, không chia màu; JSON kiểu
 ## Aseprite: mảng frames {frame{x,y,w,h}, duration ms}). Rỗng nếu thiếu. pivot theo anchor: "center" = tâm ô,
 ## "bottom" = đáy giữa, "link" = trái giữa (sheet kéo giãn từ nguồn tới đích). speed 1: tranh vẽ theo nhịp gốc.
 static func tk2_sheet(kind: String, anchor := "center") -> Dictionary:
@@ -121,8 +120,8 @@ static func tk2_sheet(kind: String, anchor := "center") -> Dictionary:
 
 
 ## Sheet của loại đạn trong ATTACK_FX.proj: "sword" dùng sheet proj_arrow làm dự phòng khi chưa có ảnh kiếm.
-static func proj_sheet(proj: String, el: String) -> Dictionary:
-	return sheet("arrow" if proj == "sword" else proj, el, "proj")
+static func proj_sheet(proj: String, tone: String) -> Dictionary:
+	return sheet("arrow" if proj == "sword" else proj, tone, "proj")
 
 
 ## Ảnh kiếm tĩnh assets/fx/proj_sword.png; null nếu chưa có.
@@ -151,11 +150,11 @@ static func ball_at(t: float) -> Vector2:
 	return Vector2(38.0 * sin(a) + 9.0 * sin(2.0 * a + 1.0), -42.0 + 13.0 * sin(2.0 * a + 0.4) + 6.0 * sin(3.0 * a + 0.5))
 
 
-## Phát một sự kiện vfx của battle.gd (v.kind, v.el, v.from/v.to, v.fr/v.tr, v.on_enemy).
+## Phát một sự kiện vfx của battle.gd (v.kind, v.tone, v.from/v.to, v.fr/v.tr, v.on_enemy).
 ## anchor_from: neo tại người tung đòn thay vì đích; on_enemy: đích là yêu (null = lấy v.on_enemy); flip: lật ngang.
 ## body: đặt tâm khung hình vào tâm thân (uy/ey) thay vì pivot sheet vào chân — cho đòn phải trúng người (vệt cào).
 func play(v: Dictionary, prefix := "skill", anchor_from := false, on_enemy = null, flip := false, body := false) -> void:
-	var sh := sheet(String(v.kind), String(v.get("el", "Kim")), prefix)
+	var sh := sheet(String(v.kind), String(v.get("tone", "vang")), prefix)
 	if sh.is_empty():
 		return
 	_trim()
@@ -193,10 +192,10 @@ func play_paint(v: Dictionary, cfg: Dictionary) -> bool:
 	var from_anchor: bool = cfg.get("from", false)
 	var enemy: bool = bool(cfg.get("enemy", v.get("on_enemy", false)))
 	var tint := Color.WHITE
-	if cfg.get("tint", false): # tranh xám: nhân màu hành người ra chiêu (sáng lên chút cho lõi khỏi tối)
-		tint = Color(VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE)).lerp(Color.WHITE, float(cfg.get("tint_w", 0.2)))
-	# glow: lớp quầng vẽ trước, bản sao nở ngang glow_k lần, màu hành đậm (sheet tô màu) hoặc glow_col (màu cố định)
-	var gcol: Color = VK.EL_COLOR.get(String(v.get("el", "Kim")), Color.WHITE) if cfg.get("tint", false) else cfg.get("glow_col", Color.WHITE)
+	if cfg.get("tint", false): # tranh xám: nhân màu người ra chiêu (sáng lên chút cho lõi khỏi tối)
+		tint = Color(VK.TONE.get(String(v.get("tone", "vang")), Color.WHITE)).lerp(Color.WHITE, float(cfg.get("tint_w", 0.2)))
+	# glow: lớp quầng vẽ trước, bản sao nở ngang glow_k lần, màu đậm (sheet tô màu) hoặc glow_col (màu cố định)
+	var gcol: Color = VK.TONE.get(String(v.get("tone", "vang")), Color.WHITE) if cfg.get("tint", false) else cfg.get("glow_col", Color.WHITE)
 	gcol = gcol.darkened(float(cfg.get("glow_dark", 0.0))) # quầng tối hơn: nét sáng nổi trên nền đất/trời sáng
 	var rate := float(cfg.get("rate", 1.0))
 	if cfg.get("fit", false) and float(v.get("max", 0.0)) > 0.0: # trải hết sheet suốt thời lượng vfx (tụ lực)
@@ -316,9 +315,9 @@ func draw_paint(it: Dictionary, alpha := 1.0) -> void:
 ## Đòn xa: đạn fx.proj bay từ tay người ra đòn (đệ tử v.from, hàng v.fr) tới thân đích (yêu, hoặc đồng đội nếu
 ## fx.enemy = false), tới nơi mới phát nổ atk_* như play() (trừ khi fx.hit = false). fx là một mục ATTACK_FX.
 func play_proj(v: Dictionary, fx: Dictionary) -> void:
-	var el := String(v.get("el", "Kim"))
+	var tone := String(v.get("tone", "vang"))
 	var proj := String(fx.proj)
-	var sh := proj_sheet(proj, el)
+	var sh := proj_sheet(proj, tone)
 	var tex: Texture2D = sword_tex() if proj == "sword" else null
 	if view == null or (sh.is_empty() and tex == null):
 		_hit(v, fx)
@@ -333,7 +332,7 @@ func play_proj(v: Dictionary, fx: Dictionary) -> void:
 	if proj == "sword" and tex == null:
 		type = "arrow"
 	projs.append({
-		"type": type, "sh": sh, "tex": tex, "el": el, "a": a, "b": b, "fr": fr, "tr": tr,
+		"type": type, "sh": sh, "tex": tex, "tone": tone, "a": a, "b": b, "fr": fr, "tr": tr,
 		"p": 0.0, "t": 0.0, "dur": SWORD_TIME if proj == "sword" else PROJ_TIME,
 		"k": float(fx.get("proj_scale", 1.0)), "v": v, "fx": fx, "hit_done": false,
 	})
@@ -538,8 +537,8 @@ func _draw_proj(pr: Dictionary) -> void:
 		"sword":
 			var tex: Texture2D = pr.tex
 			var sz := Vector2(tex.get_width(), tex.get_height())
-			var col: Color = VK.EL_COLOR.get(pr.el, Color.WHITE)
-			# vệt sáng màu hành: bóng kiếm nhuộm màu ở vài vị trí ngay phía sau (sát nhau nên đọc thành vệt, không thành
+			var col: Color = VK.TONE.get(pr.tone, Color.WHITE)
+			# vệt sáng màu: bóng kiếm nhuộm màu ở vài vị trí ngay phía sau (sát nhau nên đọc thành vệt, không thành
 			# nhiều thanh kiếm), thêm một lớp hào quang to hơn dưới thanh kiếm chính
 			var s: float = view.sc(lerpf(pr.fr, pr.tr, pr.p)) * SWORD_LEN / sz.x * float(pr.k)
 			var back := Vector2.RIGHT.rotated(ang)

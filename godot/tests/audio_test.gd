@@ -2,7 +2,7 @@ extends SceneTree
 ## Kiểm tra bộ âm thanh: godot --headless --path godot -s res://tests/audio_test.gd
 ## - mọi âm game gọi đều nạp từ file trong assets/sfx (không rơi về bản tổng hợp)
 ## - nhạc chuyển chéo qua bus riêng, không lấy player của hiệu ứng
-## - một đợt giao chiến có phát âm khắc hệ
+## - một đợt giao chiến có phát âm
 var main
 var f := 0
 var cleaning_up := false
@@ -60,12 +60,12 @@ func _process(_d: float) -> bool:
 		var sfx = main.sfx
 		for k in sfx.SUMMON + ["click", "tick", "stop", "hit_row", "tam_tai", "miss", "recruit", "drop", "pop", "unlock", "sword", "zap", "punch",
 				"heal", "claw", "enemy_die", "unit_die", "leak", "wave_start", "win", "lose", "ult",
-				"khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+				"boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 			check(sfx.streams.has(k), "thiếu âm " + k)
 			if sfx.streams.has(k):
 				check(sfx.streams[k].resource_path.begins_with("res://assets/sfx/"), "âm %s không nạp từ file" % k)
-		check(sfx.get_child_count() == sfx.players.size() + 2, "Sai số player")
+		check(sfx.get_child_count() == sfx.players.size() + 3, "Sai số player")
 		check(sfx.players.size() == 12, "Thiếu player hiệu ứng")
 		check_skill_chimes()
 		check(sfx.music.size() == 2 and sfx.music[0].playing, "Thiếu nhạc chuẩn bị")

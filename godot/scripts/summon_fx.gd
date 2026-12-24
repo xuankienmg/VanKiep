@@ -1,6 +1,6 @@
 extends Control
 ## Hiệu ứng triệu hồi đệ tử mới trên sân (đặc tả mục 2b):
-## 1) đốm sáng màu linh căn bay từ ô trúng trên bàn quay xuống chỗ đứng (FLY giây),
+## 1) đốm sáng màu của môn bay từ ô trúng trên bàn quay xuống chỗ đứng (FLY giây),
 ## 2) Shader draws a ring and pillar at the feet, peaking at REVEAL_FROM.
 const PILLAR = preload("res://assets/fx/shader/summon_pillar.gdshader")
 const SKY = preload("res://assets/fx/shader/summon_sky.gdshader")
@@ -13,13 +13,12 @@ const SRC_FPS := 30.0
 const REVEAL_FROM := 40
 const REVEAL_TO := 55
 const DEFAULT_FRAMES := 118
-const EL_KEY := {"Kim": "kim", "Mộc": "moc", "Thủy": "thuy", "Hỏa": "hoa", "Thổ": "tho"}
 
 static var _sheets := {}
 
 var view = null # FieldView (battle_view.gd): dùng xp/gy/sc và snd
 var waiting := {} # id → true: đã có trong game nhưng chưa tới lượt triệu hồi
-var items: Array = [] # {id, el, pos, depth, from, t, sounded}
+var items: Array = [] # {id, tone, pos, depth, from, t, sounded}
 
 
 func _ready() -> void:
@@ -58,9 +57,9 @@ func _update_sky() -> void:
 	mat.set_shader_parameter("foot", Vector2(view.xp(best.pos), view.gy(best.depth)))
 
 
-## Sprite sheet của một linh căn: {tex, fw, fh, cols, frames, fps, pivot}; rỗng nếu chưa xuất.
-static func sheet(el: String) -> Dictionary:
-	var key: String = EL_KEY.get(el, "kim")
+## Sprite sheet của một màu: {tex, fw, fh, cols, frames, fps, pivot}; rỗng nếu chưa xuất.
+static func sheet(tone: String) -> Dictionary:
+	var key: String = VK.TONE_FILE.get(tone, "kim")
 	if _sheets.has(key):
 		return _sheets[key]
 	var base := "res://assets/fx/summon_%s" % key
@@ -96,7 +95,7 @@ func show_unit(id: int) -> void:
 
 
 ## Bắt đầu triệu hồi. from: điểm xuất phát theo toạ độ cục bộ của sân (thường là tâm ô trúng trên bàn quay).
-func spawn(id: int, el: String, pos: float, depth: float, from: Vector2, quality := 0, rate := 1.0) -> void:
+func spawn(id: int, tone: String, pos: float, depth: float, from: Vector2, quality := 0, rate := 1.0) -> void:
 	waiting[id] = true
 	var pillar := ColorRect.new()
 	pillar.mouse_filter = MOUSE_FILTER_IGNORE
@@ -107,24 +106,24 @@ func spawn(id: int, el: String, pos: float, depth: float, from: Vector2, quality
 	mat.set_shader_parameter("rank_color", VK.QUALITY[quality].color)
 	if view != null and view.sfx != null and view.sfx.low_flash:
 		mat.set_shader_parameter("intensity", 0.55)
-	mat.set_shader_parameter("tint", VK.EL_COLOR.get(el, Color.WHITE))
+	mat.set_shader_parameter("tint", VK.TONE.get(tone, Color.WHITE))
 	pillar.material = mat
 	add_child(pillar)
-	items.append({"rate": rate, "pillar": pillar, "id": id, "el": el, "pos": pos, "depth": depth, "from": from, "t": 0.0, "quality": quality, "gathered": false, "sounded": false})
+	items.append({"rate": rate, "pillar": pillar, "id": id, "tone": tone, "pos": pos, "depth": depth, "from": from, "t": 0.0, "quality": quality, "gathered": false, "sounded": false})
 
 
 ## Độ hiện của đệ tử: 0 = ẩn, 1 = hiện đủ. Ai không có hiệu ứng thì 1.
 func reveal(id: int) -> float:
 	for it in items:
 		if it.id == id:
-			var f: float = (float(it.t) - FLY) * float(sheet(it.el).get("fps", SRC_FPS)) * SPEED
+			var f: float = (float(it.t) - FLY) * float(sheet(it.tone).get("fps", SRC_FPS)) * SPEED
 			return clampf((f - REVEAL_FROM) / float(REVEAL_TO - REVEAL_FROM), 0.0, 1.0)
 	return 0.0 if waiting.has(id) else 1.0
 
 
 ## Tổng thời gian một lần triệu hồi (giây).
-func duration(el: String) -> float:
-	var frames: int = int(sheet(el).get("frames", DEFAULT_FRAMES))
+func duration(tone: String) -> float:
+	var frames: int = int(sheet(tone).get("frames", DEFAULT_FRAMES))
 	return FLY + float(frames) / (SRC_FPS * SPEED)
 
 
@@ -160,10 +159,10 @@ func _process(delta: float) -> void:
 		if best_quality >= 0 and best_quality < 2:
 			view.snd("summon_q%d" % best_quality)
 	for it in items:
-		if it.t >= duration(it.el):
+		if it.t >= duration(it.tone):
 			it.pillar.queue_free()
 			waiting.erase(it.id)
-	items = items.filter(func(it): return it.t < duration(it.el))
+	items = items.filter(func(it): return it.t < duration(it.tone))
 	_update_sky()
 	queue_redraw()
 
@@ -173,7 +172,7 @@ func _draw() -> void:
 		return
 	for it in items:
 		var foot := Vector2(view.xp(it.pos), view.gy(it.depth))
-		var col: Color = VK.EL_COLOR.get(it.el, Color.WHITE)
+		var col: Color = VK.TONE.get(it.tone, Color.WHITE)
 		if it.t < FLY:
 			var k: float = it.t / FLY
 			var mid: Vector2 = (it.from + foot) / 2.0 + Vector2(0, -120)
