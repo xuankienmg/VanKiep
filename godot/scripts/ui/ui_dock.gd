@@ -965,7 +965,7 @@ func _battle_unit(b, uid: int):
 ## Phế bỏ đệ tử đang chọn (nút ở tiêu đề panel Nhân vật; chỉ lúc chuẩn bị).
 func _discard_sel() -> void:
 	var u = G.get_unit(G.sel) if G != null else null
-	if u == null or bview.battle != null:
+	if u == null or bview.battle != null or pick_open:
 		return
 	var uid: int = u.id
 	bview.summon_fx.show_unit(uid)

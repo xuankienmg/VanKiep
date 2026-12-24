@@ -79,6 +79,7 @@ func _init() -> void:
 		if id != "goc": used["tree_region." + id] = "nhánh cây"
 	var formations := RegEx.create_from_string("_join\\(groups, *\"(\\w+)\"").search_all(FileAccess.get_file_as_string("res://scripts/formations.gd")).map(func(m): return m.get_string(1))
 	var route_ids: Array = Routes.options(0) + Routes.options(1)
+	for id in route_ids: used["route." + id] = "đường"
 	var names := {
 		"item": Shop.items(), "pair": Shop.Relics.pairs(), "sect": VK.SECT, "sect_short": VK.SECT, "skill": VK.ACTIVES, "hoa": VK.TK_HOA,
 		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,

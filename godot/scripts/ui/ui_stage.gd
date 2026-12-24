@@ -152,16 +152,21 @@ func _sync_stage() -> void:
 	fold_btn.queue_redraw()
 
 
+## Có bảng bắt buộc không được thu lại (mọi bảng chọn trừ ngã rẽ).
+func _pick_locked() -> bool:
+	return pick_open and G.phase != "route_pick"
+
+
 ## Khung phải có đang cần hiện không: trong trận chỉ khi xem Hồ sơ / Thống kê; lúc chuẩn bị thì trừ khi người chơi đã ẩn.
 ## Việc bắt buộc hoặc đang làm dở (thẻ phải chọn, chọn người dùng đan, đang quay) thì luôn hiện.
 func _stage_open() -> bool:
 	if side != "":
 		return true
-	return bview.battle == null and (not stage_folded or pick_open or _aiming() or rolling)
+	return bview.battle == null and (not stage_folded or _pick_locked() or _aiming() or rolling)
 
 
 func _can_fold() -> bool:
-	return G != null and bview.battle == null and side == "" and not (pick_open or _aiming() or rolling)
+	return G != null and bview.battle == null and side == "" and not (_pick_locked() or _aiming() or rolling)
 
 
 func _toggle_fold() -> void:

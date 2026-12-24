@@ -292,7 +292,7 @@ func _adm_unlock_tree() -> String:
 
 
 func _adm_jump(w: int) -> String:
-	var err := _adm_prep()
+	var err := "" if G != null and G.phase == "route_pick" else _adm_prep() # đang ở ngã rẽ cũng nhảy đi được
 	if err != "":
 		return err
 	w = clampi(w, 1, Game.WAVE_COUNT)

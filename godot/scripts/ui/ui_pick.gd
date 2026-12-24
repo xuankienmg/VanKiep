@@ -1,5 +1,5 @@
 extends "res://scripts/ui/ui_stage.gd"
-## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss.
+## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss, ngã rẽ.
 ## Giữa màn: bảng nâng cấp khi đột phá, 3 thẻ dọc (tuyệt kĩ, tăng lực cần thay, công pháp). Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
 
 const CARD_ROW_H := 120.0 # chiều cao tối thiểu của một thẻ; từ 4 thẻ thì CARD_ROW_LOW. Chữ dài thì thẻ tự cao thêm
@@ -248,10 +248,13 @@ func _render_mid() -> bool:
 	return true
 
 
-## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
+## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → ngã rẽ ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
 func _render_pick() -> bool:
 	if G.phase == "relic_pick":
 		return _render_relic_pick()
+	if G.phase == "route_pick":
+		_render_route_pick()
+		return true
 	if G.phase != "prep":
 		return false
 	if not G.encounter.is_empty():
@@ -568,14 +571,15 @@ func _encounter_card(u: Dictionary, tk: String) -> Control:
 		Txt.t("ui.encounter.cd", {"n": Actives.num(Actives.cd(tk, 1))}), _skill_values(Actives.effect_text(tk, 1)), Txt.t("ui.encounter.pick"))
 
 
-## Cổ vật thưởng boss: bấm một thẻ để nhận; không có nút bỏ qua.
+## Cổ vật thưởng boss hoặc thưởng chặng: bấm một thẻ để nhận; không có nút bỏ qua.
 func _render_relic_pick() -> bool:
 	var offer: Array = G.shop.relic_offer
 	var version: int = G.shop.offer_ver
 	if offer.is_empty():
 		return false
 	_focus_pick("co_vat:%d" % version, -1)
-	var list := _pick_list(Txt.t("ui.loot.title"), Txt.t("ui.loot.sub", {"n": int(G.wave - 1)}))
+	var sub := Txt.t("ui.loot.route_sub") if G.shop.relic_src == "route" else Txt.t("ui.loot.sub", {"n": int(G.wave - 1)})
+	var list := _pick_list(Txt.t("ui.loot.title"), sub)
 	var run_g = G
 	for id in offer:
 		var rid: String = id
@@ -593,3 +597,48 @@ func _render_relic_pick() -> bool:
 				bview.show_banner(Txt.t("ui.loot.got", {"item": Shop.item_name(rid)}), tier.color, 1.4),
 			offer.size(), Shop.item_name(rid), VK.tier_name(int(Shop.item(rid).tier)), tier.color.darkened(0.45), art, "", _relic_body(rid), Txt.t("ui.loot.pick")))
 	return true
+
+
+## Ngã rẽ: hai đường của chặng. Thu bảng lại (nút dưới, phím H) để xem đội; nút Vào trận mở lại.
+func _render_route_pick() -> void:
+	var key := "duong:%d" % int(G.wave)
+	if pick_key != key:
+		stage_folded = false # ngã rẽ mới thì luôn mở bảng
+	_focus_pick(key, -1)
+	var list := _pick_list(Txt.t("ui.route.title"), Txt.t("ui.route.sub"))
+	for id in G.route_offer:
+		list.add_child(_route_card(id))
+	_pick_foot(Txt.t("ui.route.view_team"), _toggle_fold)
+
+
+func _route_card(id: String) -> Control:
+	var run_g = G
+	var info := PlayUI.route_info(G, id)
+	var lines := [Game.Routes.desc(id)]
+	var plain := [Game.Routes.desc(id)] # cho trình đọc màn hình: không có thẻ ảnh
+	for w in info.waves:
+		var pics := []
+		var names := []
+		for g in w.groups:
+			var path := VK.enemy_tex(g.type)
+			var chibi := VK.chibi_path(path)
+			if chibi != "" and ResourceLoader.exists(chibi):
+				path = chibi
+			pics.append("[img=24x24]%s[/img] %d %s" % [path, g.count, g.name])
+			names.append("%d %s" % [g.count, g.name])
+		lines.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": "  ".join(pics)}))
+		plain.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": ", ".join(names)}))
+	lines.append(Txt.t("ui.route.loss", {"n": info.loss}))
+	plain.append(lines.back())
+	var art := _card_art(VK.tex(VK.enemy_tex(Game.Routes.route(id).icon)), C_GOLD, false, 2)
+	var card := _pick_card(_once(func():
+		if G == run_g and G.pick_route(id):
+			sfx.play("unlock")
+			_save_run()
+			render_play()
+			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4)),
+		2, Game.Routes.title(id), info.reward, Color("1c6a4f"), art, "", "\n".join(lines), Txt.t("ui.route.pick"))
+	var b: Button = card.find_children("*", "Button", true, false)[0]
+	b.name = "duong_" + id
+	b.accessibility_description = "\n".join(plain)
+	return card

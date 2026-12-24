@@ -779,6 +779,24 @@ msgstr "BOSS · Resists 50% of all debuffs. Earthquake (6s cooldown): rears up f
 msgid "enemy.default"
 msgstr "Demons spread across the field and target whoever stands foremost."
 
+# ==== Đường ở ngã rẽ ====
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.phong_lam"
+msgstr "Fast demons. Shadow Leopards leap behind your team."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.thach_coc"
+msgstr "Few demons with thick shells. Bring heavy damage."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.hac_nha_linh"
+msgstr "Large packs. Black Crows target your frailest disciple."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.u_minh_dam"
+msgstr "Tough demons. Nether Deer slow technique cooldowns."
+
 # ==== Cây truyền thừa ====
 
 #. Cây truyền thừa · Nhập Môn
@@ -3790,6 +3808,30 @@ msgid "ui.char.wash_undo_tip"
 msgstr "Restore the innate stats from before the cleansing. This wave's use still counts as spent."
 
 #. Ngã rẽ lộ trình
+msgid "ui.route.title"
+msgstr "Fork in the Road"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.sub"
+msgstr "Choose a road. Counts for later waves are estimates and shift with the demon tide."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.wave"
+msgstr "Wave {w}: {foes}"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.loss"
+msgstr "A defeat can cost up to {n} spirit veins."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.pick"
+msgstr "Take this road"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.view_team"
+msgstr "View team"
+
+#. Ngã rẽ lộ trình
 msgid "ui.route.reward_relic"
 msgstr "Reward: choose 1 of {n} {tier} relics"
 
@@ -4124,6 +4166,10 @@ msgstr "Spoils of War"
 #. Thưởng boss
 msgid "ui.loot.sub"
 msgstr "Boss of wave {n} slain. Choose one relic for the whole run."
+
+#. Thưởng chặng
+msgid "ui.loot.route_sub"
+msgstr "Road cleared. Choose one relic for the whole run."
 
 #. Thưởng boss
 msgid "ui.loot.pick"

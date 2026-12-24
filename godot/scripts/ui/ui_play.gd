@@ -312,6 +312,11 @@ func _confirm_drop_run(cb: Callable) -> void:
 
 
 func start_battle() -> void:
+	if G != null and G.phase == "route_pick" and not rolling: # nút đang là "Chọn đường": mở lại bảng
+		stage_folded = false
+		side = ""
+		_sync_stage()
+		return
 	if G == null or rolling or not G.encounter.is_empty() or not G.can_begin_battle():
 		return # còn bảng chọn Trúc Cơ chưa chọn / vượt giới hạn đệ tử: chưa được vào trận
 	_save_run() # tắt game giữa trận thì mở lại ở đây

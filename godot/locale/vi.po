@@ -779,6 +779,24 @@ msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Địa Chấn (hồi 6 giâ
 msgid "enemy.default"
 msgstr "Yêu rải khắp sân, nhắm người đứng trước nhất."
 
+# ==== Đường ở ngã rẽ ====
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.phong_lam"
+msgstr "Yêu chạy nhanh, Ảnh Báo nhảy ra sau lưng đội."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.thach_coc"
+msgstr "Ít yêu nhưng mai dày, cần sát thương lớn."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.hac_nha_linh"
+msgstr "Đông yêu. Hắc Nha nhắm đệ tử ít máu nhất."
+
+#. Ngã rẽ · Mô tả đường
+msgid "route.u_minh_dam"
+msgstr "Yêu trâu. U Minh Lộc làm tuyệt kĩ hồi chậm."
+
 # ==== Cây truyền thừa ====
 
 #. Cây truyền thừa · Nhập Môn
@@ -3790,6 +3808,30 @@ msgid "ui.char.wash_undo_tip"
 msgstr "Lấy lại chỉ số bẩm sinh trước khi tẩy. Lượt tẩy của đợt này vẫn tính là đã dùng."
 
 #. Ngã rẽ lộ trình
+msgid "ui.route.title"
+msgstr "Ngã rẽ"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.sub"
+msgstr "Chọn đường đi. Số yêu ở các đợt sau là ước tính, còn đổi theo yêu triều."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.wave"
+msgstr "Đợt {w}: {foes}"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.loss"
+msgstr "Thua có thể mất tới {n} linh mạch."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.pick"
+msgstr "Đi đường này"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.view_team"
+msgstr "Xem đội"
+
+#. Ngã rẽ lộ trình
 msgid "ui.route.reward_relic"
 msgstr "Thưởng: chọn 1 trong {n} cổ vật {tier}"
 
@@ -4124,6 +4166,10 @@ msgstr "Chiến lợi phẩm"
 #. Thưởng boss
 msgid "ui.loot.sub"
 msgstr "Đã hạ boss đợt {n}. Chọn một cổ vật mang theo cả ván."
+
+#. Thưởng chặng
+msgid "ui.loot.route_sub"
+msgstr "Đã đi hết chặng. Chọn một cổ vật mang theo cả ván."
 
 #. Thưởng boss
 msgid "ui.loot.pick"
