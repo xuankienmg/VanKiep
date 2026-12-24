@@ -1,6 +1,6 @@
 # Ngã rẽ lộ trình (bản nhỏ, đợt 1–10)
 
-Ngày: 2026-12-24. Trạng thái: **chờ duyệt đặc tả** (thiết kế đã duyệt trong trao đổi).
+Ngày: 2026-12-24. Trạng thái: **đã làm** (nhánh `feat/nga-re-lo-trinh`), chưa đo cân bằng.
 
 Làm sau: `2026-12-24-bo-ngu-hanh-design.md`. Đặc tả này dùng dạng nhóm yêu sau khi bỏ hành: `[loài, số, pha]`.
 
@@ -98,7 +98,7 @@ Các chỗ sau đổi từ `VK.WAVES` sang danh sách của ván:
 
 Bảng chọn dùng khung cuộn lụa và hàng thẻ dọc của `ui_pick._render_pick`. Mỗi thẻ có:
 - tên đường và một câu mô tả;
-- từng đợt: ảnh yêu và số con thật (đã tính yêu triều hiện tại). Số ở các đợt sau có ghi chú "ước tính" vì yêu triều còn đổi;
+- từng đợt một dòng: ảnh yêu và số con thật (đã tính yêu triều hiện tại), tên yêu ở tooltip. Số ở các đợt sau có ghi chú "ước tính" vì yêu triều còn đổi;
 - điểm nguy hiểm, ví dụ "Nhắm đệ tử ít máu", "Tuyệt kĩ hồi chậm";
 - "Thua có thể mất tới N linh mạch", N là số yêu của đợt đông nhất trong chặng;
 - phần thưởng.
