@@ -9,6 +9,7 @@ const Relics = preload("res://scripts/relics.gd")
 const Shop = preload("res://scripts/shop.gd")
 const RunSave = preload("res://scripts/run_save.gd")
 const Bot = preload("res://tests/bot.gd")
+const PlayUI = preload("res://scripts/play_ui.gd")
 
 var fails := 0
 
@@ -28,6 +29,7 @@ func _init() -> void:
 	test_reward()
 	test_save()
 	test_bot()
+	test_ui_data()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -204,3 +206,22 @@ func test_bot() -> void:
 			deepest = maxi(deepest, g.routes_taken.size())
 		check(deepest > 0, "Có ván tới ngã rẽ")
 	Bot.ROUTE_PICK = [0, 0]
+
+
+func test_ui_data() -> void:
+	print("== Dữ liệu bảng chọn")
+	var g = at_fork(3)
+	var info := PlayUI.route_info(g, "thach_coc")
+	check(info.waves.size() == 3 and info.waves[0].wave == 3 and info.waves[0].groups[0].type == "quy" and info.waves[0].groups[0].count == 3, "Số yêu thật từng đợt")
+	check(info.loss == 7, "Mất tối đa = số yêu của đợt đông nhất: %d" % info.loss)
+	g.surge = 1.3
+	check(PlayUI.route_info(g, "thach_coc").loss > 7, "Tính theo yêu triều")
+	g.surge = 1.0
+	check(PlayUI.must_pick(g) and PlayUI.go_state(g, false).enabled, "Nút Vào trận thành nút mở bảng chọn đường")
+	var pill := String(PlayUI.route_info(g, "phong_lam").reward)
+	g.trials = {"kn.pills": true}
+	var cash := String(PlayUI.route_info(g, "phong_lam").reward)
+	check(cash != pill and cash.contains(str(int(Shop.item("truc_co_dan").price))), "Vô Đan Kiếp: thẻ ghi linh thạch")
+	g.pick_route("thach_coc")
+	check(PlayUI.wave_groups(3, null, 1.0, g.waves)[0].type == "quy", "Khung yêu đọc đợt của ván")
+	check(PlayUI.wave_groups(3, g.begin_battle())[0].type == "quy", "Trong trận đọc đợt của ván")

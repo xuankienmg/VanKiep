@@ -87,6 +87,8 @@ func _build_end() -> void:
 	v.add_child(foe_box)
 	foe_note = _para("", 15, 4, Da.SILK)
 	foe_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foe_note.size_flags_vertical = SIZE_EXPAND_FILL
+	foe_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	v.add_child(foe_note)
 	field_btns = VBoxContainer.new()
 	field_btns.add_theme_constant_override("separation", 4)
@@ -828,13 +830,21 @@ func _render_foes() -> void:
 	if G == null:
 		return
 	var b = bview.battle
-	var groups: Array = PlayUI.wave_groups(G.wave, b, G.surge)
+	var groups: Array = PlayUI.wave_groups(G.wave, b, G.surge, G.waves)
 	var tight: bool = b != null or G.over_cap() > 0 # chừa chỗ cho nút tốc độ / Tự sắp xếp
-	var key := "%d|%s|%s|%s|%s|%.2f" % [G.wave, tight, b != null, b.over if b != null else "", str(groups.map(func(x): return x.alive)), G.surge]
+	var key := "%d|%s|%s|%s|%s|%.2f" % [G.wave, tight, b != null, b.over if b != null else "", str(groups.map(func(x): return x.alive)), G.surge] + str(G.route_offer) + str(G.routes_taken)
 	if key == strip_key:
 		return
 	strip_key = key
 	clear(foe_box)
+	if not G.route_offer.is_empty(): # chưa chọn đường: chưa biết yêu
+		foe_title.text = Txt.t("ui.foes.title")
+		TipCard.put(foe_title, {"lines": [], "bands": []})
+		foe_box.visible = false
+		foe_note.visible = true
+		foe_note.text = Txt.t("ui.route.unknown")
+		p_track.next_tip = ""
+		return
 	if b == null:
 		foe_title.text = Txt.t("ui.foes.title")
 	else:
@@ -850,15 +860,15 @@ func _render_foes() -> void:
 	var done: bool = b != null and b.over != ""
 	foe_box.visible = not done
 	foe_note.visible = done
-	foe_note.size_flags_vertical = SIZE_EXPAND_FILL
-	foe_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if done:
 		foe_title.text = Txt.t("ui.foes.win" if b.over != "lose" else "ui.foes.lose")
 		foe_note.text = _battle_hint(b)
 	# đợt sau: xem ở tooltip của lộ trình
 	p_track.next_tip = ""
-	if G.wave < Game.WAVE_COUNT:
-		var parts: Array = PlayUI.wave_groups(G.wave + 1, null, G.surge).map(func(x): return Txt.t("ui.foes.item", {"n": x.count, "enemy": x.name}))
+	if Game.ROUTES_ON and Game.Routes.leg_at(G.wave + 1) >= 0 and not G.routes_taken.has(Game.Routes.leg_at(G.wave + 1)):
+		p_track.next_tip = Txt.t("ui.wave.next") + ": " + Txt.t("ui.route.next")
+	elif G.wave < Game.WAVE_COUNT:
+		var parts: Array = PlayUI.wave_groups(G.wave + 1, null, G.surge, G.waves).map(func(x): return Txt.t("ui.foes.item", {"n": x.count, "enemy": x.name}))
 		p_track.next_tip = Txt.t("ui.wave.next") + ": " + ", ".join(parts)
 
 

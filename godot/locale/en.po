@@ -3789,6 +3789,34 @@ msgstr "Keep old set"
 msgid "ui.char.wash_undo_tip"
 msgstr "Restore the innate stats from before the cleansing. This wave's use still counts as spent."
 
+#. Ngã rẽ lộ trình
+msgid "ui.route.reward_relic"
+msgstr "Reward: choose 1 of {n} {tier} relics"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.reward_pill"
+msgstr "Reward: {n} {item} (spirit stones if your bag is full)"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.reward_cash"
+msgstr "Reward: {n} spirit stones"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.open"
+msgstr "Choose road"
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.open_tip"
+msgstr "Reopen the fork."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.unknown"
+msgstr "Choose a road to reveal this wave."
+
+#. Ngã rẽ lộ trình
+msgid "ui.route.next"
+msgstr "Fork, choose a road"
+
 #. Phướn khung phải
 msgid "ui.stage.recruit"
 msgstr "Recruit"
