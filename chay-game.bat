@@ -5,4 +5,12 @@ if not exist "%GODOT%" (
   pause
   exit /b 1
 )
+rem Chay voi --path khong tu import lai asset: sau khi pull phai import de khong dung anh cu trong .godot
+echo Dang cap nhat asset, lan dau sau khi pull co the lau...
+start "" /b /wait "%GODOT%" --headless --path "%~dp0godot" --import
+if errorlevel 1 (
+  echo Import asset loi, xem thong bao o tren.
+  pause
+  exit /b 1
+)
 start "" "%GODOT%" --path "%~dp0godot" %*

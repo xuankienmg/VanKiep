@@ -621,19 +621,21 @@ func test_stampede() -> void:
 	var ev: Array = []
 	dummy(b, 2.5, 0.2)
 	dummy(b, 4.5, 1.9)
-	dummy(b, 8.0, 0.2)
-	check(not Actives.cast(b, u, ev), "Không đánh phía sau, ngoài dải hoặc quá xa")
+	check(not Actives.cast(b, u, ev), "Không đánh phía sau hoặc ngoài dải")
+	var far = dummy(b, 9.9, 0.2)
+	var wide := Actives._area(VK.ACTIVES["thu.thu_hong"], ["area"])
+	check(is_equal_approx(wide.half_width, 1.1 * VK.TKB_AREA), "Quảng Vực mở rộng dải linh thú")
 	var near = dummy(b, 4.0, 0.2)
 	var boss = dummy(b, 5.5, 1.0, true)
 	u.tk_hoa = true
-	check(Actives.cast(b, u, ev) and ev.size() == 2, "Đàn đầu trúng hai đích phía trước")
+	check(Actives.cast(b, u, ev) and ev.size() == 3 and far.stun_t > 0, "Đàn đầu trúng cả đích cuối sân")
 	check(is_equal_approx(near.pos, 4.4) and is_equal_approx(boss.pos, 5.5), "Chỉ đẩy yêu thường")
 	check(is_equal_approx(boss.stun_t, 0.3) and vfx_n(b, "tk_su_tu_hong") == 0, "Boss choáng nửa thời gian, không phát hống")
 	u.pos = 8.0
 	Actives.tick(b, ev, 0.59)
-	check(ev.size() == 2, "Đàn sau chưa xuất hiện")
+	check(ev.size() == 3, "Đàn sau chưa xuất hiện")
 	Actives.tick(b, ev, 0.01)
-	check(ev.size() == 4 and is_equal_approx(ev[2][2], ev[0][2] * 0.5) and vfx_n(b, "tk_thu_hong_echo") == 1, "Đàn sau đi đường cũ, nửa sát thương")
+	check(ev.size() == 6 and is_equal_approx(ev[3][2], ev[0][2] * 0.5) and vfx_n(b, "tk_thu_hong_echo") == 1, "Đàn sau đi đường cũ, nửa sát thương")
 
 
 func test_control() -> void:
@@ -783,7 +785,7 @@ func test_loi() -> void:
 	var ev: Array = []
 	Actives.cast(b, b.units[0], ev)
 	resolve(b, ev)
-	check(is_equal_approx(lost(e1), 18.0) and is_equal_approx(lost(e2), 12.0) and is_equal_approx(lost(e3), 12.0) and is_equal_approx(lost(e4), 0.0), "3 yêu gần nhất 12 sát thương, yêu đánh xa ×1,5")
+	check(is_equal_approx(lost(e1), 15.0) and is_equal_approx(lost(e2), 10.0) and is_equal_approx(lost(e3), 10.0) and is_equal_approx(lost(e4), 0.0), "3 yêu gần nhất 10 sát thương, yêu đánh xa ×1,5")
 	check(is_equal_approx(float(e2.slow_amt), 0.5) and is_equal_approx(float(e2.slow_t), 2.0), "Chậm 50% trong 2s")
 	check(b.vfx.filter(func(v): return v.kind == "tk_tich_ta").all(func(v): return v.el == "Kim"), "Sét tịch tà luôn sắc Kim")
 	print("== Lôi Trận")
@@ -795,7 +797,7 @@ func test_loi() -> void:
 	check(Actives.cast(b2, b2.units[0], ev2) and is_equal_approx(float(b2.zones[0].pos), 4.0), "Trận đặt tại yêu có nhiều yêu quanh nhất")
 	ticks(b2, 40, ev2)
 	resolve(b2, ev2)
-	check(is_equal_approx(lost(t1), 24.0) and is_equal_approx(lost(t2), 24.0) and is_equal_approx(lost(side), 0.0), "8 nhịp × 3 sát thương cho yêu trong bán kính 1,2")
+	check(is_equal_approx(lost(t1), 14.4) and is_equal_approx(lost(t2), 14.4) and is_equal_approx(lost(side), 0.0), "8 nhịp × 1,8 sát thương cho yêu trong bán kính 1,2")
 	check(b2.zones.is_empty() and b2.vfx.any(func(v): return v.kind == "tk_loi_tran" and is_equal_approx(float(v.get("floor_r", 0.0)), 1.2)), "Hết sau 4s; hình có bán kính trận đồ")
 	print("== Ngự Lôi Chân Quyết")
 	var b3 = arena([["loi", "loi.ngu_loi", 2.0, 1.0]])
@@ -915,7 +917,7 @@ func test_sua_loi() -> void:
 		moved.append(p0 - float(eb.pos))
 		eb.alive = false
 	check(is_equal_approx(loss[1], loss[0] * 0.5) and loss[0] > 0.0, "Độc lên boss chỉ còn nửa (%s / %s)" % [loss[1], loss[0]])
-	check(moved[0] > 0.0 and absf(moved[1] / moved[0] - 0.8 / 0.6) < 0.02, "Chậm 40% lên boss chỉ còn 20% (%s / %s)" % [moved[1], moved[0]])
+	check(moved[0] > 0.0 and absf(moved[1] / moved[0] - 0.8 / 0.6) < 0.02, "Chậm 40%% lên boss chỉ còn 20%% (%s / %s)" % [moved[1], moved[0]])
 	var bn = dummy(b2, 5.3, 1.0, true)
 	check(Actives.taunter(b2, bn, b2.units) == null, "Không có body cách 2,3: ngoài tầm")
 	# 3. Hẹn giờ không mất 0,1s ở bước thi triển (đo bằng step)
@@ -1376,7 +1378,7 @@ func test_hoa() -> void:
 	Actives.cast(b, lu, ev)
 	ticks(b, 1, ev)
 	resolve(b, ev)
-	check(is_equal_approx(float(p2.pos), float(p1.pos) + 0.5) and is_equal_approx(lost(p1), 3.0 * 0.85 * float(lu.pm)), "Lôi Trận Hấp Dẫn: kéo về tâm 0,3, sát thương ×0,85")
+	check(is_equal_approx(float(p2.pos), float(p1.pos) + 0.5) and is_equal_approx(lost(p1), 1.8 * 0.85 * float(lu.pm)), "Lôi Trận Hấp Dẫn: kéo về tâm 0,3, sát thương ×0,85")
 	b = arena([["loi", "loi.ngu_loi", 1.0, 1.0]])
 	lu = b.units[0]
 	var s1 = dummy(b, 1.0 + float(lu.range) - 0.2)

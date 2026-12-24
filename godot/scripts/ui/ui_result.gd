@@ -148,7 +148,10 @@ func _build_overlay() -> void:
 	mid.add_child(cc)
 	mid_box = VBoxContainer.new()
 	mid_box.add_theme_constant_override("separation", 8)
-	cc.add_child(mid_box)
+	var board := PanelContainer.new() # khung lớn bọc tiêu đề và hàng thẻ
+	board.add_theme_stylebox_override("panel", Da.khung(Color(Da.INK, 0.97), 34.0, 26.0))
+	cc.add_child(board)
+	board.add_child(mid_box)
 
 
 func _transform_comparison(u, card: String, realm: int) -> Dictionary:

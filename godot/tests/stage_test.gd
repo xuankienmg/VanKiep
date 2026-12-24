@@ -66,6 +66,7 @@ func _process(_d: float) -> bool:
 			check(main.stage_panes.shop.visible and not main.stage_panes.recruit.visible, "Bấm phướn thì mở Phường Thị")
 			click(price_btn(0))
 		18:
+			check(main.get_node_or_null("bay_vao_tui") != null, "Mua đan thì ảnh món bay về phướn Túi")
 			check(G.shop.bag.size() == 1 and main.stage_tab == "bag" and main.stage_panes.aim.visible, "Mua đan đột phá thì sang bước chọn người")
 			check(main.stage_btns.bag.get_node("cham").visible, "Túi có chấm đỏ khi đan đột phá dùng được ngay")
 			click(main.roster_row.get_child(0))
@@ -89,7 +90,23 @@ func _process(_d: float) -> bool:
 			check(main.stage_tab == "recruit", "Bỏ qua thì về Chiêu mộ")
 			main.render_play()
 			check(main.stage_tab == "recruit", "Cùng đợt không tự mở lại")
+			click(main.fold_btn)
+			check(main.stage_folded and not main.stage_shown, "Bấm nút ẩn thì khung phải trượt ra")
+			main._place_stage(0.0)
+			check(not main.stage.visible and main.fold_btn.visible and main.bview.prep_right == main.bview.W, "Ẩn xong thì thấy trọn sân, nút vẫn còn")
+			main.render_play()
+			check(not main.stage_shown, "Vẽ lại màn không tự mở khung đã ẩn")
+			var h := InputEventKey.new()
+			h.keycode = KEY_H
+			h.pressed = true
+			root.push_input(h)
+			check(not main.stage_folded and main.stage_shown, "Phím H hiện lại khung")
+			click(main.fold_btn)
+			main._set_dock_tab("recruit")
+			check(not main.stage_folded and main.stage_shown, "Mở một mục thì khung hiện lại")
+			main._place_stage(1.0)
 			main.do_spin()
+			check(main.fold_btn.disabled, "Đang quay thì khoá nút ẩn")
 			check(main.rolling and main.stage_btns.shop.disabled and main.btn_go.disabled, "Đang quay thì khoá phướn và Vào trận")
 			click(main.stage_btns.shop)
 		34:

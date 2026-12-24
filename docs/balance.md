@@ -403,3 +403,21 @@ Theo yêu cầu, giảm khoảng 20–50% các món cộng chỉ số, giữ th�
 - **Cộng hưởng:** `kiem_phong` 15 → 8%; `kim_than` 10 → 6%; `dan_dao` 15 → 10%; `thu_tran` 10 → 6%; `luan_chuyen` 15 → 8%.
 
 Giá, món kinh tế khác và món có cơ chế riêng giữ nguyên.
+
+### Giảm sát thương Lôi phù sư (2026-12-24, chưa đo tỉ lệ thắng)
+
+Theo yêu cầu: `VK.LOI_SPLASH_PCT` 0,40 → 0,30; Lôi Trận 3,0 → 1,8 sát thương mỗi nhịp; Tịch Tà 12 → 10. Ngự Lôi, công, tốc đánh và làm chậm giữ nguyên.
+
+Tỉ trọng sát thương của Lôi phù sư trong đội 7 người (mỗi môn một người, cùng tu vi, Ngoại môn, hành Thổ, không bị động; đợt 3–18, 21 trận mỗi phương án):
+
+| Tuyệt kĩ | Trước | Sau |
+|---|---|---|
+| Lôi Trận | 38,1% | 31,6% |
+| Ngự Lôi | 24,8% | 23,2% |
+| Tịch Tà | 23,9% | 21,5% |
+
+Đội yếu đi một chút nên cần đo lại `balance.gd`. Nếu Lôi Trận vẫn lấn át: mức 1,4 mỗi nhịp cho 28,7%. Trận sư cũng cao (19–25%), chưa chỉnh.
+
+### Huyết Lang Quang rộng hơn (2026-12-24, chưa đo tỉ lệ thắng)
+
+Theo yêu cầu: `Battle.BEAM_HALF` 0,6 → 0,9 (nửa bề rộng theo độ sâu; hình phóng cùng tỉ lệ). Giữ dưới 1,0 vì Lang Vương đứng độ sâu 1: từ 1,0 trở lên là trúng cả sân, không né được bằng xếp đội. Boss đợt 10 khó hơn, cần đo lại `balance.gd`.

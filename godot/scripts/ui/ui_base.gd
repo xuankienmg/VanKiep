@@ -36,6 +36,7 @@ const Passives = preload("res://scripts/passives.gd")
 
 ## Chiều cao dành cho mọi thứ không phải sân trong cột giữa (đo thực tế): thanh trên 61, lề 28, dải yêu triều 32, khoảng cách 24, thanh dưới 124.
 const Da = preload("res://scripts/ui/skin.gd")
+const TipCard = preload("res://scripts/ui/tip_card.gd")
 const STAGE_Y := 86.0 # mép trên khung phải (bàn chiêu mộ)
 
 
@@ -438,15 +439,10 @@ func _build_theme() -> void:
 	th.set_color("font_color", "Button", C_TEXT)
 	th.set_color("font_hover_color", "Button", Color.WHITE)
 	th.set_color("font_disabled_color", "Button", Color(C_TEXT, 0.35))
-	# Tooltip: nền đặc (mặc định hơi trong, chữ lẫn với thẻ phía sau), chữ sáng cỡ lớn hơn, viền vàng
-	var tp := box(Color(C_BG.r, C_BG.g, C_BG.b, 0.98), C_GOLD, 1, 6, 12)
-	tp.shadow_color = Color(0, 0, 0, 0.55)
-	tp.shadow_size = 6
-	th.set_stylebox("panel", "TooltipPanel", tp)
-	th.set_color("font_color", "TooltipLabel", Color.WHITE)
-	th.set_color("font_outline_color", "TooltipLabel", Color(0, 0, 0, 0.9))
-	th.set_constant("outline_size", "TooltipLabel", 3)
-	th.set_font_size("font_size", "TooltipLabel", 17)
+	# Tooltip: khung đồng chung, ruột do TipCard dựng lúc popup vào cây
+	th.set_stylebox("panel", "TooltipPanel", TipCard.panel_style())
+	if not get_tree().node_added.is_connected(TipCard.dress):
+		get_tree().node_added.connect(TipCard.dress)
 	theme = th
 
 

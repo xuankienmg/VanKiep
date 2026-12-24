@@ -197,6 +197,7 @@ func _open_breakthrough(uid: int) -> void:
 			_aim_start(Game.break_pill(u), uid)
 		else:
 			stage_tab = "shop"
+			stage_folded = false
 			side = ""
 			shop_view = "counter"
 	sfx.play("click")
@@ -417,9 +418,14 @@ func _mid_foot(text: String, cb: Callable) -> void:
 	mid_box.add_child(b)
 
 
+const MID_W := 308.0 # bề ngang thẻ nâng cấp
+const MID_ART := 148.0 # chiều cao tranh minh hoạ (tranh cảnh ra chiêu tự tính theo tỉ lệ)
+
+
 ## Một thẻ nâng cấp dọc: tranh, tên, số liệu, nhãn hành động ở đáy; cả thẻ là một nút.
 func _mid_card(cb: Callable, name_text: String, tag: String, accent: Color, image: Texture2D, sub: String, desc: String, action: String, illustration: bool) -> Control:
-	var card: Control = _preview_card(name_text, tag, accent, image, sub, desc, illustration, 398.0, 190.0)
+	var card: Control = _preview_card(name_text, tag, accent, image, sub, desc, illustration, MID_W, MID_ART)
+	card.add_theme_stylebox_override("panel", Da.nen_the(accent))
 	var act_label := heading(action, 18)
 	act_label.add_theme_color_override("font_color", Color("fff1c9"))
 	act_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

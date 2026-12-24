@@ -28,6 +28,11 @@ func _build_play() -> void:
 	play.add_child(board_banner)
 
 	_build_dock()
+	var tip := full(Control.new()) # tooltip đệ tử trên sân: trên khung phải và dock, dưới lớp phủ (overlay)
+	tip.mouse_filter = MOUSE_FILTER_IGNORE
+	play.add_child(tip)
+	bview.tip_layer = tip
+	tip.draw.connect(bview.draw_hover_tip)
 	_fit_field.call_deferred() # cỡ màn có thể đã chốt trước khi dựng xong: không còn tín hiệu resized nào
 
 
@@ -136,6 +141,27 @@ func _build_hud() -> void:
 	stats_btn.offset_right = -72
 	stats_btn.offset_top = 13
 	stats_btn.offset_bottom = 55
+	fold_btn = Button.new() # ẩn / hiện khung phải lúc chuẩn bị
+	fold_btn.focus_mode = FOCUS_NONE
+	fold_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		fold_btn.add_theme_stylebox_override(st, Da.nang(21, 7.0))
+	fold_btn.draw.connect(_draw_fold)
+	fold_btn.pressed.connect(_toggle_fold)
+	var fold_key := InputEventKey.new()
+	fold_key.keycode = KEY_H
+	fold_btn.shortcut = Shortcut.new()
+	fold_btn.shortcut.events = [fold_key]
+	fold_btn.shortcut_in_tooltip = false
+	play.add_child(fold_btn)
+	fold_btn.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	fold_btn.offset_left = -164
+	fold_btn.offset_right = -122
+	fold_btn.offset_top = 13
+	fold_btn.offset_bottom = 55
+	var fold_dot := _dot() # khung đang ẩn mà có việc cần làm trong đó
+	fold_dot.position = Vector2(29, -2)
+	fold_btn.add_child(fold_dot)
 
 	p_relics = GridContainer.new()
 	p_relics.columns = 11 # vừa khoảng trống bên trái lộ trình ở màn 1440
@@ -186,7 +212,6 @@ func _fit_field() -> void:
 	stage.scale = Vector2.ONE * k
 	stage_home = Vector2(view.x - 16.0 - STAGE_SIZE.x * k, bottom - STAGE_SIZE.y * k)
 	_place_stage()
-	bview.prep_right = (stage_home.x - fit.pos.x) / float(fit.k)
 	_place_dock()
 
 
@@ -229,6 +254,7 @@ func _bind_run() -> void:
 	pick_key = ""
 	pick_drop = ""
 	stage_tab = "recruit"
+	stage_folded = false
 	shop_view = "counter"
 	bag_filter = "all"
 	bag_sel = ""
@@ -292,6 +318,7 @@ func start_battle() -> void:
 	var b = G.begin_battle()
 	side = ""
 	side_last = ""
+	stage_folded = false # đợt sau cần chiêu mộ, mua hàng: khung hiện lại
 	aim_pill = ""
 	stats_scope = "wave"
 	bview.speed = 1.0
@@ -408,7 +435,7 @@ func render_play() -> void:
 	var in_battle: bool = bview.battle != null
 	_render_header()
 	_sync_aim()
-	_slide_stage(not in_battle or side != "")
+	_slide_stage(_stage_open())
 	_greet_merchant()
 	dial.paused = in_battle # bàn bị phủ mờ: khỏi vẽ lại mỗi khung
 
@@ -421,7 +448,7 @@ func render_play() -> void:
 		parts.append("%s %d%%" % [VK.sym_name(k), roundi(float(odds[k]) * 100.0)])
 	var hit_pct := roundi(PlayUI.hit_chance(G.sym_weights()) * 100.0)
 	var help := Txt.t("ui.board.help", {"n": Game.TAM_TAI_LINES})
-	odds_lbl.tooltip_text = Txt.t("ui.board.odds_tip", {"odds": "\n  ".join(parts), "pct": hit_pct}) + "\n\n" + help
+	TipCard.put(odds_lbl, {"title": Txt.t("ui.board.odds_head"), "lines": [" · ".join(parts)], "bands": [{"text": Txt.t("ui.board.odds_hit", {"pct": hit_pct}), "col": Da.DONG}], "note": help})
 	_render_reroll(in_battle)
 	_render_board_choices(in_battle)
 	var cost: int = G.spin_cost()

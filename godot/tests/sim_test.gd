@@ -296,7 +296,7 @@ func test_30_dot_boss() -> void:
 	b.step()
 	var t_first: float = b.t
 	check(e.beam_c > 0.0 and count_fx(b, "Huyết Lang Quang!") == 1, "Huyết Lang Quang: còn ≤ 50% máu → tụ khí ngay")
-	# xếp đội: 2 người cùng làn phía trước (trúng), 1 người lệch làn (trượt), 1 người sau lưng boss (trượt)
+	# xếp đội: 1 người cùng làn, 1 người lệch 0,85 phía trước (trúng), 1 người lệch 1,0 (trượt), 1 người sau lưng boss (trượt)
 	while b.units.size() < 4: # đội khởi đầu ít người: nhân bản đệ tử đầu
 		var cp: Dictionary = b.units[0].duplicate()
 		cp.ord = 1000 + b.units.size()
@@ -305,7 +305,7 @@ func test_30_dot_boss() -> void:
 	check(bu.size() == 4, "Đủ 4 đệ tử để thử chùm sáng")
 	if bu.size() == 4:
 		e.pos = 6.0 # giữa sân: đủ chỗ đặt người phía sau boss ngoài vùng giữ khoảng
-		var lay := [[e.pos - 2.0, e.row], [e.pos - 4.0, e.row + 0.5], [e.pos - 2.5, e.row + 1.0 if e.row < 1.0 else e.row - 1.0], [e.pos + 2.0, e.row]] # ngoài vùng giữ khoảng (gap) của boss
+		var lay := [[e.pos - 2.0, e.row], [e.pos - 4.0, e.row + 0.85], [e.pos - 2.5, e.row + 1.0 if e.row < 1.0 else e.row - 1.0], [e.pos + 2.0, e.row]] # ngoài vùng giữ khoảng (gap) của boss
 		for k in b.units.size():
 			b.units[k].alive = k < 4
 		for k in 4:
@@ -327,7 +327,7 @@ func test_30_dot_boss() -> void:
 			guard += 1
 		check(is_equal_approx(e.pos, pos0) and e.beam_hold > 0.0, "Huyết Lang Quang: boss đứng yên khi tụ khí, phun sau %.1f s" % Battle.BEAM_CHARGE)
 		var hp_after: Array = bu.map(func(x): return x.hp)
-		check(hp_after[0] < 1000.0 and hp_after[1] < 1000.0, "Huyết Lang Quang: trúng mọi đệ tử phía trước cùng làn (AOE)")
+		check(hp_after[0] < 1000.0 and hp_after[1] < 1000.0, "Huyết Lang Quang: trúng mọi đệ tử phía trước lệch làn ≤ 0,9 (AOE)")
 		check(is_equal_approx(hp_after[2], 1000.0) and is_equal_approx(hp_after[3], 1000.0), "Huyết Lang Quang: không trúng người lệch làn hay sau lưng boss")
 		check(b.vfx.any(func(v): return v.kind == "lang_beam"), "Huyết Lang Quang: phát vfx chùm sáng")
 		# lần sau: đúng BEAM_EVERY giây sau lần trước (tính từ lúc bắt đầu tụ khí)

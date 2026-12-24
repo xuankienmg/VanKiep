@@ -369,7 +369,7 @@ msgstr "Linh hồ vồ yêu ít máu nhất, gây sát thương bằng {mult} l�
 
 #. Tuyệt kĩ: hiệu ứng
 msgid "skill.effect.stampede"
-msgstr "Đàn linh thú lao thẳng {r} ô về phía trước trên một dải rộng {w} ô. Yêu trúng đòn chịu {dmg} sát thương (tăng theo tu vi) và choáng {stun} giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian."
+msgstr "Đàn Phong Hồ lao thẳng tới cuối sân trên một dải rộng {w} ô. Yêu trúng đòn chịu {dmg} sát thương (tăng theo tu vi) và choáng {stun} giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian."
 
 #. Tuyệt kĩ: hiệu ứng
 msgid "skill.effect.roar"
@@ -547,7 +547,7 @@ msgstr "Tăng {pct} tầm thu phục."
 
 #. Tuyệt kĩ: thẻ tăng lực
 msgid "skill.buff.area.stampede"
-msgstr "Tăng {pct} quãng đường đàn thú lao tới."
+msgstr "Tăng {pct} bề rộng đường chạy của đàn thú."
 
 #. Tuyệt kĩ: thẻ tăng lực
 msgid "skill.buff.area.roar"
@@ -835,7 +835,7 @@ msgstr "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa 
 
 #. Yêu thú · Lang Vương
 msgid "enemy.lang_vuong"
-msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn."
+msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt lệch làn không quá 0,9."
 
 #. Yêu thú · Hồ Vương
 msgid "enemy.ho_vuong"
@@ -3638,8 +3638,12 @@ msgid "ui.board.reroll_tip"
 msgstr "Cải vận: bấm một ô trên vòng rồi bấm nút này để rút lại riêng ô đó (miễn phí, {n} lượt mỗi đợt)."
 
 #. Bàn chiêu mộ
-msgid "ui.board.odds_tip"
-msgstr "Tỉ lệ mỗi ô:\n  {odds}\n\nTrúng ≥1 đường mỗi lần chiêu mộ: ~{pct}%\n(chưa tính combo, Khí vận)"
+msgid "ui.board.odds_head"
+msgstr "Tỉ lệ mỗi ô"
+
+#. Bàn chiêu mộ
+msgid "ui.board.odds_hit"
+msgstr "Trúng ≥1 đường mỗi lần chiêu mộ: ~{pct}%\n(chưa tính combo, Khí vận)"
 
 #. Bàn chiêu mộ
 msgid "ui.board.free"
@@ -3827,7 +3831,7 @@ msgstr "Kéo dài cường hóa"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.area.stampede"
-msgstr "Tăng quãng đường đàn thú lao tới"
+msgstr "Tăng bề rộng đường chạy của đàn thú"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.area.roar"
@@ -5082,8 +5086,8 @@ msgid "ui.unit.full_buy"
 msgstr "Viên Mãn · Mua {pill} tại Phường Thị"
 
 #. Dải yêu triều
-msgid "ui.wave.enemy_tip"
-msgstr "{enemy} · HP {hp} · tốc độ {sp} · sát thương {dmg}"
+msgid "ui.wave.speed"
+msgstr "Tốc độ"
 
 #. Dải yêu triều
 msgid "ui.wave.follow_tip"
@@ -6027,6 +6031,14 @@ msgstr "Dư {n} đệ tử"
 msgid "ui.stage.close"
 msgstr "Đóng"
 
+#. Tooltip nút ẩn / hiện khung phải
+msgid "ui.stage.fold"
+msgstr "Ẩn khung bên phải để xem trọn sân (phím H)"
+
+#. Tooltip nút ẩn / hiện khung phải
+msgid "ui.stage.unfold"
+msgstr "Hiện lại khung bên phải (phím H)"
+
 #. Dock
 msgid "ui.char.profile"
 msgstr "Hồ sơ"
@@ -6042,6 +6054,14 @@ msgstr "Công"
 #. Dock
 msgid "ui.char.range"
 msgstr "Tầm"
+
+#. Nhãn chỉ số trên thẻ tooltip đệ tử
+msgid "ui.char.aspd"
+msgstr "Tốc đánh"
+
+#. Nhãn chỉ số trên thẻ tooltip đệ tử
+msgid "ui.char.heal"
+msgstr "Hồi máu"
 
 #. Dock
 msgid "ui.char.slot_empty"
@@ -6145,7 +6165,7 @@ msgid "ui.aim.then_full"
 msgstr "Đạt Viên Mãn, sẵn sàng đột phá."
 
 msgid "ui.bag.aim"
-msgstr "Chọn người"
+msgstr "Chọn đệ tử"
 
 msgid "ui.bag.no_unit"
 msgstr "Chưa có đệ tử nào."

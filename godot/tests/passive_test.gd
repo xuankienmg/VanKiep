@@ -1054,7 +1054,7 @@ func test_innate() -> void:
 	b.step()
 	var d: float = u.dmg
 	check(absf((1e9 - e1.hp) - d) < 0.01, "Mục tiêu nhận đủ 1 đòn")
-	check(absf((1e9 - e2.hp) - VK.LOI_SPLASH_PCT * d) < 0.01 and absf((1e9 - e3.hp) - VK.LOI_SPLASH_PCT * d) < 0.01, "Yêu trong 0,8 nhận 40%")
+	check(absf((1e9 - e2.hp) - VK.LOI_SPLASH_PCT * d) < 0.01 and absf((1e9 - e3.hp) - VK.LOI_SPLASH_PCT * d) < 0.01, "Yêu trong 0,8 nhận 30%")
 	check(e4.hp == 1e9, "Yêu ngoài 0,8 không trúng lan")
 	check(e2.slow_t > 0.0 and is_equal_approx(e2.slow_amt, e1.slow_amt), "Yêu bị lan cũng bị chậm như mục tiêu")
 	check(e4.slow_t == 0.0, "Yêu ngoài bán kính không bị chậm")
@@ -1098,7 +1098,7 @@ func test_innate() -> void:
 	inject(ac[0].units[0], [{"type": "splash_up", "r": 0.6, "pct": 0.30}])
 	var cf = add_dummy(ac[0], 4.8, 1.0) # cách mục tiêu 1,3: ngoài 0,8 nhưng trong 0,8 + 0,6
 	ac[0].step()
-	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 70%")
+	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 60%")
 	check(Passives.fx_text({"type": "splash_up", "r": 0.6, "pct": 0.3}) != "", "splash_up có mô tả")
 	check(Passives.icon("loi.ho_the") != null, "Chưởng Tâm Lôi có icon")
 

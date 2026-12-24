@@ -114,7 +114,7 @@ func build_all_cards() -> void:
 			if c == "tkh" or main.Actives.buff_ok(tk, c.substr(4), 1):
 				cards.append(main._boon_card(h, c, 2, none))
 	for c in cards:
-		if c.custom_minimum_size.x == 398.0:
+		if is_equal_approx(c.custom_minimum_size.x, main.MID_W):
 			c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		holder.add_child(c)
 
@@ -125,7 +125,7 @@ func check_all_cards() -> void:
 	var tall_mid := 0.0
 	for c in cards:
 		var r: Rect2 = c.get_global_rect()
-		if is_equal_approx(c.custom_minimum_size.x, 398.0): # thẻ dọc giữa màn: 3 thẻ cạnh nhau, tự rộng đúng 398
+		if is_equal_approx(c.custom_minimum_size.x, main.MID_W): # thẻ dọc giữa màn: 3 thẻ cạnh nhau, tự rộng đúng MID_W
 			tall_mid = maxf(tall_mid, c.get_combined_minimum_size().y)
 		else:
 			tall = maxf(tall, r.size.y)
@@ -138,7 +138,7 @@ func check_all_cards() -> void:
 				worst = t.text
 	check(cards.size() > 100 and worst == "", "Không thẻ nào cắt chữ: " + worst)
 	check(tall <= 380.0, "Thẻ dài nhất vẫn nằm gọn trong cuộn lụa (%d)" % tall)
-	check(tall_mid > 0.0 and tall_mid <= 690.0, "Thẻ nâng cấp dài nhất vừa màn 810 (%d)" % tall_mid)
+	check(tall_mid > 0.0 and tall_mid <= 640.0, "Thẻ nâng cấp dài nhất vừa màn 810 (%d)" % tall_mid)
 	cards[0].get_parent().queue_free()
 
 
@@ -196,7 +196,7 @@ func _process(_d: float) -> bool:
 			main.realm_reveal.finished.emit()
 		50:
 			check(main.mid.visible and not main.pick_open and main.mid_box.get_child(2).get_child_count() == 3, "Bảng nâng cấp: 3 thẻ giữa màn")
-			var mid_r: Rect2 = main.mid_box.get_global_rect()
+			var mid_r: Rect2 = main.mid_box.get_parent().get_global_rect() # cả khung lớn
 			check(mid_r.size.y <= 810 and mid_r.get_center().distance_to(main.size / 2.0) < 2.0, "Bảng nâng cấp nằm giữa và gọn trong màn cao 810")
 			check(main.mid_box.get_child(1).text.contains(main.Txt.t("ui.pick.step1", {"realm": main.VK.realm_name(1)})), "Đầu bảng ghi lượt 1 trên 2")
 			check(main.btn_go.disabled, "Còn thẻ thì khoá Vào trận")

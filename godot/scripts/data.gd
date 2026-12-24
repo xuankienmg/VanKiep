@@ -24,7 +24,7 @@ const DAN_LO_RADIUS := 2.5
 const BAO_KHI_DUR := 5.0
 const DAN_REVIVE_INV := 1.5 # Cửu Chuyển Hoàn Hồn Đan: miễn sát thương sau khi hồi sinh
 ## Đặc tính bẩm sinh theo môn (static var để test/bot cân bằng chỉnh thử; spec 2026-12-07-vai-mon-phai-design.md).
-static var LOI_SPLASH_PCT := 0.40 # Lôi bạo: % sát thương đòn thường lan ra yêu quanh mục tiêu
+static var LOI_SPLASH_PCT := 0.30 # Lôi bạo: % sát thương đòn thường lan ra yêu quanh mục tiêu
 static var LOI_SPLASH_R := 0.8    # bán kính lan quanh mục tiêu
 static var DAN_POISON_PS := 1.5   # Độc đan: độc mỗi giây của đòn thường Đan sư (nhân hệ số tu vi pm)
 static var DAN_POISON_DUR := 3.0
@@ -47,6 +47,8 @@ const QUALITY := [
 	{"color": Color("b46cff")},
 	{"color": Color("ffc83d")},
 ]
+## Màu tên cảnh giới trên nền tối (0 Luyện Khí · 1 Trúc Cơ · 2 Kết Đan); hai màu sau theo cảnh đột phá (ui/realm_reveal.gd).
+const REALM_COLOR := [Color("a9d6b4"), Color("55ffd9"), Color("ffbf37")]
 ## Màu bậc chỉ số bẩm sinh (Game.stat_tier 1..5): trắng, lục, lam, tím, vàng.
 const STAT_TIER := [Color("ffffff"), Color("5fd45f"), Color("4fa3ff"), Color("b46cff"), Color("ffc83d")]
 ## Phẩm cổ vật (Phường Thị v2): 4 bậc đầu cùng màu phẩm đệ tử, Hỗn Độn chỉ từ thưởng boss.
@@ -199,7 +201,7 @@ const TK_MAX_LV := 6
 ## Bậc kĩ năng ở Luyện Khí (= mức Lv3 cũ); mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5). Núm cân bằng.
 static var SKILL_BASE_LV := 3
 const ACTIVES := {
-	"thu.thu_hong": {"sect": "thu", "kind": "stampede", "half_width": 1.1, "cd": 7.0, "first": 3.0, "r": 3.2, "dmg": 7.0, "stun": 0.6, "push": 0.4},
+	"thu.thu_hong": {"sect": "thu", "kind": "stampede", "half_width": 1.1, "cd": 7.0, "first": 3.0, "end_pos": 11.1, "dmg": 7.0, "stun": 0.6, "push": 0.4},
 	"thu.linh_khe": {"sect": "thu", "kind": "tame", "cd": 10.0, "first": 3.0, "r": 3.0, "dur": 6.0, "chance": 0.6},
 	"thu.ho_anh": {"sect": "thu", "kind": "hunt", "dur": 4.0, "cd": 6.5, "first": 2.0, "mult": 2.6},
 	"thu.an_hon": {"sect": "thu", "kind": "mark", "cd": 9.0, "first": 3.0, "extra": 2.0, "mult": 1.3, "amp": 0.18, "dur": 5.0},
@@ -220,8 +222,8 @@ const ACTIVES := {
 	"kiem.luu_tinh": {"sect": "kiem", "kind": "sky_strike", "cd": 6.0, "first": 2.0, "mult": 3.0},
 	"kiem.dai_canh": {"confine": true, "sect": "kiem", "kind": "sword_array", "cd": 8.0, "first": 3.0, "r": 1.5, "dur": 3.0, "every": 0.3, "mult": 0.5, "slow": 0.3},
 	"kiem.luc_mach": {"sect": "kiem", "kind": "six_beams", "cd": 10.0, "first": 4.0, "n": 6, "every": 0.1, "mult": 0.6, "extra": 1.0, "pierce": 0.5, "pierce_r": 1.0},
-	"loi.tich_ta": {"sect": "loi", "kind": "net", "cd": 7.0, "first": 3.0, "n": 3, "dmg": 12.0, "slow": 0.5, "slow_dur": 2.0, "ranged": 1.5},
-	"loi.loi_tran": {"sect": "loi", "kind": "field", "cd": 9.0, "first": 3.0, "r": 1.2, "dur": 4.0, "every": 0.5, "dmg": 3.0, "slow": 0.4, "slow_dur": 0.6},
+	"loi.tich_ta": {"sect": "loi", "kind": "net", "cd": 7.0, "first": 3.0, "n": 3, "dmg": 10.0, "slow": 0.5, "slow_dur": 2.0, "ranged": 1.5},
+	"loi.loi_tran": {"sect": "loi", "kind": "field", "cd": 9.0, "first": 3.0, "r": 1.2, "dur": 4.0, "every": 0.5, "dmg": 1.8, "slow": 0.4, "slow_dur": 0.6},
 	"loi.ngu_loi": {"sect": "loi", "kind": "smite", "cd": 12.0, "first": 4.0, "windup": 0.5, "extra": 1.0, "mult": 4.0, "stun": 1.0, "splash": 0.5, "splash_r": 1.0},
 	"dan.dai_hoan": {"sect": "dan", "kind": "buff", "cd": 10.0, "first": 3.0, "n": 3, "r": 3.0, "dur": 5.0, "atk": 0.30, "aspd": 0.25},
 	"dan.tu_linh": {"sect": "dan", "kind": "heal_array", "cd": 9.0, "first": 4.0, "r": 2.5, "dur": 5.0, "every": 0.5, "hps": 3.0},
@@ -287,7 +289,7 @@ const TKB_CRIT_MULT := 1.5
 const TKB_FIRST_POWER := 1.6
 ## Quảng Vực theo kind: trường nhân TKB_AREA; "+n" = cộng 1 mục tiêu. Kind không có ở đây không rút Quảng Vực.
 const TKB_AREA_FIELDS := {
-	"soul_link": ["+n", "dur"], "mark": ["dur"], "substitute": ["dur"], "merge": ["dur"], "bomb": ["r"], "puppet": ["dur"], "overdrive": ["dur"], "tame": ["r"], "stampede": ["r"], "roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
+	"soul_link": ["+n", "dur"], "mark": ["dur"], "substitute": ["dur"], "merge": ["dur"], "bomb": ["r"], "puppet": ["dur"], "overdrive": ["dur"], "tame": ["r"], "stampede": ["half_width"], "roar": ["r"], "guard": ["r", "dur"], "sword_array": ["r", "dur"], "field": ["r", "dur"],
 	"heal_array": ["r", "dur"], "debuff": ["r", "dur"], "dash": ["reach", "pierce_r"],
 	"net": ["+n", "slow_dur"], "smite": ["splash_r"], "buff": ["+n", "r", "dur"],
 }

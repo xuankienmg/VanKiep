@@ -7,6 +7,7 @@ uniform float age;
 uniform vec2 extent = vec2(980., 424.);
 uniform vec2 anchor = vec2(735., 212.);
 uniform float reach = 735.;
+uniform float wide = 1.; // hệ số bề rộng luồng (Battle.BEAM_HALF)
 uniform vec4 touch = vec4(201., 426., -1e5, -1e5);
 float hash(vec2 q){
  vec3 p=fract(q.xyx*.1031);
@@ -45,7 +46,7 @@ void fragment(){
  float alpha=max(sphere,energy*line(max(0.,d),21.));
  float spark=line(r,11.)*energy*(.85+swirl+3.*shoot);
  col+=pearl*spark;
- float width=(21.+flash*6.)*(.28+.72*hold);
+ float width=(21.+flash*6.)*wide*(.28+.72*hold);
  float y=p.y;
  float flow=current*.77+streak*.23;
  float beam_mask=shoot*smoothstep(-17.,2.,x)*(1.-smoothstep(t*11400.-abs(y)*1.5,t*11400.+45.-abs(y)*1.5,x))*(1.-smoothstep(reach-60.,reach,x));

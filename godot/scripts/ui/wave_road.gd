@@ -6,6 +6,7 @@ const Txt = preload("res://scripts/text.gd")
 const Game = preload("res://scripts/game.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Da = preload("res://scripts/ui/skin.gd")
+const TipCard = preload("res://scripts/ui/tip_card.gd")
 const SIZE := Vector2(520, 42)
 const BOSS_R := 22.0
 
@@ -72,5 +73,5 @@ func _get_tooltip(at: Vector2) -> String:
 			var key := "ui.wave.track" if not t.boss else ("ui.wave.track_slain" if t.slain else "ui.wave.track_boss")
 			var tip := Txt.t(key, {"n": t.w, "max": Game.WAVE_COUNT})
 			var cur: bool = t.state == "cur" or (t.w > 1 and track[t.w - 2].state == "cur")
-			return tip + "\n" + next_tip if cur and next_tip != "" else tip
+			return TipCard.mark(self, {"title": tip, "lines": [next_tip]}) if cur and next_tip != "" else tip
 	return ""

@@ -31,6 +31,12 @@ func tooltip_shown() -> bool:
 	return root.find_children("*", "PopupPanel", true, false).any(func(p): return p.visible and p.theme_type_variation == &"TooltipPanel")
 
 
+## Popup đang hiện đã được TipCard dựng lại (không còn nhãn trần), và chữ khớp control.
+func tooltip_dressed() -> bool:
+	return root.find_children("*", "PopupPanel", true, false).any(func(p): return p.visible and p.theme_type_variation == &"TooltipPanel" \
+		and p.get_child_count() > 0 and p.get_children().any(func(c): return c is VBoxContainer and c.get_child_count() > 1))
+
+
 func hover(c: Control) -> void:
 	var ev := InputEventMouseMotion.new()
 	ev.position = root.get_final_transform() * c.get_global_rect().get_center()
@@ -53,6 +59,7 @@ func _process(_d: float) -> bool:
 		30:
 			check(is_instance_valid(icon), "Ô cổ vật giữ nguyên qua các khung trong trận")
 			check(tooltip_shown(), "Tooltip cổ vật hiện trong trận")
+			check(tooltip_dressed(), "Tooltip cổ vật dùng thẻ chung")
 			main.G.shop.relics.add("kim_cang_phu")
 			main.G.shop.active.append({"id": "cuong_phong_phu", "sect": "", "dur": "waves", "left": 2}) # bùa không lên thanh cổ vật
 		33:
@@ -84,6 +91,7 @@ func _process(_d: float) -> bool:
 		55:
 			check(is_instance_valid(card), "Thẻ đệ tử giữ nguyên qua các nhịp cập nhật trong trận")
 			check(tooltip_shown(), "Tooltip đệ tử hiện trong trận")
+			check(tooltip_dressed(), "Tooltip đệ tử dùng thẻ chung")
 			var now: Control = main.roster_row.get_child(0)
 			var bar: ProgressBar = now.find_children("*", "ProgressBar", true, false)[0]
 			check(bar.value < 0.9, "Thanh máu trên thẻ vẫn cập nhật (%.2f)" % bar.value)

@@ -25,7 +25,7 @@ void fragment(){
  vec2 d=(pos-mouth)/m;
  float x=length(d*vec2(1.,1.24));
  float ang=atan(d.y,d.x+.001);
- float side=smoothstep(.18,.82,cos(ang));
+ float side=smoothstep(.62,.97,cos(ang)); // luồng gầm hẹp trước miệng, không khép thành vòng dựng đứng
  for(int i=0;i<3;i++){
   float j=float(i);
   float u=clamp((t-1.10-j*.09)/.55,0.,1.);

@@ -4,6 +4,7 @@ extends RefCounted
 
 const VK = preload("res://scripts/data.gd")
 const Khung9 = preload("res://scripts/ui/khung9.gd")
+const NenThe = preload("res://scripts/ui/nen_the.gd")
 const DIR := "res://assets/ui/tran_do/"
 
 const INK := Color("0f2322") # nền tối, chữ trên lụa
@@ -41,4 +42,14 @@ static func nang(radius: int, pad_x := 13.0) -> StyleBoxFlat:
 	s.content_margin_right = pad_x
 	s.content_margin_top = 3.0
 	s.content_margin_bottom = 3.0
+	return s
+
+
+## Nền thẻ lựa chọn giữa màn, ánh theo màu loại thẻ.
+static func nen_the(accent: Color, margin := 4.0) -> StyleBox:
+	var s := NenThe.new()
+	s.accent = accent
+	s.nui = VK.tex("res://assets/ui/deco_mountains.png")
+	s.tre = VK.tex("res://assets/ui/deco_bamboo.png")
+	s.set_content_margin_all(margin)
 	return s

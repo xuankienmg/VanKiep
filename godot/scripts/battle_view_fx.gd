@@ -1003,8 +1003,8 @@ func _phan_chan_update() -> void:
 			var age := float(v.max) - float(v.life)
 			var feet := Vector2(ux(v.from), gy(row))
 			cr.visible = age >= 0.0 and age < 0.74
-			cr.size = Vector2(1120, 720) * k
-			cr.position = feet + _shake_off - Vector2(560, 546) * k
+			cr.size = Vector2(1120, 480) * k
+			cr.position = feet + _shake_off - Vector2(560, 240) * k # vòng nằm trên mặt sân, tâm ở chân
 			cr.material.set_shader_parameter("age", age)
 			if age >= 0.0:
 				_bell_shards(feet, k, age)
@@ -1599,10 +1599,10 @@ func _lb_update() -> void:
 		var r: float = float(v.get("r", 1.6))
 		var tr: float = float(v.get("tr", 1.0))
 		var kb := 76.0 / 146.0 # px sân / px demo (1 đơn vị sân = 146 px demo)
-		var ext := Vector2(146.0, 118.0) * r * 2.0 + Vector2(80, 80)
+		var ext := Vector2(146.0, 61.3) * r * 2.0 + Vector2(80, 80)
 		blast.visible = t >= 0.0 and t < LB_SPLASH
 		blast.size = ext * kb
-		blast.position = Vector2(ex(float(v.to)), ey(tr)) - blast.size * 0.5
+		blast.position = Vector2(ex(float(v.to)), gy(tr)) - blast.size * 0.5
 		var mt: ShaderMaterial = blast.material
 		mt.set_shader_parameter("age", t)
 		mt.set_shader_parameter("radius", r)

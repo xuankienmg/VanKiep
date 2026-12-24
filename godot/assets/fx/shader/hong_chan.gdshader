@@ -12,7 +12,7 @@ void fragment(){
  float front=smoothstep(-.012,.024,echo)*(1.-smoothstep(.22,.7,echo));
  vec3 jade=vec3(.09,.76,1.);
  vec3 ice=vec3(.72,1.,1.);
- float cone=smoothstep(.27,.76,cos(ang2));
+ float cone=smoothstep(.62,.97,cos(ang2));
  vec3 reply=jade*glow(length(src),44.)*exp(-abs(echo)*9.);
  for(int i=0;i<3;i++){
   float v=clamp((echo-.065*float(i))/.54,0.,1.);

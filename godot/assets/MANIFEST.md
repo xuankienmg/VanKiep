@@ -251,7 +251,7 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 
 ## Sprite sân đấu chibi (Đợt 6)
 
-> Từ 2026-12-07 mọi cảnh giới dùng chung ảnh `<môn>.png`; cảnh giới chỉ khác vòng trận pháp sau lưng: Trúc Cơ `characters/aura_truc_co_back.png` (256×256, dựng bằng script từ `aura_ket_dan.png`: khoét quả đan bán kính 66 px + mờ dần 14 px, đổi sang tông bạc ngọc theo độ sáng — không qua AI), Kết Đan `aura_ket_dan.png`. Các file `<môn>_truc_co.png` / `_ket_dan.png` (và sheet `anim/<môn>_truc_co|ket_dan_idle.*`) không còn được game dùng.
+> Từ 2026-12-24 Trúc Cơ và Kết Đan không còn vòng sau lưng (rối với tóc/áo; `aura_truc_co_back.png`, `aura_ket_dan.png` không còn được dùng trên sân), chỉ còn vòng khí dưới chân và hoa trên đầu. Từ 2026-12-07 mọi cảnh giới dùng chung ảnh `<môn>.png`; cảnh giới chỉ khác vòng trận pháp sau lưng: Trúc Cơ `characters/aura_truc_co_back.png` (256×256, dựng bằng script từ `aura_ket_dan.png`: khoét quả đan bán kính 66 px + mờ dần 14 px, đổi sang tông bạc ngọc theo độ sáng — không qua AI), Kết Đan `aura_ket_dan.png`. Các file `<môn>_truc_co.png` / `_ket_dan.png` (và sheet `anim/<môn>_truc_co|ket_dan_idle.*`) không còn được game dùng.
 
 | File | Kích thước | Prompt đã dùng | Ghi chú |
 |---|---|---|---|
@@ -421,6 +421,7 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 | `godot/assets/ui/seal_sword.png` | 128×128 px | C · Atlas biểu tượng và trang trí | Ấn đỏ có kiếm thẳng màu ngà · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_swords.png` | 96×96 px | C · Atlas biểu tượng và trang trí | Hai kiếm thẳng bắt chéo · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_taiji.png` | 48×48 px | C · Atlas biểu tượng và trang trí | Âm dương mực và ngà · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/fx/shader/hoa_sen.gdshader` | shader | Dấu cảnh giới trên đầu đệ tử | Hoa sen 5 nấc nở theo cảnh giới: Luyện Khí búp, Trúc Cơ búp hé, Kết Đan hé nở, Nguyên Anh nở rộ, Hoá Thần ánh vàng (hai nấc sau chờ sẵn); không dùng ảnh; vẽ ở `battle_view._realm_pips` · 2026-12-24 |
 | `godot/assets/ui/tab_roster.png` | 128×128 px | Tab dock | Đội hình: ba tu sĩ búi tóc — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
 | `godot/assets/ui/tab_shop.png` | 128×128 px | Tab dock | Phường Thị: quầy mái cong — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
 | `godot/assets/ui/tab_bag.png` | 128×128 px | Tab dock | Túi đan: hồ lô buộc dây — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |

@@ -199,7 +199,7 @@ func _path_card(parent: Control, title: String, desc: String, active: bool, enab
 	var info := label(desc,11,Color("#e2e5e6") if enabled else Color("#adaaa4"))
 	info.clip_text = true
 	content.add_child(info)
-	card.tooltip_text = title + "\n" + desc
+	TipCard.put(card, {"title": title, "lines": [desc]})
 
 
 func _render_paths() -> void:

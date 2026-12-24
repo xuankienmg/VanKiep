@@ -7,6 +7,7 @@ signal unlock_beat(step: int, last_step: int)
 
 const VK = preload("res://scripts/data.gd")
 const Txt = preload("res://scripts/text.gd")
+const TipCard = preload("res://scripts/ui/tip_card.gd")
 const CAPTION_FONT = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
 const CENTER := Vector2(440, 340) # tâm trong toạ độ dữ liệu JSON
 
@@ -217,9 +218,9 @@ func _get_tooltip(at_position: Vector2) -> String:
 		if to_screen(node_pos(n)).distance_to(at_position) <= node_size(n) * zoom / 2.0:
 			var plan: Dictionary = meta.route(n.id)
 			if meta.is_owned(n.id) or plan.cost < 0:
-				return "%s\n%s" % [meta.node_name(n), meta.node_desc(n)]
-			return "%s\n%s\n%s" % [meta.node_name(n), meta.node_desc(n),
-				Txt.t("ui.tree.route_unpin" if meta.target == n.id else "ui.tree.route_pin", {"cost": int(plan.cost)})]
+				return TipCard.mark(self, {"title": meta.node_name(n), "lines": [meta.node_desc(n)]})
+			return TipCard.mark(self, {"title": meta.node_name(n), "lines": [meta.node_desc(n)], "note_col": TipCard.Da.DONG, "note":
+				Txt.t("ui.tree.route_unpin" if meta.target == n.id else "ui.tree.route_pin", {"cost": int(plan.cost)})})
 	return ""
 
 

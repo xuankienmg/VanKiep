@@ -28,7 +28,6 @@ var char_body: VBoxContainer
 var char_scroll: ScrollContainer
 var stats_btn: Button
 var stats_chips: HBoxContainer
-var formation_picker: OptionButton
 
 
 # ================= DỰNG =================
@@ -134,14 +133,6 @@ func _build_side() -> void:
 		stage_panes[k] = pane
 	char_body = _sheet(stage_panes["char"])
 	char_body.add_theme_constant_override("separation", 8)
-	formation_picker = OptionButton.new()
-	formation_picker = OptionButton.new()
-	formation_picker.fit_to_longest_item = false
-	_silk_style(formation_picker, false, 15)
-	formation_picker.item_selected.connect(func(index):
-		if G.phase == "prep":
-			G.formation_focus = formation_picker.get_item_metadata(index)
-			render_play())
 	# Thống kê
 	var v := _sheet(stage_panes["stats"], Txt.t("ui.dock.stats"))
 	var head: HBoxContainer = v.get_child(0)
@@ -196,7 +187,6 @@ func _render_dock() -> void:
 	if side == "char" and G.get_unit(G.sel) == null:
 		side = ""
 		_sync_stage()
-		_slide_stage(not in_battle)
 	_render_char()
 	_render_roster()
 	_render_foes()
@@ -226,7 +216,6 @@ func _sync_side() -> void:
 	if side != "":
 		side_last = side
 	_sync_stage()
-	_slide_stage(bview.battle == null or side != "")
 	if side == "char":
 		_render_profile()
 	elif side == "stats":
@@ -324,7 +313,7 @@ func _render_char() -> void:
 	rl.position = Vector2(x, 41)
 	rl.size = Vector2(INFO.size.x, 24)
 	char_box.add_child(rl)
-	rl.add_child(_ink(VK.realm_name(int(u.realm)), 16, Da.SILK2, true))
+	rl.add_child(_ink(VK.realm_name(int(u.realm)), 16, VK.REALM_COLOR[int(u.realm)], true))
 	var pips := PlayUI.realm_pips(u)
 	rl.add_child(_pips(pips))
 	if G.trial("pills") and Game.break_pill(u) != "" and not Game.has_pending(u) and bview.battle == null:
@@ -340,7 +329,7 @@ func _render_char() -> void:
 	st.add_theme_constant_override("separation", 20)
 	st.position = Vector2(x, 65)
 	st.size = Vector2(INFO.size.x, 24)
-	st.tooltip_text = PlayUI.roll_tip(u)
+	TipCard.put(st, PlayUI.roll_card(u))
 	char_box.add_child(st)
 	for s in [["hp", "%d" % ceili(G.u_max_hp(u))], ["atk", PlayUI._vn_num(snappedf(G.u_dmg(u), 0.1))], ["range", PlayUI._vn_num(G.u_range(u))]]:
 		var pair := HBoxContainer.new()
@@ -504,8 +493,6 @@ func _info_skill(e: Dictionary, y: float) -> void:
 
 ## Hồ sơ đầy đủ: chỉ số, việc làm được với đệ tử, toàn bộ kĩ năng.
 func _render_profile() -> void:
-	if formation_picker.get_parent() != null:
-		formation_picker.get_parent().remove_child(formation_picker)
 	clear(char_body)
 	var u = G.get_unit(G.sel)
 	if u == null:
@@ -548,12 +535,11 @@ func _render_profile() -> void:
 		stat += "   %s %s" % [_stat_icon("heal"), Txt.t("ui.unit.heal", {"n": Txt.num(snappedf(G.u_heal(u), 0.1))})]
 	var sl := rich(silk_bb(stat), 14)
 	sl.add_theme_color_override("default_color", MUC)
-	sl.tooltip_text = PlayUI.roll_tip(u)
+	TipCard.put(sl, PlayUI.roll_card(u))
 	sl.mouse_filter = MOUSE_FILTER_STOP
 	char_body.add_child(sl)
 	if edit and G.mods.get("line", false):
-		char_body.add_child(formation_picker)
-		_fill_formations()
+		_add_formation_picker()
 	char_scroll = ScrollContainer.new()
 	char_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -581,11 +567,18 @@ func _passive_head(body: VBoxContainer, n: int) -> void:
 	body.add_child(h)
 
 
-func _fill_formations() -> void:
+func _add_formation_picker() -> void:
+	var formation_picker := OptionButton.new()
+	char_body.add_child(formation_picker)
+	formation_picker.fit_to_longest_item = false
+	_silk_style(formation_picker, false, 15)
+	formation_picker.item_selected.connect(func(index):
+		if G.phase == "prep":
+			G.formation_focus = formation_picker.get_item_metadata(index)
+			render_play())
 	var F := preload("res://scripts/formations.gd")
 	var groups := F.detect(G.on_field(), G.mods)
 	var bagua: bool = G.mods.get("bagua", false)
-	formation_picker.clear()
 	formation_picker.add_item(Txt.t("ui.roster.formations", {"n": groups.size()}))
 	formation_picker.set_item_metadata(0, "")
 	var names := PackedStringArray()
@@ -598,7 +591,7 @@ func _fill_formations() -> void:
 		formation_picker.set_item_disabled(index, not bagua)
 		if key == G.formation_focus:
 			formation_picker.select(index)
-	formation_picker.tooltip_text = Txt.t("ui.roster.formation_bagua" if bagua else "ui.roster.formation_tip") + "\n" + "\n".join(names)
+	TipCard.put(formation_picker, {"head": Txt.t("ui.roster.formation_bagua" if bagua else "ui.roster.formation_tip"), "lines": Array(names)})
 
 
 # ================= THẺ ĐỘI =================
@@ -633,7 +626,10 @@ func _tick_roster() -> void:
 
 
 func _sync_roster_card(card: Dictionary, u, f) -> void:
-	card.pc.tooltip_text = "\n".join(PlayUI.unit_tip(G, u, f)) + card.more
+	var plain := "\n".join(PlayUI.unit_tip(G, u, f))
+	for b in card.bands:
+		plain += "\n" + b.text
+	TipCard.put(card.pc, {"unit": PlayUI.unit_card(G, u, f), "bands": card.bands, "text": plain})
 	if card.hp == null:
 		return
 	card.hp.value = 1.0 if f == null else clampf(f.hp / f.max_hp, 0.0, 1.0)
@@ -671,10 +667,10 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	var uq := int(u.get("q", 0))
 	var elc: Color = VK.EL_COLOR[u.el]
 	var pc := Panel.new()
-	var more := ""
+	var bands := [] # phần thêm dưới thẻ tooltip
 	var names: Array = PlayUI.skill_strip(u).filter(func(i): return i.kind != "empty").map(func(i): return VK.ult_name(i.id) if i.kind == "ult" else Game.skill_name(i.id))
 	if not names.is_empty():
-		more += "\n" + Txt.t("ui.roster.skills", {"list": ", ".join(names)})
+		bands.append({"text": Txt.t("ui.roster.skills", {"list": ", ".join(names)}), "col": Da.DONG})
 	var aiming := _aiming()
 	var no: String = bview.aim.get(uid, "") if aiming else "" # vì sao chưa dùng được viên đan đang cầm
 	var edge := Color("0c1c1b")
@@ -689,7 +685,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	elif not fight and not pick_open and G.sel >= 0 and G.can_merge(G.sel, uid):
 		edge = Color("68edc4")
 		bw = 3
-		more += "\n\n" + Txt.t("ui.roster.merge_tip") + "\n" + "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid)))
+		bands.append({"head": Txt.t("ui.roster.merge_tip"), "text": "\n".join(Game.merge_preview_lines(G.merge_preview(G.sel, uid))), "col": edge})
 	var sb := box(Color("16322f"), edge, bw, 2, 0)
 	sb.set_expand_margin_all(bw)
 	if bw > 1:
@@ -746,10 +742,10 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 		ex.grow_horizontal = GROW_DIRECTION_BEGIN
 		ex.offset_right = -5
 		ex.offset_top = 5
-		more += "\n\n" + Txt.t("ui.roster.extra_tip", {"n": int(G.unit_cap())})
+		bands.append({"text": Txt.t("ui.roster.extra_tip", {"n": int(G.unit_cap())}), "col": Color("f0826f")})
 	var nm := _ink(VK.sect_name(u.sect), 16 if roster_cols >= 7 and not fight else 17, VK.QUALITY[uq].color.lightened(0.25) if uq > 0 else Color.WHITE, true, true)
 	_card_line(pc, nm, 66.0 if fight else (31.0 if small else 35.0))
-	var card := {"pc": pc, "hp": null, "cd": null, "dmg": null, "more": more}
+	var card := {"pc": pc, "hp": null, "cd": null, "dmg": null, "bands": bands}
 	if fight:
 		card.hp = _bar(Color("6ed391"))
 		card.cd = _bar(Da.DONG)
@@ -772,7 +768,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 		var col := PlayUI.realm_badge(G, u)
 		if col == Color.TRANSPARENT:
 			var pips := PlayUI.realm_pips(u)
-			_card_line(pc, _ink("%s %d/%d" % [VK.realm_short(int(u.realm)), pips.x, pips.y], 14, Da.SILK2), 14.0 if small else 17.0)
+			_card_line(pc, _ink("%s %d/%d" % [VK.realm_short(int(u.realm)), pips.x, pips.y], 14, VK.REALM_COLOR[int(u.realm)]), 14.0 if small else 17.0)
 		else:
 			var badge := _ink(Txt.t("ui.roster.break" if col == PlayUI.BREAK_READY else "ui.full_badge"), 14, col, true)
 			var bs := PlayUI.badge_style(col)
@@ -855,11 +851,12 @@ func _render_foes() -> void:
 		foe_title.text = Txt.t("ui.foes.title")
 	else:
 		foe_title.text = Txt.t("ui.foes.left", {"n": groups.reduce(func(s, x): return s + x.alive, 0), "max": groups.reduce(func(s, x): return s + x.count, 0)})
-	foe_title.tooltip_text = PlayUI.team_summary(G) if b == null else ""
+	var sum := {"lines": [PlayUI.team_summary(G)] if b == null else [], "bands": []}
 	if not is_equal_approx(G.surge, 1.0): # yêu triều cảm ứng: chỉ ghi khi lệch khỏi ×1
 		var mult := ("%.2f" % G.surge).replace(".", Txt.t("fmt.decimal"))
 		foe_title.text += "  ×" + mult
-		foe_title.tooltip_text += "\n" + Txt.t("ui.wave.surge_tip", {"mult": "%.2f" % G.surge, "pct": roundi(Game.SURGE_EASY * 100), "min": "%.2f" % Game.SURGE_MIN, "max": "%.2f" % Game.SURGE_MAX})
+		sum.bands.append({"col": Da.DONG, "text": Txt.t("ui.wave.surge_tip", {"mult": "%.2f" % G.surge, "pct": roundi(Game.SURGE_EASY * 100), "min": "%.2f" % Game.SURGE_MIN, "max": "%.2f" % Game.SURGE_MAX})})
+	TipCard.put(foe_title, sum)
 	for grp in groups:
 		_foe_row(grp, 0 if su == null else PlayUI.khac_mark(su.el, grp.el), b != null, tight)
 	var done: bool = b != null and b.over != ""
@@ -884,7 +881,7 @@ func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool) -> void:
 	h.custom_minimum_size.y = 25 if tight else 30
 	h.add_theme_constant_override("separation", 6)
 	h.mouse_filter = MOUSE_FILTER_STOP
-	h.tooltip_text = Txt.t("ui.wave.enemy_tip", {"enemy": grp.name, "hp": int(st.x), "sp": "%.1f" % float(d.sp), "dmg": int(st.y)}) + "\n" + Txt.t_or("enemy." + String(grp.type), "enemy.default") + ("\n" + Txt.t("ui.wave.follow_tip") if grp.phase == 1 else "")
+	TipCard.put(h, PlayUI.foe_card(grp, st.x, st.y))
 	h.draw.connect(func():
 		if h.get_index() > 0:
 			h.draw_line(Vector2(0, 0), Vector2(h.size.x, 0), Color(Color("a9843f"), 0.4), 1.0)
@@ -924,7 +921,7 @@ func _sync_go() -> void:
 	btn_go.custom_minimum_size.y = 32 if st.fit else 54
 	roster_fit.visible = st.fit and b == null
 	if st.fit:
-		roster_fit.tooltip_text = Txt.t("ui.roster.fit_tip", {"n": G.over_cap()}) + "\n• " + "\n• ".join(G.fit_cap_lines(G.fit_cap_plan()))
+		TipCard.put(roster_fit, {"head": Txt.t("ui.roster.fit_tip", {"n": G.over_cap()}), "lines": G.fit_cap_lines(G.fit_cap_plan()).map(func(x): return "• " + String(x))})
 
 
 ## Tô sáng nút tốc độ đang chọn.
@@ -1201,6 +1198,9 @@ func _preview_on_hover(c: Control, e: Dictionary, beside: bool) -> void:
 		bounds.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		layer.add_child(full(bounds))
 		var card := _preview_card(e.name, e.tag, e.accent, e.icon, e.sub, e.tip, e.art)
+		card.add_theme_stylebox_override("panel", Da.khung(Color(Da.INK, 0.97), 16.0, 10.0)) # cùng khung với tooltip
+		card.theme = theme # CanvasLayer không kế thừa theme
+		card.custom_minimum_size.x += 12.0 # lề khung 10 thay vì 4: giữ bề ngang tranh
 		card.size_flags_vertical = SIZE_SHRINK_END
 		if beside:
 			bounds.offset_right = stage.position.x - play.size.x - 40.0

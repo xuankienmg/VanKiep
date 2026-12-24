@@ -401,7 +401,7 @@ static func _effect_text(a: Dictionary, pw: float) -> String:
 		"hunt":
 			return Txt.t("skill.effect.hunt", {"mult": num(a.mult * pw), "dur": num(a.dur)})
 		"stampede":
-			return Txt.t("skill.effect.stampede", {"r": num(a.r), "w": num(2.0 * a.half_width), "dmg": num(a.dmg * pw), "stun": num(a.stun)})
+			return Txt.t("skill.effect.stampede", {"w": num(2.0 * a.half_width), "dmg": num(a.dmg * pw), "stun": num(a.stun)})
 		"roar":
 			return Txt.t("skill.effect.roar", {"r": num(a.r), "dmg": num(a.dmg * pw), "stun": num(a.stun)})
 		"guard":
@@ -1357,13 +1357,14 @@ static func _stampede(b, u, a: Dictionary, pw: float, ev: Array, origin = null) 
 	var echo := origin != null
 	if not echo:
 		origin = {"pos": float(u.pos), "row": float(u.row)}
+	var reach := maxf(EPS, float(a.end_pos) - float(origin.pos))
 	var hits := []
 	for e in b.enemies:
 		var dx := float(e.pos) - float(origin.pos)
 		var dy := absf(float(e.row) - float(origin.row))
-		if not e.alive or dx < 0.0 or dx > float(a.r) + float(e.get("body", 0.0)) + EPS or dy > float(a.half_width) + EPS:
+		if not e.alive or dx < 0.0 or dx > reach + float(e.get("body", 0.0)) + EPS or dy > float(a.half_width) + EPS:
 			continue
-		hits.append([e, clampf(dx / float(a.r), 0, 1)])
+		hits.append([e, clampf(dx / reach, 0, 1)])
 		ev.append([u, e, float(a.dmg) * float(u.pm) * pw * (float(a.echo_k) if echo else 1.0)])
 		_stun(e, float(a.echo_stun) if echo else float(a.stun))
 		if not echo and not e.boss:
@@ -1372,7 +1373,7 @@ static func _stampede(b, u, a: Dictionary, pw: float, ev: Array, origin = null) 
 		return false
 	var v := _vfx(b, "thu_hong_echo" if echo else "thu_hong", u, origin, String(u.el), 0.7)
 	v.hits = hits
-	v.reach = float(a.r)
+	v.reach = reach
 	if not echo and a.has("echo_t"):
 		b.zones.append({"kind":"stampede_echo", "src":u, "origin":origin, "left":a.echo_t, "a":a, "pw":pw})
 	return true

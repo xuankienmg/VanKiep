@@ -369,7 +369,7 @@ msgstr "The spirit fox pounces on the demon with the least HP for {mult}× ATK, 
 
 #. Tuyệt kĩ: hiệu ứng
 msgid "skill.effect.stampede"
-msgstr "A herd of spirit beasts charges {r} tiles straight ahead in a {w}-tile wide path. Demons hit take {dmg} damage (grows with cultivation) and are stunned for {stun}s. Normal demons are knocked back. Bosses are stunned for half as long."
+msgstr "Spirit foxes charge to the far edge of the battlefield in a {w}-tile wide path. Demons hit take {dmg} damage (grows with cultivation) and are stunned for {stun}s. Normal demons are knocked back. Bosses are stunned for half as long."
 
 #. Tuyệt kĩ: hiệu ứng
 msgid "skill.effect.roar"
@@ -547,7 +547,7 @@ msgstr "Taming range +{pct}."
 
 #. Tuyệt kĩ: thẻ tăng lực
 msgid "skill.buff.area.stampede"
-msgstr "Herd charge distance +{pct}."
+msgstr "Herd charge width +{pct}."
 
 #. Tuyệt kĩ: thẻ tăng lực
 msgid "skill.buff.area.roar"
@@ -835,7 +835,7 @@ msgstr "Demon shaman that stays behind (range 2.2); every 4s heals demons around
 
 #. Yêu thú · Lang Vương
 msgid "enemy.lang_vuong"
-msgstr "BOSS · Resists 50% of all debuffs. Blood Claw (5s cooldown): pounces for 250% ATK on the target and disciples right beside it (≤ 0.8). Blood Wolf Ray (≤ 50% HP, 4s cooldown): charges for 1.4s, then sweeps a beam across the field for 200% ATK to every disciple ahead in the same lane."
+msgstr "BOSS · Resists 50% of all debuffs. Blood Claw (5s cooldown): pounces for 250% ATK on the target and disciples right beside it (≤ 0.8). Blood Wolf Ray (≤ 50% HP, 4s cooldown): charges for 1.4s, then sweeps a beam across the field for 200% ATK to every disciple ahead within 0.9 of its lane."
 
 #. Yêu thú · Hồ Vương
 msgid "enemy.ho_vuong"
@@ -3638,8 +3638,12 @@ msgid "ui.board.reroll_tip"
 msgstr "Reroll: click a cell on the ring, then this button, to redraw only that cell (free, {n} per wave)."
 
 #. Bàn chiêu mộ
-msgid "ui.board.odds_tip"
-msgstr "Chance per cell:\n  {odds}\n\n≥1 line per recruit: ~{pct}%\n(combos and Fortune not included)"
+msgid "ui.board.odds_head"
+msgstr "Chance per cell"
+
+#. Bàn chiêu mộ
+msgid "ui.board.odds_hit"
+msgstr "≥1 line per recruit: ~{pct}%\n(combos and Fortune not included)"
 
 #. Bàn chiêu mộ
 msgid "ui.board.free"
@@ -3827,7 +3831,7 @@ msgstr "Longer empowerment"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.area.stampede"
-msgstr "Longer herd charge"
+msgstr "Wider herd charge"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.area.roar"
@@ -5082,8 +5086,8 @@ msgid "ui.unit.full_buy"
 msgstr "Peak · Buy {pill} at the Market"
 
 #. Dải yêu triều
-msgid "ui.wave.enemy_tip"
-msgstr "{enemy} · HP {hp} · speed {sp} · damage {dmg}"
+msgid "ui.wave.speed"
+msgstr "Speed"
 
 #. Dải yêu triều
 msgid "ui.wave.follow_tip"
@@ -6027,6 +6031,14 @@ msgstr "{n} over limit"
 msgid "ui.stage.close"
 msgstr "Close"
 
+#. Tooltip nút ẩn / hiện khung phải
+msgid "ui.stage.fold"
+msgstr "Hide the right panel to see the whole field (H)"
+
+#. Tooltip nút ẩn / hiện khung phải
+msgid "ui.stage.unfold"
+msgstr "Show the right panel (H)"
+
 #. Dock
 msgid "ui.char.profile"
 msgstr "Profile"
@@ -6042,6 +6054,14 @@ msgstr "ATK"
 #. Dock
 msgid "ui.char.range"
 msgstr "Range"
+
+#. Nhãn chỉ số trên thẻ tooltip đệ tử
+msgid "ui.char.aspd"
+msgstr "Speed"
+
+#. Nhãn chỉ số trên thẻ tooltip đệ tử
+msgid "ui.char.heal"
+msgstr "Heal"
 
 #. Dock
 msgid "ui.char.slot_empty"

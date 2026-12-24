@@ -19,6 +19,7 @@ const BLOOD := "res://assets/fx/shader/yeu_blood.gdshader"
 const MOTE := "res://assets/fx/shader/yeu_mote.gdshader"
 ## Tốc độ đầu luồng (px demo / giây).
 const BEAM_SPEED := 11400.0
+const BEAM_HALF0 := 0.6 # nửa bề rộng (độ sâu) ứng với cỡ luồng gốc của demo; hình phóng theo Battle.BEAM_HALF
 ## Chỗ dậm (demo STAMP 720,422) so với chân Huyền Quy (demo 810,420): trước mặt rùa 90 px demo.
 const STAMP_OFF := Vector2(-90, 2)
 ## Nhịp sóng nứt lan theo khoảng cách (giây / px demo).
@@ -364,6 +365,7 @@ func _place_bloods() -> void:
 		m.set_shader_parameter("extent", ext)
 		m.set_shader_parameter("anchor", anc)
 		m.set_shader_parameter("reach", ln)
+		m.set_shader_parameter("wide", float(view.Battle.BEAM_HALF) / BEAM_HALF0)
 		m.set_shader_parameter("touch", Vector4(tc[0], tc[1], tc[2], tc[3]))
 
 
@@ -447,13 +449,14 @@ func draw_floor(c) -> void:
 			var beam := smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.39, 0.97, u))
 			var p: Vector2 = it.p
 			var ln: float = it.len
+			var wide: float = float(view.Battle.BEAM_HALF) / BEAM_HALF0
 			for j in 2:
 				var pw := light if j == 0 else beam
 				if pw <= 0.001:
 					continue
 				var ctr := Vector2(p.x + 4.0, it.g) if j == 0 else Vector2(p.x - ln * 0.52, it.g)
 				var sx := 1.0 if j == 0 else ln / 735.0
-				c._xf(ctr * k, 0.0, Vector2(k * sx, k * (0.28 if j == 0 else 0.104 / sx)))
+				c._xf(ctr * k, 0.0, Vector2(k * sx, k * (0.28 if j == 0 else 0.104 * wide / sx)))
 				for i in 17:
 					c.draw_circle(Vector2.ZERO, (162.0 if j == 0 else 450.0) * (1.0 - i * 0.055), Color(0.98, 0.041, 0.057, pw * 0.039))
 		elif s == 15:
@@ -803,13 +806,14 @@ func _draw() -> void:
 				if u >= 0.0:
 					var p: Vector2 = it.p
 					var ln: float = it.len
+					var wide: float = float(view.Battle.BEAM_HALF) / BEAM_HALF0
 					var hold := smoothstep(-1.4, -0.12, u) * (1.0 - smoothstep(0.44, 0.9, u))
 					for j in 12:
 						var f := fposmod(u * 2.7 + j * 0.381, 1.0)
 						var x := f * (ln - 17.0)
 						if x > u * BEAM_SPEED:
 							continue
-						var q := p + Vector2(-x, (1.0 if j % 2 else -1.0) * (6.0 + j % 5 * 3.0))
+						var q := p + Vector2(-x, (1.0 if j % 2 else -1.0) * (6.0 + j % 5 * 3.0) * wide)
 						_strip([q, q + Vector2(19, 0), q + Vector2(64, 0)], 3, _c, hold * sin(PI * f) * 0.8)
 					for tq in it.tg:
 						var arr: float = u - (p.x - float(tq.x)) / BEAM_SPEED
