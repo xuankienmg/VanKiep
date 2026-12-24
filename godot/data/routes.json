@@ -1,0 +1,26 @@
+{
+  "legs": [
+    {"from": 3, "to": 5, "routes": [
+      {"id": "phong_lam", "icon": "ho", "reward": {"type": "pill", "item": "truc_co_dan", "n": 1}, "waves": [
+        [["ho", 5], ["lang", 1]],
+        [["ho", 6], ["nha", 2, 1]],
+        [["ho", 6], ["anh_bao", 2, 1]]]},
+      {"id": "thach_coc", "icon": "quy", "reward": {"type": "relic", "tier": 0, "n": 2}, "waves": [
+        [["quy", 2], ["lang", 1, 1]],
+        [["quy", 2], ["lang", 2, 1]],
+        [["quy", 3], ["lang", 1, 1]]]}
+    ]},
+    {"from": 6, "to": 9, "routes": [
+      {"id": "hac_nha_linh", "icon": "nha", "reward": {"type": "relic", "tier": 1, "n": 3}, "waves": [
+        [["lang", 4], ["nha", 4, 1]],
+        [["ngoc_quy", 1], ["lang", 4], ["nha", 4, 1], ["anh_bao", 2, 1]],
+        [["quy", 1], ["ho", 4], ["nha", 4, 1], ["anh_bao", 2, 1]],
+        [["quy", 1], ["lang", 6], ["nha", 2, 1], ["anh_bao", 1, 1]]]},
+      {"id": "u_minh_dam", "icon": "u_minh_loc", "reward": {"type": "pill", "item": "tay_tuy_dan", "n": 2}, "waves": [
+        [["ngoc_quy", 2], ["lang", 1, 1]],
+        [["u_minh_loc", 1], ["quy", 3], ["lang", 1, 1]],
+        [["u_minh_loc", 1], ["quy", 3]],
+        [["u_minh_loc", 1], ["ngoc_quy", 3]]]}
+    ]}
+  ]
+}
