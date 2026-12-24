@@ -571,7 +571,7 @@ func texrect(path: String, sz: float) -> TextureRect:
 
 func portrait(u, sz: float) -> PanelContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", box(C_PANEL2, VK.EL_COLOR[u.el], 2, 8, 0))
+	pc.add_theme_stylebox_override("panel", box(C_PANEL2, VK.TONE[VK.sect_tone(u.sect)], 2, 8, 0))
 	pc.custom_minimum_size = Vector2(sz, sz)
 	pc.mouse_filter = MOUSE_FILTER_IGNORE
 	pc.clip_contents = true

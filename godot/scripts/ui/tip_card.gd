@@ -139,7 +139,7 @@ static func _header(v: VBoxContainer, d: Dictionary) -> void:
 	r.draw.connect(func():
 		UnitTip.rule(r, 0.0, r.size.x, 2.0))
 	v.add_child(r)
-	if d.has("accent"): # ánh màu ở góc đầu thẻ, như màu hành trên thẻ đệ tử
+	if d.has("accent"): # ánh màu ở góc đầu thẻ, như màu môn trên thẻ đệ tử
 		v.draw.connect(func(): UnitTip.glow(v, Rect2(Vector2(5, 5) - PAD, Vector2(v.size.x + PAD.x * 2.0 - 10.0, minf(80.0, v.size.y + PAD.y * 2.0 - 10.0))), d.accent))
 
 

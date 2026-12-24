@@ -11,7 +11,7 @@ var rate := 1.0
 var subdued := false
 var art: Texture2D
 var sect: String
-var element: String
+var tone: Color
 var title_font: Font
 var brush: Font
 var sky := ColorRect.new()
@@ -37,7 +37,7 @@ func _ready() -> void:
 
 func begin(u: Dictionary, speed: float, low_flash: bool, caps: Font, script_font: Font) -> void:
 	sect = VK.sect_name(u.sect)
-	element = u.el
+	tone = VK.TONE[VK.sect_tone(u.sect)]
 	art = VK.tex(VK.SECT[u.sect].portrait)
 	title_font = caps
 	brush = script_font
@@ -94,5 +94,4 @@ func _paint() -> void:
 	foreground.draw_set_transform(mid, PI / 4.0)
 	foreground.draw_rect(Rect2(-5,-5,10,10), Color(GOLD, light))
 	foreground.draw_set_transform(Vector2.ZERO)
-	_caption(title_font, sect, 0.65, 38, Color(PAPER, light))
-	_caption(title_font, Txt.t("ui.reveal.element", {"el": VK.el_name(element)}), 0.716, 23, Color(VK.EL_COLOR[element].lightened(0.45), light))
+	_caption(title_font, sect, 0.67, 38, Color(tone.lightened(0.6), light))

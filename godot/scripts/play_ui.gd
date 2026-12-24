@@ -28,7 +28,7 @@ static func relic_card(relics, id: String, seen: Array) -> Dictionary:
 
 ## Thẻ tooltip một nhóm yêu của đợt (grp: phần tử wave_groups; hp, dmg đã theo đợt).
 static func foe_card(grp: Dictionary, hp: float, dmg: float) -> Dictionary:
-	return {"title": grp.name, "pill": VK.el_name(grp.el), "pill_col": VK.EL_COLOR[grp.el], "accent": VK.EL_COLOR[grp.el],
+	return {"title": grp.name, "accent": VK.TONE[grp.tone],
 		"stats": [{"label": Txt.t("ui.char.hp"), "num": str(int(hp))}, {"label": Txt.t("ui.roster.dmg"), "num": str(int(dmg))},
 			{"label": Txt.t("ui.wave.speed"), "num": _vn_num(float(VK.ENEMY[grp.type].sp))}],
 		"lines": [Txt.t_or("enemy." + String(grp.type), "enemy.default")], "note": Txt.t("ui.wave.follow_tip") if grp.phase == 1 else "", "note_col": BREAK_BUY}
@@ -176,8 +176,8 @@ static func road_note(wave: int) -> String:
 	return Txt.t("ui.wave.boss_here" if bw == wave else "ui.wave.boss_left", {"enemy": boss.name, "n": bw - wave})
 
 
-## Các nhóm yêu của đợt: [{type, el, count, alive, boss, name, phase}] (phase 1 = ra sau khi pha 0 ra hết).
-## Khi có battle: alive = yêu cùng loại + hành đang sống trên sân + còn chờ xuất hiện (battle.q).
+## Các nhóm yêu của đợt: [{type, tone, count, alive, boss, name, phase}] (phase 1 = ra sau khi pha 0 ra hết; tone = màu của loài).
+## Khi có battle: alive = yêu cùng loại + pha đang sống trên sân + còn chờ xuất hiện (battle.q).
 ## surge = Game.surge (yêu triều cảm ứng); khi có battle thì lấy theo ván của battle.
 static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 	if battle != null:
@@ -189,19 +189,19 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 		if battle != null:
 			alive = 0
 			for e in battle.enemies:
-				if e.alive and e.type == g[0] and e.el == g[1]:
+				if e.alive and e.type == g[0] and int(e.phase) == VK.group_phase(g):
 					alive += 1
 			for sp in battle.q:
-				if sp.type == g[0] and sp.el == g[1]:
+				if sp.type == g[0] and int(sp.phase) == VK.group_phase(g):
 					alive += 1
-		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
+		out.append({"type": g[0], "tone": VK.enemy_tone(g[0]), "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
 	if battle != null: # nhện con Chu Mẫu gọi thêm: không có trong VK.WAVES, count = số đang sống
 		var called := {}
 		for e in battle.enemies:
 			if e.alive and int(e.get("mom", -1)) >= 0:
-				var k := "%s|%s" % [e.type, e.el]
+				var k: String = e.type
 				if not called.has(k):
-					called[k] = {"type": e.type, "el": e.el, "count": 0, "alive": 0, "boss": false, "name": VK.enemy_name(e.type), "phase": 0, "called": true}
+					called[k] = {"type": e.type, "tone": e.tone, "count": 0, "alive": 0, "boss": false, "name": VK.enemy_name(e.type), "phase": 0, "called": true}
 				called[k].count += 1
 				called[k].alive += 1
 		out.append_array(called.values())
@@ -216,25 +216,9 @@ static func wave_label(wave: int, bosses_slain: Array) -> String:
 	return Txt.t("ui.wave.dots", {"n": wave, "max": Game.WAVE_COUNT, "dots": dots})
 
 
-## 1 nếu hành u_el khắc g_el, -1 nếu bị g_el khắc, 0 nếu không liên quan.
-static func khac_mark(u_el: String, g_el: String) -> int:
-	if VK.KHAC[u_el] == g_el:
-		return 1
-	if VK.KHAC[g_el] == u_el:
-		return -1
-	return 0
-
-
-## "X đệ tử trên sân · khắc A/B nhóm yêu".
+## "X/Y đệ tử trên sân".
 static func team_summary(game) -> String:
-	var groups := wave_groups(game.wave, null, game.surge)
-	var khac := 0
-	for g in groups:
-		for u in game.on_field():
-			if khac_mark(u.el, g.el) == 1:
-				khac += 1
-				break
-	return Txt.t("ui.roster.summary", {"n": game.on_field().size(), "max": int(game.unit_cap()), "khac": int(khac), "groups": groups.size()})
+	return Txt.t("ui.roster.summary", {"n": game.on_field().size(), "max": int(game.unit_cap())})
 
 
 ## "còn N tu vi → Viên Mãn" / "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ" / Txt.t("ui.unit.cap"). u chỉ cần realm và pts.
@@ -312,7 +296,7 @@ static func unit_card(game, u, f = null) -> Dictionary:
 		stats.append({"label": Txt.t("ui.char.heal"), "num": _vn_num(snappedf(game.u_heal(u), 0.1)), "col": Color.WHITE, "icon": "✚", "icon_col": Color("7ee07e")})
 	var q := int(u.get("q", 0))
 	var badge := realm_badge(game, u) if f == null else Color.TRANSPARENT
-	return {"name": VK.sect_name(u.sect), "el": u.el, "quality": VK.quality_name(q) if q > 0 else "", "quality_col": VK.QUALITY[q].color,
+	return {"name": VK.sect_name(u.sect), "tone": VK.sect_tone(u.sect), "quality": VK.quality_name(q) if q > 0 else "", "quality_col": VK.QUALITY[q].color,
 		"realm": Game.realm_name(u), "realm_col": VK.REALM_COLOR[int(u.realm)], "pips": realm_pips(u), "stats": stats,
 		"bonus": quality_bonus_text(q).replace(" ", "\u00a0").replace("·\u00a0", "· "), # chỉ xuống dòng sau dấu ·, không cắt giữa cụm
 		"hint": break_hint(game, u, badge), "hint_col": badge}
@@ -327,7 +311,7 @@ static func break_hint(game, u, badge: Color) -> String:
 	return ""
 
 
-## Các dòng tooltip chữ của thẻ đệ tử ở dock: môn · hành, cảnh giới · tu vi, chỉ số kèm bậc "(n/5)".
+## Các dòng tooltip chữ của thẻ đệ tử ở dock: môn · phẩm, cảnh giới · tu vi, chỉ số kèm bậc "(n/5)".
 ## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
 static func unit_tip(game, u, f = null) -> Array:
 	var st := func(key: String, num: String, now := "") -> String: # now: máu còn lại trong trận ("còn/tối đa")
@@ -335,7 +319,7 @@ static func unit_tip(game, u, f = null) -> Array:
 		return "%s (%d/5)" % [text, Game.stat_tier(u, key)]
 	var q := int(u.get("q", 0))
 	var lines := [
-		"%s · %s%s" % [VK.sect_name(u.sect), VK.el_name(u.el), (" · " + VK.quality_name(q)) if q > 0 else ""],
+		"%s%s" % [VK.sect_name(u.sect), (" · " + VK.quality_name(q)) if q > 0 else ""],
 		"%s · %s" % [Game.realm_name(u), Txt.t("ui.unit.pts", {"n": int(u.pts)})],
 	]
 	if f != null:
@@ -461,7 +445,7 @@ static func roster_layout(n: int, in_battle: bool) -> Dictionary:
 	return {"cols": maxi(5, ceili(n / 2.0)), "rows": 2, "scroll": n > 10}
 
 
-## Các ô kĩ năng của đệ tử trong dock: bị động cùng môn / ngũ hành, bị động kế thừa,
+## Các ô kĩ năng của đệ tử trong dock: bị động cùng môn / công pháp chung, bị động kế thừa,
 ## rồi ô trống tới Game.MAX_PASSIVES. [{id, kind: "own" | "inherit" | "empty"}]
 static func skill_strip(u) -> Array:
 	var out := []
@@ -472,7 +456,7 @@ static func skill_strip(u) -> Array:
 	return out
 
 
-## Bị động của u: cùng môn / ngũ hành trước, rồi kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số).
+## Bị động của u: cùng môn / công pháp chung trước, rồi kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số).
 static func passive_order(u) -> Array:
 	var order: Array = VK.PASSIVES.keys()
 	var ids: Array = u.skills.keys()

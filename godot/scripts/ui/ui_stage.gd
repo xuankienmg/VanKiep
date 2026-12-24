@@ -398,7 +398,7 @@ func _rule(c: Control) -> void:
 # ================= CHIÊU MỘ =================
 func _build_recruit(pane: Control) -> void:
 	var c := Vector2(PANE_W / 2.0, 235.0) # tâm vòng
-	var ring := Control.new() # vòng khắc và mây quanh vòng Bát Quái
+	var ring := Control.new() # vành đồng chia vạch và mây quanh vòng Bát Quái
 	ring.mouse_filter = MOUSE_FILTER_IGNORE
 	pane.add_child(ring)
 	ring.draw.connect(func():
@@ -552,7 +552,7 @@ func _build_cell(i: int) -> void:
 	tr.anchor_right = 0.5
 	tr.offset_left = -ssz / 2.0
 	tr.offset_right = ssz / 2.0
-	tr.offset_top = (sz - ssz) / 2.0 # biểu tượng giữa cung (hành xem qua màu viền, khớp vòng ngũ hành ở giữa)
+	tr.offset_top = (sz - ssz) / 2.0 # biểu tượng giữa cung
 	tr.offset_bottom = (sz + ssz) / 2.0
 	tr.pivot_offset = Vector2(ssz / 2.0, ssz / 2.0)
 	holder.add_child(tr)
@@ -1071,7 +1071,7 @@ func _breakthrough_hints() -> Dictionary:
 			continue
 		var dest: Dictionary = hints.bag if G.shop.bag.any(func(p): return p.id == pid) else hints.shop
 		if not dest.has(pid) or u.id == G.sel:
-			dest[pid] = VK.sect_name(u.sect) + " · " + VK.el_name(u.el)
+			dest[pid] = VK.sect_name(u.sect)
 	return hints
 
 
@@ -1146,7 +1146,7 @@ func _render_reroll(in_battle: bool) -> void:
 		reroll_btn.text = Txt.t("ui.board.reroll_left", {"n": left})
 		fate_btn.text = Txt.t("ui.board.fate_pick" if fate_btn.disabled else "ui.board.fate")
 	var tip := Txt.t("ui.board.reroll_sel_tip", {"cell": Txt.t("ui.board.cell." + CUNG_ID[reroll_sel]), "n": G.reroll_max()}) if reroll_sel >= 0 else Txt.t("ui.board.reroll_tip", {"n": G.reroll_max()})
-	reroll_btn.tooltip_text = tip + "\n" + Txt.t("ui.board.reroll_el" if G.mods.get("respin_row", false) else "ui.board.reroll_keep_el")
+	reroll_btn.tooltip_text = tip + ("\n" + Txt.t("ui.board.reroll_no_tap") if G.mods.get("reroll_no_tap", false) else "")
 
 
 ## Chữ vàng cho nút đang bật (giữ trung cung / môn ưu tiên), kể cả khi nút bị tắt.

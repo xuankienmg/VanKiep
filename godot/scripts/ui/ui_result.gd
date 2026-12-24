@@ -53,12 +53,6 @@ func render_result() -> void:
 	cols.add_theme_constant_override("separation", 18)
 	r_box.add_child(cols)
 	var st = G.stats
-	var tot: int = maxi(1, st.khac + st.bi + st.neu)
-	var p1 := panel(cols, Txt.t("ui.result.panel_el"), true)
-	p1.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
-	p1.add_child(rich(Txt.t("ui.result.khac_rate", {"n": "[font_size=40][color=%s]%d%%[/color][/font_size]" % [GOOD, roundi(100.0 * st.khac / tot)]}), 13))
-	p1.add_child(rich("[color=%s]%s[/color]  %d%%\n%s  %d%%\n[color=%s]%s[/color]  %d%%" % [GOOD, Txt.t("ui.result.khac"), roundi(100.0 * st.khac / tot),
-		Txt.t("ui.result.neutral"), roundi(100.0 * st.neu / tot), BAD, Txt.t("ui.result.weak"), roundi(100.0 * st.bi / tot)], 13))
 	var sp = st.spend
 	var p2 := panel(cols, Txt.t("ui.result.panel_merge"), true)
 	p2.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
@@ -74,7 +68,7 @@ func render_result() -> void:
 		for sk in u.skills:
 			sk_list.append(Game.skill_name(sk))
 		var extra: String = Txt.list(sk_list) if not sk_list.is_empty() else "—"
-		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm >= 2 else MUTED, VK.el_name(u.el), extra], 13))
+		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm >= 2 else MUTED, extra], 13))
 		p3.add_child(h)
 
 	var foot := HBoxContainer.new()

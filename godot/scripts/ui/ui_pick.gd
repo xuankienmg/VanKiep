@@ -142,7 +142,7 @@ func _render_aim() -> void:
 	var face := Panel.new()
 	face.custom_minimum_size = Vector2(150, 206)
 	face.size_flags_vertical = SIZE_SHRINK_CENTER
-	face.add_theme_stylebox_override("panel", box(Color("2c6157").lerp(VK.EL_COLOR[u.el], 0.25), Color("a9843f"), 2, 0, 0))
+	face.add_theme_stylebox_override("panel", box(Color("2c6157").lerp(VK.TONE[VK.sect_tone(u.sect)], 0.25), Color("a9843f"), 2, 0, 0))
 	face.clip_contents = true
 	aim_body.add_child(face)
 	var pic := texrect(VK.SECT[u.sect].portrait, 0)
@@ -155,7 +155,7 @@ func _render_aim() -> void:
 	v.add_theme_constant_override("separation", 6)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	aim_body.add_child(v)
-	v.add_child(_ink("%s · %s" % [VK.sect_name(u.sect), VK.el_name(u.el)], 26, Da.INK, true, true))
+	v.add_child(_ink(VK.sect_name(u.sect), 26, Da.INK, true, true))
 	if why != "":
 		v.add_child(_para(Txt.t("ui.aim.no", {"why": why}), 18, 0, SON_CHU))
 		if aim_bad:
@@ -300,7 +300,7 @@ func _pick_list(title: String, sub: String) -> VBoxContainer:
 
 
 func _unit_list(u, title: String, detail := "") -> VBoxContainer:
-	var who := Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)})
+	var who: String = VK.sect_name(u.sect)
 	return _pick_list(title, who + (". " + detail if detail != "" else ""))
 
 
@@ -397,7 +397,7 @@ func _mid_row(u, title: String, detail: String) -> HBoxContainer:
 	var h := heading(title, 26)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(h)
-	var info := label("%s. %s" % [Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}), detail], 15, Da.SILK2)
+	var info := label("%s. %s" % [VK.sect_name(u.sect), detail], 15, Da.SILK2)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(info)
 	var row := HBoxContainer.new()
@@ -452,7 +452,7 @@ func _render_passive_boon(u, two_step: bool) -> void:
 	for sid in u.choice:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
-		var tag := Txt.t("ui.pick.tag_el", {"el": VK.el_name(p.element)}) if p.tier == "truc_co_hanh" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
+		var tag := Txt.t("ui.pick.tag_shared") if p.tier == "truc_co_chung" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
 		list.add_child(_mid_passive(u, _once(func():
 			G.choose_passive(uid, skill_id, ver)
 			sfx.play("unlock")
@@ -549,7 +549,7 @@ func _render_swap(u) -> void:
 
 
 func _render_encounter(u: Dictionary) -> void:
-	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q), "el": VK.el_name(u.el)}))
+	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q)}))
 	for option in G.encounter.options:
 		list.add_child(_encounter_card(u, option))
 
