@@ -9,14 +9,14 @@ RIG = {
     "kiem_tu": [(102,229),(157,229),(136,145),(151,65),(108,151),(185,107),(73,184),(55,99)],
     "the_tu": [(55,224),(185,225),(114,150),(131,62),(74,145),(208,96),(47,165),(84,81)],
     "loi_phu_su": [(77,228),(157,228),(127,145),(135,69),(76,138),(187,72),(63,189),(61,87)],
-    "dan_su": [(102,228),(165,228),(157,149),(173,78),(118,132),(206,103),(73,184),(64,108)],
-    "tran_su": [(111,239),(172,239),(145,141),(153,58),(104,149),(194,86),(70,202),(70,85)],
-    "ngu_thu": [(111,231),(173,231),(149,148),(159,65),(112,150),(189,104),(70,186),(96,56)],
-    "khoi_loi": [(103,231),(165,231),(137,143),(150,68),(131,121),(198,103),(59,192),(62,135)],
+    "dan_su": [(104, 230), (160, 230), (155, 136), (162, 70), (111, 131), (197, 102), (80, 188), (68, 110)],
+    "tran_su": [(111, 230), (162, 230), (154, 132), (159, 67), (121, 145), (197, 102), (80, 190), (76, 105)],
+    "ngu_thu": [(104, 230), (159, 230), (144, 132), (154, 65), (111, 150), (194, 100), (75, 186), (73, 82)],
+    "khoi_loi": [(103, 230), (159, 230), (143, 131), (151, 61), (154, 109), (182, 106), (70, 195), (69, 94)],
 }
 # Travel of each casting hand in pixels. Relics follow the wrist.
 CAST = {"the_tu": (22,-5), "loi_phu_su": (11,-13), "tran_su": (12,-9),
-        "ngu_thu": (16,-12), "khoi_loi": (15,8)}
+        "ngu_thu": (16,-12), "khoi_loi": (15,8), "dan_su": (9,-9)}
 GRID = np.indices((256,256),dtype=np.float32)[::-1].transpose(1,2,0)
 LOW = cv2.resize(GRID, (64,64))
 
@@ -57,7 +57,7 @@ def pose(name, art, phase=0., force=0., follow=0.):
     for x,y in {"the_tu":[(-14,6),(10,0)],"loi_phu_su":[(12,-23)],
                 "tran_su":[(8,-28)],"ngu_thu":[(6,-27),(10,13)],
                 "dan_su":[(5,-12)],"kiem_tu":[(29,-48),(29,26)],
-                "khoi_loi":[(11,-39),(-136,-43)]}.get(name,[]):
+                "khoi_loi":[(9,8)]}.get(name,[]):
         pin((hand[0]+x,hand[1]+y),dx if x>=-20 else -dx*.6,dy*.7)
     pin(hem,-7*step**2-5*follow,4*step-3*follow)
     pin(hair,-4*step**2-5*follow,bob+3*step-3*follow)
@@ -82,7 +82,7 @@ def build(name):
         count = 36 if name == "dan_su" else 24
         idle = [pose(name,art,follow=.45*sin(2*pi*i/count)) for i in range(count)]
         save_clip(name,"idle",idle,15 if count == 36 else 12,6,True)
-    key = {"kiem_tu":"kiem_chi","dan_su":"dan_ket_an"}.get(name)
+    key = {"kiem_tu":"kiem_chi"}.get(name)
     if key:
         target = source(ROOT.parent / "characters_pose" / (key+".png"))
         attack = list(transition(art,target,7)) + [target]*4 + list(transition(target,art,12)) + [art]

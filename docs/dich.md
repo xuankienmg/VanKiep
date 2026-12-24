@@ -29,15 +29,19 @@ Sửa dòng `msgstr` trong `vi.po`. Giữ nguyên khoá (`msgid`) và các chỗ
 
 Tên riêng đọc qua hàm, không qua dữ liệu: `VK.sect_name`, `VK.skill_name`, `VK.passive_name`, `VK.ult_name`, `VK.enemy_name`, `VK.el_name`, `Shop.item_name`, `Meta.node_name`… Trong code "Kim", "Mộc"… vẫn là khoá logic của ngũ hành; chỉ dịch lúc hiển thị bằng `VK.el_name`. Đừng so sánh hay dò theo chữ đã dịch.
 
-Thêm món, nút, chiêu mới thì thêm câu vào `vi.po`; thiếu thì `tests/locale_test.gd` báo.
+Thêm món, nút, chiêu mới thì thêm câu vào `vi.po`; và `en.po`; thiếu ở file nào thì `tests/locale_test.gd` báo.
 
-## Thêm ngôn ngữ (vd tiếng Anh)
+## Tiếng Anh (`en.po`)
 
-1. Chép `vi.po` thành `en.po`, đổi `Language: vi` thành `Language: en`, dịch các dòng `msgstr` (mở bằng Poedit hoặc trình soạn thảo).
-2. Thêm `"res://locale/en.po"` vào `locale/translations` trong `project.godot`.
-3. Chạy `locale_test.gd`: bắt khoá lạ và chỗ trống sai.
+Tên riêng dịch nghĩa. Thuật ngữ dùng thống nhất: môn = class, tông môn = sect, hành = element, linh căn = spirit root, tu vi = cultivation, Viên Mãn = Peak, yêu = demon, tuyệt kĩ = skill, bị động = passive, thần thông = divine power, Hoá = Transform, tăng lực = boost, linh thạch = spirit stones, linh mạch = spirit veins, Đạo Vận = Dao Essence, đợt = wave, ô (khoảng cách) = tile, ô (bàn chiêu mộ) = cell.
 
-Godot chọn ngôn ngữ theo hệ điều hành, câu thiếu thì về tiếng Việt. Game chưa có nút đổi ngôn ngữ.
+## Thêm ngôn ngữ
+
+1. Chép `vi.po` thành `<mã>.po` (vd `ja.po`), đổi dòng `Language:`, dịch các dòng `msgstr`, kể cả `ui.options.language_name` (tên hiện trong Cài đặt) (mở bằng Poedit hoặc trình soạn thảo).
+2. Thêm `"res://locale/<mã>.po"` vào `locale/translations` trong `project.godot`.
+3. Chạy `locale_test.gd`: bắt câu chưa dịch, khoá lạ và chỗ trống sai.
+
+Lần đầu mở game thì theo ngôn ngữ hệ điều hành (không có file dịch thì tiếng Việt). Người chơi đổi ở màn chính → Cài đặt → Ngôn ngữ; lựa chọn lưu ở `user://presentation.cfg`. Đổi ngôn ngữ sẽ dựng lại giao diện nên không có mục này trong ván. Test và `export_wiki.gd` tự đặt tiếng Việt.
 
 ## Chưa tách
 

@@ -134,9 +134,6 @@ var roll_info := {}
 var board_banner: Label
 
 
-var mute_btns: Array = []
-
-
 var screen := ""
 
 
@@ -231,9 +228,10 @@ var p_veins: Label
 var p_relics: GridContainer # thanh cổ vật (biểu tượng, hover xem chi tiết)
 
 
-var gear: MenuButton
+var gear: Button
 
 
+## Bảng Cài đặt duy nhất, mở từ màn chính và nút ⚙ trong ván (trong ván có thêm nút về màn chính).
 func presentation_options() -> void:
 	var popup := PopupPanel.new()
 	add_child(popup)
@@ -243,6 +241,7 @@ func presentation_options() -> void:
 	content.custom_minimum_size.x = 410
 	popup.add_child(content)
 	content.add_child(heading(Txt.t("ui.options.title"), 22))
+	content.add_child(_option_toggle(Txt.t("ui.options.sound"), not sfx.muted, func(on): sfx.muted = not on))
 	for i in 3:
 		var row := HBoxContainer.new()
 		content.add_child(row)
@@ -269,16 +268,62 @@ func presentation_options() -> void:
 	mode.item_selected.connect(func(idx): sfx.quality = idx)
 	content.add_child(mode)
 	for pair in [["allow_shake", Txt.t("ui.options.shake")], ["low_flash", Txt.t("ui.options.low_flash")]]:
-		var toggle := CheckBox.new()
-		toggle.text = pair[1]
-		toggle.button_pressed = sfx.get(pair[0])
-		toggle.toggled.connect(func(on): sfx.set(pair[0], on))
-		content.add_child(toggle)
+		content.add_child(_option_toggle(pair[1], sfx.get(pair[0]), func(on): sfx.set(pair[0], on)))
+	if screen == "home": # đổi ngôn ngữ phải dựng lại giao diện nên chỉ cho đổi ngoài ván
+		content.add_child(_language_row())
 	content.add_child(primary(btn(Txt.t("ui.options.done"), popup.hide)))
+	if screen == "play":
+		content.add_child(btn(Txt.t("ui.play.to_menu"), func():
+			popup.hide()
+			_to_menu(), not rolling)) # bàn đang quay: đợi xong
+		if admin_allowed():
+			content.add_child(btn("Bảng Admin (F1)", func():
+				popup.hide()
+				_admin_toggle()))
 	popup.popup_hide.connect(func():
 		sfx.save_options()
 		popup.queue_free())
 	popup.popup_centered()
+
+
+## Ô bật/tắt trong bảng Cài đặt. Ô trống mặc định của Godot gần đen, chìm vào nền nên vẽ khung vàng.
+func _option_toggle(text: String, on: bool, changed: Callable) -> CheckBox:
+	var toggle := CheckBox.new()
+	toggle.text = text
+	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(1, 1, 14, 14), C_GOLD)
+	img.fill_rect(Rect2i(2, 2, 12, 12), C_PANEL)
+	toggle.add_theme_icon_override("unchecked", ImageTexture.create_from_image(img))
+	toggle.button_pressed = on
+	toggle.toggled.connect(changed)
+	return toggle
+
+
+## Hàng chọn ngôn ngữ: mỗi file locale/*.po đã đăng ký là một mục, tên lấy từ chính file đó.
+func _language_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var caption := label(Txt.t("ui.options.language"), 16)
+	caption.custom_minimum_size.x = 110
+	row.add_child(caption)
+	var pick := OptionButton.new()
+	pick.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(pick)
+	var locales := Txt.locales()
+	for loc in locales:
+		pick.add_item(Txt.locale_name(loc))
+	pick.select(locales.find(Txt.current_locale()))
+	pick.item_selected.connect(func(idx): _set_language(locales[idx]))
+	return row
+
+
+func _set_language(loc: String) -> void:
+	if loc == Txt.current_locale():
+		return
+	_save_run() # ván dở nạp lại từ bản lưu sau khi dựng lại
+	sfx.language = loc
+	sfx.save_options()
+	TranslationServer.set_locale(loc)
+	get_tree().reload_current_scene.call_deferred() # chữ gắn lúc dựng màn nên dựng lại từ đầu
 
 
 var hdr_style_key := "" # trạng thái màu thanh trên lần đặt gần nhất (pha|linh mạch thấp)
@@ -603,8 +648,20 @@ func _render_overlay() -> void:
 	pass
 
 
-func _mute_button() -> Button:
-	return null
+func _to_menu() -> void:
+	pass
+
+
+func _save_run() -> void:
+	pass
+
+
+func admin_allowed() -> bool:
+	return false
+
+
+func _admin_toggle() -> void:
+	pass
 
 
 func start_run() -> void:
@@ -619,7 +676,7 @@ func resume_run() -> void:
 	pass
 
 
-func _confirm_drop_run(_ok_key: String, _cb: Callable) -> void:
+func _confirm_drop_run(_cb: Callable) -> void:
 	pass
 
 

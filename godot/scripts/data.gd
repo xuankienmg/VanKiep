@@ -154,6 +154,11 @@ static func realm_name(realm: int) -> String:
 	return Txt.t("name.realm.%d" % realm)
 
 
+## Tên ngắn cho chỗ hẹp (thẻ đội hình).
+static func realm_short(realm: int) -> String:
+	return Txt.t("name.realm_short.%d" % realm)
+
+
 static func quality_name(quality: int) -> String:
 	return Txt.t("name.quality.%d" % quality)
 

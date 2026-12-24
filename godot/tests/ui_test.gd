@@ -190,6 +190,7 @@ func _check_descriptions() -> void:
 
 
 func _init() -> void:
+	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var relics = Game.new(43).shop.relics
 	relics.add("kiem_y_phu")
 	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("???"), "Cặp chưa lộ")

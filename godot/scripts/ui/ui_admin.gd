@@ -1,5 +1,5 @@
 extends "res://scripts/ui/ui_play.gd"
-## Bảng Admin (F1 hoặc menu ⚙): công cụ thử mọi chức năng — chỉ là lối tắt sửa trạng thái, không thêm luật.
+## Bảng Admin (F1 hoặc bảng Cài đặt ⚙ trong ván): công cụ thử mọi chức năng — chỉ là lối tắt sửa trạng thái, không thêm luật.
 ## Một tầng của giao diện main.gd (chuỗi kế thừa: ui_base → … → ui_play → ui_admin → main).
 
 var adm: PanelContainer # khung bảng admin (ẩn mặc định)
@@ -183,11 +183,6 @@ func _build_admin() -> void:
 	tk_on.button_pressed = Battle.TK_ON
 	tk_on.toggled.connect(func(on): Battle.TK_ON = on; _adm_say("Tuyệt kĩ chủ động: %s." % ("bật" if on else "tắt")))
 	v.add_child(tk_on)
-
-	if gear != null and admin_allowed():
-		var pm := gear.get_popup()
-		pm.add_item("Bảng Admin (F1)", 90)
-		pm.id_pressed.connect(func(id): if id == 90: _admin_toggle())
 	get_tree().process_frame.connect(_adm_frame)
 
 

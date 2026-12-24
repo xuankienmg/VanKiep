@@ -110,8 +110,11 @@ func _process(_d: float) -> bool:
 			main._to_menu()
 			check(main.screen == "result" and not FileAccess.file_exists(PATH), "Hết ván: sang tổng kết, xoá bản lưu")
 			main.start_run()
-			main._abandon_run()
-			check(main.G == null and not main.home_resume_btn.visible and not FileAccess.file_exists(PATH), "Bỏ ván: xoá bản lưu")
+			main._to_menu()
+			before = RunSave.pack(main.G)
+			main.start_run()
+			check(FileAccess.get_file_as_bytes(PATH) == RunSave.pack(main.G) and RunSave.pack(main.G) != before, "Mở ván mới khi còn ván dở: bản lưu là ván mới")
+			RunSave.erase(PATH)
 			print("FAILS: ", fails)
 			quit(1 if fails > 0 else 0)
 	return false

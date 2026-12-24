@@ -5,6 +5,7 @@ extends "res://scripts/ui/ui_pick.gd"
 
 const WHO_W := 496.0 # vùng đệ tử đang chọn
 const INFO := Rect2(212, 0, 282, 196) # phần chữ bên phải chân dung
+const CHAR_W := 536.0 # bề ngang nội dung trong cuộn Hồ sơ
 const TEAM_X := 512.0 # mép trái hàng thẻ lúc chuẩn bị (giao chiến: 24)
 const END_W := 238.0 # vùng khung yêu bên phải
 const CARD_H := 180.0
@@ -292,7 +293,8 @@ func _render_char() -> void:
 	head.mouse_filter = MOUSE_FILTER_IGNORE
 	char_box.add_child(head)
 	var uq := int(u.get("q", 0))
-	head.add_child(_ink(VK.sect_name(u.sect), 23, Color.WHITE, true, true))
+	var who := _ink(VK.sect_name(u.sect), 23, Color.WHITE, true, true)
+	head.add_child(who)
 	head.add_child(el_pill(u.el, 12))
 	var qn := _quality_label(uq, 13)
 	qn.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -310,6 +312,7 @@ func _render_char() -> void:
 		sb.content_margin_left = 10
 		sb.content_margin_right = 10
 	head.add_child(more)
+	_fit_in_row(who, head, INFO.size.x)
 	var line := texrect(UI + "header_line.png", 0)
 	line.stretch_mode = TextureRect.STRETCH_SCALE
 	line.position = Vector2(x, 34)
@@ -520,7 +523,8 @@ func _render_profile() -> void:
 	var nr := HBoxContainer.new()
 	nr.add_theme_constant_override("separation", 8)
 	v.add_child(nr)
-	nr.add_child(_ink(VK.sect_name(u.sect), 26, Da.INK, true, true))
+	var who := _ink(VK.sect_name(u.sect), 26, Da.INK, true, true)
+	nr.add_child(who)
 	nr.add_child(el_pill(u.el, 12))
 	var q := int(u.get("q", 0))
 	nr.add_child(_ink(VK.quality_name(q), 17, MUC2 if q == 0 else VK.QUALITY[q].color.darkened(0.45), true))
@@ -535,6 +539,7 @@ func _render_profile() -> void:
 	var shut := _silk_btn(Txt.t("ui.stage.close"), _toggle_side.bind("char"), false, 16)
 	shut.size_flags_vertical = SIZE_SHRINK_BEGIN
 	head.add_child(shut)
+	_fit_in_row(who, head, CHAR_W)
 	# icon tô màu riêng từng chỉ số; chỉ dùng ký tự có trong font (⚔ ⚡ không có glyph → hiện chỗ trống)
 	var stat := "%s %s   %s %s   %s %s   %s %s" % [
 		_stat_icon("hp"), Txt.t("ui.unit.hp", {"n": PlayUI.stat_bb(u, "hp", str(ceili(G.u_max_hp(u))))}), _stat_icon("atk"), Txt.t("ui.unit.atk", {"n": PlayUI.stat_bb(u, "atk", Txt.num(snappedf(G.u_dmg(u), 0.1)))}),
@@ -767,7 +772,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 		var col := PlayUI.realm_badge(G, u)
 		if col == Color.TRANSPARENT:
 			var pips := PlayUI.realm_pips(u)
-			_card_line(pc, _ink("%s %d/%d" % [VK.realm_name(int(u.realm)), pips.x, pips.y], 14, Da.SILK2), 14.0 if small else 17.0)
+			_card_line(pc, _ink("%s %d/%d" % [VK.realm_short(int(u.realm)), pips.x, pips.y], 14, Da.SILK2), 14.0 if small else 17.0)
 		else:
 			var badge := _ink(Txt.t("ui.roster.break" if col == PlayUI.BREAK_READY else "ui.full_badge"), 14, col, true)
 			var bs := PlayUI.badge_style(col)
@@ -800,6 +805,8 @@ func _card_line(card: Control, c: Control, up: float, h := 20.0) -> void:
 	if c is Label:
 		c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		c.clip_text = true
+		var px: int = c.get_theme_font_size("font_size")
+		c.resized.connect(func(): _fit_label(c, c.size.x, px))
 		if c.get_theme_stylebox("normal") is StyleBoxEmpty:
 			c.add_theme_constant_override("outline_size", 4)
 			c.add_theme_color_override("font_outline_color", Color(Color("0c1c1b"), 0.85))
@@ -1248,6 +1255,7 @@ func _render_stats() -> void:
 		var nm := _ink(VK.sect_name(u.sect), 17, Da.INK, true)
 		nm.custom_minimum_size.x = 84
 		row.add_child(nm)
+		_fit_label(nm, 84.0, 17)
 		var pill := el_pill(u.el, 12)
 		pill.custom_minimum_size.x = 40
 		pill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

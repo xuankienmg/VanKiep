@@ -19,6 +19,7 @@ func check(cond: bool, name: String) -> void:
 
 
 func _init() -> void:
+	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var d: Dictionary = W.all()
 	print("== Ngũ hành")
 	check(d.elements.list.size() == 5, "5 hành")
