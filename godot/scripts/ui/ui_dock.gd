@@ -969,7 +969,7 @@ func _discard_sel() -> void:
 		return
 	var uid: int = u.id
 	bview.summon_fx.show_unit(uid)
-	act(func(): G.tan_cong(uid))
+	_act_gain(func(): G.tan_cong(uid))
 
 
 ## Icon chỉ số trong panel Nhân vật: [ký tự, màu] — sáng, đọc rõ trên nền giấy tối.

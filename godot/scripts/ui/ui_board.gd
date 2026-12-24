@@ -570,9 +570,14 @@ func _banner(text: String, col: Color, fs: int, centered := true) -> void:
 	board_banner.add_theme_font_size_override("font_size", fs)
 	board_banner.add_theme_color_override("font_color", col)
 	var gr := field_wrap.get_global_rect() if centered else board_grid.get_global_rect()
+	if centered: # chỉ dùng phần sân bên trái khung phải
+		gr.size.x = clampf(bview.tip_right, gr.size.x * 0.3, gr.size.x)
 	board_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	board_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	board_banner.size = Vector2(gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0), 48)
+	# vừa khít chữ, quá bề ngang cho phép thì xuống dòng
+	var room := gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0)
+	var need: float = board_banner.get_theme_font("font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 40.0
+	board_banner.size = Vector2(minf(room, need), 48)
 	board_banner.size.y = maxf(48.0, board_banner.get_minimum_size().y)
 	board_banner.pivot_offset = board_banner.size * 0.5
 	board_banner.global_position = gr.get_center() - board_banner.pivot_offset

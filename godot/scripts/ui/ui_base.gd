@@ -262,6 +262,7 @@ func presentation_options() -> void:
 			sfx.levels[i] = int(value)
 			percent.text = "%d%%" % value
 			sfx.apply_levels())
+	content.add_child(label(Txt.t("ui.options.music_credit"), 13))
 	var mode := OptionButton.new()
 	for level in ["low", "mid", "high"]:
 		mode.add_item(Txt.t("ui.options.fx_" + level))
@@ -607,6 +608,14 @@ func full(c: Control) -> Control:
 func act(f: Callable) -> void:
 	f.call()
 	render_play()
+
+
+## Như act, có tiếng tiền khi thao tác đem về linh thạch (bán đan, giải tán đệ tử).
+func _act_gain(f: Callable) -> void:
+	var before: int = G.stones
+	act(f)
+	if G != null and G.stones > before:
+		sfx.play("coin", 0.9)
 
 
 func show_screen(s: String) -> void:

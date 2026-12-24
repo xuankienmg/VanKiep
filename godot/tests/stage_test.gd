@@ -19,6 +19,7 @@ func check(cond: bool, name: String) -> void:
 
 func _initialize() -> void:
 	preload("res://scripts/game.gd").STARTER_UNIT = true
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân chắc chắn ghé
 	main = load("res://main.tscn").instantiate()
 	main.meta = Meta.new("") # không đụng hồ sơ người chơi
 	root.add_child(main)
@@ -83,6 +84,7 @@ func _process(_d: float) -> bool:
 			main.render_play()
 		26:
 			check(main.stage_tab == "shop" and main.shop_view == "merch", "Thương nhân ghé thì tự mở kệ")
+			check(main.bview.banner_t > 0.0 and main.bview.banner_text == main.Txt.t("ui.shop.merchant_here"), "Thương nhân ghé thì có băng chữ trên sân")
 			check(main.shop_list.get_child_count() == G.shop.merch.size(), "Kệ thương nhân đủ hàng")
 			check(not main.overlay.visible, "Thương nhân không còn là bảng che màn")
 			click(main.shop_head.get_child(main.shop_head.get_child_count() - 1))

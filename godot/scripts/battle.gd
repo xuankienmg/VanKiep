@@ -119,7 +119,7 @@ var fx: Array = [] # số bay, tách khỏi mô phỏng
 var vfx: Array = [] # hiệu ứng đòn đánh/âm thanh cho lớp hiển thị (không ảnh hưởng mô phỏng)
 var fxdup := {} # khoá vfx đã phát trong bước hiện tại (gộp hiệu ứng trùng)
 var fxlast := {} # lần phát vfx gần nhất theo khoá (cho hiệu ứng có thời gian chờ)
-var sfx_q: Array = [] # tên âm phụ (boss xuất hiện) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
+var sfx_q: Array = [] # tên âm phụ (boss xuất hiện, hồi sinh) cho lớp hiển thị phát; không ảnh hưởng mô phỏng
 ## Phản ứng nhận đòn cho lớp hiển thị (chớp, giật lùi, tia va chạm, ngưng khung…): {tgt, kind, tone, heavy}.
 ## kind: "hit" (trúng, mất máu) | "dodge" (né) | "armor" (giáp/miễn nuốt hết) | "kill" (yêu bị hạ).
 ## tone: khoá bảng màu VK.TONE của người ra đòn. heavy: đòn boss lên đệ tử. Chỉ ghi, không ảnh hưởng mô phỏng.
@@ -1077,6 +1077,7 @@ func step() -> void:
 			if float(u.get("revive_pct", 0)) > 0.0:
 				u.hp = u.max_hp * u.revive_pct / 100.0
 				u.revive_pct = 0.0
+				queue_sfx("revive")
 				add_fx(u.pos, Txt.t("fx.revive"), C_YEL, -16.0, false, true, u.row)
 				continue
 			u.alive = false
@@ -1150,6 +1151,7 @@ func step() -> void:
 			c1.alive = true
 			c1.hp = c1.max_hp * rf
 			revive_first_used = true
+			queue_sfx("revive")
 			add_fx(c1.pos, Txt.t("fx.undying"), C_BLUE, -24.0, true, true, c1.row)
 
 	for u in units:

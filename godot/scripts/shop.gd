@@ -8,8 +8,10 @@ const Relics = preload("res://scripts/relics.gd")
 const ITEMS_PATH := "res://data/items.json"
 const COUNTER_SLOTS := 3
 const MERCHANT_SLOTS := 4
-## Thương nhân đến ở đợt chia hết MERCHANT_EVERY (3 → đợt 3, 6, …, 30). 0 = không bao giờ đến.
+## Thương nhân có thể đến ở đợt chia hết MERCHANT_EVERY (3 → đợt 3, 6, …, 30). 0 = không bao giờ đến.
 static var MERCHANT_EVERY := 3
+## Xác suất thương nhân vắng mặt ở một đợt lẽ ra ghé (mỗi lần rút độc lập). 0 = luôn ghé.
+static var MERCHANT_SKIP := 0.3
 ## Trọng số phẩm cổ vật (Phàm, Linh, Tiên, Thần) theo nhóm lần đến: 1–3, 4–6, 7+.
 const RELIC_TIER_W := [[60, 35, 5, 0], [35, 40, 20, 5], [20, 35, 30, 15]]
 ## Mỗi ô Quầy Đan có xác suất này thành cổ vật (chỉ Phàm/Linh khí, trọng số như thương nhân). 0 = tắt.
@@ -17,6 +19,8 @@ static var COUNTER_RELIC_CHANCE := 0.1
 ## Trọng số phẩm cổ vật thưởng boss (Phàm, Linh, Tiên, Thần, Hỗn Độn).
 const BOSS_RELIC_W := {10: [0, 0, 70, 30], 20: [0, 0, 0, 60, 40]}
 var relic_rng := RandomNumberGenerator.new()
+## Luồng riêng cho việc thương nhân có ghé hay không: không làm lệch hàng bày bán.
+var merch_rng := RandomNumberGenerator.new()
 var offer_ver := 0
 const BAG_MAX := 3
 const REFRESH_BASE := 3
@@ -51,7 +55,7 @@ var need_pills: Array = []
 var max_realm := 0
 ## Kệ Thương Nhân Thần Bí: {"id", "sect", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
 var merch: Array = []
-## Đợt mà kệ thương nhân hiện tại thuộc về (-1 = chưa rút); đánh lại cùng đợt thì giữ kệ.
+## Đợt mà kệ thương nhân hiện tại thuộc về (-1 = chưa rút); đánh lại cùng đợt thì giữ kệ, kể cả khi vắng mặt.
 var merch_wave := -1
 ## Món ghim (Ký Gửi) chờ lần thương nhân đến sau; {} = không có.
 var merch_keep: Dictionary = {}
@@ -85,6 +89,7 @@ static func desc(id: String) -> String:
 func _init(seed_val: int, m: Dictionary = {}) -> void:
 	rng.seed = seed_val * 7919 + 17
 	relic_rng.seed = seed_val * 7919 + 31
+	merch_rng.seed = seed_val * 7919 + 43
 	mods = m
 
 
@@ -151,11 +156,12 @@ func _free_sects(id: String) -> Array:
 	return VK.available_sects(mods).filter(func(k): return not active.any(func(a): return a.id == id and a.sect == k))
 
 
+## Đợt thương nhân có thể ghé; có ghé thật hay không xem merch (MERCHANT_SKIP).
 static func is_merchant_wave(w: int) -> bool:
 	return MERCHANT_EVERY > 0 and w > 0 and w % MERCHANT_EVERY == 0
 
 
-## Lần đến thứ mấy của thương nhân ở đợt w (1, 2, …).
+## Lần đến thứ mấy của thương nhân ở đợt w (1, 2, …); lần vắng mặt vẫn tính, phẩm cổ vật theo tiến độ ván.
 static func visit_of(w: int) -> int:
 	return w / MERCHANT_EVERY if MERCHANT_EVERY > 0 else 0
 
@@ -174,6 +180,7 @@ func _relic_slot(id: String) -> Dictionary:
 
 
 ## Rút kệ thương nhân cho đợt wave. Rời đợt có thương nhân: món ghim chưa bán → merch_keep.
+## Vắng mặt (MERCHANT_SKIP): kệ rỗng, món ghim chờ tiếp lần sau.
 func _roll_merch() -> void:
 	if merch_wave == wave and is_merchant_wave(wave):
 		return
@@ -186,6 +193,8 @@ func _roll_merch() -> void:
 	if not is_merchant_wave(wave):
 		return
 	merch_wave = wave
+	if merch_rng.randf() < MERCHANT_SKIP:
+		return
 	if not merch_keep.is_empty():
 		var kd: Dictionary = item(merch_keep.id)
 		# cổ vật ghim đã sở hữu rồi thì bỏ (không lặp lại)

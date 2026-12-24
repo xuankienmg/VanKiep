@@ -30,6 +30,7 @@ func new_main() -> void:
 
 func _initialize() -> void:
 	Game.STARTER_UNIT = true
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân chắc chắn ghé ở đợt 3, 6
 	RunSave.erase(PATH)
 	new_main()
 	_run()
@@ -273,6 +274,7 @@ func _test_pick() -> void:
 	check(not main.pick_open and not main.stage_panes.pick.visible, "Chọn xong thì đóng bảng") # đợt 3 có thương nhân nên có thể mở Phường Thị
 	check(main.foe_box.visible and foe_text().contains("7 " + main.VK.enemy_name("ho")), "Khung yêu theo đường đã chọn (%s)" % foe_text()) # đợt gốc: 6 con
 	check(main.p_track.next_tip.contains(main.VK.enemy_name("nha")), "Đợt sau theo đường đã chọn") # đợt 4 gốc không có Hắc Nha
+	check(main.bview.banner_text == main.Txt.t("ui.shop.merchant_here") and main.stage_tab == "shop", "Thương nhân ghé cùng đợt: băng báo không bị băng tên đường che")
 	check(RunSave.read(PATH).routes_taken == {0: "phong_lam"}, "Chọn xong thì lưu ván")
 	main.start_battle()
 	check(main.bview.battle != null, "Vào trận được")
