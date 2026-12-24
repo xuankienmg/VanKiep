@@ -29,8 +29,8 @@ const DEPTH_HAZE := 0.07 # người/yêu ở xa nhạt đi theo sương (0 = t�
 const SPRITE_RIM := 1.2 # viền tối quanh sprite (px sân), 0 = tắt
 ## Viền = 4 bản sao sprite lệch 1 chút, nhuộm màu viền: chỉ màu TỐI mới thành bóng viền; màu sáng (ngà/vàng, trước 2026-12-04)
 ## nhuộm gần như nguyên màu sprite → chồng hình, nhân vật Trúc Cơ/Kết Đan bị nhoè. Cảnh giới giờ thể hiện bằng ảnh riêng.
-const REALM_RIM_W := [1.2, 1.2, 1.2] # độ dày viền (px sân) theo cảnh giới
-const REALM_RIM := [Color(0.05, 0.035, 0.03, 0.55), Color(0.05, 0.035, 0.03, 0.55), Color(0.12, 0.08, 0.02, 0.6)]
+const REALM_RIM_W := [1.2, 1.2, 1.2, 1.2] # độ dày viền (px sân) theo cảnh giới
+const REALM_RIM := [Color(0.05, 0.035, 0.03, 0.55), Color(0.05, 0.035, 0.03, 0.55), Color(0.12, 0.08, 0.02, 0.6), Color(0.08, 0.03, 0.14, 0.6)]
 const RIM_DIRS4 := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]
 const RIM_DIRS8 := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]
 const Q_RIM_W := [0.0, 1.6, 1.9, 2.2] # độ dày viền màu theo bậc đệ tử (px sân); Ngoại môn giữ viền tối theo cảnh giới
@@ -1418,7 +1418,7 @@ func _sync_drag_preview() -> void:
 		return
 	# cùng cỡ, cùng chỗ nắm với nhân vật trên sân để qua mép sân không bị nhảy hình
 	var k := get_global_transform().get_scale().x
-	var size_px: float = 88.0 * _vis_scale(st) * REALM_SCALE[clampi(int(u.realm), 0, 2)]
+	var size_px: float = 88.0 * _vis_scale(st) * REALM_SCALE[clampi(int(u.realm), 0, 3)]
 	var t: TextureRect = drag_preview.get_child(0)
 	t.size = Vector2(size_px, size_px) * k
 	t.position = (_grab - Vector2(size_px / 2.0, size_px + float(st.lift))) * k
@@ -2366,10 +2366,10 @@ func unit_sprite(u) -> String:
 	return VK.SECT[u.sect].sprite
 
 
-## Vẽ đệ tử theo cảnh giới: vòng khí dưới chân (Trúc Cơ bạc, Kết Đan vàng; không còn vòng sau lưng),
+## Vẽ đệ tử theo cảnh giới: vòng khí dưới chân (Trúc Cơ bạc, Kết Đan vàng, Nguyên Anh tím; không còn vòng sau lưng),
 ## rồi sprite chung của môn, cùng cỡ và viền tối mảnh như Luyện Khí.
 func draw_unit_body(u, x: float, g: float, s: float, mod: Color, action := "idle", at := -1.0) -> void:
-	var rl: int = clampi(int(u.realm), 0, 2)
+	var rl: int = clampi(int(u.realm), 0, 3)
 	var size: float = 88.0 * s * REALM_SCALE[rl]
 	var a: float = mod.a
 	if rl >= 1:
@@ -2377,7 +2377,7 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color, action := "idle
 		if foot_ring != null:
 			var fw := size * 0.95
 			_xf(Vector2(x, g - size * 0.06), 0.0, Vector2(1.0, 0.5)) # bàn chân nằm trên đáy ảnh một chút
-			draw_texture_rect(foot_ring, Rect2(-fw / 2.0, -fw / 2.0, fw, fw), false, Color(1, 0.86, 0.5, 0.85 * a) if rl == 2 else Color(1, 1, 1, 0.75 * a))
+			draw_texture_rect(foot_ring, Rect2(-fw / 2.0, -fw / 2.0, fw, fw), false, [Color(1, 1, 1, 0.75 * a), Color(1, 0.86, 0.5, 0.85 * a), Color(0.82, 0.62, 1, 0.9 * a)][rl - 1])
 			_xf(Vector2.ZERO, 0.0, Vector2.ONE)
 	var rim_col: Color = REALM_RIM[rl]
 	var rim_w: float = REALM_RIM_W[rl]
@@ -2672,7 +2672,9 @@ func _lotus_cell(petals: float, phase: float) -> Rect2:
 
 
 func _realm_pips(c: Vector2, u, alpha := 1.0) -> void:
-	var rl := clampi(int(u.realm), 0, 4) # nấc 4, 5 dành sẵn cho Nguyên Anh, Hoá Thần (chưa có trong luật)
+	var rl := clampi(int(u.realm), 0, 3) * 2 # nấc 1, 3, 5, 7 = bốn cảnh giới
+	if rl < 6 and Game.bottleneck(u):
+		rl += 1 # Viên Mãn: nở thêm một nấc, chờ đột phá
 	var st: Array = _lotus.get(u.id, [])
 	if st.is_empty() or rl < int(st[0]):
 		st = [rl, -1000.0, rl + 1.0]
@@ -2729,7 +2731,7 @@ func _draw_unit_prep(u, alpha := 1.0, selected := false) -> void:
 	q_ring(u, Vector2(x, g), s, alpha, true)
 	if selected:
 		_draw_sel_aura(u, Vector2(x, ground), s, alpha, true)
-	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 2)]), u, alpha)
+	_realm_pips(Vector2(x, g - 94 * s * REALM_SCALE[clampi(int(u.realm), 0, 3)]), u, alpha)
 	if not Game.bottleneck(u) and int(u.realm) == 0 and int(u.pts) > 1:
 		ctext(Txt.t("ui.field.level", {"n": int(u.pts)}), Vector2(x + 24.0, g - 94 * s - 1.0), 10, Color(0.93, 0.88, 0.8, alpha)) # cạnh hoa sen
 	if u.pending:
@@ -3246,7 +3248,7 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var lk := _tk_look(u) # tuyệt kĩ: tư thế thi triển, nén, ngả, nhún, bóng lướt
 	var melee: bool = u.sect == "the" or u.sect == "kiem"
 	var st := _rst(u)
-	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 2)]
+	var rs: float = REALM_SCALE[clampi(int(u.u.realm), 0, 3)]
 	var body := 88.0 * s * rs
 	var chem := _chem_strike(u) # Kiếm tu đánh thường: [tuổi nhát chém, độ lao] (demo Chem-Ngang-v4)
 	var tam := _tam_strike(u) # Thể/Lôi/Đan đánh thường: [tuổi đòn, độ lao] (demo Tam-Tu-Thuong)

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_disabled; // ghi alpha thẳng vào SubViewport trong suốt
 // Hoa sen cảnh giới (battle_view._realm_pips): lưới GRID × GRID ô, mỗi ô một đệ tử.
-// cells[i] = (nấc nở 1 búp → 2 búp hé → 3 hé nở → 4 nở rộ → 5 viên mãn ánh vàng; pha riêng; 1 = có vẽ; 0). Mỗi ô rộng 128 đơn vị, gốc hoa ở BASE.
+// cells[i] = (nấc nở 1 búp → 2 búp hé → 3 hé nở → 4 nở rộ → 5 ánh vàng → 6 vàng đậm → 7 cánh tím; pha riêng; 1 = có vẽ; 0). Mỗi ô rộng 128 đơn vị, gốc hoa ở BASE.
 
 const int GRID = 5;
 const vec2 BASE = vec2(64.0, 112.0);
@@ -128,13 +128,20 @@ void fragment() {
 	if (s.z > 0.5) {
 		vec2 p = fract(g) * 128.0;
 		float sil = -99.0;
-		float open = clamp(s.x - 1.0, 0.0, 4.0);
-		float br = 0.03 * sin(t * 1.5 + s.y) * (0.3 + 0.35 * open); // cánh khép mở nhẹ
-		lotus(o, sil, p, open, br);
+		float open = clamp(s.x - 1.0, 0.0, 6.0);
+		float base = min(open, 4.0); // hình hoa chỉ có 5 nấc; nấc 6, 7 đổi màu
+		float br = 0.03 * sin(t * 1.5 + s.y) * (0.3 + 0.35 * base); // cánh khép mở nhẹ
+		lotus(o, sil, p, base, br);
+		float deep = clamp(open - 4.0, 0.0, 1.0); // nấc 6: Kết Đan Viên Mãn, vàng đậm hơn
+		float soul = clamp(open - 5.0, 0.0, 1.0); // nấc 7: Nguyên Anh, cánh tím ngọn vàng
+		o.rgb = mix(o.rgb, o.rgb * vec3(1.10, 0.96, 0.62) + vec3(0.06, 0.03, 0.0), deep * 0.55);
+		float lum = dot(o.rgb, vec3(0.299, 0.587, 0.114));
+		float gilt = smoothstep(0.12, 0.42, min(o.r, o.g) - o.b); // phần vàng (nhuỵ, ngọn cánh) giữ nguyên
+		o.rgb = mix(o.rgb, mix(vec3(0.30, 0.10, 0.58), vec3(0.94, 0.82, 1.0), lum), soul * (1.0 - gilt));
 		vec4 halo = vec4(INK, 0.0);
 		over(halo, INK, smoothstep(-4.0 - aa, -4.0 + aa, sil) * 0.92); // viền mực quanh cả bông
-		float au = clamp(open - 3.0, 0.0, 1.0);
-		if (au > 0.01) { // hào quang vàng thở nhẹ và đốm linh khí bay lên, chỉ nấc 5
+		float au = clamp(base - 3.0, 0.0, 1.0);
+		if (au > 0.01) { // hào quang vàng thở nhẹ và đốm linh khí bay lên, từ nấc 5
 			float l = length(p - vec2(64.0, 68.0));
 			float ga = au * (0.55 + 0.10 * sin(t * 2.0 + s.y)) * smoothstep(63.0, 30.0, l);
 			vec4 back = vec4(0.98, 0.80, 0.40, ga);
@@ -146,6 +153,7 @@ void fragment() {
 				over(o, vec3(1.0, 0.95, 0.66), smoothstep(3.6, 1.0, length(p - m)) * sin(PI * f) * au);
 			}
 		}
+		halo.rgb = mix(halo.rgb, vec3(0.74, 0.52, 1.0), soul * 0.8 * step(0.01, halo.a));
 		over(halo, o.rgb, o.a);
 		o = halo;
 	}

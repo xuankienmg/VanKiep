@@ -74,7 +74,7 @@ func render_result() -> void:
 		for sk in u.skills:
 			sk_list.append(Game.skill_name(sk))
 		var extra: String = Txt.list(sk_list) if not sk_list.is_empty() else "—"
-		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm == 2 else MUTED, VK.el_name(u.el), extra], 13))
+		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm >= 2 else MUTED, VK.el_name(u.el), extra], 13))
 		p3.add_child(h)
 
 	var foot := HBoxContainer.new()

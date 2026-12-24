@@ -14,7 +14,7 @@ const W := 900.0
 const H := 380.0
 ## Ngoại hình theo cảnh giới (Luyện Khí / Trúc Cơ / Kết Đan): mọi cảnh giới chung một ảnh và một cỡ người,
 ## chỉ khác vòng trận pháp/hào quang sau lưng (xem draw_unit_body).
-const REALM_SCALE := [1.0, 1.0, 1.0]
+const REALM_SCALE := [1.0, 1.0, 1.0, 1.0]
 var battle = null:
 	set(v):
 		if v == null and battle != null: # hết trận / bỏ ván (UI gán thẳng null): dọn cảnh tuyệt kĩ, node shader của cảnh
@@ -457,7 +457,7 @@ func _pl_stacks() -> void:
 		if not u.alive or n <= 0:
 			continue
 		var s := sc(float(u.row))
-		var bar_y: float = gy(float(u.row)) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
+		var bar_y: float = gy(float(u.row)) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 3)])
 		var fs := maxi(12, roundi(15.0 * s))
 		var txt := Txt.t("fx.devour_stacks", {"n": n})
 		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -798,7 +798,7 @@ func _vh_update() -> void:
 		var row: float = float(u.row)
 		var s := sc(row)
 		var k := 88.0 * s / 200.0
-		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
+		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 3)])
 		cr.size = Vector2(184, 122) * k
 		cr.position = Vector2(ux(float(u.pos)), bar_y - 26.0 * s) - Vector2(92, 61) * k
 		(cr.material as ShaderMaterial).set_shader_parameter("age", clock + float(u.ord) * 0.7)
@@ -915,7 +915,7 @@ func _hpk_update() -> void:
 		var k := 88.0 * s / 242.0
 		var age: float = float(v.max) - float(v.life)
 		var x := ux(float(u.pos))
-		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)]) + 6.0 + 1.5
+		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 3)]) + 6.0 + 1.5
 		var bar_w: float = 52.0 * s / k # bề rộng thanh thật, đổi sang px demo
 		var fill := maxf(_tk_fill(u), 0.0)
 		var bar_r: ColorRect = _hpk[n][0]
@@ -942,7 +942,7 @@ func _ct_stacks() -> void:
 			continue
 		var row: float = float(u.row)
 		var s := sc(row)
-		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 2)])
+		var bar_y: float = gy(row) - 98.0 * s * float(REALM_SCALE[clampi(int(u.u.realm), 0, 3)])
 		var fs := maxi(12, roundi(15.0 * s))
 		var txt := Txt.t("fx.thunder_stacks", {"n": n})
 		var tw := CT_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

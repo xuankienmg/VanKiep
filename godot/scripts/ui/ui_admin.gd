@@ -112,6 +112,7 @@ func _build_admin() -> void:
 		["Tu vi −1", _adm_unit_op.bind("pts", -1)],
 		["Tu vi +1", _adm_unit_op.bind("pts", 1)],
 		["→ Kết Đan", _adm_unit_op.bind("ket_dan", 0)],
+		["→ Nguyên Anh", _adm_unit_op.bind("nguyen_anh", 0)],
 	])
 	_adm_row(v, [
 		["Bật/tắt Thăng Cấp", _adm_unit_op.bind("tk_up", 0)],
@@ -363,6 +364,8 @@ func _adm_unit_op(op: String, d: int) -> String:
 			G.set_pts(u, maxi(1, int(u.pts) + d))
 		"ket_dan":
 			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS), true)
+		"nguyen_anh":
+			G.set_pts(u, maxi(int(u.pts), Game.NGUYEN_ANH_PTS), true)
 		"tk_up":
 			u.tk_up = 1 - Actives.unit_up(u)
 		"tk_next":
