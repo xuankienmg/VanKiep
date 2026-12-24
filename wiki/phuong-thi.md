@@ -5,7 +5,7 @@ const rows = items.map(i => ({ ...i, gia: i.rarity === 'Hỗn Độn' ? 'Thưở
 
 # Phường Thị
 
-Giữa các đợt, Phường Thị bày hàng: cổ vật (hiệu lực cả ván), bùa, đan dược và đệ tử. Đan đột phá (Trúc Cơ Đan, Kết Đan Đan) luôn được bày khi có đệ tử đang Viên Mãn cần dùng.
+Giữa các đợt, Phường Thị bày hàng: cổ vật (hiệu lực cả ván), bùa, đan dược và đệ tử. Đan đột phá (Trúc Cơ Đan, Kết Đan Đan, Nguyên Anh Đan) luôn được bày khi có đệ tử đang Viên Mãn cần dùng.
 
 <DataTable :rows="rows" filter-key="kind" filter-label="Mọi loại" :cols="[
   { key: 'icon', label: '', type: 'img' }, { key: 'name', label: 'Tên' }, { key: 'kind', label: 'Loại' },

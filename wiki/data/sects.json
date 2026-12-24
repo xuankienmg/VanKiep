@@ -15,11 +15,6 @@
       "the.minh_vuong",
       "the.khang_long"
     ],
-    "ults": [
-      "kim_than",
-      "ban_thach",
-      "ho_giao"
-    ],
     "passives_lk": [
       "the.a",
       "the.b",
@@ -48,11 +43,6 @@
       "kiem.luu_tinh",
       "kiem.dai_canh",
       "kiem.luc_mach"
-    ],
-    "ults": [
-      "van_kiem",
-      "doan_hon",
-      "kiem_vuc"
     ],
     "passives_lk": [
       "kiem.a",
@@ -83,11 +73,6 @@
       "loi.loi_tran",
       "loi.ngu_loi"
     ],
-    "ults": [
-      "thien_loi",
-      "loi_kiep",
-      "loi_bao"
-    ],
     "passives_lk": [
       "loi.a",
       "loi.b",
@@ -116,11 +101,6 @@
       "dan.dai_hoan",
       "dan.tu_linh",
       "dan.nhuyen_can"
-    ],
-    "ults": [
-      "cuu_chuyen",
-      "van_linh",
-      "doc_kinh"
     ],
     "passives_lk": [
       "dan.a",
@@ -154,11 +134,6 @@
       "thu.hop_nhat",
       "thu.phe_linh"
     ],
-    "ults": [
-      "than_thu",
-      "bach_ho",
-      "da_liep"
-    ],
     "passives_lk": [
       "thu.linh_tuc",
       "thu.liep_nha",
@@ -185,11 +160,6 @@
       "tran.phong_an",
       "tran.cam_lo",
       "tran.huyen_mon"
-    ],
-    "ults": [
-      "thien_can",
-      "dia_phuc",
-      "sinh_mon"
     ],
     "passives_lk": [
       "tran.ho_phu",
@@ -220,11 +190,6 @@
       "khoi.khien_hon",
       "khoi.the_menh",
       "khoi.bao_liet"
-    ],
-    "ults": [
-      "thien_co_no",
-      "dong_giap",
-      "pha_quan"
     ],
     "passives_lk": [
       "khoi.phi_luan",

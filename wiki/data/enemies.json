@@ -245,7 +245,7 @@
     "aspd": 1.0,
     "range": 1.0,
     "speed": 1.2,
-    "desc": "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt cùng làn.",
+    "desc": "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt lệch làn không quá 0,9.",
     "waves": [
       10
     ],

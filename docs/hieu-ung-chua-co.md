@@ -5,25 +5,16 @@ Cập nhật 2026-12-17. Thẻ đột phá giai đoạn 2–4 (spec `docs/superp
 Cách làm hình riêng (port từ gói demo `output/<tên>-demo-v*`):
 - Sim chỉ gọi `Battle.show_fx(kind, nguồn, đích, cd, dur)` (chỉ hiển thị, có nhịp chặn lặp theo cặp nguồn–đích) và gắn `ent` vào vfx.
 - `battle_view.gd` vẽ mỗi kind bằng một hàm `_xx_update` (pool ColorRect shader trong `_atk_sh`, gọi đầu `_draw_battle`). Shader nằm ở `assets/fx/shader/`.
-- **Không vẽ dây nối giữa đồng đội** (Phục Ma, Vạn Hoa, Lôi Ngục, Hộ Giáo…): mỗi người tự hiện dấu riêng.
+- **Không vẽ dây nối giữa đồng đội** (Phục Ma, Vạn Hoa, Lôi Ngục…): mỗi người tự hiện dấu riêng.
 - Chống rối hình: trần số hình mỗi loại `FX_CAP`, giảm sáng khi nhiều hình cùng lúc, giảm mạnh khi đang trình diễn tuyệt kĩ (`_fx_mark` / `_fx_dim`, biến shader toàn cục `vk_fx_k`). Shader mới phải khai `global uniform float vk_fx_k;` và nhân vào cuối `fragment()`.
 
 **2026-12-21: hình bị động đã tắt** (`battle_view.PASSIVE_FX = false`): mục 2 bên dưới và mọi sprite `sk_*`, trận đồ bị động Trận tu không còn hiện trên sân (vẫn giữ tên bị động nét bút). Bật lại: đặt `PASSIVE_FX = true`.
 
 Cách đọc cột "Hình": **Riêng** = đã có hình riêng (tên hàm vẽ, gói nguồn); **Dùng lại `x`** = vẫn phát sprite/vfx của kĩ năng khác.
 
-## 1. Thần thông Kết Đan mới (8)
+## 1. Thần thông Kết Đan
 
-| Thần thông | Môn | Cơ chế | Hình | Còn thiếu |
-|---|---|---|---|---|
-| Bàn Thạch Trấn Địa | Thể | Mỗi 8s giẫm đất, choáng yêu trong bán kính 1,2 và gây sát thương bằng 8% máu tối đa | **Riêng:** đất nứt + bụi + đá văng (`_bt_*`, `ban-thach-tran-dia-demo-v1`) | — |
-| Hộ Giáo Pháp Tướng | Thể | Đồng đội trong bán kính 1,5 chuyển 25% sát thương sang Thể tu; bản thân giảm 30% sát thương nhận | **Riêng:** pháp tướng/quầng thường trực + khiên trên người được che (`_hg_update`, `ho-giao-demo-v2`) | — |
-| Nhất Kiếm Đoạn Hồn | Kiếm | Mỗi 6s chém yêu nhiều máu nhất trong tầm, ×4 công | **Riêng:** nhát chém cong trên yêu (`_dh_update`, `nhat-kiem-doan-hon-demo-v1`) | — |
-| Kiếm Vực | Kiếm | Yêu trong tầm của Kiếm tu bị suy yếu: chịu thêm 20% sát thương (`e.kv`) | **Riêng:** vùng kiếm khí quanh Kiếm tu (`_kv_update`, `kiem-vuc-demo-v2`) | — |
-| Lôi Kiếp | Lôi | Mỗi 8s sét đánh 3 yêu nhiều máu nhất toàn sân | **Riêng:** mây giông + sét giáng (`_lk_*`, `loi-kiep-demo-v1`) | — |
-| Lôi Bạo Thể | Lôi | Nổ lan Lôi bạo rộng gấp đôi; +40% tốc đánh | **Riêng:** hào quang sét thường trực (`_lb_aura`) + vòng nổ đúng bán kính (`_lb_update`, `loi-bao-the-demo-v2`) | — |
-| Vạn Linh Đan Hải | Đan | Mỗi 10s hồi 20% máu tối đa cho cả đội | **Riêng:** sóng ngọc lan từ chân Đan sư + vòng ngọc trên người được hồi (`_vl_update`, `van-linh-dan-hai-demo-v1`) | — |
-| Độc Kinh | Đan | Độc cộng dồn tối đa 3 lớp; yêu chết khi còn lớp độc thì hồi 3% máu cho đồng đội trong bán kính 1,5 | **Riêng:** số lớp độc trên yêu (`_dk_stacks`) + vòng hồi, khói độc lúc yêu gục (`_dk_update`, `doc-kinh-demo-v2`) | — |
+Đã bỏ cả luật lẫn hình (2026-12-24, spec `docs/superpowers/specs/2026-12-24-nguyen-anh-tu-vi-design.md`). Hình đất nứt + bụi của Bàn Thạch (`_bt_*`) giữ lại cho tuyệt kĩ Bạo Liệt Khôi.
 
 ## 2. Công pháp Trúc Cơ làm lại (10)
 

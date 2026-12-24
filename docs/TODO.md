@@ -15,11 +15,14 @@ Từ 2026-12-11 chỉ hợp được đệ tử cùng môn (`Game.can_merge`), n
 Spec: `docs/superpowers/specs/2026-12-07-vai-mon-phai-design.md`.
 
 - Icon mới cho bị động **Chưởng Tâm Lôi** (`loi.ho_the`, đang mượn icon Ngũ Lôi Oanh Đỉnh) và **Bạo Khí Đan Hương** (`dan.kim_dan`, đang mượn icon Bách Thảo Quyết). Icon cũ `dan.kim_dan_cu.png` và ô atlas cũ của `loi.ho_the` không còn dùng.
-- Hiện đặc tính bẩm sinh của môn trên UI (Lôi: đòn đánh nổ lan; Đan: đòn đánh gây độc). UI hiện chỉ hiện tên thần thông.
+- Hiện đặc tính bẩm sinh của môn trên UI (Lôi: đòn đánh nổ lan; Đan: đòn đánh gây độc). UI chưa hiện ở đâu.
+
+- Tranh riêng cho **Nguyên Anh Đan** (`assets/shop/nguyen_anh_dan.png` đang là Kết Đan Đan đổi sắc tím).
+- `assets/fx/shader/loi_bao_splash.gdshader` không còn nơi dùng từ khi bỏ thần thông; giữ hay xoá do người dùng quyết.
 
 ## Ba môn mới: phần còn thiếu
 
-Ngự Thú sư (`thu`, linh hồ), Trận sư (`tran`, trận pháp) và Khôi Lỗi sư (`khoi`, mộc ngẫu) đã có trong code: chỉ số `VK.SECT`, 3 thần thông `VK.SECT_ULTS`, tuyệt kĩ `VK.ACTIVES`, bị động, sprite. Ba môn này mở bằng nút `sect.unlock` của cây (`VK.available_sects`); bốn môn gốc là `VK.BASE_SECTS`. Còn thiếu:
+Ngự Thú sư (`thu`, linh hồ), Trận sư (`tran`, trận pháp) và Khôi Lỗi sư (`khoi`, mộc ngẫu) đã có trong code: chỉ số `VK.SECT`, tuyệt kĩ `VK.ACTIVES`, bị động, sprite. Ba môn này mở bằng nút `sect.unlock` của cây (`VK.available_sects`); bốn môn gốc là `VK.BASE_SECTS`. Còn thiếu:
 
 - **Phường Thị:** chưa có cổ vật riêng cho 3 môn mới trong `data/relics.json` (4 môn gốc mỗi môn một cổ vật, vd Bích Tiêu Kiếm).
 - **Tài liệu:** `van-kiep-dac-ta.md`, `docs/balance.md`, `CLAUDE.md` (mục Kiến trúc) chưa nhắc 3 môn mới.
@@ -33,10 +36,10 @@ Ngự Thú sư (`thu`, linh hồ), Trận sư (`tran`, trận pháp) và Khôi L
 
 Hai hướng còn lại từ đề xuất cũ; Trận pháp sư và Ngự thú sư đã làm (xem mục trên).
 
-- **Huyết tu (ma tu), đổi máu lấy sức mạnh:** cận chiến, mỗi đòn tự trừ 2% máu đổi lại hút máu, dưới 30% máu thì công ×2. Tuyệt kĩ Huyết Tế: đốt 20% máu để đòn kế gây ×3 sát thương lan. Thần thông: chết thì hoá huyết ảnh đánh tiếp 3 giây. Rủi ro cân bằng cao vì cộng hưởng mạnh với hồi máu của Đan sư.
+- **Huyết tu (ma tu), đổi máu lấy sức mạnh:** cận chiến, mỗi đòn tự trừ 2% máu đổi lại hút máu, dưới 30% máu thì công ×2. Tuyệt kĩ Huyết Tế: đốt 20% máu để đòn kế gây ×3 sát thương lan. Rủi ro cân bằng cao vì cộng hưởng mạnh với hồi máu của Đan sư.
 - **Cầm sư (âm tu), hỗ trợ bằng tiếng đàn:** tấu luân phiên khúc chiến (+tốc đánh) và khúc an (hồi máu nhẹ), bị động ru ngủ yêu. Rủi ro trùng vai với Dẫn Lôi Quyết và Đan sư.
 
-Việc chung khi thêm một môn (rút từ lần làm 3 môn trên): mục `VK.SECT` + `SECT_KEYS`, biểu tượng bàn chiêu mộ (`VK.SYM`, `SYM_TEX`), 3 tuyệt kĩ + bản Hoá (`VK.ACTIVES`, `VK.TK_HOA`), 3 thần thông Kết Đan (`VK.SECT_ULTS`), bị động Luyện Khí/Trúc Cơ (bậc theo cảnh giới, không còn cấp riêng) + icon (`Passives.ICON_ROWS` hoặc `assets/skills/passives/<id>.png`), nút mở môn trên cây (báo ticket cây), ảnh chibi/chân dung/tư thế, hình đòn đánh và âm thanh (`fx_test`, `audio_test`), bùa Phường Thị, bot và test, rồi viết đặc tả trước khi làm.
+Việc chung khi thêm một môn (rút từ lần làm 3 môn trên): mục `VK.SECT` + `SECT_KEYS`, biểu tượng bàn chiêu mộ (`VK.SYM`, `SYM_TEX`), 3 tuyệt kĩ + bản Hoá (`VK.ACTIVES`, `VK.TK_HOA`), bị động Luyện Khí/Trúc Cơ (bậc theo cảnh giới, không còn cấp riêng) + icon (`Passives.ICON_ROWS` hoặc `assets/skills/passives/<id>.png`), nút mở môn trên cây (báo ticket cây), ảnh chibi/chân dung/tư thế, hình đòn đánh và âm thanh (`fx_test`, `audio_test`), bùa Phường Thị, bot và test, rồi viết đặc tả trước khi làm.
 
 ## Hoá cho bị động Luyện Khí (để sau)
 

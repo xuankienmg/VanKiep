@@ -39,12 +39,10 @@ Tất cả là `static var`, nên test và bot đổi được. Giá trị dư�
 
 | Núm | Giá trị | Ý nghĩa |
 |---|---|---|
-| `Game.PTS_BONUS` | 0,25 | Mỗi tu vi thêm cộng 25% máu/công/hồi máu (trước 2026-12-04 là 1,0) |
-| `Game.PTS_SOFT` | 11 | Từ tu vi này (Kết Đan) trở đi thì hãm hệ số tu vi |
-| `Game.PTS_SOFT_RATE` | 0,1 | Sau Kết Đan, mỗi tu vi chỉ cộng 10% của `PTS_BONUS` |
+| `Game.PTS_BONUS` | 0,25 | Mỗi tu vi thêm cộng 25% máu/công/hồi máu, mọi cảnh giới (bỏ hãm `PTS_SOFT*` 2026-12-24; trước 2026-12-04 là 1,0) |
 | `Game.MAX_PASSIVES` | 5 | Số bị động tối đa mỗi đệ tử; dư thì hiện bảng giữ/thay |
 | `Game.MAX_UNITS_BASE` / `MAX_UNITS_CAP` | 7 / 10 | Giới hạn đệ tử vào trận: 7 cố định cả ván, + 3 nút cây (+1 mỗi nút) → tối đa 10; vượt thì phải hợp/tán (bot: `fit_cap`). Thêm 2026-12-07; bỏ +1 mỗi 6 đợt 2026-12-11, chưa đo lại |
-| `Game.TRUC_CO_PTS` / `KET_DAN_PTS` | 6 / 11 | Tu vi để lên Trúc Cơ / Kết Đan |
+| `Game.TRUC_CO_PTS` / `KET_DAN_PTS` / `NGUYEN_ANH_PTS` / `VIEN_MAN_PTS` | 5 / 10 / 18 / 28 | Tu vi đủ để đột phá Trúc Cơ / Kết Đan / Nguyên Anh; 28 là trần |
 | `Game.WAVE_REWARD_BASE` / `PER` | 15 / 4 | Thưởng đợt = 15 + 4 × đợt |
 | `Game.LOSS_STREAK_BONUS` | [0, 5, 10] | Phụ thu khi thua liên tiếp |
 | `Game.TAM_TAI_STONES` | 5 | |
@@ -70,21 +68,18 @@ Hằng (không phải núm):
 ## 4. Hệ số tu vi (hợp thành)
 
 ```
-hệ số = 1 + PTS_BONUS × (tu vi − 1)                                        nếu tu vi ≤ 11
-hệ số = 1 + PTS_BONUS × (10 + PTS_SOFT_RATE × (tu vi − 11))                nếu tu vi > 11
+hệ số = 1 + PTS_BONUS × (tu vi − 1)
 ```
 
-Máu, công và hồi máu của Đan sư đều nhân hệ số này. Máu nhân thêm × 1,25 ở Kết Đan. Các hiệu ứng có giá trị cố định (độc, khiên, đòn chủ động) cũng nhân theo `pm` (hệ số tu vi của đệ tử trong trận).
+Máu, công và hồi máu của Đan sư đều nhân hệ số này. Máu nhân thêm × 1,25 từ Kết Đan trở lên. Các hiệu ứng có giá trị cố định (độc, khiên, đòn chủ động) cũng nhân theo `pm` (hệ số tu vi của đệ tử trong trận).
 
-Ví dụ: Kiếm tu có Nhất Kiếm Phá, cấp bị động = min(5, tu vi).
-
-| Tu vi | Hệ số | Công / máu hiện tại | Công / máu trước 2026-12-04 |
-|---|---|---|---|
-| 1 | ×1 | 12 / 24 | 12 / 24 |
-| 3 | ×1,5 | 30 / 36 | 60 / 72 |
-| 5 | ×2 | 56 / 48 | 140 / 120 |
-| 11 (Kết Đan) | ×3,5 | 98 / 105 | 308 / 330 |
-| 40 | ×4,2 | 118 / 127 | 1120 / 1200 |
+| Tu vi | Hệ số | Hệ số trước 2026-12-24 (hãm sau 11, trần 15) |
+|---|---|---|
+| 5 (đủ lên Trúc Cơ) | ×2 | ×2 |
+| 10 (đủ lên Kết Đan) | ×3,25 | ×3,25 |
+| 15 | ×4,5 | ×3,6 (trần cũ) |
+| 18 (đủ lên Nguyên Anh) | ×5,25 | – |
+| 28 (trần) | ×7,75 | – |
 
 Ở Luyện Khí đệ tử vẫn mạnh lên khá nhanh, chủ yếu vì **hợp cùng môn nâng mọi bị động lên +1 cấp**. Đến tu vi 5, bị động gốc đã Lv5. Nếu sau khi chơi thử vẫn thấy quá mạnh, núm kế tiếp nên xét là chỉ số bị động cộng mỗi cấp (`VK.PASSIVES[*].stats`).
 
@@ -191,6 +186,7 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 : bậc bị động / tuyệt kĩ theo cảnh giới — Luyện Khí = Lv3 cũ, Trúc Cơ = Lv4, Kết Đan = Lv5 (`VK.SKILL_BASE_LV` 3); hợp thành không còn tăng cấp; bỏ Đại Thành ×1,25 và `LV_CAP`; Thăng Cấp = +1 bậc tuyệt kĩ, một lần (trần bậc 6). Đệ tử mới mạnh hơn trước (bị động Lv1 → Lv3, tuyệt kĩ ×1,0 → ×1,4), stats bị động (heal, aspd_pct) × bậc → **cần đo lại `balance.gd`** | – | – |
 | 2026-12-21 | **Chỉ số gốc 7 môn máu/công +20%**
  (`VK.SECT`), yêu `ENEMY_HP_MULT` 4,2 → 3,8, `ENEMY_DMG_MULT` 1,26 → 1,15 (boss giữ hệ số riêng). Dò N = 60, có phẩm; gộp cả thay đổi làm song song: thứ tự ra yêu theo vai trò + trần `KEEP_GAP_STEP`/`SEP_STEP` (mục dưới). Hợp/ván 93,9 / 112,9, đợt TB **27,2 / 30,0**, thua/ván 1,17 / 0,47. Cây trống phần lớn tới đợt 30 rồi thua — **đợt 30 (Huyền Quy, yêu ×11,3 máu / ×6,45 công) là bức tường**, núm kế tiếp nên đánh vào cuối ván (`LATE_*`, boss), không phải sức chung | 0,0% | 33,3% |
+| 2026-12-24 | **Nguyên Anh, bỏ thần thông** (chưa đo): mốc 5/10/18, trần tu vi 15 → 28, bỏ hãm (`PTS_SOFT*`), 3 ô tăng lực, bậc tuyệt kĩ tối đa 7, bỏ mọi thần thông Kết Đan. Cuối ván mạnh hơn nhiều nếu đội gom đủ tu vi (×7,75 so với ×3,6), giữa ván yếu đi vì mất thần thông → **cần đo lại `balance.gd`** | – | – |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
