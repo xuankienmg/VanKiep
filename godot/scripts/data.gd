@@ -47,7 +47,7 @@ const QUALITY := [
 	{"color": Color("ffc83d")},
 ]
 ## Màu tên cảnh giới trên nền tối (0 Luyện Khí · 1 Trúc Cơ · 2 Kết Đan); hai màu sau theo cảnh đột phá (ui/realm_reveal.gd).
-const REALM_COLOR := [Color("a9d6b4"), Color("55ffd9"), Color("ffbf37")]
+const REALM_COLOR := [Color("a9d6b4"), Color("55ffd9"), Color("ffbf37"), Color("cfa3ff")]
 ## Màu bậc chỉ số bẩm sinh (Game.stat_tier 1..5): trắng, lục, lam, tím, vàng.
 const STAT_TIER := [Color("ffffff"), Color("5fd45f"), Color("4fa3ff"), Color("b46cff"), Color("ffc83d")]
 ## Phẩm cổ vật (Phường Thị v2): 4 bậc đầu cùng màu phẩm đệ tử, Hỗn Độn chỉ từ thưởng boss.
@@ -150,7 +150,7 @@ static func enemy_name(type: String) -> String:
 ## xem Actives.unit_lv / Passives.realm_lv. Hợp thành không tăng bậc kĩ năng.
 ## Thứ tự khai báo = thứ tự kho (Actives.pool); chiêu đầu kho là mặc định cho đệ tử không có trường tk.
 ## Tham số theo kind — xem actives.gd (_roar, _guard, ...). dmg = sát thương phẳng × hệ số tu vi; mult = × công.
-const TK_MAX_LV := 6
+const TK_MAX_LV := 7
 ## Bậc kĩ năng ở Luyện Khí (= mức Lv3 cũ); mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5). Núm cân bằng.
 static var SKILL_BASE_LV := 3
 const ACTIVES := {
@@ -232,7 +232,7 @@ const TK_BUFFS := {
 	"area": {},
 	"crit": {},
 }
-const TK_BUFF_SLOTS := 2 # số buff thường trực tối đa mỗi đệ tử (Thăng Cấp không tính)
+const TK_BUFF_SLOTS := 3 # số buff thường trực tối đa mỗi đệ tử (Thăng Cấp không tính)
 const TKB_CD := 0.8
 const TKB_FIRST := 1.0
 const TKB_POW := 1.3
@@ -427,7 +427,7 @@ const BQ_TEX := {
 	"the": A + "board/bat_quai/sym_the.png", "kiem": A + "board/bat_quai/sym_kiem.png",
 	"loi": A + "board/bat_quai/sym_loi.png", "dan": A + "board/bat_quai/sym_dan.png",
 }
-const REALM_COUNT := 3
+const REALM_COUNT := 4
 
 const ENEMY := {
 	"bang_lang": {"hp": 15.0, "sp": 1.7, "dmg": 4.0, "aspd": 1.05, "range": 0.8, "tex": A + "enemies_chibi/bang_lang.png", "size": 62.0, "gait": "walk"},

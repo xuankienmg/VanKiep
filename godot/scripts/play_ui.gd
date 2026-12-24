@@ -231,7 +231,7 @@ static func team_summary(game) -> String:
 static func next_realm_text(u) -> String:
 	if not Game.bottleneck(u):
 		return Txt.t("ui.unit.left", {"n": int(Game.unit_threshold(u) - int(u.pts))})
-	if u.get("no_pills",false) and u.realm < 2:
+	if u.get("no_pills",false) and u.realm < VK.REALM_COUNT - 1:
 		return Txt.t("ui.unit.free_break")
 	var pill := Game.break_pill(u)
 	if pill == "":

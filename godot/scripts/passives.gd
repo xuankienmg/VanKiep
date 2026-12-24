@@ -110,7 +110,7 @@ static var Q_SKILL := [1.0, 1.0, 1.2, 1.4]
 
 
 ## Bậc bị động theo cảnh giới (kĩ năng không còn cấp riêng, 2026-12-21): Luyện Khí = VK.SKILL_BASE_LV (mức Lv3 cũ),
-## mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5), trần MAX_LV.
+## mỗi cảnh giới +1 (Trúc Cơ = Lv4, Kết Đan = Lv5, Nguyên Anh vẫn Lv5), trần MAX_LV.
 static func realm_lv(realm: int) -> int:
 	return clampi(VK.SKILL_BASE_LV + realm, 1, VK.MAX_LV)
 
@@ -320,14 +320,18 @@ static func tooltip(id: String, realm := -1) -> String:
 	var p: Dictionary = VK.PASSIVES[id]
 	var lines := [Txt.t("passive.tip_head")]
 	var has_stat := false
+	var last := 0 # cảnh giới cuối cùng mà bậc bị động còn tăng (Nguyên Anh dùng chung bậc với Kết Đan)
 	for r in VK.REALM_COUNT:
+		if r == 0 or realm_lv(r) > realm_lv(r - 1):
+			last = r
+	for r in last + 1:
 		var lv := realm_lv(r)
 		var st := stat_text(id, lv)
 		has_stat = has_stat or st != ""
 		var texts := []
 		for e in fx_at(id, lv):
 			texts.append(fx_text(e))
-		lines.append("%s %s: %s" % ["▸" if r == realm else "  ", VK.realm_name(r), "; ".join(([st] if st != "" else []) + texts)])
+		lines.append("%s %s: %s" % ["▸" if r == mini(realm, last) else "  ", VK.realm_name(r), "; ".join(([st] if st != "" else []) + texts)])
 	if p.tier != "truc_co_hanh" and has_stat:
 		lines.append(Txt.t("passive.tip_stat"))
 	return "\n".join(lines)

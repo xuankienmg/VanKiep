@@ -236,14 +236,14 @@ func _process(_d: float) -> bool:
 			var u = G.units[1]
 			G.set_pts(u, 5)
 			u.realm = 1
-			u.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}]
+			u.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}, {"id": "first_power", "realm": 2}]
 			u.boons = [{"kind": "tk", "realm": 2}]
 			u.choice = ["tkb:crit", "tkh"]
 			main.render_play()
 		82:
 			click(card(0))
 		86:
-			check(main.pick_drop == "tkb:crit" and G.units[1].tk_buffs.size() == 2 and G.units[1].choice.size() == 2, "Đủ hai tăng lực: hỏi bỏ cái nào")
+			check(main.pick_drop == "tkb:crit" and G.units[1].tk_buffs.size() == 3 and G.units[1].choice.size() == 2, "Đủ ba tăng lực: hỏi bỏ cái nào")
 		90:
 			click(btn_named(main.mid_box, main.Txt.t("ui.pick.back")))
 		94:
@@ -252,7 +252,7 @@ func _process(_d: float) -> bool:
 		98:
 			click(card(1))
 		102:
-			check(G.units[1].tk_buffs.map(func(x): return x.id) == ["cd", "crit"] and open_pane() == "bag", "Thay đúng tăng lực đã chọn")
+			check(G.units[1].tk_buffs.map(func(x): return x.id) == ["cd", "crit", "first_power"] and open_pane() == "bag", "Thay đúng tăng lực đã chọn")
 			# giữ hoặc thay bị động
 			var v = G.units[2]
 			v.skills = {}

@@ -135,14 +135,15 @@ const SPOT_POS := [2.0, 1.5, 1.0, 0.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 const SPOT_DEPTH := [1.0, 0.4, 1.6, 0.0, 2.0]
 const MIN_GAP := 0.5
 ## Hợp thành (luật 2026-12-16): đệ tử chiêu mộ có tu vi mặc định 1 (mọi phẩm); hợp thành cộng tu vi người bị hợp.
-## Mốc tuyệt đối: Luyện Khí đủ TRUC_CO_PTS, Trúc Cơ đủ KET_DAN_PTS, Kết Đan đủ VIEN_MAN_PTS (trần) → "Viên Mãn" (bình cảnh):
-## không nhận hợp thành nữa; phải dùng đan đột phá (BREAK_PILL, mua ở Phường Thị) mới lên cảnh giới kế. Kết Đan Viên Mãn là trần.
+## Mốc tuyệt đối: Luyện Khí đủ TRUC_CO_PTS, Trúc Cơ đủ KET_DAN_PTS, Kết Đan đủ NGUYEN_ANH_PTS, Nguyên Anh đủ VIEN_MAN_PTS (trần) → "Viên Mãn" (bình cảnh):
+## không nhận hợp thành nữa; phải dùng đan đột phá (BREAK_PILL, mua ở Phường Thị) mới lên cảnh giới kế. Nguyên Anh Viên Mãn là trần.
 ## (static var để bộ cân bằng chỉnh thử được; giá trị mặc định là luật hiện hành)
 static var TRUC_CO_PTS := 5
 static var KET_DAN_PTS := 10
-static var VIEN_MAN_PTS := 15
-## Đan đột phá theo cảnh giới hiện tại (0 Luyện Khí → Trúc Cơ, 1 Trúc Cơ → Kết Đan).
-const BREAK_PILL := ["truc_co_dan", "ket_dan_dan"]
+static var NGUYEN_ANH_PTS := 18
+static var VIEN_MAN_PTS := 28
+## Đan đột phá theo cảnh giới hiện tại (0 Luyện Khí → Trúc Cơ, 1 → Kết Đan, 2 → Nguyên Anh).
+const BREAK_PILL := ["truc_co_dan", "ket_dan_dan", "nguyen_anh_dan"]
 static var PTS_BONUS := 0.25 # hệ số HP/sát thương/hồi máu cộng mỗi tu vi thêm (trước 2026-12-04: 1,0)
 ## Số bị động tối đa mỗi đệ tử. Đủ rồi mà có bị động mới (hợp thành, Trúc Cơ) → vào hàng chờ `swap`: giữ nguyên hoặc thay 1 bị động cũ.
 static var MAX_PASSIVES := 5
@@ -440,15 +441,9 @@ func roll_quality(n: int) -> int:
 	return 0
 
 
-## Tu vi vượt PTS_SOFT (Kết Đan) chỉ cộng PTS_SOFT_RATE × PTS_BONUS mỗi điểm (PTS_SOFT = 0: không hãm).
-static var PTS_SOFT := 11
-static var PTS_SOFT_RATE := 0.1
-
+## Hệ số tu vi: mỗi điểm sau điểm đầu cộng PTS_BONUS, mọi cảnh giới như nhau (cảnh giới cao chỉ cần nhiều điểm hơn).
 func pts_mult(u) -> float:
-	var p := float(int(u.pts) - 1)
-	if PTS_SOFT > 0 and int(u.pts) > PTS_SOFT:
-		p = float(PTS_SOFT - 1) + PTS_SOFT_RATE * float(int(u.pts) - PTS_SOFT)
-	return 1.0 + PTS_BONUS * p
+	return 1.0 + PTS_BONUS * float(int(u.pts) - 1)
 
 
 func _team_bonus(u) -> float:
@@ -1163,24 +1158,29 @@ static func realm_name(u) -> String:
 
 ## Mốc tu vi phải đạt ở cảnh giới realm (đủ mốc = Viên Mãn).
 static func realm_cap(realm: int) -> int:
-	return [TRUC_CO_PTS, KET_DAN_PTS, VIEN_MAN_PTS][clampi(realm, 0, 2)]
+	return [TRUC_CO_PTS, KET_DAN_PTS, NGUYEN_ANH_PTS, VIEN_MAN_PTS][clampi(realm, 0, 3)]
 
 
 ## Mốc của cảnh giới trước (đáy thanh tiến độ).
 static func realm_floor(realm: int) -> int:
-	return [0, TRUC_CO_PTS, KET_DAN_PTS][clampi(realm, 0, 2)]
+	return [0, TRUC_CO_PTS, KET_DAN_PTS, NGUYEN_ANH_PTS][clampi(realm, 0, 3)]
+
+
+## Mốc Viên Mãn ở cảnh giới realm; đường arts +1, trừ cảnh giới cuối (trần).
+static func threshold(realm: int, arts: bool) -> int:
+	return realm_cap(realm) + (1 if arts and realm < VK.REALM_COUNT - 1 else 0)
+
+
+static func unit_threshold(u) -> int:
+	return threshold(int(u.realm), bool(u.get("arts", false)))
 
 
 ## Đang Viên Mãn (đủ mốc cảnh giới hiện tại): không nhận hợp thành tới khi đột phá.
-static func unit_threshold(u) -> int:
-	return realm_cap(int(u.realm)) + (1 if u.get("arts",false) and u.realm < 2 else 0)
-
-
 static func bottleneck(u) -> bool:
 	return int(u.pts) >= unit_threshold(u)
 
 
-## Đan cần để đột phá (id trong items.json); rỗng nếu chưa Viên Mãn hoặc đã Kết Đan (trần).
+## Đan cần để đột phá (id trong items.json); rỗng nếu chưa Viên Mãn hoặc đã ở cảnh giới cuối (trần).
 static func break_pill(u) -> String:
 	if int(u.realm) >= BREAK_PILL.size() or not bottleneck(u):
 		return ""
@@ -1200,6 +1200,8 @@ func needed_pills() -> Array:
 
 
 static func realm_for(pts: int) -> int:
+	if pts >= NGUYEN_ANH_PTS:
+		return 3
 	if pts >= KET_DAN_PTS:
 		return 2
 	if pts >= TRUC_CO_PTS:
@@ -1587,7 +1589,7 @@ func fit_cap_plan() -> Array:
 		for d in left: # yếu nhất trước
 			for i in range(left.size() - 1, -1, -1): # mạnh nhất cùng môn
 				var t = left[i]
-				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and int(t.pts) < realm_cap(int(t.realm)) + (1 if way == "arts" and t.realm < 2 else 0):
+				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and int(t.pts) < threshold(int(t.realm), way == "arts"):
 					step = {"op": "merge", "t": t.id, "d": d.id}
 					t.pts = mini(VIEN_MAN_PTS, t.pts + d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0))
 					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q_el)

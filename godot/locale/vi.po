@@ -1511,6 +1511,10 @@ msgstr "Giúp đệ tử Luyện Khí Viên Mãn đột phá lên Trúc Cơ."
 msgid "item.ket_dan_dan"
 msgstr "Giúp đệ tử Trúc Cơ Viên Mãn đột phá lên Kết Đan."
 
+#. Đan, bùa, đệ tử · Nguyên Anh Đan
+msgid "item.nguyen_anh_dan"
+msgstr "Giúp đệ tử Kết Đan Viên Mãn đột phá lên Nguyên Anh."
+
 #. Đan, bùa, đệ tử · Cuồng Bạo Đan
 msgid "item.cuong_bao_dan"
 msgstr "Cả đội tăng 30% công trong trận kế tiếp."
@@ -1715,6 +1719,10 @@ msgstr "Trúc Cơ"
 msgid "name.realm.2"
 msgstr "Kết Đan"
 
+#. Tên · Cảnh giới
+msgid "name.realm.3"
+msgstr "Nguyên Anh"
+
 #. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
 msgid "name.realm_short.0"
 msgstr "Luyện Khí"
@@ -1726,6 +1734,10 @@ msgstr "Trúc Cơ"
 #. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
 msgid "name.realm_short.2"
 msgstr "Kết Đan"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.3"
+msgstr "Nguyên Anh"
 
 # ==== Tên · Phẩm chất đệ tử ====
 
@@ -2268,6 +2280,10 @@ msgstr "Trúc Cơ Đan"
 #. Tên · Món / cổ vật
 msgid "name.item.ket_dan_dan"
 msgstr "Kết Đan Đan"
+
+#. Tên · Món / cổ vật
+msgid "name.item.nguyen_anh_dan"
+msgstr "Nguyên Anh Đan"
 
 #. Tên · Món / cổ vật
 msgid "name.item.cuong_bao_dan"

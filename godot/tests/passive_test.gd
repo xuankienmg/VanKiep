@@ -137,6 +137,7 @@ func test_passives() -> void:
 	check(is_equal_approx(Passives.fx_at("kiem.doc_co", 1)[0].rate, 0.20 / 3.0), "fx_at Lv1: xác suất = 1/3 mức Lv3")
 	# kĩ năng không còn cấp riêng: bậc theo cảnh giới (Luyện Khí = Lv3, Trúc Cơ = Lv4, Kết Đan = Lv5), giá trị trong skills bỏ qua
 	check([Passives.realm_lv(0), Passives.realm_lv(1), Passives.realm_lv(2)] == [3, 4, 5], "Bậc bị động theo cảnh giới: 3 / 4 / 5")
+	check(Passives.realm_lv(3) == VK.MAX_LV and Passives.realm_lv(3) == Passives.realm_lv(2), "Nguyên Anh dùng bị động bậc 5 như Kết Đan")
 	var lv3 := {"sect": "kiem", "realm": 0, "skills": {"kiem.doc_co": 1}}
 	var e3: Array = Passives.effects(lv3)
 	check(e3.size() == 1 and e3[0].type == "extra_strike" and is_equal_approx(e3[0].rate, 0.20) and e3[0].src == "kiem.doc_co", "Luyện Khí: hiệu ứng Lv3, gắn id nguồn")

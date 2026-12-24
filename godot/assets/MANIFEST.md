@@ -604,6 +604,7 @@ Hai shader từ `output/tran-phap-demo-v2/demo/` dùng trong `scripts/tran_fx.gd
 
 Prompt: Transparent xianxia RPG inventory sprite atlas, mystical carved jade and antique bronze, light shining inside stones and metal, no paper talismans, chunky highlights, readable at 32px. Center each object in its own square cell, clear gutters, no text, frames or scenery. Match the previous sheet for style.
 
+- shop/nguyen_anh_dan.png — `ket_dan_dan.png` xoay sắc đỏ sẫm sang tím (Pillow, giữ quỹ đạo vàng và alpha); tranh tạm tới khi có tranh riêng.
 - shop/relics.png (3×3) — jade flying sword, golden vajra, lightning lion seal / jade lotus with pink pearl, crystal array, bronze cauldron with purple flame / iron sword token, green jade heart, bagua compass.
 - shop/relics_2.png (4×3) — jade fox, teal banner, bronze armillary sphere, linked coins / steel scales, wing jade, five pearls, incense / mountain shield, ingot bowl, porcelain willow vase, phoenix medallion.
 - shop/relics_3.png (4×3) — alchemy book, crimson jade, lightning bell, map / iron qilin, yin yang disc, sword, golden furnace / pagoda, cosmic bell, axe, empty.

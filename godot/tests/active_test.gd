@@ -76,7 +76,7 @@ func test_data() -> void:
 	print("== Cấp và hồi chiêu")
 	check(is_equal_approx(Actives.power(1), 1.0) and is_equal_approx(Actives.power(5), 1.8), "Sức mạnh Lv1 = 1, Lv5 = 1,8")
 	check(is_equal_approx(Actives.cd("kiem.luu_tinh", 1), 6.0) and is_equal_approx(Actives.cd("kiem.luu_tinh", 5), 4.8), "CD Lv1 = 6s, Lv5 = 4,8s (−5%/cấp)")
-	check(is_equal_approx(Actives.power(9), 2.0) and VK.TK_MAX_LV == 6, "Bậc tối đa 6 (Kết Đan + Thăng Cấp) = ×2")
+	check(is_equal_approx(Actives.power(9), 2.2) and VK.TK_MAX_LV == 7, "Bậc tối đa 7 (Nguyên Anh + Thăng Cấp) = ×2,2")
 	print("== Bậc theo cảnh giới (kĩ năng không còn cấp riêng)")
 	check(Actives.unit_lv({"realm": 0}) == 3 and Actives.unit_lv({"realm": 1}) == 4 and Actives.unit_lv({"realm": 2}) == 5, "Bậc tuyệt kĩ = 3 + cảnh giới")
 	check(Actives.unit_lv({"realm": 2, "tk_up": 1}) == 6 and Actives.unit_lv({"realm": 0, "tk_lv": 5}) == 3, "Thăng Cấp +1 bậc; trường tk_lv cũ bỏ qua")
@@ -1139,6 +1139,16 @@ func test_boons() -> void:
 	go.breakthrough(uo)
 	check(uo.boons.is_empty() and uo.choice.size() == 3 and VK.PASSIVES.has(String(uo.choice[0])), "BOON_ON = false: chỉ bảng chọn Trúc Cơ như cũ")
 	Game.BOON_ON = was
+	var gn = Game.new(27)
+	var na = gn.make_unit("kiem")
+	gn.units.append(na)
+	gn.set_pts(na, Game.NGUYEN_ANH_PTS, true)
+	check(na.realm == 3 and na.boons.map(func(e): return "%s%d" % [e.kind, int(e.realm)]) == ["tk1", "pas1", "tk2", "tk3"], "Lên Nguyên Anh: thêm đúng một lượt tuyệt kĩ")
+	check(Actives.unit_lv(na) == 6 and is_equal_approx(Actives.power(6), 2.0), "Nguyên Anh: tuyệt kĩ bậc 6, ×2,0")
+	na.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 2}]
+	check(not Game.needs_replace(na, "tkb:first_power"), "Có 2 buff: còn ô thứ ba")
+	na.tk_buffs.append({"id": "first_power", "realm": 3})
+	check(Game.needs_replace(na, "tkb:crit"), "Đủ 3 buff: phải thay")
 
 
 ## Ghi máu đầu của các yêu (dummy có thể đổi máu) để đo sát thương.
@@ -1636,23 +1646,23 @@ func test_gd4() -> void:
 	var k = g.make_unit("kiem")
 	g.units.append(k)
 	k.tk = "kiem.dai_canh"
-	k.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}]
-	k.boons = [{"realm": 2, "kind": "tk"}]
+	k.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}, {"id": "first_power", "realm": 2}]
+	k.boons = [{"realm": 3, "kind": "tk"}]
 	var free := ""
 	for b in VK.TK_BUFFS:
-		if b != "lv" and not ["cd", "pow"].has(b) and Actives.buff_ok("kiem.dai_canh", b, 0):
+		if b != "lv" and not ["cd", "pow", "first_power"].has(b) and Actives.buff_ok("kiem.dai_canh", b, 0):
 			free = b
 			break
 	var card := "tkb:" + free
 	k.choice = [card, "tkb:lv", "tks:kiem.luu_tinh"]
-	check(Game.needs_replace(k, card) and not Game.needs_replace(k, "tkb:lv"), "Đủ 2 buff: Tăng lực mới cần thay, Thăng Cấp thì không")
+	check(Game.needs_replace(k, card) and not Game.needs_replace(k, "tkb:lv"), "Đủ 3 buff: Tăng lực mới cần thay, Thăng Cấp thì không")
 	check(Actives.card_text(card, k)[1].contains("thay"), "Chữ thẻ báo phải thay buff cũ")
 	check(not g.pick_boon(k.id, card) and k.choice.size() == 3, "Không nêu buff bị thay: từ chối, không tiêu lượt")
 	var ver := Game.choice_ver(k)
 	check(not g.pick_boon(k.id, card, "pow", ver + 1) and k.choice.size() == 3, "Sai phiên bản bảng: từ chối")
 	check(g.pick_boon(k.id, card, "pow", ver), "Thay Uy Lực bằng buff mới")
 	var ids: Array = Actives.unit_buffs(k)
-	check(ids == ["cd", free] and int(k.tk_buffs[1].realm) == 2, "Buff mới vào chỗ buff cũ, mốc nhận = cảnh giới lượt")
+	check(ids == ["cd", free, "first_power"] and int(k.tk_buffs[1].realm) == 3, "Buff mới vào chỗ buff cũ, mốc nhận = cảnh giới lượt")
 	check(not g.pick_boon(k.id, card, "cd", ver), "Nhấn kép sau khi đã chọn: từ chối")
 	var hits := 0
 	var r := RandomNumberGenerator.new()

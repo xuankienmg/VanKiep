@@ -1511,6 +1511,10 @@ msgstr "Lets a Peak Qi Condensation disciple break through to Foundation Establi
 msgid "item.ket_dan_dan"
 msgstr "Lets a Peak Foundation Establishment disciple break through to Core Formation."
 
+#. Đan, bùa, đệ tử · Nguyên Anh Đan
+msgid "item.nguyen_anh_dan"
+msgstr "Lets a Peak Core Formation disciple break through to Nascent Soul."
+
 #. Đan, bùa, đệ tử · Cuồng Bạo Đan
 msgid "item.cuong_bao_dan"
 msgstr "The team gains 30% ATK in the next battle."
@@ -1715,6 +1719,10 @@ msgstr "Foundation Establishment"
 msgid "name.realm.2"
 msgstr "Core Formation"
 
+#. Tên · Cảnh giới
+msgid "name.realm.3"
+msgstr "Nascent Soul"
+
 #. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
 msgid "name.realm_short.0"
 msgstr "Qi"
@@ -1726,6 +1734,10 @@ msgstr "Foundation"
 #. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
 msgid "name.realm_short.2"
 msgstr "Core"
+
+#. Tên · Cảnh giới · Tên ngắn trên thẻ đội hình
+msgid "name.realm_short.3"
+msgstr "Nascent Soul"
 
 # ==== Tên · Phẩm chất đệ tử ====
 
@@ -2268,6 +2280,10 @@ msgstr "Foundation Pill"
 #. Tên · Món / cổ vật
 msgid "name.item.ket_dan_dan"
 msgstr "Core Formation Pill"
+
+#. Tên · Món / cổ vật
+msgid "name.item.nguyen_anh_dan"
+msgstr "Nascent Soul Pill"
 
 #. Tên · Món / cổ vật
 msgid "name.item.cuong_bao_dan"

@@ -1334,6 +1334,7 @@ const PILL_ART := {
 	"ho_the_dan": preload("res://assets/shop/ho_the_dan.png"),
 	"truc_co_dan": preload("res://assets/shop/truc_co_dan.png"),
 	"ket_dan_dan": preload("res://assets/shop/ket_dan_dan.png"),
+	"nguyen_anh_dan": preload("res://assets/shop/nguyen_anh_dan.png"),
 	"dai_hoi_linh_dan": preload("res://assets/shop/dai_hoi_linh_dan.png"),
 	"cuong_bao_dan_thuong": preload("res://assets/shop/cuong_bao_dan_thuong.png"),
 	"ho_the_dan_thuong": preload("res://assets/shop/ho_the_dan_thuong.png"),

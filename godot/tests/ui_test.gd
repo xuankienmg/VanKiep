@@ -314,8 +314,8 @@ func _init() -> void:
 	check(PlayUI.next_realm_text({"realm": 0, "pts": Game.TRUC_CO_PTS}) == "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ", "Luyện Khí Viên Mãn")
 	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.TRUC_CO_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.KET_DAN_PTS - Game.TRUC_CO_PTS), "Trúc Cơ")
 	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.KET_DAN_PTS}) == "Viên Mãn: dùng Kết Đan Đan để đột phá Kết Đan", "Trúc Cơ Viên Mãn")
-	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.VIEN_MAN_PTS - Game.KET_DAN_PTS), "Kết Đan")
-	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.VIEN_MAN_PTS}) == "đã tới trần tu vi", "Kết Đan Viên Mãn")
+	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.NGUYEN_ANH_PTS - Game.KET_DAN_PTS), "Kết Đan")
+	check(PlayUI.next_realm_text({"realm": 3, "pts": Game.VIEN_MAN_PTS}) == "đã tới trần tu vi", "Nguyên Anh Viên Mãn")
 
 	print("== Tooltip đệ tử")
 	var gt = Game.new(1)
@@ -328,7 +328,7 @@ func _init() -> void:
 	gt.shop.bag.clear()
 	gt.breakthrough(ut)
 	check(PlayUI.realm_badge(gt, ut) == Color.TRANSPARENT, "Ẩn badge sau khi đột phá")
-	check(PlayUI.realm_badge(gt, {"realm": 2, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
+	check(PlayUI.realm_badge(gt, {"realm": 3, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
 	var tip: Array = PlayUI.unit_tip(gt, ut)
 	check(tip.size() >= 4 and tip[0].begins_with(VK.sect_name(ut.sect)) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
@@ -349,7 +349,7 @@ func _init() -> void:
 		TranslationServer.set_locale(lang)
 		for sect in VK.SECT_KEYS:
 			var uw: Dictionary = um.duplicate(true)
-			uw.merge({"sect": sect, "q": 3, "pts": Game.VIEN_MAN_PTS, "realm": 2}, true)
+			uw.merge({"sect": sect, "q": 3, "pts": Game.VIEN_MAN_PTS, "realm": 3}, true)
 			var sz := preload("res://scripts/ui/unit_tip.gd").size_of(PlayUI.unit_card(gt, uw))
 			check(sz.x <= 420.0 and sz.y <= 330.0, "Thẻ trên sân gọn: %s %s %s" % [lang, sect, sz])
 	TranslationServer.set_locale("vi")
