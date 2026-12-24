@@ -8,6 +8,7 @@ const Shop = preload("res://scripts/shop.gd")
 const Relics = preload("res://scripts/relics.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Actives = preload("res://scripts/actives.gd")
+const Routes = preload("res://scripts/routes.gd")
 
 var seed_val := 0
 var rng := RandomNumberGenerator.new() # luồng ngẫu nhiên riêng của Tông Môn Chiêu Mộ
@@ -24,6 +25,8 @@ var encounter := {}
 var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt kĩ khi đột phá: không làm lệch tk_rng (chiêu mộ)
 ## Thẻ đột phá (Boon, spec 2026-12-16-bi-dong-ba-canh-gioi-v2): false = hành vi cũ (chỉ bảng chọn Trúc Cơ), dùng làm đối chứng khi đo.
 static var BOON_ON := true
+## Ngã rẽ lộ trình (núm cho test: false = mọi ván đi theo VK.WAVES).
+static var ROUTES_ON := true
 const Formations = preload("res://scripts/formations.gd")
 var heir_id := -1
 var formation_focus := ""
@@ -150,7 +153,11 @@ static var MAX_UNITS_CAP := 10
 var nid := 1
 var sel := -1
 var log_lines: Array = []
-var phase := "prep" # prep | battle | end
+var phase := "prep" # prep | battle | relic_pick | route_pick | end
+## Đợt của ván này: VK.WAVES, các đợt của chặng thay theo đường đã chọn.
+var waves: Array = VK.WAVES.duplicate(true)
+var route_offer: Array = [] # id đường đang chờ chọn (pha "route_pick"); rỗng = không có ngã rẽ
+var routes_taken := {} # chỉ số chặng → id đường
 var result := ""
 var first_merge_used := false
 var leak_block_used := false
@@ -1545,9 +1552,33 @@ func over_cap_ids() -> Array:
 	return ids.slice(ids.size() - n)
 
 
+## Tới đầu một chặng chưa chọn đường thì mở ngã rẽ. Người gọi tự đặt phase = next_phase().
+func offer_route() -> void:
+	var leg := Routes.leg_at(wave)
+	route_offer = Routes.options(leg) if ROUTES_ON and not routes_taken.has(leg) else []
+
+
+## Pha kế trong lúc chuẩn bị: nhận thưởng cổ vật → chọn đường → chuẩn bị.
+func next_phase() -> String:
+	if not shop.relic_offer.is_empty():
+		return "relic_pick"
+	return "route_pick" if not route_offer.is_empty() else "prep"
+
+
+func pick_route(id: String) -> bool:
+	if phase != "route_pick" or not route_offer.has(id):
+		return false
+	waves = Routes.with_route(waves, id)
+	routes_taken[Routes.leg_of(id)] = id
+	route_offer = []
+	phase = next_phase()
+	add_log(Txt.t("log.route", {"route": Routes.title(id)}))
+	return true
+
+
 ## Vào trận được khi: đang chuẩn bị, không còn bảng chọn chờ, không vượt giới hạn đệ tử.
 func can_begin_battle() -> bool:
-	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0 and shop.relic_offer.is_empty()
+	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0 and shop.relic_offer.is_empty() and route_offer.is_empty()
 
 
 ## Kế hoạch "Tự sắp xếp" để về đúng giới hạn: mỗi bước {"op": "merge", "t", "d"} hoặc {"op": "tan", "id"}.
@@ -1624,7 +1655,7 @@ func choose_relic(id: String, ver := -1) -> bool:
 		return false
 	if not shop.choose_relic(id):
 		return false
-	phase = "prep"
+	phase = next_phase()
 	add_log(Txt.t("log.boss_relic", {"item": shop.item_name(id)}))
 	return true
 
@@ -1854,4 +1885,5 @@ func finish_wave(res: String) -> void:
 		shop.roll_relic_offer(3 + (1 if bool(mods.get("boss_free_rare", false)) else 0)) # thưởng boss: chọn 1 cổ vật (Vạn Bảo Lâu +1 lựa chọn)
 	shop.need_pills = needed_pills()
 	shop.on_wave_end()
-	phase = "prep" if shop.relic_offer.is_empty() else "relic_pick"
+	offer_route()
+	phase = next_phase()

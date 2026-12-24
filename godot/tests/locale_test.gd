@@ -9,6 +9,7 @@ const Shop = preload("res://scripts/shop.gd")
 const Meta = preload("res://scripts/meta.gd")
 const Paths = preload("res://scripts/paths.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Routes = preload("res://scripts/routes.gd")
 const DIR := "res://locale/"
 ## Nhóm khoá mà chuỗi trong mã nguồn phải có câu tương ứng.
 const GROUPS := ["fmt", "passive", "skill", "relic_tip", "trial", "enemy", "ui", "log", "merge", "fx", "stat", "name"]
@@ -77,11 +78,13 @@ func _init() -> void:
 		used["name.region." + id] = "tên nhánh"
 		if id != "goc": used["tree_region." + id] = "nhánh cây"
 	var formations := RegEx.create_from_string("_join\\(groups, *\"(\\w+)\"").search_all(FileAccess.get_file_as_string("res://scripts/formations.gd")).map(func(m): return m.get_string(1))
+	var route_ids: Array = Routes.options(0) + Routes.options(1)
 	var names := {
 		"item": Shop.items(), "pair": Shop.Relics.pairs(), "sect": VK.SECT, "sect_short": VK.SECT, "skill": VK.ACTIVES, "hoa": VK.TK_HOA,
 		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,
 		"formation": formations, "boss_skill": Battle.S2, "boss_variant": range(3), "boss_title": VK.ENEMY.keys().filter(func(k): return VK.is_boss(k)),
-		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size())}
+		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size()),
+		"route": route_ids}
 	for g in names:
 		for id in names[g]: used["name.%s.%s" % [g, id]] = "tên"
 	for k in used:

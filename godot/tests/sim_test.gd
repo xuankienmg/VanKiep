@@ -670,6 +670,7 @@ func test_relic_battle() -> void:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)

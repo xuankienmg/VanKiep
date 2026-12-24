@@ -2643,6 +2643,24 @@ msgstr "Phong Lôi Trận"
 msgid "name.formation.swords"
 msgstr "Kiếm Trận"
 
+# ==== Tên · Đường ====
+
+#. Tên · Đường
+msgid "name.route.phong_lam"
+msgstr "Phong Lâm"
+
+#. Tên · Đường
+msgid "name.route.thach_coc"
+msgstr "Thạch Cốc"
+
+#. Tên · Đường
+msgid "name.route.hac_nha_linh"
+msgstr "Hắc Nha Lĩnh"
+
+#. Tên · Đường
+msgid "name.route.u_minh_dam"
+msgstr "U Minh Đàm"
+
 # ==== Tên · Nhánh cây ====
 
 #. Tên · Nhánh cây
@@ -5242,6 +5260,10 @@ msgstr "{sect} bỏ {buff}."
 #. Nhật ký
 msgid "log.got_buff"
 msgstr "{sect} nhận {buff} cho {skill}."
+
+#. Nhật ký
+msgid "log.route"
+msgstr "Chọn đường: {route}."
 
 #. Nhật ký
 msgid "log.boss_relic"

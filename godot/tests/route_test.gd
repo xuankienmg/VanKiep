@@ -3,6 +3,7 @@ extends SceneTree
 ## Chạy: godot --headless --path godot -s res://tests/route_test.gd
 
 const VK = preload("res://scripts/data.gd")
+const Game = preload("res://scripts/game.gd")
 const Routes = preload("res://scripts/routes.gd")
 
 var fails := 0
@@ -19,6 +20,7 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	TranslationServer.set_locale("vi")
 	test_data()
+	test_pick()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -57,3 +59,42 @@ func test_data() -> void:
 					old += VK.group_count(g, w) * float(VK.ENEMY[g[0]].hp)
 				check(absf(hp / old - 1.0) <= 0.1, "%s đợt %d: máu %d so với %d, lệch quá 10%%" % [id, w, hp, old])
 	check(VK.WAVES == base, "VK.WAVES không bị sửa")
+
+
+## Ván đứng ở ngã rẽ trước đợt w (3 hoặc 6).
+func at_fork(w: int, mods := {}, s := 7):
+	var g = Game.new(s, mods)
+	g.wave = w - 1
+	g.finish_wave("win")
+	return g
+
+
+func test_pick() -> void:
+	print("== Chọn đường")
+	var g = Game.new(7)
+	check(g.waves == VK.WAVES and g.phase == "prep", "Đầu ván: đợt gốc, không có ngã rẽ")
+	g = at_fork(3)
+	check(g.wave == 3 and g.phase == "route_pick" and g.route_offer == ["phong_lam", "thach_coc"], "Thắng đợt 2 thì tới ngã rẽ")
+	var stones: int = g.stones
+	check(not g.can_begin_battle(), "Chưa chọn thì không vào trận")
+	g.spin()
+	check(g.stones == stones and g.units.is_empty(), "Chưa chọn thì không chiêu mộ")
+	g.shop.slots = [{"id": "hoi_linh_dan", "sect": "", "sold": false, "free": false}]
+	check(not g.shop.can_buy(g, 0), "Chưa chọn thì không mua")
+	check(not g.pick_route("khong_co") and not g.pick_route("u_minh_dam"), "Từ chối đường lạ và đường của chặng khác")
+	check(g.pick_route("thach_coc") and g.phase == "prep" and g.can_begin_battle(), "Chọn xong về pha chuẩn bị")
+	check(not g.pick_route("phong_lam") and g.routes_taken == {0: "thach_coc"}, "Nhấn kép không đổi đường")
+	check(g.waves[2] == [["quy", 2], ["lang", 1, 1]] and g.waves[5] == VK.WAVES[5], "Chỉ thay đợt của chặng")
+	check(Game.new(8).waves == VK.WAVES, "Ván khác vẫn là đợt gốc")
+	g.recruit("the")
+	var b = g.begin_battle()
+	check(b.q.size() == 4 and b.q.filter(func(s): return s.type == "quy").size() == 3, "Trận ra đúng yêu của đường")
+	var h = at_fork(3)
+	h.pick_route("thach_coc")
+	check(h.begin_battle().q == b.q, "Cùng seed, cùng đường: cùng hàng đợi yêu")
+	g.veins = 9
+	g.finish_wave("lose")
+	check(g.wave == 3 and g.phase == "prep" and g.waves[2][0][0] == "quy", "Thua: đánh lại, giữ đường")
+	Game.ROUTES_ON = false
+	check(at_fork(3).phase == "prep", "Tắt núm thì không có ngã rẽ")
+	Game.ROUTES_ON = true

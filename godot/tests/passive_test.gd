@@ -73,6 +73,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	Game.BOON_ON = false # bảng chọn Trúc Cơ kiểu cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd

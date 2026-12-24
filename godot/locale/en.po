@@ -2643,6 +2643,24 @@ msgstr "Wind and Thunder Formation"
 msgid "name.formation.swords"
 msgstr "Sword Formation"
 
+# ==== Tên · Đường ====
+
+#. Tên · Đường
+msgid "name.route.phong_lam"
+msgstr "Gale Woods"
+
+#. Tên · Đường
+msgid "name.route.thach_coc"
+msgstr "Stone Vale"
+
+#. Tên · Đường
+msgid "name.route.hac_nha_linh"
+msgstr "Black Crow Ridge"
+
+#. Tên · Đường
+msgid "name.route.u_minh_dam"
+msgstr "Netherworld Mere"
+
 # ==== Tên · Nhánh cây ====
 
 #. Tên · Nhánh cây
@@ -5242,6 +5260,10 @@ msgstr "{sect} dropped {buff}."
 #. Nhật ký
 msgid "log.got_buff"
 msgstr "{sect} gained {buff} for {skill}."
+
+#. Nhật ký
+msgid "log.route"
+msgstr "Road chosen: {route}."
 
 #. Nhật ký
 msgid "log.boss_relic"
