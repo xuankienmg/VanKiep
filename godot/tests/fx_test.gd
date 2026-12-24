@@ -105,6 +105,10 @@ func _init() -> void:
 		check(YeuFx.body_pose(kind, 0.0).size() == 5, "Tư thế boss %s đủ 5 giá trị" % kind)
 	for t in VK.ENEMY:
 		check(YeuFx.ATK.has(t), "Loài yêu %s có đánh thường Yêu Thú" % t)
+	check([YeuFx.ATK.anh_bao, YeuFx.ATK.chu_mau, YeuFx.ATK.u_minh_loc, YeuFx.ATK.nhen_con] == [9, 10, 11, 12], "Bốn loài mới có mã đòn riêng")
+	check(YeuFx.ATK_COL.size() == 13 and YeuFx.ATK_W.size() == 13 and YeuFx.SH_KIND.size() == 13, "Bảng màu / khung / shader đủ 13 mã đòn")
+	for kd in YeuFx.RANGED:
+		check(YeuFx.MUZZLE.has(kd), "Mã %d bắn xa có điểm phát" % kd)
 	for kind in ["claw", "enemy_bolt"]:
 		check(not is_nan(YeuFx.u_of({"kind": kind, "life": 0.3, "max": 0.5})), "Đánh thường yêu %s có nhịp vẽ" % kind)
 	print("== Sprite sheet đòn đánh")

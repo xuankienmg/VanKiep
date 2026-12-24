@@ -54,7 +54,7 @@ func test_enemy_no_jump() -> void:
 	var edge_seen := false
 	var sects := ["the", "dan", "kiem", "loi", "the", "the", "dan"]
 	for sd in [0, 4, 7]:
-		for w in [10, 20, 30]:
+		for w in [10, 20, 23, 30]:
 			var g = Game.new(500 + sd)
 			g.wave = w
 			g.veins = 99
@@ -80,7 +80,8 @@ func test_enemy_no_jump() -> void:
 					if not e.alive:
 						continue
 					var k := int(e.ord)
-					if last.has(k):
+					var air: bool = int(e.leap) == 2 or int(e.leap_n) == b.n - 1 # Ảnh Báo đang bay / vừa đáp ở bước này
+					if last.has(k) and not air:
 						var over: float = float(last[k]) - float(e.pos) - (float(e.sp) * Battle.DT + Battle.KEEP_GAP_STEP + Battle.SEP_STEP + 0.1)
 						if over > worst:
 							worst = over
@@ -175,6 +176,12 @@ func test_30_dot_boss() -> void:
 			check(int(clip.get("n", 0)) >= 24 and float(clip.get("fps", 0)) >= 42, "%s đủ khung %s" % [species, action])
 			if VK.is_boss(species):
 				check(clip.get("cols") == 5 and clip.get("n") == 25, "%s lưới shader %s" % [species, action])
+	for species in ["anh_bao", "chu_mau", "u_minh_loc"]: # nhen_con chưa có ảnh riêng: mượn Chu Mẫu qua "alt"
+		var acts := ["idle", "walk", "strike"]
+		if species == "anh_bao":
+			acts.append("scratch")
+		for action in acts:
+			check(not VK.anim(VK.enemy_tex(species), action).is_empty(), "%s có hoạt ảnh %s" % [species, action])
 	check(VK.tex(VK.enemy_tex("lang_vuong")) != null and VK.tex(VK.enemy_tex("huyen_quy")) != null, "Boss luôn có sprite (thiếu thì dùng sprite cùng loài)")
 
 	# tăng sức theo đợt

@@ -195,6 +195,16 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
 		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
+	if battle != null: # nhện con Chu Mẫu gọi thêm: không có trong VK.WAVES, count = số đang sống
+		var called := {}
+		for e in battle.enemies:
+			if e.alive and int(e.get("mom", -1)) >= 0:
+				var k := "%s|%s" % [e.type, e.el]
+				if not called.has(k):
+					called[k] = {"type": e.type, "el": e.el, "count": 0, "alive": 0, "boss": false, "name": VK.enemy_name(e.type), "phase": 0, "called": true}
+				called[k].count += 1
+				called[k].alive += 1
+		out.append_array(called.values())
 	return out
 
 

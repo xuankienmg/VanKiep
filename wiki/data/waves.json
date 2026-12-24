@@ -105,7 +105,15 @@
           "type": "ho",
           "name": "Phong hồ",
           "el": "Hỏa",
-          "n": 6,
+          "n": 5,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "anh_bao",
+          "name": "Ảnh Báo",
+          "el": "Mộc",
+          "n": 2,
           "phase": 1,
           "boss": false
         }
@@ -145,7 +153,15 @@
           "type": "ngoc_quy",
           "name": "Ngọc Quy",
           "el": "Mộc",
-          "n": 6,
+          "n": 4,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "u_minh_loc",
+          "name": "U Minh Lộc",
+          "el": "Thủy",
+          "n": 1,
           "phase": 0,
           "boss": false
         },
@@ -153,7 +169,7 @@
           "type": "lang",
           "name": "Yêu lang",
           "el": "Hỏa",
-          "n": 8,
+          "n": 6,
           "phase": 1,
           "boss": false
         }
@@ -209,7 +225,15 @@
           "type": "kim_ho",
           "name": "Kim Hồ",
           "el": "Kim",
-          "n": 9,
+          "n": 7,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "anh_bao",
+          "name": "Ảnh Báo",
+          "el": "Kim",
+          "n": 2,
           "phase": 1,
           "boss": false
         }
@@ -265,16 +289,16 @@
           "type": "quy",
           "name": "Thạch quy",
           "el": "Thủy",
-          "n": 8,
+          "n": 5,
           "phase": 0,
           "boss": false
         },
         {
-          "type": "nha",
-          "name": "Hắc Nha",
+          "type": "chu_mau",
+          "name": "Chu Mẫu",
           "el": "Thổ",
-          "n": 5,
-          "phase": 1,
+          "n": 1,
+          "phase": 0,
           "boss": false
         }
       ],
@@ -326,11 +350,11 @@
           "boss": false
         },
         {
-          "type": "thi",
-          "name": "Bạo Thi",
-          "el": "Hỏa",
-          "n": 6,
-          "phase": 1,
+          "type": "u_minh_loc",
+          "name": "U Minh Lộc",
+          "el": "Thổ",
+          "n": 1,
+          "phase": 0,
           "boss": false
         }
       ],
@@ -409,7 +433,7 @@
           "type": "ho",
           "name": "Phong hồ",
           "el": "Mộc",
-          "n": 23,
+          "n": 20,
           "phase": 0,
           "boss": false
         },
@@ -418,6 +442,14 @@
           "name": "Ngọc Quy",
           "el": "Thổ",
           "n": 10,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "anh_bao",
+          "name": "Ảnh Báo",
+          "el": "Mộc",
+          "n": 3,
           "phase": 1,
           "boss": false
         }
@@ -465,7 +497,15 @@
           "type": "nha",
           "name": "Hắc Nha",
           "el": "Kim",
-          "n": 14,
+          "n": 11,
+          "phase": 0,
+          "boss": false
+        },
+        {
+          "type": "u_minh_loc",
+          "name": "U Minh Lộc",
+          "el": "Thổ",
+          "n": 1,
           "phase": 0,
           "boss": false
         }
@@ -558,11 +598,11 @@
           "boss": false
         },
         {
-          "type": "thi",
-          "name": "Bạo Thi",
+          "type": "chu_mau",
+          "name": "Chu Mẫu",
           "el": "Thủy",
-          "n": 8,
-          "phase": 1,
+          "n": 1,
+          "phase": 0,
           "boss": false
         }
       ],
@@ -609,7 +649,7 @@
           "type": "tu_lang",
           "name": "Tử Lang",
           "el": "Hỏa",
-          "n": 30,
+          "n": 26,
           "phase": 0,
           "boss": false
         },
@@ -618,6 +658,14 @@
           "name": "Hắc Nha",
           "el": "Kim",
           "n": 17,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "anh_bao",
+          "name": "Ảnh Báo",
+          "el": "Kim",
+          "n": 4,
           "phase": 1,
           "boss": false
         }
@@ -678,11 +726,11 @@
           "boss": false
         },
         {
-          "type": "nha",
-          "name": "Hắc Nha",
-          "el": "Hỏa",
-          "n": 14,
-          "phase": 1,
+          "type": "u_minh_loc",
+          "name": "U Minh Lộc",
+          "el": "Thủy",
+          "n": 1,
+          "phase": 0,
           "boss": false
         }
       ],
@@ -697,7 +745,7 @@
           "type": "tu_lang",
           "name": "Tử Lang",
           "el": "Kim",
-          "n": 33,
+          "n": 29,
           "phase": 0,
           "boss": false
         },
@@ -706,6 +754,14 @@
           "name": "Bạo Thi",
           "el": "Thủy",
           "n": 19,
+          "phase": 1,
+          "boss": false
+        },
+        {
+          "type": "anh_bao",
+          "name": "Ảnh Báo",
+          "el": "Thủy",
+          "n": 5,
           "phase": 1,
           "boss": false
         }
@@ -766,11 +822,11 @@
           "boss": false
         },
         {
-          "type": "thi",
-          "name": "Bạo Thi",
-          "el": "Kim",
-          "n": 15,
-          "phase": 1,
+          "type": "chu_mau",
+          "name": "Chu Mẫu",
+          "el": "Thủy",
+          "n": 2,
+          "phase": 0,
           "boss": false
         }
       ],

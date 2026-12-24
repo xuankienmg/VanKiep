@@ -615,3 +615,18 @@ ID và vùng cắt theo thứ tự hàng trong UiPlay.RELIC_ICONS.
 ## Giao diện Trận đồ sơn thủy (2026-12-23)
 
 `ui/tran_do/*.svg`: 12 tấm tự vẽ bằng mã (khung đồng, viền gấm, mây, vạch ngăn, ô túi, phướn, tua, trục cuộn, vòng khắc, trận đồ, dải núi), không dùng công cụ sinh ảnh. Nguồn: khối `VE` và `#hill` trong `design/tran-do/nguon.html`; xuất lại bằng `node tools/export_ui_skin.mjs`. Cỡ file gấp đôi cỡ vẽ.
+
+## Yêu mới 2026-12-24 — Ảnh Báo, Chu Mẫu, U Minh Lộc
+
+Sinh bằng Magnific (2026-12-24), gốc và bản tách nền ở `output/2026-12-24_yeu_moi/`. Ảnh tĩnh và sheet xuất bằng `python tools/anim_tinh_anh.py` (xem `docs/sprite-dong.md`).
+
+| Tệp | Kích thước | Mô tả | Nguồn |
+|---|---|---|---|
+| enemies_chibi/anh_bao.png | 192×192 | Ảnh Báo — báo yêu | `anh_bao_goc_lon.png` |
+| enemies_chibi/chu_mau.png | 320×320 | Chu Mẫu — nhện yêu to; xoá một mẩu chân thừa giữa thân (`ERASE`) | `chu_mau_goc_lon.png` |
+| enemies_chibi/u_minh_loc.png | 320×320 | U Minh Lộc — hươu yêu; dựng lại chân từ `goc/loc_4.png` bằng `dung_u_minh_loc.py` | `u_minh_loc_goc_lon.png` |
+| anim/{anh_bao,chu_mau,u_minh_loc}_idle.png | 24 khung, 12 fps, lưới 5×5, canvas = ảnh chibi | Biến dạng lưới | từ ảnh chibi |
+| anim/{anh_bao,chu_mau,u_minh_loc}_walk.png | 32 khung, 48 fps, lưới 6×6 | Biến dạng lưới | từ ảnh chibi |
+| anim/{anh_bao,chu_mau,u_minh_loc}_strike.png, anh_bao_scratch.png | 24 khung, 54 fps, lưới 5×5, không lặp | Lấy đà → vồ → thu về | từ ảnh chibi |
+
+Nhện con (`nhen_con`) chưa có ảnh riêng, mượn ảnh Chu Mẫu thu nhỏ qua `"alt"`.

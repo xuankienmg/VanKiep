@@ -747,6 +747,22 @@ msgstr "Fast demon corpse; explodes when slain, dealing 200% ATK to every discip
 msgid "enemy.vu"
 msgstr "Demon shaman that stays behind (range 2.2); every 4s heals demons around it (2.5-tile radius) for 12% of max HP. Each demon can be healed only once every 4s."
 
+#. Yêu thú · Ảnh Báo
+msgid "enemy.anh_bao"
+msgstr "Near your team it crouches for 0.5s, then leaps over the front line onto the rearmost disciple (150% ATK) and keeps attacking them. Each leaps once; a stun, taunt or confinement before it leaps cancels the leap. Basic attack: Twin Shadow Claws, two strikes."
+
+#. Yêu thú · Chu Mẫu
+msgid "enemy.chu_mau"
+msgstr "Elite that stays at range. Every 6s it calls 2 spiderlings up into the middle of your formation, up to 4 alive per mother. A stun during the call cancels it. Spiderlings survive their mother. Basic attack: Binding Silk, -15% attack speed for 2s."
+
+#. Yêu thú · U Minh Lộc
+msgid "enemy.u_minh_loc"
+msgstr "Elite that stays at range. Every 8s it lays the Netherworld Array in the middle of your formation: disciples inside recharge their ultimate 40% slower. A stun suspends the array, killing it breaks the array. Basic attack: Nether Flame, delays a recharging ultimate by 0.3s."
+
+#. Yêu thú · Nhện con
+msgid "enemy.nhen_con"
+msgstr "Called by the Spider Matriarch. Basic attack: Venom Fang, poison for 20% ATK per second over 2s."
+
 #. Yêu thú · Lang Vương
 msgid "enemy.lang_vuong"
 msgstr "BOSS · Resists 50% of all debuffs. Blood Claw (5s cooldown): pounces for 250% ATK on the target and disciples right beside it (≤ 0.8). Blood Wolf Ray (≤ 50% HP, 4s cooldown): charges for 1.4s, then sweeps a beam across the field for 200% ATK to every disciple ahead within 0.9 of its lane."
@@ -2544,6 +2560,22 @@ msgstr "Exploding Corpse"
 #. Tên · Yêu
 msgid "name.enemy.vu"
 msgstr "Demon Shaman"
+
+#. Tên · Yêu
+msgid "name.enemy.anh_bao"
+msgstr "Shadow Leopard"
+
+#. Tên · Yêu
+msgid "name.enemy.chu_mau"
+msgstr "Spider Matriarch"
+
+#. Tên · Yêu
+msgid "name.enemy.u_minh_loc"
+msgstr "Netherworld Stag"
+
+#. Tên · Yêu
+msgid "name.enemy.nhen_con"
+msgstr "Spiderling"
 
 #. Tên · Yêu
 msgid "name.enemy.lang_vuong"
@@ -4463,7 +4495,7 @@ msgstr "{el} Root"
 
 #. Cảnh Thiên Kiêu
 msgid "ui.reveal.title"
-msgstr "GOLDEN CROW DESCENDS"
+msgstr "A MIGHTY ONE REBORN"
 
 #. Cảnh Thiên Kiêu
 msgid "ui.reveal.quality"
@@ -5116,6 +5148,18 @@ msgstr "Lost wave {wave} (losing streak {streak}), {veins} spirit veins left: +{
 #. Nhật ký trận
 msgid "log.boss_summon"
 msgstr "{enemy} summons 9 fox cubs."
+
+#. Nhật ký trận
+msgid "log.chu_mau_brood"
+msgstr "{enemy} calls spiderlings up into your formation."
+
+#. Nhật ký trận
+msgid "log.minh_tran"
+msgstr "{enemy} lays the Netherworld Array."
+
+#. Nhật ký trận
+msgid "log.anh_leap"
+msgstr "{enemy} leaps behind your formation."
 
 #. Nhật ký trận
 msgid "log.boss_shell"

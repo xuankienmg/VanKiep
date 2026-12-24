@@ -180,12 +180,10 @@
     "waves": [
       6,
       8,
-      11,
       15,
       18,
       20,
       23,
-      25,
       28,
       30
     ],
@@ -204,13 +202,10 @@
     "desc": "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi đệ tử trong bán kính 1.",
     "waves": [
       12,
-      13,
       15,
       17,
-      21,
       24,
-      26,
-      28
+      26
     ],
     "img": "img/enemies/thi.png"
   },
@@ -234,6 +229,77 @@
       29
     ],
     "img": "img/enemies/vu.png"
+  },
+  {
+    "id": "anh_bao",
+    "name": "Ảnh Báo",
+    "boss": false,
+    "role": "Nhanh",
+    "hp": 14.0,
+    "dmg": 5.0,
+    "aspd": 1.1,
+    "range": 0.8,
+    "speed": 2.2,
+    "desc": "Tới gần đội thì thu mình 0,5 giây rồi nhảy qua hàng trước, vồ người đứng sau cùng (150% công) và bám đánh người đó. Mỗi con nhảy một lần; choáng, khiêu khích hoặc giam giữ trước khi nhảy thì nó mất lượt nhảy. Đòn thường: Song Ảnh Trảo, hai nhát.",
+    "waves": [
+      5,
+      9,
+      16,
+      23,
+      26
+    ],
+    "img": "img/enemies/anh_bao.png"
+  },
+  {
+    "id": "chu_mau",
+    "name": "Chu Mẫu",
+    "boss": false,
+    "role": "Hỗ trợ",
+    "hp": 130.0,
+    "dmg": 5.0,
+    "aspd": 0.5,
+    "range": 3.0,
+    "speed": 0.6,
+    "desc": "Tinh anh, đứng xa. Cứ 6 giây gọi 2 nhện con chui lên giữa đội hình, tối đa 4 con còn sống mỗi mẹ. Làm choáng lúc đang gọi thì hủy lượt. Mẹ chết, nhện con vẫn sống. Đòn thường: Triền Ti, giảm 15% tốc đánh trong 2 giây.",
+    "waves": [
+      11,
+      21,
+      28
+    ],
+    "img": "img/enemies/chu_mau.png"
+  },
+  {
+    "id": "u_minh_loc",
+    "name": "U Minh Lộc",
+    "boss": false,
+    "role": "Hỗ trợ",
+    "hp": 100.0,
+    "dmg": 4.0,
+    "aspd": 0.5,
+    "range": 2.8,
+    "speed": 0.7,
+    "desc": "Tinh anh, đứng xa. Cứ 8 giây lập trận U Minh Tỏa Linh giữa đội hình: đệ tử trong trận hồi tuyệt kĩ chậm hơn 40%. Làm choáng thì trận tắt tạm, hạ nó thì trận tan. Đòn thường: U Hỏa, lùi tuyệt kĩ đang hồi 0,3 giây.",
+    "waves": [
+      7,
+      13,
+      18,
+      25
+    ],
+    "img": "img/enemies/u_minh_loc.png"
+  },
+  {
+    "id": "nhen_con",
+    "name": "Nhện con",
+    "boss": false,
+    "role": "Chủ lực",
+    "hp": 5.0,
+    "dmg": 2.0,
+    "aspd": 1.0,
+    "range": 0.8,
+    "speed": 1.8,
+    "desc": "Do Chu Mẫu gọi lên. Đòn thường: Độc Nha, gây độc 20% công mỗi giây trong 2 giây.",
+    "waves": [],
+    "img": "img/enemies/nhen_con.png"
   },
   {
     "id": "lang_vuong",

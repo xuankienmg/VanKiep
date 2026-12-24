@@ -16,6 +16,15 @@ Các lệnh khác:
 
 Đầu ra: `godot/assets/anim/<tên file chibi>_idle.png/.json/.tres` (cùng canvas với ảnh chibi) + `output/anim_preview/*.gif`; `VK.idle_anim` / `battle_view.sprite()` tự phát nếu có, thiếu thì vẽ ảnh tĩnh. Sau khi thêm sheet chạy `godot --headless --path godot --import`.
 
+## Yêu mới 2026-12-24 — `tools/anim_tinh_anh.py`
+
+`PYTHONIOENCODING=utf-8 python tools/anim_tinh_anh.py [anh_bao chu_mau u_minh_loc nhen_con]` (từ thư mục gốc, chỉ cần Pillow; bỏ tên = mọi loài đã có ảnh gốc). Trên Windows thiếu `PYTHONIOENCODING=utf-8` thì lỗi khi in chữ tiếng Việt.
+
+- Nguồn `output/2026-12-24_yeu_moi/<tên>_goc_lon.png` (nền trong suốt, mặt quay trái) → ảnh tĩnh `enemies_chibi/<tên>.png` (vừa 88% khung, chân ở 92%) + sheet `anim/<tên>_idle` (24 khung, 12 fps), `_walk` (32 khung, 48 fps), `_strike` (24 khung, 54 fps, không lặp); Ảnh Báo và nhện con thêm `_scratch`.
+- Dùng lại biến dạng lưới của `make_anim.py`; vồ/cào là `strike_offset` (lùi lấy đà → vồ → thu về) với biên độ `STRIKE` / `SCRATCH`.
+- Chỉnh theo loài: `SPEC` (cạnh khung, tỉ lệ vùng chân, có scratch), `ERASE` (xoá mẩu thừa trên ảnh gốc), `WALK_SPINE` (trục chia chân trước/sau khi trục tự dò rơi trúng bàn chân), `STRIKE_OF` (giảm biên độ khi hình gần kín khung).
+- Chạy lại sẽ ghi đè ảnh tĩnh và sheet; xong thì `--import`. Nhện con chưa có ảnh gốc nên đang mượn ảnh Chu Mẫu (`"alt"`).
+
 ## Rối xương đệ tử (đang dùng trong trận, 2026-12-23)
 
 Đệ tử 7 môn không còn dùng ảnh tĩnh + shader (`battle_view.D25_IDLE`) hay sheet `*_attack`/`*_step` mà vẽ bằng **rối xương**: `godot/scripts/cutout_rig.gd` + cấu hình `godot/data/rigs/<tên ảnh>.json`.

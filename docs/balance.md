@@ -433,3 +433,19 @@ Theo yêu cầu: `Battle.ENEMY_HP_MULT` 3,8 → 4,0 (khoảng +5% máu mọi yê
 | Có phẩm, cây đầy | 63,3% → 65,0% | 62,8 → 63,3 | 29,5 → 29,5 | 0,75 → 0,70 |
 
 +5% máu không đổi tỉ lệ thắng trong sai số (khoảng ±12 điểm). So mục tiêu mới ~0% / ~60%: cây đầy đạt, cây trống cao hơn 40 điểm; khoảng cách hiện 25 điểm, cần ~60.
+
+### Yêu mới: Ảnh Báo, Chu Mẫu, U Minh Lộc (2026-12-24, chưa đo)
+
+Thêm ba loài ép người chơi giữ hàng sau và giữa đội (luật và núm ở `scripts/yeu_skills.gd`): Ảnh Báo (máu 14) nhảy ra sau lưng người đứng sau cùng, cú vồ 150% công; Chu Mẫu (130) mỗi 6 s gọi 2 nhện con (máu 5) giữa đội, tối đa 4 con sống; U Minh Lộc (100) lập trận bán kính 1,8, tuyệt kĩ trong trận hồi chậm 40%. Chu Mẫu và U Minh Lộc khai `"fixed"`: số lượng không nhân theo đợt / yêu triều. Thua trận thì nhện con không trừ linh mạch.
+
+Đổi 12 đợt trong `VK.WAVES`: 5, 7, 9, 11, 13, 16, 18, 21, 23, 25, 26, 28. Tổng máu gốc = máu gốc × số con sau `VK.group_count` (yêu triều 1,0; chưa nhân `wave_scale`, `ENEMY_HP_MULT`; chưa tính nhện con):
+
+| Đợt | Trước | Sau | Đổi |
+|---|---|---|---|
+| 5 (dạy Ảnh Báo) | 174 | 189 | +9% |
+| 7 (dạy U Minh Lộc) | 338 | 336 | −1% |
+| 11 (dạy Chu Mẫu) | 452 | 446 | −1% |
+| 18 | 385 | 461 | +20% |
+| 28 (hai Chu Mẫu) | 865 | 945 | +9% |
+
+Bảy đợt còn lại lệch từ −2% đến +5%. Máu gần như giữ nguyên nhưng chiêu mới đánh vào hàng sau và làm chậm tuyệt kĩ, dự kiến khó hơn từ đợt 5; **chưa chạy `balance.gd`** — cần đo lại khi người dùng duyệt.

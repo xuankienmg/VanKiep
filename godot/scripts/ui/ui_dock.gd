@@ -858,7 +858,7 @@ func _render_foes() -> void:
 		sum.bands.append({"col": Da.DONG, "text": Txt.t("ui.wave.surge_tip", {"mult": "%.2f" % G.surge, "pct": roundi(Game.SURGE_EASY * 100), "min": "%.2f" % Game.SURGE_MIN, "max": "%.2f" % Game.SURGE_MAX})})
 	TipCard.put(foe_title, sum)
 	for grp in groups:
-		_foe_row(grp, 0 if su == null else PlayUI.khac_mark(su.el, grp.el), b != null, tight)
+		_foe_row(grp, 0 if su == null else PlayUI.khac_mark(su.el, grp.el), b != null, tight, groups.size() > 3)
 	var done: bool = b != null and b.over != ""
 	foe_box.visible = not done
 	foe_note.visible = done
@@ -874,11 +874,12 @@ func _render_foes() -> void:
 		p_track.next_tip = Txt.t("ui.wave.next") + ": " + ", ".join(parts)
 
 
-func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool) -> void:
+## small: có hàng thứ tư (nhện con được gọi thêm) → hàng thấp lại cho vừa khung.
+func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool, small := false) -> void:
 	var d: Dictionary = VK.ENEMY[grp.type]
 	var st: Vector2 = Battle.enemy_stats(grp.type, G.wave, G.surge)
 	var h := HBoxContainer.new()
-	h.custom_minimum_size.y = 25 if tight else 30
+	h.custom_minimum_size.y = 18 if small else (25 if tight else 30)
 	h.add_theme_constant_override("separation", 6)
 	h.mouse_filter = MOUSE_FILTER_STOP
 	TipCard.put(h, PlayUI.foe_card(grp, st.x, st.y))
@@ -889,16 +890,16 @@ func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool) -> void:
 			h.draw_rect(Rect2(-7, 4, 3, h.size.y - 8), KHAC_COLOR[mark]))
 	foe_box.add_child(h)
 	var ic := texrect(VK.enemy_tex(grp.type), 30)
-	ic.custom_minimum_size = Vector2(36, 24)
+	ic.custom_minimum_size = Vector2(36, 17 if small else 24)
 	ic.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(ic)
-	var cnt: String = "%d" % grp.count if not fight else "%d/%d" % [grp.alive, grp.count]
-	var l := _ink("%s %s" % [cnt, grp.name], 16, Color("ff9d8c") if grp.boss else Da.SILK, grp.boss)
+	var cnt: String = "%d" % grp.count if not fight or grp.get("called", false) else "%d/%d" % [grp.alive, grp.count]
+	var l := _ink("%s %s" % [cnt, grp.name], 13 if small else 16, Color("ff9d8c") if grp.boss else Da.SILK, grp.boss)
 	l.size_flags_horizontal = SIZE_EXPAND_FILL
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	h.add_child(l)
-	var pill := el_pill(grp.el, 12)
+	var pill := el_pill(grp.el, 9 if small else 12)
 	pill.mouse_filter = MOUSE_FILTER_IGNORE
 	h.add_child(pill)
 	if fight and grp.alive == 0:

@@ -299,6 +299,17 @@ func _init() -> void:
 	var after: Array = PlayUI.wave_groups(G.wave, b)
 	check(after[0].alive >= 0 and after[0].alive <= 3, "cuối trận: số còn trong khoảng 0–3")
 	check(b.over != "win" or after[0].alive == 0, "thắng thì nhóm còn 0")
+	var gk = Game.new(7)
+	gk.wave = 11
+	var bk = gk.begin_battle()
+	check(PlayUI.wave_groups(11, bk).size() == 3, "chưa gọi nhện con: 3 nhóm của đợt")
+	for i in 2:
+		bk.spawn({"type": "nhen_con", "el": "Thổ", "row": 1.0}, 3.0).mom = 0
+	var kg: Array = PlayUI.wave_groups(11, bk)
+	check(kg.size() == 4 and kg[3].type == "nhen_con" and kg[3].alive == 2 and kg[3].count == 2, "nhện con còn sống có hàng riêng")
+	for e in bk.enemies:
+		e.alive = false
+	check(PlayUI.wave_groups(11, bk).size() == 3, "nhện con chết hết: hàng mất")
 
 	print("== Khắc chế")
 	check(PlayUI.khac_mark("Kim", "Mộc") == 1, "Kim khắc Mộc → 1")

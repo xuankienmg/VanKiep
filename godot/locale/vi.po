@@ -747,6 +747,22 @@ msgstr "Thi yêu chạy nhanh; bị hạ thì nổ, gây 200% công lên mọi �
 msgid "enemy.vu"
 msgstr "Vu yêu đứng sau (tầm 2,2); mỗi 4 giây hồi 12% máu tối đa cho yêu quanh mình (bán kính 2,5). Mỗi yêu chỉ nhận một lần hồi mỗi 4 giây."
 
+#. Yêu thú · Ảnh Báo
+msgid "enemy.anh_bao"
+msgstr "Tới gần đội thì thu mình 0,5 giây rồi nhảy qua hàng trước, vồ người đứng sau cùng (150% công) và bám đánh người đó. Mỗi con nhảy một lần; choáng, khiêu khích hoặc giam giữ trước khi nhảy thì nó mất lượt nhảy. Đòn thường: Song Ảnh Trảo, hai nhát."
+
+#. Yêu thú · Chu Mẫu
+msgid "enemy.chu_mau"
+msgstr "Tinh anh, đứng xa. Cứ 6 giây gọi 2 nhện con chui lên giữa đội hình, tối đa 4 con còn sống mỗi mẹ. Làm choáng lúc đang gọi thì hủy lượt. Mẹ chết, nhện con vẫn sống. Đòn thường: Triền Ti, giảm 15% tốc đánh trong 2 giây."
+
+#. Yêu thú · U Minh Lộc
+msgid "enemy.u_minh_loc"
+msgstr "Tinh anh, đứng xa. Cứ 8 giây lập trận U Minh Tỏa Linh giữa đội hình: đệ tử trong trận hồi tuyệt kĩ chậm hơn 40%. Làm choáng thì trận tắt tạm, hạ nó thì trận tan. Đòn thường: U Hỏa, lùi tuyệt kĩ đang hồi 0,3 giây."
+
+#. Yêu thú · Nhện con
+msgid "enemy.nhen_con"
+msgstr "Do Chu Mẫu gọi lên. Đòn thường: Độc Nha, gây độc 20% công mỗi giây trong 2 giây."
+
 #. Yêu thú · Lang Vương
 msgid "enemy.lang_vuong"
 msgstr "BOSS · Kháng 50% mọi hiệu ứng xấu. Huyết Trảo (hồi 5 giây): vồ cào 250% công vào mục tiêu và đệ tử đứng sát cạnh (≤ 0,8). Huyết Lang Quang (còn ≤ 50% máu, hồi 4 giây): đứng tụ khí 1,4 giây rồi phun chùm sáng quét ngang sân, 200% công cho mọi đệ tử trước mặt lệch làn không quá 0,9."
@@ -2544,6 +2560,22 @@ msgstr "Bạo Thi"
 #. Tên · Yêu
 msgid "name.enemy.vu"
 msgstr "Yêu Vu"
+
+#. Tên · Yêu
+msgid "name.enemy.anh_bao"
+msgstr "Ảnh Báo"
+
+#. Tên · Yêu
+msgid "name.enemy.chu_mau"
+msgstr "Chu Mẫu"
+
+#. Tên · Yêu
+msgid "name.enemy.u_minh_loc"
+msgstr "U Minh Lộc"
+
+#. Tên · Yêu
+msgid "name.enemy.nhen_con"
+msgstr "Nhện con"
 
 #. Tên · Yêu
 msgid "name.enemy.lang_vuong"
@@ -4463,7 +4495,7 @@ msgstr "Linh căn {el}"
 
 #. Cảnh Thiên Kiêu
 msgid "ui.reveal.title"
-msgstr "KIM Ô GIÁNG THẾ"
+msgstr "ĐẠI NĂNG TRÙNG SINH"
 
 #. Cảnh Thiên Kiêu
 msgid "ui.reveal.quality"
@@ -5116,6 +5148,18 @@ msgstr "Thua đợt {wave} (chuỗi thua {streak}), còn {veins} máu: +{n} linh
 #. Nhật ký trận
 msgid "log.boss_summon"
 msgstr "{enemy} triệu 9 hồ con."
+
+#. Nhật ký trận
+msgid "log.chu_mau_brood"
+msgstr "{enemy} gọi nhện con chui lên giữa đội hình."
+
+#. Nhật ký trận
+msgid "log.minh_tran"
+msgstr "{enemy} lập trận U Minh Tỏa Linh."
+
+#. Nhật ký trận
+msgid "log.anh_leap"
+msgstr "{enemy} nhảy ra sau đội hình."
 
 #. Nhật ký trận
 msgid "log.boss_shell"

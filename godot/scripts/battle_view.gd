@@ -15,6 +15,8 @@ const PlayUI = preload("res://scripts/play_ui.gd")
 const UnitTip = preload("res://scripts/ui/unit_tip.gd")
 const Battle = preload("res://scripts/battle.gd")
 const YeuFx = preload("res://scripts/yeu_fx.gd")
+const YeuSkills = preload("res://scripts/yeu_skills.gd") # chỉ đọc trạng thái nhảy / gọi con / lập trận để vẽ
+const EliteFx = preload("res://scripts/elite_fx.gd")
 const DAMAGE_FONT = preload("res://assets/fonts/LilitaOne-Regular.ttf")
 const GOLD := Color(0.85, 0.70, 0.37)
 ## Sân hẹp + chiều sâu: chân trời hạ xuống HORIZON_Y (≈50% khung), các lớp nền trước lớp trời dịch xuống BG_SHIFT_Y.
@@ -602,6 +604,12 @@ func _vfx_sound(v) -> void:
 			snd("punch", 0.6)
 			shake = maxf(shake, 0.4)
 		"vu_heal": snd("heal", 0.8, -4.0)
+		"anh_leap": snd("claw", 0.6, -4.0)
+		"anh_land": snd("punch", 0.9, -4.0)
+		"brood_dig": snd("hit_row", 0.5, -6.0)
+		"brood_out": snd("claw", 1.4, -4.0)
+		"minh_tran": snd("ult", 0.6, -6.0)
+		"minh_tan": snd("zap", 0.6, -6.0)
 		"lang_charge": snd("ult", 0.7, -3.0)
 		"lang_beam": snd("zap", 0.45)
 		"huyet_trao": snd("claw", 0.6)
@@ -1696,7 +1704,7 @@ func _hp_bar(canvas: CanvasItem, track: Rect2, fraction: float, ghost: float, pi
 	var fill := clampf(fraction, 0, 1) * width
 	if ghost > fraction:
 		canvas.draw_rect(Rect2(x, y, width * clampf(ghost, 0, 1), track.size.y), Color("#ffecc6"))
-	if fill > 0:
+	if fill > 0.5: # mảnh hơn nửa px thì đa giác suy biến, Godot báo lỗi vẽ
 		# Sắc đậm ở chân, mép trên loang sáng như mực trên giấy.
 		canvas.draw_rect(Rect2(x,y,fill,track.size.y), pigment.darkened(.34))
 		canvas.draw_colored_polygon(PackedVector2Array([
@@ -3038,6 +3046,7 @@ func _draw_battle() -> void:
 	_bt_floor() # Bạo Liệt Khôi: đất nứt dưới chân
 	_arrays.floor_pass(self)
 	_yeu.draw_floor(self) # Huyết Trảo quầng đỏ, Địa Chấn đất nứt + đá nhô (Huyet-Trao-v3 / Dia-Chan-v3, yeu_fx.gd)
+	EliteFx.draw_floor(self) # vết báo Ảnh Báo, đất nứt Chu Mẫu, trận U Minh Lộc
 	_xf(Vector2.ZERO)
 	var items: Array = []
 	for u in battle.units:
@@ -3267,6 +3276,7 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 	var hp_track := Rect2(base_x - 26 * s, g - 98 * s * rs - 2, 52 * s, 5)
 	_hp_bar(self, hp_track, _disp_hp(u) / u.max_hp, st.gh, Color("#50d9a1"))
 	_draw_tk_bar(u, hp_track.position.x, hp_track.end.y + 2, hp_track.size.x, a)
+	EliteFx.unit_marks(self, u, hp_track, a)
 	_ground_shadow(Vector2(cx, g - 5.5 * s * rs), 62.0 * s * rs, a)
 	q_ring(u.u, Vector2(cx, g), s, a)
 	if u.hp < u.max_hp * 0.3: # máu thấp: quầng đỏ nhịp tim dưới chân
@@ -3463,9 +3473,13 @@ func _draw_enemy(e, alpha: float) -> void:
 	var s := sc(depth)
 	var sz: float = float(d.size) * s
 	var st := _rst(e)
-	var cx := ex(pos) + _recoil(st) * s
+	var face: float = -1.0 if e.boss else float(e.get("face", -1.0)) # hướng mặt: ảnh gốc nhìn trái, 1 = lật sang phải
+	var air := YeuSkills.air_f(e, battle.n, alpha) if e.alive else -1.0 # Ảnh Báo đang bay: tiến độ 0..1
+	if air >= 0.0: # bay thì nhìn theo hướng bay; đáp xong mới quay lại phía mục tiêu
+		face = 1.0 if (e.leap_to as Vector2).x > (e.leap_from as Vector2).x else -1.0
+	var cx := ex(pos) - _recoil(st) * s * face
 	if not d.has("gait"):
-		cx += _lunge(e.atk_t, -1.0, 14.0)
+		cx += _lunge(e.atk_t, face, 14.0)
 	var by := gy(depth)
 	var path := VK.enemy_tex(e.type)
 	var kind := "walk"
@@ -3477,12 +3491,18 @@ func _draw_enemy(e, alpha: float) -> void:
 		var elapsed := float(battle.t) + acc - float(e.get("bite_started", -1000.0))
 		var attack: String = "scratch" if e.get("scratch", false) else d.get("attack", "bite")
 		var clip := VK.anim(path, attack)
+		if clip.is_empty() and attack == "scratch": # loài chưa có hình cào: dùng hình đòn chính
+			attack = d.get("attack", "bite")
+			clip = VK.anim(path, attack)
 		var stride: Vector2 = _last_stride.get(e.ord, Vector2(-1.0, 0.0))
 		var since_step := _vt() - stride.x
 		var active: bool = e.alive and e.stun_t <= 0.0
 		var striking: bool = active and not clip.is_empty() and elapsed < float(clip.n) / clip.fps
 		# Hai lần đặt chân mỗi chu kỳ. Hãm về lần gần nhất trước khi vồ, không trộn hai hình.
-		if active and since_step < 0.075 and (not striking or elapsed < 0.06):
+		if air >= 0.0: # đang bay: giữ khung vươn vuốt
+			kind = attack
+			at = 0.5 * float(clip.n) / float(clip.fps) if not clip.is_empty() else 0.0
+		elif active and since_step < 0.075 and (not striking or elapsed < 0.06):
 			kind = d.gait
 			var cycle := VK.anim(path, kind)
 			if not cycle.is_empty():
@@ -3495,7 +3515,7 @@ func _draw_enemy(e, alpha: float) -> void:
 			at = maxf(0.0, elapsed)
 			var phase := at * float(clip.fps) / float(clip.n)
 			var reach := smoothstep(0.0, 0.42, phase) * (1.0 - smoothstep(0.42, 0.96, phase))
-			cx -= 14.0 * reach
+			cx += 14.0 * reach * face
 			if attack == "scratch":
 				swipe = smoothstep(0.0, 0.28, phase) * (1.0 - smoothstep(0.28, 0.78, phase))
 				body_lift = sz * 0.065 * swipe
@@ -3521,7 +3541,9 @@ func _draw_enemy(e, alpha: float) -> void:
 	if not bm.is_empty():
 		bp = [float(bp[0]) + float(bm.dx), float(bp[1]) + float(bm.lift), float(bp[2]) + float(bm.rot), bp[3], bp[4]]
 	cx += float(bp[0]) * kb
-	if e.alive:
+	if e.alive and int(e.get("mom", -1)) >= 0: # nhện con trồi lên từ đất, không chạy vào từ mép
+		sz *= lerpf(0.25, 1.0, smoothstep(0.0, 0.35, sa))
+	elif e.alive:
 		cx += _spawn_dx(e, sa, sz, cx) # chạy vào từ ngoài mép phải
 	if _enemy_moving(e) and VK.anim(path, kind).is_empty():
 		by -= absf(sin(clock * 7.0 + e.ord)) * 2.5
@@ -3540,14 +3562,33 @@ func _draw_enemy(e, alpha: float) -> void:
 	mod = _tran_lit(mod, Vector2(cx, by))
 	if st.fl > 0.0: # chớp trắng (cả lúc vừa bị hạ)
 		mod = Color(FLASH_MOD, mod.a)
-	_ground_shadow(Vector2(cx, by - 1), sz * 0.72, minf(mod.a, 1.0))
+	_ground_shadow(Vector2(cx, by - 1), sz * (0.72 if air < 0.0 else 0.72 - 0.28 * sin(PI * air)), minf(mod.a, 1.0))
 	foot(Vector2(cx, by - 2), sz * 0.62, Color(VK.EL_COLOR[e.el], minf(mod.a, 1.0)))
 	_sq = _squash(st)
 	var lift: float = float(bp[1]) * kb + body_lift
+	var by_lift := 0.0
 	_rot = float(bp[2])
 	if d.has("gait"):
 		_rot += 0.04 * bounce - 0.22 * swipe
 		_sq *= Vector2(1.0 + swipe * 0.09, 1.0 - swipe * 0.06)
+	if not e.boss and float(d.size) >= 100.0: # tinh anh to: khung hình chừa 8% dưới chân, hạ thân cho chân chạm bóng
+		by_lift = -0.045 * sz
+		lift += by_lift
+	var hop := 0.0
+	if air >= 0.0: # Ảnh Báo bay theo cung: chồm lên rồi bổ xuống, bóng ở lại mặt đất
+		hop = sin(PI * air) * 78.0 * s
+		lift += hop
+		_rot += 0.42 * cos(PI * air)
+		_sq *= Vector2(1.10, 0.94)
+	elif e.alive and int(e.get("leap", 3)) == 1: # thu mình
+		_sq *= Vector2(1.12, 0.78)
+	elif e.alive and (float(e.get("brood_c", 0.0)) > 0.0 or float(e.get("array_c", 0.0)) > 0.0): # gọi con / giậm móng
+		var stomp := absf(sin(_vt() * PI * 3.0))
+		_sq *= Vector2(1.0 + 0.05 * (1.0 - stomp), 0.95 + 0.07 * stomp)
+		_rot += 0.05 * stomp
+	if face > 0.0: # lật ngang: chỉ thân, thanh máu và nhãn vẽ riêng
+		_sq.x = -_sq.x
+		_rot = -_rot
 	var howl = _ent_fx(e, "ho_hieu_lenh") if e.alive and e.boss else null
 	if not bm.is_empty():
 		if bm.walking:
@@ -3559,7 +3600,7 @@ func _draw_enemy(e, alpha: float) -> void:
 	_sq = Vector2.ONE
 	_rot = 0.0
 	if vis:
-		var top_y := by - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
+		var top_y := by - hop - by_lift - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
 		var height := 6.0 if e.boss else 4.0
 		var track := Rect2(cx - sz * 0.3, top_y - height - 4, sz * 0.6, height)
 		var bounds := track.grow_individual(9, 4, 8, 4)

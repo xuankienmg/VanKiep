@@ -443,6 +443,11 @@ const ENEMY := {
 	"nha": {"hp": 8.0, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "gait": "move", "attack": "strike", "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back"},
 	"thi": {"hp": 12.0, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true},
 	"vu": {"hp": 16.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true},
+	# 2026-12-24: luật ở yeu_skills.gd. "fixed" = số lượng không nhân theo đợt / yêu triều. nhen_con chỉ do Chu Mẫu gọi.
+	"anh_bao": {"hp": 14.0, "sp": 2.2, "dmg": 5.0, "aspd": 1.1, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/anh_bao.png", "size": 64.0, "leap": true},
+	"chu_mau": {"hp": 130.0, "sp": 0.6, "dmg": 5.0, "aspd": 0.5, "range": 3.0, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/chu_mau.png", "size": 120.0, "gap": 1.0, "ai": "range", "fixed": true, "brood": true},
+	"u_minh_loc": {"hp": 100.0, "sp": 0.7, "dmg": 4.0, "aspd": 0.5, "range": 2.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/u_minh_loc.png", "size": 150.0, "gap": 1.0, "ai": "range", "fixed": true, "array": true},
+	"nhen_con": {"hp": 5.0, "sp": 1.8, "dmg": 2.0, "aspd": 1.0, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/nhen_con.png", "size": 36.0, "alt": "chu_mau"},
 	"lang_vuong": {"hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam"},
 	"ho_vuong": {"hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "vi_phong", "skill": "summon_fox"},
 	"huyen_quy": {"hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell"},
@@ -456,6 +461,7 @@ const ENEMY_ROLE := {
 	"vu": "ho_tro", "thi": "bao",
 	"ho": "nhanh", "hoa_ho": "nhanh", "kim_ho": "nhanh",
 	"nha": "rinh",
+	"anh_bao": "nhanh", "chu_mau": "ho_tro", "u_minh_loc": "ho_tro", "nhen_con": "chu_luc",
 	"lang_vuong": "boss", "ho_vuong": "boss", "huyen_quy": "boss",
 }
 
@@ -469,35 +475,36 @@ static func enemy_role(type: String) -> String:
 ## Đừng để hai nhóm cùng loại + hành trong một đợt (PlayUI.wave_groups đếm yêu còn sống theo loại + hành).
 ## Bố cục 2026-12-11: 3 chương × 10 đợt — dạy loài mới (Hắc Nha 6, Bạo Thi 12, Yêu Vu 14) → phối hợp →
 ## đợt đơn hành ★ (9 Kim, 15 Hỏa, 24 Thủy) → boss. Yêu Vu không đi cùng boss (hồi 12% máu tối đa cả boss).
+## 2026-12-24: Ảnh Báo từ đợt 5, U Minh Lộc từ 7, Chu Mẫu từ 11; hai loài sau không đi cùng Yêu Vu.
 const WAVES := [
 	[["lang", "Mộc", 3]],
 	[["lang", "Mộc", 3], ["lang", "Thủy", 3, 1]],
 	[["ho", "Hỏa", 4], ["lang", "Kim", 2]],
 	[["lang", "Kim", 4], ["ho", "Thủy", 3, 1]],
-	[["quy", "Thổ", 2], ["ho", "Hỏa", 4, 1]],
+	[["quy", "Thổ", 2], ["ho", "Hỏa", 3, 1], ["anh_bao", "Mộc", 1, 1]], # dạy Ảnh Báo
 	[["lang", "Thủy", 5], ["nha", "Kim", 2, 1]], # dạy Hắc Nha
-	[["ngoc_quy", "Mộc", 3], ["lang", "Hỏa", 4, 1]],
+	[["ngoc_quy", "Mộc", 2], ["u_minh_loc", "Thủy", 1], ["lang", "Hỏa", 3, 1]], # dạy U Minh Lộc
 	[["ho", "Thủy", 5], ["quy", "Thổ", 2], ["nha", "Kim", 2, 1]],
-	[["lang", "Kim", 6], ["kim_ho", "Kim", 4, 1]], # ★ đơn hành Kim
+	[["lang", "Kim", 6], ["kim_ho", "Kim", 3, 1], ["anh_bao", "Kim", 1, 1]], # ★ đơn hành Kim
 	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 3], ["ho", "Mộc", 3, 1]],
-	[["hoa_ho", "Hỏa", 5], ["quy", "Thủy", 3], ["nha", "Thổ", 2, 1]],
+	[["hoa_ho", "Hỏa", 5], ["quy", "Thủy", 2], ["chu_mau", "Thổ", 1]], # dạy Chu Mẫu
 	[["tu_lang", "Thổ", 6], ["thi", "Hỏa", 3, 1]], # dạy Bạo Thi
-	[["quy", "Kim", 4], ["hoa_ho", "Hỏa", 4], ["thi", "Hỏa", 2, 1]],
+	[["quy", "Kim", 4], ["hoa_ho", "Hỏa", 4], ["u_minh_loc", "Thổ", 1]],
 	[["quy", "Mộc", 4], ["ho", "Thủy", 4], ["vu", "Thổ", 1, 1]], # dạy Yêu Vu
 	[["lang", "Hỏa", 5], ["nha", "Hỏa", 3], ["thi", "Hỏa", 2, 1]], # ★ đơn hành Hỏa
-	[["ho", "Mộc", 7], ["ngoc_quy", "Thổ", 3, 1]],
+	[["ho", "Mộc", 6], ["ngoc_quy", "Thổ", 3, 1], ["anh_bao", "Mộc", 1, 1]],
 	[["bang_lang", "Thủy", 6], ["thi", "Thổ", 3, 1]],
-	[["ho", "Mộc", 6], ["nha", "Kim", 4]], # mưa quạ
+	[["ho", "Mộc", 6], ["nha", "Kim", 3], ["u_minh_loc", "Thổ", 1]],
 	[["quy", "Thổ", 4], ["vu", "Hỏa", 1], ["lang", "Thủy", 6, 1]],
 	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 4], ["nha", "Hỏa", 2, 1]],
-	[["quy", "Thủy", 4], ["tu_lang", "Kim", 5], ["thi", "Thủy", 2, 1]],
+	[["quy", "Thủy", 4], ["tu_lang", "Kim", 5], ["chu_mau", "Thủy", 1]],
 	[["ho", "Mộc", 7], ["quy", "Thổ", 3], ["vu", "Mộc", 1, 1]],
-	[["tu_lang", "Hỏa", 7], ["nha", "Kim", 4, 1]],
+	[["tu_lang", "Hỏa", 6], ["nha", "Kim", 4, 1], ["anh_bao", "Kim", 1, 1]],
 	[["quy", "Thủy", 5], ["vu", "Thủy", 1], ["thi", "Thủy", 3, 1]], # ★ đơn hành Thủy
-	[["ho", "Thổ", 7], ["ngoc_quy", "Mộc", 4], ["nha", "Hỏa", 3, 1]],
-	[["tu_lang", "Kim", 7], ["thi", "Thủy", 4, 1]],
+	[["ho", "Thổ", 7], ["ngoc_quy", "Mộc", 4], ["u_minh_loc", "Thủy", 1]],
+	[["tu_lang", "Kim", 6], ["thi", "Thủy", 4, 1], ["anh_bao", "Thủy", 1, 1]],
 	[["quy", "Hỏa", 5], ["vu", "Hỏa", 1], ["ho", "Mộc", 6, 1]],
-	[["bang_lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["thi", "Kim", 3, 1]],
+	[["bang_lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["chu_mau", "Thủy", 2]],
 	[["hoa_ho", "Hỏa", 8], ["quy", "Kim", 3], ["vu", "Mộc", 2, 1]],
 	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["nha", "Thủy", 4, 1]],
 ]
@@ -602,7 +609,7 @@ static func is_boss(type: String) -> bool:
 ## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, hành, số lượng]) sau hệ số số lượng và hệ số
 ## yêu triều cảm ứng `surge` (Game.surge); boss giữ nguyên số lượng (surge nhân vào sức boss, xem Battle.enemy_stats).
 static func group_count(g: Array, wave: int, surge := 1.0) -> int:
-	if is_boss(g[0]):
+	if is_boss(g[0]) or bool(ENEMY[g[0]].get("fixed", false)):
 		return int(g[2])
 	return maxi(1, roundi(float(g[2]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1)) * surge))
 

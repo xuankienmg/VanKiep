@@ -11,6 +11,7 @@ const Txt = preload("res://scripts/text.gd")
 const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
+const YeuSkills = preload("res://scripts/yeu_skills.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 4.0 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2; 2026-12-21: 4,2 → 3,8; 2026-12-24: 3,8 → 4,0)
@@ -263,6 +264,7 @@ func spawn(sp: Dictionary, pos: float) -> Dictionary:
 		"ln_t": 0.0, "ln_ok": false, # Lôi Võng Lan: lưới còn bao lâu, còn lan được không
 		"born": t, "born_row": float(sp.get("row", 1.0)), # chỉ hiển thị: lúc/hàng xuất hiện (battle_view khe nứt + hiện thân)
 	}
+	YeuSkills.init_enemy(e)
 	ord += 1
 	enemies.append(e)
 	if e.boss and g.trial("boss"):
@@ -280,6 +282,10 @@ func _enemy_target(e, pool: Array):
 	var tn = Actives.taunter(self, e, pool) # Bất Động Minh Vương khiêu khích
 	if tn != null:
 		return tn
+	if int(e.get("leap_tg", -1)) >= 0: # Ảnh Báo đã đáp: bám người bị vồ tới khi gục
+		var prey = YeuSkills.by_ord(pool, int(e.leap_tg))
+		if prey != null:
+			return prey
 	if not e.boss:
 		var guard = null
 		var closest := 2.0 + EPS
@@ -802,6 +808,8 @@ func hit(src, tgt, base: float, crit := false, tk := -1, basic := false) -> void
 		if dd < 0.0:
 			return
 		d = dd
+		if basic and not src.is_unit:
+			YeuSkills.on_basic_hit(self, src, tgt)
 	else:
 		if src.is_unit:
 			if mul > 1.0:
@@ -860,6 +868,7 @@ func _tk_hit_enemy(src, tgt, cid: int) -> void:
 
 ## Một yêu vừa gục: Ất Mộc hồi máu, Bạo Thi nổ, Tru Tiên hoàn hồi chiêu, Độc Kinh hồi quanh chỗ chết.
 func _enemy_dead(e) -> void:
+	YeuSkills.on_dead(self, e)
 	Actives.enemy_dead(self, e)
 	if m.get("sword_leech",false) and e.has("last_src"):
 		var killer = e.last_src
@@ -943,7 +952,8 @@ func step() -> void:
 		f.prev_row = f.row
 	for e in alive_e:
 		e.slow_t = maxf(0.0, e.slow_t - DT)
-		e.stun_t = maxf(0.0, e.stun_t - DT)
+		if not YeuSkills.airborne(e): # đang bay: choáng chờ đáp mới tính giờ
+			e.stun_t = maxf(0.0, e.stun_t - DT)
 		e.shell_t = maxf(0.0, e.shell_t - DT)
 	if n == 0:
 		PassiveFx.wave_start(self)
@@ -957,8 +967,9 @@ func step() -> void:
 		var tg = nearest(u, alive_e)
 		if tg != null:
 			approach(u, tg, VK.UNIT_SPEED, u.range + float(tg.get("body", 0.0)))
+	YeuSkills.tick_leap(self, alive_u, alive_e)
 	for e in alive_e:
-		if e.stun_t > 0.0 or beam_busy(e) or float(e.s2_c) > 0.0 or float(e.s3_c) > 0.0: # boss đang chiêu: đứng yên
+		if e.stun_t > 0.0 or beam_busy(e) or float(e.s2_c) > 0.0 or float(e.s3_c) > 0.0 or YeuSkills.busy(e): # boss đang chiêu: đứng yên
 			continue
 		var tu = _enemy_target(e, alive_u)
 		if tu != null:
@@ -968,9 +979,11 @@ func step() -> void:
 			else:
 				approach_slot(e, tu, e.sp * factor)
 	separate(alive_u)
-	separate(alive_e)
-	keep_gap(alive_u, alive_e)
-	Actives.confine_enemies(zones, alive_e)
+	# Ảnh Báo đang bay / vừa đáp ở bước này: không bị đẩy, không bị vùng giam kéo
+	var ground := alive_e.filter(func(e): return not YeuSkills.airborne(e) and int(e.get("leap_n", -1)) != n)
+	separate(ground)
+	keep_gap(alive_u, ground)
+	Actives.confine_enemies(zones, ground)
 	for caster in alive_u:
 		if caster.sect == "tran":
 			for ally in alive_u:
@@ -1000,7 +1013,7 @@ func step() -> void:
 			if m.get("sword_speed",false) and u.sect == "kiem":
 				u.sword_hits = mini(4,u.sword_hits + 1) if u.sword_target == in_r[0].ord else 0
 				u.sword_target = in_r[0].ord
-			u[ck] = 1.0 / (u.aspd * (1.0 + 0.03 * u.sword_hits + float(u.aura_aspd) + Actives.haste(u) + PassiveFx.aspd_bonus(self, u)))
+			u[ck] = 1.0 / (u.aspd * (1.0 + 0.03 * u.sword_hits + float(u.aura_aspd) + Actives.haste(u) + PassiveFx.aspd_bonus(self, u)) * YeuSkills.web_k(u))
 			u.atk_t = 0.28
 			u.attack_started = t
 			add_vfx(u.sect, u.pos, in_r[0].pos, VK.EL_COLOR[u.el], 0.28, u.row, in_r[0].row, u.el)
@@ -1018,8 +1031,12 @@ func step() -> void:
 			var n1 := ev.size()
 			Actives.try_cast(self, u, ev)
 			_tag_tk(ev, n1)
+	YeuSkills.tick_status(self)
+	YeuSkills.tick_ev(self, ev)
 	for e in alive_e:
 		if not e.alive or e.stun_t > 0.0:
+			continue
+		if YeuSkills.busy(e): # Ảnh Báo thu mình / đang bay, tinh anh đang gọi con / lập trận
 			continue
 		if _boss_s2_tick(e, ev): # đang tụ lực chiêu 2
 			continue
@@ -1029,6 +1046,8 @@ func step() -> void:
 			continue
 		e.cd = maxf(0.0, e.cd - DT)
 		var b = _enemy_target(e, units)
+		if b != null and not e.boss and absf(float(b.pos) - float(e.pos)) > 0.05:
+			e.face = 1.0 if float(b.pos) > float(e.pos) else -1.0 # chỉ để vẽ
 		if b != null and dist(e, b) > e.range + EPS and e.ai == "back":
 			b = nearest(e, units) # mục tiêu hàng sau còn ngoài tầm: mổ người gần nhất trong lúc chờ
 		if b != null and dist(e, b) <= e.range + EPS and e.cd <= EPS:
@@ -1040,7 +1059,7 @@ func step() -> void:
 			e.bite_started = t
 			if not e.boss and e.ai == "":
 				e.scratch = not e.get("scratch", true)
-			ev.append([e, b, e.dmg])
+			YeuSkills.basic(e, b, ev)
 			if e.ai != "":
 				add_vfx("enemy_bolt", e.pos, b.pos, VK.EL_COLOR[e.el], 0.3, e.row, b.row, e.el)
 			else:
@@ -1097,6 +1116,7 @@ func step() -> void:
 
 	_boss_skills()
 	_vu_heal()
+	YeuSkills.tick_elite(self)
 
 	# hồi máu
 	var low_mul: float = float(m.get("low_hp_heal_mult", 1.0))
@@ -1114,7 +1134,7 @@ func step() -> void:
 			var rb: float = b.hp / b.max_hp
 			return ra < rb if absf(ra - rb) > EPS else a.ord < b.ord)
 		PassiveFx.heal_round(self, u, c, low_mul)
-		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd) + Actives.haste(u)))
+		u.cd = HEAL_CD / (u.aspd * (1.0 + PassiveFx.heal_speed(u) + float(u.aura_aspd) + Actives.haste(u)) * YeuSkills.web_k(u))
 		u.atk_t = 0.28
 		u.attack_started = t
 
@@ -1143,7 +1163,7 @@ func step() -> void:
 		_lose()
 
 
-## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (boss tính BOSS_LOSS).
+## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (boss tính BOSS_LOSS, nhện con không tính).
 ## Hộ Sơn Trận (block_first_leak): lần thua đầu tiên của ván chỉ mất nửa máu (làm tròn lên).
 func _lose() -> void:
 	over = "lose"
@@ -1152,7 +1172,8 @@ func _lose() -> void:
 	for e in enemies:
 		if e.alive or e.get("tamed", false):
 			survivors += 1
-			loss += VK.BOSS_LOSS if e.boss else 1
+			if int(e.get("mom", -1)) < 0: # nhện con không trừ linh mạch: số con phụ thuộc trận kéo dài bao lâu
+				loss += VK.BOSS_LOSS if e.boss else 1
 	for sp in q:
 		survivors += 1
 		loss += VK.BOSS_LOSS if VK.is_boss(sp.type) else 1
@@ -1197,6 +1218,8 @@ var kh_seq := 0 # số nhóm nối tơ gần nhất (Actives._soul_link)
 
 
 func tame(owner, e, duration: float) -> void:
+	YeuSkills.on_dead(self, e) # trận U Minh Lộc tan ngay
+	YeuSkills.interrupt(e)
 	e.alive = false
 	e.tamed = true
 	companions.append({"owner":owner, "beast":e, "pet":true, "is_unit":true, "alive":true,
