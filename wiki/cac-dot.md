@@ -11,8 +11,8 @@ Một ván có **{{ waves.count }} đợt**. Đợt có boss được đánh d�
   <tbody>
     <tr v-for="w in waves.list" :key="w.wave">
       <td style="white-space:nowrap"><b>{{ w.wave }}</b><span v-if="w.boss"> ★</span></td>
-      <td><span v-for="g in w.groups" :key="g.type + g.el" style="margin-right:10px">
-        <b v-if="g.boss">{{ g.name }}</b><span v-else>{{ g.n }} {{ g.name }}</span> <ElTag :el="g.el" /><small v-if="g.phase"> (ra sau)</small>
+      <td><span v-for="g in w.groups" :key="g.type + g.phase" style="margin-right:10px">
+        <b v-if="g.boss">{{ g.name }}</b><span v-else>{{ g.n }} {{ g.name }}</span><small v-if="g.phase"> (ra sau)</small>
       </span></td>
       <td>{{ String(w.hp_k).replace('.', ',') }}</td><td>{{ String(w.dmg_k).replace('.', ',') }}</td>
     </tr>

@@ -31,7 +31,7 @@
       "angle": 45.0,
       "color": "#5CB85C",
       "name": "Công Pháp",
-      "desc": "Bị động · tương khắc"
+      "desc": "Bị động · sát thương"
     },
     {
       "id": "tong_mon",
@@ -146,7 +146,7 @@
       "region": "thien_co",
       "tier": "trung",
       "cost": 5.0,
-      "desc": "Cải vận đổi cả ngũ hành ở viền ô. Đệ tử chiêu mộ từ đường qua ô đó có thể mang linh căn khác.",
+      "desc": "Cải vận không ra Tạp khí.",
       "choice": true,
       "soon": false,
       "icon": "img/tree/tc_xoay_hang.png"
@@ -637,11 +637,11 @@
     },
     {
       "id": "hoa.ngu_hanh_tinh_thong",
-      "name": "Ngũ Hành Tinh Thông",
+      "name": "Công Pháp Tinh Thông",
       "region": "cong_phap",
       "tier": "trung",
       "cost": 4.0,
-      "desc": "Khi đánh yêu bị hành của đệ tử khắc, sát thương nhân 1,35 thay vì 1,3.",
+      "desc": "Cả đội gây thêm 2% sát thương.",
       "choice": false,
       "soon": false,
       "icon": "img/tree/ngu_hanh_tinh_thong.png"
@@ -751,7 +751,7 @@
       "region": "cong_phap",
       "tier": "trung",
       "cost": 6.0,
-      "desc": "Yêu bị hạ bằng đòn khắc hành sẽ nổ, gây 6 sát thương cho các yêu trong 1 ô xung quanh.",
+      "desc": "Cứ 4 yêu bị hạ thì con thứ 4 nổ, gây 6 sát thương cho các yêu trong 1 ô xung quanh.",
       "choice": false,
       "soon": false,
       "icon": "img/tree/phan_thien.png"
@@ -784,7 +784,7 @@
       "region": "tong_mon",
       "tier": "tieu",
       "cost": 2.0,
-      "desc": "Đệ tử đầu tiên của ván mang linh căn khắc yêu ở đợt 1.",
+      "desc": "Đệ tử đầu tiên của ván ít nhất là Nội môn.",
       "choice": false,
       "soon": false,
       "icon": "img/tree/can_cot.png"
@@ -846,11 +846,11 @@
     },
     {
       "id": "tm.doi_linh_can",
-      "name": "Tẩy Linh Căn",
+      "name": "Tẩy Tủy",
       "region": "tong_mon",
       "tier": "trung",
       "cost": 5.0,
-      "desc": "Mỗi đợt một lần, có thể đổi linh căn của 1 đệ tử Luyện Khí.",
+      "desc": "Mỗi đợt một lần, rút lại chỉ số bẩm sinh của 1 đệ tử Luyện Khí. Có thể giữ bộ cũ.",
       "choice": true,
       "soon": false,
       "icon": "img/tree/tm_doi_linh_can.png"
@@ -1121,11 +1121,11 @@
     },
     {
       "id": "tp.elements",
-      "name": "Ngũ Hành Trận",
+      "name": "Tứ Môn Trận",
       "region": "tran_phap",
       "tier": "trung",
       "cost": 6.0,
-      "desc": "Khi trên sân có đủ 5 hành, cả đội gây thêm 12% sát thương.",
+      "desc": "Khi trên sân có đủ 4 môn khác nhau, cả đội gây thêm 12% sát thương.",
       "choice": false,
       "soon": false,
       "icon": "img/tree/ngu_hanh_tinh_thong.png"

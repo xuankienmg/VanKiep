@@ -381,7 +381,7 @@
     "id": "hanh.kim",
     "name": "Canh Kim Thần Quang",
     "sect": null,
-    "tier": "truc_co_hanh",
+    "tier": "truc_co_chung",
     "unlock": null,
     "text": "Trong 6 giây đầu trận, tăng 25% công và lượng máu hồi.",
     "icon": "img/passives/hanh_kim.png"
@@ -390,7 +390,7 @@
     "id": "hanh.moc",
     "name": "Ất Mộc Trường Sinh",
     "sect": null,
-    "tier": "truc_co_hanh",
+    "tier": "truc_co_chung",
     "unlock": null,
     "text": "+6 hồi máu · Mỗi khi một yêu bị hạ, bản thân hồi 5% máu tối đa.",
     "icon": "img/passives/hanh_moc.png"
@@ -399,7 +399,7 @@
     "id": "hanh.thuy",
     "name": "Quý Thủy Huyền Băng",
     "sect": null,
-    "tier": "truc_co_hanh",
+    "tier": "truc_co_chung",
     "unlock": null,
     "text": "Kẻ tấn công bị làm chậm 25% trong 2 giây.",
     "icon": "img/passives/hanh_thuy.png"
@@ -408,7 +408,7 @@
     "id": "hanh.hoa",
     "name": "Ly Hỏa Thần Công",
     "sect": null,
-    "tier": "truc_co_hanh",
+    "tier": "truc_co_chung",
     "unlock": null,
     "text": "+6 hồi máu · Bản thân và đồng đội trong 1,5 ô tăng 10% công và lượng máu hồi.",
     "icon": "img/passives/hanh_hoa.png"
@@ -417,7 +417,7 @@
     "id": "hanh.tho",
     "name": "Hậu Thổ Bàn Thạch",
     "sect": null,
-    "tier": "truc_co_hanh",
+    "tier": "truc_co_chung",
     "unlock": null,
     "text": "Khi còn dưới 50% máu, nhận ít hơn 15% sát thương.",
     "icon": "img/passives/hanh_tho.png"

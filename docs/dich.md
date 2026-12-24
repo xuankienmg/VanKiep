@@ -19,20 +19,20 @@ Sửa dòng `msgstr` trong `vi.po`. Giữ nguyên khoá (`msgid`) và các chỗ
 | `skill.effect.*`, `skill.hoa.*`, `skill.buff.*`, `skill.short.*`, `skill.preview.*`, `skill.card.*` | tuyệt kĩ, Hoá, thẻ tăng lực, xem trước |
 | `enemy.<id>` | yêu thú |
 | `fmt.*` | dấu thập phân, dấu ngăn danh sách, "và"/"hoặc", "{n} giây" |
-| `name.<nhóm>.<id>` | tên riêng: môn, hành, cảnh giới, phẩm, tuyệt kĩ, Hoá, bị động, món, yêu, nút cây, thế trận… |
+| `name.<nhóm>.<id>` | tên riêng: môn, cảnh giới, phẩm, tuyệt kĩ, Hoá, bị động, món, yêu, nút cây, thế trận… |
 | `ui.<màn>.*` | nhãn, tiêu đề, tooltip theo màn (`ui.board`, `ui.shop`, `ui.pick`, `ui.tree`…) |
 | `log.*` | nhật ký |
 | `merge.*` | xem trước và lý do không hợp thành được |
 | `fx.*` | chữ nổi trong trận |
 | `stat.*` | bảng tóm tắt cây |
 
-Tên riêng đọc qua hàm, không qua dữ liệu: `VK.sect_name`, `VK.skill_name`, `VK.passive_name`, `VK.ult_name`, `VK.enemy_name`, `VK.el_name`, `Shop.item_name`, `Meta.node_name`… Trong code "Kim", "Mộc"… vẫn là khoá logic của ngũ hành; chỉ dịch lúc hiển thị bằng `VK.el_name`. Đừng so sánh hay dò theo chữ đã dịch.
+Tên riêng đọc qua hàm, không qua dữ liệu: `VK.sect_name`, `VK.skill_name`, `VK.passive_name`, `VK.ult_name`, `VK.enemy_name`, `Shop.item_name`, `Meta.node_name`… Đừng so sánh hay dò theo chữ đã dịch.
 
 Thêm món, nút, chiêu mới thì thêm câu vào `vi.po`; và `en.po`; thiếu ở file nào thì `tests/locale_test.gd` báo.
 
 ## Tiếng Anh (`en.po`)
 
-Tên riêng dịch nghĩa. Thuật ngữ dùng thống nhất: môn = class, tông môn = sect, hành = element, linh căn = spirit root, tu vi = cultivation, Viên Mãn = Peak, yêu = demon, tuyệt kĩ = skill, bị động = passive, Hoá = Transform, tăng lực = boost, linh thạch = spirit stones, linh mạch = spirit veins, Đạo Vận = Dao Essence, đợt = wave, ô (khoảng cách) = tile, ô (bàn chiêu mộ) = cell.
+Tên riêng dịch nghĩa. Thuật ngữ dùng thống nhất: môn = class, tông môn = sect, tu vi = cultivation, Viên Mãn = Peak, yêu = demon, tuyệt kĩ = skill, bị động = passive, Hoá = Transform, tăng lực = boost, linh thạch = spirit stones, linh mạch = spirit veins, Đạo Vận = Dao Essence, đợt = wave, ô (khoảng cách) = tile, ô (bàn chiêu mộ) = cell.
 
 ## Thêm ngôn ngữ
 

@@ -47,17 +47,6 @@ static func _tex_img(dst: String, t: Texture2D) -> Variant:
 	return _img(dst, t.resource_path)
 
 
-static func elements() -> Dictionary:
-	var list := []
-	var mult := {}
-	for el in VK.ELS:
-		list.append({"id": el, "color": hex(VK.EL_COLOR[el]), "khac": VK.KHAC[el], "bi_khac": VK.counter_of(el)})
-		mult[el] = {}
-		for t in VK.ELS:
-			mult[el][t] = snappedf(VK.mult(el, t), 0.01)
-	return {"list": list, "mult": mult}
-
-
 static func quality() -> Array:
 	var out := []
 	for i in VK.QUALITY.size():
@@ -132,7 +121,7 @@ static func waves() -> Dictionary:
 	for w in range(1, Game.WAVE_COUNT + 1):
 		var groups := []
 		for g in VK.WAVES[w - 1]:
-			groups.append({"type": g[0], "name": VK.enemy_name(g[0]), "el": g[1], "n": VK.group_count(g, w),
+			groups.append({"type": g[0], "name": VK.enemy_name(g[0]), "n": VK.group_count(g, w),
 				"phase": VK.group_phase(g), "boss": VK.is_boss(g[0])})
 		var sc: Vector2 = VK.wave_scale(w)
 		list.append({"wave": w, "boss": boss_waves.has(w), "groups": groups,
@@ -185,7 +174,7 @@ static func skill_tree() -> Dictionary:
 static func all() -> Dictionary:
 	images = {}
 	return {
-		"elements": elements(), "quality": quality(), "realms": range(VK.REALM_COUNT).map(func(i): return VK.realm_name(i)), "sects": sects(),
+		"quality": quality(), "realms": range(VK.REALM_COUNT).map(func(i): return VK.realm_name(i)), "sects": sects(),
 		"actives": actives(), "passives": passives(), "enemies": enemies(),
 		"waves": waves(), "items": items(), "skill_tree": skill_tree(), "images": images,
 	}

@@ -769,7 +769,7 @@ msgstr "BOSS · Resists 50% of all debuffs. Blood Claw (5s cooldown): pounces fo
 
 #. Yêu thú · Hồ Vương
 msgid "enemy.ho_vuong"
-msgstr "BOSS · Resists 50% of all debuffs. Tail Gale (5s cooldown): sweeps its tails for 160% ATK on every disciple around it (≤ 1.5). Nine-Tailed Summons (≤ 50% HP, 6s cooldown): howls for 0.7s, then 9 fox cubs of the same element rush in from the far end, each with the full stats of a normal Wind Fox of that wave."
+msgstr "BOSS · Resists 50% of all debuffs. Tail Gale (5s cooldown): sweeps its tails for 160% ATK on every disciple around it (≤ 1.5). Nine-Tailed Summons (≤ 50% HP, 6s cooldown): howls for 0.7s, then 9 fox cubs rush in from the far end, each with the full stats of a normal Wind Fox of that wave."
 
 #. Yêu thú · Huyền Quy
 msgid "enemy.huyen_quy"
@@ -811,7 +811,7 @@ msgstr "Fortune fills sooner: a single miss (instead of 2 in a row) guarantees t
 
 #. Cây truyền thừa · Hoành Chuyển
 msgid "tree.tc.xoay_hang"
-msgstr "Reroll also changes the element on the cell's rim. Disciples recruited through that cell may have a different spirit root."
+msgstr "Reroll never yields Impure Qi."
 
 #. Cây truyền thừa · Tịnh Khí II
 msgid "tree.tc.thien_co_2"
@@ -989,9 +989,9 @@ msgstr "The first merge of the run grants 1 extra cultivation."
 msgid "tree.cp.bang_chon"
 msgstr "When a disciple reaches Foundation Establishment, the choice includes 1 more passive."
 
-#. Cây truyền thừa · Ngũ Hành Tinh Thông
+#. Cây truyền thừa · Công Pháp Tinh Thông
 msgid "tree.hoa.ngu_hanh_tinh_thong"
-msgstr "Attacking demons your element counters deals ×1.35 damage instead of ×1.3."
+msgstr "The team deals 2% more damage."
 
 #. Cây truyền thừa · Truyền: Thiết Sơn Kháo
 msgid "tree.cp.the_lk"
@@ -1031,7 +1031,7 @@ msgstr "Once per run, you can redraw the Foundation Establishment choices."
 
 #. Cây truyền thừa · Phần Thiên
 msgid "tree.hoa.phan_thien"
-msgstr "Demons slain by a countering element explode, dealing 6 damage to demons within 1 tile."
+msgstr "Every 4th demon slain explodes, dealing 6 damage to demons within 1 tile."
 
 #. Cây truyền thừa · Song Truyền
 msgid "tree.cp.hop_hai"
@@ -1043,7 +1043,7 @@ msgstr "Start the run with 1 more Qi Condensation disciple."
 
 #. Cây truyền thừa · Thiên Phú
 msgid "tree.moc.can_cot"
-msgstr "The first disciple of the run has a spirit root that counters the demons of wave 1."
+msgstr "The first disciple of the run is at least Inner quality."
 
 #. Cây truyền thừa · Chọn Truyền Nhân
 msgid "tree.tm.chon_mon"
@@ -1065,9 +1065,9 @@ msgstr "At the end of the run, each disciple who reached Core Formation gives 2 
 msgid "tree.tm.truyen_cong"
 msgstr "When dismissing a disciple with 3 or more cultivation, you can pass a third of it to the strongest same-class ally on the field instead of taking spirit stones."
 
-#. Cây truyền thừa · Tẩy Linh Căn
+#. Cây truyền thừa · Tẩy Tủy
 msgid "tree.tm.doi_linh_can"
-msgstr "Once per wave, you can change the spirit root of 1 Qi Condensation disciple."
+msgstr "Once per wave, reroll the innate stats of 1 Qi Condensation disciple. You may keep the old set."
 
 #. Cây truyền thừa · Khuếch Sơn Môn
 msgid "tree.tm.khai_son_1"
@@ -1165,9 +1165,9 @@ msgstr "When 3 disciples form a triangle with sides of 0.6 to 1.6 tiles, all 3 t
 msgid "tree.tp.square"
 msgstr "When 4 disciples stand at the corners of a rectangle with sides of 0.6 to 1.6 tiles, each gains a shield equal to 12% of max HP at the start of battle."
 
-#. Cây truyền thừa · Ngũ Hành Trận
+#. Cây truyền thừa · Tứ Môn Trận
 msgid "tree.tp.elements"
-msgstr "When all 5 elements are on the field, the team deals 12% more damage."
+msgstr "With 4 different classes on the field, the team deals 12% more damage."
 
 #. Cây truyền thừa · Hộ Tâm Trận
 msgid "tree.tp.heart"
@@ -1283,7 +1283,7 @@ msgstr "Class stats"
 
 #. Nhánh cây · Công Pháp
 msgid "tree_region.cong_phap"
-msgstr "Passives · counters"
+msgstr "Passives · damage"
 
 #. Nhánh cây · Tông Môn
 msgid "tree_region.tong_mon"
@@ -1363,9 +1363,9 @@ msgstr "The team gains 5% max HP."
 msgid "item.phong_hanh_ngoc"
 msgstr "The team attacks 5% faster."
 
-#. Cổ vật · Ngũ Hành Châu
+#. Cổ vật · Phá Thế Châu
 msgid "item.ngu_hanh_chau"
-msgstr "Attacking demons your element counters deals 12% more damage."
+msgstr "Deals 12% more damage to demons above 80% HP."
 
 #. Cổ vật · Tịnh Tâm Hương
 msgid "item.tinh_tam_huong"
@@ -1409,7 +1409,7 @@ msgstr "Body Cultivators and Array Masters take 10% less damage."
 
 #. Cổ vật · Thái Cực Đồ
 msgid "item.thai_cuc_do"
-msgstr "With all 5 elements in battle, the team gains 15% ATK and max HP."
+msgstr "With 4 different classes in battle, the team gains 15% ATK and max HP."
 
 #. Cổ vật · Phá Quân Kiếm
 msgid "item.pha_quan_kiem"
@@ -1469,9 +1469,9 @@ msgstr "1 extra Reroll each wave."
 msgid "relic_pair.dinh_menh"
 msgstr "Recruiting costs a further 10% less."
 
-#. Cổ vật: cặp cộng hưởng · Ngũ Hành Luân Chuyển
+#. Cổ vật: cặp cộng hưởng · Thái Cực Luân Chuyển
 msgid "relic_pair.luan_chuyen"
-msgstr "Attacking demons your element counters deals a further 8% more damage."
+msgstr "Deals a further 8% more damage to demons above 80% HP."
 
 #. Cổ vật: cặp cộng hưởng · Tâm Lôi
 msgid "relic_pair.tam_loi"
@@ -1632,28 +1632,6 @@ msgstr "Starting and maximum spirit veins +2"
 #. Đại Đạo · Biến thể
 msgid "way_variant.war"
 msgstr "The whole team gains 10% ATK"
-
-# ==== Tên · Ngũ hành ====
-
-#. Tên · Ngũ hành
-msgid "name.el.kim"
-msgstr "Metal"
-
-#. Tên · Ngũ hành
-msgid "name.el.moc"
-msgstr "Wood"
-
-#. Tên · Ngũ hành
-msgid "name.el.thuy"
-msgstr "Water"
-
-#. Tên · Ngũ hành
-msgid "name.el.hoa"
-msgstr "Fire"
-
-#. Tên · Ngũ hành
-msgid "name.el.tho"
-msgstr "Earth"
 
 # ==== Tên · Môn phái ====
 
@@ -2399,7 +2377,7 @@ msgstr "Windwalker Jade"
 
 #. Tên · Món / cổ vật
 msgid "name.item.ngu_hanh_chau"
-msgstr "Five Elements Pearl"
+msgstr "Vanguard Pearl"
 
 #. Tên · Món / cổ vật
 msgid "name.item.tinh_tam_huong"
@@ -2505,7 +2483,7 @@ msgstr "Destiny"
 
 #. Tên · Cặp cộng hưởng
 msgid "name.pair.luan_chuyen"
-msgstr "Five Elements Cycle"
+msgstr "Taiji Cycle"
 
 #. Tên · Cặp cộng hưởng
 msgid "name.pair.tam_loi"
@@ -2650,8 +2628,8 @@ msgid "name.formation.square"
 msgstr "Four Symbols Formation"
 
 #. Tên · Thế trận
-msgid "name.formation.elements"
-msgstr "Five Elements Formation"
+msgid "name.formation.four_sects"
+msgstr "Four Classes Formation"
 
 #. Tên · Thế trận
 msgid "name.formation.heart"
@@ -2735,7 +2713,7 @@ msgstr "Smooth Fortune"
 
 #. Tên · Nút cây
 msgid "name.node.tc.xoay_hang"
-msgstr "Shifting Elements"
+msgstr "Sweeping Shift"
 
 #. Tên · Nút cây
 msgid "name.node.tc.thien_co_2"
@@ -2915,7 +2893,7 @@ msgstr "Broad Learning"
 
 #. Tên · Nút cây
 msgid "name.node.hoa.ngu_hanh_tinh_thong"
-msgstr "Five Elements Mastery"
+msgstr "Art Mastery"
 
 #. Tên · Nút cây
 msgid "name.node.cp.chon_lai"
@@ -2959,7 +2937,7 @@ msgstr "Power Transfer"
 
 #. Tên · Nút cây
 msgid "name.node.tm.doi_linh_can"
-msgstr "Root Cleansing"
+msgstr "Marrow Cleansing"
 
 #. Tên · Nút cây
 msgid "name.node.tm.khai_son_1"
@@ -3059,7 +3037,7 @@ msgstr "Four Symbols Formation"
 
 #. Tên · Nút cây
 msgid "name.node.tp.elements"
-msgstr "Five Elements Formation"
+msgstr "Four Classes Formation"
 
 #. Tên · Nút cây
 msgid "name.node.tp.heart"
@@ -3355,7 +3333,7 @@ msgstr "Impure Qi: a blank cell that never forms a line."
 
 #. Bàn chiêu mộ · Tooltip ô
 msgid "ui.board.cell_sect"
-msgstr "{sect}: 3 {sect} cells in a line → recruit 1 {sect}.\nThe element on the rim decides the disciple's spirit root (element)."
+msgstr "{sect}: 3 {sect} cells in a line → recruit 1 {sect}."
 
 #. Bàn chiêu mộ · Dòng báo
 msgid "ui.board.spirit_full"
@@ -3407,7 +3385,7 @@ msgstr "Heavenly Secrets · {sect} raised to {quality}"
 
 #. Bàn chiêu mộ · Cách đọc bàn
 msgid "ui.board.help"
-msgstr "A line = 3 cells of the same class: 3 rows, 3 columns, 2 diagonals, 4 corner arcs → each line recruits 1 disciple of that class.\nThe element on the rim decides the disciple's spirit root (element). Impure Qi (silver wisps) is a blank and never forms a line.\nCombo: cells in a hit line vanish, new ones drop in and may hit again. Hitting ≥{n} lines at once (Three Powers) gives bonus spirit stones."
+msgstr "A line = 3 cells of the same class: 3 rows, 3 columns, 2 diagonals, 4 corner arcs → each line recruits 1 disciple of that class.\nImpure Qi (silver wisps) is a blank and never forms a line.\nCombo: cells in a hit line vanish, new ones drop in and may hit again. Hitting ≥{n} lines at once (Three Powers) gives bonus spirit stones."
 
 #. Bàn chiêu mộ · Tên cung
 msgid "ui.board.cell.nw"
@@ -3498,12 +3476,8 @@ msgid "ui.board.fate"
 msgstr "Defy Fate · 1"
 
 #. Bàn chiêu mộ
-msgid "ui.board.reroll_el"
-msgstr "Shifting Elements: also changes the element on the rim (which decides the spirit root of disciples from that cell)."
-
-#. Bàn chiêu mộ
-msgid "ui.board.reroll_keep_el"
-msgstr "The element on the rim stays the same."
+msgid "ui.board.reroll_no_tap"
+msgstr "Sweeping Shift: never yields Impure Qi."
 
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_sel_tip"
@@ -3782,12 +3756,20 @@ msgid "ui.char.transfer_tip"
 msgstr "Dismiss this disciple; the same-class ally with the highest cultivation gains +{n} (instead of spirit stones)"
 
 #. Panel Nhân vật
-msgid "ui.char.change_el"
-msgstr "Root Cleansing:"
+msgid "ui.char.wash"
+msgstr "Marrow Cleansing"
 
 #. Panel Nhân vật
-msgid "ui.char.change_el_tip"
-msgstr "Change the disciple's spirit root (element) to {el} (once per wave)"
+msgid "ui.char.wash_tip"
+msgstr "Reroll the disciple's innate stats (once per wave). You can take the old set back until battle starts."
+
+#. Panel Nhân vật
+msgid "ui.char.wash_undo"
+msgstr "Keep old set"
+
+#. Panel Nhân vật
+msgid "ui.char.wash_undo_tip"
+msgstr "Restore the innate stats from before the cleansing. This wave's use still counts as spent."
 
 #. Phướn khung phải
 msgid "ui.stage.recruit"
@@ -3815,7 +3797,7 @@ msgstr "Need {pill} · {unit}"
 
 #. Bảng Cơ Duyên
 msgid "ui.encounter.info"
-msgstr "{sect}, {quality}, {el} root. Choose a skill."
+msgstr "{sect}, {quality}. Choose a skill."
 
 #. Bảng Cơ Duyên · Nhãn loại tuyệt kĩ
 msgid "ui.encounter.type.soul_link"
@@ -4027,7 +4009,7 @@ msgstr "Drag disciples onto the left half of the field. Put Body Cultivators in 
 
 #. Màn chính
 msgid "ui.home.foot"
-msgstr "Demo · {n} waves · 3 bosses · 1 sect · 7 classes · 5 elements"
+msgstr "Demo · {n} waves · 3 bosses · 1 sect · 7 classes"
 
 #. Màn chính
 msgid "ui.home.title"
@@ -4234,8 +4216,8 @@ msgid "ui.pick.step2"
 msgstr "{realm}, pick 2 of 2"
 
 #. Bảng chọn thẻ đột phá
-msgid "ui.pick.tag_el"
-msgstr "{el} element"
+msgid "ui.pick.tag_shared"
+msgstr "Shared art"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.tag_sect"
@@ -4304,10 +4286,6 @@ msgstr "In use"
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.trade_for"
 msgstr "Trade for {buff}"
-
-#. Bảng chọn thẻ đột phá
-msgid "ui.pick.sect_el"
-msgstr "{sect}, {el} root"
 
 #. Bảng chọn thẻ đột phá
 msgid "ui.pick.owned"
@@ -4434,22 +4412,6 @@ msgid "ui.result.title_lose"
 msgstr "Defeat"
 
 #. Màn tổng kết
-msgid "ui.result.khac_rate"
-msgstr "{n} of attacks countered the enemy element"
-
-#. Màn tổng kết
-msgid "ui.result.khac"
-msgstr "Countering ×1.3"
-
-#. Màn tổng kết
-msgid "ui.result.neutral"
-msgstr "Neutral"
-
-#. Màn tổng kết
-msgid "ui.result.weak"
-msgstr "Countered ×0.8"
-
-#. Màn tổng kết
 msgid "ui.result.merges"
 msgstr "{n} merges"
 
@@ -4474,10 +4436,6 @@ msgid "ui.result.sub_win"
 msgstr "{enemy} has been slain. Spirit veins left: {n} / {max}."
 
 #. Màn tổng kết
-msgid "ui.result.panel_el"
-msgstr "Elemental matchups"
-
-#. Màn tổng kết
 msgid "ui.result.panel_merge"
 msgstr "Merging & cultivation"
 
@@ -4488,10 +4446,6 @@ msgstr "Final team"
 #. Màn tổng kết
 msgid "ui.result.home"
 msgstr "Main menu  →"
-
-#. Cảnh Thiên Kiêu
-msgid "ui.reveal.element"
-msgstr "{el} Root"
 
 #. Cảnh Thiên Kiêu
 msgid "ui.reveal.title"
@@ -4563,7 +4517,7 @@ msgstr "Open Market"
 
 #. Đội hình
 msgid "ui.roster.summary"
-msgstr "{n}/{max} disciples · counters {khac}/{groups}"
+msgstr "{n}/{max} disciples"
 
 #. Đội hình
 msgid "ui.roster.fit"
@@ -5045,7 +4999,7 @@ msgstr "Already at {n} passives: keep them or replace one with {skill}"
 
 #. Xem trước hợp thành
 msgid "merge.quality"
-msgstr "{quality} quality · {el} root"
+msgstr "{quality} quality"
 
 # ==== Nhật ký ====
 
@@ -5065,10 +5019,6 @@ msgstr "{enemy} uses {skill}, hitting {n} disciples."
 msgid "log.kill"
 msgstr "{enemy} slain."
 
-#. Nhật ký trận
-msgid "log.kill_khac"
-msgstr "{enemy} slain by a countering element."
-
 #. Nhật ký
 msgid "log.evolve"
 msgstr "Technique evolved · {skill}"
@@ -5087,11 +5037,11 @@ msgstr "Defy Fate · Miss."
 
 #. Nhật ký
 msgid "log.recruit"
-msgstr "Recruited {sect} with {el} root ({realm}) → on the field."
+msgstr "Recruited {sect} ({realm}) → on the field."
 
 #. Nhật ký · Phẩm trên Ngoại môn
 msgid "log.recruit_quality"
-msgstr "Recruited {quality} {sect} with {el} root ({realm}) → on the field."
+msgstr "Recruited {quality} {sect} ({realm}) → on the field."
 
 #. Nhật ký · Một mục trong {changes} của log.merge_changes
 msgid "log.change.lost"
@@ -5183,7 +5133,7 @@ msgstr "The team has fallen, {left} demons left: −{n} spirit veins."
 
 #. Nhật ký
 msgid "log.new_run"
-msgstr "New run. The sect has 1 Body Cultivator with {el} root."
+msgstr "New run. The sect has 1 Body Cultivator."
 
 #. Nhật ký
 msgid "log.new_run_empty"
@@ -5191,7 +5141,7 @@ msgstr "New run. The sect has no disciples yet."
 
 #. Nhật ký
 msgid "log.extra_unit"
-msgstr "New Pupil: gained {sect} with {el} root, cultivation {pts}."
+msgstr "New Pupil: gained {sect}, cultivation {pts}."
 
 #. Nhật ký
 msgid "log.start_item"
@@ -5238,16 +5188,16 @@ msgid "log.omen_up"
 msgstr "Heavenly Secrets · {sect} raised to {quality}."
 
 #. Nhật ký
-msgid "log.talent_el"
-msgstr "Innate Talent: {sect} has {el} root."
+msgid "log.talent_quality"
+msgstr "Innate Talent: {sect} is raised to {quality} quality."
 
 #. Nhật ký
 msgid "log.realm_up"
 msgstr "{sect} broke through to {realm}!"
 
 #. Nhật ký
-msgid "log.change_el"
-msgstr "Root Cleansing: {sect} now has {el} root."
+msgid "log.wash"
+msgstr "Marrow Cleansing: {sect} rerolls innate stats."
 
 #. Nhật ký
 msgid "log.transfer"
@@ -5255,7 +5205,7 @@ msgstr "Power Transfer: {sect} gains +{n} cultivation."
 
 #. Nhật ký
 msgid "log.discard"
-msgstr "Dismissed {sect} ({el}): +{n} spirit stones."
+msgstr "Dismissed {sect}: +{n} spirit stones."
 
 #. Nhật ký · Một mục trong {changes} của log.merge_changes
 msgid "log.change.learn"
@@ -5267,7 +5217,7 @@ msgstr "gained Transformation {skill}"
 
 #. Nhật ký · Một mục trong {changes} của log.merge_changes
 msgid "log.change.quality"
-msgstr "{quality} quality, {el} root"
+msgstr "{quality} quality"
 
 #. Nhật ký
 msgid "log.offer_passive"
@@ -5562,8 +5512,8 @@ msgid "stat.flag.co_duyen"
 msgstr "Lucky Encounter"
 
 #. Tóm tắt cây
-msgid "stat.flag.respin_row"
-msgstr "Reroll also changes the rim element"
+msgid "stat.flag.reroll_no_tap"
+msgstr "Reroll never yields Impure Qi"
 
 #. Tóm tắt cây
 msgid "stat.flag.favored_sect"
@@ -5602,8 +5552,8 @@ msgid "stat.flag.choose_starter_sect"
 msgstr "Choose starting class"
 
 #. Tóm tắt cây
-msgid "stat.flag.change_element"
-msgstr "Change spirit root"
+msgid "stat.flag.wash_roll"
+msgstr "Reroll innate stats"
 
 #. Tóm tắt cây
 msgid "stat.flag.truyen_cong"
@@ -5734,8 +5684,8 @@ msgid "stat.start_pts"
 msgstr "Starting disciple cultivation"
 
 #. Tóm tắt cây
-msgid "stat.starter_el"
-msgstr "Starting disciple's root counters wave 1"
+msgid "stat.flag.starter_quality"
+msgstr "First disciple is at least Inner quality"
 
 #. Tóm tắt cây
 msgid "stat.start_bag"
@@ -5774,12 +5724,12 @@ msgid "stat.revive_first"
 msgstr "Revive the first disciple / wave"
 
 #. Tóm tắt cây
-msgid "stat.khac"
-msgstr "Countering element damage"
+msgid "stat.dmg_add"
+msgstr "Team damage"
 
 #. Tóm tắt cây
-msgid "stat.khac_burst"
-msgstr "Explosion on countering kills"
+msgid "stat.kill_burst"
+msgstr "Explosion on every 4th kill"
 
 #. Tóm tắt cây
 msgid "stat.v.damage"
@@ -5896,10 +5846,6 @@ msgid "ui.roster.room"
 msgstr "Room for {n}"
 
 #. Dock
-msgid "ui.roster.khac"
-msgstr "{el} counters"
-
-#. Dock
 msgid "ui.roster.extra"
 msgstr "Extra"
 
@@ -5925,7 +5871,7 @@ msgstr "Demons left {n}/{max}"
 
 #. Dock
 msgid "ui.foes.item"
-msgstr "{n} {enemy} ({el})"
+msgstr "{n} {enemy}"
 
 #. Dock
 msgid "ui.foes.win"

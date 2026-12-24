@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
-import ElTag from './ElTag.vue'
 
 export interface Col { key: string; label: string; type?: 'text' | 'img' | 'el' }
 const props = defineProps<{ rows: Record<string, any>[]; cols: Col[]; filterKey?: string; filterLabel?: string }>()
@@ -35,7 +34,6 @@ const cell = (v: any, c: Col) => v === null || v === undefined || v === '' ? (c.
         <tr v-for="(r, i) in shown" :key="r.id ?? i" :id="r.id ? String(r.id).replace(/\./g, '-') : undefined">
           <td v-for="c in cols" :key="c.key">
             <img v-if="c.type === 'img' && r[c.key]" class="vk-img" :src="withBase('/' + r[c.key])" width="40" height="40" alt="" />
-            <ElTag v-else-if="c.type === 'el' && r[c.key]" :el="r[c.key]" />
             <span v-else>{{ cell(r[c.key], c) }}</span>
           </td>
         </tr>

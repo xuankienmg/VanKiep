@@ -1,5 +1,7 @@
 # Cultivation Slots — đặc tả cơ chế game
 
+> 2026-12-24: đã bỏ hệ ngũ hành (hành, linh căn, khắc chế).
+
 Cultivation Slots là roguelite thủ thành chơi đơn theo chủ đề tu tiên. Người chơi chiêu mộ trên bàn Tông Môn Chiêu Mộ 3×3 để nhận đệ tử bảo vệ tông môn trước yêu triều. Mỗi đệ tử mang một linh căn ngũ hành và có thể tu luyện qua ba cảnh giới. Linh thạch là loại tiền duy nhất trong ván. Người chơi phải quyết định tiêu linh thạch để chiêu mộ tìm đệ tử hay bồi linh mạch; giữ đệ tử hay phế bỏ; và hợp thành đệ tử cùng môn để lên cảnh giới.
 
 Mọi con số trong tài liệu là giá trị đề xuất để thử nghiệm.
@@ -20,12 +22,14 @@ Mọi con số trong tài liệu là giá trị đề xuất để thử nghiệ
 - **Rơi và combo** (kiểu xếp kẹo): sau khi chiêu mộ, mọi ô thuộc đường trúng biến mất; trong từng cột, các ô còn lại rơi xuống giữ nguyên thứ tự, và ô mới rút trên luồng ngẫu nhiên của bàn (cột trái → phải) rơi vào từ trên. Nếu bàn mới lại có đường trúng thì chiêu mộ tiếp (combo). Tối đa **2 lần combo** mỗi lần chiêu mộ; đường trúng ở lần combo cuối được tính nhưng không rơi nữa. Tam Tài Hội Tụ xét riêng ở từng lần. Lần chiêu mộ chỉ tính là trượt khi lần đầu không có đường nào trúng.
 - Lần chiêu mộ không trúng đường nào không cho gì, nhưng tích **Khí vận**: sau hai lần trượt liên tiếp, lần kế tiếp được **Khí vận tích tụ**: cả hàng giữa thành một biểu tượng môn phái rút theo trọng số tương đối. Lần nào có hàng trúng thì đặt lại bộ đếm. Bộ đếm giữ nguyên giữa các đợt. Khí vận chạy ngầm, không hiện trên bàn quay.
 - **Xoay lại một cột**: trên đầu mỗi cột có một nút ▼. Sau khi đã chiêu mộ, bấm một nút để quay lại 3 ô của cột đó (miễn phí), rồi xét 8 đường và combo rơi như một lần chiêu mộ. Mỗi đợt quái chỉ dùng được **1 lần**, hồi lại khi sang đợt mới. Lần xoay lại không tính là một lần chiêu mộ và không đổi bộ đếm Khí vận.
-- **Linh căn**: mỗi đệ tử mới nhận ngẫu nhiên một hành trong Kim, Mộc, Thủy, Hỏa, Thổ, xác suất đều nhau. Việc rút hành dùng luồng ngẫu nhiên của Tông Môn Chiêu Mộ, ngay sau khi xử lý hàng trúng tương ứng.
+- **Linh căn** (**đã bỏ 2026-12-24**): mỗi đệ tử mới nhận ngẫu nhiên một hành trong Kim, Mộc, Thủy, Hỏa, Thổ, xác suất đều nhau. Việc rút hành dùng luồng ngẫu nhiên của Tông Môn Chiêu Mộ, ngay sau khi xử lý hàng trúng tương ứng.
 - Pha chuẩn bị hiển thị giá chiêu mộ, bộ đếm khí vận, đệ tử nhận được và linh căn của từng đệ tử.
 
 > Ước tính tham khảo: xác suất một đường trúng là 4 × 0,22³ ≈ 4,26%. Với 8 đường, mô phỏng 3.600 lần chiêu mộ cho trung bình **0,68 đệ tử mỗi lần** (luật cũ chỉ 3 hàng: khoảng 0,37). Bot cân bằng (300 ván, hợp hết vào một người) đo được: luật 3 hàng — 5,2 đệ tử/ván, thắng 39,7%; luật 8 đường — 11,2 đệ tử/ván, thắng 90,3%. Cần chỉnh lại độ khó (trọng số Tạp khí, giá chiêu mộ hoặc sức yêu) nếu giữ luật 8 đường. Có thể so lại bằng `Game.ONLY_ROWS = true`.
 
-## Ngũ hành tương khắc
+## Ngũ hành tương khắc (đã bỏ 2026-12-24)
+
+> **đã bỏ 2026-12-24**: không còn hành, linh căn và hệ số khắc chế; sát thương không đổi theo loài hay môn. Mọi chỗ nhắc hành / linh căn trong tài liệu này chỉ còn giá trị lịch sử. Xem `docs/superpowers/specs/2026-12-24-bo-ngu-hanh-design.md`.
 
 Vòng tương khắc: **Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim.**
 

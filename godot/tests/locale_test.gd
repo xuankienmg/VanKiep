@@ -81,8 +81,7 @@ func _init() -> void:
 		"item": Shop.items(), "pair": Shop.Relics.pairs(), "sect": VK.SECT, "sect_short": VK.SECT, "skill": VK.ACTIVES, "hoa": VK.TK_HOA,
 		"buff": VK.TK_BUFFS, "passive": VK.PASSIVES, "enemy": VK.ENEMY.keys() + ["fox_cub"], "way": Paths.WAYS, "rank": Paths.RANKS,
 		"formation": formations, "boss_skill": Battle.S2, "boss_variant": range(3), "boss_title": VK.ENEMY.keys().filter(func(k): return VK.is_boss(k)),
-		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size()),
-		"el": VK.ELS.map(func(el): return String(VK.HANH_ID[el]).trim_prefix("hanh."))}
+		"realm": range(VK.REALM_COUNT), "realm_short": range(VK.REALM_COUNT), "quality": range(VK.QUALITY.size()), "tier": range(VK.RELIC_TIER.size())}
 	for g in names:
 		for id in names[g]: used["name.%s.%s" % [g, id]] = "tên"
 	for k in used:

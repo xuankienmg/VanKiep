@@ -449,3 +449,7 @@ Thêm ba loài ép người chơi giữ hàng sau và giữa đội (luật và 
 | 28 (hai Chu Mẫu) | 865 | 945 | +9% |
 
 Bảy đợt còn lại lệch từ −2% đến +5%. Máu gần như giữ nguyên nhưng chiêu mới đánh vào hàng sau và làm chậm tuyệt kĩ, dự kiến khó hơn từ đợt 5; **chưa chạy `balance.gd`** — cần đo lại khi người dùng duyệt.
+
+### Bỏ ngũ hành (2026-12-24, chưa đo)
+
+Bỏ hệ số khắc ×1,3 / ×0,8 ở cả hai chiều. Hiệu ứng dựa vào khắc chế đổi thành: Công Pháp Tinh Thông +2% sát thương cả đội, Phần Thiên nổ ở mỗi yêu thứ 4 bị hạ, Phá Thế Châu +12% (cặp cộng hưởng +8%) lên yêu trên 80% máu, Tứ Môn Trận và Thái Cực Đồ cần đủ 4 môn, Thiên Phú cho đệ tử đầu ít nhất Nội môn, Hoành Chuyển không ra Tạp khí, Tẩy Tủy rút lại chỉ số bẩm sinh. Số đo ở các mốc trước không còn so trực tiếp được; **chưa chạy `balance.gd`**.
