@@ -112,6 +112,7 @@ func _build_admin() -> void:
 		["Tu vi −1", _adm_unit_op.bind("pts", -1)],
 		["Tu vi +1", _adm_unit_op.bind("pts", 1)],
 		["→ Kết Đan", _adm_unit_op.bind("ket_dan", 0)],
+		["→ Nguyên Anh", _adm_unit_op.bind("nguyen_anh", 0)],
 	])
 	_adm_row(v, [
 		["Bật/tắt Thăng Cấp", _adm_unit_op.bind("tk_up", 0)],
@@ -121,7 +122,6 @@ func _build_admin() -> void:
 	_adm_row(v, [
 		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
 		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
-		["Thần thông kế", _adm_unit_op.bind("ult_next", 0)],
 	])
 	var pr := HBoxContainer.new()
 	adm_passive = OptionButton.new()
@@ -364,6 +364,8 @@ func _adm_unit_op(op: String, d: int) -> String:
 			G.set_pts(u, maxi(1, int(u.pts) + d))
 		"ket_dan":
 			G.set_pts(u, maxi(int(u.pts), Game.KET_DAN_PTS), true)
+		"nguyen_anh":
+			G.set_pts(u, maxi(int(u.pts), Game.NGUYEN_ANH_PTS), true)
 		"tk_up":
 			u.tk_up = 1 - Actives.unit_up(u)
 		"tk_next":
@@ -382,9 +384,6 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"buff_pop":
 			if not u.get("tk_buffs", []).is_empty():
 				u.tk_buffs.pop_back()
-		"ult_next": # vòng: chưa chọn → 3 thần thông của môn (chỉ có hiệu lực khi Kết Đan, Game.unit_ult)
-			var ul: Array = [""] + VK.SECT_ULTS[u.sect]
-			u.ult = ul[(ul.find(String(u.get("ult", ""))) + 1) % ul.size()]
 		"el_next":
 			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":

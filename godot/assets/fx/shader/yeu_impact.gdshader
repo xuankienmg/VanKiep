@@ -1,4 +1,4 @@
-// Yêu thú — vệt đòn đánh thường tại chỗ trúng (port output/Yeu-Thu-v3.zip impact.gdshader, nguyên công thức; giữ từ V2).
+// Yêu thú — vệt đòn đánh thường tại chỗ trúng (port output/Yeu-Thu-v3.zip impact.gdshader, giữ từ V2; 2026-12-24 làm gọn: kind 3/5 bỏ đuôi bay, kind 4 một vệt).
 // kind 0 Yêu Lang · 1 Phong Hồ · 2 Thạch Quy · 3 Hắc Nha · 4 Bạo Thi · 5 Yêu Vu · 6 Lang Vương · 7 Hồ Vương · 8 Huyền Quy; quad 360 px demo.
 shader_type canvas_item;
 render_mode unshaded;
@@ -50,22 +50,17 @@ void fragment(){
  }else if(kind==4){
   vec2 q=vec2(.68*p.x+.73*p.y,.73*p.x-.68*p.y);
   float v=(q.y+81.)/162.;
-  for(int j=-1;j<=1;j++){
-   float x=float(j);
-   d=min(d,abs(q.x-x*22.-v*v*46.+26.)-9.*sin(v*3.14)+n*5.);
-  }
+  d=abs(q.x-v*v*46.+26.)-9.*sin(v*3.14)+n*5.; // một vệt cào
   d=max(d,abs(q.y)-80.);
  }else if(kind==3){
   vec2 q=p;
   q.y+=q.x*.17;
   float v=(q.x+39.)/94.;
   d=max(abs(q.y)-(13.+sin(q.x*.6)*3.)*sin(v*3.14),abs(q.x-8.)-47.);
-  d=min(d,abs(q.y)*1.4+abs(q.x)*.12-7.);
  }else{
   vec2 q=p;
   q.y+=sin(q.x*.082+age*21.)*q.x*.19;
-  d=length(vec2(q.x*.6,q.y))-25.+n*19.-q.x*.28;
-  d=max(d,q.x-65.+24.*n);
+  d=length(q)-25.+n*19.; // viên khí tròn, không đuôi
  }
  float core=1.-smoothstep(-5.,1.,d);
  float edge=exp(-abs(d)*.45);

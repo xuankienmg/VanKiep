@@ -17,17 +17,68 @@ func _update_cells() -> void:
 		else:
 			_set_cell(i, G.grid[i])
 		_set_el(i, _cell_el(i), hit, _hit_col(i) if hit else C_GOLD)
-		c.tr.modulate = Color.WHITE
-		c.tr.scale = Vector2.ONE
-		c.tr.position.y = c.sz * 0.12
+		_rest_cell(i)
 		c.pc.modulate = Color.WHITE
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
 	# đường trúng cuối cùng giữ sáng trên vòng
 	dial.hit_lines = []
+	dial.near_lines = []
 	dial.trace = INF # bàn đứng yên: đường hiện đủ, không vẽ lại từ đầu
 	if not empty:
 		for li in G.hits:
 			dial.hit_lines.append({"li": li, "col": SECT_COL.get(G.grid[Game.LINES[li][0]], C_GOLD)})
+
+
+## Biểu tượng cung i về chỗ nghỉ giữa cung, hiện đủ, cất trống cuộn.
+func _rest_cell(i: int) -> void:
+	var c: Dictionary = cells[i]
+	if c.has("reel"):
+		c.reel.hide()
+	c.tr.show()
+	for n in [c.tr, c.tapl, c.lbl]:
+		n.modulate = Color.WHITE
+	c.tr.scale = Vector2.ONE
+	_nudge_cell(0.0, i)
+
+
+## Lệch dọc biểu tượng khỏi chỗ nghỉ (px của vòng).
+func _nudge_cell(off: float, i: int) -> void:
+	var c: Dictionary = cells[i]
+	c.tr.position.y = (c.sz - round(c.sz * 0.6)) / 2.0 + off
+	c.tapl.position.y = off
+
+
+const Reel = preload("res://scripts/ui/dial_reel.gd")
+
+
+## Cung i bắt đầu cuộn từ ký hiệu đang hiện tới kết quả.
+func _start_reel(i: int, from: String, near: bool) -> void:
+	var c: Dictionary = cells[i]
+	if not c.has("reel"):
+		c.reel = Reel.new(c.sz)
+		c.holder.add_child(c.reel)
+	c.reel.begin(from, roll_info.steps[0].grid[i], G.sects + ["tap"], float(roll_stop[i]), near)
+	c.tr.hide()
+	c.tapl.hide()
+	create_tween().set_speed_scale(dial.rate).tween_property(c.lbl, "modulate:a", 0.0, 0.15)
+
+
+## Cung i chốt: hiện kết quả, trượt quá một chút rồi nảy về, viền chớp màu hành.
+func _latch_cell(i: int) -> void:
+	_set_cell(i, roll_info.steps[0].grid[i])
+	_set_el(i, _cell_el(i))
+	_rest_cell(i)
+	var c: Dictionary = cells[i]
+	c.lbl.modulate.a = 0.0
+	var tw := create_tween().set_speed_scale(dial.rate).set_parallel(true)
+	tw.tween_property(c.lbl, "modulate:a", 1.0, 0.12)
+	tw.tween_method(func(y: float): _nudge_cell(0.104 * c.sz * exp(-y * 13.0) * sin(y * 30.0), i), 0.0, 0.32, 0.32)
+	tw.chain().tween_callback(_nudge_cell.bind(0.0, i))
+	dial.fx.flash(dial.cell_center(i), c.sz / 2.0, _el_col(i))
+
+
+func _el_col(i: int) -> Color:
+	return VK.EL_COLOR.get(_cell_el(i), C_GOLD)
 
 
 ## Hành viền của cung i (rỗng khi chưa chiêu mộ lần nào).
@@ -63,6 +114,9 @@ const EclipseReveal = preload("res://scripts/ui/eclipse_reveal.gd")
 var eclipse: EclipseReveal
 
 
+const STOP_ORDER := [1, 2, 5, 8, 7, 6, 3, 0, 4] # thứ tự chốt cung
+
+
 func do_spin() -> void:
 	if rolling or G == null or G.phase != "prep" or not G.encounter.is_empty():
 		return
@@ -72,6 +126,7 @@ func do_spin() -> void:
 	var units_before: int = G.units.size()
 	var locked_idx: int = Game.CENTER if G.held_center and G.grid.size() == 9 and G.grid[Game.CENTER] != "tap" else -1 # ◇ Định Quẻ: trung cung giữ nguyên đứng yên khi quay (G.spin xoá cờ)
 	var empowered: bool = G.spirit_ready()
+	var before: Array = G.grid.duplicate()
 	G.spin()
 	if empowered:
 		sfx.play("summon_gather", 0.8)
@@ -82,6 +137,7 @@ func do_spin() -> void:
 	fate_btn.hide()
 	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": locked_idx}
 	roll_info.full_spin = true
+	roll_info.still = 0 if locked_idx < 0 else 1
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id) # ẩn tới khi đường trúng sáng lên
 	sfx.play("summon_seal")
@@ -95,17 +151,22 @@ func do_spin() -> void:
 	roll_stop = []
 	roll_done = []
 	# dừng lần lượt theo chiều kim đồng hồ từ cung Bắc, trung cung sau cùng
-	const STOP_ORDER := [1, 2, 5, 8, 7, 6, 3, 0, 4]
 	for i in 9:
 		roll_stop.append(0.6 + float(STOP_ORDER.find(i)) * 0.12)
 		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		_set_el(i, "")
+		_set_el(i, "" if i != locked_idx else _cell_el(i)) # viền trầm lúc cuộn, hiện hành khi chốt
 	# Chỉ xét hai ô đã dừng, không nhìn trước kết quả ô cuối.
 	var last := 0 if locked_idx == Game.CENTER else Game.CENTER
-	if not sfx.quick_spin and _near_last(roll_info.steps[0].grid, last):
+	var near := [] if sfx.quick_spin else _near_pairs(roll_info.steps[0].grid, last)
+	if not near.is_empty():
 		roll_info.slow_from = float(roll_stop[last]) - 0.12
+		roll_info.near = near
 		roll_stop[last] += 0.3
+	dial.begin_spin(1.0)
+	for i in 9:
+		if i != locked_idx:
+			_start_reel(i, before[i] if before.size() == 9 else "", i == last and not near.is_empty())
 	dial.hit_lines = []
 	dial.start_highlight(roll_info.new_units)
 	dial.advance_highlight(float(roll_stop.max()))
@@ -116,13 +177,14 @@ func do_spin() -> void:
 	_render_header()
 
 
-## Cải vận: rút lại cung đang chọn (reroll_sel; miễn phí, G.reroll_max() lần mỗi đợt): chỉ cung đó nhảy hình rồi dừng ở ký hiệu mới,
-## các cung khác đứng yên; viền hành cũng nhảy khi có ◇ Hoành Chuyển. Xong thì xét đường + combo như chiêu mộ.
+## Cải vận: rút lại cung đang chọn (reroll_sel; miễn phí, G.reroll_max() lần mỗi đợt): chỉ cung đó cuộn rồi dừng ở ký hiệu mới,
+## các cung khác đứng yên; có ◇ Hoành Chuyển thì hành viền hiện lại khi chốt. Xong thì xét đường + combo như chiêu mộ.
 func do_reroll(use_fate := false) -> void:
 	var i: int = reroll_sel
 	if rolling or G == null or i < 0 or bview.battle != null or not G.encounter.is_empty():
 		return
 	var units_before: int = G.units.size()
+	var before: String = G.grid[i]
 	var keep_el: bool = use_fate or not G.mods.get("respin_row", false)
 	if use_fate:
 		if not G.change_fate(i):
@@ -135,7 +197,7 @@ func do_reroll(use_fate := false) -> void:
 	fate_btn.hide()
 	reroll_sel = -1
 	dial.sel_cell = -1
-	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "keep_el": keep_el}
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "still": 8, "keep_el": keep_el}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
 	sfx.play("summon_seal")
@@ -150,9 +212,11 @@ func do_reroll(use_fate := false) -> void:
 	roll_done = []
 	for j in 9:
 		roll_stop.append(0.65)
-		roll_done.append(j != i) # chỉ cung được chọn nhảy hình
+		roll_done.append(j != i) # chỉ cung được chọn cuộn
 		cells[j].glow.modulate = Color(1, 1, 1, 0)
-		_set_el(j, _cell_el(j))
+		_set_el(j, _cell_el(j) if j != i or keep_el else "")
+	dial.begin_spin(0.35)
+	_start_reel(i, before, false)
 	dial.hit_lines = []
 	dial.start_highlight(roll_info.new_units)
 	dial.advance_highlight(float(roll_stop.max()))
@@ -165,8 +229,7 @@ func do_reroll(use_fate := false) -> void:
 func _set_cell(i: int, s: String) -> void:
 	var c: Dictionary = cells[i]
 	c.tr.texture = VK.tex(VK.BQ_TEX[s]) if VK.BQ_TEX.has(s) else null
-	c.tapl.text = "≋"
-	c.tapl.visible = s == "tap"
+	c.tapl.visible = false # "?" chỉ hiện khi bàn còn trống
 	c.lbl.text = VK.sym_name(s)
 	c.pc.tooltip_text = Txt.t("ui.board.cell_tap") if s == "tap" else (
 		Txt.t("ui.board.cell_sect", {"sect": VK.sect_name(s)}) if VK.SECT.has(s) else "")
@@ -175,7 +238,9 @@ func _set_cell(i: int, s: String) -> void:
 const COMBO_NOTES := [0, 2, 4, 7, 9, 12]
 var _bamboo_index := 0
 
-func _near_last(grid: Array, last: int) -> bool:
+## Các đường chỉ còn chờ cung last mà hai cung kia đã cùng môn: [{"li", "col"}].
+func _near_pairs(grid: Array, last: int) -> Array:
+	var out := []
 	for li in (3 if Game.ONLY_ROWS else Game.LINES.size()):
 		var line: Array = Game.LINES[li]
 		var j := line.find(last)
@@ -183,8 +248,18 @@ func _near_last(grid: Array, last: int) -> bool:
 			continue
 		var a: String = grid[line[(j + 1) % 3]]
 		if a != "tap" and a == grid[line[(j + 2) % 3]]:
-			return true
-	return false
+			out.append({"li": li, "col": SECT_COL.get(a, C_GOLD)})
+	return out
+
+
+## Suýt trúng: hai cung đã khớp và cung đang chờ sáng lên, đường mờ nối chúng, các cung khác tối đi.
+func _show_near() -> void:
+	dial.near_lines = roll_info.near
+	var hot := []
+	for h in dial.near_lines:
+		hot.append_array(Game.LINES[h.li])
+	_dim_cells(hot)
+	create_tween().set_speed_scale(dial.rate).tween_property(dial, "near_k", 1.0, 0.15)
 
 
 func _roll_process(dt: float) -> void:
@@ -192,41 +267,33 @@ func _roll_process(dt: float) -> void:
 	roll_t += dt
 	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
-	var syms: Array = G.sects + ["tap"]
-	var slow := clampf((roll_t - float(roll_info.get("slow_from", 99.0))) / 0.42, 0.0, 1.0)
-	var flip := roll_tick >= lerpf(0.075, 0.21, slow)
-	if flip:
+	var slow: bool = roll_t >= float(roll_info.get("slow_from", INF))
+	if slow and dial.near_lines.is_empty():
+		_show_near()
+	if roll_t >= dial.WINDUP and roll_tick >= (0.17 if slow else 0.085): # tiếng bóng vỡ lúc quay
 		roll_tick = 0.0
 		_bamboo_index = (_bamboo_index + randi_range(1, 3)) % 4
-		sfx.play("summon_bamboo_%d" % _bamboo_index, randf_range(0.96, 1.04) - slow * 0.22, -3.0 if roll_t > 0.6 else 0.0)
-	var all_done := true
+		sfx.play("spin_pop_%d" % _bamboo_index, randf_range(0.96, 1.04) - (0.2 if slow else 0.0), -3.0 if roll_t > 0.6 else 0.0)
 	for i in 9:
 		if roll_done[i]:
 			continue
-		if roll_t >= roll_stop[i]:
-			roll_done[i] = true
-			_set_cell(i, roll_info.steps[0].grid[i])
-			_set_el(i, _cell_el(i))
-			var tr: TextureRect = cells[i].tr
-			tr.modulate = Color.WHITE
-			tr.pivot_offset = tr.size / 2.0
-			tr.scale = Vector2(1.35, 1.35)
-			create_tween().set_speed_scale(dial.rate).tween_property(tr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			if sfx.allow_shake:
-				dial.kick(not roll_done.has(false))
-			if roll_done.has(false):
-				sfx.play("summon_latch", 0.88 + 0.035 * roll_done.count(true))
-			else:
-				sfx.play("summon_lock")
+		if roll_t < roll_stop[i]:
+			cells[i].reel.advance(roll_t)
+			continue
+		roll_done[i] = true
+		_latch_cell(i)
+		if sfx.allow_shake:
+			dial.kick(not roll_done.has(false))
+		if roll_done.has(false):
+			sfx.play("spin_latch_%d" % (roll_done.count(true) - 1)) # cao dần theo số cung đã chốt
 		else:
-			all_done = false
-			if flip:
-				_set_cell(i, syms[randi() % syms.size()])
-				if not roll_info.get("keep_el", false):
-					_set_el(i, VK.ELS[randi() % 5]) # viền đổi hành liên tục
-				cells[i].tr.modulate = Color(1, 1, 1, 0.7)
-	if all_done:
-		dial.spinning = false
+			sfx.play("spin_lock")
+	var still: int = roll_info.get("still", 0) # số cung đứng yên cả lượt
+	dial.spin_goal = (1.0 - 0.6 * (roll_done.count(true) - still) / (9.0 - still)) * (0.4 if slow else 1.0)
+	if not roll_done.has(false):
+		dial.end_spin()
+		if roll_info.has("near") and roll_info.steps[0].hits.is_empty(): # trúng thì chuỗi sau tự chỉnh độ mờ
+			_dim_cells([])
 		roll_t = -999.0 # dừng nhánh quay, chuyển sang chuỗi rơi
 		_play_cascade()
 
@@ -240,11 +307,18 @@ func _wait(t: float, rate := -1.0) -> void:
 ## từng đường + HIT_HOLD để nhìn. Combo sau ngắn dần theo pace; nút ×3 rút ngắn nhưng không dưới HIT_HOLD_MIN giây thật.
 const HIT_HOLD := 1.1
 const HIT_HOLD_MIN := 0.8
+const TRACE_LAG := 0.12 # chờ vòng sáng lan ra rồi mới vẽ đường trúng đầu tiên
 
 
 func _hit_hold(n: int, pace: float) -> float:
 	var draw_t: float = dial.TRACE_SEC * (1.0 + dial.TRACE_GAP * (n - 1))
 	return maxf(HIT_HOLD_MIN, (draw_t + HIT_HOLD * pace) / dial.rate)
+
+
+## Bàn chấn động khi ra Chân truyền (2) / Thiên kiêu (3): giây lên đỉnh và biên độ (px của vòng, chưa nhân DIAL_K).
+const QUAKE_PEAK := {2: 0.7, 3: 1.0} # tiếng nổ trong spin_win_chan / spin_win_kieu rơi đúng mốc này (build_spin.mjs)
+const QUAKE_AMP := {2: 3.2, 3: 5.0}
+const ECLIPSE_LAG := 0.92 # cảnh Thiên kiêu che màn sau khi mở ~0,22 giây: phải rơi sau đỉnh rung
 
 
 ## Làm mờ các cung không trúng (cells = các cung trúng; rỗng = sáng lại hết).
@@ -254,7 +328,7 @@ func _dim_cells(hcells: Array) -> void:
 		create_tween().set_speed_scale(dial.rate).tween_property(cells[i].pc, "modulate", to, 0.15)
 
 
-## Chuỗi hiệu ứng sau khi quay: sáng ô của đường trúng (hàng, cột, chéo) → vỡ → rơi theo cột, ô mới rơi vào → xét combo.
+## Chuỗi hiệu ứng sau khi quay: sáng ô của đường trúng (hàng, cột, chéo) → tan về tâm → ô còn lại dồn theo cột, ô mới bay từ tâm ra → xét combo.
 func _play_cascade() -> void:
 	var linked: bool = G.mods.get("max_combo_add", 0) > 0
 	var steps: Array = roll_info.steps
@@ -283,12 +357,13 @@ func _play_cascade() -> void:
 					_banner(Txt.t("ui.board.miss_qi" if G.miss >= G.qi_need() else "ui.board.miss"), Color(0.75, 0.69, 0.6), 22, false)
 			break
 		# 1. sáng các ô và đường trúng trên vòng (màu theo môn)
-		dial.trace = 0.0
+		var lag: float = TRACE_LAG if si == 0 else 0.0
+		dial.trace = -lag / dial.TRACE_SEC
 		dial.spirit_ready = false
 		if linked and si > 0:
 			dial.chain_level = si + 1
 			dial.chain_time = 0.85
-			sfx.play("summon_lock", 0.85 + 0.1 * si, -5.0)
+			sfx.play("spin_lock", 0.85 + 0.1 * si, -5.0)
 		dial.hit_lines = []
 		var cell_col := {}
 		var cell_at := {} # cung → giây đường đầu tiên đi qua nó bắt đầu vẽ
@@ -312,7 +387,7 @@ func _play_cascade() -> void:
 			tw.tween_property(g, "modulate:a", 0.5, 0.16 * pace)
 			var tr: TextureRect = cell.tr
 			var tb := create_tween().set_speed_scale(dial.rate)
-			tb.tween_interval(cell_at.get(i, 0.0) + 0.01) # nảy lên khi đường của nó được vẽ
+			tb.tween_interval(cell_at.get(i, 0.0) + lag + 0.01) # nảy lên khi đường của nó được vẽ
 			tb.tween_property(tr, "scale", Vector2(1.3, 1.3), 0.1)
 			tb.tween_property(tr, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
 		# triệu hồi: đốm sáng bay từ ô giữa của đường trúng xuống chỗ đứng của đệ tử mới
@@ -342,7 +417,17 @@ func _play_cascade() -> void:
 			txt = Txt.t("ui.board.triad", {"n": hits.size(), "stones": int(Game.TAM_TAI_STONES + int(G.mods.get("tam_tai_add", 0)))})
 			sfx.play("summon_triad")
 		var semitones: int = COMBO_NOTES[mini(si, COMBO_NOTES.size() - 1)] if linked else 0
-		sfx.play("summon_win", pow(2.0, semitones / 12.0), -3.0 if tam_tai else 0.0)
+		# đệ tử ra Chân truyền/Thiên kiêu: báo riêng sau banner chiêu mộ (chọn phẩm cao nhất của bước)
+		var best = null
+		for rid in st.recruit_ids:
+			var ru = run_g.get_unit(int(rid))
+			if ru != null and int(ru.get("q", 0)) >= 2 and (best == null or int(ru.q) > int(best.q)):
+				best = ru
+		# tiếng trúng theo phẩm: hai bậc cao giữ nguyên cao độ để tiếng nổ rơi đúng QUAKE_PEAK
+		if best == null:
+			sfx.play("spin_win", pow(2.0, semitones / 12.0), -3.0 if tam_tai else 0.0)
+		else:
+			sfx.play("spin_win_kieu" if int(best.q) == 3 else "spin_win_chan")
 		if si > 0:
 			txt = Txt.t("ui.board.chain" if linked else "ui.board.combo", {"n": si + 1, "text": txt})
 		if st.get("omen_uid", -1) >= 0:
@@ -350,16 +435,16 @@ func _play_cascade() -> void:
 			if promoted != null:
 				txt += "\n" + Txt.t("ui.board.omen_up", {"sect": VK.sect_name(promoted.sect), "quality": VK.quality_name(promoted.q)})
 		_banner(txt, Color(1, 0.85, 0.45) if si > 0 or tam_tai else Color(0.94, 0.79, 0.42), 30 if si > 0 else 26)
-		# đệ tử ra Chân truyền/Thiên kiêu: báo riêng sau banner chiêu mộ (chọn phẩm cao nhất của bước)
-		var best = null
-		for rid in st.recruit_ids:
-			var ru = run_g.get_unit(int(rid))
-			if ru != null and int(ru.get("q", 0)) >= 2 and (best == null or int(ru.q) > int(best.q)):
-				best = ru
 		var spectacle: bool = best != null
 		if spectacle:
 			var bq := int(best.q)
 			var cue := "summon_eclipse" if bq == 3 else "summon_moon"
+			dial.quake(QUAKE_PEAK[bq], QUAKE_AMP[bq] if sfx.allow_shake else 0.0)
+			if bq == 3: # cảnh Thiên kiêu che cả màn: cho bàn chấn động trước rồi mới mở
+				sfx.play("summon_seal", 0.62)
+				await _wait(ECLIPSE_LAG, 1.0)
+				if G != run_g:
+					return
 			sfx.play(cue) # dị tượng không theo nút ×3 (chỉ vòng quay nhanh)
 			if bq == 3:
 				if eclipse == null:
@@ -390,8 +475,8 @@ func _play_cascade() -> void:
 		dial.omen_cell = -1
 		if si == steps.size() - 1:
 			break # đã tới giới hạn combo: hàng trúng cuối cùng giữ nguyên trên bàn
-		# 2. vỡ
-		sfx.play("pop", 1.0 / sqrt(pace))
+		# 2. ô trúng tan thành linh khí hút về tâm
+		sfx.play("summon_gather", 1.5 / sqrt(pace))
 		dial.hit_lines = []
 		_dim_cells([])
 		for i in hcells:
@@ -399,43 +484,25 @@ func _play_cascade() -> void:
 			var tr: TextureRect = cell.tr
 			var tw := create_tween().set_speed_scale(dial.rate)
 			tw.set_parallel(true)
-			tw.tween_property(tr, "scale", Vector2(1.5, 1.5), 0.08 * pace)
-			tw.chain().tween_property(tr, "scale", Vector2.ZERO, 0.16 * pace).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-			tw.tween_property(tr, "modulate:a", 0.0, 0.16 * pace)
+			tw.tween_property(tr, "scale", Vector2(0.6, 0.6), 0.2 * pace).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tw.tween_property(tr, "modulate:a", 0.0, 0.2 * pace)
+			tw.tween_property(cell.lbl, "modulate:a", 0.0, 0.2 * pace)
+			dial.fx.gather(dial.cell_center(i), cell_col.get(i, C_GOLD), 0.26 * pace)
 			create_tween().set_speed_scale(dial.rate).tween_property(cell.glow, "modulate:a", 0.0, 0.2 * pace)
+		dial.fx.core(0.12 * pace, 0.44 * pace)
 		await _wait(0.26 * pace)
 		if G != run_g:
 			return
-		# 3. rơi theo từng cột: ô còn lại dồn xuống, ô mới rơi vào từ trên
+		# 3. ô còn lại dồn theo cột của luật (cột ngoài trượt theo vành, cột giữa qua tâm), ô mới bay từ tâm ra
 		var next_grid: Array = steps[si + 1].grid
-		for c in 3:
-			var surv := [] # hàng (từ trên xuống) của các ô còn lại trong cột
-			for r in 3:
-				if not hcells.has(r * 3 + c):
-					surv.append(r)
-			var nnew: int = 3 - surv.size()
-			for r in 3:
-				var i := r * 3 + c
-				var cell: Dictionary = cells[i]
-				_set_el(i, _cell_el(i))
-				_set_cell(i, next_grid[i])
-				var tr: TextureRect = cell.tr
-				tr.scale = Vector2.ONE
-				var is_new := r < nnew
-				var drop: int = nnew if is_new else r - int(surv[r - nnew])
-				tr.modulate = Color(1, 1, 1, 0.0 if is_new else 1.0)
-				if drop == 0:
-					continue
-				var rest: float = (cell.sz - round(cell.sz * 0.6)) / 2.0 # vị trí nghỉ = giữa cung (khớp ui_play)
-				tr.position.y = rest - drop * 26.0 # rơi từ phía trên cung (khoảng cách cố định trên vòng)
-				var tw := create_tween().set_speed_scale(dial.rate)
-				tw.set_parallel(true)
-				tw.tween_property(tr, "position:y", rest, (0.38 + c * 0.04) * pace).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-				if is_new:
-					tw.tween_property(tr, "modulate:a", 1.0, 0.18 * pace)
-		get_tree().create_timer(0.3 * pace / dial.rate).timeout.connect(func():
+		var src := fall_sources(hcells)
+		for i in 9:
+			_set_el(i, _cell_el(i))
+			if src[i] != i:
+				_fly_cell(i, src[i], next_grid[i], pace)
+		get_tree().create_timer(0.34 * pace / dial.rate).timeout.connect(func():
 			if G == run_g:
-				sfx.play("stop", 0.8 / sqrt(pace)))
+				sfx.play("spin_latch_1", 1.0 / sqrt(pace)))
 		await _wait(0.5 * pace)
 		if G != run_g:
 			return
@@ -453,6 +520,54 @@ func _play_cascade() -> void:
 	if G.over_cap() > 0 and not roll_info.get("new_units", []).is_empty():
 		sfx.play("miss", 0.8)
 		_field_banner(Txt.t("ui.field.over_cap", {"n": G.units.size(), "max": int(G.unit_cap())}), Color(0.95, 0.42, 0.36))
+
+
+## Cung nguồn của từng cung sau khi hcells biến mất và mỗi cột dồn xuống (khớp Game._resolve); -1 = ô mới.
+static func fall_sources(hcells: Array) -> Array:
+	var out := []
+	out.resize(9)
+	for c in 3:
+		var surv := []
+		for r in 3:
+			if not hcells.has(r * 3 + c):
+				surv.append(r * 3 + c)
+		for r in 3:
+			var k: int = r - (3 - surv.size())
+			out[r * 3 + c] = surv[k] if k >= 0 else -1
+	return out
+
+
+const C_TAP := Color(0.6, 0.66, 0.78) # vệt bay của Tạp khí, khớp sym_tap.png
+
+
+## Ký hiệu s bay tới cung i từ cung src (-1 = từ tâm); tới nơi mới hiện biểu tượng thật.
+func _fly_cell(i: int, src: int, s: String, pace: float) -> void:
+	var c: Dictionary = cells[i]
+	_set_cell(i, s)
+	_rest_cell(i)
+	for n in [c.tr, c.tapl, c.lbl]:
+		n.modulate.a = 0.0
+	var to: Vector2 = dial.cell_center(i)
+	var born := src < 0
+	var delay := (0.06 + 0.02 * STOP_ORDER.find(i)) * pace if born else 0.0
+	var dur := (0.26 if born else 0.3) * pace
+	var path: Callable
+	if born or i % 3 == 1: # đường thẳng: từ tâm ra, hoặc cột giữa đi qua trung cung
+		var from: Vector2 = dial.center() if born else dial.cell_center(src)
+		path = func(u: float) -> Vector2: return from.lerp(to, u)
+	else:
+		var off: Vector2 = dial.cell_center(src) - dial.center()
+		var turn := off.angle_to(to - dial.center())
+		path = func(u: float) -> Vector2: return dial.center() + off.rotated(turn * u)
+	dial.fx.fly(s, path, c.sz if born else cells[src].sz, c.sz, SECT_COL.get(s, C_TAP), born, delay, dur)
+	var tw := create_tween().set_speed_scale(dial.rate)
+	tw.tween_interval(delay + dur)
+	tw.tween_callback(func():
+		c.tr.modulate.a = 1.0
+		c.tapl.modulate.a = 1.0
+		if born:
+			dial.fx.flash(to, c.sz / 2.0, _el_col(i), 0.7))
+	tw.tween_property(c.lbl, "modulate:a", 1.0, 0.1 * pace)
 
 
 var _banner_tween: Tween

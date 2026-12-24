@@ -1,7 +1,6 @@
 import { defineConfig } from 'vitepress'
 import actives from '../data/actives.json'
 import passives from '../data/passives.json'
-import ults from '../data/ults.json'
 import enemies from '../data/enemies.json'
 import items from '../data/items.json'
 import tree from '../data/skill_tree.json'
@@ -14,7 +13,6 @@ const sec = (id: string, name: string, text: string) => `<h2 id="${esc(anchor(id
 const INDEX: Record<string, () => string> = {
   'tuyet-ky.md': () => actives.map((a: any) => sec(a.id, a.name, `${a.text.replace(/^CD [^·]*·\s*/, '')} · Hoá: ${a.hoa_name} — ${a.hoa_text}`)).join(''),
   'bi-dong.md': () => passives.map((p: any) => sec(p.id, p.name, p.text)).join(''),
-  'than-thong.md': () => ults.map((u: any) => sec(u.id, u.name, u.desc)).join(''),
   'yeu-thu.md': () => enemies.map((e: any) => sec(e.id, e.name, `${e.desc} · ${e.role}`)).join(''),
   'phuong-thi.md': () => items.map((i: any) => sec(i.id, i.name, `${i.desc} · ${i.kind} · ${i.rarity}`)).join(''),
   'cay-truyen-thua.md': () => (tree as any).nodes.map((n: any) => sec(n.id, n.name, n.desc)).join(''),
@@ -48,7 +46,6 @@ export default defineConfig({
         { text: 'Môn phái', link: '/mon-phai' },
         { text: 'Tuyệt kĩ', link: '/tuyet-ky' },
         { text: 'Bị động', link: '/bi-dong' },
-        { text: 'Thần thông', link: '/than-thong' },
       ] },
       { text: 'Yêu thú', items: [
         { text: 'Yêu & Boss', link: '/yeu-thu' },

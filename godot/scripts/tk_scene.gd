@@ -19,6 +19,7 @@ const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const SHIFT := 0.25 # giây demo → giây cảnh: t = demo − SHIFT (demo hiện tên chiêu ở 0,25)
 const DK := 0.52 # px demo (ở s = 1) → px sân ở sc = 1 (chibi demo 178·s, trên sân 88·sc)
 const ROW_PX := 54.0 # px dọc một đơn vị độ sâu trên sân (gy 236 → 344 cho độ sâu 0 → 2)
+const FLOOR_K := 0.42 # ry/rx của vòng nằm trên mặt sân (cùng độ dẹt với trận Đan sư)
 const KIM := Color(0.878, 0.761, 0.353) # #E0C25A
 const MOC := Color(0.361, 0.722, 0.361) # #5CB85C
 const GREY := Color(0.81, 0.78, 0.72)
@@ -981,7 +982,7 @@ func _s_su_tu_hong() -> void:
 	var pu := P(u)
 	var k: float = pu.k
 	var r_x: float = float(a.r) * 76.0 * pu.s
-	var r_y: float = float(a.r) * ROW_PX
+	var r_y: float = r_x * FLOOR_K # nằm theo mặt sân; theo ROW_PX thì gần tròn, trông như dựng đứng
 	var hit := _targets()
 	look_ents[view._rkey(u)] = u
 	looks[view._rkey(u)] = func(tt: float) -> Dictionary:
@@ -3034,7 +3035,7 @@ func _pack(v: Dictionary, echo: bool) -> void:
 	var origin := Vector2(view.xp(v.to), view.gy(v.tr))
 	var reach := float(v.reach) * 76.0
 	var lead := 0.0 if echo else 0.42
-	var travel := 0.54 if echo else 0.86
+	var travel := 1.07 if echo else 1.32
 	var hue := JADE if echo else Color("ffb443")
 	if not echo:
 		focus = origin + Vector2(reach * 0.44, -39)
@@ -3049,24 +3050,36 @@ func _pack(v: Dictionary, echo: bool) -> void:
 		at_s(lead, func(): snd("ult_the", 0.65, 1.14))
 	else:
 		snd("ult_the", 0.42, 1.35)
-	for i in (3 if echo else 4):
-		var lane: float = [-0.83, 0.0, 0.83, -0.26][i]
-		var delay := 0.07 * absf(lane) + (0.21 if i == 3 else 0.0)
-		var size := Vector2(112, 79) * (0.78 if i != 1 else 1.0)
-		var life := lead + travel + delay + 0.24
-		_spirit("linh_lang", i + (4 if echo else 0), life, func(q, age):
-			var k := clampf((age - lead - delay) / travel, -0.18, 1.22)
-			var pos := origin + Vector2(reach * k - 21, 54 * lane * smoothstep(-0.18, 0.26, k) - size.y * 0.34)
-			var rise := smoothstep(delay, lead + delay + 0.1, age)
-			_place_spirit(q, pos, size, age, rise, rise * (1 - smoothstep(0.91, 1.2, k)))
+		for hit in v.hits:
+			var spot := origin + Vector2(reach * float(hit[1]), view.gy(hit[0].row) - origin.y - 22)
+			at_s(t + travel * float(hit[1]), func(): _ignite(spot, hue, 14))
+	for i in 5:
+		var lane: float = [-58,-26,0,56,36][i]
+		var delay: float = travel * [0.09,0.37,0,0.14,0.43][i]
+		var size := 86.0
+		var life := lead+travel*1.17+delay
+		var fx_fox := _spirit("linh_lang",i,life,func(q,age):
+			var k: float = (age-lead-delay)/travel
+			var alpha := smoothstep(-0.12,0.09,k)*(1.0-smoothstep(1.07,1.17,k))
+			var phase: float = age*(3.2 if echo else 2.8)+i*0.31
+			var pos := origin+Vector2(reach*k-0.22*size,lane*smoothstep(-0.14,0.22,k)-size*0.42-8*pow(sin(phase*PI),2))
+
+			q.material.set_shader_parameter("phase",phase*TAU)
+			_place_spirit(q,pos-Vector2(size*0.49,0),Vector2(2.34,1.35)*size,age,1,alpha)
 		)
-		add({"life":life, "z":"floor", "draw":func(_f, age, _k):
-			var k := clampf((age - lead - delay) / travel, 0, 1.2)
-			var foot := origin + Vector2(reach * k - 21, 54 * lane * smoothstep(-0.18, 0.26, k))
-			var alpha := smoothstep(0, 0.1, k) * (1 - smoothstep(0.88, 1.17, k))
-			for j in 3:
-				var trail := foot + Vector2(-j * 16, 4 * sin(age * 17 + j))
-				_stroke([trail, trail - Vector2(34, 2 + j)], hue, alpha * (0.6 - 0.15 * j))
+		if fx_fox.is_empty():
+			continue
+		fx_fox.quad.material.set_shader_parameter("sheet",preload("res://assets/enemies_chibi/phong_ho.png"))
+		fx_fox.quad.material.set_shader_parameter("hue",Vector3(0.06,0.9,0.95) if echo else Vector3(1,0.54,0.08))
+		add({"life":life,"draw":func(_f,age,_k):
+			var k: float = (age-lead-delay)/travel
+			if k < 0 or k > 1.15:
+				return
+			var foot := origin+Vector2(reach*k-size*0.38,lane*smoothstep(-0.14,0.22,k))
+			for j in 6:
+				var d := fposmod(age*3.1+j*0.173,1.0)
+				var point := foot+Vector2(-100*d,-d*(13+j%5*9))
+				_stroke([point,point-Vector2(3+j%5,1)],hue,(1-d)*0.86,1.3)
 		})
 
 

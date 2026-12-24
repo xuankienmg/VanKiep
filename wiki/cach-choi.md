@@ -26,8 +26,9 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu chạy vào từ phải sa
 ## Hợp thành & cảnh giới
 
 - Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn. Máu, công, tốc đánh và tầm bẩm sinh giữ của người nhận.
-- Cảnh giới: {{ realms.join(' → ') }}. Đủ tu vi thì đệ tử **Viên Mãn**: không hợp thành thêm được tới khi dùng **đan đột phá** (Trúc Cơ Đan, Kết Đan Đan — mua ở [Phường Thị](./phuong-thi)).
-- Mỗi lần đột phá, chọn **thẻ đột phá**: tăng lực / hoá / đổi [tuyệt kĩ](./tuyet-ky), chọn [bị động](./bi-dong) Trúc Cơ, hoặc [thần thông](./than-thong) khi lên Kết Đan.
+- Cảnh giới: {{ realms.join(' → ') }}. Đủ tu vi thì đệ tử **Viên Mãn**: không hợp thành thêm được tới khi dùng **đan đột phá** (Trúc Cơ Đan, Kết Đan Đan, Nguyên Anh Đan — mua ở [Phường Thị](./phuong-thi)). Cần 5 / 10 / 18 tu vi để lên Trúc Cơ / Kết Đan / Nguyên Anh; trần là 28.
+- Mỗi tu vi thêm 25% máu, công và hồi máu gốc, ở mọi cảnh giới.
+- Mỗi lần đột phá, tuyệt kĩ lên một bậc và bạn chọn một **thẻ đột phá**: tăng lực / hoá / đổi [tuyệt kĩ](./tuyet-ky). Riêng Trúc Cơ còn được chọn thêm một [bị động](./bi-dong).
 
 ## Dùng đan
 

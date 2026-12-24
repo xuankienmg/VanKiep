@@ -18,6 +18,8 @@ var stage_home := Vector2.ZERO # chỗ của khung khi mở hẳn (_fit_field đ
 var stage_k := 1.0 # 1 = mở hẳn, 0 = đã trượt ra ngoài
 var stage_shown := true
 var stage_tween: Tween
+var stage_folded := false # người chơi ẩn khung để xem trọn sân (nút fold_btn / phím H); vào trận hoặc mở một mục thì hiện lại
+var fold_btn: Button
 
 
 # ================= KHUNG VÀ PHƯỚN =================
@@ -91,6 +93,7 @@ func _dot() -> Panel:
 ## Mở một mục của khung phải: recruit | shop | bag.
 func _set_dock_tab(k: String) -> void:
 	stage_tab = k
+	stage_folded = false
 	side = ""
 	if aim_pill != "": # đổi mục = hủy bước chọn người, giữ đan
 		aim_pill = ""
@@ -102,6 +105,7 @@ func _set_dock_tab(k: String) -> void:
 func _sync_stage() -> void:
 	if stage == null or G == null:
 		return
+	_slide_stage(_stage_open())
 	var hints := _breakthrough_hints()
 	var fight: bool = bview.battle != null
 	var busy: bool = rolling or fight
@@ -140,6 +144,45 @@ func _sync_stage() -> void:
 			if st == "hover" and not on:
 				sb.modulate_color = Color(1.25, 1.25, 1.25)
 			b.add_theme_stylebox_override(st, sb)
+	fold_btn.visible = not fight
+	fold_btn.disabled = not _can_fold()
+	fold_btn.modulate.a = 0.45 if fold_btn.disabled else 1.0
+	fold_btn.tooltip_text = Txt.t("ui.stage.unfold" if stage_folded else "ui.stage.fold")
+	fold_btn.get_node("cham").visible = stage_folded and stage_btns.values().any(func(b): return b.get_node("cham").visible)
+	fold_btn.queue_redraw()
+
+
+## Khung phải có đang cần hiện không: trong trận chỉ khi xem Hồ sơ / Thống kê; lúc chuẩn bị thì trừ khi người chơi đã ẩn.
+## Việc bắt buộc hoặc đang làm dở (thẻ phải chọn, chọn người dùng đan, đang quay) thì luôn hiện.
+func _stage_open() -> bool:
+	if side != "":
+		return true
+	return bview.battle == null and (not stage_folded or pick_open or _aiming() or rolling)
+
+
+func _can_fold() -> bool:
+	return G != null and bview.battle == null and side == "" and not (pick_open or _aiming() or rolling)
+
+
+func _toggle_fold() -> void:
+	if not _can_fold():
+		return
+	sfx.play("click")
+	stage_folded = not stage_folded
+	_sync_stage()
+
+
+## Biểu tượng nút ẩn / hiện: khung màn có cột phải (đặc = đang hiện) và mũi tên chỉ hướng khung sẽ trượt.
+func _draw_fold() -> void:
+	var o := fold_btn.size / 2.0
+	var col := Da.SILK
+	fold_btn.draw_rect(Rect2(o + Vector2(-11, -8), Vector2(22, 16)), col, false, 2.0)
+	if stage_folded:
+		fold_btn.draw_line(o + Vector2(4, -8), o + Vector2(4, 8), col, 2.0)
+	else:
+		fold_btn.draw_rect(Rect2(o + Vector2(3, -8), Vector2(8, 16)), col)
+	var d := -1.0 if stage_folded else 1.0
+	fold_btn.draw_polyline([o + Vector2(-3.5 - 2.0 * d, -4), o + Vector2(-3.5 + 2.0 * d, 0), o + Vector2(-3.5 - 2.0 * d, 4)], col, 2.0, true)
 
 
 ## Trượt khung ra ngoài mép phải lúc giao chiến và trở vào lúc chuẩn bị.
@@ -162,6 +205,8 @@ func _place_stage(k := stage_k) -> void:
 	stage.position = stage_home + Vector2((1.0 - k) * 720.0, 0)
 	stage.modulate.a = 0.0 if mid != null and mid.visible else k # bảng nâng cấp giữa màn: cuộn lụa sáng nằm ngay sau tiêu đề, để lại thì khó đọc
 	stage.visible = k > 0.01
+	bview.tip_right = stage.position.x if stage.visible else INF
+	bview.prep_right = minf(bview.W, (stage.position.x - bview.position.x) / bview.scale.x) # khung ẩn thì nhãn trên sân được dùng hết bề ngang
 
 
 # ================= MẢNH DÙNG CHUNG =================
@@ -300,7 +345,15 @@ func _dia(id: String, px: float) -> Control:
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = SIZE_SHRINK_CENTER
 	p.mouse_filter = MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", box(Color("eef1e0"), VK.RELIC_TIER[int(it.tier)].color.darkened(0.15) if relic else Color("a9843f"), 3, int(px / 2.0), 0))
+	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var ring: Color = VK.RELIC_TIER[int(it.tier)].color.darkened(0.15) if relic else Da.NET
+	p.draw.connect(func(): # vẽ tay có khử răng cưa: viền mực ngoài, vành màu, nét mảnh trong (như huy chương boss trên lộ trình)
+		var c := p.size / 2.0
+		var r := minf(c.x, c.y)
+		p.draw_circle(c, r, Da.INK, true, -1.0, true)
+		p.draw_circle(c, r - 1.5, ring, true, -1.0, true)
+		p.draw_circle(c, r - 5.0, Color("eef1e0"), true, -1.0, true)
+		p.draw_arc(c, r - 7.5, 0, TAU, 64, Color(ring, 0.6), 1.0, true))
 	_put_art(p, id, px * (0.6 if relic else 0.74))
 	if relic and G.shop.relics.matches_owned(id):
 		var star := _ink("✦", 20, Color("ffdc64"))
@@ -318,6 +371,7 @@ func _put_art(parent: Control, id: String, px: float) -> void:
 	if tex != null:
 		var t := texrect("", px)
 		t.texture = tex
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # tranh 256 px thu nhỏ: không lọc thì răng cưa
 		c = t
 	else:
 		var l := _ink(String(Shop.item(id).get("glyph", "◆")), int(px * 0.8), Da.INK)
@@ -474,7 +528,7 @@ func _corner_label(text: String) -> Label:
 	return l
 
 
-## Một cung của vòng: quầng trúng, biểu tượng môn, "?" / Tạp khí, tên môn.
+## Một cung của vòng: quầng trúng, biểu tượng môn / Tạp khí, "?" khi trống, tên môn.
 func _build_cell(i: int) -> void:
 	var sz: float = dial.cell_size(i)
 	var pc := PanelContainer.new()
@@ -502,13 +556,12 @@ func _build_cell(i: int) -> void:
 	tr.offset_bottom = (sz + ssz) / 2.0
 	tr.pivot_offset = Vector2(ssz / 2.0, ssz / 2.0)
 	holder.add_child(tr)
-	# Tạp khí (ký hiệu khói) hoặc "?" khi bàn còn trống
+	# "?" khi bàn còn trống
 	var tapl := label("?", int(sz * 0.4), Color(0.78, 0.8, 0.86))
 	tapl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tapl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tapl.anchor_right = 1.0
-	tapl.anchor_bottom = 1.0
 	holder.add_child(tapl)
+	tapl.size = Vector2(sz, sz) # khít cung, không dùng neo: lúc dựng khung cha còn rộng 0, neo làm nhãn thừa cỡ chữ và lệch xuống phải
 	# tên môn dưới cung (3 cung trên: đặt phía trên); viết ở cỡ thật rồi thu lại để nét không mờ theo độ phóng của vòng
 	var l := _ink("", 15, Color(0.95, 0.92, 0.84), true)
 	l.add_theme_color_override("font_outline_color", Color(0.04, 0.09, 0.08, 0.95))
@@ -611,6 +664,7 @@ func _greet_merchant() -> void:
 	elif _merchant_unseen() and not rolling and bview.battle == null:
 		merch_seen = _merchant_key()
 		stage_tab = "shop"
+		stage_folded = false
 		shop_view = "merch"
 
 
@@ -646,6 +700,9 @@ func _render_shop() -> void:
 		shop_note.text = Txt.t("ui.shop.merchant_sub", {"next": nw}) if nw <= Game.WAVE_COUNT else Txt.t("ui.shop.merchant_sub_last")
 	else:
 		shop_refresh = _silk_btn(Txt.t("ui.shop.refresh", {"n": int(sh.refresh_cost())}), func(): act(func(): G.shop.refresh(G)), false, 17)
+		shop_refresh.icon = VK.tex("res://assets/icons/resources/linh_thach.png") # giá: số + viên linh thạch, như nút Chiêu mộ
+		shop_refresh.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		shop_refresh.add_theme_constant_override("icon_max_width", 22)
 		shop_refresh.size_flags_vertical = SIZE_SHRINK_CENTER
 		shop_refresh.disabled = G.stones < sh.refresh_cost() or G.phase != "prep" or rolling
 		if G.stones < sh.refresh_cost():
@@ -682,7 +739,7 @@ func _ware(shelf: String, i: int, needed: Dictionary) -> void:
 	row.custom_minimum_size.y = WARE_H
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = MOUSE_FILTER_STOP
-	row.tooltip_text = PlayUI.relic_tip(sh.relics, it.id, meta.relic_pairs_seen) if relic else Shop.desc(it.id)
+	TipCard.put(row, PlayUI.relic_card(sh.relics, it.id, meta.relic_pairs_seen) if relic else {"title": Shop.item_name(it.id), "tag": VK.sect_name(s.sect) if s.sect != "" else "", "lines": [Shop.desc(it.id)]})
 	if hot: # đan đột phá đang có người cần
 		row.draw.connect(func(): row.draw_rect(Rect2(0, 8, row.size.x, row.size.y - 10), Color(1.0, 0.82, 0.36, 0.34)))
 	_rule(row)
@@ -756,11 +813,14 @@ func _buy_shop_item(index: int, shelf_name := "counter", card: Control = null) -
 	if rolling or not G.shop.buy(G, index, shelf_name):
 		return
 	var id: String = G.shop.shelf(shelf_name)[index].id
-	var origin := card.get_global_rect().get_center() if card != null else get_global_mouse_position()
+	var origin: Vector2 = card.get_child(0).get_global_rect().get_center() if card != null else get_global_mouse_position() # từ ảnh món trên kệ
 	if Game.BREAK_PILL.has(id): # mua đan đột phá là để dùng ngay
 		_aim_start(id)
 	render_play()
-	_fly_relic(id, origin)
+	if Shop.item(id).kind == "co_vat":
+		_fly_relic(id, origin)
+	else:
+		_fly_to_bag(id, origin)
 
 
 # ================= TÚI TRỮ VẬT =================
@@ -800,6 +860,7 @@ func _open_bag(key := "") -> void:
 	side = ""
 	aim_pill = ""
 	stage_tab = "bag"
+	stage_folded = false
 	bag_filter = "all"
 	bag_sel = key
 
@@ -873,7 +934,7 @@ func _slot(it: Dictionary, picked: bool, hot: bool) -> Button:
 	b.custom_minimum_size = Vector2(70, 70)
 	b.focus_mode = FOCUS_NONE
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	b.tooltip_text = PlayUI.relic_tip(G.shop.relics, it.id, meta.relic_pairs_seen) if it.kind == "co_vat" else Shop.item_name(it.id)
+	TipCard.put(b, PlayUI.relic_card(G.shop.relics, it.id, meta.relic_pairs_seen) if it.kind == "co_vat" else {"title": Shop.item_name(it.id), "lines": [Shop.desc(it.id)]})
 	var edge: Color = VK.RELIC_TIER[int(Shop.item(it.id).tier)].color if it.kind == "co_vat" else Color("8a9c8a")
 	b.add_theme_stylebox_override("normal", _slot_style(Color("f1e8bd") if picked else Color("d3dcc4"), edge, picked))
 	b.add_theme_stylebox_override("hover", _slot_style(Color("f1e8bd") if picked else Color("eaeedb"), edge, picked))
@@ -930,7 +991,7 @@ func _render_bag_empty(nothing: bool) -> void:
 
 ## Mô tả cổ vật và cộng hưởng, bỏ dòng tên và phẩm.
 func _relic_body(id: String) -> String:
-	var tip := PlayUI.relic_tip(G.shop.relics, id, meta.relic_pairs_seen)
+	var tip := TipCard.plain(PlayUI.relic_card(G.shop.relics, id, meta.relic_pairs_seen))
 	return tip.substr(tip.find("\n") + 1)
 
 
@@ -1120,7 +1181,7 @@ func _render_relic_bar() -> void:
 	for id in G.shop.relics.owned:
 		var it: Dictionary = Shop.item(id)
 		var tier: Dictionary = VK.RELIC_TIER[int(it.tier)]
-		items.append({"id": id, "col": tier.color, "tip": PlayUI.relic_tip(G.shop.relics, id, meta.relic_pairs_seen)})
+		items.append({"id": id, "col": tier.color, "tip": PlayUI.relic_card(G.shop.relics, id, meta.relic_pairs_seen)})
 	p_relics.visible = not items.is_empty()
 	if items == relic_items:
 		return
@@ -1176,12 +1237,69 @@ func _fly_relic(id: String, origin: Vector2) -> void:
 		flash.tween_callback(_highlight_pair.bind(id, false)))
 
 
+const FLY_S := 0.62 # giây từ kệ tới phướn Túi trữ vật
+
+
+## Đan, bùa vừa mua: ảnh món nhấc khỏi kệ, bay vòng cung vào phướn Túi trữ vật kèm vệt linh khí, tới nơi thì phướn đung đưa.
+func _fly_to_bag(id: String, origin: Vector2) -> void:
+	var icon: Control = stage_btns.bag.get_node("icon")
+	var tex := _shop_item_icon(id)
+	if tex == null or not stage_btns.bag.is_visible_in_tree():
+		return
+	var fly := Control.new()
+	fly.name = "bay_vao_tui"
+	fly.mouse_filter = MOUSE_FILTER_IGNORE
+	fly.z_index = 100
+	add_child(fly)
+	var inv := fly.get_global_transform().affine_inverse()
+	var a := inv * origin
+	var trail: Array = [] # các điểm vừa qua, mới nhất ở cuối
+	var pose := {"p": a, "k": 0.0}
+	fly.draw.connect(func():
+		for i in trail.size():
+			var w := float(i + 1) / trail.size()
+			fly.draw_circle(trail[i], 7.0 * w, Color(Da.DONG, 0.42 * w * w), true, -1, true)
+		var px := lerpf(62.0, 30.0, smoothstep(0.35, 1.0, pose.k)) * (1.0 + 0.22 * sin(PI * minf(pose.k / 0.35, 1.0)))
+		fly.draw_circle(pose.p, px * 0.62, Color(Da.DONG, 0.22), true, -1, true)
+		fly.draw_texture_rect(tex, Rect2(pose.p - Vector2.ONE * px * 0.5, Vector2.ONE * px), false))
+	var t := fly.create_tween()
+	t.tween_method(func(k: float):
+		var b := inv * icon.get_global_rect().get_center() # phướn có thể đang trượt: lấy lại mỗi khung
+		var top := Vector2(lerpf(a.x, b.x, 0.45), minf(a.y, b.y) - 90.0)
+		pose.k = k
+		pose.p = a.lerp(top, k).lerp(top.lerp(b, k), k)
+		trail.append(pose.p)
+		if trail.size() > 12:
+			trail.pop_front()
+		fly.queue_redraw(), 0.0, 1.0, FLY_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_callback(_swing_bag)
+	t.tween_callback(fly.queue_free)
+
+
+var bag_swing: Tween
+
+
+## Phướn Túi nhận món: đung đưa quanh thanh treo, biểu tượng nảy lên.
+func _swing_bag() -> void:
+	var b: Button = stage_btns.bag
+	var icon: Control = b.get_node("icon")
+	if bag_swing != null:
+		bag_swing.kill()
+	b.pivot_offset = Vector2(b.size.x / 2.0, 0.0)
+	icon.pivot_offset = icon.size / 2.0
+	bag_swing = b.create_tween()
+	bag_swing.tween_method(func(k: float):
+		var fade := (1.0 - k) * (1.0 - k)
+		b.rotation = deg_to_rad(7.0) * sin(k * TAU * 1.75) * fade
+		icon.scale = Vector2.ONE * (1.0 + 0.45 * fade * absf(cos(k * PI * 1.5))), 0.0, 1.0, 0.7)
+
+
 ## Ô biểu tượng cổ vật: nền tối, viền màu phẩm, ảnh món (thiếu ảnh thì chữ glyph), tooltip chi tiết.
-func _relic_icon(id: String, col: Color, tip: String, size_px: int) -> Control:
+func _relic_icon(id: String, col: Color, tip: Dictionary, size_px: int) -> Control:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", box(Color(0.1, 0.08, 0.06), col, 2 if size_px < 40 else 3, 5, 1))
 	p.custom_minimum_size = Vector2(size_px, size_px)
-	p.tooltip_text = tip
+	TipCard.put(p, tip)
 	p.mouse_filter = MOUSE_FILTER_STOP
 	var tex := _shop_item_icon(id)
 	if tex != null:
@@ -1227,6 +1345,7 @@ const PILL_ART := {
 	"ho_the_dan": preload("res://assets/shop/ho_the_dan.png"),
 	"truc_co_dan": preload("res://assets/shop/truc_co_dan.png"),
 	"ket_dan_dan": preload("res://assets/shop/ket_dan_dan.png"),
+	"nguyen_anh_dan": preload("res://assets/shop/nguyen_anh_dan.png"),
 	"dai_hoi_linh_dan": preload("res://assets/shop/dai_hoi_linh_dan.png"),
 	"cuong_bao_dan_thuong": preload("res://assets/shop/cuong_bao_dan_thuong.png"),
 	"ho_the_dan_thuong": preload("res://assets/shop/ho_the_dan_thuong.png"),

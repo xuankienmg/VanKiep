@@ -19,16 +19,23 @@ const BLOOD := "res://assets/fx/shader/yeu_blood.gdshader"
 const MOTE := "res://assets/fx/shader/yeu_mote.gdshader"
 ## Tốc độ đầu luồng (px demo / giây).
 const BEAM_SPEED := 11400.0
+const BEAM_HALF0 := 0.6 # nửa bề rộng (độ sâu) ứng với cỡ luồng gốc của demo; hình phóng theo Battle.BEAM_HALF
 ## Chỗ dậm (demo STAMP 720,422) so với chân Huyền Quy (demo 810,420): trước mặt rùa 90 px demo.
 const STAMP_OFF := Vector2(-90, 2)
 ## Nhịp sóng nứt lan theo khoảng cách (giây / px demo).
 const QUAKE_LAG := 0.00069
-## Đánh thường: loài → mã demo (0..8), màu, rộng khung bite demo; 3 Hắc Nha / 5 Yêu Vu bắn xa, 2 / 8 nặng (rung đất).
+## Đánh thường: loài → mã demo (0..8) hoặc mã riêng 9 Song Ảnh Trảo / 10 Triền Ti / 11 U Hỏa / 12 Độc Nha,
+## màu, rộng khung bite demo; 3 Hắc Nha / 5 Yêu Vu / 10 / 11 bắn xa, 2 / 8 nặng (rung đất).
 const ATK := {"lang": 0, "ho": 1, "quy": 2, "nha": 3, "thi": 4, "vu": 5, "lang_vuong": 6, "ho_vuong": 7, "huyen_quy": 8,
-	"bang_lang": 0, "hoa_ho": 0, "ngoc_quy": 0, "tu_lang": 0, "kim_ho": 0}
+	"bang_lang": 0, "hoa_ho": 0, "ngoc_quy": 0, "tu_lang": 0, "kim_ho": 0, "anh_bao": 9, "chu_mau": 10, "u_minh_loc": 11, "nhen_con": 12}
 const ATK_COL := [Color("ff5932"), Color("35efcf"), Color("ffab38"), Color("9951ff"), Color("ed5322"), Color("8cff39"),
-	Color("ff1645"), Color("46ffd9"), Color("ffbc43")]
-const ATK_W := [180.0, 221.0, 216.0, 166.0, 153.0, 164.0, 257.0, 253.0, 269.0]
+	Color("ff1645"), Color("46ffd9"), Color("ffbc43"),
+	Color("c9d4ea"), Color("d9c2ff"), Color("35e6c8"), Color("b45cff")]
+const ATK_W := [180.0, 221.0, 216.0, 166.0, 153.0, 164.0, 257.0, 253.0, 269.0, 190.0, 200.0, 210.0, 150.0]
+const SH_KIND := [0, 1, 2, 5, 4, 5, 6, 7, 8, 4, 5, 5, 0] # mã đòn → kiểu trong yeu_impact.gdshader; mọi đòn xa là viên khí tròn không đuôi (5)
+const RANGED := [3, 5, 10, 11]
+## Điểm phát so với chân yêu (px demo, khung ATK_W): mỏ, gậy, miệng nhện, giữa hai sừng.
+const MUZZLE := {3: Vector2(-92, -92), 5: Vector2(-83, -124), 10: Vector2(-52, -84), 11: Vector2(-38, -172)}
 const QI := "res://assets/fx/shader/yeu_qi.gdshader"
 const COL := {9: Color("ff6112"), 10: Color("33ff90"), 11: Color("ff123c"), 12: Color("ff194d"), 13: Color("42ffcc"),
 	14: Color("53ffe2"), 15: Color("ff9620"), 16: Color("3daaff")}
@@ -190,13 +197,16 @@ func _item(v, u: float) -> Dictionary:
 		"claw", "enemy_bolt": # đánh thường: toạ độ demo theo đệ tử bị đánh (151 px demo)
 			if e == null or not ATK.has(String(e.type)):
 				return {}
-			var kd: int = 4 if e.get("scratch", false) else ATK[String(e.type)]
+			var kd: int = ATK[String(e.type)]
+			if e.get("scratch", false) and kd < 9: # loài mới giữ hình riêng cả khi cào
+				kd = 4
 			var k: float = 88.0 * view.sc(tr) / 151.0
 			var b := Vector2(view.ux(float(v.to)), view.gy(tr)) / k - Vector2(0, 63)
-			var it := {"s": 100 + kd, "u": u, "k": k, "b": b}
-			if kd == 3 or kd == 5: # điểm phát ở mỏ / gậy của yêu (khung demo 166 / 164 px)
+			var side := -1.0 if float(v.from) < float(v.to) - 0.05 and not e.boss else 1.0 # yêu đứng sau lưng: lật hướng
+			var it := {"s": 100 + kd, "u": u, "k": k, "b": b, "d": side}
+			if kd in RANGED: # điểm phát trên thân yêu
 				var sz: float = float(view.VK.ENEMY[e.type].size) * view.sc(fr)
-				var off := Vector2(-92, -92) if kd == 3 else Vector2(-83, -124)
+				var off: Vector2 = MUZZLE[kd] * Vector2(side, 1.0)
 				it.o = (Vector2(view.ex(float(v.from)), view.gy(fr)) + off * sz / ATK_W[kd]) / k
 			return it
 		"thi_boom": # cỡ theo bán kính nổ THI_R (vòng chân 155 px demo)
@@ -364,6 +374,7 @@ func _place_bloods() -> void:
 		m.set_shader_parameter("extent", ext)
 		m.set_shader_parameter("anchor", anc)
 		m.set_shader_parameter("reach", ln)
+		m.set_shader_parameter("wide", float(view.Battle.BEAM_HALF) / BEAM_HALF0)
 		m.set_shader_parameter("touch", Vector4(tc[0], tc[1], tc[2], tc[3]))
 
 
@@ -447,13 +458,14 @@ func draw_floor(c) -> void:
 			var beam := smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.39, 0.97, u))
 			var p: Vector2 = it.p
 			var ln: float = it.len
+			var wide: float = float(view.Battle.BEAM_HALF) / BEAM_HALF0
 			for j in 2:
 				var pw := light if j == 0 else beam
 				if pw <= 0.001:
 					continue
 				var ctr := Vector2(p.x + 4.0, it.g) if j == 0 else Vector2(p.x - ln * 0.52, it.g)
 				var sx := 1.0 if j == 0 else ln / 735.0
-				c._xf(ctr * k, 0.0, Vector2(k * sx, k * (0.28 if j == 0 else 0.104 / sx)))
+				c._xf(ctr * k, 0.0, Vector2(k * sx, k * (0.28 if j == 0 else 0.104 * wide / sx)))
 				for i in 17:
 					c.draw_circle(Vector2.ZERO, (162.0 if j == 0 else 450.0) * (1.0 - i * 0.055), Color(0.98, 0.041, 0.057, pw * 0.039))
 		elif s == 15:
@@ -577,8 +589,8 @@ func _place_impacts() -> void:
 		var kd: int = int(it.s) - 100
 		var u: float = it.u
 		var k: float = it.k
-		var ranged := kd == 3 or kd == 5
-		var contact: Vector2 = it.b + Vector2(12, 0)
+		var ranged := kd in RANGED
+		var contact: Vector2 = it.b + Vector2(12.0 * float(it.d), 0)
 		if kd == 2 or kd == 8:
 			contact.y = it.b.y + 53.0
 		var h := smoothstep(-0.12, -0.01, u) * (1.0 - smoothstep(0.05, 0.245, u))
@@ -588,11 +600,12 @@ func _place_impacts() -> void:
 		elif kd == 2 or kd == 8:
 			h = smoothstep(-0.03, 0.01, u) * (1.0 - smoothstep(0.08, 0.33, u))
 		cr.visible = h > 0.002
-		cr.position = (contact - Vector2(180, 180)) * k
-		cr.size = Vector2(360, 360) * k
+		var half := 105.0 if kd == 12 else 180.0 # nhện con bé: vết cắn nhỏ
+		cr.position = (contact - Vector2(half, half)) * k
+		cr.size = Vector2(half, half) * 2.0 * k
 		var m: ShaderMaterial = cr.material
-		m.set_shader_parameter("power", h)
-		m.set_shader_parameter("kind", kd)
+		m.set_shader_parameter("power", h * (0.0 if kd == 9 else (0.4 if kd == 12 else 1.0))) # Song Ảnh Trảo chỉ có một vệt vuốt
+		m.set_shader_parameter("kind", SH_KIND[kd])
 		m.set_shader_parameter("tint", ATK_COL[kd])
 		m.set_shader_parameter("age", u)
 
@@ -604,26 +617,18 @@ func _draw_atk(it: Dictionary) -> void:
 	var b: Vector2 = it.b
 	_c = ATK_COL[kd]
 	var h := smoothstep(-0.145, -0.01, u) * (1.0 - smoothstep(0.045, 0.215, u))
-	var ranged := kd == 3 or kd == 5
+	var ranged := kd in RANGED
 	var heavy := kd == 2 or kd == 8
 	var center := b + Vector2(0, 48 if heavy else 0)
 	var f := clampf(u / 0.34, 0.0, 1.0)
-	_burst(center, 165.0 if kd >= 6 else 106.0, f, 27 if kd >= 6 else 15, 0.49 if heavy else 0.84)
-	if u >= 0.0:
+	var big := kd in [6, 7, 8]
+	_burst(center, 165.0 if big else (62.0 if kd == 12 else 106.0), f, 27 if big else 15, 0.49 if heavy else 0.84)
+	if u >= 0.0 and kd != 4 and kd != 9: # đòn cào chỉ một nét
 		_stroke(center - Vector2(81, -17), center + Vector2(81, -17), Vector2.ZERO, 36, _c, 1.0 - smoothstep(0.01, 0.103, u))
 	if ranged:
-		var fly := clampf((u + 0.36) / 0.36, 0.0, 1.0)
-		_burst(b, 142, u / 0.38, 27)
 		if u >= 0.0:
-			_arc(b, Vector2(63, 68) * sqrt(f), 0.0, TAU, 14, 1.0 - f)
-		var tail := 0.68 * (1.0 - smoothstep(0.0, 0.09, u))
-		if tail > 0.001:
-			for j in 4:
-				var path: Array = []
-				for i in 24:
-					var d := (23 - i) * 0.005
-					path.append(_flight(it, maxf(0.0, fly - d * 3.0)) + Vector2(0, sin(j * 1.57 + d * 32.0 + u * 16.0) * d * 158.0))
-				_strip(path, 7.0 if kd == 3 else 13.0, _c, tail)
+			if kd != 10: # Triền Ti: mạng tơ vẽ ở _web
+				_arc(b, Vector2(63, 68) * sqrt(f), 0.0, TAU, 14, 1.0 - f)
 		var gather := 1.0 - smoothstep(-0.36, -0.26, u)
 		if gather > 0.001:
 			var clk: float = view.clock
@@ -648,10 +653,19 @@ func _draw_atk(it: Dictionary) -> void:
 			var g := smoothstep(-0.17, 0.16, u - j * 0.024)
 			_arc(b + Vector2(58, 0), Vector2(105 + j * 9, 51 + j * 6), g * 4.0, g * 4.0 + 2.7, 21 - j * 4, h)
 	elif kd == 4:
-		for j in [-1, 0, 1]:
-			var q := b + Vector2(14 * j, 10 * j)
-			var g := smoothstep(-0.13, 0.076, u)
-			_stroke(q + Vector2(80, -39), q + Vector2(80 - 144 * g, -39 + 92 * g), Vector2(-12, -28), 12, _c, h)
+		var g := smoothstep(-0.13, 0.076, u)
+		_stroke(b + Vector2(80, -39), b + Vector2(80 - 144 * g, -39 + 92 * g), Vector2(-12, -28), 14, _c, h)
+	elif kd == 9: # Song Ảnh Trảo: một vệt chéo (viền khói mực ở _ink_claws)
+		var g := smoothstep(-0.1, 0.05, u)
+		var p := b + Vector2(76, -54)
+		_stroke(p, p.lerp(b + Vector2(-76, 54), g), Vector2(0, 16), 17, _c, smoothstep(-0.1, 0.0, u) * (1.0 - smoothstep(0.05, 0.24, u)))
+	elif kd == 12: # Độc Nha: hai nanh cắm xuống, bọt độc nổi lên
+		for j in [-1, 1]:
+			var p := b + Vector2(16 * j, -44)
+			_stroke(p, p.lerp(b + Vector2(7 * j, 14), smoothstep(-0.1, 0.02, u)), Vector2(8 * j, 0), 13, _c, h)
+		if u >= 0.0:
+			for i in 6:
+				_arc(b + Vector2(28 * sin(i * 2.4), 10.0 - f * (24.0 + 9.0 * i)), Vector2.ONE * (4.0 + i % 3 * 2.0), 0.0, TAU, 3, 1.0 - f)
 	else: # Yêu Lang / Lang Vương: hai vệt nanh ở miệng (thân demo áp sát đích)
 		var w: float = ATK_W[kd]
 		var q := Vector2(b.x + 0.11 * w + 10.0, b.y + 63.0 - 0.38 * w)
@@ -730,6 +744,8 @@ func _draw() -> void:
 		var k: float = it.k
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 		if s >= 100:
+			if float(it.d) < 0.0 and not (s - 100) in RANGED: # đánh từ sau lưng: soi gương quanh người trúng
+				draw_set_transform(Vector2(2.0 * float(it.b.x) * k, 0), 0.0, Vector2(-k, k))
 			_draw_atk(it)
 			continue
 		_c = COL[s]
@@ -803,13 +819,14 @@ func _draw() -> void:
 				if u >= 0.0:
 					var p: Vector2 = it.p
 					var ln: float = it.len
+					var wide: float = float(view.Battle.BEAM_HALF) / BEAM_HALF0
 					var hold := smoothstep(-1.4, -0.12, u) * (1.0 - smoothstep(0.44, 0.9, u))
 					for j in 12:
 						var f := fposmod(u * 2.7 + j * 0.381, 1.0)
 						var x := f * (ln - 17.0)
 						if x > u * BEAM_SPEED:
 							continue
-						var q := p + Vector2(-x, (1.0 if j % 2 else -1.0) * (6.0 + j % 5 * 3.0))
+						var q := p + Vector2(-x, (1.0 if j % 2 else -1.0) * (6.0 + j % 5 * 3.0) * wide)
 						_strip([q, q + Vector2(19, 0), q + Vector2(64, 0)], 3, _c, hold * sin(PI * f) * 0.8)
 					for tq in it.tg:
 						var arr: float = u - (p.x - float(tq.x)) / BEAM_SPEED
@@ -893,6 +910,10 @@ func draw_rubble(c) -> void:
 		var s: int = it.s
 		if s >= 100:
 			_atk_debris(c, it)
+			if int(it.s) == 109:
+				_ink_claws(c, it)
+			elif int(it.s) == 110:
+				_web(c, it)
 			continue
 		if s != 9 and s != 15:
 			continue
@@ -917,6 +938,60 @@ func draw_rubble(c) -> void:
 				poly[j] *= radius
 			c.draw_colored_polygon(poly, Color("713f36"))
 			c.draw_colored_polygon(PackedVector2Array([poly[0], poly[1], poly[2], Vector2.ZERO]), Color("ffa449"))
+	c._xf(Vector2.ZERO)
+
+
+## Viền khói mực của Song Ảnh Trảo: lớp dải khí hoà cộng không vẽ được màu tối nên vẽ thường ở dưới nó.
+func _ink_claws(c, it: Dictionary) -> void:
+	var k: float = it.k
+	var b: Vector2 = it.b
+	var m := Vector2(float(it.d), 1.0)
+	c._xf(Vector2.ZERO, 0.0, Vector2(k, k))
+	var w: float = it.u
+	var g := smoothstep(-0.1, 0.05, w)
+	var a := smoothstep(-0.1, 0.0, w) * (1.0 - smoothstep(0.08, 0.34, w))
+	if a > 0.01 and g > 0.05:
+		var top := PackedVector2Array()
+		var low := PackedVector2Array()
+		for i in 17:
+			var f := i / 16.0
+			var p := b + (Vector2(76, -54).lerp(Vector2(-76, 54), f * g) + Vector2(0, 16) * 4.0 * f * (1.0 - f)) * m
+			var n := Vector2(-54.0 * m.x, -76.0).normalized() * (sin(PI * f) * (15.0 + 3.0 * sin(i * 2.3)) + 0.6)
+			top.append(p + n)
+			low.append(p - n)
+		var ink := PackedColorArray([Color(0.07, 0.06, 0.13, 0.82 * a)])
+		for i in 16: # từng ô một: vệt còn ngắn thì đa giác liền tự cắt
+			c.draw_primitive(PackedVector2Array([top[i], top[i + 1], low[i + 1], low[i]]), ink, PackedVector2Array())
+	c._xf(Vector2.ZERO)
+
+
+## Triền Ti: búi tơ bung thành mạng trên người trúng, sợi ngang võng giữa các nan, viền tối cho rõ trên nền cát.
+func _web(c, it: Dictionary) -> void:
+	var u: float = it.u
+	if u < 0.0:
+		return
+	var k: float = it.k
+	var b: Vector2 = it.b
+	var g := 1.0 - pow(1.0 - clampf(u / 0.18, 0.0, 1.0), 3.0)
+	var a := 1.0 - smoothstep(0.3, 0.54, u)
+	if a <= 0.01 or g <= 0.05:
+		return
+	c._xf(Vector2.ZERO, 0.0, Vector2(k, k))
+	for layer in [[6.5, Color(0.25, 0.14, 0.4, 0.55 * a)], [2.6, Color(0.96, 0.92, 1.0, a)]]:
+		var tips: Array = []
+		for i in 8:
+			var t := Vector2.from_angle(i * PI / 4.0 + 0.2) * Vector2(66, 76) * g * (1.0 + 0.16 * sin(i * 3.7))
+			tips.append(t)
+			c.draw_line(b, b + t * 1.12, layer[1], layer[0], true)
+		for r in [0.35, 0.65, 0.95]:
+			for i in 8:
+				var p: Vector2 = tips[i] * r
+				var q: Vector2 = tips[(i + 1) % 8] * r
+				var arc := PackedVector2Array()
+				for j in 7:
+					var f := j / 6.0
+					arc.append(b + p.lerp(q, f) * (1.0 - 0.2 * 4.0 * f * (1.0 - f)))
+				c.draw_polyline(arc, layer[1], layer[0] * 0.75, true)
 	c._xf(Vector2.ZERO)
 
 

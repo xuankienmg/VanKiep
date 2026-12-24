@@ -1,5 +1,7 @@
 # Ba cảnh giới và thẻ đột phá (Boon) — bản 2
 
+> **2026-12-24:** phần thần thông Kết Đan, hãm tu vi và trần 15 đã bỏ; có thêm cảnh giới Nguyên Anh. Luật hiện hành: [Nguyên Anh và tu vi](2026-12-24-nguyen-anh-tu-vi-design.md).
+
 Ngày 2026-12-16 (sửa sau review: luật đột phá bằng đan, cách (a) khi hợp thành, ngân sách đóng băng, Đại Thành) · **Đề xuất, chờ duyệt** · Kế thừa [bản 1](2026-12-15-bi-dong-ba-canh-gioi-design.md). Các trị số mới là giả thuyết để đo cân bằng.
 
 Liên quan đến `2026-12-02-passive-skills-design.md`, `2026-12-11-hop-thanh-binh-canh-design.md`, `2026-12-14-tuyet-ky-chu-dong-design.md`

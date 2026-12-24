@@ -6,11 +6,11 @@ Cập nhật: 2026-12-22 (mốc hiện hành ở cuối mục lịch sử; bản
 
 | Chỉ số (bot, `balance.gd`, N = 300) | Mục tiêu dài hạn | Chấp nhận |
 |---|---|---|
-| Thắng ván, cây kĩ năng trống | ~20% | 15–25% |
+| Thắng ván, cây kĩ năng trống | ~0% (đổi 2026-12-24, trước là ~20%) | 0–5% |
 | Thắng ván, cây kĩ năng đầy | ~60% | 55–65% |
 
 Hai con số là **hai ràng buộc riêng**:
-- Khoảng cách giữa cây trống và cây đầy (~40 điểm) do **cây kĩ năng** quyết định.
+- Khoảng cách giữa cây trống và cây đầy (~60 điểm) do **cây kĩ năng** quyết định.
 - Mức chung do **kinh tế** và **sức yêu** quyết định.
 
 Bản demo hiện cố ý để dễ hơn mục tiêu; người dùng đã chấp nhận điều này.
@@ -29,7 +29,7 @@ Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa,
 | Yêu ×3,5 / ×1, cây đầy | 60,0% | 131,8 | 26,6 | 0,51 |
 
 Đánh giá:
-- **Đạt cả hai mục tiêu** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
+- **Đạt cả hai mục tiêu lúc đó** (15–25% / 55–65%), khoảng cách trống/đầy 42 điểm.
 - Cây trống thua sớm: đợt TB ~11, phần lớn ván không qua boss đầu (đợt 10). Nếu chơi thử thấy đầu ván quá gắt, núm đầu tiên nên xét là kinh tế đầu ván hoặc `ENEMY_HP_MULT`, không phải số yêu (số yêu không đổi ở đợt 1).
 - Cây kĩ năng (`data/skill_tree.json`) không sửa trong đợt này.
 
@@ -39,12 +39,10 @@ Tất cả là `static var`, nên test và bot đổi được. Giá trị dư�
 
 | Núm | Giá trị | Ý nghĩa |
 |---|---|---|
-| `Game.PTS_BONUS` | 0,25 | Mỗi tu vi thêm cộng 25% máu/công/hồi máu (trước 2026-12-04 là 1,0) |
-| `Game.PTS_SOFT` | 11 | Từ tu vi này (Kết Đan) trở đi thì hãm hệ số tu vi |
-| `Game.PTS_SOFT_RATE` | 0,1 | Sau Kết Đan, mỗi tu vi chỉ cộng 10% của `PTS_BONUS` |
+| `Game.PTS_BONUS` | 0,25 | Mỗi tu vi thêm cộng 25% máu/công/hồi máu, mọi cảnh giới (bỏ hãm `PTS_SOFT*` 2026-12-24; trước 2026-12-04 là 1,0) |
 | `Game.MAX_PASSIVES` | 5 | Số bị động tối đa mỗi đệ tử; dư thì hiện bảng giữ/thay |
 | `Game.MAX_UNITS_BASE` / `MAX_UNITS_CAP` | 7 / 10 | Giới hạn đệ tử vào trận: 7 cố định cả ván, + 3 nút cây (+1 mỗi nút) → tối đa 10; vượt thì phải hợp/tán (bot: `fit_cap`). Thêm 2026-12-07; bỏ +1 mỗi 6 đợt 2026-12-11, chưa đo lại |
-| `Game.TRUC_CO_PTS` / `KET_DAN_PTS` | 6 / 11 | Tu vi để lên Trúc Cơ / Kết Đan |
+| `Game.TRUC_CO_PTS` / `KET_DAN_PTS` / `NGUYEN_ANH_PTS` / `VIEN_MAN_PTS` | 5 / 10 / 18 / 28 | Tu vi đủ để đột phá Trúc Cơ / Kết Đan / Nguyên Anh; 28 là trần |
 | `Game.WAVE_REWARD_BASE` / `PER` | 15 / 4 | Thưởng đợt = 15 + 4 × đợt |
 | `Game.LOSS_STREAK_BONUS` | [0, 5, 10] | Phụ thu khi thua liên tiếp |
 | `Game.TAM_TAI_STONES` | 5 | |
@@ -70,21 +68,18 @@ Hằng (không phải núm):
 ## 4. Hệ số tu vi (hợp thành)
 
 ```
-hệ số = 1 + PTS_BONUS × (tu vi − 1)                                        nếu tu vi ≤ 11
-hệ số = 1 + PTS_BONUS × (10 + PTS_SOFT_RATE × (tu vi − 11))                nếu tu vi > 11
+hệ số = 1 + PTS_BONUS × (tu vi − 1)
 ```
 
-Máu, công và hồi máu của Đan sư đều nhân hệ số này. Máu nhân thêm × 1,25 ở Kết Đan. Các hiệu ứng có giá trị cố định (độc, khiên, đòn chủ động) cũng nhân theo `pm` (hệ số tu vi của đệ tử trong trận).
+Máu, công và hồi máu của Đan sư đều nhân hệ số này. Máu nhân thêm × 1,25 từ Kết Đan trở lên. Các hiệu ứng có giá trị cố định (độc, khiên, đòn chủ động) cũng nhân theo `pm` (hệ số tu vi của đệ tử trong trận).
 
-Ví dụ: Kiếm tu có Nhất Kiếm Phá, cấp bị động = min(5, tu vi).
-
-| Tu vi | Hệ số | Công / máu hiện tại | Công / máu trước 2026-12-04 |
-|---|---|---|---|
-| 1 | ×1 | 12 / 24 | 12 / 24 |
-| 3 | ×1,5 | 30 / 36 | 60 / 72 |
-| 5 | ×2 | 56 / 48 | 140 / 120 |
-| 11 (Kết Đan) | ×3,5 | 98 / 105 | 308 / 330 |
-| 40 | ×4,2 | 118 / 127 | 1120 / 1200 |
+| Tu vi | Hệ số | Hệ số trước 2026-12-24 (hãm sau 11, trần 15) |
+|---|---|---|
+| 5 (đủ lên Trúc Cơ) | ×2 | ×2 |
+| 10 (đủ lên Kết Đan) | ×3,25 | ×3,25 |
+| 15 | ×4,5 | ×3,6 (trần cũ) |
+| 18 (đủ lên Nguyên Anh) | ×5,25 | – |
+| 28 (trần) | ×7,75 | – |
 
 Ở Luyện Khí đệ tử vẫn mạnh lên khá nhanh, chủ yếu vì **hợp cùng môn nâng mọi bị động lên +1 cấp**. Đến tu vi 5, bị động gốc đã Lv5. Nếu sau khi chơi thử vẫn thấy quá mạnh, núm kế tiếp nên xét là chỉ số bị động cộng mỗi cấp (`VK.PASSIVES[*].stats`).
 
@@ -191,6 +186,8 @@ Quy trình chuẩn nằm ở skill `.claude/skills/balancing-van-kiep`:
 : bậc bị động / tuyệt kĩ theo cảnh giới — Luyện Khí = Lv3 cũ, Trúc Cơ = Lv4, Kết Đan = Lv5 (`VK.SKILL_BASE_LV` 3); hợp thành không còn tăng cấp; bỏ Đại Thành ×1,25 và `LV_CAP`; Thăng Cấp = +1 bậc tuyệt kĩ, một lần (trần bậc 6). Đệ tử mới mạnh hơn trước (bị động Lv1 → Lv3, tuyệt kĩ ×1,0 → ×1,4), stats bị động (heal, aspd_pct) × bậc → **cần đo lại `balance.gd`** | – | – |
 | 2026-12-21 | **Chỉ số gốc 7 môn máu/công +20%**
  (`VK.SECT`), yêu `ENEMY_HP_MULT` 4,2 → 3,8, `ENEMY_DMG_MULT` 1,26 → 1,15 (boss giữ hệ số riêng). Dò N = 60, có phẩm; gộp cả thay đổi làm song song: thứ tự ra yêu theo vai trò + trần `KEEP_GAP_STEP`/`SEP_STEP` (mục dưới). Hợp/ván 93,9 / 112,9, đợt TB **27,2 / 30,0**, thua/ván 1,17 / 0,47. Cây trống phần lớn tới đợt 30 rồi thua — **đợt 30 (Huyền Quy, yêu ×11,3 máu / ×6,45 công) là bức tường**, núm kế tiếp nên đánh vào cuối ván (`LATE_*`, boss), không phải sức chung | 0,0% | 33,3% |
+| 2026-12-24 | **Nguyên Anh, bỏ thần thông** (đo ở dòng dưới): mốc 5/10/18, trần tu vi 15 → 28, bỏ hãm (`PTS_SOFT*`), 3 ô tăng lực, bậc tuyệt kĩ tối đa 7, bỏ mọi thần thông Kết Đan. Cuối ván mạnh hơn nhiều nếu đội gom đủ tu vi (×7,75 so với ×3,6), giữa ván yếu đi vì mất thần thông | – | – |
+| 2026-12-24 | **Dò N = 60** (seed 1–60, nhánh `feat/nguyen-anh`, chưa đổi núm). Nền tắt phẩm 5,0% / 50,0%. Có phẩm (cây trống / đầy): hợp/ván 53,7 / 62,8, tu vi max 23,6 / 25,7, có người Nguyên Anh lúc hết ván 80% / 82%, đợt TB 24,4 / 29,5, thua/ván 1,52 / 0,75. Cây đầy đúng mục tiêu; cây trống cao gấp đôi mục tiêu (sai số khoảng ±12 điểm). Ván thua có phẩm, cây trống: 5 ở đợt 10, 10 ở đợt 20, 13 ở đợt 30; cây đầy 19/22 ván thua ở đợt 30. Mốc cũ 7,3% / 59,3% đo trước cả vài thay đổi khác (boss kháng hiệu ứng, công yêu ×1,2, Huyết Lang Quang rộng hơn…) nên chênh lệch không chỉ do Nguyên Anh | 40,0% | 63,3% |
 
 ### Thử nghiệm hãm hợp thành (N = 100)
 
@@ -403,3 +400,52 @@ Theo yêu cầu, giảm khoảng 20–50% các món cộng chỉ số, giữ th�
 - **Cộng hưởng:** `kiem_phong` 15 → 8%; `kim_than` 10 → 6%; `dan_dao` 15 → 10%; `thu_tran` 10 → 6%; `luan_chuyen` 15 → 8%.
 
 Giá, món kinh tế khác và món có cơ chế riêng giữ nguyên.
+
+### Giảm sát thương Lôi phù sư (2026-12-24, chưa đo tỉ lệ thắng)
+
+Theo yêu cầu: `VK.LOI_SPLASH_PCT` 0,40 → 0,30; Lôi Trận 3,0 → 1,8 sát thương mỗi nhịp; Tịch Tà 12 → 10. Ngự Lôi, công, tốc đánh và làm chậm giữ nguyên.
+
+Tỉ trọng sát thương của Lôi phù sư trong đội 7 người (mỗi môn một người, cùng tu vi, Ngoại môn, hành Thổ, không bị động; đợt 3–18, 21 trận mỗi phương án):
+
+| Tuyệt kĩ | Trước | Sau |
+|---|---|---|
+| Lôi Trận | 38,1% | 31,6% |
+| Ngự Lôi | 24,8% | 23,2% |
+| Tịch Tà | 23,9% | 21,5% |
+
+Đội yếu đi một chút nên cần đo lại `balance.gd`. Nếu Lôi Trận vẫn lấn át: mức 1,4 mỗi nhịp cho 28,7%. Trận sư cũng cao (19–25%), chưa chỉnh.
+
+### Huyết Lang Quang rộng hơn (2026-12-24, chưa đo tỉ lệ thắng)
+
+Theo yêu cầu: `Battle.BEAM_HALF` 0,6 → 0,9 (nửa bề rộng theo độ sâu; hình phóng cùng tỉ lệ). Giữ dưới 1,0 vì Lang Vương đứng độ sâu 1: từ 1,0 trở lên là trúng cả sân, không né được bằng xếp đội. Boss đợt 10 khó hơn, cần đo lại `balance.gd`.
+
+### Tăng nhẹ máu yêu (2026-12-24)
+
+Theo yêu cầu: `Battle.ENEMY_HP_MULT` 3,8 → 4,0 (khoảng +5% máu mọi yêu, gồm cả boss vì hệ số boss nhân chồng lên). Công yêu và hệ số riêng của boss giữ nguyên. `VARIANTS` trong `balance.gd` đổi theo.
+
+Đo lại N = 60, seed 1–60 (cùng seed với mốc trước):
+
+| Phương án | Thắng trước → sau | Hợp/ván | Đợt TB | Thua/ván |
+|---|---|---|---|---|
+| Nền tắt phẩm, cây trống | 5,0% → 5,0% | 38,6 | 18,2 | 1,93 |
+| Nền tắt phẩm, cây đầy | 50,0% → 50,0% | 64,0 | 28,6 | 1,22 |
+| Có phẩm, cây trống | 40,0% → 40,0% | 53,7 → 54,4 | 24,4 → 25,0 | 1,52 → 1,75 |
+| Có phẩm, cây đầy | 63,3% → 65,0% | 62,8 → 63,3 | 29,5 → 29,5 | 0,75 → 0,70 |
+
++5% máu không đổi tỉ lệ thắng trong sai số (khoảng ±12 điểm). So mục tiêu mới ~0% / ~60%: cây đầy đạt, cây trống cao hơn 40 điểm; khoảng cách hiện 25 điểm, cần ~60.
+
+### Yêu mới: Ảnh Báo, Chu Mẫu, U Minh Lộc (2026-12-24, chưa đo)
+
+Thêm ba loài ép người chơi giữ hàng sau và giữa đội (luật và núm ở `scripts/yeu_skills.gd`): Ảnh Báo (máu 14) nhảy ra sau lưng người đứng sau cùng, cú vồ 150% công; Chu Mẫu (130) mỗi 6 s gọi 2 nhện con (máu 5) giữa đội, tối đa 4 con sống; U Minh Lộc (100) lập trận bán kính 1,8, tuyệt kĩ trong trận hồi chậm 40%. Chu Mẫu và U Minh Lộc khai `"fixed"`: số lượng không nhân theo đợt / yêu triều. Thua trận thì nhện con không trừ linh mạch.
+
+Đổi 12 đợt trong `VK.WAVES`: 5, 7, 9, 11, 13, 16, 18, 21, 23, 25, 26, 28. Tổng máu gốc = máu gốc × số con sau `VK.group_count` (yêu triều 1,0; chưa nhân `wave_scale`, `ENEMY_HP_MULT`; chưa tính nhện con):
+
+| Đợt | Trước | Sau | Đổi |
+|---|---|---|---|
+| 5 (dạy Ảnh Báo) | 174 | 189 | +9% |
+| 7 (dạy U Minh Lộc) | 338 | 336 | −1% |
+| 11 (dạy Chu Mẫu) | 452 | 446 | −1% |
+| 18 | 385 | 461 | +20% |
+| 28 (hai Chu Mẫu) | 865 | 945 | +9% |
+
+Bảy đợt còn lại lệch từ −2% đến +5%. Máu gần như giữ nguyên nhưng chiêu mới đánh vào hàng sau và làm chậm tuyệt kĩ, dự kiến khó hơn từ đợt 5; **chưa chạy `balance.gd`** — cần đo lại khi người dùng duyệt.

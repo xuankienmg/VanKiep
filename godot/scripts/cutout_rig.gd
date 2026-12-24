@@ -13,6 +13,7 @@ const DIR := "res://data/rigs/"
 const ATTACK_DUR := 0.42
 const STEP_T := 0.6 # chu kì bước (giây đồng hồ bước)
 const TRAIL_LIFE := 0.09
+const ACT_FADE := 0.15 # giây tắt êm khi động tác rảnh bị ngắt
 const MAX_SHIFT := 14.0 # dời quá số px ảnh này giữa hai lần vẽ (dịch chỗ, kéo thả nhanh) thì không truyền quán tính
 
 const WEIGHT_MIN := 0.04 # trọng số (đã chuẩn hoá) nhỏ hơn thì bỏ
@@ -26,6 +27,10 @@ var bones: Array = []
 var idx := {}
 var t := 0.0
 var atk_t := -1.0 # giây kể từ lúc ra đòn, < 0 = không đánh
+var act_i := -1 # động tác rảnh đang diễn (chỉ số trong d.acts), -1 = không
+var act_t := 0.0 # giây kể từ lúc bắt đầu động tác
+var act_w := 1.0 # độ đậm: 1 khi diễn, giảm về 0 khi bị ngắt
+var act_off := false # đang bị ngắt
 var walk_at := -1.0 # đồng hồ bước (giây), < 0 = đứng
 var ext_rot := 0.0 # nghiêng cả người quanh chân (rad) — battle_view _rot
 var ext_sq := Vector2.ONE # nén thân quanh chân — battle_view _sq
@@ -108,8 +113,18 @@ static func _build(path: String) -> Dictionary:
 	for c in lab[1]:
 		comp_piece[c] = "body"
 		for pd in j.get("pieces", []):
-			if float(lab[1][c]) >= float(pd.min_cx):
+			if pd.has("min_cx") and float(lab[1][c]) >= float(pd.min_cx):
 				comp_piece[c] = pd.name
+	# mảnh cắt theo khung "rect" [x0, y0, x1, y1]: đạo cụ chỉ chạm nhẹ vào thân (bát quái, viên đan) → nhãn riêng
+	var labels: PackedInt32Array = lab[0]
+	for pd in j.get("pieces", []):
+		if pd.has("rect"):
+			var id := comp_piece.size() + 1
+			comp_piece[id] = pd.name
+			for y in range(int(pd.rect[1]), int(pd.rect[3]) + 1):
+				for x in range(int(pd.rect[0]), int(pd.rect[2]) + 1):
+					if labels[y * img.get_width() + x] != 0:
+						labels[y * img.get_width() + x] = id
 	var cell := int(j.get("cell", 6))
 	var pieces := []
 	var trail_piece := -1
@@ -117,26 +132,40 @@ static func _build(path: String) -> Dictionary:
 	for pd in j.get("pieces", []):
 		plist.append([pd.name, names.get(pd.bone, -1)])
 	for pl in plist:
-		var p := _build_piece(img, lab[0], comp_piece, pl[0], cell, pl[1], defs)
+		var p := _build_piece(img, labels, comp_piece, pl[0], cell, pl[1], defs)
 		if p.is_empty():
 			continue
 		if pl[1] >= 0:
 			trail_piece = pieces.size()
 		pieces.append(p)
 	var atk: Dictionary = j.get("attack", {})
-	var tracks := [] # [chỉ số xương, kênh, khoá]
-	for key in atk.get("keys", {}):
-		var parts: PackedStringArray = key.split(".")
-		if names.has(parts[0]):
-			tracks.append([names[parts[0]], parts[1], atk.keys[key]])
+	var tracks := _tracks(atk.get("keys", {}), names)
+	var acts := [] # động tác rảnh: {name, dur, tracks, fx: [{kind, t, dur, bone, a, b, c}]}
+	for ad in j.get("acts", []):
+		var fxs := []
+		for f in ad.get("fx", []):
+			var fa := Vector2(f.a[0], f.a[1])
+			fxs.append({"kind": f.kind, "t": float(f.t), "dur": float(f.dur), "bone": int(names.get(f.get("bone", "root"), 0)),
+				"a": fa, "b": Vector2(f.b[0], f.b[1]) if f.has("b") else fa, "c": Color(f.get("c", "ffffff"))})
+		acts.append({"name": ad.name, "dur": float(ad.dur), "tracks": _tracks(ad.keys, names), "fx": fxs})
 	var idle := [] # [chỉ số xương, kênh, biên độ, tần số, pha]
 	for s in j.get("idle", []):
 		if names.has(s[0]):
 			idle.append([names[s[0]], s[1], float(s[2]), float(s[3]), float(s[4])])
 	var tr: Array = atk.get("trail", [])
 	return {"tex_size": Vector2(img.get_size()), "pieces": pieces, "bone_defs": defs, "wind_w": float(j.get("wind_w", 2.4)),
-		"tracks": tracks, "idle": idle, "trail_piece": trail_piece if tr.size() == 2 else -1,
+		"tracks": tracks, "acts": acts, "idle": idle, "trail_piece": trail_piece if tr.size() == 2 else -1,
 		"trail_from": float(tr[0]) if tr.size() == 2 else 0.0, "trail_to": float(tr[1]) if tr.size() == 2 else 0.0}
+
+
+## {"xương.kênh": khoá} → [[chỉ số xương, kênh, khoá], ...]
+static func _tracks(src: Dictionary, names: Dictionary) -> Array:
+	var out := []
+	for key in src:
+		var parts: PackedStringArray = key.split(".")
+		if names.has(parts[0]):
+			out.append([names[parts[0]], parts[1], src[key]])
+	return out
 
 
 ## Đánh nhãn mảnh liền (alpha > 8/255, 8 hướng) trên mảng byte RGBA. Trả [nhãn mỗi điểm, {nhãn: tâm ngang}].
@@ -288,6 +317,21 @@ func attack() -> void:
 	atk_t = 0.0
 
 
+## Diễn động tác rảnh thứ i (mục "acts" trong JSON). Đang diễn dở thì bỏ qua.
+func play_act(i: int) -> void:
+	if act_i >= 0 or i < 0 or i >= d.acts.size():
+		return
+	act_i = i
+	act_t = 0.0
+	act_w = 1.0
+	act_off = false
+
+
+## Ngắt động tác rảnh: về đứng yên trong ACT_FADE giây.
+func stop_act() -> void:
+	act_off = true
+
+
 ## Nội suy theo khoá [[giây, giá trị], ...], mỗi đoạn êm (smoothstep) — vận tốc 0 ở mỗi khoá.
 static func keys(k: Array, u: float) -> float:
 	if u <= float(k[0][0]):
@@ -349,6 +393,15 @@ func update(dt: float) -> void:
 			_add(tr[0], tr[1], keys(tr[2], atk_t))
 		if atk_t >= ATTACK_DUR:
 			atk_t = -1.0
+	if act_i >= 0:
+		act_t += dt
+		if act_off:
+			act_w -= dt / ACT_FADE
+		if act_t >= d.acts[act_i].dur or act_w <= 0.0:
+			act_i = -1
+		else:
+			for tr in d.acts[act_i].tracks:
+				_add(tr[0], tr[1], keys(tr[2], act_t) * act_w)
 	# nghiêng / nén từ ngoài (trúng đòn, nhún…): đặt vào xương gốc để lò xo cảm được
 	var root: int = idx.get("root", -1)
 	if root >= 0:
@@ -393,8 +446,9 @@ func _solve(dt: float) -> void:
 ## inertia = true: dời cb so với lần vẽ trước thì ngọn lò xo ở lại phía sau (tóc/áo bay khi lao tới, né, bị đẩy).
 ## xf(pos): đặt transform vẽ dời tới pos (battle_view._xf — giữ camera + rung màn); trống = ci.draw_set_transform.
 ## Lưới chỉ biến dạng một lần (toạ độ quanh cb); viền / thân chỉ đổi transform → không cộng lại từng đỉnh mỗi hướng viền.
+## mist: phủ màu này lên thân (độ phủ = alpha ở chân, giảm dần về 0 ở ngực) để hoà vào nền; trong suốt = không.
 ## Xong thì trả transform về xf(Vector2.ZERO).
-func draw(ci: CanvasItem, cb: Vector2, size: float, mod := Color.WHITE, rim_col := Color(0.08, 0.06, 0.05, 0.9), rim_w := 0.0, rim8 := true, inertia := true, xf := Callable()) -> void:
+func draw(ci: CanvasItem, cb: Vector2, size: float, mod := Color.WHITE, rim_col := Color(0.08, 0.06, 0.05, 0.9), rim_w := 0.0, rim8 := true, inertia := true, xf := Callable(), mist := Color.TRANSPARENT) -> void:
 	var ts: Vector2 = d.tex_size
 	var k := size / ts.y
 	if inertia:
@@ -433,7 +487,90 @@ func draw(ci: CanvasItem, cb: Vector2, size: float, mod := Color.WHITE, rim_col 
 				RenderingServer.canvas_item_add_triangle_array(rid, p.ind, gp, _fill(gp.size(), Color(0.85, 0.95, 1.0, 0.6 * (1.0 - g[1] / TRAIL_LIFE) * mod.a)),
 					p.uv, none_i, none_f, p.sil.get_rid())
 		RenderingServer.canvas_item_add_triangle_array(rid, p.ind, pts, _fill(pts.size(), mod), p.uv, none_i, none_f, p.tex.get_rid())
+		if mist.a > 0.0:
+			var mc := PackedColorArray()
+			mc.resize(pts.size())
+			for i in pts.size():
+				mc[i] = Color(mist, mist.a * mod.a * smoothstep(0.4, 0.92, p.rest[i].y / ts.y))
+			RenderingServer.canvas_item_add_triangle_array(rid, p.ind, pts, mc, p.uv, none_i, none_f, p.sil.get_rid())
+	if act_i >= 0:
+		at.call(cb)
+		for f in d.acts[act_i].fx:
+			var u: float = (act_t - f.t) / f.dur
+			if u > 0.0 and u < 1.0:
+				_draw_act_fx(ci, f, u, o, k, mod.a * act_w)
 	at.call(Vector2.ZERO)
+
+
+## Hiệu ứng nhỏ kèm động tác rảnh. u: 0 → 1; toạ độ ảnh theo xương f.bone; o, k như _skin.
+func _draw_act_fx(ci: CanvasItem, f: Dictionary, u: float, o: Vector2, k: float, alpha: float) -> void:
+	var M: Transform2D = bones[f.bone].M
+	var a: Vector2 = o + (M * f.a) * k
+	var b: Vector2 = o + (M * f.b) * k
+	match f.kind:
+		"glint": # sao bốn cánh trượt dọc a → b (ánh thép)
+			var c := a.lerp(b, smoothstep(0.0, 1.0, u))
+			var r := 22.0 * k * sin(u * PI)
+			if r < 0.3:
+				return
+			ci.draw_circle(c, r * 0.45, Color(Color(0.75, 0.9, 1.0) * f.c, 0.35 * alpha))
+			for q in [[Vector2(0, 1), 1.0], [Vector2(1, 0), 0.7]]:
+				var ax: Vector2 = q[0] * r * q[1]
+				var sd := Vector2(-q[0].y, q[0].x) * r * 0.13
+				ci.draw_colored_polygon(PackedVector2Array([c - ax, c + sd, c + ax, c - sd]), Color(f.c.lerp(Color.WHITE, 0.5), 0.95 * alpha))
+		"wind": # ba vệt gió nhọn hai đầu lao từ a tới b
+			var dir := (b - a).normalized()
+			var nor := Vector2(-dir.y, dir.x)
+			for i in 3:
+				var off := nor * (i - 1) * 13.0 * k
+				var head := a.lerp(b, smoothstep(0.0, 0.7, u)) + off - dir * absf(i - 1) * 8.0 * k
+				var tail := a.lerp(b, smoothstep(0.25, 1.0, u)) + off - dir * absf(i - 1) * 8.0 * k
+				if head.distance_to(tail) < 0.5:
+					continue
+				var mid := head.lerp(tail, 0.35)
+				var w := nor * 4.0 * k
+				ci.draw_colored_polygon(PackedVector2Array([tail, mid + w, head, mid - w]), Color(1, 0.97, 0.88, 0.9 * (1.0 - u * u) * alpha))
+		"spark": # tia sét nhỏ toé quanh a, dài tối đa |b − a|, đổi hình 14 lần/giây
+			var rad := a.distance_to(b)
+			var seed_n := int(act_t * 14.0)
+			var fade := sin(u * PI)
+			for i in 5:
+				var ang := TAU * (i + _h(seed_n * 7 + i)) / 5.0
+				var dir := Vector2.from_angle(ang)
+				var pts := PackedVector2Array([a + dir * rad * 0.3])
+				for n in [1, 2, 3]:
+					var side := (_h(seed_n * 31 + i * 5 + n) - 0.5) * rad * 0.45
+					pts.append(a + dir * rad * (0.3 + 0.23 * n * (0.6 + 0.4 * _h(seed_n + i * 3))) + dir.orthogonal() * side)
+				ci.draw_polyline(pts, Color(f.c, 0.45 * fade * alpha), 5.0 * k)
+				ci.draw_polyline(pts, Color(1, 1, 0.92, 0.95 * fade * alpha), 2.0 * k)
+		"ring": # vòng âm / vòng sáng lan từ a ra bán kính |b − a|
+			var e := 1.0 - (1.0 - u) * (1.0 - u)
+			var r := a.distance_to(b) * (0.25 + 0.75 * e)
+			ci.draw_arc(a, r, 0, TAU, 40, Color(f.c, 0.35 * (1.0 - u) * alpha), 6.0 * k, true)
+			ci.draw_arc(a, r, 0, TAU, 40, Color(f.c.lerp(Color.WHITE, 0.6), 0.9 * (1.0 - u) * alpha), 2.2 * k, true)
+		"puff": # khói bay từ a lên b, uốn nhẹ, nở dần
+			for i in 26:
+				var v := u * 1.6 - i * 0.024
+				if v <= 0.0 or v >= 1.0:
+					continue
+				var c := a.lerp(b, v) + Vector2(sin(v * 8.0 - u * 5.0) * 7.0 * v * k, 0)
+				ci.draw_circle(c, (1.8 + 5.5 * v) * k, Color(f.c, 0.16 * (1.0 - 0.6 * v) * sin(v * PI) * alpha))
+		"glow": # quầng sáng mềm quanh a, bán kính |b − a|
+			var r := a.distance_to(b)
+			for i in 12:
+				ci.draw_circle(a, r * (1.0 - i / 12.0), Color(f.c, 0.045 * sin(u * PI) * alpha))
+		"dust": # bụi toè hai bên bàn chân
+			var e := 1.0 - (1.0 - u) * (1.0 - u)
+			for i in 14:
+				var side := -1.0 if i % 2 == 0 else 1.0
+				var far := 8.0 + 3.4 * i
+				var c := a + Vector2(side * far * e, -(3.0 + 2.5 * ((i * 5) % 7)) * e) * k
+				ci.draw_circle(c, (3.0 + (3.0 + i % 4 * 2.0) * e) * k, Color(0.85, 0.76, 0.6, 0.34 * (1.0 - u) * alpha))
+
+
+## Số giả ngẫu nhiên 0–1 cố định theo n.
+static func _h(n: int) -> float:
+	return fposmod(sin(n * 12.9898) * 43758.5453, 1.0)
 
 
 static func _fill(n: int, c: Color) -> PackedColorArray:

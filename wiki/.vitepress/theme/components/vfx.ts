@@ -1,5 +1,4 @@
 import actives from '../../../data/actives.json'
-import ults from '../../../data/ults.json'
 import enemies from '../../../data/enemies.json'
 import sects from '../../../data/sects.json'
 import quality from '../../../data/quality.json'
@@ -12,8 +11,6 @@ for (const a of actives) {
   clips.push({key:a.id, title:a.name, group:'Tuyệt kĩ', sect:a.sect, note:a.text, pair},
     {key:pair, title:a.hoa_name, group:'Hoá', sect:a.sect, note:a.hoa_text, pair:a.id})
 }
-for (const u of ults)
-  clips.push({key:'ult-'+u.id, title:u.name, group:'Thần thông', sect:u.sect, note:u.desc})
 for (const s of sects)
   clips.push({key:'atk-'+s.id, title:s.name, group:'Đòn thường', sect:s.id})
 for (const e of enemies)

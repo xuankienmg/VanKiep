@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Đệ tử đang chọn: vũng sáng mềm dưới chân, vành linh khí mảnh chỗ đậm chỗ nhạt chạy vòng quanh, màn khí mỏng bốc lên ở
+// Đệ tử đang chọn: vũng sáng mềm dưới chân, vành linh khí dày chỗ đậm chỗ nhạt chạy vòng quanh, màn khí mỏng bốc lên ở
 // nửa sau. Render vào SubViewport (battle_view._sel_glow) rồi vẽ sau lưng đệ tử. Đơn vị = bán kính vành; gốc = bàn chân.
 render_mode unshaded, blend_disabled;
 
@@ -32,8 +32,10 @@ void fragment() {
 	float flow = noise(mat2(vec2(ca, sa), vec2(-sa, ca)) * dir * 1.7 + 5.0) * 0.65 + noise(mat2(vec2(ca, -sa), vec2(sa, ca)) * dir * 4.0) * 0.35;
 	flow = smoothstep(0.25, 0.75, flow);
 	float edge = r - 1.0 - 0.05 * (noise(dir * 3.0 + t * 0.5) - 0.5);
-	float core = exp(-edge * edge / 0.0022) * mix(0.08, 1.0, flow);
-	float halo = exp(-abs(edge) / (edge > 0.0 ? 0.2 : 0.16)) * mix(0.3, 1.0, flow);
+	float band = edge * edge;
+	float core = exp(-band / 0.02) * mix(0.35, 1.0, flow); // thân vành dày, không đoạn nào tắt hẳn
+	float hot = exp(-band / 0.004) * flow; // lõi sáng trắng mảnh ở giữa, thân vành giữ màu linh căn
+	float halo = exp(-abs(edge) / (edge > 0.0 ? 0.26 : 0.22)) * mix(0.3, 1.0, flow);
 	float pool = 0.2 * exp(-r * r * 1.6); // ánh sáng hắt xuống đất
 	// sóng toả ra một lần lúc vừa chọn
 	float w = born / 0.6;
@@ -48,7 +50,7 @@ void fragment() {
 	// nền sân sáng màu: viền tối rất nhẹ quanh vành để ánh sáng nổi lên
 	float shade = 0.2 * exp(-pow((r - 1.02) / 0.34, 2.0)) * grow;
 	float a = 1.0 - exp(-light * 1.5);
-	vec3 col = mix(tint, vec3(1.0, 0.985, 0.94), clamp(core * 0.85 + wave * 0.4, 0.0, 1.0));
+	vec3 col = mix(tint, vec3(1.0, 0.985, 0.94), clamp(hot * 0.85 + wave * 0.4, 0.0, 1.0));
 	vec2 m = min(UV, 1.0 - UV);
 	float fade = smoothstep(0.0, 0.08, min(m.x, m.y));
 	float out_a = a + shade * (1.0 - a);

@@ -1,15 +1,16 @@
 ## Demo rối xương (scripts/cutout_rig.gd) cho cả 7 môn: đứng yên, đánh thường, bước, trúng đòn.
 ## godot --path godot -s res://tests/cutout_demo.gd
-## Phím: 1 Đứng · 2 Đánh · 3 Bước · 4 Trúng đòn · A tự chuyển · D xương/lưới · R viền · Esc thoát.
+## Phím: 1 Đứng · 2 Đánh · 3 Bước · 4 Trúng đòn · 5 / 6 động tác rảnh · A tự chuyển · D xương/lưới · R viền · Esc thoát.
 ## VK_DEMO_CAPTURE=1 (kèm --fixed-fps 30): quay một vòng tự chuyển → user://cutout_demo/f_###.png rồi thoát.
+## VK_DEMO_SEQ=acts: vòng tự chuyển chỉ gồm hai động tác rảnh (môn chưa có thì đứng yên).
 ## VK_DEMO_DEBUG=1: bật sẵn lớp xương/lưới.
 extends SceneTree
 
 const Rig = preload("res://scripts/cutout_rig.gd")
 const VK = preload("res://scripts/data.gd")
 const SECTS := ["kiem", "the", "loi", "dan", "tran", "thu", "khoi"]
-const SEQ := [["idle", 1.2], ["attack", 0.8], ["attack", 0.8], ["step", 2.0], ["hit", 0.8], ["idle", 0.6]]
-const NAME := {"idle": "Đứng yên", "attack": "Đánh thường", "step": "Bước", "hit": "Trúng đòn"}
+var SEQ := [["act0", 2.5], ["act1", 2.5]] if OS.get_environment("VK_DEMO_SEQ") == "acts" else [["idle", 1.2], ["attack", 0.8], ["attack", 0.8], ["step", 2.0], ["hit", 0.8], ["idle", 0.6]]
+const NAME := {"idle": "Đứng yên", "attack": "Đánh thường", "step": "Bước", "hit": "Trúng đòn", "act0": "Động tác rảnh 1", "act1": "Động tác rảnh 2"}
 const SIZE := 300.0
 const LEAN_T := 0.45
 
@@ -40,6 +41,7 @@ func _initialize() -> void:
 	view.draw.connect(_on_draw)
 	if capture:
 		DirAccess.make_dir_recursive_absolute("user://cutout_demo")
+	_go(SEQ[0][0])
 
 
 func _pos(i: int) -> Vector2:
@@ -51,6 +53,10 @@ func _pos(i: int) -> Vector2:
 func _go(s: String) -> void:
 	state = s
 	st_t = 0.0
+	if s.begins_with("act") and s != "attack":
+		for r in rigs:
+			if r != null:
+				r.play_act(int(s.substr(3)))
 	if s == "attack":
 		for r in rigs:
 			if r != null:
@@ -90,7 +96,7 @@ func _process(delta: float) -> bool:
 
 ## Script SceneTree không nhận _input: dò phím mỗi khung, chỉ bắt lúc vừa nhấn.
 func _poll_keys() -> void:
-	for k in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_A, KEY_D, KEY_R, KEY_ESCAPE]:
+	for k in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_A, KEY_D, KEY_R, KEY_ESCAPE]:
 		var on := Input.is_physical_key_pressed(k)
 		if on and not _held.get(k, false):
 			match k:
@@ -98,6 +104,8 @@ func _poll_keys() -> void:
 				KEY_2: auto = false; _go("attack")
 				KEY_3: auto = false; _go("step")
 				KEY_4: auto = false; _go("hit")
+				KEY_5: auto = false; _go("act0")
+				KEY_6: auto = false; _go("act1")
 				KEY_A: auto = not auto; seq_i = 0; seq_t = 0.0; _go(SEQ[0][0])
 				KEY_D: debug = not debug
 				KEY_R: rim = not rim
@@ -125,7 +133,7 @@ func _on_draw() -> void:
 		_text(SECTS[i], p + Vector2(0, 26), 16, Color(1, 1, 1, 0.5))
 	_text("Trạng thái: %s%s" % [NAME[state], "  (tự chuyển)" if auto else ""], Vector2(720, 30), 20, Color(1, 0.85, 0.5))
 	if not capture:
-		_text("1 Đứng · 2 Đánh · 3 Bước · 4 Trúng đòn · A tự chuyển · D xương/lưới · R viền · Esc thoát", Vector2(720, 800), 15, Color(1, 1, 1, 0.55))
+		_text("1 Đứng · 2 Đánh · 3 Bước · 4 Trúng đòn · 5/6 Động tác rảnh · A tự chuyển · D xương/lưới · R viền · Esc thoát", Vector2(720, 800), 15, Color(1, 1, 1, 0.55))
 
 
 func _text(s: String, center: Vector2, fs: int, col := Color(1, 1, 1, 0.85)) -> void:

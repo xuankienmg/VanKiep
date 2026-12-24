@@ -3,8 +3,9 @@ extends RefCounted
 ## Phản ứng trên người dùng chung lớp shader chiến đấu, không vẽ dây nối.
 const FLOOR := preload("res://assets/fx/shader/tran_phap.gdshader")
 const RESPONSE := preload("res://assets/fx/shader/tran_dap.gdshader")
+## Số là chỉ mục chế độ trong shader tran_phap (6–8 bỏ trống: trận thần thông cũ), đừng đánh lại.
 const MODES := {"tran.phong_an":0, "tran.cam_lo":2, "tran.huyen_mon":4,
-	"thien_can":6, "dia_phuc":7, "sinh_mon":8, "tran.ho_phu":9, "tran.dinh_an":10,
+	"tran.ho_phu":9, "tran.dinh_an":10,
 	"tran.lien_hoan":11, "tran.sinh_khi":12, "tran.tran_nhan":13, "tran.phuc_hy":14, "kiem.dai_canh":15}
 const TINT := ["ff913b","bb7aff","3ef4ad","43f7da","809aff","ff6766","ffca54","ff9848","72ff9a",
 	"ffcd62","e491ff","69caff","51edd6","68beff","ff963d","ffb334","ffce54"]

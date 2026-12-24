@@ -137,6 +137,7 @@ func test_passives() -> void:
 	check(is_equal_approx(Passives.fx_at("kiem.doc_co", 1)[0].rate, 0.20 / 3.0), "fx_at Lv1: xác suất = 1/3 mức Lv3")
 	# kĩ năng không còn cấp riêng: bậc theo cảnh giới (Luyện Khí = Lv3, Trúc Cơ = Lv4, Kết Đan = Lv5), giá trị trong skills bỏ qua
 	check([Passives.realm_lv(0), Passives.realm_lv(1), Passives.realm_lv(2)] == [3, 4, 5], "Bậc bị động theo cảnh giới: 3 / 4 / 5")
+	check(Passives.realm_lv(3) == VK.MAX_LV and Passives.realm_lv(3) == Passives.realm_lv(2), "Nguyên Anh dùng bị động bậc 5 như Kết Đan")
 	var lv3 := {"sect": "kiem", "realm": 0, "skills": {"kiem.doc_co": 1}}
 	var e3: Array = Passives.effects(lv3)
 	check(e3.size() == 1 and e3[0].type == "extra_strike" and is_equal_approx(e3[0].rate, 0.20) and e3[0].src == "kiem.doc_co", "Luyện Khí: hiệu ứng Lv3, gắn id nguồn")
@@ -929,15 +930,6 @@ func test_fx_heal() -> void:
 	aw3[0].hit(aw3[1], wk3, 10.0)
 	check(is_equal_approx(1000.0 - wk3.hp, 10.0), "Đan sư đã bị hạ: mê hương mất tác dụng")
 
-	print("== Đan sư: Cửu Chuyển Hoàn Hồn Đan")
-	var ar := arena([["dan", {}, 2.0, 1.0], ["kiem", {}, 3.0, 1.0]])
-	var rd = at(ar[0], "dan", 2.0, 1.0)
-	rd.ult = "cuu_chuyen"
-	var rk = at(ar[0], "kiem", 3.0, 1.0)
-	rk.hp = -1.0
-	ar[0].step()
-	check(rk.alive and is_equal_approx(rk.hp, rk.max_hp * 0.5), "Hồi sinh với 50% máu")
-	check(rk.inv_t > 1.3 and rk.inv_t <= VK.DAN_REVIVE_INV, "Người được hồi sinh miễn sát thương ~1,5s (còn %.2f)" % rk.inv_t)
 
 func test_vfx_assets() -> void:
 	print("== Hình ảnh: mọi vfx của bị động có sprite sheet")
@@ -1054,7 +1046,7 @@ func test_innate() -> void:
 	b.step()
 	var d: float = u.dmg
 	check(absf((1e9 - e1.hp) - d) < 0.01, "Mục tiêu nhận đủ 1 đòn")
-	check(absf((1e9 - e2.hp) - VK.LOI_SPLASH_PCT * d) < 0.01 and absf((1e9 - e3.hp) - VK.LOI_SPLASH_PCT * d) < 0.01, "Yêu trong 0,8 nhận 40%")
+	check(absf((1e9 - e2.hp) - VK.LOI_SPLASH_PCT * d) < 0.01 and absf((1e9 - e3.hp) - VK.LOI_SPLASH_PCT * d) < 0.01, "Yêu trong 0,8 nhận 30%")
 	check(e4.hp == 1e9, "Yêu ngoài 0,8 không trúng lan")
 	check(e2.slow_t > 0.0 and is_equal_approx(e2.slow_amt, e1.slow_amt), "Yêu bị lan cũng bị chậm như mục tiêu")
 	check(e4.slow_t == 0.0, "Yêu ngoài bán kính không bị chậm")
@@ -1098,7 +1090,7 @@ func test_innate() -> void:
 	inject(ac[0].units[0], [{"type": "splash_up", "r": 0.6, "pct": 0.30}])
 	var cf = add_dummy(ac[0], 4.8, 1.0) # cách mục tiêu 1,3: ngoài 0,8 nhưng trong 0,8 + 0,6
 	ac[0].step()
-	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 70%")
+	check(absf((1e9 - cf.hp) - (VK.LOI_SPLASH_PCT + 0.30) * ac[0].units[0].dmg) < 0.01, "+0,6 ô, +30%: yêu cách 1,3 trúng lan 60%")
 	check(Passives.fx_text({"type": "splash_up", "r": 0.6, "pct": 0.3}) != "", "splash_up có mô tả")
 	check(Passives.icon("loi.ho_the") != null, "Chưởng Tâm Lôi có icon")
 

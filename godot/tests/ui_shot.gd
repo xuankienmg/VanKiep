@@ -130,7 +130,7 @@ func boon(realm: int, kind: String, choice: Array) -> void:
 	u.realm = realm
 	u.boons = [{"kind": kind, "realm": realm}]
 	u.tk = "kiem.dai_canh"
-	u.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}] if realm == 2 else []
+	u.tk_buffs = [{"id": "cd", "realm": 1}, {"id": "pow", "realm": 1}, {"id": "first_power", "realm": 2}].slice(0, [0, 0, 1, 3][realm])
 	u.choice = choice
 
 
@@ -146,6 +146,14 @@ func _list_scenes() -> void:
 	for n in [1, 5, 7, 8, 10, 12]:
 		scenes.append(["team_%d" % n, team.bind(n)])
 	scenes.append_array([
+		["realms", func(): # bốn cảnh giới, mỗi cảnh giới thêm một người Viên Mãn (đủ 7 nấc hoa sen)
+			team(8)
+			for i in 8:
+				var r := i / 2
+				var u = main.G.units[i]
+				u.realm = r
+				u.pts = main.Game.realm_cap(r) if i % 2 == 1 else maxi(1, main.Game.realm_floor(r))
+			main.G.sel = main.G.units[7].id],
 		["aim", func():
 			team(10)
 			main.G.set_pts(main.G.units[1], 5)
@@ -166,9 +174,8 @@ func _list_scenes() -> void:
 			main.side = ""
 			boon(1, "tk", ["tkh", "tkb:crit", "tks:kiem.luu_tinh"])],
 		["pick_passive", boon.bind(1, "pas", ["kiem.lang_ba", "kiem.thanh_lien", "kiem.tru_tien"])],
-		["pick_ult", boon.bind(2, "pas", VK.SECT_ULTS["kiem"].map(func(id): return "ult:" + id))],
 		["pick_buff_replace", func():
-			boon(2, "tk", ["tkh", "tkb:crit"])
+			boon(3, "tk", ["tkh", "tkb:crit"])
 			main.render_play()
 			main.pick_drop = "tkb:crit"],
 		["pick_swap", func():

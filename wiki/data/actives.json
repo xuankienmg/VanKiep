@@ -5,7 +5,7 @@
     "sect": "thu",
     "cd": 7.0,
     "first": 3.0,
-    "text": "Hồi chiêu 6,3 giây. Đàn linh thú lao thẳng 3,2 ô về phía trước trên một dải rộng 2,2 ô. Yêu trúng đòn chịu 9,8 sát thương (tăng theo tu vi) và choáng 0,6 giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian. Gọi thêm một linh hồ trong 5 giây.",
+    "text": "Hồi chiêu 6,3 giây. Đàn Phong Hồ lao thẳng tới cuối sân trên một dải rộng 2,2 ô. Yêu trúng đòn chịu 9,8 sát thương (tăng theo tu vi) và choáng 0,6 giây. Yêu thường bị đẩy lùi. Boss chỉ choáng nửa thời gian. Gọi thêm một linh hồ trong 5 giây.",
     "hoa_name": "Vạn Thú Triều Tông",
     "hoa_text": "Sau 0,6 giây, đàn thú thứ hai lao qua cùng đường, gây 50% sát thương của đàn đầu và làm choáng 0,4 giây."
   },
@@ -215,7 +215,7 @@
     "sect": "loi",
     "cd": 7.0,
     "first": 3.0,
-    "text": "Hồi chiêu 6,3 giây. Đánh tối đa 3 yêu trong tầm đánh. Mỗi yêu chịu 16,8 sát thương (tăng theo tu vi) và bị làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
+    "text": "Hồi chiêu 6,3 giây. Đánh tối đa 3 yêu trong tầm đánh. Mỗi yêu chịu 14 sát thương (tăng theo tu vi) và bị làm chậm 50% trong 2 giây. Yêu đánh xa chịu sát thương gấp 1,5 lần.",
     "hoa_name": "Lôi Võng Lan",
     "hoa_text": "Khi mục tiêu bị hạ, lưới sét lan sang một yêu trong bán kính 1,5 ô và kéo dài nửa thời gian. Mỗi lưới chỉ lan một lần."
   },
@@ -225,7 +225,7 @@
     "sect": "loi",
     "cd": 9.0,
     "first": 3.0,
-    "text": "Hồi chiêu 8,1 giây. Tạo trận pháp bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 4,2 sát thương (tăng theo tu vi) và bị làm chậm 40%.",
+    "text": "Hồi chiêu 8,1 giây. Tạo trận pháp bán kính 1,2 ô trong 4 giây. Cứ 0,5 giây, yêu trong trận chịu 2,52 sát thương (tăng theo tu vi) và bị làm chậm 40%.",
     "hoa_name": "Lôi Trận Hấp Dẫn",
     "hoa_text": "Mỗi nhịp kéo yêu về tâm trận 0,3 ô, riêng boss 0,1 ô. Đổi lại, sát thương mỗi nhịp giảm 15%."
   },

@@ -6,6 +6,7 @@ const Txt = preload("res://scripts/text.gd")
 const Game = preload("res://scripts/game.gd")
 const PlayUI = preload("res://scripts/play_ui.gd")
 const Da = preload("res://scripts/ui/skin.gd")
+const TipCard = preload("res://scripts/ui/tip_card.gd")
 const SIZE := Vector2(520, 42)
 const BOSS_R := 22.0
 
@@ -31,9 +32,15 @@ func _draw() -> void:
 	if track.is_empty():
 		return
 	var line := PackedVector2Array()
+	var passed := PackedVector2Array() # đoạn đã đi: từ đợt 1 tới mốc đang đứng
 	for t in track:
 		line.append(point(t.w))
-	draw_polyline(line, Color(Da.SILK2, 0.55), 1.6, true)
+		if t.state != "todo":
+			passed.append(point(t.w))
+	draw_polyline(line, Color(Da.INK, 0.85), 4.5, true) # lót mực cho nét nổi trên nền sương
+	draw_polyline(line, Da.SILK2, 2.0, true)
+	if passed.size() > 1:
+		draw_polyline(passed, Da.DONG, 2.4, true)
 	for t in track: # boss vẽ sau cùng để đè lên mốc hai bên
 		if not t.boss:
 			_dot(t)
@@ -46,18 +53,24 @@ func _dot(t: Dictionary) -> void:
 	var p := point(t.w)
 	match t.state:
 		"cur":
-			draw_circle(p, 9.5, Color.WHITE)
-			draw_circle(p, 7.0, Da.SON)
+			draw_circle(p, 9.5, Color.WHITE, true, -1.0, true)
+			draw_circle(p, 7.0, Da.SON, true, -1.0, true)
 		"done":
-			draw_circle(p, 3.4, Da.DONG)
+			_bead(p, Da.DONG)
 		_:
-			draw_circle(p, 3.4, Color(Da.SILK2, 0.6))
+			_bead(p, Da.SILK2)
+
+
+## Mốc đợt thường: hạt đặc màu, viền mực để tách khỏi nét nối và nền.
+func _bead(p: Vector2, col: Color) -> void:
+	draw_circle(p, 5.4, Da.INK, true, -1.0, true)
+	draw_circle(p, 4.0, col, true, -1.0, true)
 
 
 func _medal(t: Dictionary) -> void:
 	var p := point(t.w)
 	var ring: Color = Color.WHITE if t.state == "cur" else (Da.DONG if t.slain else Da.NET)
-	draw_circle(p, BOSS_R, Da.INK)
+	draw_circle(p, BOSS_R, Da.INK, true, -1.0, true)
 	draw_arc(p, BOSS_R, 0, TAU, 48, ring, 3.0 if t.state == "cur" else 2.0, true)
 	draw_arc(p, BOSS_R - 3.5, 0, TAU, 48, Color(Da.NET, 0.5), 1.0, true)
 	for g in PlayUI.wave_groups(t.w):
@@ -72,5 +85,5 @@ func _get_tooltip(at: Vector2) -> String:
 			var key := "ui.wave.track" if not t.boss else ("ui.wave.track_slain" if t.slain else "ui.wave.track_boss")
 			var tip := Txt.t(key, {"n": t.w, "max": Game.WAVE_COUNT})
 			var cur: bool = t.state == "cur" or (t.w > 1 and track[t.w - 2].state == "cur")
-			return tip + "\n" + next_tip if cur and next_tip != "" else tip
+			return TipCard.mark(self, {"title": tip, "lines": [next_tip]}) if cur and next_tip != "" else tip
 	return ""

@@ -8,9 +8,11 @@ const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
 
 
-static func relic_tip(relics, id: String, seen: Array) -> String:
-	var it: Dictionary = Shop.item(id)
-	var tip := "%s · %s\n%s" % [Shop.item_name(id), VK.tier_name(int(it.tier)), Shop.desc(id)]
+## Thẻ tooltip cổ vật (ui/tip_card.gd): tên, phẩm, hiệu ứng, các cặp cộng hưởng.
+static func relic_card(relics, id: String, seen: Array) -> Dictionary:
+	var tier := int(Shop.item(id).tier)
+	var col: Color = VK.RELIC_TIER[tier].color
+	var bands := []
 	var hidden := 0 # số cặp cộng hưởng chưa khám phá
 	for p in Shop.Relics.pairs_of(id):
 		var other: String = p.b if p.a == id else p.a
@@ -18,11 +20,18 @@ static func relic_tip(relics, id: String, seen: Array) -> String:
 		if not active and not seen.has(p.id):
 			hidden += 1
 		else:
-			var head := Txt.t("relic_tip.active" if active else "relic_tip.possible", {"item": Shop.item_name(other), "pair": Shop.Relics.pair_name(p.id)})
-			tip += "\n%s\n%s" % [head, Shop.Relics.pair_desc(p.id)]
-	if hidden > 0:
-		tip += "\n" + Txt.t("relic_tip.hidden", {"n": hidden})
-	return tip
+			bands.append({"head": Txt.t("relic_tip.active" if active else "relic_tip.possible", {"item": Shop.item_name(other), "pair": Shop.Relics.pair_name(p.id)}),
+				"text": Shop.Relics.pair_desc(p.id), "col": Color("ffc83d") if active else Color("8fa79c")})
+	return {"title": Shop.item_name(id), "tag": VK.tier_name(tier), "tag_col": col, "accent": col, "lines": [Shop.desc(id)], "bands": bands,
+		"note": Txt.t("relic_tip.hidden", {"n": hidden}) if hidden > 0 else ""}
+
+
+## Thẻ tooltip một nhóm yêu của đợt (grp: phần tử wave_groups; hp, dmg đã theo đợt).
+static func foe_card(grp: Dictionary, hp: float, dmg: float) -> Dictionary:
+	return {"title": grp.name, "pill": VK.el_name(grp.el), "pill_col": VK.EL_COLOR[grp.el], "accent": VK.EL_COLOR[grp.el],
+		"stats": [{"label": Txt.t("ui.char.hp"), "num": str(int(hp))}, {"label": Txt.t("ui.roster.dmg"), "num": str(int(dmg))},
+			{"label": Txt.t("ui.wave.speed"), "num": _vn_num(float(VK.ENEMY[grp.type].sp))}],
+		"lines": [Txt.t_or("enemy." + String(grp.type), "enemy.default")], "note": Txt.t("ui.wave.follow_tip") if grp.phase == 1 else "", "note_col": BREAK_BUY}
 
 
 ## Mọi thứ trong túi trữ vật, theo thứ tự đan → bùa (và đan đang có tác dụng) → cổ vật. filter: "all" hoặc một kind.
@@ -107,7 +116,7 @@ static func pill_preview(g, bi: int, u) -> Array:
 		if old[i] != now[i]:
 			out.append(Txt.t("ui.aim.change", {"what": Txt.t("ui.char.hp" if i == 0 else "ui.char.atk"), "from": _vn_num(old[i]), "to": _vn_num(now[i])}))
 	if int(v.realm) > int(u.realm):
-		out.append(Txt.t("ui.aim.then_ult" if int(v.realm) >= 2 else "ui.aim.then_passive"))
+		out.append(Txt.t("ui.aim.then_passive" if int(v.realm) == 1 else "ui.aim.then_tk"))
 	elif Game.bottleneck(v):
 		out.append(Txt.t("ui.aim.then_full"))
 	return out
@@ -149,6 +158,15 @@ static func field_fit(view: Vector2) -> Dictionary:
 	return {"k": k, "pos": Vector2(0.0, view.y - DOCK_TOP - 6.0 - FIELD_H * k)}
 
 
+## Khung tooltip đệ tử: bên phải người (head = giữa người, ngang đầu; half = nửa bề ngang thân), tràn vùng trống
+## area (0,0 → mép trái khung phải, đáy màn) thì lật sang trái; luôn nằm trọn trong vùng đó.
+static func tip_rect(head: Vector2, half: float, size: Vector2, area: Vector2) -> Rect2:
+	var x := head.x + half
+	if x + size.x > area.x - 6.0:
+		x = head.x - half - size.x
+	return Rect2(Vector2(maxf(6.0, minf(x, area.x - 6.0 - size.x)), maxf(6.0, minf(head.y, area.y - 6.0 - size.y))).round(), size)
+
+
 ## Câu bên phải lộ trình: còn mấy đợt tới boss kế.
 static func road_note(wave: int) -> String:
 	var bw := next_boss_wave(wave)
@@ -177,6 +195,16 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 				if sp.type == g[0] and sp.el == g[1]:
 					alive += 1
 		out.append({"type": g[0], "el": g[1], "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
+	if battle != null: # nhện con Chu Mẫu gọi thêm: không có trong VK.WAVES, count = số đang sống
+		var called := {}
+		for e in battle.enemies:
+			if e.alive and int(e.get("mom", -1)) >= 0:
+				var k := "%s|%s" % [e.type, e.el]
+				if not called.has(k):
+					called[k] = {"type": e.type, "el": e.el, "count": 0, "alive": 0, "boss": false, "name": VK.enemy_name(e.type), "phase": 0, "called": true}
+				called[k].count += 1
+				called[k].alive += 1
+		out.append_array(called.values())
 	return out
 
 
@@ -213,7 +241,7 @@ static func team_summary(game) -> String:
 static func next_realm_text(u) -> String:
 	if not Game.bottleneck(u):
 		return Txt.t("ui.unit.left", {"n": int(Game.unit_threshold(u) - int(u.pts))})
-	if u.get("no_pills",false) and u.realm < 2:
+	if u.get("no_pills",false) and u.realm < VK.REALM_COUNT - 1:
 		return Txt.t("ui.unit.free_break")
 	var pill := Game.break_pill(u)
 	if pill == "":
@@ -262,38 +290,49 @@ static func stat_bb(u, key: String, num: String) -> String:
 	return "[color=#%s]%s[/color]" % [tier_color(u, key).to_html(false), num]
 
 
-## Dấu màu trong chữ thường cho tooltip vẽ tay trên sân: ký tự TIER_MARK + bậc mở màu, TIER_MARK đóng.
-const TIER_MARK := 0xE000 # vùng ký tự riêng, không có trong chữ dịch
-
-
-static func stat_marked(u, key: String, num: String) -> String:
-	return char(TIER_MARK + Game.stat_tier(u, key)) + num + char(TIER_MARK)
-
-
-static func strip_marks(text: String) -> String:
-	for i in 6:
-		text = text.replace(char(TIER_MARK + i), "")
-	return text
-
-
 ## Giải thích bậc từng chỉ số: bậc và khoảng dao động của môn (chưa tính tu vi, phẩm, bị động).
-static func roll_tip(u) -> String:
-	var lines := [Txt.t("ui.unit.roll_head")]
+static func roll_card(u) -> Dictionary:
+	var lines := []
 	for key in Game.STAT_KEYS:
 		var fm: String = {"hp": "%.0f", "atk": "%.1f"}.get(key, "%.2f")
-		lines.append(Txt.t("ui.unit.roll_line", {"stat": Txt.t("ui.unit." + key, {"n": fm % Game.base_stat(u, key)}), "tier": Game.stat_tier(u, key),
-			"lo": fm % Game.stat_at(u.sect, key, -1.0), "hi": fm % Game.stat_at(u.sect, key, 1.0)}))
-	return "\n".join(lines)
+		lines.append({"text": Txt.t("ui.unit.roll_line", {"stat": Txt.t("ui.unit." + key, {"n": fm % Game.base_stat(u, key)}), "tier": Game.stat_tier(u, key),
+			"lo": fm % Game.stat_at(u.sect, key, -1.0), "hi": fm % Game.stat_at(u.sect, key, 1.0)}), "col": tier_color(u, key)})
+	return {"head": Txt.t("ui.unit.roll_head"), "lines": lines}
 
 
-## Các dòng tooltip khi rê chuột lên đệ tử trên sân: môn · hành, cảnh giới · tu vi, chỉ số.
+## Dữ liệu thẻ tooltip đệ tử trên sân (ui/unit_tip.gd vẽ). f như unit_tip: bản ghi trong trận, máu thành "còn/tối đa".
+static func unit_card(game, u, f = null) -> Dictionary:
+	var hp := str(ceili(game.u_max_hp(u))) if f == null else "%d/%d" % [ceili(maxf(f.hp, 0.0)), ceili(f.max_hp)]
+	var stats := []
+	for s in [["hp", hp, "♥", "ff6b6b"], ["atk", _vn_num(snappedf(game.u_dmg(u) if f == null else f.dmg, 0.1)), "†", "ffb347"],
+			["aspd", _vn_num(snappedf(game.u_aspd(u) if f == null else f.aspd, 0.01)) + "/s", "»", "6cc4ff"],
+			["range", _vn_num(snappedf(game.u_range(u) if f == null else f.range, 0.01)), "➶", "4fd6c0"]]:
+		stats.append({"label": Txt.t("ui.char." + s[0]), "num": s[1], "col": tier_color(u, s[0]), "icon": s[2], "icon_col": Color(s[3])})
+	if u.sect == "dan" and game.u_heal(u) > 0.0:
+		stats.append({"label": Txt.t("ui.char.heal"), "num": _vn_num(snappedf(game.u_heal(u), 0.1)), "col": Color.WHITE, "icon": "✚", "icon_col": Color("7ee07e")})
+	var q := int(u.get("q", 0))
+	var badge := realm_badge(game, u) if f == null else Color.TRANSPARENT
+	return {"name": VK.sect_name(u.sect), "el": u.el, "quality": VK.quality_name(q) if q > 0 else "", "quality_col": VK.QUALITY[q].color,
+		"realm": Game.realm_name(u), "realm_col": VK.REALM_COLOR[int(u.realm)], "pips": realm_pips(u), "stats": stats,
+		"bonus": quality_bonus_text(q).replace(" ", "\u00a0").replace("·\u00a0", "· "), # chỉ xuống dòng sau dấu ·, không cắt giữa cụm
+		"hint": break_hint(game, u, badge), "hint_col": badge}
+
+
+## Câu nhắc đột phá theo màu huy hiệu realm_badge; rỗng nếu chưa Viên Mãn hoặc đã tới trần.
+static func break_hint(game, u, badge: Color) -> String:
+	if badge == BREAK_BUY:
+		return Txt.t("ui.unit.full_buy", {"pill": Shop.item_name(Game.break_pill(u))})
+	if badge == BREAK_READY:
+		return Txt.t("ui.unit.full_free" if game.trial("pills") else "ui.unit.full_use", {"pill": Shop.item_name(Game.break_pill(u))})
+	return ""
+
+
+## Các dòng tooltip chữ của thẻ đệ tử ở dock: môn · hành, cảnh giới · tu vi, chỉ số kèm bậc "(n/5)".
 ## f (tuỳ chọn) là bản ghi trong trận (battle.units): khi có thì máu hiện "còn/tối đa" và chỉ số lấy từ trận.
-## marks = true: số chỉ số mang dấu màu theo bậc (stat_marked); false (tooltip chữ thường): ghi bậc "(n/5)" sau số.
-static func unit_tip(game, u, f = null, marks := false) -> Array:
+static func unit_tip(game, u, f = null) -> Array:
 	var st := func(key: String, num: String, now := "") -> String: # now: máu còn lại trong trận ("còn/tối đa")
-		var n := stat_marked(u, key, num) if marks else num
-		var text := Txt.t("ui.unit." + key, {"n": n}) if now == "" else Txt.t("ui.unit.hp_now", {"n": now, "max": n})
-		return text if marks else "%s (%d/5)" % [text, Game.stat_tier(u, key)]
+		var text := Txt.t("ui.unit." + key, {"n": num}) if now == "" else Txt.t("ui.unit.hp_now", {"n": now, "max": num})
+		return "%s (%d/5)" % [text, Game.stat_tier(u, key)]
 	var q := int(u.get("q", 0))
 	var lines := [
 		"%s · %s%s" % [VK.sect_name(u.sect), VK.el_name(u.el), (" · " + VK.quality_name(q)) if q > 0 else ""],
@@ -310,11 +349,9 @@ static func unit_tip(game, u, f = null, marks := false) -> Array:
 	if q > 0:
 		lines.append("✦ %s: %s" % [VK.quality_name(q), quality_bonus_text(q)])
 	if f == null:
-		var badge := realm_badge(game, u)
-		if badge == BREAK_BUY:
-			lines.append(Txt.t("ui.unit.full_buy", {"pill": Shop.item_name(Game.break_pill(u))}))
-		elif badge == BREAK_READY:
-			lines.append(Txt.t("ui.unit.full_free" if game.trial("pills") else "ui.unit.full_use", {"pill": Shop.item_name(Game.break_pill(u))}))
+		var hint := break_hint(game, u, realm_badge(game, u))
+		if hint != "":
+			lines.append(hint)
 	return lines
 
 
@@ -424,23 +461,15 @@ static func roster_layout(n: int, in_battle: bool) -> Dictionary:
 	return {"cols": maxi(5, ceili(n / 2.0)), "rows": 2, "scroll": n > 10}
 
 
-## Các ô kĩ năng của đệ tử trong dock: thần thông (đã chọn), bị động cùng môn / ngũ hành, bị động kế thừa,
-## rồi ô trống tới Game.MAX_PASSIVES. [{id, kind: "ult" | "own" | "inherit" | "empty"}]
+## Các ô kĩ năng của đệ tử trong dock: bị động cùng môn / ngũ hành, bị động kế thừa,
+## rồi ô trống tới Game.MAX_PASSIVES. [{id, kind: "own" | "inherit" | "empty"}]
 static func skill_strip(u) -> Array:
 	var out := []
-	var ult: String = "" if ult_waiting(u) else Game.unit_ult(u)
-	if ult != "":
-		out.append({"id": ult, "kind": "ult"})
 	for id in passive_order(u):
 		out.append({"id": id, "kind": "own" if Passives.stat_active(u, id) else "inherit"})
 	for i in Game.MAX_PASSIVES - u.skills.size():
 		out.append({"id": "", "kind": "empty"})
 	return out
-
-
-## Còn lượt chọn thần thông Kết Đan: chưa hiện thần thông mặc định.
-static func ult_waiting(u) -> bool:
-	return String(u.get("ult", "")) == "" and u.get("boons", []).any(func(e): return String(e.kind) == "pas" and int(e.realm) >= 2)
 
 
 ## Bị động của u: cùng môn / ngũ hành trước, rồi kế thừa từ môn khác (chỉ hiệu ứng, không cộng chỉ số).

@@ -15,9 +15,9 @@ Mức ưu tiên: **P1** lỗi người chơi gặp / số liệu sai mục tiêu
 | 1.7 | ✅ đã sửa trên `main` (PR #3) | ~~`passive_test.gd` FAIL~~ "Có 16 kind vfx khác nhau" — commit `8ff3bb2` bỏ `thorns` khỏi `FX_VFX` (còn 15) mà không sửa test. Chốt cùng mục 5.2. | `tests/passive_test.gd` | — |
 | 1.9 | P3 | `tests/shot.gd:59` lỗi: khung 312 gán `bview.battle.over` nhưng trận đã tự kết thúc (tự chuyển sau 2 s) nên `battle` là null. Ảnh màn tổng kết vẫn chụp được. | `tests/shot.gd` | — |
 | 1.8 | ✅ đã xử lý | Sprite boss và `fx/proj_*` chưa được import sau khi pull → đã chạy `--headless --import`. | `.godot/imported/` | — |
-| 1.3 | P2 | **Buff công/hồi từ item không áp đều vào thần thông.** Thể/Lôi/Đan dùng `u.pm` (`10*u.pm`, `12*u.pm`, `18*u.pm`) nên không ăn `atk_pct`/`heal_pct`; riêng Kiếm dùng `u.dmg*3` nên có ăn → không nhất quán giữa các môn. | `battle.gd:467,479,486,495` | spec Phường Thị §3 |
+| 1.3 | ~~P2~~ Hết hiệu lực: đã bỏ thần thông (2026-12-24) | **Buff công/hồi từ item không áp đều vào thần thông.** Thể/Lôi/Đan dùng `u.pm` (`10*u.pm`, `12*u.pm`, `18*u.pm`) nên không ăn `atk_pct`/`heal_pct`; riêng Kiếm dùng `u.dmg*3` nên có ăn → không nhất quán giữa các môn. | `battle.gd:467,479,486,495` | spec Phường Thị §3 |
 | 1.4 | P2 | **Bùa tính theo lần quay bị trừ cả khi quay miễn phí/quay trượt** (`shop.on_spin()` gọi sau mọi `spin()`), trong khi `respin_col` lại không trừ. Cần chốt luật. | `game.gd:302`, `game.gd:311` | spec Phường Thị §3 |
-| 1.5 | P2 | Thần thông Lôi đặt `slow_amt` thẳng, không qua `apply_slow` / trần `FX_CAPS.slow` (hiện chưa vượt 0,9). | `battle.gd:489` | spec bị động §4 |
+| 1.5 | ~~P2~~ Hết hiệu lực: đã bỏ thần thông (2026-12-24) | Thần thông Lôi đặt `slow_amt` thẳng, không qua `apply_slow` / trần `FX_CAPS.slow` (hiện chưa vượt 0,9). | `battle.gd:489` | spec bị động §4 |
 | 1.6 | P3 | `assets/enemies/{lang_vuong,ho_vuong,huyen_quy}.png` không tồn tại; chỉ chạy được nhờ bản `enemies_chibi/`. Tắt `USE_CHIBI` thì boss dùng sprite loài thường. | `data.gd:162-166` | spec 30 đợt |
 
 ## 2. Cân bằng chưa đạt mục tiêu

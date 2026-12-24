@@ -12,7 +12,7 @@ const MIN_SPEED := 1.6 # hiệu ứng ngắn vẫn phát nhanh 1,6× cho kịp n
 ## Thời lượng thực tối đa một lần phát (giây): sheet dài hơn được tăng tốc thêm.
 const MAX_DUR := 0.8 # bị động skill_*
 const ATK_MAX_DUR := 0.32 # đánh thường (the, kiem, dan, loi, claw, heal): ~1 đòn/giây nên phải gọn
-const ACT_MAX_DUR := 1.0 # Vạn Kiếm, Thiên Lôi
+const ACT_MAX_DUR := 1.0 # mặc định cho sheet boss
 const TK_MAX_DUR := 1.0 # tuyệt kĩ tk_* (vùng/buff phát lặp theo v.hold, không bị giới hạn này)
 ## Chiêu boss (boss_*): thời lượng tối đa theo chiêu. Sheet lặp (Huyền Giáp) phát theo v.hold nên để lớn → tốc MIN_SPEED.
 const BOSS_MAX_DUR := {"huyen_giap": 99.0} # các chiêu boss khác vẽ tay (battle_view BOSS_FX custom)
@@ -142,8 +142,6 @@ static func max_dur(kind: String, prefix := "skill") -> float:
 		return float(BOSS_MAX_DUR.get(kind, ACT_MAX_DUR))
 	if prefix == "tk":
 		return TK_MAX_DUR
-	if kind == "van_kiem" or kind == "thien_loi":
-		return ACT_MAX_DUR
 	return ATK_MAX_DUR
 
 

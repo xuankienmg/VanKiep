@@ -74,7 +74,7 @@ func render_result() -> void:
 		for sk in u.skills:
 			sk_list.append(Game.skill_name(sk))
 		var extra: String = Txt.list(sk_list) if not sk_list.is_empty() else "—"
-		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm == 2 else MUTED, VK.el_name(u.el), extra], 13))
+		h.add_child(rich("[b]%s · %s[/b]\n[color=%s][font_size=11]%s · %s[/font_size][/color]" % [VK.sect_name(u.sect), Game.realm_name(u), GOLD if u.realm >= 2 else MUTED, VK.el_name(u.el), extra], 13))
 		p3.add_child(h)
 
 	var foot := HBoxContainer.new()
@@ -148,7 +148,10 @@ func _build_overlay() -> void:
 	mid.add_child(cc)
 	mid_box = VBoxContainer.new()
 	mid_box.add_theme_constant_override("separation", 8)
-	cc.add_child(mid_box)
+	var board := PanelContainer.new() # khung lớn bọc tiêu đề và hàng thẻ
+	board.add_theme_stylebox_override("panel", Da.khung(Color(Da.INK, 0.97), 34.0, 26.0))
+	cc.add_child(board)
+	board.add_child(mid_box)
 
 
 func _transform_comparison(u, card: String, realm: int) -> Dictionary:
@@ -218,14 +221,7 @@ const SKILL_ROWS := [
 	["loi.loi_hoa", "loi.loi_nguc", "dan.dieu_dan"],
 	["dan.kim_dan", "lv", "cd"],
 	["pow", "first_power", "area"],
-	["crit", "than_thu", "bach_ho"],
-	["da_liep", "thien_can", "dia_phuc"],
-	["sinh_mon", "thien_co_no", "dong_giap"],
-	["pha_quan", "kim_than", "ban_thach"],
-	["ho_giao", "van_kiem", "doan_hon"],
-	["kiem_vuc", "thien_loi", "loi_kiep"],
-	["loi_bao", "cuu_chuyen", "van_linh"],
-	["doc_kinh"],
+	["crit"], # các ô sau trong tranh là thần thông cũ, không dùng
 ]
 # Mốc chia theo chiều dọc của từng tấm, đo trên bản xem trước rộng 450.
 const SKILL_EDGES := [
@@ -239,10 +235,6 @@ const SKILL_EDGES := [
 
 
 func _skill_art(id: String) -> Texture2D:
-	if VK.ULTS.has(id):
-		var portrait := VK.tex("res://assets/skills/%s_ult_cast.png" % id)
-		if portrait != null:
-			return portrait
 	for row in SKILL_ROWS.size():
 		var col: int = SKILL_ROWS[row].find(id)
 		if col < 0:

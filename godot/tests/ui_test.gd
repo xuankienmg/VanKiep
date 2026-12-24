@@ -2,6 +2,7 @@ extends SceneTree
 ## Chạy: godot --headless --path godot -s res://tests/ui_test.gd
 
 const PlayUI = preload("res://scripts/play_ui.gd")
+const TipCard = preload("res://scripts/ui/tip_card.gd")
 const Game = preload("res://scripts/game.gd")
 const VK = preload("res://scripts/data.gd")
 const TreeView = preload("res://scripts/tree_view.gd")
@@ -45,9 +46,7 @@ func _check_dock() -> void:
 	check(kinds.call(u) == ["own", "own", "inherit", "empty", "empty"], "Kế thừa xếp sau bị động của môn")
 	u.skills = {other[0]: 1, own[0]: 1, own[1]: 1, own[2]: 1, other[1]: 1}
 	u.realm = 2
-	check(kinds.call(u) == ["ult", "own", "own", "own", "inherit", "inherit"], "Đủ 5 bị động và thần thông")
-	u.boons = [{"kind": "pas", "realm": 2}]
-	check(not kinds.call(u).has("ult"), "Chưa chọn thần thông thì chưa hiện")
+	check(kinds.call(u) == ["own", "own", "own", "inherit", "inherit"], "Đủ 5 bị động")
 	check(PlayUI.strip_icon(6, 282.0, 6.0) * 6 + 30.0 <= 282.0 and PlayUI.strip_icon(6, 282.0, 6.0) == 42.0, "6 ô vừa hàng 282 px")
 	check(PlayUI.strip_icon(20, 282.0, 6.0) == 30.0, "Ô không nhỏ hơn 30 px")
 
@@ -171,8 +170,6 @@ func _check_descriptions() -> void:
 				texts["%s %s" % [f[0], it.id]] = {"skill_tree": func(): return Meta.node_desc(it), "relics": func(): return PlayUI.Shop.desc(it.id), "items": func(): return PlayUI.Shop.desc(it.id), "relic_pairs": func(): return PlayUI.Shop.Relics.pair_desc(it.id)}[f[0]].call()
 			if it.has("trial"):
 				texts["kiếp " + it.id] = VK.Txt.t("trial." + it.id)
-	for id in VK.ULTS:
-		texts["thần thông " + id] = VK.ult_desc(id)
 	for id in VK.PASSIVES:
 		for lv in [3, 5]:
 			for e in Passives.fx_at(id, lv):
@@ -193,11 +190,11 @@ func _init() -> void:
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var relics = Game.new(43).shop.relics
 	relics.add("kiem_y_phu")
-	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("???"), "Cặp chưa lộ")
-	var known := PlayUI.relic_tip(relics, "kiem_y_phu", ["kiem_phong"])
+	check(TipCard.plain(PlayUI.relic_card(relics, "kiem_y_phu", [])).contains("???"), "Cặp chưa lộ")
+	var known := TipCard.plain(PlayUI.relic_card(relics, "kiem_y_phu", ["kiem_phong"]))
 	check(known.contains("Phong Hành Ngọc") and not known.contains("✦"), "Cặp đã lộ")
 	relics.add("phong_hanh_ngoc")
-	check(PlayUI.relic_tip(relics, "kiem_y_phu", []).contains("✦"), "Cặp đang kích hoạt")
+	check(TipCard.plain(PlayUI.relic_card(relics, "kiem_y_phu", [])).contains("✦"), "Cặp đang kích hoạt")
 	_check_descriptions()
 	print("== So sánh chỉ số kĩ năng")
 	var stage := preload("res://scripts/ui/ui_stage.gd").new()
@@ -214,10 +211,6 @@ func _init() -> void:
 				pill_icons[key] = id
 	stage.free()
 	var cards := preload("res://scripts/ui/ui_result.gd").new()
-	for ult_id in VK.ULTS:
-		var image := cards._skill_art(ult_id)
-		var path := "res://assets/skills/%s_ult_cast.png" % ult_id
-		check(image != null and image.resource_path == path and image.get_width() > image.get_height(), "Tranh thần thông " + ult_id)
 	for skill_id in VK.ACTIVES:
 		var sect_id := String(skill_id).get_slice(".", 0)
 		var figure := cards._cast_image({"sect": sect_id}, skill_id)
@@ -267,6 +260,12 @@ func _init() -> void:
 		check(feet < view.y - PlayUI.DOCK_TOP, "Chân hàng gần nằm trên dock" + tag)
 		var head: float = fit.pos.y + (FieldView.ROW_Y[0] - 88.0) * k
 		check(head > 110.0, "Đầu hàng xa nằm dưới thanh cổ vật" + tag)
+	print("== Tooltip đệ tử")
+	var tip_size := Vector2(300, 126)
+	check(PlayUI.tip_rect(Vector2(200, 300), 40.0, tip_size, Vector2(740, 810)).position == Vector2(240, 300), "Còn chỗ thì nằm bên phải người")
+	check(PlayUI.tip_rect(Vector2(600, 300), 40.0, tip_size, Vector2(740, 810)).position == Vector2(260, 300), "Sát khung phải thì lật sang trái người")
+	for x in [60.0, 330.0, 420.0, 700.0]:
+		check(Rect2(0, 0, 740, 810).encloses(PlayUI.tip_rect(Vector2(x, 760), 40.0, tip_size, Vector2(740, 810))), "Tooltip nằm trọn vùng trống, x = %d" % x)
 	print("== Câu báo boss")
 	check(PlayUI.road_note(7) == "Còn 3 đợt tới Lang Vương", "Đếm tới boss kế: " + PlayUI.road_note(7))
 	check(PlayUI.road_note(10) == "Lang Vương xuất hiện đợt này", "Đợt boss: " + PlayUI.road_note(10))
@@ -300,6 +299,17 @@ func _init() -> void:
 	var after: Array = PlayUI.wave_groups(G.wave, b)
 	check(after[0].alive >= 0 and after[0].alive <= 3, "cuối trận: số còn trong khoảng 0–3")
 	check(b.over != "win" or after[0].alive == 0, "thắng thì nhóm còn 0")
+	var gk = Game.new(7)
+	gk.wave = 11
+	var bk = gk.begin_battle()
+	check(PlayUI.wave_groups(11, bk).size() == 3, "chưa gọi nhện con: 3 nhóm của đợt")
+	for i in 2:
+		bk.spawn({"type": "nhen_con", "el": "Thổ", "row": 1.0}, 3.0).mom = 0
+	var kg: Array = PlayUI.wave_groups(11, bk)
+	check(kg.size() == 4 and kg[3].type == "nhen_con" and kg[3].alive == 2 and kg[3].count == 2, "nhện con còn sống có hàng riêng")
+	for e in bk.enemies:
+		e.alive = false
+	check(PlayUI.wave_groups(11, bk).size() == 3, "nhện con chết hết: hàng mất")
 
 	print("== Khắc chế")
 	check(PlayUI.khac_mark("Kim", "Mộc") == 1, "Kim khắc Mộc → 1")
@@ -315,8 +325,8 @@ func _init() -> void:
 	check(PlayUI.next_realm_text({"realm": 0, "pts": Game.TRUC_CO_PTS}) == "Viên Mãn: dùng Trúc Cơ Đan để đột phá Trúc Cơ", "Luyện Khí Viên Mãn")
 	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.TRUC_CO_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.KET_DAN_PTS - Game.TRUC_CO_PTS), "Trúc Cơ")
 	check(PlayUI.next_realm_text({"realm": 1, "pts": Game.KET_DAN_PTS}) == "Viên Mãn: dùng Kết Đan Đan để đột phá Kết Đan", "Trúc Cơ Viên Mãn")
-	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.VIEN_MAN_PTS - Game.KET_DAN_PTS), "Kết Đan")
-	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.VIEN_MAN_PTS}) == "đã tới trần tu vi", "Kết Đan Viên Mãn")
+	check(PlayUI.next_realm_text({"realm": 2, "pts": Game.KET_DAN_PTS}) == "còn %d tu vi → Viên Mãn" % (Game.NGUYEN_ANH_PTS - Game.KET_DAN_PTS), "Kết Đan")
+	check(PlayUI.next_realm_text({"realm": 3, "pts": Game.VIEN_MAN_PTS}) == "đã tới trần tu vi", "Nguyên Anh Viên Mãn")
 
 	print("== Tooltip đệ tử")
 	var gt = Game.new(1)
@@ -329,7 +339,7 @@ func _init() -> void:
 	gt.shop.bag.clear()
 	gt.breakthrough(ut)
 	check(PlayUI.realm_badge(gt, ut) == Color.TRANSPARENT, "Ẩn badge sau khi đột phá")
-	check(PlayUI.realm_badge(gt, {"realm": 2, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
+	check(PlayUI.realm_badge(gt, {"realm": 3, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
 	var tip: Array = PlayUI.unit_tip(gt, ut)
 	check(tip.size() >= 4 and tip[0].begins_with(VK.sect_name(ut.sect)) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
@@ -343,10 +353,18 @@ func _init() -> void:
 	var um: Dictionary = ut.duplicate(true)
 	um.roll.atk = 0.9
 	check(PlayUI.stat_bb(um, "atk", "7.5") == "[color=#ffc83d]7.5[/color]", "Panel: số tô màu theo bậc")
-	var tip_m: Array = PlayUI.unit_tip(gt, um, null, true)
-	check(tip_m[2].contains(char(PlayUI.TIER_MARK + 5) + "%.1f" % gt.u_dmg(um) + char(PlayUI.TIER_MARK)), "Tooltip trên sân: số công mang dấu bậc 5")
-	check(PlayUI.strip_marks(tip_m[2]) == "♥ Máu %d · ⚔ Công %.1f" % [ceili(gt.u_max_hp(um)), gt.u_dmg(um)], "Bỏ dấu màu còn chữ thường")
-	check(PlayUI.roll_tip(um).contains("bậc 5/5 · khoảng 3.1–4.1"), "Tooltip panel ghi bậc và khoảng của môn")
+	var card: Dictionary = PlayUI.unit_card(gt, um)
+	check(card.stats[1].col == VK.STAT_TIER[4] and card.stats[1].num == PlayUI._vn_num(snappedf(gt.u_dmg(um), 0.1)), "Thẻ trên sân: số công màu bậc 5")
+	check(card.quality == "" and card.bonus == "", "Thẻ trên sân: Ngoại môn không có phần phẩm")
+	for lang in ["vi", "en"]: # thẻ đủ rộng cho mọi môn, phẩm, cảnh giới
+		TranslationServer.set_locale(lang)
+		for sect in VK.SECT_KEYS:
+			var uw: Dictionary = um.duplicate(true)
+			uw.merge({"sect": sect, "q": 3, "pts": Game.VIEN_MAN_PTS, "realm": 3}, true)
+			var sz := preload("res://scripts/ui/unit_tip.gd").size_of(PlayUI.unit_card(gt, uw))
+			check(sz.x <= 420.0 and sz.y <= 330.0, "Thẻ trên sân gọn: %s %s %s" % [lang, sect, sz])
+	TranslationServer.set_locale("vi")
+	check(TipCard.plain(PlayUI.roll_card(um)).contains("bậc 5/5 · khoảng 3.1–4.1"), "Tooltip panel ghi bậc và khoảng của môn")
 	check(tip[1].begins_with("Trúc Cơ") and joined.contains("Hồi %.1f" % gt.u_heal(ut)) == (gt.u_heal(ut) > 0.0), "Đan sư Trúc Cơ: có cảnh giới; chỉ hiện Hồi khi có chỉ số hồi")
 	ut.skills = {"dan.a": 1}
 	check("\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư có Hồi Xuân Đan: hiện chỉ số Hồi")
@@ -371,6 +389,7 @@ func _init() -> void:
 	fu.hp = fu.max_hp * 0.5
 	var tipb: Array = PlayUI.unit_tip(gt, fu.u, fu)
 	check("\n".join(tipb).contains("Máu %d/%d" % [ceili(fu.hp), ceili(fu.max_hp)]), "trong trận: máu hiện tại / tối đa")
+	check(PlayUI.unit_card(gt, fu.u, fu).stats[0].num == "%d/%d" % [ceili(fu.hp), ceili(fu.max_hp)], "Thẻ trong trận: máu còn / tối đa")
 
 	print("== Thanh tiến độ & đợt sau")
 	check(PlayUI.next_boss_wave(1) == 10 and PlayUI.next_boss_wave(10) == 10 and PlayUI.next_boss_wave(11) == 20, "boss kế: 10, chính nó, 20")

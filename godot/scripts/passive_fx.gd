@@ -324,10 +324,7 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 		psn += float(e.per_sec)
 		pdur = maxf(pdur, float(e.dur))
 	if psn > 0.0:
-		if String(u.get("ult", "")) == "doc_kinh":
-			apply_dk(tg, u, psn * float(u.pm), pdur)
-		else:
-			apply_poison(tg, u, psn * float(u.pm), pdur)
+		apply_poison(tg, u, psn * float(u.pm), pdur)
 		emit(b, "poison_on_hit", u, tg, 1.0)
 	for e in fx(u, "on_hit_heal"):
 		var amt := minf(float(e.flat), u.max_hp - u.hp)
@@ -339,19 +336,17 @@ static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 ## Sát thương unit tgt nhận từ src: né → 0; giảm theo máu thấp / buff Thanh Tâm Chú (tổng giảm ≤ FX_CAPS.dr);
 ## rồi giáp hấp thụ trước máu. Trả [sát thương còn trừ vào máu, sát thương sau giảm nhưng trước giáp];
 ## mảng rỗng nghĩa là đòn bị né.
-## transfer = phần sát thương Hộ Giáo chuyển sang (không né được, spec v2 §5.4).
-static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
-	if not transfer:
-		for e in fx(tgt, "dodge"):
-			if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
-				b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
-				emit(b, "dodge", tgt, tgt, 1.0)
-				return []
-		for e in fx(tgt, "alone_bonus"):
-			if is_alone(b, tgt, float(e.r)) and proc(tgt, e.src + ":alone", minf(float(VK.FX_CAPS.dodge), float(e.dodge))):
-				b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
-				lang_ba(b, tgt, 1.0, true)
-				return []
+static func incoming(b, src, tgt, d: float) -> Array:
+	for e in fx(tgt, "dodge"):
+		if proc(tgt, e.src + ":dodge", eff_rate(tgt, e)):
+			b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
+			emit(b, "dodge", tgt, tgt, 1.0)
+			return []
+	for e in fx(tgt, "alone_bonus"):
+		if is_alone(b, tgt, float(e.r)) and proc(tgt, e.src + ":alone", minf(float(VK.FX_CAPS.dodge), float(e.dodge))):
+			b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
+			lang_ba(b, tgt, 1.0, true)
+			return []
 	var dr := 0.0
 	for e in fx(tgt, "kin_bond"):
 		if e.has("dr"):
@@ -361,8 +356,6 @@ static func incoming(b, src, tgt, d: float, transfer := false) -> Array:
 		dr += gdr
 		if b.show_fx("long_tuong", tgt, tgt, 1.0): # chỉ hình (battle_view._lt_update): khiên trên người được che, bám theo người
 			b.vfx[b.vfx.size() - 1].ent = tgt
-	if String(tgt.get("ult", "")) == "ho_giao":
-		dr += float(VK.ULTS.ho_giao.dr)
 	if b.m.get("low_guard",false) and tgt.sect == "the" and tgt.hp < tgt.max_hp * 0.3:
 		dr += 0.1
 	dr += float(tgt.get("dr_base", 0.0)) # giảm sát thương thường trực từ cây (Kim Cốt)
@@ -559,8 +552,6 @@ static func weaken_mult(b, src) -> float:
 ## Gây độc per_sec/giây trong dur giây lên yêu tg: làm mới thời gian, lấy mức mạnh hơn (mức cũ đã hết hạn thì bỏ), không cộng dồn.
 ## Độc mạnh hơn (hoặc bằng) thì ghi công cho src (thống kê sát thương).
 static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
-	if tg.get("dk", []).size() >= int(VK.ULTS.doc_kinh.layers) and float(tg.get("psn_t", 0.0)) <= 0.0:
-		return # đã đủ lớp Độc Kinh: độc thường mới không chen vào
 	var cur: float = float(tg.get("psn", 0.0)) if float(tg.get("psn_t", 0.0)) > 0.0 else 0.0
 	if per_sec >= cur:
 		tg["psn_src"] = src
@@ -568,64 +559,20 @@ static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
 	tg["psn_t"] = maxf(float(tg.get("psn_t", 0.0)), dur)
 
 
-## Độc Kinh (thần thông Đan sư): thêm một lớp {src, ps, t} lên yêu tg. Trần lớp tính cả lớp độc thường đang có.
-## Đầy thì giữ các lớp mạnh nhất (hoà: còn lâu hơn, rồi ord nguồn nhỏ hơn) — lớp mới chỉ thay lớp Độc Kinh yếu nhất.
-static func apply_dk(tg, src, per_sec: float, dur: float) -> void:
-	var dk: Array = tg.get("dk", [])
-	tg["dk"] = dk
-	var cap: int = int(VK.ULTS.doc_kinh.layers) - (1 if float(tg.get("psn_t", 0.0)) > 0.0 else 0)
-	var nl := {"src": src, "ps": per_sec, "t": dur}
-	if dk.size() < cap:
-		dk.append(nl)
-		return
-	if dk.is_empty():
-		return
-	var wi := 0
-	for i in range(1, dk.size()):
-		if _dk_weaker(dk[i], dk[wi]):
-			wi = i
-	if _dk_weaker(dk[wi], nl):
-		dk[wi] = nl
-
-
-## Lớp x yếu hơn lớp y: sát thương/giây thấp hơn, hoà thì còn ít thời gian hơn, hoà nữa thì ord nguồn lớn hơn.
-static func _dk_weaker(x, y) -> bool:
-	if absf(float(x.ps) - float(y.ps)) > EPS:
-		return float(x.ps) < float(y.ps)
-	if absf(float(x.t) - float(y.t)) > EPS:
-		return float(x.t) < float(y.t)
-	return int(x.src.ord) > int(y.src.ord)
-
-
 ## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ trắng như mọi sát thương).
 ## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
 static func tick_poison(b, dt: float) -> void:
 	for en in b.enemies:
-		var dk: Array = en.get("dk", [])
-		if not en.alive or (float(en.get("psn_t", 0.0)) <= 0.0 and dk.is_empty()):
+		if not en.alive or float(en.get("psn_t", 0.0)) <= 0.0:
 			continue
-		var acc := 0.0
-		if float(en.get("psn_t", 0.0)) > 0.0:
-			var step: float = minf(dt, float(en.psn_t))
-			var dmg: float = b.enemy_dmg(en, float(en.psn) * step * VK.effect_k(en))
-			b.credit(en.get("psn_src"), en, dmg)
-			en.hp -= dmg
-			acc += dmg
-			en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
-		var keep: Array = []
-		for l in dk: # lớp Độc Kinh: mỗi lớp ghi công cho nguồn của nó
-			var st: float = minf(dt, float(l.t))
-			var dl: float = b.enemy_dmg(en, float(l.ps) * st * VK.effect_k(en))
-			b.credit(l.src, en, dl)
-			en.hp -= dl
-			acc += dl
-			l.t = float(l.t) - dt
-			if float(l.t) > EPS:
-				keep.append(l)
-		en["dk"] = keep
-		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + acc
+		var step: float = minf(dt, float(en.psn_t))
+		var dmg: float = b.enemy_dmg(en, float(en.psn) * step * VK.effect_k(en))
+		b.credit(en.get("psn_src"), en, dmg)
+		en.hp -= dmg
+		en["psn_t"] = maxf(0.0, float(en.psn_t) - dt)
+		en["psn_acc"] = float(en.get("psn_acc", 0.0)) + dmg
 		en["psn_show"] = float(en.get("psn_show", 0.0)) + dt
-		if float(en.psn_show) >= 1.0 - EPS or (float(en.get("psn_t", 0.0)) <= 0.0 and keep.is_empty()):
+		if float(en.psn_show) >= 1.0 - EPS or float(en.psn_t) <= 0.0:
 			b.add_fx(en.pos, b.dmg_text(float(en.psn_acc)), C_DMG, 0.0, false, false, en.row)
 			en["psn_acc"] = 0.0
 			en["psn_show"] = 0.0

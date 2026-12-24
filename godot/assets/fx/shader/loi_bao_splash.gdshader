@@ -1,6 +1,6 @@
 // Lôi Bạo Thể v2 (output/loi-bao-the-demo-v2/loi-bao-the-v2.zip, splash.gdshader): vòng nổ lan tím ở mục tiêu mỗi đòn nổ
-// lan. Đơn vị sân = 146 px demo ngang (118 dọc); radius = bán kính nổ lan (đơn vị sân); extent = khung px demo
-// (= (146,118)·radius·2 + 80). age 0..0,46 s.
+// lan. Đơn vị sân = 146 px demo ngang (61,3 dọc: dẹt theo mặt sân); radius = bán kính nổ lan (đơn vị sân); extent = khung px demo
+// (= (146,61.3)·radius·2 + 80). age 0..0,46 s.
 shader_type canvas_item;
 render_mode unshaded,blend_add;
 global uniform float vk_fx_k; // độ sáng chung hiệu ứng bị động/thần thông (battle_view._fx_dim, project.godot)
@@ -12,7 +12,7 @@ float hash(float x){return fract(sin(x*77.12)*23814.72);}
 float noise(float x){return mix(hash(floor(x)),hash(floor(x)+1.),fract(x))-.5;}
 void fragment(){
 	vec2 p=(UV-.5)*extent;
-	p.y*=146./118.;
+	p.y*=146./61.3;
 	float r=length(p);
 	float a=atan(p.y,p.x);
 	float t=age;

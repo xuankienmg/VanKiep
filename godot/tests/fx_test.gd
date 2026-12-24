@@ -105,32 +105,31 @@ func _init() -> void:
 		check(YeuFx.body_pose(kind, 0.0).size() == 5, "Tư thế boss %s đủ 5 giá trị" % kind)
 	for t in VK.ENEMY:
 		check(YeuFx.ATK.has(t), "Loài yêu %s có đánh thường Yêu Thú" % t)
+	check([YeuFx.ATK.anh_bao, YeuFx.ATK.chu_mau, YeuFx.ATK.u_minh_loc, YeuFx.ATK.nhen_con] == [9, 10, 11, 12], "Bốn loài mới có mã đòn riêng")
+	check(YeuFx.ATK_COL.size() == 13 and YeuFx.ATK_W.size() == 13 and YeuFx.SH_KIND.size() == 13, "Bảng màu / khung / shader đủ 13 mã đòn")
+	for kd in YeuFx.RANGED:
+		check(YeuFx.MUZZLE.has(kd), "Mã %d bắn xa có điểm phát" % kd)
 	for kind in ["claw", "enemy_bolt"]:
 		check(not is_nan(YeuFx.u_of({"kind": kind, "life": 0.3, "max": 0.5})), "Đánh thường yêu %s có nhịp vẽ" % kind)
 	print("== Sprite sheet đòn đánh")
-	check(View.ATTACK_FX.size() == 8, "Bảng ATTACK_FX có 8 đòn (thần thông cũ chuyển sang ACTIVE_FX)")
+	check(View.ATTACK_FX.size() == 6, "Bảng ATTACK_FX có 6 đòn")
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
 			check(not sh.is_empty() and int(sh.frames) > 0, "atk_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
 	var worst_atk := 0.0
-	var worst_act := 0.0
 	for kind in View.ATTACK_FX:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
 			if sh.is_empty():
 				continue
 			var d := float(sh.frames) / (float(sh.fps) * float(sh.speed))
-			if kind == "van_kiem" or kind == "thien_loi":
-				worst_act = maxf(worst_act, d)
-			else:
-				worst_atk = maxf(worst_atk, d)
+			worst_atk = maxf(worst_atk, d)
 	check(worst_atk <= 0.45 + 1e-6, "Đánh thường phát không quá 0,45 s (dài nhất %.2f s)" % worst_atk)
-	check(worst_act <= 1.0 + 1e-6, "Vạn Kiếm / Thiên Lôi phát không quá 1,0 s (dài nhất %.2f s)" % worst_act)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
 	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
 	print("== Đạn bay (proj_*)")
-	var with_proj := ["van_kiem", "heal"] # đánh thường 4 môn tự vẽ (chém ngang, Tam-Tu-Thuong), không đạn bay
+	var with_proj := ["heal"] # đánh thường 4 môn tự vẽ (chém ngang, Tam-Tu-Thuong), không đạn bay
 	for kind in View.ATTACK_FX:
 		var has: bool = View.ATTACK_FX[kind].has("proj")
 		check(has == (kind in with_proj), "%s %s đạn bay" % [kind, "có" if kind in with_proj else "không có"])
@@ -138,7 +137,7 @@ func _init() -> void:
 	for kind in View.ATTACK_FX:
 		if View.ATTACK_FX[kind].has("proj"):
 			names[String(View.ATTACK_FX[kind].proj)] = true
-	check(names.keys().size() == 2, "Dùng 2 loại đạn: sword (Vạn Kiếm), missile (hồi máu) — đánh thường tự vẽ")
+	check(names.keys() == ["missile"], "Chỉ dùng đạn missile (hồi máu) — đánh thường tự vẽ")
 	for proj in names:
 		for el in SkillVfx.EL_KEY:
 			var sh: Dictionary = SkillVfx.proj_sheet(proj, el)
@@ -211,7 +210,7 @@ func _init() -> void:
 				tk_kinds[v.kind] = true
 	# Cảnh shader riêng không có sheet dự phòng.
 	check(tk_kinds.has("tk_thu_hong") and TkScene.OWNS.has("tk_thu_hong") and TkScene.OWNS.has("tk_thu_hong_echo"), "Cảnh nhận cả hai đàn linh thú")
-	for shader in ["linh_lang", "ngu_thu", "khoi_loi"]:
+	for shader in ["hoa_sen", "linh_lang", "school_strike", "ngu_thu", "khoi_loi"]:
 		check(load("res://assets/fx/shader/%s.gdshader" % shader) is Shader, "Nạp shader " + shader)
 	for key in ["tk_thu_hong", "tk_linh_khe", "tk_ho_anh", "tk_an_hon", "tk_thien_ti", "tk_lien_no", "tk_co_quan", "tk_khien_hon", "tk_the_menh", "tk_bao_liet", "tk_hop_nhat", "tk_phe_linh"]:
 		check(tk_kinds.has(key) and TkScene.OWNS.has(key), "Cảnh shader nhận " + key)
@@ -267,5 +266,62 @@ func _init() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/tk_scene.gd")
 	for id in VK.ACTIVES:
 		check(src.contains("func _s_%s()" % String(id).get_slice(".", 1)), "tk_scene có kịch bản %s" % id)
+	print("== Động tác rảnh (cutout_rig acts + idle_acts)")
+	for f in DirAccess.get_files_at("res://data/rigs/"):
+		if not f.ends_with(".json"):
+			continue
+		var rj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rigs/" + f))
+		var bn: Array = rj.bones.map(func(b): return b.name)
+		for act in rj.get("acts", []):
+			var tag := "%s/%s" % [f, act.name]
+			for key in act["keys"]:
+				var parts: PackedStringArray = key.split(".")
+				var ks: Array = act["keys"][key]
+				var rest: float = float(ks[-1][1])
+				if parts[1] == "rot":
+					rest = angle_difference(0.0, rest)
+				check(bn.has(parts[0]) and parts[1] in ["rot", "x", "y", "sx", "sy"], "%s: %s đúng xương và kênh" % [tag, key])
+				check(float(ks[0][1]) == 0.0 and absf(rest) < 0.001 and float(ks[-1][0]) <= float(act.dur), "%s: %s bắt đầu và kết thúc ở tư thế nghỉ" % [tag, key])
+			for e in act.get("fx", []):
+				check(e.kind in ["glint", "wind", "dust", "spark", "ring", "puff", "glow"] and bn.has(e.bone) and float(e.t) + float(e.dur) <= float(act.dur), "%s: hiệu ứng %s hợp lệ" % [tag, e.kind])
+	for sect in ["kiem", "the", "loi", "dan", "thu", "khoi", "tran"]:
+		var rig = preload("res://scripts/cutout_rig.gd").for_sprite(VK.SECT[sect].sprite)
+		check(rig.d.acts.size() == 2, "%s có 2 động tác rảnh" % sect)
+		rig.play_act(0)
+		for i in 10:
+			rig.update(0.05)
+		check(rig.act_i == 0, "%s: đang diễn" % sect)
+		rig.stop_act()
+		for i in 4:
+			rig.update(0.05)
+		check(rig.act_i == -1, "%s: bị ngắt thì tắt trong 0,2 giây" % sect)
+		rig.play_act(1)
+		for i in 60:
+			rig.update(0.05)
+		check(rig.act_i == -1, "%s: diễn hết thì tự về đứng yên" % sect)
+	var acts = preload("res://scripts/idle_acts.gd").new()
+	acts.rng.seed = 7
+	var act_end := {} # id → giờ diễn xong
+	var act_n := {}
+	var most := 0
+	var act_prev := {}
+	var repeat := false
+	for i in 6000: # 10 phút, 10 người, mỗi động tác 2 giây
+		var now := i * 0.1
+		var ready := {}
+		for id in 10:
+			if float(act_end.get(id, 0.0)) <= now:
+				ready[id] = 2
+		var go: Array = acts.tick(0.1, ready, 10 - ready.size())
+		if not go.is_empty():
+			repeat = repeat or act_prev.get(go[0], -1) == go[1]
+			act_prev[go[0]] = go[1]
+			act_end[go[0]] = now + 2.0
+			act_n[go[0]] = int(act_n.get(go[0], 0)) + 1
+			most = maxi(most, 11 - ready.size())
+	check(most == 2, "Tối đa 2 người diễn cùng lúc (%d)" % most)
+	check(act_n.size() == 10 and act_n.values().min() >= 25, "Ai cũng được diễn đều (%s)" % str(act_n.values()))
+	check(not repeat, "Không lặp lại động tác vừa diễn")
+	check(acts.tick(100.0, {1: 0}, 0).is_empty(), "Môn chưa có động tác thì không diễn")
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)

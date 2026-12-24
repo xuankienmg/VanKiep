@@ -17,10 +17,9 @@ Sửa dòng `msgstr` trong `vi.po`. Giữ nguyên khoá (`msgid`) và các chỗ
 | `way.<id>`, `way_variant.<id>` | Đại Đạo và biến thể |
 | `passive.<kiểu hiệu ứng>`, `passive.stat.*` | bị động |
 | `skill.effect.*`, `skill.hoa.*`, `skill.buff.*`, `skill.short.*`, `skill.preview.*`, `skill.card.*` | tuyệt kĩ, Hoá, thẻ tăng lực, xem trước |
-| `ult.<id>` | thần thông |
 | `enemy.<id>` | yêu thú |
 | `fmt.*` | dấu thập phân, dấu ngăn danh sách, "và"/"hoặc", "{n} giây" |
-| `name.<nhóm>.<id>` | tên riêng: môn, hành, cảnh giới, phẩm, tuyệt kĩ, Hoá, bị động, thần thông, món, yêu, nút cây, thế trận… |
+| `name.<nhóm>.<id>` | tên riêng: môn, hành, cảnh giới, phẩm, tuyệt kĩ, Hoá, bị động, món, yêu, nút cây, thế trận… |
 | `ui.<màn>.*` | nhãn, tiêu đề, tooltip theo màn (`ui.board`, `ui.shop`, `ui.pick`, `ui.tree`…) |
 | `log.*` | nhật ký |
 | `merge.*` | xem trước và lý do không hợp thành được |
@@ -33,7 +32,7 @@ Thêm món, nút, chiêu mới thì thêm câu vào `vi.po`; và `en.po`; thiế
 
 ## Tiếng Anh (`en.po`)
 
-Tên riêng dịch nghĩa. Thuật ngữ dùng thống nhất: môn = class, tông môn = sect, hành = element, linh căn = spirit root, tu vi = cultivation, Viên Mãn = Peak, yêu = demon, tuyệt kĩ = skill, bị động = passive, thần thông = divine power, Hoá = Transform, tăng lực = boost, linh thạch = spirit stones, linh mạch = spirit veins, Đạo Vận = Dao Essence, đợt = wave, ô (khoảng cách) = tile, ô (bàn chiêu mộ) = cell.
+Tên riêng dịch nghĩa. Thuật ngữ dùng thống nhất: môn = class, tông môn = sect, hành = element, linh căn = spirit root, tu vi = cultivation, Viên Mãn = Peak, yêu = demon, tuyệt kĩ = skill, bị động = passive, Hoá = Transform, tăng lực = boost, linh thạch = spirit stones, linh mạch = spirit veins, Đạo Vận = Dao Essence, đợt = wave, ô (khoảng cách) = tile, ô (bàn chiêu mộ) = cell.
 
 ## Thêm ngôn ngữ
 

@@ -19,7 +19,8 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 | board/sym_kiem.png | 256×256 | Single square round medallion UI icon for original Cultivation Slots game, flying straight jian sword crossing a cloud swirl, silver-blue rim. Chinese xianxia cultivation fantasy, ink wash painting blended with clean 2D game art, bold brush outlines, dark ink, aged paper accents, soft top-left lighting, centered with even margin, readable at 48 pixels. True transparent background. No typography, watermark or extra objects outside the medallion. | PNG có alpha |
 | board/sym_loi_phu.png | 256×256 | Single square round medallion UI icon for original Cultivation Slots game, yellow paper talisman with red pictographic thunder mark and crackling lightning arcs. Chinese xianxia cultivation fantasy, ink wash painting blended with clean 2D game art, bold brush outlines, dark ink, aged paper accents, soft top-left lighting, centered with even margin, readable at 48 pixels. True transparent background. No typography, watermark or extra objects outside the medallion. | PNG có alpha |
 | board/sym_dan.png | 256×256 | Single square round medallion UI icon for original Cultivation Slots game, three-legged bronze alchemy cauldron, green spirit smoke and one glowing pill, jade green rim. Chinese xianxia cultivation fantasy, ink wash painting blended with clean 2D game art, bold brush outlines, dark ink, aged paper accents, soft top-left lighting, centered with even margin, readable at 48 pixels. True transparent background. No typography, watermark or extra objects outside the medallion. | PNG có alpha |
-| board/bat_quai/sym_the.png, sym_kiem.png, sym_loi.png, sym_dan.png | ~360–530 px vuông | Codex sinh một sheet 2×2 bốn biểu tượng nét vàng phát sáng (nắm đấm, kiếm, tia sét, đỉnh lò) trên nền trong suốt | Cắt bằng Godot (cắt sát theo alpha > 0,12, xoá nhiễu alpha < 0,06, đệm vuông). Bản gốc + bản cũ ở `design/bat-quai-icons/`. Dùng trên vòng Bát Quái (`VK.BQ_TEX`); Tạp khí vẽ ký hiệu ≋ |
+| board/bat_quai/sym_the.png, sym_kiem.png, sym_loi.png, sym_dan.png | ~360–530 px vuông | Codex sinh một sheet 2×2 bốn biểu tượng nét vàng phát sáng (nắm đấm, kiếm, tia sét, đỉnh lò) trên nền trong suốt | Cắt bằng Godot (cắt sát theo alpha > 0,12, xoá nhiễu alpha < 0,06, đệm vuông). Bản gốc + bản cũ ở `design/bat-quai-icons/`. Dùng trên vòng Bát Quái (`VK.BQ_TEX`); Tạp khí ở dòng dưới |
+| board/bat_quai/sym_tap.png | 512×512 | Biểu tượng Tạp khí: ba dải khí cuộn đầu, nét phát sáng cùng kiểu bốn biểu tượng môn nhưng màu bạc xỉn (ô không bao giờ trúng) | Vẽ bằng `python tools/make_tap_sym.py` (numpy + pillow); dùng qua `VK.BQ_TEX` |
 | board/bat_quai/dial_base.png, dial_son.png, dial_loi.png, dial_taiji.png | 688×688 | Hoa văn vòng Bát Quái khắc nổi: trận đồ + tám quẻ Hậu Thiên, vành 24 sơn, vành lôi văn, Thái Cực | Vẽ bằng `python tools/make_dial_art.py` (numpy + pillow, chữ Hán từ font SimSun của Windows); `ui/bat_quai_dial.gd` xếp chồng và xoay từng lớp |
 | board/bat_quai/bg_vu_tru.png | 1184×1328 | Nền vũ trụ: tinh vân ở bốn góc, núi mây ở đáy, lòng tối ở giữa (bản sao `design/bat-quai-vu-tru.png`) | Nền khung Bát Quái Chiêu Mộ (`ui_play.gd`), phủ dải tối trên/dưới |
 | board/sym_tap_khi.png | 256×256 | Single square round medallion UI icon for original Cultivation Slots game, dull grey medallion filled with murky chaotic mist, desaturated and humble. Chinese xianxia cultivation fantasy, ink wash painting blended with clean 2D game art, bold brush outlines, dark ink, aged paper accents, soft top-left lighting, centered with even margin, readable at 48 pixels. True transparent background. No typography, watermark or extra objects outside the medallion. | PNG có alpha |
@@ -251,7 +252,7 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 
 ## Sprite sân đấu chibi (Đợt 6)
 
-> Từ 2026-12-07 mọi cảnh giới dùng chung ảnh `<môn>.png`; cảnh giới chỉ khác vòng trận pháp sau lưng: Trúc Cơ `characters/aura_truc_co_back.png` (256×256, dựng bằng script từ `aura_ket_dan.png`: khoét quả đan bán kính 66 px + mờ dần 14 px, đổi sang tông bạc ngọc theo độ sáng — không qua AI), Kết Đan `aura_ket_dan.png`. Các file `<môn>_truc_co.png` / `_ket_dan.png` (và sheet `anim/<môn>_truc_co|ket_dan_idle.*`) không còn được game dùng.
+> Từ 2026-12-24 Trúc Cơ và Kết Đan không còn vòng sau lưng (rối với tóc/áo; `aura_truc_co_back.png`, `aura_ket_dan.png` không còn được dùng trên sân), chỉ còn vòng khí dưới chân và hoa trên đầu. Từ 2026-12-07 mọi cảnh giới dùng chung ảnh `<môn>.png`; cảnh giới chỉ khác vòng trận pháp sau lưng: Trúc Cơ `characters/aura_truc_co_back.png` (256×256, dựng bằng script từ `aura_ket_dan.png`: khoét quả đan bán kính 66 px + mờ dần 14 px, đổi sang tông bạc ngọc theo độ sáng — không qua AI), Kết Đan `aura_ket_dan.png`. Các file `<môn>_truc_co.png` / `_ket_dan.png` (và sheet `anim/<môn>_truc_co|ket_dan_idle.*`) không còn được game dùng.
 
 | File | Kích thước | Prompt đã dùng | Ghi chú |
 |---|---|---|---|
@@ -312,8 +313,6 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/attack_
 | loi | lightning/zap-hit | Lôi phù sư đánh thường |
 | heal | holy/heal | Đan sư hồi máu |
 | claw | melee/claw-swipe | yêu cào |
-| van_kiem | melee/dagger-flurry | Vạn Kiếm |
-| thien_loi | lightning/storm-cloud | Thiên Lôi |
 
 ## fx/tk_* — hiệu ứng tuyệt kĩ chủ động (pixelfx, MIT)
 
@@ -421,6 +420,7 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 | `godot/assets/ui/seal_sword.png` | 128×128 px | C · Atlas biểu tượng và trang trí | Ấn đỏ có kiếm thẳng màu ngà · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_swords.png` | 96×96 px | C · Atlas biểu tượng và trang trí | Hai kiếm thẳng bắt chéo · UI thuỷ mặc 2026-12-04 |
 | `godot/assets/ui/icon_taiji.png` | 48×48 px | C · Atlas biểu tượng và trang trí | Âm dương mực và ngà · UI thuỷ mặc 2026-12-04 |
+| `godot/assets/fx/shader/hoa_sen.gdshader` | shader | Dấu cảnh giới trên đầu đệ tử | Hoa sen 5 nấc nở theo cảnh giới: Luyện Khí búp, Trúc Cơ búp hé, Kết Đan hé nở, Nguyên Anh nở rộ, Hoá Thần ánh vàng (hai nấc sau chờ sẵn); không dùng ảnh; vẽ ở `battle_view._realm_pips` · 2026-12-24 |
 | `godot/assets/ui/tab_roster.png` | 128×128 px | Tab dock | Đội hình: ba tu sĩ búi tóc — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
 | `godot/assets/ui/tab_shop.png` | 128×128 px | Tab dock | Phường Thị: quầy mái cong — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
 | `godot/assets/ui/tab_bag.png` | 128×128 px | Tab dock | Túi đan: hồ lô buộc dây — nét mực một màu ngà #EDE3CF, game tô vàng/nâu bằng màu icon; hiển thị 36 px · Codex ImageGen bộ A, 2026-12-05 (`output/2026-12-05_tab_icons/`) |
@@ -541,8 +541,7 @@ Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng tr
 | fx/shader/yeu_spirit.gdshader, fx/shader/yeu_qi.gdshader | — | Gói `output/Yeu-Thu-v3.zip` (spirit.gdshader / qi.gdshader nguyên công thức, thêm chú thích): hồn khí từng kĩ năng yêu và dải khí — `scripts/yeu_fx.gd`. Ảnh thân/bite/ho_vuong_hu/phong_ho_run trong gói trùng ảnh đã có; impact.gdshader chép thành `fx/shader/yeu_impact.gdshader` (nguyên công thức): vệt trúng đánh thường 9 loài yêu (mục 01–09). |
 | fx/shader/boss_motion.gdshader, anim/huyen_quy_snap.png | — | Gói `output/Boss-Motion-v2.zip` (boss.gdshader nguyên công thức + chú thích; snap.png = 4 tư thế Huyền Quy rùa cá sấu, lưới 2×2 ô 768×512: đứng, bước, chồm há miệng, cắn): chuyển động phụ thân boss — `battle_view._boss_*`. Ảnh idle/walk/bite/hú khác trong gói trùng ảnh đã có. |
 | fx/shader/yeu_claw.gdshader, fx/shader/yeu_fault.gdshader (+ yeu_spirit.gdshader cập nhật) | — | Gói `output/Huyet-Trao-v3.zip` (claw.gdshader: ba vệt móng Huyết Trảo) và `output/Dia-Chan-v3.zip` (fault.gdshader: đất nứt nham thạch; spirit.gdshader bản mới: nhánh 15 bụi cuộn theo sóng nứt, nhánh 14 che quanh đầu Hồ Vương), nguyên công thức + chú thích — `scripts/yeu_fx.gd`. blood.gdshader (Huyết Lang Quang v3) trong gói Huyết Trảo chưa dùng. |
-| fx/shader/kiem_vuc_domain.gdshader, kiem_vuc_mark.gdshader | — | Gói `output/kiem-vuc-demo-v2/kiem-vuc-v2.zip` (domain/mark.gdshader: ranh giới vực thường trực + dấu kiếm chéo "+20%" trên yêu), nguyên bản — `battle_view._kv_domain`. sk_aura của v2 trùng v1; blade v2 chỉ khác độ sáng ×0,65 (đặt qua `dim`). |
-| fx/shader/loi_bao_aura.gdshader, loi_bao_splash.gdshader (v2) | — | Thay bằng gói `output/loi-bao-the-demo-v2/loi-bao-the-v2.zip` (sk_aura/splash.gdshader: hào quang thường trực + vòng nổ theo bán kính), nguyên bản — `battle_view._lb_aura` / `_lb_update`. |
+| fx/shader/loi_bao_splash.gdshader | — | Gói `output/loi-bao-the-demo-v2` (vòng nổ Lôi Bạo Thể); không còn dùng từ khi bỏ thần thông (2026-12-24). |
 | fx/shader/van_hoa.gdshader | — | Gói `output/van-hoa-kiem-tran-demo-v1/van-hoa-kiem-tran.zip` (effect.gdshader), nguyên bản — ấn thường trực Vạn Hoa Kiếm Trận, `battle_view._vh_update`. |
 | fx/shader/loi_nguc.gdshader | — | Gói `output/cuu-thien-loi-nguc-demo-v1/cuu-thien-loi-nguc.zip` (effect.gdshader), nguyên bản — `battle_view._ln_update` (bỏ dây nối). |
 | fx/shader/bao_khi.gdshader | — | Gói `output/bao-khi-dan-huong-demo-v1/bao-khi-dan-huong.zip` (effect.gdshader), nguyên bản — `battle_view._bk_update`. Chưởng Tâm Lôi v3 (`output/chuong-tam-loi-demo-v3`) không có shader: chữ "Lôi ấn ×N" thường trực ở `_ct_stacks`. |
@@ -552,12 +551,8 @@ Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng tr
 | fx/shader/phuc_ma.gdshader (v2) | — | Thay bằng gói `output/phuc-ma-demo-v2/phuc-ma-v2.zip` (sk_aura.gdshader v2 khung cố định), nguyên bản — `battle_view._pm_update`. bond.gdshader (dây liên kết đồng môn) không dùng. |
 | fx/shader/dich_can_armor.gdshader | — | Gói `output/dich-can-kinh-demo-v1/dich-can-kinh.zip` (armor.gdshader: giáp vàng Dịch Cân Kinh), nguyên bản — `battle_view._dc_update`; healing.gdshader của gói trùng `van_linh_heal.gdshader` (dùng lại). |
 | fx/shader/long_tuong.gdshader (v2) | — | Thay bằng gói `output/long-tuong-demo-v2/long-tuong-v2.zip` (sk_guard.gdshader v2: khiên thường trực + luồng từ người che), nguyên bản — `battle_view._lt_update`. |
-| fx/shader/doc_kinh.gdshader (v2) | — | Thay bằng gói `output/doc-kinh-demo-v2/doc-kinh-v2.zip` (sk_bloom.gdshader v2), nguyên bản; chữ "Độc ×N" + giọt độc port từ `main.gd` (`battle_view._dk_stacks`). |
-| fx/shader/van_linh_sea.gdshader, van_linh_heal.gdshader | — | Gói `output/van-linh-dan-hai-demo-v1/van-linh.zip` (dan_hai/healing.gdshader: sóng ngọc lan sân + vòng hồi trên từng đồng đội của Vạn Linh Đan Hải) — sea thêm uniform `extent`; `battle_view._vl_update`. |
-| fx/shader/loi_kiep_cloud.gdshader, loi_kiep_bolt.gdshader | — | Gói `output/loi-kiep-demo-v1/loi-kiep.zip` (cloud/tribulation.gdshader: mây giông + cột sét Lôi Kiếp) — bolt thêm uniform `extent` để cột dài tới mép trên sân; `battle_view._lk_floor` / `_lk_update`. |
-| fx/shader/doan_hon.gdshader | — | Gói `output/nhat-kiem-doan-hon-demo-v1/doan-hon.zip` (doan_hon.gdshader: nhát chém Nhất Kiếm Đoạn Hồn), nguyên bản — `battle_view._dh_update`. |
-| fx/shader/ho_giao_ring.gdshader, ho_giao_avatar.gdshader | — | Gói `output/ho-giao-demo-v2/ho-giao-v2.zip` (sanctuary/avatar.gdshader: vòng trận vàng thường trực + pháp tướng vàng của Hộ Giáo Pháp Tướng) — thêm uniform `hoff` / `grid`; `battle_view._hg_aura` / `_hg_floor`. ho_giao.gdshader của v2 trùng v1. |
-| fx/shader/ban_thach_fault.gdshader, ban_thach_dust.gdshader | — | Gói `output/ban-thach-tran-dia-demo-v1/ban-thach.zip` (fault/dust.gdshader: đất nứt + bụi Bàn Thạch Trấn Địa), nguyên bản — `battle_view._bt_floor` / `_bt_update`; đá văng port từ `main.gd` (`_bt_rocks`). |
+| fx/shader/van_linh_heal.gdshader | — | Gói `output/van-linh-dan-hai-demo-v1/van-linh.zip` (healing.gdshader: vòng hồi); dùng cho Dịch Cân Kinh, `battle_view._dc_update`. |
+| fx/shader/ban_thach_fault.gdshader, ban_thach_dust.gdshader | — | Gói `output/ban-thach-tran-dia-demo-v1/ban-thach.zip` (fault/dust.gdshader: đất nứt + bụi; nay dùng cho Bạo Liệt Khôi), nguyên bản — `battle_view._bt_floor` / `_bt_update`; đá văng port từ `main.gd` (`_bt_rocks`). |
 | fx/shader/nhuyen_can_mark.gdshader | — | Gói `output/nhuyen-can-thuc-cot-demo-v1/nhuyen-can.zip` (sk_exec_spark.gdshader: dấu dễ vỡ Nhuyễn Cân Thực Cốt) — thêm uniform `life` để mờ đúng lúc hết khuếch đại; `battle_view._ncm_update`. |
 | fx/shader/tu_linh_drain.gdshader | — | Gói `output/tu-linh-phan-sat-demo-v1/tu-linh.zip` (sk_bloom.gdshader: hoa máu Tụ Linh Phản Sát hút máu yêu), nguyên bản — `battle_view._tld_update`. lotus.gdshader của gói không dùng (trận đồ do cảnh tuyệt kĩ Tụ Linh vẽ). |
 | fx/shader/loi_tran_pull.gdshader | — | Gói `output/loi-tran-hap-dan-demo-v1/loi-tran.zip` (sk_chain_bolt.gdshader: tia sét kéo yêu của Lôi Trận Hấp Dẫn), nguyên bản — `battle_view._ltp_update`. field.gdshader của gói không dùng (trận đồ do cảnh tuyệt kĩ Lôi Trận vẽ). |
@@ -567,10 +562,6 @@ Codex vẽ cho `output/tuyet-ky-demo-v4` (báo cáo `codex_report.md`), dùng tr
 | fx/shader/lang_ba.gdshader, fx/shader/lang_ba_echo.gdshader | — | Gói `output/lang-ba-demo-v1/lang-ba.zip` (sk_dodge.gdshader: sóng nước + xoáy Lăng Ba Vi Bộ; echo.gdshader: bóng mờ lam), nguyên bản — `battle_view._lv_update`. |
 | fx/shader/phuc_ma.gdshader | — | Gói `output/phuc-ma-demo-v1/phuc-ma.zip` (sk_aura.gdshader: Kim Cang Phục Ma Công — dòng khí vàng từ đồng môn, vòng chân, cột sáng) — tổng quát dòng khí theo vị trí thật của tối đa 3 đồng môn (uniform `src0..2`, `n`, `extent`/`anchor`); `battle_view._pm_update`. |
 | fx/shader/long_tuong.gdshader | — | Gói `output/long-tuong-demo-v1/long-tuong.zip` (sk_guard.gdshader: khiên cung hổ phách + ấn đầu voi khi Long Tượng che đồng đội), nguyên bản — `battle_view._lt_update`. |
-| fx/shader/doc_kinh.gdshader | — | Gói `output/doc-kinh-demo-v1/doc-kinh.zip` (sk_bloom.gdshader: vòng hồi + khói độc lúc yêu còn Độc Kinh gục), nguyên bản — `battle_view._dk_update`. |
-| fx/shader/loi_bao_aura.gdshader, fx/shader/loi_bao_splash.gdshader | — | Gói `output/loi-bao-the-demo-v1/loi-bao-the.zip` (sk_aura.gdshader: hào quang sét tím Lôi Bạo Thể; splash.gdshader: vòng nổ lan), nguyên bản — `battle_view._lb_update`. |
-| fx/shader/kiem_vuc_aura.gdshader, fx/shader/kiem_vuc_blade.gdshader | — | Gói `output/kiem-vuc-demo-v1` (sk_aura.gdshader: vòng trận ngọc; blade.gdshader: kiếm ngọc bay quanh người, thêm uniform `dim` cho kiếm ở phía sau) — `battle_view._kv_update`. |
-| fx/shader/ho_giao.gdshader | — | Gói `output/ho-giao-demo-v1` (demo/sk_guard.gdshader: khiên vàng Hộ Giáo Pháp Tướng + luồng về người Hộ Giáo) — thêm uniform `extent`/`anchor`/`gpos` để luồng chạy tới người Hộ Giáo ở bất kì vị trí nào; `battle_view._hg_update`. |
 | fx/shader/yeu_blood.gdshader, fx/shader/yeu_mote.gdshader | — | Gói `output/Huyet-Lang-Quang-v5.zip` (blood.gdshader: lõi tụ ở miệng + luồng phóng — thêm uniform `extent`/`anchor`/`reach`/`touch` để quad dài theo làn tới cổng và loé tiếp xúc ở đích thật; mote.gdshader: đốm linh khí tụ về miệng, nguyên bản) — `scripts/yeu_fx.gd`. |
 | fx/shader/loi_an, loi_chop, loi_bao, loi_bua, loi_may .gdshader | — | Shader của gói `output/Loi-Tu-Godot-v1.zip` (circle / flash / storm / talisman / cloud): trận ấn sét, chớp, quầng giông, bùa phát sáng (trên `tk_art/phu_tich_ta.png`), mây giông xoáy (trên `tk_art/may_loi.png`). | Tịch Tà, Lôi Trận, Ngự Lôi (`tk_scene._s_tich_ta/_s_loi_tran/_s_ngu_loi`) |
 | fx/shader/dan_vien, dan_tran, dan_khi, dan_huong .gdshader | — | Shader của gói `output/Dan-Su-Godot-v1.zip` (pill / garden / breath / perfume): viên đan bay, vòng trận theo kind (0 Đại Hoàn, 1 Tụ Linh, 2 Nhuyễn Cân), khí xoắn quanh người, khói hương tím; hoa nở dùng lại `tk_art/huong_hoa.png`. | Đại Hoàn Đan, Tụ Linh Trận, Nhuyễn Cân Tán (`tk_scene._s_dai_hoan/_s_tu_linh/_s_nhuyen_can`) |
@@ -614,6 +605,7 @@ Hai shader từ `output/tran-phap-demo-v2/demo/` dùng trong `scripts/tran_fx.gd
 
 Prompt: Transparent xianxia RPG inventory sprite atlas, mystical carved jade and antique bronze, light shining inside stones and metal, no paper talismans, chunky highlights, readable at 32px. Center each object in its own square cell, clear gutters, no text, frames or scenery. Match the previous sheet for style.
 
+- shop/nguyen_anh_dan.png — `ket_dan_dan.png` xoay sắc đỏ sẫm sang tím (Pillow, giữ quỹ đạo vàng và alpha); tranh tạm tới khi có tranh riêng.
 - shop/relics.png (3×3) — jade flying sword, golden vajra, lightning lion seal / jade lotus with pink pearl, crystal array, bronze cauldron with purple flame / iron sword token, green jade heart, bagua compass.
 - shop/relics_2.png (4×3) — jade fox, teal banner, bronze armillary sphere, linked coins / steel scales, wing jade, five pearls, incense / mountain shield, ingot bowl, porcelain willow vase, phoenix medallion.
 - shop/relics_3.png (4×3) — alchemy book, crimson jade, lightning bell, map / iron qilin, yin yang disc, sword, golden furnace / pagoda, cosmic bell, axe, empty.
@@ -623,3 +615,18 @@ ID và vùng cắt theo thứ tự hàng trong UiPlay.RELIC_ICONS.
 ## Giao diện Trận đồ sơn thủy (2026-12-23)
 
 `ui/tran_do/*.svg`: 12 tấm tự vẽ bằng mã (khung đồng, viền gấm, mây, vạch ngăn, ô túi, phướn, tua, trục cuộn, vòng khắc, trận đồ, dải núi), không dùng công cụ sinh ảnh. Nguồn: khối `VE` và `#hill` trong `design/tran-do/nguon.html`; xuất lại bằng `node tools/export_ui_skin.mjs`. Cỡ file gấp đôi cỡ vẽ.
+
+## Yêu mới 2026-12-24 — Ảnh Báo, Chu Mẫu, U Minh Lộc
+
+Sinh bằng Magnific (2026-12-24), gốc và bản tách nền ở `output/2026-12-24_yeu_moi/`. Ảnh tĩnh và sheet xuất bằng `python tools/anim_tinh_anh.py` (xem `docs/sprite-dong.md`).
+
+| Tệp | Kích thước | Mô tả | Nguồn |
+|---|---|---|---|
+| enemies_chibi/anh_bao.png | 192×192 | Ảnh Báo — báo yêu | `anh_bao_goc_lon.png` |
+| enemies_chibi/chu_mau.png | 320×320 | Chu Mẫu — nhện yêu to; xoá một mẩu chân thừa giữa thân (`ERASE`) | `chu_mau_goc_lon.png` |
+| enemies_chibi/u_minh_loc.png | 320×320 | U Minh Lộc — hươu yêu; dựng lại chân từ `goc/loc_4.png` bằng `dung_u_minh_loc.py` | `u_minh_loc_goc_lon.png` |
+| anim/{anh_bao,chu_mau,u_minh_loc}_idle.png | 24 khung, 12 fps, lưới 5×5, canvas = ảnh chibi | Biến dạng lưới | từ ảnh chibi |
+| anim/{anh_bao,chu_mau,u_minh_loc}_walk.png | 32 khung, 48 fps, lưới 6×6 | Biến dạng lưới | từ ảnh chibi |
+| anim/{anh_bao,chu_mau,u_minh_loc}_strike.png, anh_bao_scratch.png | 24 khung, 54 fps, lưới 5×5, không lặp | Lấy đà → vồ → thu về | từ ảnh chibi |
+
+Nhện con (`nhen_con`) chưa có ảnh riêng, mượn ảnh Chu Mẫu thu nhỏ qua `"alt"`.

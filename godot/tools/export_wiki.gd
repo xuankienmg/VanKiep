@@ -3,7 +3,7 @@ extends SceneTree
 ## Ghi <VK_WIKI_OUT, mặc định ../wiki>/data/*.json và public/img/**.png. Thoát 1 nếu có lỗi.
 
 const W = preload("res://tools/wiki_data.gd")
-const KEYS := ["elements", "quality", "realms", "sects", "actives", "passives", "ults", "enemies", "waves", "items", "skill_tree"]
+const KEYS := ["elements", "quality", "realms", "sects", "actives", "passives", "enemies", "waves", "items", "skill_tree"]
 
 
 func _init() -> void:

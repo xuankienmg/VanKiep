@@ -54,7 +54,7 @@ func test_enemy_no_jump() -> void:
 	var edge_seen := false
 	var sects := ["the", "dan", "kiem", "loi", "the", "the", "dan"]
 	for sd in [0, 4, 7]:
-		for w in [10, 20, 30]:
+		for w in [10, 20, 23, 30]:
 			var g = Game.new(500 + sd)
 			g.wave = w
 			g.veins = 99
@@ -80,7 +80,8 @@ func test_enemy_no_jump() -> void:
 					if not e.alive:
 						continue
 					var k := int(e.ord)
-					if last.has(k):
+					var air: bool = int(e.leap) == 2 or int(e.leap_n) == b.n - 1 # Ảnh Báo đang bay / vừa đáp ở bước này
+					if last.has(k) and not air:
 						var over: float = float(last[k]) - float(e.pos) - (float(e.sp) * Battle.DT + Battle.KEEP_GAP_STEP + Battle.SEP_STEP + 0.1)
 						if over > worst:
 							worst = over
@@ -175,6 +176,12 @@ func test_30_dot_boss() -> void:
 			check(int(clip.get("n", 0)) >= 24 and float(clip.get("fps", 0)) >= 42, "%s đủ khung %s" % [species, action])
 			if VK.is_boss(species):
 				check(clip.get("cols") == 5 and clip.get("n") == 25, "%s lưới shader %s" % [species, action])
+	for species in ["anh_bao", "chu_mau", "u_minh_loc"]: # nhen_con chưa có ảnh riêng: mượn Chu Mẫu qua "alt"
+		var acts := ["idle", "walk", "strike"]
+		if species == "anh_bao":
+			acts.append("scratch")
+		for action in acts:
+			check(not VK.anim(VK.enemy_tex(species), action).is_empty(), "%s có hoạt ảnh %s" % [species, action])
 	check(VK.tex(VK.enemy_tex("lang_vuong")) != null and VK.tex(VK.enemy_tex("huyen_quy")) != null, "Boss luôn có sprite (thiếu thì dùng sprite cùng loài)")
 
 	# tăng sức theo đợt
@@ -296,7 +303,7 @@ func test_30_dot_boss() -> void:
 	b.step()
 	var t_first: float = b.t
 	check(e.beam_c > 0.0 and count_fx(b, "Huyết Lang Quang!") == 1, "Huyết Lang Quang: còn ≤ 50% máu → tụ khí ngay")
-	# xếp đội: 2 người cùng làn phía trước (trúng), 1 người lệch làn (trượt), 1 người sau lưng boss (trượt)
+	# xếp đội: 1 người cùng làn, 1 người lệch 0,85 phía trước (trúng), 1 người lệch 1,0 (trượt), 1 người sau lưng boss (trượt)
 	while b.units.size() < 4: # đội khởi đầu ít người: nhân bản đệ tử đầu
 		var cp: Dictionary = b.units[0].duplicate()
 		cp.ord = 1000 + b.units.size()
@@ -305,7 +312,7 @@ func test_30_dot_boss() -> void:
 	check(bu.size() == 4, "Đủ 4 đệ tử để thử chùm sáng")
 	if bu.size() == 4:
 		e.pos = 6.0 # giữa sân: đủ chỗ đặt người phía sau boss ngoài vùng giữ khoảng
-		var lay := [[e.pos - 2.0, e.row], [e.pos - 4.0, e.row + 0.5], [e.pos - 2.5, e.row + 1.0 if e.row < 1.0 else e.row - 1.0], [e.pos + 2.0, e.row]] # ngoài vùng giữ khoảng (gap) của boss
+		var lay := [[e.pos - 2.0, e.row], [e.pos - 4.0, e.row + 0.85], [e.pos - 2.5, e.row + 1.0 if e.row < 1.0 else e.row - 1.0], [e.pos + 2.0, e.row]] # ngoài vùng giữ khoảng (gap) của boss
 		for k in b.units.size():
 			b.units[k].alive = k < 4
 		for k in 4:
@@ -327,7 +334,7 @@ func test_30_dot_boss() -> void:
 			guard += 1
 		check(is_equal_approx(e.pos, pos0) and e.beam_hold > 0.0, "Huyết Lang Quang: boss đứng yên khi tụ khí, phun sau %.1f s" % Battle.BEAM_CHARGE)
 		var hp_after: Array = bu.map(func(x): return x.hp)
-		check(hp_after[0] < 1000.0 and hp_after[1] < 1000.0, "Huyết Lang Quang: trúng mọi đệ tử phía trước cùng làn (AOE)")
+		check(hp_after[0] < 1000.0 and hp_after[1] < 1000.0, "Huyết Lang Quang: trúng mọi đệ tử phía trước lệch làn ≤ 0,9 (AOE)")
 		check(is_equal_approx(hp_after[2], 1000.0) and is_equal_approx(hp_after[3], 1000.0), "Huyết Lang Quang: không trúng người lệch làn hay sau lưng boss")
 		check(b.vfx.any(func(v): return v.kind == "lang_beam"), "Huyết Lang Quang: phát vfx chùm sáng")
 		# lần sau: đúng BEAM_EVERY giây sau lần trước (tính từ lúc bắt đầu tụ khí)
@@ -819,9 +826,9 @@ func _init() -> void:
 	check(b8.over == "win" and g8.veins == 10, "Thắng trận không mất máu")
 	Game.PTS_BONUS = pts_bonus0
 	test_enemy_no_jump()
-	print("== Hệ số tu vi: +25%/tu vi, sau Kết Đan chỉ 10% mức đó")
-	check(is_equal_approx(g8.pts_mult({"pts": 1}), 1.0) and is_equal_approx(g8.pts_mult({"pts": 5}), 2.0) and is_equal_approx(g8.pts_mult({"pts": 11}), 3.5), "Tu vi 1 / 5 / 11 → ×1 / ×2 / ×3,5")
-	check(is_equal_approx(g8.pts_mult({"pts": 21}), 3.75), "Sau Kết Đan: thêm 10 tu vi chỉ +25% (×3,75)")
+	print("== Hệ số tu vi: +25% mỗi tu vi ở mọi cảnh giới")
+	for row in [[1, 1.0], [5, 2.0], [10, 3.25], [11, 3.5], [18, 5.25], [28, 7.75]]:
+		check(is_equal_approx(g8.pts_mult({"pts": row[0]}), row[1]), "Tu vi %d → ×%.2f (mỗi điểm +25%%, không hãm)" % row)
 	var hp_mult_saved: float = Battle.ENEMY_HP_MULT
 	Battle.ENEMY_HP_MULT = 1.0 # kiểm tra hành vi di chuyển, không phụ thuộc núm cân bằng
 	var g9 = Game.new(33)
@@ -1007,7 +1014,7 @@ func _init() -> void:
 	var Shop = load("res://scripts/shop.gd")
 	var Relics = load("res://scripts/relics.gd")
 	check(Relics.all().size() == 32 and Relics.relic("kiem_y_phu").tier == 0 and Relics.relic("bat_quai_la_ban").tier == 2, "Nạp relics.json: 32 cổ vật, phẩm đúng")
-	check(Shop.items().size() == 17 + 32 and Shop.item("kiem_y_phu").kind == "co_vat" and Shop.item("kiem_y_phu").price == 7, "Shop.item tra cả cổ vật")
+	check(Shop.items().size() == 18 + 32 and Shop.item("kiem_y_phu").kind == "co_vat" and Shop.item("kiem_y_phu").price == 7, "Shop.item tra cả cổ vật")
 	check(Shop.items().values().all(func(it): return it.kind != "bua" or it.duration.type != "forever"), "Không còn bùa vĩnh viễn trong items.json")
 	var rl = Relics.new()
 	rl.add("kiem_y_phu")
@@ -2822,7 +2829,7 @@ func test_yeu_moi() -> void:
 ## Hợp thành: Viên Mãn, đan đột phá, tu vi theo phẩm, giữ phẩm/linh căn, bị động lên cấp khi trùng (luật 2026-12-16).
 func test_hop_thanh_binh_canh() -> void:
 	print("== Hợp thành: Viên Mãn & đan đột phá")
-	check(Game.TRUC_CO_PTS == 5 and Game.KET_DAN_PTS == 10 and Game.VIEN_MAN_PTS == 15, "Mốc tuyệt đối 5 / 10 / 15")
+	check([Game.TRUC_CO_PTS, Game.KET_DAN_PTS, Game.NGUYEN_ANH_PTS, Game.VIEN_MAN_PTS] == [5, 10, 18, 28], "Mốc tuyệt đối 5 / 10 / 18, trần 28")
 	var g = Game.new(201)
 	g.units.clear()
 	for q in 4:
@@ -2853,8 +2860,17 @@ func test_hop_thanh_binh_canh() -> void:
 	a.pts = 14
 	var d = g.make_unit("kiem"); d.pts = 4
 	g.units.append(d)
-	check(g.merge(a.id, d.id) and int(a.pts) == Game.VIEN_MAN_PTS and Game.realm_name(a) == "Kết Đan Viên Mãn", "Kết Đan: tu vi tối đa 15 (Kết Đan Viên Mãn)")
-	check(Game.break_pill(a) == "" and g.merge_block_reason(a.id, c.id) == "Kết Đan Viên Mãn: đã tới trần tu vi", "Kết Đan Viên Mãn là trần")
+	check(g.merge(a.id, d.id) and int(a.pts) == 18 and Game.realm_name(a) == "Kết Đan Viên Mãn", "Kết Đan đủ 18: Viên Mãn")
+	check(Game.break_pill(a) == "nguyen_anh_dan" and g.needed_pills() == ["nguyen_anh_dan"], "Kết Đan Viên Mãn cần Nguyên Anh Đan")
+	check(g.merge_block_reason(a.id, c.id) == "Kết Đan Viên Mãn: cần Nguyên Anh Đan để đột phá", "Kết Đan Viên Mãn: chặn hợp thành")
+	sh.bag = [{"id": "nguyen_anh_dan"}]
+	check(sh.use_pill(g, 0, a.id) and int(a.realm) == 3 and Game.realm_name(a) == "Nguyên Anh", "Nguyên Anh Đan: lên Nguyên Anh")
+	a.pts = 26
+	var d2 = g.make_unit("kiem"); d2.pts = 4
+	g.units.append(d2)
+	check(g.merge(a.id, d2.id) and int(a.pts) == 28 and Game.realm_name(a) == "Nguyên Anh Viên Mãn", "Nguyên Anh: tu vi tối đa 28")
+	check(Game.break_pill(a) == "" and g.merge_block_reason(a.id, c.id) == "Nguyên Anh Viên Mãn: đã tới trần tu vi", "Nguyên Anh Viên Mãn là trần")
+	check(Game.unit_threshold({"realm": 2, "pts": 1, "arts": true}) == 19 and Game.unit_threshold({"realm": 3, "pts": 1, "arts": true}) == 28, "Đường arts: mốc +1, trừ cảnh giới cuối")
 	# Phường Thị đảm bảo có đan đột phá đang cần
 	var gs = Game.new(205)
 	gs.units.clear()
@@ -2872,6 +2888,8 @@ func test_hop_thanh_binh_canh() -> void:
 	check(int(ua.realm) == 0 and int(ua.pts) == 12, "set_pts thường không đổi cảnh giới")
 	ga.set_pts(ua, 12, true)
 	check(int(ua.realm) == 2, "set_pts auto_realm: lên Kết Đan")
+	ga.set_pts(ua, 18, true)
+	check(int(ua.realm) == 3, "set_pts auto_realm: lên Nguyên Anh")
 	# Tự sắp xếp không lập bước hợp vào người Viên Mãn
 	var base0: int = Game.MAX_UNITS_BASE
 	Game.MAX_UNITS_BASE = 1
@@ -3146,7 +3164,6 @@ func test_schools() -> void:
 			var owner = arena.recruit(key)
 			owner.tk = preload("res://scripts/actives.gd").pool(key)[j]
 			owner.tk_hoa = true
-			owner.ult = VK.SECT_ULTS[key][j]
 			owner.realm = 2
 			owner.pts = 10
 			arena.wave = 10
@@ -3178,21 +3195,6 @@ func _check_school_bonus(b) -> void:
 	u.hp = u.max_hp * 0.5
 	var shield: float = u.shield
 	var ev := []
-	b._ult_tick(u, [foe], ev)
-	var ok := false
-	match u.ult:
-		"than_thu": ok = b.companions[0].power_until == b.t + 8.0
-		"bach_ho": ok = is_equal_approx(u.hp, u.max_hp * 0.58)
-		"da_liep": ok = ev.size() == 1 and ev[0][1] == foe
-		"thien_can": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.12)
-		"dia_phuc": ok = foe.stun_t > 0.0
-		"sinh_mon": ok = is_equal_approx(u.hp, u.max_hp * 0.6)
-		"thien_co_no": ok = ev.size() == 4
-		"dong_giap": ok = is_equal_approx(u.shield - shield, u.max_hp * 0.22)
-		"pha_quan": ok = ev.size() == 1 and ev[0][1] == foe
-	check(ok, "Hiệu ứng thần thông " + u.ult)
-	shield = u.shield
-	ev.clear()
 	b.school_cast(u, ev)
 	match u.sect:
 		"thu":

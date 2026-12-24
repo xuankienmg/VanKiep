@@ -7,6 +7,11 @@ var leaf_points := PackedVector2Array([Vector2.ZERO, Vector2(.27,-.077), Vector2
 const INKS := [Color("313923ef"), Color("494c2ae0"), Color("222f22de")]
 var painting: Texture2D
 var light: GradientTexture2D
+## Thác nước: vùng thác trong tranh gốc 2244×926 (px); shader thac_nuoc render vào SubViewport để xen được giữa núi và mây.
+const FALL := Rect2(890, 215, 110, 135)
+const PAINT_SIZE := Vector2(2244, 926)
+var _fall_vp: SubViewport
+var _fall_mat: ShaderMaterial
 
 
 func _prepare(source: Texture2D) -> void:
@@ -32,6 +37,28 @@ func _prepare(source: Texture2D) -> void:
 	light.fill = GradientTexture2D.FILL_RADIAL
 	light.fill_from = Vector2(.5,0)
 	light.fill_to = Vector2(1,0)
+
+
+func _fall_tex(c: CanvasItem, t: float) -> Texture2D:
+	if _fall_vp == null:
+		_fall_vp = SubViewport.new()
+		_fall_vp.transparent_bg = true
+		_fall_vp.disable_3d = true
+		_fall_vp.size = Vector2i(FALL.size)
+		_fall_mat = ShaderMaterial.new()
+		_fall_mat.shader = preload("res://assets/fx/shader/thac_nuoc.gdshader")
+		var lo := FALL.position / PAINT_SIZE
+		var sz := FALL.size / PAINT_SIZE
+		_fall_mat.set_shader_parameter("painting", painting)
+		_fall_mat.set_shader_parameter("region", Vector4(lo.x, lo.y, sz.x, sz.y))
+		var cr := ColorRect.new()
+		cr.size = FALL.size
+		cr.material = _fall_mat
+		_fall_vp.add_child(cr)
+		c.add_child(_fall_vp)
+	_fall_mat.set_shader_parameter("t", t)
+	_fall_vp.render_target_update_mode = SubViewport.UPDATE_ONCE # sân không vẽ thì không tốn
+	return _fall_vp.get_texture()
 
 
 # Độ đục ở bốn đỉnh tạo vùng chuyển mềm giữa các lớp có độ dịch khác nhau.
@@ -61,6 +88,7 @@ func draw(c: CanvasItem, source: Texture2D, frame: Transform2D, t: float, par: V
 	var hills := origin - Vector2(d*3,h*1.6)
 	_strip(c,hills,Vector2(0,.13),Vector2(1,.23),Vector4(0,0,1,1))
 	_strip(c,hills,Vector2(0,.23),Vector2.ONE,Vector4.ONE)
+	c.draw_texture_rect(_fall_tex(c,t), Rect2(hills + FALL.position / PAINT_SIZE * SIZE, FALL.size / PAINT_SIZE * SIZE), false)
 	var birds := VK.tex(VK.BG_FOREST_CRANES)
 	if birds:
 		for i in 4:

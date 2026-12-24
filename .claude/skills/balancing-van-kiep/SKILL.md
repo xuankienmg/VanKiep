@@ -1,13 +1,13 @@
 ---
 name: balancing-van-kiep
-description: Use when tuning Cultivation Slots game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá chiêu mộ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~20% / ~60% target.
+description: Use when tuning Cultivation Slots game balance or difficulty — win rate too high or too low, after changing economy rules (linh thạch, thưởng đợt, giá chiêu mộ), enemy strength, skill tree nodes (data/skill_tree.json), Phường Thị items or passives, or when balance.gd numbers drift from the ~0% / ~60% target.
 ---
 
 # Cân bằng Cultivation Slots
 
 ## Tổng quan
 
-Cân bằng = đo bằng bot, đổi **một** thứ, đo lại. Mục tiêu: bot thắng **~20%** với cây kĩ năng trống, **~60%** với cây đầy (chấp nhận 15–25% / 55–65%). Hai con số này là **hai ràng buộc riêng**: khoảng cách giữa chúng do cây kĩ năng quyết định, mức chung do kinh tế + sức yêu quyết định.
+Cân bằng = đo bằng bot, đổi **một** thứ, đo lại. Mục tiêu: bot thắng **~0%** với cây kĩ năng trống, **~60%** với cây đầy (chấp nhận 0–5% / 55–65%). Hai con số này là **hai ràng buộc riêng**: khoảng cách giữa chúng do cây kĩ năng quyết định, mức chung do kinh tế + sức yêu quyết định.
 
 ## Công cụ
 
@@ -25,16 +25,16 @@ Núm (`static var`): `Game.WAVE_REWARD_BASE/PER`, `Game.LOSS_STREAK_BONUS`, `Gam
 
 ```dot
 digraph balance {
-  "Đo balance.gd (mốc)" -> "Khoảng cách trống/đầy ≈ 40 điểm?";
-  "Khoảng cách trống/đầy ≈ 40 điểm?" -> "tree_ablation.gd, giảm/tăng vài nút" [label="không"];
+  "Đo balance.gd (mốc)" -> "Khoảng cách trống/đầy ≈ 60 điểm?";
+  "Khoảng cách trống/đầy ≈ 60 điểm?" -> "tree_ablation.gd, giảm/tăng vài nút" [label="không"];
   "tree_ablation.gd, giảm/tăng vài nút" -> "Đo balance.gd (mốc)";
-  "Khoảng cách trống/đầy ≈ 40 điểm?" -> "Dịch cả hai bằng kinh tế, rồi sức yêu" [label="có"];
+  "Khoảng cách trống/đầy ≈ 60 điểm?" -> "Dịch cả hai bằng kinh tế, rồi sức yêu" [label="có"];
   "Dịch cả hai bằng kinh tế, rồi sức yêu" -> "Chạy 4 bộ test, chốt";
 }
 ```
 
 1. **Đo mốc** trước khi đổi gì (ghi lại bảng).
-2. **Sửa khoảng cách trước**: nếu cây đầy − cây trống lệch xa 40 điểm, đó là việc của cây kĩ năng. Chạy `tree_ablation.gd`, giảm các nút đóng góp lớn nhất (ưu tiên nút tài nguyên: linh thạch/máu tông môn khởi đầu, chiêu mộ miễn phí, đệ tử/cổ vật khởi đầu). Nút tầng 2 (`requires.all`) bị bỏ theo khi bỏ tiền đề — đọc số với lưu ý đó.
+2. **Sửa khoảng cách trước**: nếu cây đầy − cây trống lệch xa 60 điểm, đó là việc của cây kĩ năng. Chạy `tree_ablation.gd`, giảm các nút đóng góp lớn nhất (ưu tiên nút tài nguyên: linh thạch/máu tông môn khởi đầu, chiêu mộ miễn phí, đệ tử/cổ vật khởi đầu). Nút tầng 2 (`requires.all`) bị bỏ theo khi bỏ tiền đề — đọc số với lưu ý đó.
 3. **Dịch mức chung**: kinh tế trước (thưởng đợt, giá chiêu mộ), sức yêu sau, bước nhỏ.
 4. **Dò thô rồi tinh**: được hạ `N` xuống 100 để dò thô; số chốt phải từ `N = 300`, và trả `N` về 300.
 5. **Chốt**: sửa giá trị mặc định trong code, dòng "Mặc định" của `VARIANTS` khớp code, 4 bộ test 0 FAIL, cập nhật dòng trạng thái cân bằng trong `CLAUDE.md`.

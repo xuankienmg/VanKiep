@@ -8,6 +8,7 @@
     {"id": "tay_tuy_dan", "kind": "dan", "rarity": "thuong", "realm": 0, "price": 5, "duration": {"type": "once"}, "effects": [{"stat": "pts_add", "value": 1}]},
     {"id": "truc_co_dan", "kind": "dan", "rarity": "thuong", "realm": 0, "price": 6, "duration": {"type": "once"}, "effects": [{"stat": "breakthrough", "value": 1}]},
     {"id": "ket_dan_dan", "kind": "dan", "rarity": "thuong", "realm": 1, "price": 10, "duration": {"type": "once"}, "effects": [{"stat": "breakthrough", "value": 2}]},
+    {"id": "nguyen_anh_dan", "kind": "dan", "rarity": "thuong", "realm": 2, "price": 16, "duration": {"type": "once"}, "effects": [{"stat": "breakthrough", "value": 3}]},
     {"id": "cuong_bao_dan", "kind": "dan", "rarity": "thuong", "realm": 0, "price": 2, "duration": {"type": "once"}, "use_waves": 1, "effects": [{"stat": "atk_pct", "value": 30}]},
     {"id": "ho_the_dan", "kind": "dan", "rarity": "thuong", "realm": 0, "price": 2, "duration": {"type": "once"}, "use_waves": 1, "effects": [{"stat": "hp_pct", "value": 30}]},
     {"id": "dich_can_dan", "kind": "dan", "rarity": "thuong", "realm": 1, "price": 9, "duration": {"type": "once"}, "effects": [{"stat": "pts_add", "value": 2}]},
