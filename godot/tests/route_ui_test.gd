@@ -280,8 +280,8 @@ func _test_admin() -> void:
 		main._adm_do(main._adm_jump.bind(w))
 		await settle(8)
 		if cards().size() == 2:
-			main.modal_box.get_child(2).ensure_control_visible(cards()[1]) # chặng 2 dài hơn cuộn lụa: cuộn tới thẻ thứ hai
-			await settle(2)
+			var list: Control = main.modal_box.get_child(2)
+			check(list.get_child(0).size.y <= list.size.y + 1.0, "Đợt %d: hai thẻ nằm gọn, không phải cuộn (%d / %d)" % [w, list.get_child(0).size.y, list.size.y])
 			click(cards()[1])
 		await settle(8)
 		check(main.G.routes_taken.get(step[1], "") == step[2] and main.G.phase == "prep" and not main.pick_open, "Admin đợt %d: chọn được đường" % w)

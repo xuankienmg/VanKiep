@@ -3837,7 +3837,7 @@ msgstr "Reward: choose 1 of {n} {tier} relics"
 
 #. Ngã rẽ lộ trình
 msgid "ui.route.reward_pill"
-msgstr "Reward: {n} {item} (spirit stones if your bag is full)"
+msgstr "Reward: {n} {item} (stones if bag is full)"
 
 #. Ngã rẽ lộ trình
 msgid "ui.route.reward_cash"

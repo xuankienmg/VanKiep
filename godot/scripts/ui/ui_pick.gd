@@ -615,7 +615,7 @@ func _route_card(id: String) -> Control:
 	var run_g = G
 	var info := PlayUI.route_info(G, id)
 	var lines := [Game.Routes.desc(id)]
-	var plain := [Game.Routes.desc(id)] # cho trình đọc màn hình: không có thẻ ảnh
+	var plain := [Game.Routes.desc(id)] # tooltip và trình đọc màn hình: tên yêu thay cho ảnh
 	for w in info.waves:
 		var pics := []
 		var names := []
@@ -624,9 +624,9 @@ func _route_card(id: String) -> Control:
 			var chibi := VK.chibi_path(path)
 			if chibi != "" and ResourceLoader.exists(chibi):
 				path = chibi
-			pics.append("[img=24x24]%s[/img] %d %s" % [path, g.count, g.name])
+			pics.append("[img=20x20]%s[/img] %d" % [path, g.count]) # chỉ ảnh + số: mỗi đợt gọn một dòng, hai thẻ cùng hiện
 			names.append("%d %s" % [g.count, g.name])
-		lines.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": "  ".join(pics)}))
+		lines.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": "   ".join(pics)}))
 		plain.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": ", ".join(names)}))
 	lines.append(Txt.t("ui.route.loss", {"n": info.loss}))
 	plain.append(lines.back())
@@ -641,4 +641,5 @@ func _route_card(id: String) -> Control:
 	var b: Button = card.find_children("*", "Button", true, false)[0]
 	b.name = "duong_" + id
 	b.accessibility_description = "\n".join(plain)
+	b.tooltip_text = "\n".join(plain)
 	return card
