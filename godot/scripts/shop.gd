@@ -42,7 +42,8 @@ var mods: Dictionary = {}
 var held := -1 # ô thương nhân đang ghim (Ký Gửi), -1 = không
 var bought_this_wave := 0
 var wave := 1 # đợt mà hàng đang phục vụ (Game đặt trước restock) — dùng cho Tuyển Tú
-var relic_offer: Array = [] # thắng boss: id cổ vật để chọn 1 (choose_relic); rỗng = không có bảng chọn
+var relic_offer: Array = [] # thắng boss / hết chặng đường: id cổ vật để chọn 1 (choose_relic); rỗng = không có bảng chọn
+var relic_src := "boss" # nguồn của relic_offer: "boss" | "route", chỉ để hiện chữ
 ## Đan đột phá đang có đệ tử Viên Mãn cần (Game.needed_pills, Game đặt trước restock; refresh tự đọc):
 ## mỗi lần rút hàng đảm bảo các đan này có trên kệ.
 var need_pills: Array = []
@@ -212,6 +213,7 @@ func _roll_merch() -> void:
 func roll_relic_offer(n: int) -> void:
 	offer_ver += 1
 	relic_offer = []
+	relic_src = "boss"
 	var boss_wave := wave - 1
 	if not BOSS_RELIC_W.has(boss_wave):
 		return
@@ -227,7 +229,23 @@ func roll_relic_offer(n: int) -> void:
 			relic_offer[relic_rng.randi_range(0, relic_offer.size() - 1)] = chaos
 
 
-## Chọn 1 cổ vật trong bảng thưởng boss; các món còn lại mất.
+## Thưởng cuối chặng: n cổ vật khác nhau đúng bậc tier, chưa sở hữu. Kho thiếu thì bày số còn lại.
+func roll_tier_offer(tier: int, n: int) -> void:
+	offer_ver += 1
+	relic_offer = []
+	relic_src = "route"
+	var tw := []
+	tw.resize(tier + 1)
+	tw.fill(0)
+	tw[tier] = 1
+	for i in n:
+		var pick := _pick_relic(tw, relic_offer, false, relic_rng)
+		if pick == "":
+			break
+		relic_offer.append(pick)
+
+
+## Chọn 1 cổ vật trong bảng thưởng (boss / đường); các món còn lại mất.
 func choose_relic(id: String) -> bool:
 	if not relic_offer.has(id):
 		return false

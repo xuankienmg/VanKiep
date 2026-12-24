@@ -27,6 +27,7 @@ var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt 
 static var BOON_ON := true
 ## Ngã rẽ lộ trình (núm cho test: false = mọi ván đi theo VK.WAVES).
 static var ROUTES_ON := true
+const ROUTE_NO_RELIC := 10 # linh thạch thay thưởng khi hết cổ vật đúng bậc
 const Formations = preload("res://scripts/formations.gd")
 var heir_id := -1
 var formation_focus := ""
@@ -158,6 +159,7 @@ var phase := "prep" # prep | battle | relic_pick | route_pick | end
 var waves: Array = VK.WAVES.duplicate(true)
 var route_offer: Array = [] # id đường đang chờ chọn (pha "route_pick"); rỗng = không có ngã rẽ
 var routes_taken := {} # chỉ số chặng → id đường
+var routes_paid: Array = [] # chỉ số chặng đã trả thưởng
 var result := ""
 var first_merge_used := false
 var leak_block_used := false
@@ -1576,6 +1578,32 @@ func pick_route(id: String) -> bool:
 	return true
 
 
+## Trả thưởng của chặng vừa đi hết (leg = -1: không phải cuối chặng). Đan không vào túi được thì đổi theo giá gốc.
+func _pay_route(leg: int) -> void:
+	if not routes_taken.has(leg) or routes_paid.has(leg):
+		return
+	routes_paid.append(leg)
+	var rw: Dictionary = Routes.route(routes_taken[leg]).reward
+	var cash := 0
+	if rw.type == "relic":
+		shop.roll_tier_offer(int(rw.tier), int(rw.n))
+		if shop.relic_offer.is_empty():
+			cash = ROUTE_NO_RELIC
+	else:
+		var got := 0
+		for i in int(rw.n):
+			if trial("pills") or shop.bag.size() >= shop.bag_max():
+				cash += int(Shop.item(rw.item).price)
+			else:
+				shop.bag.append({"id": rw.item})
+				got += 1
+		if got > 0:
+			add_log(Txt.t("log.route_pill", {"n": got, "item": Shop.item_name(rw.item)}))
+	if cash > 0:
+		stones += cash
+		add_log(Txt.t("log.route_cash", {"n": cash}))
+
+
 ## Vào trận được khi: đang chuẩn bị, không còn bảng chọn chờ, không vượt giới hạn đệ tử.
 func can_begin_battle() -> bool:
 	return phase == "prep" and pending_choice_ids().is_empty() and over_cap() == 0 and shop.relic_offer.is_empty() and route_offer.is_empty()
@@ -1656,7 +1684,7 @@ func choose_relic(id: String, ver := -1) -> bool:
 	if not shop.choose_relic(id):
 		return false
 	phase = next_phase()
-	add_log(Txt.t("log.boss_relic", {"item": shop.item_name(id)}))
+	add_log(Txt.t("log.route_relic" if shop.relic_src == "route" else "log.boss_relic", {"item": shop.item_name(id)}))
 	return true
 
 
@@ -1883,6 +1911,8 @@ func finish_wave(res: String) -> void:
 	shop.team_sects = team_sects()
 	if res == "win" and VK.boss_waves().has(wave - 1):
 		shop.roll_relic_offer(3 + (1 if bool(mods.get("boss_free_rare", false)) else 0)) # thưởng boss: chọn 1 cổ vật (Vạn Bảo Lâu +1 lựa chọn)
+	if res == "win":
+		_pay_route(Routes.leg_ending(wave - 1)) # trước next_phase: nhận cổ vật rồi mới chọn đường
 	shop.need_pills = needed_pills()
 	shop.on_wave_end()
 	offer_route()

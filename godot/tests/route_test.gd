@@ -5,6 +5,8 @@ extends SceneTree
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Routes = preload("res://scripts/routes.gd")
+const Relics = preload("res://scripts/relics.gd")
+const Shop = preload("res://scripts/shop.gd")
 
 var fails := 0
 
@@ -21,6 +23,7 @@ func _init() -> void:
 	TranslationServer.set_locale("vi")
 	test_data()
 	test_pick()
+	test_reward()
 	print("FAILS: ", fails)
 	quit(1 if fails > 0 else 0)
 
@@ -98,3 +101,74 @@ func test_pick() -> void:
 	Game.ROUTES_ON = false
 	check(at_fork(3).phase == "prep", "Tắt núm thì không có ngã rẽ")
 	Game.ROUTES_ON = true
+
+
+## Ván đã chọn đường id, vừa thắng đợt cuối của chặng.
+func after_leg(id: String, setup := Callable()):
+	var leg := Routes.leg_of(id)
+	var g = at_fork(int(Routes.legs()[leg].from))
+	g.pick_route(id)
+	if setup.is_valid():
+		setup.call(g)
+	g.wave = int(Routes.legs()[leg].to)
+	g.finish_wave("win")
+	return g
+
+
+func bag_ids(g) -> Array:
+	return g.shop.bag.map(func(s): return s.id)
+
+
+func test_reward() -> void:
+	print("== Thưởng cuối chặng")
+	var plain = Game.new(7) # cùng seed, không có đường: linh thạch nền để so
+	plain.wave = 5
+	plain.finish_wave("win")
+	var base: int = plain.stones - Game.new(7).stones
+
+	var g = after_leg("phong_lam")
+	check(bag_ids(g) == ["truc_co_dan"] and g.phase == "route_pick", "Phong Lâm: 1 Trúc Cơ Đan rồi tới ngã rẽ hai")
+	g.pick_route("u_minh_dam")
+	g.wave = 5
+	g.finish_wave("win")
+	check(bag_ids(g) == ["truc_co_dan"], "Mỗi chặng trả thưởng một lần")
+
+	g = after_leg("thach_coc")
+	var offer: Array = g.shop.relic_offer.duplicate()
+	check(g.phase == "relic_pick" and offer.size() == 2 and offer.all(func(id): return Relics.tier_of(id) == 0), "Thạch Cốc: 2 cổ vật Phàm khí")
+	check(not g.pick_route("hac_nha_linh"), "Chưa nhận thưởng thì chưa chọn đường")
+	check(g.choose_relic(offer[0]) and g.phase == "route_pick", "Nhận cổ vật xong mới tới ngã rẽ hai")
+
+	g = after_leg("hac_nha_linh")
+	check(g.shop.relic_offer.size() == 3 and g.shop.relic_offer.all(func(id): return Relics.tier_of(id) == 1), "Hắc Nha Lĩnh: 3 cổ vật Linh khí")
+	g.choose_relic(g.shop.relic_offer[0])
+	check(g.phase == "prep" and g.wave == 10, "Hết chặng hai thì tới boss, không còn ngã rẽ")
+	check(g.shop.relic_src == "route", "Nguồn thưởng: đường")
+	g.finish_wave("win")
+	check(g.phase == "relic_pick" and g.shop.relic_src == "boss", "Thắng boss sau thưởng đường: nguồn thưởng là boss")
+	check(bag_ids(after_leg("u_minh_dam")) == ["tay_tuy_dan", "tay_tuy_dan"], "U Minh Đàm: 2 Tẩy Tủy Đan")
+
+	var lost = at_fork(3)
+	lost.pick_route("phong_lam")
+	lost.wave = 5
+	lost.veins = 9
+	lost.finish_wave("lose")
+	check(lost.shop.bag.is_empty(), "Thua đợt cuối chặng thì chưa có thưởng")
+
+	var before := [0]
+	var price := int(Shop.item("truc_co_dan").price)
+	g = after_leg("phong_lam", func(x):
+		for i in x.shop.bag_max():
+			x.shop.bag.append({"id": "hoi_linh_dan"})
+		before[0] = x.stones)
+	check(not bag_ids(g).has("truc_co_dan") and g.stones - before[0] == base + price, "Túi đầy: đổi đan ra linh thạch")
+	g = after_leg("phong_lam", func(x):
+		x.trials = {"kn.pills": true}
+		before[0] = x.stones)
+	check(g.shop.bag.is_empty() and g.stones - before[0] == base + price, "Vô Đan Kiếp: đổi đan ra linh thạch")
+	g = after_leg("thach_coc", func(x):
+		for id in Relics.ids_of_tier(0):
+			x.shop.relics.add(id)
+		before[0] = x.stones)
+	check(g.shop.relic_offer.is_empty() and g.stones - before[0] >= Game.ROUTE_NO_RELIC and g.phase == "route_pick", "Hết cổ vật đúng bậc: nhận linh thạch")
+	check(g.log_lines.has("Thưởng chặng: nhận %d linh thạch." % Game.ROUTE_NO_RELIC), "Hết cổ vật đúng bậc: nhật ký ghi đúng số linh thạch")

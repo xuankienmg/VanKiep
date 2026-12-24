@@ -5266,6 +5266,18 @@ msgid "log.route"
 msgstr "Road chosen: {route}."
 
 #. Nhật ký
+msgid "log.route_pill"
+msgstr "Road reward: gained {n} {item}."
+
+#. Nhật ký
+msgid "log.route_cash"
+msgstr "Road reward: gained {n} spirit stones."
+
+#. Nhật ký
+msgid "log.route_relic"
+msgstr "Road reward: gained {item}."
+
+#. Nhật ký
 msgid "log.boss_relic"
 msgstr "Boss reward: gained {item}."
 

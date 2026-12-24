@@ -5266,6 +5266,18 @@ msgid "log.route"
 msgstr "Chọn đường: {route}."
 
 #. Nhật ký
+msgid "log.route_pill"
+msgstr "Thưởng chặng: nhận {n} {item}."
+
+#. Nhật ký
+msgid "log.route_cash"
+msgstr "Thưởng chặng: nhận {n} linh thạch."
+
+#. Nhật ký
+msgid "log.route_relic"
+msgstr "Thưởng chặng: nhận {item}."
+
+#. Nhật ký
 msgid "log.boss_relic"
 msgstr "Thưởng boss: nhận {item}."
 
