@@ -44,7 +44,7 @@ func price_btn(i: int) -> Button:
 
 
 func slot(id: String) -> Dictionary:
-	return {"id": id, "sect": "", "el": "", "sold": false, "free": false}
+	return {"id": id, "sect": "", "sold": false, "free": false}
 
 
 func _process(_d: float) -> bool:

@@ -28,7 +28,7 @@ func _process(_dt):
 		var sim = main.G.begin_battle()
 		sim.q.clear()
 		for row in 3:
-			var target = sim.spawn({"type":"quy","row":row,"el":"Kim"},9.0)
+			var target = sim.spawn({"type":"quy","row":row},9.0)
 			target.hp = 10000.0
 			target.max_hp = target.hp
 		for u in sim.units:

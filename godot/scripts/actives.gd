@@ -449,7 +449,7 @@ static func tooltip(id: String, realm := -1) -> String:
 
 # ======================================================================
 # Trong trận. b = Battle (RefCounted), u = đệ tử trong trận (dict), ev = [[nguồn, đích, sát thương], ...]
-# (battle.step áp qua hit(): ngũ hành, né, giáp, credit đều tính). Tất định: không dùng ngẫu nhiên.
+# (battle.step áp qua hit(): né, giáp, credit đều tính). Tất định: không dùng ngẫu nhiên.
 # ======================================================================
 
 static func _first_cast(id: String, buffs: Array) -> float:
@@ -703,11 +703,11 @@ static func cast(b, u, ev: Array) -> bool:
 	match String(a.kind):
 		"puppet":
 			var p = b.deploy_puppet(u, a, pw)
-			_vfx(b, String(u.tk).get_slice(".", 1), u, p, String(u.el), 0.75, false, p)
+			_vfx(b, String(u.tk).get_slice(".", 1), u, p, String(u.tone), 0.75, false, p)
 			ok = true
 		"overdrive":
 			b.empower_puppets(a, pw)
-			_vfx(b, "co_quan", u, u, String(u.el), a.dur)
+			_vfx(b, "co_quan", u, u, String(u.tone), a.dur)
 			ok = true
 		"tame": ok = _tame(b, u, a, pw)
 		"soul_link": ok = _soul_link(b, u, a, pw, ev)
@@ -740,7 +740,7 @@ static func cast(b, u, ev: Array) -> bool:
 			u.lo_t = VK.BAO_KHI_DUR
 			u.lo_pos = float(u.pos)
 			u.lo_row = float(u.row)
-		_vfx(b, "charge", u, u, String(u.el), 0.3)
+		_vfx(b, "charge", u, u, String(u.tone), 0.3)
 		_callout(b, u, unit_tk_name(u)) # đã Hoá thì là tên Hoá
 		u.atk_t = 0.28
 	_caster = null
@@ -898,8 +898,8 @@ static func _stun(e, s: float) -> void:
 
 
 ## Phát vfx "tk_<kind>" cho lớp hiển thị (from/to: người, yêu hoặc tâm vùng {pos,row}). hold: lặp suốt dur; ent: bám theo người này.
-static func _vfx(b, kind: String, from, to, el: String, dur: float, hold := false, ent = null) -> Dictionary:
-	b.add_vfx("tk_" + kind, float(from.pos), float(to.pos), VK.EL_COLOR.get(el, Color.WHITE), dur, float(from.row), float(to.row), el)
+static func _vfx(b, kind: String, from, to, tone: String, dur: float, hold := false, ent = null) -> Dictionary:
+	b.add_vfx("tk_" + kind, float(from.pos), float(to.pos), VK.TONE.get(tone, Color.WHITE), dur, float(from.row), float(to.row), tone)
 	var v: Dictionary = b.vfx[b.vfx.size() - 1]
 	if _caster != null: # chỉ cho lớp hiển thị: ghép vfx đúng người ra chiêu khi hai đệ tử cùng chiêu (luật không đọc)
 		v["src"] = int(_caster.ord)
@@ -913,7 +913,7 @@ static func _vfx(b, kind: String, from, to, el: String, dur: float, hold := fals
 
 ## Tên tuyệt kĩ nổi trên đầu người ra chiêu (nét bút như bị động: battle_view._draw_callout đọc f.skill).
 static func _callout(b, u, name: String) -> void:
-	b.add_fx(u.pos, name, VK.EL_COLOR[u.el], -6.0, true, true, u.row)
+	b.add_fx(u.pos, name, VK.TONE[u.tone], -6.0, true, true, u.row)
 	var f: Dictionary = b.fx[b.fx.size() - 1]
 	var n := 0 # trùng lúc với tên bị động: xếp tầng như PassiveFx.callout
 	for o in b.fx:
@@ -942,7 +942,7 @@ static func _roar_echo(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 			any = true
 	if any:
 		var kind := "hong_chan" if u.tk == "the.su_tu_hong" else "su_tu_hong"
-		_extra(_vfx(b, kind, u, u, String(u.el), 0.7))
+		_extra(_vfx(b, kind, u, u, String(u.tone), 0.7))
 
 
 ## Minh Vương Phản Chấn: nổ quanh người, sát thương = burst_k × lượng giáp Minh Vương đã đỡ (không nhân Uy Lực lần hai).
@@ -954,7 +954,7 @@ static func _mv_burst(b, u, ev: Array) -> void:
 	if not u.alive:
 		return
 	_caster = u
-	_extra(_vfx(b, "minh_vuong_phan_chan", u, u, String(u.el), 1.08))
+	_extra(_vfx(b, "minh_vuong_phan_chan", u, u, String(u.tone), 1.08))
 	if absorbed > EPS:
 		for e in b.enemies:
 			if e.alive and float(b.dist(u, e)) - float(e.get("body", 0.0)) <= r + EPS:
@@ -985,7 +985,7 @@ static func _net_spread(b, e) -> void:
 	best.ln_r = e.ln_r
 	best.ln_slow = e.ln_slow
 	_caster = e.get("ln_src")
-	var v: Dictionary = _extra(_vfx(b, "ngu_loi_lan", e, best, "Kim", 0.4))
+	var v: Dictionary = _extra(_vfx(b, "ngu_loi_lan", e, best, "vang", 0.4))
 	v["link"] = true
 	_caster = null
 
@@ -1031,7 +1031,7 @@ static func _dh_tick(b, u, dt: float) -> void:
 	best.dh_base = float(u.dh_base) * 0.5
 	best.dh_rt = 0.0
 	_caster = u
-	_extra(_vfx(b, "dai_hoan", best, best, "Kim", float(best.dh_t), true, best))
+	_extra(_vfx(b, "dai_hoan", best, best, "vang", float(best.dh_t), true, best))
 	_caster = null
 
 
@@ -1064,7 +1064,7 @@ static func _soul_link(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		e.kh_stun = float(a.get("death_stun", 0.0))
 		e.kh_src = int(u.ord)
 		ev.append([u, e, float(u.dmg) * float(a.mult) * pw])
-		_vfx(b, "khien_hon", u, e, String(u.el), 0.6, false, e)
+		_vfx(b, "khien_hon", u, e, String(u.tone), 0.6, false, e)
 	return true
 
 
@@ -1090,9 +1090,8 @@ static func share_damage(b, e, d: float, hp0: float) -> void:
 		var dd: float = b.enemy_dmg(o, part * VK.effect_k(o))
 		b.credit(src, o, dd)
 		o["last_src"] = src
-		o.last_khac = false
 		o.hp -= dd
-		b.react(o, "hit", String(src.el))
+		b.react(o, "hit", String(src.tone))
 		b.add_num(o, dd, "", Color.WHITE)
 		if b.t >= float(o.kh_hit) + 0.2 - EPS: # chỉ hiển thị: tơ loé
 			o.kh_hit = b.t
@@ -1140,7 +1139,7 @@ static func _substitute(b, u, a: Dictionary, pw: float) -> bool:
 	if fresh or a.has("stun"):
 		best.tm_stun_r = float(a.get("stun_r", 0.0))
 		best.tm_stun = float(a.get("stun", 0.0))
-	_vfx(b, "the_menh", u, best, String(u.el), 0.6, false, best)
+	_vfx(b, "the_menh", u, best, String(u.tone), 0.6, false, best)
 	return true
 
 
@@ -1167,7 +1166,7 @@ static func _bomb(b, u, a: Dictionary, pw: float) -> bool:
 		return false
 	var p = b.deploy_puppet(u, a, pw)
 	b.zones.append({"kind": "bomb", "src": u, "p": p, "tg": e, "a": a, "pw": pw})
-	_vfx(b, "bao_liet", u, p, String(u.el), 0.75, false, p)
+	_vfx(b, "bao_liet", u, p, String(u.tone), 0.75, false, p)
 	return true
 
 
@@ -1230,7 +1229,7 @@ static func _merge(b, u, a: Dictionary, pw: float) -> bool:
 		if p.owner.ord == u.ord and p.fox and p.until == INF:
 			p.alive = false
 			p.respawn = b.t + float(a.dur)
-	_vfx(b, "hop_nhat", u, u, String(u.el), 0.7, false, u)
+	_vfx(b, "hop_nhat", u, u, String(u.tone), 0.7, false, u)
 	return true
 
 
@@ -1271,7 +1270,7 @@ static func _devour(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if best == null:
 		return false
 	ev.append([u, best, float(u.dmg) * float(a.mult) * pw])
-	_vfx(b, "phe_linh", u, best, String(u.el), 0.7, false, best)
+	_vfx(b, "phe_linh", u, best, String(u.tone), 0.7, false, best)
 	return true
 
 
@@ -1313,7 +1312,7 @@ static func _mark(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		return false
 	_set_mark(b, u, e, float(a.amp), float(a.dur), float(a.get("jump_r", 0.0)))
 	ev.append([u, e, float(u.dmg) * float(a.mult) * pw])
-	_vfx(b, "an_hon", u, e, String(u.el), 0.6, false, e)
+	_vfx(b, "an_hon", u, e, String(u.tone), 0.6, false, e)
 	return true
 
 
@@ -1326,7 +1325,7 @@ static func _tame(b, u, a: Dictionary, pw: float) -> bool:
 		if e.boss or e.hp <= 0:
 			continue
 		var success: bool = b.tame_rng.randf() < tame_chance(a, pw)
-		var v := _vfx(b, "linh_khe", u, e, String(u.el), 0.7, false, e)
+		var v := _vfx(b, "linh_khe", u, e, String(u.tone), 0.7, false, e)
 		v.success = success
 		if success:
 			b.tame(u, e, a.dur)
@@ -1348,7 +1347,7 @@ static func _hunt(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	u.hunt_until = b.t + float(a.dur)
 	u.hunt_k = a.get("hunt_k", 1.0)
 	ev.append([u, target, float(u.dmg) * float(a.mult) * pw])
-	_vfx(b, "ho_anh", u, target, String(u.el), 0.6, false, target)
+	_vfx(b, "ho_anh", u, target, String(u.tone), 0.6, false, target)
 	return true
 
 
@@ -1371,7 +1370,7 @@ static func _stampede(b, u, a: Dictionary, pw: float, ev: Array, origin = null) 
 			e.pos = minf(10.0, float(e.pos) + float(a.push))
 	if hits.is_empty() and not echo:
 		return false
-	var v := _vfx(b, "thu_hong_echo" if echo else "thu_hong", u, origin, String(u.el), 0.7)
+	var v := _vfx(b, "thu_hong_echo" if echo else "thu_hong", u, origin, String(u.tone), 0.7)
 	v.hits = hits
 	v.reach = reach
 	if not echo and a.has("echo_t"):
@@ -1392,7 +1391,7 @@ static func _roar(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		_stun(e, float(a.stun))
 		if not e.boss:
 			e.pos = minf(10.0, float(e.pos) + float(a.push))
-	_vfx(b, "su_tu_hong", u, u, String(u.el), 0.7)
+	_vfx(b, "su_tu_hong", u, u, String(u.tone), 0.7)
 	if a.has("echo_t"): # Hống Chấn Tam Giới
 		b.zones.append({"kind": "echo", "src": u, "left": float(a.echo_t), "a": a, "pw": pw})
 	return true
@@ -1413,8 +1412,8 @@ static func _guard(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if a.has("burst_r"): # Minh Vương Phản Chấn
 		u.mv_burst_r = float(a.burst_r)
 		u.mv_burst_k = float(a.burst_k)
-	_vfx(b, "minh_vuong_halo", u, u, String(u.el), float(a.dur), true, u)
-	_vfx(b, "minh_vuong_giap", u, u, String(u.el), float(a.dur), true, u)
+	_vfx(b, "minh_vuong_halo", u, u, String(u.tone), float(a.dur), true, u)
+	_vfx(b, "minh_vuong_giap", u, u, String(u.tone), float(a.dur), true, u)
 	return true
 
 
@@ -1433,8 +1432,8 @@ static func _dash(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if bh != null:
 		ev.append([u, bh, d * float(a.pierce)])
 	tg.pos = minf(10.0, float(tg.pos) + float(a.boss_push if tg.boss else a.push))
-	_vfx(b, "khang_long_dash", from, u, String(u.el), 0.35)
-	var hit := _vfx(b, "khang_long_hit", u, tg, String(u.el), 0.6)
+	_vfx(b, "khang_long_dash", from, u, String(u.tone), 0.35)
+	var hit := _vfx(b, "khang_long_hit", u, tg, String(u.tone), 0.6)
 	if a.has("blast_r"): # Long Hành: kéo yêu thường đã trúng về cuối đường lao rồi nổ
 		var end := {"pos": float(tg.pos), "row": float(tg.row)}
 		if bh != null and not bh.boss:
@@ -1457,7 +1456,7 @@ static func _sword_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		"left": float(a.dur), "next": float(b.t), "every": float(a.every), "i": 0,
 		"dmg": float(u.dmg) * float(a.mult) * pw, "slow": float(a.slow), "confine": a.get("confine", false)}
 	b.zones.append(z)
-	var v: Dictionary = _vfx(b, "dai_canh_tran", z, z, "Kim", float(a.dur), true) # trận đồ Canh Kim: luôn sắc Kim
+	var v: Dictionary = _vfx(b, "dai_canh_tran", z, z, "vang", float(a.dur), true) # trận đồ Canh Kim: luôn sắc vàng
 	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
 	if a.get("follow", false): # Thiên La Cơ Trận
 		z["follow"] = c
@@ -1507,7 +1506,7 @@ static func _beam_shot(b, z: Dictionary, ev: Array) -> void:
 	var bh = _behind(b, tg, float(z.pierce_r))
 	if bh != null:
 		ev.append([u, bh, dmg * float(z.pierce)])
-	var v: Dictionary = _vfx(b, "luc_mach", u, tg, String(u.el), 0.15)
+	var v: Dictionary = _vfx(b, "luc_mach", u, tg, String(u.tone), 0.15)
 	v["link"] = true # kéo giãn tia từ tay tới đích
 
 
@@ -1527,7 +1526,7 @@ static func _net(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 			e.ln_r = float(a.spread_r)
 			e.ln_slow = float(a.slow)
 			e.ln_src = u
-		_vfx(b, "tich_ta", u, e, "Kim", 0.6) # kim lôi trừ tà: luôn sắc Kim
+		_vfx(b, "tich_ta", u, e, "vang", 0.6) # kim lôi trừ tà: luôn sắc vàng
 	return true
 
 
@@ -1543,7 +1542,7 @@ static func _field(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		z["pull"] = float(a.pull)
 		z["boss_pull"] = float(a.boss_pull)
 	b.zones.append(z)
-	var v: Dictionary = _vfx(b, "loi_tran", z, z, String(u.el), float(a.dur), true)
+	var v: Dictionary = _vfx(b, "loi_tran", z, z, String(u.tone), float(a.dur), true)
 	v["floor_r"] = float(a.r) # lớp vẽ: trận đồ sét dưới đất
 	return true
 
@@ -1553,7 +1552,7 @@ static func _smite(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if b.in_range(u, b.enemies, float(u.range) + float(a.extra)).is_empty():
 		return false
 	b.zones.append({"kind": "smite", "src": u, "left": float(a.windup), "a": a, "pw": pw})
-	_vfx(b, "ngu_loi_tu", u, u, String(u.el), float(a.windup))
+	_vfx(b, "ngu_loi_tu", u, u, String(u.tone), float(a.windup))
 	return true
 
 
@@ -1569,11 +1568,11 @@ static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 	var d: float = float(u.dmg) * float(a.mult) * pw
 	ev.append([u, tg, d])
 	_stun(tg, float(a.stun))
-	_vfx(b, "ngu_loi", u, tg, String(u.el), 0.7)
+	_vfx(b, "ngu_loi", u, tg, String(u.tone), 0.7)
 	for o in b.enemies:
 		if o.alive and o != tg and float(b.dist(o, tg)) <= float(a.splash_r) + EPS:
 			ev.append([u, o, d * float(a.splash)])
-			var v: Dictionary = _vfx(b, "ngu_loi_lan", tg, o, String(u.el), 0.4)
+			var v: Dictionary = _vfx(b, "ngu_loi_lan", tg, o, String(u.tone), 0.4)
 			v["link"] = true
 	if a.has("second_k"): # Song Lôi: tia thứ hai vào yêu nhiều máu nhất khác
 		var t2 = null
@@ -1582,7 +1581,7 @@ static func _smite_fire(b, u, a: Dictionary, pw: float, ev: Array) -> void:
 				t2 = e
 		if t2 != null:
 			ev.append([u, t2, d * float(a.second_k)])
-			_extra(_vfx(b, "ngu_loi", u, t2, String(u.el), 0.7))
+			_extra(_vfx(b, "ngu_loi", u, t2, String(u.tone), 0.7))
 
 
 ## Đại Hoàn Đan: n đồng đội có công cao nhất trong bán kính r (kể cả mình) được +% công, +% tốc đánh trong dur giây.
@@ -1604,8 +1603,8 @@ static func _buff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 		elif fresh:
 			o.dh_regen = 0.0
 			o.dh_spread = false
-		_vfx(b, "dai_hoan_orb", o, o, "Kim", 0.5)
-		_vfx(b, "dai_hoan", o, o, "Kim", float(a.dur), true, o)
+		_vfx(b, "dai_hoan_orb", o, o, "vang", 0.5)
+		_vfx(b, "dai_hoan", o, o, "vang", float(a.dur), true, o)
 	return true
 
 
@@ -1635,9 +1634,9 @@ static func _heal_array(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	u.lo_t = float(a.dur)
 	u.lo_pos = z.pos
 	u.lo_row = z.row
-	var v1: Dictionary = _vfx(b, "tu_linh_lap", z, z, "Mộc", 0.8)
+	var v1: Dictionary = _vfx(b, "tu_linh_lap", z, z, "luc", 0.8)
 	v1.on_enemy = false
-	var v2: Dictionary = _vfx(b, "tu_linh", z, z, "Mộc", float(a.dur), true)
+	var v2: Dictionary = _vfx(b, "tu_linh", z, z, "luc", float(a.dur), true)
 	v2.on_enemy = false
 	v2["floor_r"] = float(a.r) # lớp vẽ: trận đồ dưới đất
 	return true
@@ -1649,7 +1648,7 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if c == null:
 		return false
 	var amt: float = minf(float(a.cap), float(a.amt) * pw)
-	var seal := _vfx(b, "nhuyen_can_rac", u, c, String(u.el), float(a.dur) if u.tk == "tran.huyen_mon" else 0.6)
+	var seal := _vfx(b, "nhuyen_can_rac", u, c, String(u.tone), float(a.dur) if u.tk == "tran.huyen_mon" else 0.6)
 	seal.floor_r = a.r
 	for e in b.enemies:
 		if e.alive and float(b.dist(e, c)) <= float(a.r) + EPS:
@@ -1661,7 +1660,7 @@ static func _debuff(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 				e.nc_amp = maxf(amp(e), float(a.amp))
 				if u.tk != "tran.huyen_mon" and b.show_fx("nhuyen_can_mark", u, e, 0.0, float(e.nc_t)):
 					b.vfx[b.vfx.size() - 1].ent = e
-			_vfx(b, "nhuyen_can", e, e, String(u.el), float(a.dur), true, e)
+			_vfx(b, "nhuyen_can", e, e, String(u.tone), float(a.dur), true, e)
 	return true
 
 
@@ -1682,7 +1681,7 @@ static func _pulse(b, z: Dictionary, ev: Array) -> void:
 			ev.append([u, tg, float(z.dmg)])
 			for o in ins:
 				PassiveFx.apply_slow(o, float(z.slow), float(z.every) + 0.1)
-			_vfx(b, "dai_canh_hit", tg, tg, "Kim", 0.4)
+			_vfx(b, "dai_canh_hit", tg, tg, "vang", 0.4)
 		"field": # Lôi Trận: mọi yêu trong trận (Hấp Dẫn: kéo về tâm)
 			for o in b.enemies:
 				if o.alive and float(b.dist(o, z)) <= float(z.r) + EPS:
@@ -1724,7 +1723,7 @@ static func _sky_strike(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	if a.has("swords"): # Lưu Tinh Vũ
 		return _sky_rain(b, u, a, pw, ev)
 	ev.append([u, tg, float(u.dmg) * float(a.mult) * pw])
-	var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
+	var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.tone), 0.6)
 	v["fall"] = true # lớp vẽ: kiếm rơi từ trên cao trước khi nổ
 	return true
 
@@ -1741,7 +1740,7 @@ static func _sky_rain(b, u, a: Dictionary, pw: float, ev: Array) -> bool:
 	for i in n:
 		var tg = tgs[i % tgs.size()]
 		ev.append([u, tg, base * float(a.sword_k if i < tgs.size() else a.extra_k)])
-		var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.el), 0.6)
+		var v: Dictionary = _vfx(b, "luu_tinh", u, tg, String(u.tone), 0.6)
 		v["fall"] = true
 		v["rain_target"] = tg
 	return true

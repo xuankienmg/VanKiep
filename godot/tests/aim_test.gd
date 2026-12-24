@@ -156,7 +156,7 @@ func _process(_d: float) -> bool:
 			G.set_pts(G.units[0], 5) # Viên Mãn, chờ Trúc Cơ Đan
 			G.sel = -1
 			G.stones = 99
-			G.shop.slots = [{"id": "truc_co_dan", "sect": "", "el": "", "sold": false, "free": false}]
+			G.shop.slots = [{"id": "truc_co_dan", "sect": "", "sold": false, "free": false}]
 			main._set_dock_tab("shop")
 			main.render_play()
 		10:

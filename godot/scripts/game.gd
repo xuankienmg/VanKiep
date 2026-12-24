@@ -81,10 +81,6 @@ var rerolls_used := 0 # số lượt Cải vận — rút lại 1 cung (reroll_c
 var grid: Array = []
 var hits: Array = [] # chỉ số đường trúng (trong LINES) ở bước cuối của lần chiêu mộ gần nhất
 var hit_cells: Array = [] # các ô (0–8) thuộc những đường đó — để làm sáng trên bàn
-## Hành (VK.ELS) của viền 9 cung — "phần ngoài" vòng Bát Quái, rút lại mỗi lần chiêu mộ
-## (rút lại 1 cung không đổi, trừ khi có Hoành Chuyển: đổi hành viền của cung đó).
-## Đệ tử của một đường trúng mang linh căn theo viền: xem line_el.
-var els: Array = []
 ## Trung cung (ô 4, "viên chính") không bao giờ ra Tạp khí.
 const CENTER := 4
 ## 12 đường xét trúng trên bàn 3×3: 3 hàng (trên → dưới), 3 cột (trái → phải), 2 chéo,
@@ -158,11 +154,11 @@ var phase := "prep" # prep | battle | end
 var result := ""
 var first_merge_used := false
 var leak_block_used := false
-var can_cot_used := false
+var first_quality_used := false # Thiên Phú đã áp cho đệ tử đầu tiên
 var dao_van_earned := 0
 var dao_van_breakdown: Array = []
 var stats := {
-	"khac": 0, "bi": 0, "neu": 0, "early": 0, "recruited": 0, "spins": 0, "combos": 0,
+	"early": 0, "recruited": 0, "spins": 0, "combos": 0,
 	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
 	"bosses": [], # các đợt boss đã thắng (10/20/30)
 	"q_counts": [0, 0, 0, 0], # số đệ tử chiêu mộ trên bàn theo bậc (Ngoại môn..Thiên kiêu)
@@ -205,10 +201,10 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		var u := make_unit("the")
 		u.starter = true
 		_apply_starter_mods(u)
-		_apply_can_cot(u) # Căn Cốt: Thể tu khởi đầu mang linh căn khắc nhóm yêu đầu tiên của đợt 1
+		_apply_first_quality(u)
 		u.pos = FIELD_MAX # Thể tu khởi đầu đứng ở đầu sân (FIELD_MAX, giáp giữa sân)
 		units.append(u)
-		add_log(Txt.t("log.new_run", {"el": VK.el_name(u.el)}))
+		add_log(Txt.t("log.new_run"))
 	else:
 		add_log(Txt.t("log.new_run_empty"))
 	for i in int(mods.get("start_unit", 0)):
@@ -218,12 +214,12 @@ func _init(s: int, m: Dictionary = {}) -> void:
 		var extra := make_unit(sect)
 		extra.starter = true
 		_apply_starter_mods(extra)
-		_apply_can_cot(extra)
+		_apply_first_quality(extra)
 		var sp := free_spot()
 		extra.pos = sp.x
 		extra.row = sp.y
 		units.append(extra)
-		add_log(Txt.t("log.extra_unit", {"sect": VK.sect_name(extra.sect), "el": VK.el_name(extra.el), "pts": int(extra.pts)}))
+		add_log(Txt.t("log.extra_unit", {"sect": VK.sect_name(extra.sect), "pts": int(extra.pts)}))
 	if way == "one" and not units.is_empty():
 		heir_id = units[0].id
 	for id in mods.get("start_items", []):
@@ -243,12 +239,11 @@ func _init(s: int, m: Dictionary = {}) -> void:
 
 
 # ---------- tiện ích ----------
-## r: luồng ngẫu nhiên để rút linh căn/bị động; mặc định là rng của bàn quay. Cửa hàng truyền rng riêng
+## r: luồng ngẫu nhiên để rút bị động; mặc định là rng của bàn quay. Cửa hàng truyền rng riêng
 ## để mua đệ tử không làm lệch bàn quay.
 func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	if r == null:
 		r = rng
-	var el: String = VK.ELS[r.randi_range(0, 4)]
 	var pool: Array = VK.pool(sect, "luyen_khi", mods.get("passives_unlocked", []))
 	var passive: String = pool[r.randi_range(0, pool.size() - 1)] # rút trong 3 skill Luyện Khí của môn (vẫn đúng một lần dùng rng)
 	# skills: id bị động đang sở hữu → 1 (kĩ năng không còn cấp riêng: bậc theo cảnh giới, Passives.eff_lv); có thể sở hữu
@@ -256,7 +251,7 @@ func make_unit(sect: String, r: RandomNumberGenerator = null) -> Dictionary:
 	# tk / tk_up: tuyệt kĩ chủ động (VK.ACTIVES, rút bằng tk_rng) và số thẻ Thăng Cấp đã nhận (0/1); bậc = Actives.unit_lv.
 	# boons: lượt chọn thẻ đột phá còn chờ [{realm, kind: "tk"|"pas"}] — lượt đầu đang hiện thì thẻ nằm ở choice.
 	# tk_buffs: buff tuyệt kĩ thường trực [{id, realm}] (realm = cảnh giới của lượt đã nhận, cho luật hợp thành).
-	var u := {"id": nid, "sect": sect, "el": el, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
+	var u := {"id": nid, "sect": sect, "realm": 0, "pts": 1, "q": 0, "skills": {passive: 1}, "choice": [], "swap": [], "pending": false, "pos": -1.0, "row": 1.0, "starter": false,
 		"tk": Actives.roll(sect, tk_rng), "tk_up": 0, "boons": [], "tk_buffs": [], "tk_hoa": false, "tk_hoa_realm": 0}
 	u["roll"] = _roll_stats()
 	u["arts"] = way == "arts"
@@ -457,14 +452,14 @@ func _team_bonus(u) -> float:
 
 func _relic_stats(u) -> float:
 	var pct := float(shop.eff("realm_stat_pct")) if int(u.realm) >= 2 else 0.0
-	var five := float(shop.eff("five_el_pct"))
-	if five > 0.0:
-		var elements := {}
+	var four := float(shop.eff("four_sect_pct")) # Thái Cực Đồ: đủ 4 môn khác nhau trên sân
+	if four > 0.0:
+		var on := {}
 		for member in units:
 			if member.pos >= 0:
-				elements[member.el] = true
-		if VK.ELS.all(func(el): return elements.has(el)):
-			pct += five
+				on[member.sect] = true
+		if on.size() >= 4:
+			pct += four
 	return 1.0 + pct / 100.0
 
 
@@ -508,10 +503,6 @@ func _q(u) -> int:
 func u_heal(u) -> float:
 	var raw_heal := VK.DAN_HEAL_BASE + float(skill_bonus(u, "heal")) + sect_stat(u, "heal")
 	return (1.15 if u.get("evolved","") != "" and u.sect == "dan" else 1.0) * raw_heal * pts_mult(u) * q_mult(u) * (1.0 + shop.eff("heal_pct") / 100.0) * VK.DAN_HEAL_MULT
-
-
-func lane_els() -> Array:
-	return VK.wave_els(wave)
 
 
 # ---------- Tông Môn Chiêu Mộ ----------
@@ -567,27 +558,16 @@ func roll_cell(_i: int) -> String:
 	return roll_sym()
 
 
-## Linh căn đệ tử của đường li theo viền els: hành có ở ≥2 trong 3 cung; ba hành khác nhau → hành cung giữa đường.
-static func line_el(li: int, e: Array) -> String:
-	var l: Array = LINES[li]
-	var a: String = e[l[0]]
-	var b: String = e[l[1]]
-	var c: String = e[l[2]]
-	if a == b or a == c:
-		return a
-	return b # b == c, hoặc ba hành khác nhau → cung giữa
-
-
 const HOLD_COST := 5
 var held_center := false # Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
 var favored := "" # Chủ Môn: môn ưu tiên của đợt
 var wave_spins := 0 # số lần chiêu mộ trong đợt hiện tại
 
 
-## Rút bàn cho lần chiêu mộ kế trên rng: 9 ô (roll_cell; Định Quẻ giữ trung cung cũ, không rút), 9 hành viền,
+## Rút bàn cho lần chiêu mộ kế trên rng: 9 ô (roll_cell; Định Quẻ giữ trung cung cũ, không rút),
 ## rồi Khí vận đè hàng giữa (đang giữ trung cung thì hàng giữa theo môn trung cung, không rút).
-## Trả {"grid", "els"}. Dùng chung cho spin và preview_center — cây trống thì thứ tự rút y hệt luật gốc.
-func _draw_grid() -> Dictionary:
+## Dùng chung cho spin và preview_center — cây trống thì thứ tự rút y hệt luật gốc.
+func _draw_grid() -> Array:
 	var keep: bool = held_center and grid.size() == 9 and grid[CENTER] != "tap" # Cải vận có thể đổi trung cung đang giữ thành Tạp khí
 	var gr: Array = []
 	for i in 9:
@@ -595,15 +575,12 @@ func _draw_grid() -> Dictionary:
 			gr.append(grid[CENTER])
 		else:
 			gr.append(roll_cell(i))
-	var e: Array = []
-	for i in 9:
-		e.append(VK.ELS[rng.randi_range(0, 4)])
 	if miss >= qi_need() or spirit_ready():
 		var s: String = gr[CENTER] if keep else sects[rng.randi_range(0, sects.size()-1)] # không giữ được Tạp khí (toggle_hold_center)
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
-	return {"grid": gr, "els": e}
+	return gr
 
 
 ## Tiên Tri: ký hiệu trung cung (ô 4) của lần chiêu mộ kế (đã tính Khí vận, Định Quẻ); không đổi trạng thái. "" nếu không có nút.
@@ -611,9 +588,9 @@ func preview_center() -> String:
 	if not bool(mods.get("preview_col", false)):
 		return ""
 	var saved := rng.state
-	var d := _draw_grid()
+	var gr := _draw_grid()
 	rng.state = saved
-	return d.grid[CENTER]
+	return gr[CENTER]
 
 
 ## Định Quẻ: bật/tắt giữ nguyên trung cung ở lần chiêu mộ kế (giá +HOLD_COST). Cần đã có bàn.
@@ -648,12 +625,10 @@ func spin() -> void:
 	stats.spins += 1
 	wave_spins += 1
 	qi = miss >= qi_need()
-	var d := _draw_grid()
+	var gr := _draw_grid()
 	if empowered:
 		spirit = 0
 		add_log(Txt.t("log.spirit_spin"))
-	var gr: Array = d.grid
-	els = d.els
 	held_center = false
 	var any_hit := _resolve(gr, omen_cell)
 	_next_omen()
@@ -731,29 +706,30 @@ func change_fate(i: int) -> bool:
 	return true
 
 
-func _redraw_cell(i: int) -> Array:
+## Bàn sau khi rút lại cung i. no_tap (Hoành Chuyển): không nhận Tạp khí.
+func _redraw_cell(i: int, no_tap := false) -> Array:
 	var gr := grid.duplicate()
 	for attempt in REROLL_TRIES + 1:
 		gr[i] = roll_cell(i)
-		if gr[i] != grid[i]:
-			break
+		if gr[i] != grid[i] and not (no_tap and gr[i] == "tap"):
+			return gr
+	if no_tap: # hết lượt thử: rút đều trong các môn khác
+		var pool: Array = sects.filter(func(s): return s != grid[i])
+		if not pool.is_empty():
+			gr[i] = pool[rng.randi_range(0, pool.size() - 1)]
 	return gr
 
 
 ## Rút lại ký hiệu của cung i (0–8) trên rng của bàn, các cung khác giữ nguyên; ký hiệu mới luôn khác cũ
-## (Tạp khí cũng có thể ra, kể cả ở trung cung). ◇ Hoành Chuyển (mods respin_row): rút cả hành viền
-## của cung đó (khác hành cũ) → đổi linh căn đệ tử của đường qua cung. Xong xét đường + combo như chiêu mộ.
+## (Tạp khí cũng có thể ra, kể cả ở trung cung). ◇ Hoành Chuyển (mods reroll_no_tap): không ra Tạp khí.
+## Xong xét đường + combo như chiêu mộ.
 func reroll_cell(i: int) -> bool:
 	if i < 0 or not can_reroll(i):
 		return false
 	rerolls_used += 1
 	stats["rerolls"] = int(stats.get("rerolls", 0)) + 1
 	fate_power = 0
-	var gr := _redraw_cell(i)
-	if bool(mods.get("respin_row", false)) and els.size() == 9:
-		var others: Array = VK.ELS.filter(func(x): return x != els[i])
-		els[i] = others[rng.randi_range(0, others.size() - 1)]
-	if not _resolve(gr):
+	if not _resolve(_redraw_cell(i, bool(mods.get("reroll_no_tap", false)))):
 		add_log(Txt.t("log.reroll_miss"))
 	return true
 
@@ -831,7 +807,7 @@ func _resolve(gr: Array, omen := -1) -> bool:
 			stats.q_counts[q] += 1
 			if wave <= 5:
 				stats.q_early = maxi(int(stats.q_early), q)
-			var nu := recruit(s, 1, "", null, line_el(li, els) if els.size() == 9 else "", q)
+			var nu := recruit(s, 1, null, q)
 			if upgraded:
 				st.omen_uid = nu.id
 				add_log(Txt.t("log.omen_up", {"sect": VK.sect_name(s), "quality": VK.quality_name(q)}))
@@ -875,17 +851,11 @@ static func line_cells(line_ids: Array) -> Array:
 
 
 ## Chiêu mộ: đệ tử mới ra sân ngay ở chỗ trống đầu tiên. Tu vi khởi đầu mặc định 1, không phụ thuộc phẩm (pts > 1: cửa hàng).
-## el khác rỗng: dùng linh căn này (cửa hàng bán đệ tử thấy trước linh căn). r: xem make_unit.
-## board_el: linh căn theo viền vòng Bát Quái (chiêu mộ); Căn Cốt vẫn ghi đè nếu đang có hiệu lực. Trả về đệ tử đó.
-func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, board_el := "", q := 0) -> Dictionary:
+## r: xem make_unit. Trả về đệ tử đó.
+func recruit(sect: String, pts := 1, r: RandomNumberGenerator = null, q := 0) -> Dictionary:
 	var u := make_unit(sect, r)
 	u.q = q
-	if el != "":
-		u.el = el
-	else:
-		if board_el != "":
-			u.el = board_el
-		_apply_can_cot(u)
+	_apply_first_quality(u)
 	if pts > 1:
 		set_pts(u, pts)
 	if u.pts < unit_threshold(u):
@@ -900,8 +870,8 @@ func recruit(sect: String, pts := 1, el := "", r: RandomNumberGenerator = null, 
 	if way == "one" and heir_id == -1:
 		heir_id = u.id
 	sel = u.id
-	add_log(Txt.t("log.recruit_quality" if q > 0 else "log.recruit",
-		{"quality": VK.quality_name(q), "sect": VK.sect_name(sect), "el": VK.el_name(u.el), "realm": realm_name(u)}))
+	add_log(Txt.t("log.recruit_quality" if int(u.q) > 0 else "log.recruit",
+		{"quality": VK.quality_name(int(u.q)), "sect": VK.sect_name(sect), "realm": realm_name(u)}))
 	return u
 
 
@@ -912,14 +882,14 @@ func _apply_starter_mods(u: Dictionary) -> void:
 		set_pts(u, int(u.pts) + add)
 
 
-## Căn Cốt: đệ tử đầu tiên vào tông môn trong ván (không tính món mua có sẵn linh căn) mang linh căn
-## khắc nhóm yêu đầu tiên của đợt 1. Chỉ ghi đè linh căn sau khi rút, nên không làm lệch luồng ngẫu nhiên.
-func _apply_can_cot(u: Dictionary) -> void:
-	if can_cot_used or not bool(mods.get("choose_starter_el", false)):
+## Thiên Phú: đệ tử đầu tiên của ván ít nhất là Nội môn.
+func _apply_first_quality(u: Dictionary) -> void:
+	if first_quality_used or not bool(mods.get("starter_quality", false)):
 		return
-	can_cot_used = true
-	u.el = VK.counter_of(VK.wave_els(1)[0])
-	add_log(Txt.t("log.talent_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}))
+	first_quality_used = true
+	if int(u.q) < 1:
+		u.q = 1
+		add_log(Txt.t("log.talent_quality", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(1)}))
 
 
 ## Đặt tu vi cho u (cửa hàng, đan dược, Truyền Công), tối đa VIEN_MAN_PTS. Cảnh giới KHÔNG tự lên (cần đan đột phá);
@@ -1008,22 +978,37 @@ func _occupant(p: float, row: float, except_id: int):
 	return null
 
 
-var element_changed := false # Tẩy Linh Căn đã dùng trong đợt
+var washed := false # Tẩy Tủy đã dùng trong đợt
+var wash_old := {} # {uid, roll}: bộ chỉ số trước khi tẩy, đổi lại được tới khi vào trận
 
 
-func can_change_element(id: int) -> bool:
+func can_wash(id: int) -> bool:
 	var u = get_unit(id)
-	return bool(mods.get("change_element", false)) and not element_changed and phase == "prep" and u != null and int(u.realm) == 0
+	return bool(mods.get("wash_roll", false)) and not washed and phase == "prep" and u != null and int(u.realm) == 0
 
 
-## Tẩy Linh Căn: đổi linh căn 1 đệ tử Luyện Khí, 1 lần mỗi đợt.
-func change_element(id: int, el: String) -> bool:
-	var u = get_unit(id)
-	if not can_change_element(id) or not VK.ELS.has(el) or el == u.el:
+## Tẩy Tủy: rút lại chỉ số bẩm sinh của 1 đệ tử Luyện Khí, 1 lần mỗi đợt.
+func wash(id: int) -> bool:
+	if not can_wash(id):
 		return false
-	u.el = el
-	element_changed = true
-	add_log(Txt.t("log.change_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(el)}))
+	var u = get_unit(id)
+	wash_old = {"uid": id, "roll": u.roll.duplicate()}
+	u.roll = _roll_stats()
+	washed = true
+	add_log(Txt.t("log.wash", {"sect": VK.sect_name(u.sect)}))
+	return true
+
+
+func can_wash_undo(id: int) -> bool:
+	return phase == "prep" and int(wash_old.get("uid", -1)) == id and get_unit(id) != null
+
+
+## Lấy lại bộ chỉ số trước khi tẩy (lượt tẩy của đợt vẫn tính là đã dùng).
+func wash_undo(id: int) -> bool:
+	if not can_wash_undo(id):
+		return false
+	get_unit(id).roll = wash_old.roll
+	wash_old = {}
 	return true
 
 
@@ -1056,7 +1041,7 @@ func tan_cong(id: int, truyen := false) -> void:
 	remove_unit(id)
 	var gain: int = discard_gain(u)
 	stones += gain
-	add_log(Txt.t("log.discard", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el), "n": gain}))
+	add_log(Txt.t("log.discard", {"sect": VK.sect_name(u.sect), "n": gain}))
 
 
 ## Hệ số linh thạch giải tán theo phẩm q (0 Ngoại môn → 3 Thiên kiêu). Núm kinh tế.
@@ -1264,11 +1249,9 @@ static func merged_skills(t, d, two := false) -> Dictionary:
 	return out
 
 
-## Phẩm và linh căn sau khi d hợp vào t: phẩm cao hơn; linh căn theo người phẩm cao hơn (cùng phẩm giữ của t). Trả [q, el].
-static func merged_q_el(t, d) -> Array:
-	var qt: int = int(t.get("q", 0))
-	var qd: int = int(d.get("q", 0))
-	return [qd, d.el] if qd > qt else [qt, t.el]
+## Phẩm sau khi d hợp vào t: phẩm cao hơn.
+static func merged_q(t, d) -> int:
+	return maxi(int(t.get("q", 0)), int(d.get("q", 0)))
 
 
 ## Xem trước kết quả hợp thành, không đổi trạng thái. Rỗng nếu không hợp được.
@@ -1276,7 +1259,7 @@ static func merged_q_el(t, d) -> Array:
 ## name_to (tên cảnh giới sau khi hợp), learned ([id, 1] bị động học mới),
 ## inherit (tên bị động học mới), d_atk/d_hp (công/máu cộng thêm từ bị động, chưa nhân tu vi),
 ## tk_from, tk_to (tuyệt kĩ trước/sau), tk_up_to (Thăng Cấp sau khi hợp), left (số tu vi còn thiếu tới cảnh giới kế, -1 nếu đã Kết Đan), move_to_field,
-## q_from/q_to, el_from/el_to (phẩm, linh căn sau khi hợp).
+## q_from/q_to (phẩm trước/sau khi hợp).
 func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	if not can_merge(target_id, donor_id):
 		return {}
@@ -1286,7 +1269,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 	var pts_to: int = mini(VIEN_MAN_PTS, int(t.pts) + merge_gain(d))
 	var realm_to: int = int(t.realm) # cảnh giới chỉ lên bằng đan đột phá
 	var cross: bool = t.sect != d.sect
-	var qe := merged_q_el(t, d)
+	var q_to := merged_q(t, d)
 	# Song Truyền (cross_merge_two): bị động thứ hai cũng qua trần MAX_PASSIVES như mọi bị động mới — dư thì vào hàng chờ swap.
 	var split := cap_skills(t.skills, merged_skills(t, d, bool(mods.get("cross_merge_two", false))))
 	var after: Dictionary = split.kept
@@ -1297,7 +1280,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 			learned.append([id, 1])
 			inherit.append(skill_name(id))
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
-	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": int(qe[0]), "el": qe[1], "roll": t.get("roll", {})} # chỉ số bẩm sinh giữ của người nhận
+	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": q_to, "roll": t.get("roll", {})} # chỉ số bẩm sinh giữ của người nhận
 	var left: int = maxi(0, unit_threshold(sim) - pts_to)
 	var pill := break_pill(sim)
 	var tk: Array = Actives.merged(t, d)
@@ -1321,7 +1304,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item_name(pill) if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
 		"cross": cross, "sect_to": VK.sect_name(t.sect), "sect_from": VK.sect_name(d.sect),
-		"q_from": int(t.get("q", 0)), "q_to": int(qe[0]), "el_from": t.el, "el_to": qe[1],
+		"q_from": int(t.get("q", 0)), "q_to": q_to,
 	}
 
 
@@ -1353,13 +1336,13 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append(Txt.t("merge.learn_stat" if st != "" else "merge.learn", {"skill": skill_name(e[0]), "stat": st}))
 	for e in p.get("over", []):
 		lines.append(Txt.t("merge.over", {"n": MAX_PASSIVES, "skill": skill_name(e[0])}))
-	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)) or String(p.get("el_to", "")) != String(p.get("el_from", "")):
-		lines.append(Txt.t("merge.quality", {"quality": VK.quality_name(int(p.q_to)), "el": VK.el_name(p.el_to)}))
+	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)):
+		lines.append(Txt.t("merge.quality", {"quality": VK.quality_name(int(p.q_to))}))
 	return lines
 
 
 ## Hợp thành: người bị hợp biến mất, người nhận cộng tu vi, bị động đổi theo merged_skills, có thể lên cảnh giới.
-## Chỉ hợp cùng môn (can_merge); phẩm/linh căn lấy theo người phẩm cao hơn (merged_q_el);
+## Chỉ hợp cùng môn (can_merge); lấy phẩm cao hơn (merged_q);
 ## chỉ số bẩm sinh (roll) giữ của người nhận.
 func merge(target_id: int, donor_id: int) -> bool:
 	if not can_merge(target_id, donor_id):
@@ -1392,11 +1375,10 @@ func merge(target_id: int, donor_id: int) -> bool:
 	lost.append_array(mh.lost.map(func(n): return Txt.t("merge.lost_hoa", {"skill": String(n)})))
 	if not lost.is_empty():
 		changes.append(Txt.t("log.change.lost", {"list": Txt.list(lost)}))
-	var qe := merged_q_el(t, d)
-	if int(qe[0]) != int(t.get("q", 0)) or qe[1] != t.el:
-		changes.append(Txt.t("log.change.quality", {"quality": VK.quality_name(int(qe[0])), "el": VK.el_name(qe[1])}))
-	t.q = int(qe[0])
-	t.el = qe[1]
+	var q_to := merged_q(t, d)
+	if q_to != int(t.get("q", 0)):
+		changes.append(Txt.t("log.change.quality", {"quality": VK.quality_name(q_to)}))
+	t.q = q_to
 	queue_swap(t, split.over)
 	if d.pos >= 0.0 and t.pos < 0.0:
 		t.pos = d.pos # người nhận đứng vào chỗ của người bị hợp
@@ -1447,7 +1429,7 @@ func reroll_offer(unit_id: int) -> bool:
 
 
 # ---------- thẻ đột phá (Boon) ----------
-## Mỗi lần lên cảnh giới realm: một lượt thẻ tuyệt kĩ; riêng Trúc Cơ thêm lượt bị động (công pháp + ngũ hành).
+## Mỗi lần lên cảnh giới realm: một lượt thẻ tuyệt kĩ; riêng Trúc Cơ thêm lượt bị động (công pháp của môn + công pháp chung).
 func queue_boons(u: Dictionary, realm: int) -> void:
 	if not u.has("boons"):
 		u.boons = []
@@ -1592,7 +1574,7 @@ func fit_cap_plan() -> Array:
 				if t.id != d.id and t.sect == d.sect and not t.busy and not d.busy and int(t.pts) < threshold(int(t.realm), way == "arts"):
 					step = {"op": "merge", "t": t.id, "d": d.id}
 					t.pts = mini(VIEN_MAN_PTS, t.pts + d.pts + (int(mods.get("merge_bonus_first", 0)) if bonus_left else 0))
-					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q_el)
+					t.q = maxi(t.q, d.q) # kết quả lấy phẩm cao hơn (merged_q)
 					bonus_left = false
 					break
 			if not step.is_empty():
@@ -1763,6 +1745,7 @@ func begin_battle():
 	phase = "battle"
 	encounter = {}
 	fate_power = 0
+	wash_old = {}
 	var b = Battle.new(self)
 	cur_battle = weakref(b)
 	return b
@@ -1856,7 +1839,8 @@ func finish_wave(res: String) -> void:
 	held_center = false
 	favored = ""
 	wave_spins = 0
-	element_changed = false
+	washed = false
+	wash_old = {}
 	if res == "win":
 		wave += 1 # thua thì giữ nguyên đợt: khiêu chiến lại
 	grid = []

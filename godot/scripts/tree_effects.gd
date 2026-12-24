@@ -8,8 +8,8 @@ const Txt = preload("res://scripts/text.gd")
 ## Cờ luật (rule.flag) chỉ bật/tắt: mỗi cờ thành khoá bool cùng tên trong mods.
 const BOOL_FLAGS := [
 	"cai_menh", "tu_linh", "thien_co", "co_duyen",
-	"respin_row", "favored_sect", "preview_col", "hold_col", "first_refresh_free", "shop_hold", "sell_pill",
-	"shop_relic_sect", "boss_free_rare", "choose_starter_sect", "change_element", "truyen_cong", "offer_reroll",
+	"reroll_no_tap", "favored_sect", "preview_col", "hold_col", "first_refresh_free", "shop_hold", "sell_pill",
+	"shop_relic_sect", "boss_free_rare", "choose_starter_sect", "wash_roll", "starter_quality", "truyen_cong", "offer_reroll",
 	"cross_merge_two",
 ]
 ## Tên chỉ số cũ trong JSON → tên chuẩn.
@@ -19,9 +19,9 @@ const STAT_ALIAS := {"dmg": "atk"}
 static func defaults() -> Dictionary:
 	var m := {
 		"start_stones": 0, "cap_stones": 0, "start_veins": 0, "cap_veins": 0,
-		"tap_weight": 0, "first_spin_free": false, "wave_first_spin_discount_pct": 0, "choose_starter_el": false,
+		"tap_weight": 0, "first_spin_free": false, "wave_first_spin_discount_pct": 0,
 		"merge_bonus_first": 0, "start_unit": 0, "start_items": [], "start_relic": 0,
-		"block_first_leak": false, "low_hp_heal_mult": 1.0, "revive_first": 0.0, "khac_add": 0.0, "khac_burst": 0.0,
+		"block_first_leak": false, "low_hp_heal_mult": 1.0, "revive_first": 0.0, "dmg_add": 0.0, "kill_burst": 0.0,
 		"sect_stats": {}, "all_stats": {},
 		"tam_tai_add": 0, "miss_refund": 0, "respin_add": 0, "qi_need_add": 0, "max_combo_add": 0,
 		"refresh_base_add": 0, "bag_add": 0, "slots_add": 0, "rarity_add": {}, "first_buy_discount": 0,
@@ -51,7 +51,6 @@ static func mods(tree: Dictionary, owned: Array) -> Dictionary:
 	var caps: Dictionary = tree.get("caps", {})
 	m.tap_weight = maxi(int(m.tap_weight), int(caps.get("board.weight.tap_min", -999)))
 	m.respin_add = mini(int(m.respin_add), int(caps.get("board.respin.max", 99)) - 1)
-	m.khac_add = minf(float(m.khac_add), float(caps.get("element.mult.ally.khac", 1.6)) - 1.3)
 	return m
 
 
@@ -80,8 +79,8 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 			m.start_unit += 1
 		"start.relic":
 			m.start_relic += 1
-		"element.mult":
-			m.khac_add += float(e.add)
+		"team.dmg":
+			m.dmg_add += float(e.add)
 		"sect.stat":
 			var st: String = STAT_ALIAS.get(String(e.stat), String(e.stat))
 			if not m.sect_stats.has(e.sect):
@@ -120,11 +119,10 @@ static func _apply(m: Dictionary, e: Dictionary) -> void:
 		"rule.flag":
 			var f: String = e.flag
 			match f:
-				"choose_starter_element": m.choose_starter_el = true
 				"block_first_leak": m.block_first_leak = true
 				"low_hp_heal_mult": m.low_hp_heal_mult = maxf(m.low_hp_heal_mult, float(e.mul))
 				"revive_first_fallen": m.revive_first = maxf(m.revive_first, float(e.hp_pct))
-				"khac_kill_burst": m.khac_burst += float(e.dmg)
+				"kill_burst": m.kill_burst += float(e.dmg)
 				"leak_block_every": m.leak_block_every = int(e.waves)
 				_:
 					if BOOL_FLAGS.has(f):
@@ -157,7 +155,6 @@ static func summary(m: Dictionary) -> Array:
 	if m.start_unit: out.append([Txt.t("stat.start_unit"), "+%d" % m.start_unit])
 	if m.unit_cap_add: out.append([Txt.t("stat.unit_cap"), "+%d" % m.unit_cap_add])
 	if m.start_unit_pts: out.append([Txt.t("stat.start_pts"), "+%d" % m.start_unit_pts])
-	if m.choose_starter_el: out.append([Txt.t("stat.starter_el"), "✓"])
 	if not m.start_items.is_empty(): out.append([Txt.t("stat.start_bag"), "+%d" % m.start_items.size()])
 	if m.start_relic: out.append([Txt.t("stat.start_relic"), "+%d" % m.start_relic])
 	if m.discard_add: out.append([Txt.t("stat.discard"), Txt.t("stat.v.plus_stones", {"n": int(m.discard_add)})])
@@ -173,8 +170,8 @@ static func summary(m: Dictionary) -> Array:
 			out.append([Txt.t("stat.sect." + st, {"sect": VK.sect_name(s)}), txt])
 	for st in m.all_stats:
 		out.append([Txt.t("stat.all." + st), ("+%d%%" if st.ends_with("_pct") else "+%d") % roundi(m.all_stats[st])])
-	if m.khac_add: out.append([Txt.t("stat.khac"), "+%d%%" % roundi(m.khac_add * 100)])
-	if m.khac_burst: out.append([Txt.t("stat.khac_burst"), Txt.t("stat.v.damage", {"n": int(m.khac_burst)})])
+	if m.dmg_add: out.append([Txt.t("stat.dmg_add"), "+%d%%" % roundi(m.dmg_add * 100)])
+	if m.kill_burst: out.append([Txt.t("stat.kill_burst"), Txt.t("stat.v.damage", {"n": int(m.kill_burst)})])
 	if not m.passives_unlocked.is_empty(): out.append([Txt.t("stat.passives"), "%d" % m.passives_unlocked.size()])
 	if m.offer_add: out.append([Txt.t("stat.offer"), "+%d" % m.offer_add])
 	if m.dao_van_per_run: out.append([Txt.t("stat.dao_van_run"), "+%d" % m.dao_van_per_run])

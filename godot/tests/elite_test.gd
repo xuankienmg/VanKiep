@@ -40,8 +40,8 @@ func arena(n := 3) -> Object:
 	return b
 
 
-func put(b, type: String, pos: float, el := "Mộc", row := 1.0) -> Dictionary:
-	return b.spawn({"type": type, "el": el, "row": row}, pos)
+func put(b, type: String, pos: float, row := 1.0) -> Dictionary:
+	return b.spawn({"type": type, "row": row}, pos)
 
 
 func test_data() -> void:
@@ -51,8 +51,8 @@ func test_data() -> void:
 		check(VK.tex(VK.enemy_tex(t)) != null, "%s có ảnh" % t)
 		check(VK.enemy_name(t) != "" and VK.enemy_desc(t) != "", "%s có tên và mô tả" % t)
 	for t in ["chu_mau", "u_minh_loc"]:
-		check(VK.group_count([t, "Thổ", 2], 28, 1.6) == 2, "%s không nhân số lượng" % t)
-	check(VK.group_count(["anh_bao", "Mộc", 1], 26) == 5, "Ảnh Báo nhân số lượng như yêu thường")
+		check(VK.group_count([t, 2], 28, 1.6) == 2, "%s không nhân số lượng" % t)
+	check(VK.group_count(["anh_bao", 1], 26) == 5, "Ảnh Báo nhân số lượng như yêu thường")
 
 
 func test_leap() -> void:
@@ -155,7 +155,7 @@ func test_brood() -> void:
 	for i in 10:
 		YS.tick_elite(b)
 	var k := kids(b, e)
-	check(k.size() == 2 and k.all(func(o): return is_equal_approx(o.pos, 2.5) and o.el == e.el), "Hết 1 giây: 2 nhện con cùng hành tại chỗ đã chốt")
+	check(k.size() == 2 and k.all(func(o): return is_equal_approx(o.pos, 2.5)), "Hết 1 giây: 2 nhện con tại chỗ đã chốt")
 	check(is_equal_approx(absf(k[0].row - k[1].row), 0.8), "Lệch hàng ±0,4")
 	for i in 50:
 		YS.tick_elite(b)
@@ -302,7 +302,7 @@ func test_array() -> void:
 	for r in 2:
 		var h = arena()
 		put(h, "chu_mau", 9.0)
-		put(h, "u_minh_loc", 9.0, "Thủy", 0.0)
+		put(h, "u_minh_loc", 9.0, 0.0)
 		var tr := []
 		for i in 200:
 			h.step()
@@ -366,7 +366,7 @@ func test_basic() -> void:
 	for i in 15:
 		YS.tick_status(b)
 	b.hit(k, u, 0.001, false, -1, true)
-	h -= 0.001 * VK.mult(k.el, u.el)
+	h -= 0.001
 	for i in 30:
 		YS.tick_status(b)
 	check(absf((h - u.hp) - 3.0 * YS.VEN_PCT * k.dmg) < 0.01, "Cắn lại lúc đang độc: tính lại giờ, giữ nhịp trừ máu")
@@ -405,7 +405,7 @@ func test_same() -> void:
 	for r in 2:
 		var b = arena(4)
 		for s in [["anh_bao", 0.0], ["chu_mau", 1.0], ["u_minh_loc", 2.0]]:
-			put(b, s[0], 9.0, "Thủy", s[1])
+			put(b, s[0], 9.0, s[1])
 		for i in 250:
 			b.step()
 		sig.append(str(b.enemies.map(func(e): return [e.type, e.pos, e.row, e.hp])) + str(b.units.map(func(u): return [u.pos, u.hp])))
@@ -435,7 +435,6 @@ func test_waves() -> void:
 				check(not types.has("vu") and not types.any(func(x): return VK.is_boss(x)), "Đợt %d: không chung Yêu Vu / boss" % w)
 		check(not types.has("nhen_con"), "Nhện con không xếp vào đợt")
 	check(at == {"anh_bao": [5, 9, 16, 23, 26], "u_minh_loc": [7, 13, 18, 25], "chu_mau": [11, 21, 28]}, "Đúng lịch: %s" % at)
-	check(VK.wave_els(9) == ["Kim"], "Đợt 9 vẫn đơn hành Kim")
 
 
 func _init() -> void:

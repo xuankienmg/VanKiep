@@ -8,7 +8,7 @@ const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
 
 ## Tăng khi đổi ý nghĩa / cấu trúc dữ liệu ván: bản lưu cũ bị bỏ qua.
-const VERSION := 2
+const VERSION := 3
 const RNG_KEY := "__rng"
 
 

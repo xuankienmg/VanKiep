@@ -42,9 +42,9 @@ func setup() -> void:
 		u.hp = 1e6
 		u.max_hp = 1e6
 		u.dmg = 0.1
-	loc = b.spawn({"type": "u_minh_loc", "el": "Thủy", "row": 0.0}, 10.0) # hàng trên cùng: xem sừng có bị cắt
-	mau = b.spawn({"type": "chu_mau", "el": "Thổ", "row": 1.0}, 10.0)
-	bao = b.spawn({"type": "anh_bao", "el": "Mộc", "row": 2.0}, 10.0)
+	loc = b.spawn({"type": "u_minh_loc", "row": 0.0}, 10.0) # hàng trên cùng: xem sừng có bị cắt
+	mau = b.spawn({"type": "chu_mau", "row": 1.0}, 10.0)
+	bao = b.spawn({"type": "anh_bao", "row": 2.0}, 10.0)
 	for e in [loc, mau, bao]:
 		e.hp = 1e5
 		e.max_hp = 1e5

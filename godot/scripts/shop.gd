@@ -27,7 +27,7 @@ static var RELIC_TAX := 0.15
 static var _items: Dictionary = {}
 
 var rng := RandomNumberGenerator.new()
-## Ô hàng: {"id", "sect", "el", "sold"}. sect gán khi rút với món sect_pick (Nhất Môn Phù, đệ tử).
+## Ô hàng: {"id", "sect", "sold"}. sect gán khi rút với món sect_pick (Nhất Môn Phù, đệ tử).
 var slots: Array = []
 ## Món đang hiệu lực: {"id", "sect", "dur": forever|waves|spins, "left"}; left = -1 với vĩnh viễn.
 var active: Array = []
@@ -48,7 +48,7 @@ var relic_offer: Array = [] # thắng boss: id cổ vật để chọn 1 (choose
 var need_pills: Array = []
 ## Cảnh giới cao nhất trong đội (Game.max_realm), Game đặt trước restock; refresh tự đọc.
 var max_realm := 0
-## Kệ Thương Nhân Thần Bí: {"id", "sect", "el", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
+## Kệ Thương Nhân Thần Bí: {"id", "sect", "sold", "free"}; rỗng khi đợt này thương nhân không đến.
 var merch: Array = []
 ## Đợt mà kệ thương nhân hiện tại thuộc về (-1 = chưa rút); đánh lại cùng đợt thì giữ kệ.
 var merch_wave := -1
@@ -169,7 +169,7 @@ func merchant_tier_w(visit: int) -> Array:
 
 
 func _relic_slot(id: String) -> Dictionary:
-	return {"id": id, "sect": "", "el": "", "sold": false, "free": false}
+	return {"id": id, "sect": "", "sold": false, "free": false}
 
 
 ## Rút kệ thương nhân cho đợt wave. Rời đợt có thương nhân: món ghim chưa bán → merch_keep.
@@ -309,7 +309,7 @@ func _roll_counter() -> void:
 			break
 		var pick: String = pool[rng.randi_range(0, pool.size() - 1)]
 		pool.erase(pick)
-		var s := {"id": pick, "sect": "", "el": "", "sold": false, "free": false}
+		var s := {"id": pick, "sect": "", "sold": false, "free": false}
 		if item(pick).get("sect_pick", false):
 			var fs := _free_sects(pick)
 			s.sect = fs[rng.randi_range(0, fs.size() - 1)]
@@ -326,7 +326,7 @@ func _ensure_pills() -> void:
 		for i in range(slots.size() - 1, -1, -1):
 			if need_pills.has(slots[i].id):
 				continue
-			slots[i] = {"id": pid, "sect": "", "el": "", "sold": false, "free": false}
+			slots[i] = {"id": pid, "sect": "", "sold": false, "free": false}
 			break
 
 
@@ -380,7 +380,7 @@ func buy(g, idx: int, sh := "counter") -> bool:
 		"dan":
 			bag.append({"id": s.id})
 		"de_tu":
-			g.recruit(s.sect, int(it.pts), s.el, rng) # rng của cửa hàng: không làm lệch bàn quay
+			g.recruit(s.sect, int(it.pts), rng) # rng của cửa hàng: không làm lệch bàn quay
 		_:
 			grant(s.id, s.sect)
 	g.add_log(Txt.t("log.buy", {"item": item_name(it.id), "n": int(p)}))

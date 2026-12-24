@@ -20,7 +20,7 @@ func _process(_delta):
 		u.pos = 4.0
 		var i := 0
 		for type in ["bang_lang","hoa_ho","ngoc_quy","tu_lang","kim_ho"]:
-			var e = b.spawn({"type":type,"el":"Mộc","row":i*0.5},7.0 + i*0.2)
+			var e = b.spawn({"type":type,"row":i*0.5},7.0 + i*0.2)
 			e.hp = 10000.0
 			e.max_hp = e.hp
 			i += 1

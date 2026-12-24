@@ -107,7 +107,6 @@ func test_game() -> void:
 	var u0 = g0.make_unit("kiem")
 	var r := RandomNumberGenerator.new()
 	r.state = st0
-	r.randi_range(0, 4) # linh căn
 	r.randi_range(0, VK.pool("kiem", "luyen_khi").size() - 1) # bị động
 	check(g0.rng.state == r.state, "Rút tuyệt kĩ không làm lệch luồng ngẫu nhiên của bàn quay")
 	check(Actives.pool("kiem").has(u0.tk) and int(u0.tk_up) == 0 and not u0.has("tk_lv"), "Đệ tử mới có tuyệt kĩ thuộc kho môn, chưa Thăng Cấp")
@@ -204,7 +203,6 @@ func arena(specs: Array):
 		for key in u.skills:
 			top = maxi(top, int(u.skills[key]))
 		u.realm = clampi(top - VK.SKILL_BASE_LV, 0, 2)
-		u.el = "Thổ"
 
 		u.tk = s[1]
 		u.pos = float(s[2])
@@ -219,9 +217,9 @@ func arena(specs: Array):
 
 
 
-## Yêu đứng im, không đánh, máu khổng lồ (cùng hành Thổ với đệ tử: không khắc).
+## Yêu đứng im, không đánh, máu khổng lồ.
 func dummy(b, pos: float, row := 1.0, boss := false):
-	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
+	var e = b.spawn({"type": "quy", "row": row}, pos)
 	e.hp = 1e9
 	e.max_hp = 1e9
 	e.dmg = 0.0
@@ -769,7 +767,7 @@ func test_loi() -> void:
 	resolve(b, ev)
 	check(is_equal_approx(lost(e1), 15.0) and is_equal_approx(lost(e2), 10.0) and is_equal_approx(lost(e3), 10.0) and is_equal_approx(lost(e4), 0.0), "3 yêu gần nhất 10 sát thương, yêu đánh xa ×1,5")
 	check(is_equal_approx(float(e2.slow_amt), 0.5) and is_equal_approx(float(e2.slow_t), 2.0), "Chậm 50% trong 2s")
-	check(b.vfx.filter(func(v): return v.kind == "tk_tich_ta").all(func(v): return v.el == "Kim"), "Sét tịch tà luôn sắc Kim")
+	check(b.vfx.filter(func(v): return v.kind == "tk_tich_ta").all(func(v): return v.tone == "vang"), "Sét tịch tà luôn sắc vàng")
 	print("== Lôi Trận")
 	var b2 = arena([["loi", "loi.loi_tran", 2.0, 1.0]])
 	var side = dummy(b2, 2.6, 2.0)

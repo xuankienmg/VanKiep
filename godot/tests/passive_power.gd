@@ -41,7 +41,6 @@ func wins(skill_for: Dictionary, w: int, m: float) -> bool:
 	for i in 4:
 		var u = g.make_unit(SECTS[i])
 		u.skills = skill_for.get(SECTS[i], {})
-		u.el = "Thổ"
 		u.pts = PTS
 		u.realm = Game.realm_for(PTS)
 		u.pos = SPOTS[i][0]
@@ -72,7 +71,7 @@ func _init() -> void:
 		var p: Dictionary = VK.PASSIVES[id]
 		var row := []
 		for lv in [1, 3, 5]:
-			if p.tier == "truc_co_hanh":
+			if p.tier == "truc_co_chung":
 				var acc := 0.0
 				for s in SECTS:
 					acc += team_score({s: {id: lv}})

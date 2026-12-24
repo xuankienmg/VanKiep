@@ -55,7 +55,7 @@ func _initialize():
 		folder = "res://../output/legacy_frames"
 		types = ["lang","ho","quy","thi","nha","vu","lang_vuong","ho_vuong","huyen_quy"]
 	for type in types:
-		view.battle.spawn({"type":type,"el":"Mộc"}, 6.0)
+		view.battle.spawn({"type":type}, 6.0)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	root.add_child(view)
 	view.size = Vector2(1440,810)

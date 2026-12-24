@@ -19,7 +19,7 @@ func next_actor(b):
 	unit.prev_pos = unit.pos
 	unit.max_hp = 100000.0
 	unit.hp = unit.max_hp
-	actor = b.spawn({"type":pending.pop_front(),"el":"Mộc","row":1.0}, 7.0)
+	actor = b.spawn({"type":pending.pop_front(),"row":1.0}, 7.0)
 	actor.hp = 10000.0
 	actor.max_hp = actor.hp
 	actor.s2_t = b.t + 2.7
