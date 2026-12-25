@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Dự án
 
-**Cultivation Slots** — roguelite thủ thành chơi đơn, chủ đề tu tiên, viết bằng **Godot 4.7 / GDScript** (renderer `gl_compatibility`, viewport 1440×810). Toàn bộ tài liệu, comment, chuỗi UI và tên test đều bằng tiếng Việt — giữ nguyên quy ước này khi sửa code.
+**Bagua Defense** — roguelite thủ thành chơi đơn, chủ đề tu tiên, viết bằng **Godot 4.7 / GDScript** (renderer `gl_compatibility`, viewport 1440×810). Toàn bộ tài liệu, comment, chuỗi UI và tên test đều bằng tiếng Việt — giữ nguyên quy ước này khi sửa code.
 
 - `godot/` — dự án Godot (mở bằng `--path godot`). Không có class_name/autoload: các script nạp nhau bằng `preload("res://scripts/...")` và thường đặt alias `VK` (data), `Game`, `Battle`, `Meta`.
 - `van-kiep-dac-ta.md` — đặc tả cơ chế chính; `cay-ky-nang-dac-ta.md` — đặc tả cây kĩ năng meta. **Con số trong đặc tả có thể lệch với code** (vd. đặc tả ghi 8 linh thạch khởi đầu, code/test là 50). Khi lệch, `tests/sim_test.gd` phản ánh luật hiện hành.

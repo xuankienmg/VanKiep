@@ -99,7 +99,7 @@ var meta
 var sfx
 
 
-var logo_font: Font # chữ "Cultivation Slots" (Charm)
+var logo_font: Font # chữ "Bagua Defense" (Charm)
 var serif_font: FontVariation # tiêu đề — xem heading() (Alegreya 700)
 var text_bold: Font # chữ đậm, chữ trên nút (Alegreya Sans Bold)
 var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Alegreya 700)

@@ -1,4 +1,4 @@
-# Cultivation Slots
+# Bagua Defense
 
 Roguelite thủ thành chơi đơn, chủ đề tu tiên. Chiêu mộ đệ tử ngũ hành trên vòng Bát Quái, xếp đội hình trên sân, hợp thành để đột phá cảnh giới và giữ sơn môn qua **30 đợt** yêu thú (boss ở đợt 10/20/30). Giữa các ván, Đạo Vận mở khoá cây kĩ năng truyền thừa.
 

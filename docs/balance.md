@@ -1,4 +1,4 @@
-# Cân bằng Cultivation Slots
+# Cân bằng Bagua Defense
 
 Cập nhật: 2026-12-22 (mốc hiện hành ở cuối mục lịch sử; bảng mục 2 là mốc 2026-12-05). Tài liệu này ghi trạng thái cân bằng hiện hành, các núm chỉnh, công cụ đo và lịch sử các lần chỉnh. Khi số trong đây lệch với code, code (và `tests/sim_test.gd`) là luật hiện hành.
 

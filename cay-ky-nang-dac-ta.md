@@ -1,4 +1,4 @@
-# Cultivation Slots — Tông Môn Truyền Thừa (cây kĩ năng)
+# Bagua Defense — Tông Môn Truyền Thừa (cây kĩ năng)
 
 > 2026-12-24: đã bỏ hệ ngũ hành; các nút liên quan (Căn Cốt, Ngũ Hành Tinh Thông, `element.mult`…) đã đổi hiệu ứng, xem `docs/superpowers/specs/2026-12-24-bo-ngu-hanh-design.md`.
 

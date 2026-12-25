@@ -1,5 +1,5 @@
 extends "res://scripts/ui/ui_admin.gd"
-## Giao diện Cultivation Slots: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
+## Giao diện Bagua Defense: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
 ## Mã từng màn nằm ở scripts/ui/ (chuỗi kế thừa, cùng chung trạng thái); file này chỉ khởi động và nhịp khung.
 
 

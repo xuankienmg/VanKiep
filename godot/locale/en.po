@@ -1,7 +1,7 @@
-# Cultivation Slots: toàn bộ chữ trong game, bản tiếng Anh (gốc: vi.po). Cách sửa và thêm ngôn ngữ: docs/dich.md.
+# Bagua Defense: toàn bộ chữ trong game, bản tiếng Anh (gốc: vi.po). Cách sửa và thêm ngôn ngữ: docs/dich.md.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cultivation Slots\n"
+"Project-Id-Version: Bagua Defense\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4105,7 +4105,7 @@ msgstr "{n} waves · 3 bosses · 1 sect · 7 classes"
 
 #. Màn chính
 msgid "ui.home.title"
-msgstr "Cultivation Slots"
+msgstr "Bagua Defense"
 
 #. Màn chính
 msgid "ui.home.slogan"

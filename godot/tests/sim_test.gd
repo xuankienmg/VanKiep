@@ -3172,7 +3172,7 @@ func test_paths() -> void:
 		var boss := boss_test.spawn(spawn_data,5.0)
 		boss_test.t = 5.0
 		boss_test._trial_tick(boss_test.units,boss_test.enemies)
-		check(boss.ki_next > 5.0,"Cultivation Slots · boss %d" % wave)
+		check(boss.ki_next > 5.0,"Bagua Defense · boss %d" % wave)
 	hard.wave = 10
 	hard.veins = 0
 	hard.finish_wave("lose")
