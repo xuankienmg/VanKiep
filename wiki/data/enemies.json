@@ -327,7 +327,7 @@
     "aspd": 1.2,
     "range": 1.0,
     "speed": 1.4,
-    "desc": "BOSS · Kháng 50% mọi hiệu ứng xấu. Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con cùng hành lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt.",
+    "desc": "BOSS · Kháng 50% mọi hiệu ứng xấu. Vĩ Phong Quét (hồi 5 giây): quét đuôi 160% công lên mọi đệ tử quanh thân (≤ 1,5). Cửu Vĩ Hiệu Lệnh (còn ≤ 50% máu, hồi 6 giây): đứng hú 0,7 giây rồi 9 hồ con lao vào từ cuối sân, mỗi con mang đủ chỉ số Phong Hồ thường cùng đợt.",
     "waves": [
       20
     ],

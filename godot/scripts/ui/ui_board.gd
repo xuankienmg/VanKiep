@@ -16,7 +16,7 @@ func _update_cells() -> void:
 			c.lbl.text = ""
 		else:
 			_set_cell(i, G.grid[i])
-		_set_el(i, _cell_el(i), hit, _hit_col(i) if hit else C_GOLD)
+		_set_rim(i, hit, _hit_col(i) if hit else C_GOLD)
 		_rest_cell(i)
 		c.pc.modulate = Color.WHITE
 		c.glow.modulate = Color(1, 1, 1, 0.5 if hit else 0.0)
@@ -63,10 +63,10 @@ func _start_reel(i: int, from: String, near: bool) -> void:
 	create_tween().set_speed_scale(dial.rate).tween_property(c.lbl, "modulate:a", 0.0, 0.15)
 
 
-## Cung i chốt: hiện kết quả, trượt quá một chút rồi nảy về, viền chớp màu hành.
+## Cung i chốt: hiện kết quả, trượt quá một chút rồi nảy về, viền chớp màu môn.
 func _latch_cell(i: int) -> void:
 	_set_cell(i, roll_info.steps[0].grid[i])
-	_set_el(i, _cell_el(i))
+	_set_rim(i)
 	_rest_cell(i)
 	var c: Dictionary = cells[i]
 	c.lbl.modulate.a = 0.0
@@ -74,16 +74,12 @@ func _latch_cell(i: int) -> void:
 	tw.tween_property(c.lbl, "modulate:a", 1.0, 0.12)
 	tw.tween_method(func(y: float): _nudge_cell(0.104 * c.sz * exp(-y * 13.0) * sin(y * 30.0), i), 0.0, 0.32, 0.32)
 	tw.chain().tween_callback(_nudge_cell.bind(0.0, i))
-	dial.fx.flash(dial.cell_center(i), c.sz / 2.0, _el_col(i))
+	dial.fx.flash(dial.cell_center(i), c.sz / 2.0, _sym_col(roll_info.steps[0].grid[i]))
 
 
-func _el_col(i: int) -> Color:
-	return VK.EL_COLOR.get(_cell_el(i), C_GOLD)
-
-
-## Hành viền của cung i (rỗng khi chưa chiêu mộ lần nào).
-func _cell_el(i: int) -> String:
-	return G.els[i] if G != null and G.els.size() == 9 else ""
+## Màu lúc ký hiệu s chốt vào cung: theo môn, Tạp khí màu bạc.
+func _sym_col(s: String) -> Color:
+	return VK.TONE[VK.sect_tone(s)] if VK.SECT.has(s) else C_TAP
 
 
 ## Màu đường trúng đi qua cung i (theo môn của bàn hiện tại).
@@ -92,10 +88,10 @@ func _hit_col(i: int) -> Color:
 	return SECT_COL.get(s, C_GOLD)
 
 
-## Cung tròn: viền và quầng theo hành el; trúng thì viền dày, sáng theo màu môn.
-func _set_el(i: int, el: String, hit := false, hit_col := C_GOLD) -> void:
+## Cung tròn: viền vàng trầm; trúng thì viền dày, sáng theo màu môn.
+func _set_rim(i: int, hit := false, hit_col := C_GOLD) -> void:
 	var c: Dictionary = cells[i]
-	var ec: Color = VK.EL_COLOR[el] if el != "" else C_GOLD.darkened(0.3)
+	var ec := C_GOLD.darkened(0.3)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.16, 0.1, 0.05, 0.96) if not hit else Color(0.3, 0.19, 0.07, 0.98)
 	if i == Game.CENTER: # trung cung trong suốt: thấy Thái Cực của vòng bên dưới
@@ -155,7 +151,7 @@ func do_spin() -> void:
 		roll_stop.append(0.6 + float(STOP_ORDER.find(i)) * 0.12)
 		roll_done.append(i == locked_idx) # cung đã khoá đứng yên
 		cells[i].glow.modulate = Color(1, 1, 1, 0)
-		_set_el(i, "" if i != locked_idx else _cell_el(i)) # viền trầm lúc cuộn, hiện hành khi chốt
+		_set_rim(i)
 	# Chỉ xét hai ô đã dừng, không nhìn trước kết quả ô cuối.
 	var last := 0 if locked_idx == Game.CENTER else Game.CENTER
 	var near := [] if sfx.quick_spin else _near_pairs(roll_info.steps[0].grid, last)
@@ -168,8 +164,7 @@ func do_spin() -> void:
 		if i != locked_idx:
 			_start_reel(i, before[i] if before.size() == 9 else "", i == last and not near.is_empty())
 	dial.hit_lines = []
-	dial.start_highlight(roll_info.new_units)
-	dial.advance_highlight(float(roll_stop.max()))
+	dial.start_highlight()
 	if locked_idx >= 0:
 		_set_cell(locked_idx, roll_info.steps[0].grid[locked_idx])
 	spin_btn.disabled = true
@@ -178,14 +173,13 @@ func do_spin() -> void:
 
 
 ## Cải vận: rút lại cung đang chọn (reroll_sel; miễn phí, G.reroll_max() lần mỗi đợt): chỉ cung đó cuộn rồi dừng ở ký hiệu mới,
-## các cung khác đứng yên; có ◇ Hoành Chuyển thì hành viền hiện lại khi chốt. Xong thì xét đường + combo như chiêu mộ.
+## các cung khác đứng yên. Xong thì xét đường + combo như chiêu mộ.
 func do_reroll(use_fate := false) -> void:
 	var i: int = reroll_sel
 	if rolling or G == null or i < 0 or bview.battle != null or not G.encounter.is_empty():
 		return
 	var units_before: int = G.units.size()
 	var before: String = G.grid[i]
-	var keep_el: bool = use_fate or not G.mods.get("respin_row", false)
 	if use_fate:
 		if not G.change_fate(i):
 			return
@@ -197,7 +191,7 @@ func do_reroll(use_fate := false) -> void:
 	fate_btn.hide()
 	reroll_sel = -1
 	dial.sel_cell = -1
-	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "still": 8, "keep_el": keep_el}
+	roll_info = {"steps": G.steps.duplicate(true), "new_units": G.units.slice(units_before), "locked": -1, "still": 8}
 	for nu in roll_info.new_units:
 		bview.summon_fx.hide_unit(nu.id)
 	sfx.play("summon_seal")
@@ -214,12 +208,11 @@ func do_reroll(use_fate := false) -> void:
 		roll_stop.append(0.65)
 		roll_done.append(j != i) # chỉ cung được chọn cuộn
 		cells[j].glow.modulate = Color(1, 1, 1, 0)
-		_set_el(j, _cell_el(j) if j != i or keep_el else "")
+		_set_rim(j)
 	dial.begin_spin(0.35)
 	_start_reel(i, before, false)
 	dial.hit_lines = []
-	dial.start_highlight(roll_info.new_units)
-	dial.advance_highlight(float(roll_stop.max()))
+	dial.start_highlight()
 	spin_btn.disabled = true
 	_sync_go()
 	reroll_btn.disabled = true
@@ -265,7 +258,6 @@ func _show_near() -> void:
 func _roll_process(dt: float) -> void:
 	dt *= dial.rate
 	roll_t += dt
-	dial.advance_highlight(float(roll_stop.max()) - roll_t)
 	roll_tick += dt
 	var slow: bool = roll_t >= float(roll_info.get("slow_from", INF))
 	if slow and dial.near_lines.is_empty():
@@ -379,7 +371,7 @@ func _play_cascade() -> void:
 				cell_col[ci] = lc
 		for i in hcells:
 			var cell: Dictionary = cells[i]
-			_set_el(i, _cell_el(i), true, cell_col.get(i, C_GOLD))
+			_set_rim(i, true, cell_col.get(i, C_GOLD))
 			var g: TextureRect = cell.glow
 			var tw := create_tween().set_speed_scale(dial.rate)
 			tw.set_loops(2)
@@ -399,8 +391,7 @@ func _play_cascade() -> void:
 			# mỗi đường trúng ra 1 đệ tử, cùng thứ tự với hits → đệ tử thứ k bay ra từ đường thứ k
 			var line: Array = Game.LINES[hits[mini(k, hits.size() - 1)]]
 			var from: Vector2 = to_field * cells[line[1]].pc.get_global_rect().get_center()
-			dial.flash_el(nu.el) # nút ngũ hành của linh căn vừa ra sáng lên
-			bview.summon_fx.spawn(nu.id, nu.el, float(nu.pos), float(nu.row), from, int(nu.get("q", 0)), dial.rate)
+			bview.summon_fx.spawn(nu.id, VK.sect_tone(nu.sect), float(nu.pos), float(nu.row), from, int(nu.get("q", 0)), dial.rate)
 		# gộp theo môn: "Chiêu mộ 2 Kiếm tu, Lôi phù sư!"
 		var per_sect := {}
 		var order := []
@@ -454,7 +445,6 @@ func _play_cascade() -> void:
 			await _wait(0.7, 1.0)
 			if G != run_g:
 				return
-			dial.flash_el(best.el)
 			if bq == 3:
 				_banner_tween.kill()
 				board_banner.modulate.a = 0.0
@@ -497,7 +487,7 @@ func _play_cascade() -> void:
 		var next_grid: Array = steps[si + 1].grid
 		var src := fall_sources(hcells)
 		for i in 9:
-			_set_el(i, _cell_el(i))
+			_set_rim(i)
 			if src[i] != i:
 				_fly_cell(i, src[i], next_grid[i], pace)
 		get_tree().create_timer(0.34 * pace / dial.rate).timeout.connect(func():
@@ -566,7 +556,7 @@ func _fly_cell(i: int, src: int, s: String, pace: float) -> void:
 		c.tr.modulate.a = 1.0
 		c.tapl.modulate.a = 1.0
 		if born:
-			dial.fx.flash(to, c.sz / 2.0, _el_col(i), 0.7))
+			dial.fx.flash(to, c.sz / 2.0, _sym_col(s), 0.7))
 	tw.tween_property(c.lbl, "modulate:a", 1.0, 0.1 * pace)
 
 
@@ -580,9 +570,14 @@ func _banner(text: String, col: Color, fs: int, centered := true) -> void:
 	board_banner.add_theme_font_size_override("font_size", fs)
 	board_banner.add_theme_color_override("font_color", col)
 	var gr := field_wrap.get_global_rect() if centered else board_grid.get_global_rect()
+	if centered: # chỉ dùng phần sân bên trái khung phải
+		gr.size.x = clampf(bview.tip_right, gr.size.x * 0.3, gr.size.x)
 	board_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	board_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	board_banner.size = Vector2(gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0), 48)
+	# vừa khít chữ, quá bề ngang cho phép thì xuống dòng
+	var room := gr.size.x * 0.92 if centered else maxf(340.0, gr.size.x + 60.0)
+	var need: float = board_banner.get_theme_font("font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 40.0
+	board_banner.size = Vector2(minf(room, need), 48)
 	board_banner.size.y = maxf(48.0, board_banner.get_minimum_size().y)
 	board_banner.pivot_offset = board_banner.size * 0.5
 	board_banner.global_position = gr.get_center() - board_banner.pivot_offset

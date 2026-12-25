@@ -298,11 +298,11 @@
   },
   {
     "id": "ngu_hanh_chau",
-    "name": "Ngũ Hành Châu",
+    "name": "Phá Thế Châu",
     "kind": "Cổ vật",
     "rarity": "Linh khí",
     "price": 12.0,
-    "desc": "Đánh yêu bị hành của đệ tử khắc: gây thêm 12% sát thương.",
+    "desc": "Gây thêm 12% sát thương lên yêu còn trên 80% máu.",
     "icon": "img/items/ngu_hanh_chau.png"
   },
   {
@@ -401,7 +401,7 @@
     "kind": "Cổ vật",
     "rarity": "Thần khí",
     "price": 24.0,
-    "desc": "Đội ra trận có đủ 5 hành: cả đội tăng 15% công và máu tối đa.",
+    "desc": "Đội ra trận có đủ 4 môn khác nhau: cả đội tăng 15% công và máu tối đa.",
     "icon": "img/items/thai_cuc_do.png"
   },
   {

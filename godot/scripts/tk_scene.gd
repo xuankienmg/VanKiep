@@ -109,7 +109,7 @@ var view = null
 var id := ""
 var a: Dictionary = {}
 var u = null # đệ tử ra chiêu (dict trận)
-var el := "Kim"
+var tone := "vang"
 var col := Color.WHITE
 var pw := 1.0
 var serial := 0
@@ -152,8 +152,8 @@ func _init(v, cast_u, skill: String, cast_vfx: Array, n: int, held_keys: Diction
 	id = skill
 	serial = n
 	a = VK.ACTIVES[id]
-	el = String(u.el)
-	col = VK.EL_COLOR.get(el, Color.WHITE)
+	tone = VK.sect_tone(String(u.sect))
+	col = VK.TONE.get(tone, Color.WHITE)
 	pw = Actives.power(int(u.get("tk_lv", 1)))
 	vfxs = cast_vfx
 	var tm: Dictionary = TIMING.get(id, {})
@@ -485,7 +485,7 @@ func _draw_ring(f: Dictionary, _age: float, k: float) -> void:
 		c.draw_polyline(pts, Color(1, 1, 1, al * 0.8), maxf(1.0, w * 0.35), true)
 
 
-## Sheet hoạt hình: key "tk2:<tên>" (assets/fx/tk2) hoặc "px:<prefix>:<kind>:<hành>" (pixelfx). o: x, y | follow (+fy
+## Sheet hoạt hình: key "tk2:<tên>" (assets/fx/tk2) hoặc "px:<prefix>:<kind>:<màu>" (pixelfx). o: x, y | follow (+fy
 ## "top"/"chest"/"feet", fyo), scale (× px sheet, đã gồm K), sx, sy, anchor ("c"/"b"/"p"), alpha, tint (Color), glow,
 ## add, hold, loop [a, b], slow, rot, x2/y2 (kéo giãn từ x,y tới x2,y2; h = cao, over, back), z, row (z mid).
 func sheet(key: String, o: Dictionary) -> void:
@@ -708,7 +708,7 @@ func draw_pass(canvas: CanvasItem, pass_name: String) -> void:
 			"ui": ok = z == "ui"
 		if ok:
 			f.draw.call(f, float(f.age), clampf(float(f.age) / float(f.life), 0.0, 1.0))
-	if pass_name == "add": # người đang vận công: quầng màu hành quanh thân
+	if pass_name == "add": # người đang vận công: quầng màu quanh thân
 		for key in looks:
 			var lk: Dictionary = looks[key].call(t)
 			if float(lk.get("glow", 0.0)) > 0.01 and look_ents.has(key):

@@ -26,7 +26,7 @@ func check(cond: bool, name: String) -> void:
 
 
 ## Trận chỉ có 1 boss (hàng đợi trống) ở đợt w; đệ tử khởi đầu không đánh và không chết để đo chiêu boss.
-func boss_battle(w: int, type: String, el: String) -> Array:
+func boss_battle(w: int, type: String) -> Array:
 	var g = Game.new(70 + w)
 	g.wave = w
 	g.veins = 99
@@ -36,7 +36,7 @@ func boss_battle(w: int, type: String, el: String) -> Array:
 		u.dmg = 0.0
 		u.hp = 1e9
 		u.max_hp = 1e9
-	var e = b.spawn({"type": type, "el": el, "row": 1.0}, 10.0)
+	var e = b.spawn({"type": type, "row": 1.0}, 10.0)
 	return [b, e]
 
 
@@ -154,7 +154,7 @@ func test_30_dot_boss() -> void:
 	check(VK.boss_waves() == [10, 20, 30], "boss_waves() = [10, 20, 30]")
 	var cpw: float = VK.COUNT_PER_WAVE
 	VK.COUNT_PER_WAVE = 0.12
-	check(VK.group_count(["lang", "Mộc", 3], 1) == 3 and VK.group_count(["lang", "Mộc", 3], 11) == 7 and VK.group_count(["lang_vuong", "Mộc", 1], 10) == 1, "Số yêu tăng theo đợt (COUNT_PER_WAVE), boss vẫn 1")
+	check(VK.group_count(["lang", 3], 1) == 3 and VK.group_count(["lang", 3], 11) == 7 and VK.group_count(["lang_vuong", 1], 10) == 1, "Số yêu tăng theo đợt (COUNT_PER_WAVE), boss vẫn 1")
 	VK.COUNT_PER_WAVE = cpw
 	check(VK.enemy_tex("lang") == VK.ENEMY.lang.tex, "Yêu thường dùng sprite của mình")
 	for species in VK.ENEMY:
@@ -192,16 +192,16 @@ func test_30_dot_boss() -> void:
 	check(inc_ok, "wave_scale tăng ngặt theo đợt")
 	var ga = Game.new(60)
 	ga.wave = 1
-	var ea = ga.begin_battle().spawn({"type": "lang", "el": "Mộc"}, 10.0)
+	var ea = ga.begin_battle().spawn({"type": "lang"}, 10.0)
 	var gb = Game.new(60)
 	gb.wave = 20
-	var eb = gb.begin_battle().spawn({"type": "lang", "el": "Mộc"}, 10.0)
+	var eb = gb.begin_battle().spawn({"type": "lang"}, 10.0)
 	check(eb.max_hp > ea.max_hp and eb.dmg > ea.dmg, "Yêu lang đợt 20 máu & công lớn hơn đợt 1")
 	check(is_equal_approx(eb.max_hp, ea.max_hp * VK.wave_scale(20).x), "Máu yêu nhân wave_scale")
 
 	# Chiêu 2 của cả ba boss: lần đầu sau S2_FIRST, hồi cd, mạnh = mult × đánh thường, trúng đúng vùng
-	for spec in [["lang_vuong", 10, "Mộc"], ["ho_vuong", 20, "Hỏa"], ["huyen_quy", 30, "Thổ"]]:
-		var r2: Array = boss_battle(spec[1], spec[0], spec[2])
+	for spec in [["lang_vuong", 10], ["ho_vuong", 20], ["huyen_quy", 30]]:
+		var r2: Array = boss_battle(spec[1], spec[0])
 		var b2 = r2[0]
 		var e2 = r2[1]
 		var s2: Dictionary = Battle.S2[e2.s2]
@@ -249,7 +249,7 @@ func test_30_dot_boss() -> void:
 			check(not s2_loss.is_empty() and s2_loss[-1][1] > 0.0 and is_equal_approx(s2_loss[-1][2], 0.0), "%s: khi đã áp sát, trúng cả người đứng sát, không trúng người ở xa" % nm)
 
 	# Huyền Quy — Địa Chấn: tụ lực (đứng yên) rồi mới ra đòn; không trúng người sau lưng boss
-	var rq: Array = boss_battle(30, "huyen_quy", "Thổ")
+	var rq: Array = boss_battle(30, "huyen_quy")
 	var bq = rq[0]
 	var eq = rq[1]
 	while bq.units.size() < 2:
@@ -291,7 +291,7 @@ func test_30_dot_boss() -> void:
 	check(lossq.size() == 2 and lossq[0] > 0.0 and is_equal_approx(lossq[1], 0.0), "Địa Chấn: trúng người phía trước, không trúng người sau lưng boss")
 
 	# Lang Vương — Huyết Lang Quang (chùm sáng AOE)
-	var r: Array = boss_battle(10, "lang_vuong", "Mộc")
+	var r: Array = boss_battle(10, "lang_vuong")
 	var b = r[0]
 	var e = r[1]
 	check(e.beam and not b.beam_busy(e), "Lang Vương có Huyết Lang Quang, lúc ra chưa tụ khí")
@@ -345,6 +345,7 @@ func test_30_dot_boss() -> void:
 	# Yêu giữ khoảng với đệ tử (không đứng chồng che hình), vẫn đánh được; đệ tử vẫn với tới boss to
 	var gg = Game.new(91)
 	gg.wave = 3
+	gg.units[0].skills = {} # không bị động hồi máu / khiên: chỉ đo yêu có với tới không
 	var bb = gg.begin_battle()
 	bb.q.clear()
 	var u0 = bb.units[0]
@@ -355,7 +356,7 @@ func test_30_dot_boss() -> void:
 		x.shield = 0.0
 	var ws: Array = []
 	for k in 6:
-		ws.append(bb.spawn({"type": "lang", "el": "Mộc", "row": float(k % 3)}, minf(10.0, float(u0.pos) + 2.0 + 0.3 * k)))
+		ws.append(bb.spawn({"type": "lang", "row": float(k % 3)}, minf(10.0, float(u0.pos) + 2.0 + 0.3 * k)))
 	var gap_ok := true
 	for i in 80:
 		bb.step()
@@ -365,7 +366,7 @@ func test_30_dot_boss() -> void:
 					gap_ok = false
 	check(gap_ok, "Yêu không đứng chồng lên đệ tử (giữ khoảng %.2f theo màn)" % Battle.UNIT_GAP)
 	check(u0.hp < 1e9, "Yêu giữ khoảng vẫn với tới và đánh được đệ tử")
-	r = boss_battle(10, "lang_vuong", "Mộc")
+	r = boss_battle(10, "lang_vuong")
 	b = r[0]
 	e = r[1]
 	b.units[0].dmg = 5.0
@@ -377,7 +378,7 @@ func test_30_dot_boss() -> void:
 	check(Vector2(e.pos - bu0.pos, (e.row - bu0.row) * Battle.GAP_DEPTH_K).length() >= Battle.eff_gap(e) - 0.01, "Boss không đứng đè lên đệ tử (giữ %.2f)" % Battle.eff_gap(e))
 
 	# Hồ Vương — triệu Phong hồ
-	r = boss_battle(20, "ho_vuong", "Hỏa")
+	r = boss_battle(20, "ho_vuong")
 	b = r[0]
 	e = r[1]
 	var times: Array = []
@@ -404,7 +405,7 @@ func test_30_dot_boss() -> void:
 	check(times.size() == 3 and is_equal_approx(times[0][0], tw) and is_equal_approx(times[1][0], tw + Battle.SUMMON_EVERY) and is_equal_approx(times[2][0], tw + 2.0 * Battle.SUMMON_EVERY), "Cửu Vĩ Hiệu Lệnh: ≤ 50%% máu hú ngay, %.1f s sau hồ con ra, rồi mỗi %.0f s: %s" % [Battle.HOWL_WINDUP, Battle.SUMMON_EVERY, str(times)])
 	check(new_pos.size() == 27 and new_pos.all(func(x): return is_equal_approx(x, Battle.SUMMON_POS)), "Cửu Vĩ Hiệu Lệnh: hồ con lao vào từ cuối sân (vị trí %.0f)" % Battle.SUMMON_POS)
 	var foxes2: Array = b.enemies.filter(func(x): return x.type == "ho")
-	check(foxes2.all(func(x): return x.el == "Hỏa") and [0.0, 1.0, 2.0].all(func(row): return new_rows.count(row) == 9), "Hồ con cùng hành boss, chia đều ba hàng")
+	check([0.0, 1.0, 2.0].all(func(row): return new_rows.count(row) == 9), "Hồ con chia đều ba hàng")
 	var normal: Vector2 = Battle.enemy_stats("ho", b.g.wave, b.g.surge)
 	var sm: float = Battle.SUMMON_MULT
 	check(foxes2.all(func(x): return is_equal_approx(x.max_hp, normal.x * sm) and is_equal_approx(x.dmg, normal.y * sm) and is_equal_approx(x.sp, VK.ENEMY.ho.sp * sm) and is_equal_approx(x.aspd, VK.ENEMY.ho.aspd * sm) and is_equal_approx(x.range, VK.ENEMY.ho.range * sm)), "Hồ con có SUMMON_MULT (×%.2f) chỉ số Phong Hồ cùng đợt" % sm)
@@ -413,11 +414,11 @@ func test_30_dot_boss() -> void:
 	check(b.veins_lost == VK.BOSS_LOSS + alive_fox, "Thua trận: boss 5 máu, mỗi hồ được triệu còn sống 1 máu")
 
 	# Huyền Quy — Huyền Giáp
-	r = boss_battle(30, "huyen_quy", "Thổ")
+	r = boss_battle(30, "huyen_quy")
 	b = r[0]
 	e = r[1]
 	var src = b.units[0]
-	var full_d: float = 10.0 * VK.mult(src.el, e.el)
+	var full_d: float = 10.0
 	e.hp = e.max_hp * 0.8
 	var h0: float = e.hp
 	b.hit(src, e, 10.0)
@@ -521,15 +522,15 @@ func test_relics() -> void:
 	check(g.shop.use_pill(g, 0) and g.shop.active[0].left == 2 and is_equal_approx(g.shop.eff("atk_pct"), 48.0), "Đan Đạo: +10% hiệu lực và thêm một trận")
 	g = Game.new(719)
 	r = g.shop.relics
-	var u = g.recruit("kiem", 1, "Kim")
+	var u = g.recruit("kiem", 1)
 	var hp: float = g.u_max_hp(u)
 	var atk: float = g.u_dmg(u)
 	r.add("thai_cuc_do")
-	check(g.u_max_hp(u) == hp, "Chưa đủ năm hành")
-	for el in VK.ELS:
-		if el != "Kim":
-			g.recruit("kiem", 1, el)
-	check(is_equal_approx(g.u_max_hp(u), hp * 1.15), "Đủ năm hành tăng máu")
+	for s in ["the", "loi", "loi"]:
+		g.recruit(s)
+	check(g.u_max_hp(u) == hp and g.u_dmg(u) == atk, "Thái Cực Đồ: 4 người nhưng mới 3 môn thì chưa có tác dụng")
+	g.recruit("dan")
+	check(is_equal_approx(g.u_max_hp(u), hp * 1.15) and is_equal_approx(g.u_dmg(u), atk * 1.15), "Thái Cực Đồ: đủ 4 môn tăng 15% công và máu")
 	g = Game.new(720)
 	r = g.shop.relics
 	u = g.recruit("kiem")
@@ -573,20 +574,74 @@ func test_relics() -> void:
 	test_relic_battle()
 
 
+## Nút cây và cổ vật thay phần ngũ hành (spec 2026-12-24-bo-ngu-hanh).
+func test_thay_ngu_hanh() -> void:
+	print("== Hiệu ứng thay ngũ hành")
+	var tree := Meta.new("")
+	for spec in [["tc.xoay_hang", "reroll_no_tap", true], ["hoa.ngu_hanh_tinh_thong", "dmg_add", 0.02], ["hoa.phan_thien", "kill_burst", 6.0],
+			["moc.can_cot", "starter_quality", true], ["tm.doi_linh_can", "wash_roll", true], ["tp.elements", "four_sects", true]]:
+		var tm: Dictionary = TreeEffects.mods(tree.tree, [spec[0]])
+		check(tm.get(spec[1]) == spec[2], "Nút %s → %s" % [spec[0], spec[1]])
+		check(tm.get(spec[1]) != TreeEffects.mods(tree.tree, []).get(spec[1]), "Chưa mở %s thì không có %s" % [spec[0], spec[1]])
+	var lost := func(mods: Dictionary, relics: Array, hp: float) -> float:
+		var g = Game.new(724, mods)
+		g.units.clear()
+		g.recruit("kiem")
+		for id in relics:
+			g.shop.relics.add(id)
+		var b = g.begin_battle()
+		b.q.clear()
+		var e = b.spawn({"type": "quy", "row": 1.0}, 9.0)
+		e.max_hp = 1000.0
+		e.hp = hp
+		b.units[0].skills = {}
+		b.hit(b.units[0], e, 10.0, false, 0)
+		return hp - e.hp
+	check(is_equal_approx(lost.call({}, [], 1000.0), 10.0), "Không nút, không cổ vật: đúng 10")
+	check(is_equal_approx(lost.call({"dmg_add": 0.02}, [], 500.0), 10.2), "Công Pháp Tinh Thông: +2% sát thương")
+	check(is_equal_approx(lost.call({}, ["ngu_hanh_chau"], 810.0), 11.2), "Phá Thế Châu: yêu 81% máu nhận ×1,12")
+	check(is_equal_approx(lost.call({}, ["ngu_hanh_chau"], 800.0), 10.0), "Phá Thế Châu: yêu 80% máu nhận ×1")
+	var pair: Dictionary = Relics.pairs().luan_chuyen
+	check(is_equal_approx(lost.call({}, [pair.a, pair.b], 810.0), 12.0), "Thái Cực Luân Chuyển: có cặp thì ×1,20")
+	# Phần Thiên: chỉ con thứ 4 nổ, chỉ trong 1 ô, nạn nhân nổ tiếp ở bước sau
+	var g = Game.new(725, {"kill_burst": 6.0})
+	g.units.clear()
+	g.recruit("kiem")
+	var b = g.begin_battle()
+	b.q.clear()
+	b.units[0].dmg = 0.0
+	b.units[0].skills = {}
+	b.units[0].erase("tk")
+	var near = b.spawn({"type": "quy", "row": 1.0}, 9.0)
+	var far = b.spawn({"type": "quy", "row": 1.0}, 6.0)
+	for e in [near, far]:
+		e.max_hp = 100.0
+		e.hp = 100.0
+		e.sp = 0.0
+	for i in 4:
+		var v = b.spawn({"type": "lang", "row": 1.0}, 9.0)
+		v.sp = 0.0
+		v.hp = 0.0
+		b.step()
+		check(is_equal_approx(near.hp, 94.0 if i == 3 else 100.0), "Phần Thiên: hạ con thứ %d" % (i + 1))
+	check(is_equal_approx(far.hp, 100.0), "Phần Thiên: yêu cách hơn 1 ô không mất máu")
+
+
 func test_relic_battle() -> void:
 	var g = Game.new(722)
-	g.recruit("loi", 1, "Kim")
+	g.recruit("loi", 1)
 	for id in ["ngu_hanh_chau", "cuu_thien_thap", "pha_quan_kiem", "huyet_ngoc_boi", "thien_loi_chung", "loi_an", "tinh_tam_huong", "hon_don_chung", "ho_son_dai_tran"]:
 		g.shop.relics.add(id)
 	var b = g.begin_battle()
 	b.q.clear()
 	var u = b.units[0]
-	var e = b.spawn({"type":"lang_vuong", "el":"Mộc", "row":1.0}, 10.0)
+	var e = b.spawn({"type":"lang_vuong", "row":1.0}, 10.0)
+	e.max_hp = 1000.0
 	e.hp = 1000.0
 	u.hp = 5.0
-	var dmg := 10.0 * 1.3 * 1.12 * 1.2
+	var dmg := 10.0 * 1.12 * 1.2
 	b.hit(u, e, 10.0, false, 0)
-	check(is_equal_approx(e.hp, 1000.0 - dmg * 1.12) and u.hp == 5.0, "Tuyệt kĩ khắc hành lên boss không hút máu")
+	check(is_equal_approx(e.hp, 1000.0 - dmg * 1.12) and u.hp == 5.0, "Tuyệt kĩ lên boss không hút máu")
 	var prev: float = e.hp
 	b.hit(u, e, 10.0, false, -1, true)
 	b.hit(u, e, 10.0, false, -1, true)
@@ -604,7 +659,7 @@ func test_relic_battle() -> void:
 	g.shop.relics.add("hon_don_chung")
 	b = g.begin_battle()
 	u = b.units[0]
-	e = b.spawn({"type":"lang", "el":"Mộc", "row":1.0}, 10.0)
+	e = b.spawn({"type":"lang", "row":1.0}, 10.0)
 	check(is_equal_approx(b._unit_take(e, u, 10), 9.0), "Thiết Kỳ Lân giảm sát thương")
 	u.hp = 0.0
 	b.step()
@@ -615,11 +670,14 @@ func test_relic_battle() -> void:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân luôn ghé; tỉ lệ vắng mặt có bài riêng ("Thương nhân vắng mặt")
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	test_relics()
+	test_thay_ngu_hanh()
 	print("== Khởi đầu")
 	var g0 = Game.new(1)
 	check(g0.units.is_empty() and g0.stones == 50 and g0.veins == 10, "Ván mới: không đệ tử, 50 linh thạch, 10 máu")
@@ -628,10 +686,22 @@ func _init() -> void:
 	check(g0.stones == 40 and g0.spin_cost() == 15, "Mỗi lần chiêu mộ giá +5")
 	Game.STARTER_UNIT = true # các test dưới dùng Thể tu khởi đầu (units[0])
 
-	print("== Ngũ hành")
-	check(is_equal_approx(VK.mult("Kim", "Mộc"), 1.3), "Kim đánh Mộc ×1,3")
-	check(is_equal_approx(VK.mult("Mộc", "Kim"), 0.8), "Mộc đánh Kim ×0,8")
-	check(is_equal_approx(VK.mult("Kim", "Thủy"), 1.0), "Kim đánh Thủy ×1")
+	print("== Sát thương không còn khắc chế")
+	# Không còn khắc chế: đòn của yêu loài nào lên đệ tử môn nào cũng đúng công gốc
+	for type in ["lang", "hoa_ho", "quy"]:
+		for sect in ["kiem", "loi", "dan"]:
+			var gm := Game.new(7)
+			gm.recruit(sect)
+			var bm = gm.begin_battle()
+			var em = bm.spawn({"type": type, "row": 1.0}, 9.0)
+			var um = bm.units[-1]
+			um.max_hp = 1000.0
+			um.hp = 1000.0
+			um.shield = 0.0
+			um.dr_base = 0.0
+			um.skills = {}
+			bm.hit(em, um, 10.0)
+			check(is_equal_approx(um.hp, 990.0), "%s đánh %s đúng 10 sát thương" % [type, sect])
 
 	print("== Xếp quân tự do")
 	var g = Game.new(7)
@@ -773,26 +843,26 @@ func _init() -> void:
 	check(not mt0.mods().has("roster_cap"), "Modifier không còn roster_cap")
 	print("== Hiệu ứng triệu hồi")
 	for k in ["kim", "moc", "thuy", "hoa", "tho"]:
-		check(ResourceLoader.exists("res://assets/fx/summon_%s.png" % k) and FileAccess.file_exists("res://assets/fx/summon_%s.json" % k), "Có sprite sheet triệu hồi linh căn " + k)
+		check(ResourceLoader.exists("res://assets/fx/summon_%s.png" % k) and FileAccess.file_exists("res://assets/fx/summon_%s.json" % k), "Có sprite sheet triệu hồi màu " + k)
 	check(FileAccess.file_exists("res://assets/fx/LICENSE-pixelfx.txt"), "Kèm giấy phép MIT của pixelfx")
 	var SummonFx = load("res://scripts/summon_fx.gd")
-	var shq: Dictionary = SummonFx.sheet("Thủy")
+	var shq: Dictionary = SummonFx.sheet("lam")
 	check(shq.get("frames", 0) == 118 and shq.get("cols", 0) == 12 and shq.get("fw", 0) == 200, "Đọc được khung hình sprite sheet pixelfx")
 	var sfx_t = SummonFx.new()
 	sfx_t.hide_unit(7)
 	check(sfx_t.reveal(7) == 0.0 and sfx_t.reveal(8) == 1.0, "Đệ tử chờ triệu hồi bị ẩn, người khác hiện bình thường")
-	sfx_t.spawn(7, "Kim", 2.0, 1.0, Vector2.ZERO)
+	sfx_t.spawn(7, "vang", 2.0, 1.0, Vector2.ZERO)
 	sfx_t.items[0].t = 0.2
 	check(sfx_t.reveal(7) == 0.0, "Lúc đốm sáng còn bay: chưa hiện")
 	sfx_t.items[0].t = 0.4 + 1.0
 	check(is_equal_approx(sfx_t.reveal(7), 1.0), "Khi cột sáng lên đỉnh: hiện đủ")
-	check(sfx_t.duration("Kim") > 2.0 and sfx_t.duration("Kim") < 2.6, "Hiệu ứng dài khoảng 2 giây (phát ×2)")
+	check(sfx_t.duration("vang") > 2.0 and sfx_t.duration("vang") < 2.6, "Hiệu ứng dài khoảng 2 giây (phát ×2)")
 	sfx_t.view = load("res://scripts/battle_view.gd").new()
 	sfx_t._ready()
 	sfx_t._update_sky()
 	check(not sfx_t.sky.visible, "Phẩm thường không đổi bầu trời")
 	for grade in [2, 3]:
-		sfx_t.spawn(10 + grade, "Kim", 2.0, 1.0, Vector2.ZERO, grade)
+		sfx_t.spawn(10 + grade, "vang", 2.0, 1.0, Vector2.ZERO, grade)
 		sfx_t._update_sky()
 		check(sfx_t.sky.visible and sfx_t.sky.material.get_shader_parameter("solar") == (grade == 3), "Tự hiện trăng tím hoặc nhật thực theo phẩm %d" % grade)
 	sfx_t.view.free()
@@ -865,7 +935,7 @@ func _init() -> void:
 	gl1.units.clear() # trận không có đệ tử
 	var bl1 = gl1.begin_battle()
 	bl1.run_to_end()
-	var n_lang10: int = VK.group_count(["lang", "Mộc", 3], 10) + VK.group_count(["ho", "Mộc", 3], 10) # 3 lang + 3 hồ × hệ số số yêu đợt 10
+	var n_lang10: int = VK.group_count(["lang", 3], 10) + VK.group_count(["ho", 3], 10) # 3 lang + 3 hồ × hệ số số yêu đợt 10
 	check(bl1.veins_lost == VK.BOSS_LOSS + n_lang10, "Boss (Lang Vương) tính 5 máu, %d yêu thường mỗi con 1" % n_lang10)
 	gl1.finish_wave("lose")
 	check(gl1.phase == "end" and gl1.result == "lose", "Thua đợt boss mà hết máu là thua ván")
@@ -1063,14 +1133,14 @@ func _init() -> void:
 	var gs1 = Game.new(70)
 	gs1.units.clear()
 	var sh = Shop.new(70)
-	sh.slots = [{"id": "kiem_y_phu", "sect": "", "el": "", "sold": false}, {"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false}, {"id": "de_tu_tu_vi_3", "sect": "loi", "el": "Thủy", "sold": false}, {"id": "cuong_phong_phu", "sect": "", "el": "", "sold": false}]
+	sh.slots = [{"id": "kiem_y_phu", "sect": "", "sold": false}, {"id": "hoi_linh_dan", "sect": "", "sold": false}, {"id": "de_tu_tu_vi_3", "sect": "loi", "sold": false}, {"id": "cuong_phong_phu", "sect": "", "sold": false}]
 	gs1.stones = 20
 	check(sh.buy(gs1, 0) and gs1.stones == 13 and sh.slots[0].sold, "Mua trừ đúng linh thạch, ô đánh dấu đã bán")
 	check(not sh.buy(gs1, 0), "Ô đã bán không mua lại được")
 	check(not sh.buy(gs1, 2), "Thiếu linh thạch không mua được")
 	check(is_equal_approx(sh.eff("aspd_pct", "kiem"), 10.0) and is_equal_approx(sh.eff("aspd_pct", "the"), 0.0), "Bùa theo môn chỉ cộng cho môn đó")
 	gs1.stones = 100
-	check(sh.buy(gs1, 2) and gs1.units.size() == 1 and gs1.units[0].sect == "loi" and gs1.units[0].el == "Thủy" and int(gs1.units[0].pts) == 3, "Mua đệ tử: đúng môn, linh căn, tu vi, ra sân")
+	check(sh.buy(gs1, 2) and gs1.units.size() == 1 and gs1.units[0].sect == "loi" and int(gs1.units[0].pts) == 3, "Mua đệ tử: đúng môn, tu vi, ra sân")
 	check(sh.buy(gs1, 1) and sh.bag.size() == 1, "Đan dược vào túi")
 	sh.bag = [{"id": "hoi_linh_dan"}, {"id": "hoi_linh_dan"}, {"id": "hoi_linh_dan"}]
 	sh.slots[1].sold = false
@@ -1134,6 +1204,38 @@ func _init() -> void:
 	var keep_merch := JSON.stringify(smw.merch)
 	smw.restock()
 	check(JSON.stringify(smw.merch) == keep_merch, "Đánh lại cùng đợt: kệ thương nhân giữ nguyên")
+	# Thương nhân vắng mặt: MERCHANT_SKIP ở đợt lẽ ra ghé
+	Shop.MERCHANT_SKIP = 0.3
+	var came := 0
+	var stable := true
+	var off_wave := false
+	for sd in 100:
+		var sk = Shop.new(sd)
+		for w in range(1, Game.WAVE_COUNT + 1):
+			sk.wave = w
+			sk.restock()
+			var here: bool = not sk.merch.is_empty()
+			off_wave = off_wave or (here and not Shop.is_merchant_wave(w))
+			came += int(here)
+			sk.restock() # đánh lại cùng đợt
+			stable = stable and here == not sk.merch.is_empty()
+	check(came > 620 and came < 780, "Thương nhân vắng khoảng 30%% số lần (ghé %d/1000)" % came)
+	check(stable, "Đánh lại cùng đợt: thương nhân vắng vẫn vắng, có vẫn có")
+	check(not off_wave, "Thương nhân chỉ ghé ở đợt chia hết MERCHANT_EVERY")
+	Shop.MERCHANT_SKIP = 0.0
+	var skh = Shop.new(9, {"shop_hold": true})
+	skh.wave = Shop.MERCHANT_EVERY
+	skh.restock()
+	var skh_id: String = skh.merch[2].id
+	skh.toggle_hold(2)
+	Shop.MERCHANT_SKIP = 1.0
+	skh.wave = Shop.MERCHANT_EVERY * 2
+	skh.restock()
+	check(skh.merch.is_empty() and skh.merch_keep.get("id", "") == skh_id, "Thương nhân vắng: món Ký Gửi chờ tiếp")
+	Shop.MERCHANT_SKIP = 0.0
+	skh.wave = Shop.MERCHANT_EVERY * 3
+	skh.restock()
+	check(skh.merch[0].id == skh_id, "Thương nhân ghé lại: trả món Ký Gửi")
 	var sx = Shop.new(9)
 	sx.grant("kiem_y_phu")
 	var never := true
@@ -1207,7 +1309,7 @@ func _init() -> void:
 	var gna = Game.new(5)
 	var gnb = Game.new(5)
 	gnb.stones = 999
-	gnb.shop.slots = [{"id": "de_tu_luyen_khi", "sect": "kiem", "el": "Hỏa", "sold": false}]
+	gnb.shop.slots = [{"id": "de_tu_luyen_khi", "sect": "kiem", "sold": false}]
 	gnb.shop.buy(gnb, 0)
 	gna.stones = 999
 	gna.spin()
@@ -1236,12 +1338,12 @@ func _init() -> void:
 
 	# Giá gốc, không nhân theo đợt; cổ vật chịu thuế sưu tầm
 	var spk = Shop.new(300)
-	spk.slots = [{"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false, "free": false}]
+	spk.slots = [{"id": "hoi_linh_dan", "sect": "", "sold": false, "free": false}]
 	spk.wave = 25
 	check(spk.price(0) == 3, "Giá đan = giá gốc ở mọi đợt")
 	spk.refreshes = 0
 	check(spk.refresh_cost() == Shop.REFRESH_BASE, "Giá làm mới gốc")
-	spk.merch = [{"id": "huyen_thiet_lenh", "sect": "", "el": "", "sold": false, "free": false}]
+	spk.merch = [{"id": "huyen_thiet_lenh", "sect": "", "sold": false, "free": false}]
 	check(spk.price(0, "merch") == 10, "Cổ vật giá gốc khi chưa có cổ vật nào")
 	spk.relics.add("kiem_y_phu")
 	spk.relics.add("loi_an")
@@ -1472,7 +1574,7 @@ func _init() -> void:
 	var bk = gk.begin_battle()
 	check(not bk.units[0].has("sh") and not bk.units[0].has("dr") and not bk.units[0].has("armor"), "Không lá chắn, không giảm %, không thủ")
 	var hp_k: float = bk.units[0].hp
-	bk.hit({"el": bk.units[0].el, "is_unit": false}, bk.units[0], 8.0)
+	bk.hit({"tone": "dat", "is_unit": false}, bk.units[0], 8.0)
 	check(is_equal_approx(hp_k - bk.units[0].hp, 8.0), "Nhận đủ sát thương (không còn thủ)")
 	var gh = Game.new(17)
 	var dn = gh.recruit("dan")
@@ -1497,8 +1599,8 @@ func _init() -> void:
 	var protected_game := Game.new(16, {"start_shield":true})
 	var protected_unit = Battle.new(protected_game).units[0]
 	check(is_equal_approx(protected_unit.shield,protected_unit.max_hp*0.05), "Tông Môn Hộ Thể thêm khiên 5%")
-	var gcc = Game.new(14, {"choose_starter_el": true})
-	check(VK.KHAC[gcc.units[0].el] == VK.wave_els(1)[0], "Căn Cốt: Thể tu khởi đầu khắc yêu đợt 1 (khi bật STARTER_UNIT)")
+	var gcc = Game.new(14, {"starter_quality": true})
+	check(int(gcc.units[0].q) == 1, "Thiên Phú: Thể tu khởi đầu đạt Nội môn (khi bật STARTER_UNIT)")
 	check(not g5.has_method("boi_linh_mach") and g5.stones == st5, "Không còn Bồi linh mạch")
 	check(Game.new(18).veins == 10, "Máu khởi đầu 10")
 	check(g5.qi_need() == 2, "Khí vận cần 2 lần trượt")
@@ -1539,49 +1641,30 @@ func _init() -> void:
 	check(Game.LINES[10][1] == 6, "Cung tròn quanh ô góc: phần tử giữa là ô góc")
 	check(gl.line_hits(["tap", "tap", "tap", "the", "kiem", "loi", "dan", "the", "kiem"]).is_empty(), "Tạp khí không bao giờ trúng")
 	check(Game.line_cells([0, 3]) == [0, 1, 2, 3, 6], "Ô của hàng trên + cột trái (ô góc tính một lần)")
-	print("== Vòng Bát Quái: trung cung có thể ra Tạp khí, linh căn theo viền")
+	print("== Vòng Bát Quái: trung cung có thể ra Tạp khí, tất định theo seed")
 	var center_tap := false
-	var el_ok := true
-	var els_ok := true
-	var el_count := {}
+	var twin_ok := true
 	for sd in range(1, 401):
 		var gb = Game.new(7000 + sd)
 		gb.stones = 999
 		for k in 6:
-			var before: int = gb.units.size()
 			gb.spin()
-			if gb.els.size() != 9 or gb.els.any(func(x): return not VK.ELS.has(x)):
-				els_ok = false
 			for st in gb.steps:
 				if st.grid[Game.CENTER] == "tap":
 					center_tap = true
-			# mỗi đệ tử mới mang linh căn đúng theo viền của đường sinh ra nó (Căn Cốt không bật ở Game.new mặc định)
-			var nus: Array = gb.units.slice(before)
-			var q := 0
-			for st in gb.steps:
-				for li in st.hits:
-					if q < nus.size() and nus[q].el != Game.line_el(li, gb.els):
-						el_ok = false
-					if q < nus.size():
-						el_count[nus[q].el] = int(el_count.get(nus[q].el, 0)) + 1
-					q += 1
 			if gb.can_reroll(Game.CENTER):
 				gb.reroll_cell(Game.CENTER)
+		if sd <= 40: # cùng seed, cùng thao tác → cùng bàn, cùng đệ tử
+			var twin = Game.new(7000 + sd)
+			twin.stones = 999
+			for k in 6:
+				twin.spin()
+				if twin.can_reroll(Game.CENTER):
+					twin.reroll_cell(Game.CENTER)
+			var sig := func(x): return [x.grid, x.units.map(func(u): return [u.sect, u.q, u.tk, u.skills.keys(), u.roll])]
+			twin_ok = twin_ok and sig.call(twin) == sig.call(gb)
 	check(center_tap, "Trung cung có thể ra Tạp khí như các cung khác")
-	check(els_ok, "Mỗi lần chiêu mộ có đủ 9 hành viền hợp lệ")
-	check(el_ok, "Đệ tử chiêu mộ mang linh căn theo viền của đường trúng")
-	var el_tot := 0
-	for e in el_count:
-		el_tot += int(el_count[e])
-	var el_even := el_count.size() == 5
-	for e in el_count:
-		var share: float = float(el_count[e]) / float(maxi(el_tot, 1))
-		if share < 0.15 or share > 0.25:
-			el_even = false
-	check(el_even, "Linh căn chiêu mộ vẫn chia đều ~20%% mỗi hành (%s)" % str(el_count))
-	check(Game.line_el(0, ["Kim", "Kim", "Mộc", "", "", "", "", "", ""]) == "Kim", "Viền: hành có 2/3 cung thắng")
-	check(Game.line_el(0, ["Mộc", "Kim", "Mộc", "", "", "", "", "", ""]) == "Mộc", "Viền: hai đầu cùng hành thắng")
-	check(Game.line_el(1, ["", "", "", "Thủy", "Hỏa", "Thổ", "", "", ""]) == "Hỏa", "Viền: ba hành khác nhau → hành cung giữa đường")
+	check(twin_ok, "Cùng seed ra cùng bàn và cùng đệ tử")
 	print("== Chiêu mộ: mỗi đường trúng 1 đệ tử")
 	var gj = Game.new(60)
 	var uj = gj.recruit("kiem", Game.TRUC_CO_PTS)
@@ -1619,7 +1702,7 @@ func _init() -> void:
 	var g3 = Game.new(3)
 	g3.wave = 3
 	var b3 = g3.begin_battle()
-	var n3: int = VK.group_count(["ho", "Hỏa", 4], 3) + VK.group_count(["lang", "Kim", 2], 3)
+	var n3: int = VK.group_count(["ho", 4], 3) + VK.group_count(["lang", 2], 3)
 	check(b3.q.size() == n3 and n3 == 8, "Đợt 3 gộp 4 Phong hồ + 2 Yêu lang (× số yêu đợt 3 = 5 + 3)")
 	var t0: Array = b3.q.filter(func(s): return s.t == 0.0)
 	check(t0.size() == Battle.SPAWN_PACK and t0.all(func(s): return s.type == "lang"),
@@ -1628,23 +1711,23 @@ func _init() -> void:
 	check(b3.units.size() == 1 and is_equal_approx(b3.units[0].pos, 5.0) and b3.units[0].row == 1, "Trận dùng vị trí & hàng của đệ tử")
 
 	print("== Pha ra trận")
-	check(VK.group_phase(["lang", "Mộc", 3]) == 0 and VK.group_phase(["lang", "Mộc", 3, 1]) == 1, "group_phase: mặc định 0, phần tử thứ 4 là pha")
+	check(VK.group_phase(["lang", 3]) == 0 and VK.group_phase(["lang", 3, 1]) == 1, "group_phase: mặc định 0, phần tử thứ 3 là pha")
 	var dup_ok := true
 	var ph_ok := true
 	for w in VK.WAVES:
 		var seen := {}
 		var has0 := false
 		for grp in w:
-			var k: String = grp[0] + "|" + grp[1]
+			var k := "%s|%d" % [grp[0], VK.group_phase(grp)]
 			dup_ok = dup_ok and not seen.has(k)
 			seen[k] = true
 			has0 = has0 or VK.group_phase(grp) == 0
 			ph_ok = ph_ok and VK.group_phase(grp) in [0, 1]
 		ph_ok = ph_ok and has0
-	check(dup_ok, "Không đợt nào có hai nhóm cùng loại + hành")
+	check(dup_ok, "Không đợt nào có hai nhóm cùng loại + pha")
 	check(ph_ok, "Pha chỉ 0/1 và đợt nào cũng có nhóm pha 0")
 	var g_ph = Game.new(3)
-	g_ph.wave = 6 # lang Thủy 5 (pha 0) → nha Kim 2 (pha 1)
+	g_ph.wave = 6 # lang 5 (pha 0) → nha 2 (pha 1)
 	var bp = g_ph.begin_battle()
 	var ph0: Array = bp.q.filter(func(s): return s.type == "lang")
 	var ph1: Array = bp.q.filter(func(s): return s.type == "nha")
@@ -1678,8 +1761,8 @@ func _init() -> void:
 	check(is_equal_approx(g_surge.surge, Game.SURGE_MAX), "Kẹp trên SURGE_MAX")
 	g_surge.wave = 10
 	var b_surge = g_surge.begin_battle()
-	var n_l: int = VK.group_count(["lang", "Mộc", 3], 10, Game.SURGE_MAX) + VK.group_count(["ho", "Mộc", 3], 10, Game.SURGE_MAX)
-	check(n_l > VK.group_count(["lang", "Mộc", 3], 10) + VK.group_count(["ho", "Mộc", 3], 10) and b_surge.q.size() == 1 + n_l, "Cảm ứng nhân số yêu thường, boss vẫn 1 con")
+	var n_l: int = VK.group_count(["lang", 3], 10, Game.SURGE_MAX) + VK.group_count(["ho", 3], 10, Game.SURGE_MAX)
+	check(n_l > VK.group_count(["lang", 3], 10) + VK.group_count(["ho", 3], 10) and b_surge.q.size() == 1 + n_l, "Cảm ứng nhân số yêu thường, boss vẫn 1 con")
 	check(is_equal_approx(Battle.enemy_stats("lang_vuong", 10, Game.SURGE_MAX).x, Battle.enemy_stats("lang_vuong", 10).x * Game.SURGE_MAX) and is_equal_approx(Battle.enemy_stats("lang", 10, Game.SURGE_MAX).x, Battle.enemy_stats("lang", 10).x), "Cảm ứng nhân máu boss, không nhân máu yêu thường")
 	check(is_equal_approx(b_surge.team_hp_ratio(), 1.0), "Đầu trận đội đủ máu")
 
@@ -1704,24 +1787,16 @@ func _init() -> void:
 	mt.reset_tree()
 	check(mt.owned.size() == 1 and mt.dao_van == 100, "Tẩy Tủy hoàn đủ Đạo Vận")
 
-	print("== Căn Cốt khi vào ván không có đệ tử")
+	print("== Thiên Phú khi vào ván không có đệ tử")
 	var su_bak = Game.STARTER_UNIT
 	Game.STARTER_UNIT = false
-	var cc_el: String = VK.counter_of(VK.wave_els(1)[0])
-	var gcc0 = Game.new(31, {"choose_starter_el": true})
+	var gcc0 = Game.new(31, {"starter_quality": true})
 	var gcc1 = Game.new(31)
-	var cu0 = gcc0.recruit("kiem")
-	var cu1 = gcc1.recruit("kiem")
-	check(cu0.el == cc_el, "Căn Cốt: đệ tử đầu tiên chiêu mộ mang linh căn khắc yêu đợt 1")
-	check(gcc0.rng.state == gcc1.rng.state, "Căn Cốt không làm lệch luồng ngẫu nhiên")
-	var cu0b = gcc0.recruit("loi")
-	var cu1b = gcc1.recruit("loi")
-	check(cu0b.el == cu1b.el, "Căn Cốt chỉ áp cho đệ tử đầu tiên")
-	var gcc2 = Game.new(31, {"choose_starter_el": true})
-	var bought_el: String = VK.ELS[0] if VK.ELS[0] != cc_el else VK.ELS[1]
-	gcc2.recruit("the", 1, bought_el)
-	check(not gcc2.can_cot_used, "Căn Cốt: đệ tử mua có sẵn linh căn không tiêu Căn Cốt")
-	check(gcc2.recruit("dan").el == cc_el, "Căn Cốt: áp cho người chiêu mộ kế tiếp")
+	check(int(gcc0.recruit("kiem").q) == 1 and int(gcc1.recruit("kiem").q) == 0, "Thiên Phú: đệ tử đầu tiên ít nhất là Nội môn")
+	check(gcc0.rng.state == gcc1.rng.state and gcc0.q_rng.state == gcc1.q_rng.state, "Thiên Phú không làm lệch luồng ngẫu nhiên")
+	check(int(gcc0.recruit("loi").q) == 0, "Thiên Phú chỉ áp cho đệ tử đầu tiên")
+	var gcc2 = Game.new(31, {"starter_quality": true})
+	check(int(gcc2.recruit("the", 1, null, 3).q) == 3 and int(gcc2.recruit("dan").q) == 0, "Thiên Phú: phẩm rút được cao hơn thì giữ, lượt vẫn tính là đã dùng")
 	Game.STARTER_UNIT = su_bak
 
 	print("== Cây kĩ năng: hoàn Đạo Vận khi cây đổi phiên bản")
@@ -1771,7 +1846,7 @@ func _init() -> void:
 	print("== Vfx đòn đánh")
 	var gvx = Game.new(91)
 	gvx.units.clear()
-	var dvx: Dictionary = gvx.recruit("dan", 1, "Thủy")
+	var dvx: Dictionary = gvx.recruit("dan", 1)
 	dvx.pos = 4.5
 	var bvx = gvx.begin_battle()
 	var vx_seen_dan := false
@@ -1783,14 +1858,14 @@ func _init() -> void:
 		for v in bvx.vfx:
 			if v.kind == "dan":
 				vx_seen_dan = true
-				vx_dan_ok = vx_dan_ok and v.get("el", "") == "Thủy"
+				vx_dan_ok = vx_dan_ok and v.get("tone", "") == VK.sect_tone("dan")
 			if v.kind == "claw":
 				vx_seen_claw = true
-				vx_claw_ok = vx_claw_ok and v.get("el", "") == "Mộc" # đợt 1: yêu lang Mộc
+				vx_claw_ok = vx_claw_ok and v.get("tone", "") == VK.enemy_tone("lang") # đợt 1: yêu lang
 		if bvx.over != "":
 			break
-	check(vx_seen_dan and vx_dan_ok, "Đan sư đánh thường phát vfx 'dan' mang hành của Đan sư")
-	check(vx_seen_claw and vx_claw_ok, "Yêu cào phát vfx 'claw' mang hành của yêu")
+	check(vx_seen_dan and vx_dan_ok, "Đan sư đánh thường phát vfx 'dan' mang màu của Đan sư")
+	check(vx_seen_claw and vx_claw_ok, "Yêu cào phát vfx 'claw' mang màu của yêu")
 
 	print("== Tái lập")
 	var r1 = Bot.play(42, {})
@@ -1897,7 +1972,6 @@ func _init() -> void:
 		var candidates: Dictionary = fg.near_cells()
 		check(fg.miss == 1 and not candidates.is_empty(), "Chỉ cấp linh lực khi trượt sát đường")
 		var old_grid: Array = fg.grid.duplicate()
-		var borders: Array = fg.els.duplicate()
 		var cost_before: int = fg.stones
 		var state_before: int = fg.rng.state
 		for ci in 9:
@@ -1911,7 +1985,7 @@ func _init() -> void:
 		fate_results[won] = true
 		check(won == candidates[chosen].has(first.grid[chosen]), "Đúng môn mới khép đường")
 		old_grid[chosen] = first.grid[chosen]
-		check(old_grid == first.grid and fg.els == borders, "Chỉ đổi một ô trước combo")
+		check(old_grid == first.grid, "Chỉ đổi một ô trước combo")
 		check(fg.miss == 1 and fg.stats.spins == 1 and fg.rerolls_used == 0 and fg.stones >= cost_before, "Giữ Khí vận, lượt miễn phí và linh thạch")
 		check(fg.fate_power == 0 and not fg.change_fate(chosen), "Không dùng linh lực hai lần")
 		if fate_results.size() == 2:
@@ -1928,7 +2002,6 @@ func _init() -> void:
 	var rub: int = gr0.units.size()
 	check(gr0.can_reroll() and gr0.can_reroll(0) and gr0.can_reroll(Game.CENTER), "Có bàn rồi thì rút lại được, cả trung cung")
 	check(not gr0.can_reroll(9) and not gr0.reroll_cell(-1), "Chỉ số cung ngoài 0–8 bị từ chối")
-	var els0: Array = gr0.els.duplicate()
 	check(gr0.reroll_cell(2), "Rút lại cung 2")
 	var rgrid: Array = gr0.steps[0].grid
 	var others_same := true
@@ -1937,7 +2010,6 @@ func _init() -> void:
 			others_same = false
 	check(others_same, "Rút lại cung: 8 cung kia giữ nguyên")
 	check(rgrid[2] != rbefore[2], "Rút lại cung: ký hiệu mới khác ký hiệu cũ")
-	check(gr0.els == els0, "Không có Hoành Chuyển: viền hành đứng yên")
 	var rnh := 0
 	for s in gr0.steps:
 		rnh += s.hits.size()
@@ -1965,18 +2037,17 @@ func _init() -> void:
 		if nc == oc:
 			c_ok = false
 	check(c_ok, "Rút lại trung cung: luôn ra ký hiệu khác")
-	# đường trúng sau khi rút lại: dựng bàn thiếu 1 ô, rút tới khi trúng → đệ tử mang linh căn theo viền
+	# đường trúng sau khi rút lại: dựng bàn thiếu 1 ô, rút tới khi trúng → có đệ tử của đường
 	var line_ok := false
 	for sd in range(1, 400):
 		var rgl = Game.new(8000 + sd)
 		rgl.grid = ["kiem", "kiem", "the", "dan", "loi", "the", "tap", "dan", "loi"]
-		rgl.els = ["Kim", "Kim", "Mộc", "Thủy", "Hỏa", "Thổ", "Kim", "Mộc", "Thủy"]
 		var rub2: int = rgl.units.size()
 		rgl.reroll_cell(2)
 		if rgl.steps[0].grid[2] == "kiem":
-			line_ok = rgl.steps[0].hits.has(0) and rgl.units.size() > rub2 and rgl.units[rub2].sect == "kiem" and rgl.units[rub2].el == "Kim"
+			line_ok = rgl.steps[0].hits.has(0) and rgl.units.size() > rub2 and rgl.units[rub2].sect == "kiem"
 			break
-	check(line_ok, "Rút lại cung ra đường trúng: chiêu mộ đệ tử, linh căn theo viền")
+	check(line_ok, "Rút lại cung ra đường trúng: chiêu mộ đệ tử của đường")
 	var rbt = gr0.begin_battle()
 	rbt.run_to_end()
 	gr0.finish_wave(rbt.over)
@@ -2328,13 +2399,10 @@ func test_tree_starters() -> void:
 	print("== Cây v3: đệ tử khởi đầu")
 	var su_bak = Game.STARTER_UNIT
 	Game.STARTER_UNIT = false
-	var g = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_el": true, "choose_starter_sect": true, "starter_sect": "dan"})
+	var g = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "starter_quality": true, "choose_starter_sect": true, "starter_sect": "dan"})
 	check(g.units.size() == 2, "Thu Đồ + Song Môn: 2 đệ tử khởi đầu")
 	check(g.units[0].sect == "dan", "Chọn Truyền Nhân: đệ tử đầu tiên đúng môn đã chọn")
-	var kh: String = VK.counter_of(VK.wave_els(1)[0])
-	check(g.units[0].el == kh, "Căn Cốt: đệ tử khởi đầu đầu tiên khắc yêu đợt 1")
-	var gn = Game.new(31, {"start_unit": 2, "start_unit_pts": 1, "choose_starter_sect": true, "starter_sect": "dan"})
-	check(g.units[1].el == gn.units[1].el, "Căn Cốt chỉ áp cho đệ tử đầu: đệ tử thứ hai giữ linh căn rút được")
+	check(int(g.units[0].q) == 1 and int(g.units[1].q) == 0, "Thiên Phú: chỉ đệ tử khởi đầu đầu tiên lên Nội môn")
 	check(g.units.all(func(u): return int(u.pts) == 2 and bool(u.starter)), "Tiên Thiên: tu vi 2")
 	var ga = Game.new(31, {"start_unit": 1})
 	var gb = Game.new(31, {"start_unit": 1, "choose_starter_sect": true, "starter_sect": "dan"})
@@ -2487,17 +2555,17 @@ func test_tree_board_choice() -> void:
 	print("== Cây v3: lựa chọn trên bàn chiêu mộ")
 	# không cờ: bàn y hệt bản cũ (rng không đổi)
 	var a = Game.new(51)
-	var b = Game.new(51, {"preview_col": true, "hold_col": true, "favored_sect": true, "respin_row": true})
+	var b = Game.new(51, {"preview_col": true, "hold_col": true, "favored_sect": true, "reroll_no_tap": true})
 	a.stones = 99
 	b.stones = 99
 	a.spin()
 	b.spin()
-	check(a.steps[0].grid == b.steps[0].grid and a.els == b.els, "Có cờ nhưng không dùng: bàn và viền hành y hệt")
+	check(a.steps[0].grid == b.steps[0].grid, "Có cờ nhưng không dùng: bàn y hệt")
 	var same := true
 	for i in 12:
 		a.spin()
 		b.spin()
-		same = same and a.steps[0].grid == b.steps[0].grid and a.els == b.els and a.units.size() == b.units.size()
+		same = same and a.steps[0].grid == b.steps[0].grid and a.units.size() == b.units.size()
 	check(same, "Có cờ nhưng không dùng: 12 lần chiêu mộ vẫn trùng luồng rng")
 	# Tiên Tri: thấy trước trung cung (kể cả khi đang giữ trung cung, Khí vận)
 	var p = Game.new(52, {"preview_col": true, "hold_col": true})
@@ -2563,48 +2631,77 @@ func test_tree_board_choice() -> void:
 	f.veins = 99
 	f.finish_wave("lose")
 	check(f.favored == "" and f.set_favored("dan"), "Đợt mới: xoá lựa chọn, chọn lại được")
-	# Hoành Chuyển: rút lại cung đổi cả hành viền của cung đó (các cung khác giữ hành)
-	var r = Game.new(55, {"respin_row": true})
-	r.stones = 99
-	r.spin()
-	var re0: Array = r.els.duplicate()
-	r.reroll_cell(3)
-	var re_ok: bool = r.els[3] != re0[3] and VK.ELS.has(r.els[3])
-	for i in 9:
-		if i != 3 and r.els[i] != re0[i]:
-			re_ok = false
-	check(re_ok, "Hoành Chuyển: hành viền cung được rút đổi sang hành khác, cung khác giữ nguyên")
-	check(not r.can_reroll(), "Hoành Chuyển dùng chung lượt rút lại")
-	var r0 = Game.new(55)
-	r0.stones = 99
-	r0.spin()
-	var re1: Array = r0.els.duplicate()
-	r0.reroll_cell(3)
-	check(r0.els == re1, "Không có nút: hành viền đứng yên")
+	# Hoành Chuyển: Cải vận không ra Tạp khí; không có nút thì vẫn có thể ra; Cải Mệnh giữ luật cũ
+	var no_tap := true
+	var changed := true
+	var tap_off := false
+	var fate_tap := false
+	for sd in range(1, 301):
+		var ci: int = sd % 9
+		for flag in [true, false]:
+			var r = Game.new(5500 + sd, {"reroll_no_tap": flag, "cai_menh": true})
+			r.stones = 99
+			r.spin()
+			var old: String = r.grid[ci]
+			if flag and r.fate_power > 0:
+				var fc: int = r.near_cells().keys()[0]
+				if r.change_fate(fc):
+					fate_tap = fate_tap or r.steps[0].grid[fc] == "tap"
+				continue
+			r.reroll_cell(ci)
+			var got: String = r.steps[0].grid[ci]
+			changed = changed and got != old
+			if flag:
+				no_tap = no_tap and got != "tap"
+			else:
+				tap_off = tap_off or got == "tap"
+	check(no_tap and changed, "Hoành Chuyển: Cải vận không ra Tạp khí và luôn đổi ký hiệu")
+	check(tap_off, "Không có Hoành Chuyển: Cải vận vẫn có thể ra Tạp khí")
+	check(fate_tap, "Hoành Chuyển không đổi luật Cải Mệnh")
+	var r1 = Game.new(55, {"reroll_no_tap": true})
+	r1.stones = 99
+	r1.spin()
+	r1.reroll_cell(3)
+	check(not r1.can_reroll(), "Hoành Chuyển dùng chung lượt rút lại")
+
 
 func test_tree_unit_choice() -> void:
 	print("== Cây v3: lựa chọn với đệ tử")
-	var g = Game.new(61, {"change_element": true, "truyen_cong": true})
+	Game.STAT_ROLL = true
+	var g = Game.new(61, {"wash_roll": true, "truyen_cong": true})
 	g.units.clear()
-	var u: Dictionary = g.recruit("kiem", 1, "Kim")
-	check(g.can_change_element(u.id) and g.change_element(u.id, "Hỏa") and u.el == "Hỏa", "Tẩy Linh Căn: đổi Kim → Hỏa")
-	var u2: Dictionary = g.recruit("dan", 1, "Thủy")
-	check(not g.change_element(u2.id, "Mộc"), "1 lần mỗi đợt")
-	var hi: Dictionary = g.recruit("loi", 6, "Kim")
+	var u: Dictionary = g.recruit("kiem")
+	var roll0: Dictionary = u.roll.duplicate()
+	var rs := [g.rng.state, g.q_rng.state, g.tk_rng.state, g.skill_rng.state]
+	check(g.can_wash(u.id) and g.wash(u.id) and u.roll != roll0, "Tẩy Tủy: rút lại chỉ số bẩm sinh")
+	check(rs == [g.rng.state, g.q_rng.state, g.tk_rng.state, g.skill_rng.state], "Tẩy Tủy không làm lệch luồng ngẫu nhiên khác")
+	var u2: Dictionary = g.recruit("dan")
+	check(not g.can_wash(u2.id) and not g.wash(u2.id), "1 lần mỗi đợt")
+	check(not g.can_wash_undo(u2.id) and g.wash_undo(u.id) and u.roll == roll0, "Giữ bộ cũ: trả đúng chỉ số trước khi tẩy")
+	check(not g.wash_undo(u.id) and not g.can_wash(u.id), "Đã trả lại thì không trả lần hai, lượt vẫn tính là đã dùng")
+	var hi: Dictionary = g.recruit("loi", 6)
 	g.set_pts(hi, 6, true) # Trúc Cơ
 	g.veins = 99
 	g.finish_wave("lose")
-	check(not g.change_element(hi.id, "Mộc"), "Chỉ đệ tử Luyện Khí")
-	check(g.change_element(u2.id, "Mộc"), "Đợt mới đổi lại được")
+	check(not g.can_wash(hi.id) and not g.wash(hi.id), "Chỉ đệ tử Luyện Khí")
+	check(g.wash(u2.id) and g.can_wash_undo(u2.id), "Đợt mới tẩy lại được")
+	var gw = Game.new(62, {"wash_roll": true})
+	var uw: Dictionary = gw.recruit("kiem")
+	gw.wash(uw.id)
+	gw.begin_battle()
+	gw.finish_wave("lose")
+	check(not gw.can_wash_undo(uw.id), "Đã vào trận thì không lấy lại bộ cũ")
+	check(not Game.new(63).can_wash(0), "Không có nút: không tẩy được")
+	Game.STAT_ROLL = false
 	# Truyền Công
-	var a: Dictionary = g.recruit("kiem", 3, "Kim")
-	var mate: Dictionary = g.recruit("kiem", 2, "Mộc")
+	var a: Dictionary = g.recruit("kiem", 3)
+	var mate: Dictionary = g.recruit("kiem", 2)
 	var st0: int = g.stones
 	check(g.can_truyen_cong(a.id), "Tu vi 3 + có đồng môn → truyền được")
 	g.tan_cong(a.id, true)
 	check(g.get_unit(a.id) == null and g.stones == st0, "Truyền Công: người bị phế biến mất, không nhận linh thạch")
 	check(int(mate.pts) == 3 and int(u.pts) == 1, "Đồng môn tu vi cao nhất +1 tu vi (không phải người tu vi thấp)")
-	var lone: Dictionary = g.recruit("the", 4, "Thổ")
+	var lone: Dictionary = g.recruit("the", 4)
 	check(not g.can_truyen_cong(lone.id), "Không có đồng môn → không truyền")
 	var g0 = Game.new(61)
 	var x: Dictionary = g0.recruit("kiem", 3)
@@ -2646,7 +2743,7 @@ func test_chi_so_bam_sinh() -> void:
 	Game.STAT_ROLL = true
 	var ua: Dictionary = a.recruit("the")
 	check(ua.roll == b.recruit("the").roll and ua.roll != Game.new(78).recruit("the").roll, "Cùng seed ra cùng chỉ số, khác seed ra khác")
-	check(ua.el == flat.el and ua.skills == flat.skills and ua.tk == flat.tk and a.rng.state == c.rng.state and a.q_rng.state == c.q_rng.state \
+	check(ua.skills == flat.skills and ua.tk == flat.tk and a.rng.state == c.rng.state and a.q_rng.state == c.q_rng.state \
 		and a.tk_rng.state == c.tk_rng.state, "Rút chỉ số không làm lệch luồng ngẫu nhiên khác")
 	check(is_equal_approx(c.u_max_hp(flat), VK.SECT.the.hp) and is_equal_approx(c.u_range(flat), VK.SECT.the.range), "STAT_ROLL tắt: đúng chỉ số gốc")
 	# chỉ số thật và trận đều dùng số đã rút
@@ -2658,8 +2755,8 @@ func test_chi_so_bam_sinh() -> void:
 	# hợp thành: giữ chỉ số của người nhận, xem trước khớp kết quả
 	var g = Game.new(79)
 	g.units.clear()
-	var t: Dictionary = g.recruit("kiem", 1, "Kim")
-	var d: Dictionary = g.recruit("kiem", 1, "Kim", null, "", 2)
+	var t: Dictionary = g.recruit("kiem", 1)
+	var d: Dictionary = g.recruit("kiem", 1, null, 2)
 	t.roll = {"hp": -0.5, "atk": 0.3, "aspd": -0.9, "range": 0.7}
 	d.roll = {"hp": 1.0, "atk": 1.0, "aspd": 1.0, "range": 1.0}
 	var keep: Dictionary = t.roll.duplicate()
@@ -2685,9 +2782,10 @@ func test_pham_chat() -> void:
 		"Tỉ lệ ra Chân truyền / Thiên kiêu giảm một nửa (n6–8: 16,5% / 6%), 9 cung cùng môn vẫn chắc Thiên kiêu")
 	var g = Game.new(91)
 	g.units.clear()
-	var a: Dictionary = g.recruit("kiem", 3, "Kim")
+	var a: Dictionary = g.recruit("kiem", 3)
 	check(int(a.get("q", -1)) == 0, "Đệ tử mặc định Ngoại môn")
-	var b: Dictionary = g.recruit("dan", 3, "Kim")
+	a.skills = {} # chỉ đo phẩm: bị động tốc đánh (Độc Cô) đổi theo cảnh giới
+	var b: Dictionary = g.recruit("dan", 3)
 	var dmg0: float = g.u_dmg(a)
 	var hp0: float = g.u_max_hp(a)
 	var heal0: float = g.u_heal(b)
@@ -2727,7 +2825,7 @@ func test_pham_chat() -> void:
 		all_thien = all_thien and int(g9.get_unit(int(id)).q) == 3
 	check(g9.steps[0].recruit_ids.size() == Game.LINES.size() and all_thien, "Bàn 9 cung Kiếm: mỗi đường 1 đệ tử Thiên kiêu")
 	check(int(g9.stats.q_counts[3]) >= 8, "stats.q_counts đếm Thiên kiêu")
-	# phẩm không làm lệch luồng bàn: cùng seed, tắt phẩm vs bật phẩm → cùng bàn, cùng linh căn
+	# phẩm không làm lệch luồng bàn: cùng seed, tắt phẩm vs bật phẩm → cùng bàn, cùng đệ tử
 	var keep2: Dictionary = Game.Q_WEIGHTS.duplicate(true)
 	var ga = Game.new(94)
 	for k in Game.Q_WEIGHTS:
@@ -2742,23 +2840,23 @@ func test_pham_chat() -> void:
 		Game.Q_WEIGHTS = {3: [100, 0, 0, 0], 4: [100, 0, 0, 0], 5: [100, 0, 0, 0], 6: [100, 0, 0, 0], 9: [100, 0, 0, 0]}
 		gb.spin()
 		Game.Q_WEIGHTS = keep2
-		same = same and ga.grid == gb.grid and ga.els == gb.els
-	var ea: Array = ga.units.map(func(u): return [u.sect, u.el, u.skills.keys()])
-	var eb: Array = gb.units.map(func(u): return [u.sect, u.el, u.skills.keys()])
-	check(same and ea == eb, "Phẩm dùng luồng riêng: bàn/linh căn/bị động không đổi")
+		same = same and ga.grid == gb.grid
+	var ea: Array = ga.units.map(func(u): return [u.sect, u.skills.keys()])
+	var eb: Array = gb.units.map(func(u): return [u.sect, u.skills.keys()])
+	check(same and ea == eb, "Phẩm dùng luồng riêng: bàn/bị động không đổi")
 	# nguồn khác luôn Phàm
 	var gs = Game.new(95, {"start_unit": 1})
 	var all_pham := true
 	for u in gs.units:
 		all_pham = all_pham and int(u.q) == 0
 	check(all_pham, "Đệ tử khởi đầu và Thu Đồ là Ngoại môn")
-	var bought: Dictionary = gs.recruit("the", 3, "Thổ")
+	var bought: Dictionary = gs.recruit("the", 3)
 	check(int(bought.q) == 0, "recruit không truyền q (Phường Thị) → Ngoại môn")
 	# hợp thành: lấy phẩm cao hơn, preview khớp
 	var gm = Game.new(96)
 	gm.units.clear()
-	var t: Dictionary = gm.recruit("kiem", 2, "Kim", null, "", 1)
-	var d: Dictionary = gm.recruit("kiem", 2, "Kim", null, "", 3)
+	var t: Dictionary = gm.recruit("kiem", 2, null, 1)
+	var d: Dictionary = gm.recruit("kiem", 2, null, 3)
 	var pv: Dictionary = gm.merge_preview(t.id, d.id)
 	gm.merge(t.id, d.id)
 	check(int(t.q) == 3, "Hợp thành: người nhận lấy phẩm cao hơn (Thiên kiêu từ người bị hợp)")
@@ -2806,19 +2904,19 @@ func test_yeu_moi() -> void:
 	u1.ord = 99
 	u1.pos = u0.pos - 1.0
 	b.units.append(u1)
-	var nha = b.spawn({"type": "nha", "el": "Kim", "row": u0.row}, 9.0)
+	var nha = b.spawn({"type": "nha", "row": u0.row}, 9.0)
 	check(b._enemy_target(nha, b.units) == u1, "Hắc Nha nhắm đệ tử ít máu tối đa nhất")
-	check(b._enemy_target(b.spawn({"type": "lang", "el": "Kim", "row": u0.row}, 9.0), b.units) == u0, "Yêu thường nhắm người gần nhất")
-	var thi = b.spawn({"type": "thi", "el": "Kim", "row": u0.row}, u0.pos + 0.5)
+	check(b._enemy_target(b.spawn({"type": "lang", "row": u0.row}, 9.0), b.units) == u0, "Yêu thường nhắm người gần nhất")
+	var thi = b.spawn({"type": "thi", "row": u0.row}, u0.pos + 0.5)
 	var hp0: float = u0.hp
 	u0.inv_t = 0.0
 	b._thi_boom(thi)
 	check(u0.hp < hp0, "Bạo Thi nổ trúng đệ tử trong bán kính")
 	var hp1: float = u1.hp
 	check(is_equal_approx(u1.hp, hp1) and absf(u1.pos - thi.pos) > VK.THI_R, "Đệ tử ngoài bán kính không trúng nổ")
-	var vu = b.spawn({"type": "vu", "el": "Mộc", "row": 1.0}, 8.0)
-	var vu2 = b.spawn({"type": "vu", "el": "Mộc", "row": 1.0}, 8.2)
-	var hurt = b.spawn({"type": "lang", "el": "Mộc", "row": 1.0}, 8.5)
+	var vu = b.spawn({"type": "vu", "row": 1.0}, 8.0)
+	var vu2 = b.spawn({"type": "vu", "row": 1.0}, 8.2)
+	var hurt = b.spawn({"type": "lang", "row": 1.0}, 8.5)
 	hurt.hp = hurt.max_hp * 0.5
 	vu.vu_t = 0.0
 	vu2.vu_t = 0.0
@@ -2826,14 +2924,14 @@ func test_yeu_moi() -> void:
 	check(is_equal_approx(hurt.hp, hurt.max_hp * (0.5 + VK.VU_HEAL)), "Yêu Vu hồi máu bầy, hai Yêu Vu không cộng dồn")
 
 
-## Hợp thành: Viên Mãn, đan đột phá, tu vi theo phẩm, giữ phẩm/linh căn, bị động lên cấp khi trùng (luật 2026-12-16).
+## Hợp thành: Viên Mãn, đan đột phá, tu vi theo phẩm, giữ phẩm, bị động lên cấp khi trùng (luật 2026-12-16).
 func test_hop_thanh_binh_canh() -> void:
 	print("== Hợp thành: Viên Mãn & đan đột phá")
 	check([Game.TRUC_CO_PTS, Game.KET_DAN_PTS, Game.NGUYEN_ANH_PTS, Game.VIEN_MAN_PTS] == [5, 10, 18, 28], "Mốc tuyệt đối 5 / 10 / 18, trần 28")
 	var g = Game.new(201)
 	g.units.clear()
 	for q in 4:
-		var rq = g.recruit("kiem", 1, "", null, "", q)
+		var rq = g.recruit("kiem", 1, null, q)
 		check(int(rq.pts) == 1 and int(rq.realm) == 0, "Chiêu mộ phẩm %d → tu vi 1" % q)
 	g.units.clear()
 	var a = g.make_unit("kiem"); a.pts = 4
@@ -2912,29 +3010,29 @@ func test_hop_thanh_binh_canh() -> void:
 	gn.fit_cap()
 	check(gn.over_cap() == 0 and int(nb.pts) == 5 and gn.get_unit(nb.id) == null, "Tự sắp xếp có Ngộ Tính: về đúng giới hạn")
 	Game.MAX_UNITS_BASE = base0
-	print("== Hợp thành: giữ phẩm và linh căn")
+	print("== Hợp thành: giữ phẩm")
 	var gq = Game.new(203)
 	gq.units.clear()
-	var qt = gq.make_unit("kiem"); qt.q = 0; qt.el = "Kim"
-	var qd = gq.make_unit("kiem"); qd.q = 3; qd.el = "Hỏa"
+	var qt = gq.make_unit("kiem"); qt.q = 0
+	var qd = gq.make_unit("kiem"); qd.q = 3
 	gq.units.append_array([qt, qd])
 	var qpv: Dictionary = gq.merge_preview(qt.id, qd.id)
-	check(qpv.q_from == 0 and qpv.q_to == 3 and qpv.el_from == "Kim" and qpv.el_to == "Hỏa", "Xem trước: phẩm 0→3, linh căn Kim→Hỏa")
-	check(Game.merge_preview_lines(qpv).has("Phẩm %s · linh căn Hỏa" % VK.quality_name(3)), "Dòng xem trước báo phẩm và linh căn mới")
+	check(qpv.q_from == 0 and qpv.q_to == 3, "Xem trước: phẩm 0→3")
+	check(Game.merge_preview_lines(qpv).has("Phẩm %s" % VK.quality_name(3)), "Dòng xem trước báo phẩm mới")
 	gq.merge(qt.id, qd.id)
-	check(int(qt.q) == 3 and qt.el == "Hỏa" and qt.sect == "kiem", "Hợp vào người phẩm thấp: lấy phẩm và linh căn người phẩm cao, giữ môn")
+	check(int(qt.q) == 3 and qt.sect == "kiem", "Hợp vào người phẩm thấp: lấy phẩm của người phẩm cao, giữ môn")
 	check(is_equal_approx(qpv.atk_to, gq.u_dmg(qt)) and int(qpv.hp_to) == ceili(gq.u_max_hp(qt)), "Xem trước tính chỉ số với phẩm mới")
-	var qe = gq.make_unit("kiem"); qe.q = 3; qe.el = "Thủy"
+	var qe = gq.make_unit("kiem"); qe.q = 3
 	gq.units.append(qe)
 	var qepv: Dictionary = gq.merge_preview(qt.id, qe.id)
-	check(not Game.merge_preview_lines(qepv).any(func(l): return String(l).begins_with("Phẩm ")), "Phẩm và linh căn không đổi → không có dòng phẩm")
+	check(not Game.merge_preview_lines(qepv).any(func(l): return String(l).begins_with("Phẩm ")), "Phẩm không đổi → không có dòng phẩm")
 	gq.merge(qt.id, qe.id)
-	check(int(qt.q) == 3 and qt.el == "Hỏa", "Cùng phẩm: giữ linh căn người nhận")
-	var qx = gq.make_unit("loi"); qx.q = 2; qx.el = "Thổ"
-	var qy = gq.make_unit("loi"); qy.q = 1; qy.el = "Mộc"
+	check(int(qt.q) == 3, "Cùng phẩm: giữ nguyên")
+	var qx = gq.make_unit("loi"); qx.q = 2
+	var qy = gq.make_unit("loi"); qy.q = 1
 	gq.units.append_array([qx, qy])
 	gq.merge(qy.id, qx.id)
-	check(qy.sect == "loi" and int(qy.q) == 2 and qy.el == "Thổ", "Lôi phù sư phẩm thấp nhận người phẩm cao: lấy phẩm/linh căn cao hơn")
+	check(qy.sect == "loi" and int(qy.q) == 2, "Lôi phù sư phẩm thấp nhận người phẩm cao: lấy phẩm cao hơn")
 	print("== Hợp thành: bị động không lên cấp khi trùng")
 	var t1 := {"sect": "the", "skills": {"the.a": 1, "the.b": 1}}
 	var d1 := {"sect": "the", "skills": {"the.a": 1, "the.thiet_bo": 1}}
@@ -2953,10 +3051,14 @@ func test_formations() -> void:
 		var u := g.make_unit(["kiem","kiem","kiem","the","loi"][i])
 		u.pos = [1.0,2.0,3.0,2.0,1.0][i]
 		u.row = [1.0,1.0,1.0,0.0,0.0][i]
-		u.el = VK.ELS[i]
 		g.units.append(u)
+	check(not Game.Formations.detect(g.on_field(),m).has("four_sects"),"Tứ Môn Trận: 3 môn chưa đủ")
+	var fourth := g.make_unit("dan")
+	fourth.pos = 4.6
+	fourth.row = 2.0
+	g.units.append(fourth)
 	var groups := Game.Formations.detect(g.on_field(),m)
-	for key in ["line","triangle","square","swords","elements","wind"]:
+	for key in ["line","triangle","square","swords","four_sects","wind"]:
 		check(groups.has(key),"Kích hoạt " + key)
 	check(not groups.has("heart"),"Thiếu một hướng")
 	var middle = g.units[1]
@@ -2967,6 +3069,7 @@ func test_formations() -> void:
 	var fighter = b.units.filter(func(f): return f.u == middle)[0]
 	check(is_equal_approx(fighter.aspd,g.u_aspd(middle)*1.17),"Trường Xà + Bát Quái + Chân Truyền")
 	check(fighter.shield >= fighter.max_hp * 0.25,"Khiên đầu trận")
+	g.units.erase(fourth) # giữ đúng 6 người cho Tinh Nhuệ
 	var bottom := g.make_unit("dan")
 	bottom.pos = 2.0
 	bottom.row = 2.0
@@ -3008,7 +3111,6 @@ func test_formations() -> void:
 	var battle := Battle.new(squad)
 	var tank = battle.units[0]
 	var enemy := battle.spawn(battle.q[0],4.0)
-	enemy.el = tank.el
 	enemy.hp = 1000.0
 	for i in 5:
 		battle.hit(enemy,tank,1.0)

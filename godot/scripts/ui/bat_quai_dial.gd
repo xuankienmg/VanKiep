@@ -14,8 +14,6 @@ const R := 112.0 # bán kính vòng cung (vòng vàng chính)
 const CELL_OUT := 58.0 # đường kính cung ngoài
 const CELL_IN := 76.0 # đường kính trung cung
 const LINE_OFF := 7.0 # độ lệch bán kính của hàng (ngoài) / cột (trong) so với R
-const WX_R := 64.0 # bán kính vòng ngũ hành
-const WX_ORDER := ["Hỏa", "Thổ", "Kim", "Thủy", "Mộc"] # tương sinh theo chiều kim đồng hồ
 const GOLD := Color(0.95, 0.8, 0.45)
 
 var spinning := false
@@ -137,8 +135,6 @@ func _wind() -> float:
 	return -WIND_DEG * spin_soft * sin(PI * clampf(_spin_t / (WINDUP * 2.0), 0.0, 1.0))
 
 
-var _lit_index := -1
-var _target_index := 0
 ## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
 var sel_cell := -1
 var fate_cells := {}
@@ -153,17 +149,17 @@ var _t := 0.0
 ## Đang giao chiến (bàn khoá, phủ mờ): ngừng vẽ lại để nhường CPU cho sân; hoạt cảnh dở thì chạy nốt.
 var paused := false
 
-## Hoa văn là tranh khắc nổi vẽ sẵn (tools/make_dial_art.py), xếp chồng và xoay từng lớp; vòng ngũ hành + 12 đường mờ
+## Hoa văn là tranh khắc nổi vẽ sẵn (tools/make_dial_art.py), xếp chồng và xoay từng lớp; 12 đường mờ
 ## nướng một lần bằng SubViewport. Mỗi khung chỉ vẽ lại 5 ảnh.
 const ART := [["dial_base", 0.0], ["dial_son", 1.2], ["dial_loi", -2.0]] # [ảnh, độ xoay mỗi giây]
-const CORE := [["dial_taiji", 5.0]] # đè lên vòng ngũ hành, dưới trung cung
+const CORE := [["dial_taiji", 5.0]] # dưới trung cung
 const BAKE_H := 172.0 # nửa cạnh một ô nướng (dư lề ngoài vành)
 const BAKE_K := 2.0 # nướng gấp đôi cho nét khi phóng to cửa sổ
 var cv: CanvasItem = self # nơi các hàm vẽ bên dưới đang vẽ vào
 var _bake: SubViewport
 var _art: Node2D # tranh hoa văn
 var _core: Node2D # Thái Cực
-var _face: Node2D # ảnh nướng vòng ngũ hành
+var _face: Node2D # ảnh nướng 12 đường mờ
 var _light: ColorRect # lớp cộng sáng (dial_light.gdshader): vành, đường trúng, quầng cung
 var _hit_t := 99.0 # giây từ lúc bắt đầu vẽ đường trúng
 
@@ -173,7 +169,6 @@ class BakeLayer extends Node2D:
 
 	func _draw() -> void:
 		paint.call(self)
-var _wx_flash := {} # hành → thời điểm bắt đầu sáng
 
 
 func _init() -> void:
@@ -191,7 +186,7 @@ func _ready() -> void:
 	var layer := BakeLayer.new()
 	layer.scale = Vector2.ONE * BAKE_K
 	layer.position = (Vector2.ONE * BAKE_H - center()) * BAKE_K
-	layer.paint = _paint_wuxing
+	layer.paint = _paint_lines
 	_bake.add_child(layer)
 	_art = BakeLayer.new()
 	_art.show_behind_parent = true
@@ -226,7 +221,7 @@ func _ready() -> void:
 	add_child(fx)
 
 
-## Đưa trạng thái (đường trúng, cung sáng, nút hành, vệt quay) vào shader ánh sáng.
+## Đưa trạng thái (đường trúng, cung sáng, vệt quay) vào shader ánh sáng.
 func _update_light() -> void:
 	var m: ShaderMaterial = _light.material
 	var c := center()
@@ -275,12 +270,6 @@ func _update_light() -> void:
 		halo.call(cell_center(omen_cell), cell_size(omen_cell) * 0.5, 0.6 + 0.16 * sin(_t * 2.0), Color(1.0, 0.64, 0.12))
 	for i in fate_cells:
 		halo.call(cell_center(i), cell_size(i) * 0.5, 0.4 + 0.12 * sin(_t * 3.0), Color(0.31, 1.0, 0.92))
-	for k in 5:
-		var e: String = WX_ORDER[k]
-		var g := 0.7 if spinning and k == _lit_index else 0.0
-		if _wx_flash.has(e):
-			g = 0.3 + 0.9 * exp(-(_t - float(_wx_flash[e])) * 4.0)
-		halo.call(_polar(WX_R, k * 72.0), 13.0, g, VK.EL_COLOR[e])
 	m.set_shader_parameter("line_n", la.size())
 	m.set_shader_parameter("halo_n", ha.size())
 	la.resize(12)
@@ -346,20 +335,8 @@ func cell_size(i: int) -> float:
 	return CELL_IN if i == Game.CENTER else CELL_OUT
 
 
-func start_highlight(units: Array) -> void:
+func start_highlight() -> void:
 	spinning = true
-	_wx_flash.clear()
-	_target_index = 0 if units.is_empty() else WX_ORDER.find(units[0].el)
-
-
-func advance_highlight(seconds_left: float) -> void:
-	var steps_left := ceili(maxf(seconds_left, 0.0) / 0.10)
-	_lit_index = posmod(_target_index - steps_left, WX_ORDER.size())
-
-
-## Làm sáng nút ngũ hành el (khi một đệ tử mang linh căn đó vừa ra).
-func flash_el(el: String) -> void:
-	_wx_flash[el] = _t
 
 
 func _process(dt: float) -> void:
@@ -422,57 +399,20 @@ func _star(p: Vector2, s: float, a: float) -> void:
 	cv.draw_texture_rect(_spot, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 1, 1, a))
 
 
-## Vòng ngũ hành + 12 đường xét trúng mờ (nướng một lần vào _bake).
-func _paint_wuxing(node: Node2D) -> void:
+## 12 đường xét trúng mờ (nướng một lần vào _bake).
+func _paint_lines(node: Node2D) -> void:
 	cv = node
-	var c := center()
-	# vòng ngũ hành: tương sinh (cung màu) + tương khắc (sao nét mảnh)
-	for k in 5:
-		var a0 := deg_to_rad(k * 72.0 + 14.0 - 90.0)
-		var a1 := deg_to_rad(k * 72.0 + 58.0 - 90.0)
-		cv.draw_arc(c, WX_R, a0, a1, 16, Color(VK.EL_COLOR[WX_ORDER[k]], 0.6), 1.6, true)
-		var tip := _polar(WX_R, k * 72.0 + 39.0) # mũi nhỏ giữa cung: chiều tương sinh
-		for sd in [-3.0, 3.0]:
-			cv.draw_line(tip, _polar(WX_R + sd, k * 72.0 + 35.5), Color(VK.EL_COLOR[WX_ORDER[k]], 0.85), 1.3, true)
-		cv.draw_line(_polar(WX_R, k * 72.0), _polar(WX_R, (k + 2) % 5 * 72.0), Color(1.0, 0.55, 0.5, 0.22), 1.0, true)
-	for k in 5:
-		_wx_node(k, 0.0, Color(0.05, 0.04, 0.07, 0.95))
-	for li in Game.LINES.size(): # 12 đường xét trúng (mờ)
+	for li in Game.LINES.size():
 		_draw_line_path(li, Color(GOLD, 0.16), 1.2)
 	cv = self
 
 
-## Nút ngũ hành thứ k; glow 0 = thường, 1 = đang được chiếu sáng.
-func _wx_node(k: int, glow: float, face: Color) -> void:
-	var e: String = WX_ORDER[k]
-	var col: Color = VK.EL_COLOR[e]
-	var p := _polar(WX_R, k * 72.0)
-	var r := 13.0 + 1.5 * glow
-	cv.draw_circle(p, r, face)
-	cv.draw_arc(p, r, 0.0, TAU, 32, col.lightened(0.4 * glow), 1.6, true)
-	var font := get_theme_default_font()
-	var fs := 8
-	var tw := font.get_string_size(VK.el_name(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	cv.draw_string(font, p + Vector2(-tw / 2.0, 3.0), VK.el_name(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
-
-
-## Phần đổi theo từng khung, vẽ trên ảnh nướng (_paint_face): bụi sáng, nút hành đang sáng, đường trúng, cung chọn.
+## Phần đổi theo từng khung, vẽ trên ảnh nướng (_paint_face): bụi sáng, đường trúng, cung chọn.
 func _draw() -> void:
 	var c := center()
 	_dust(0.85 + 0.15 * sin(_t * 1.7))
 	if _spin > 0.01:
 		_star(c, 14.0, _spin * (0.12 if soft_light else 0.35))
-	for k in 5:
-		var e: String = WX_ORDER[k]
-		var glow := 1.0 if spinning and k == _lit_index else 0.0
-		var face := Color(0.05, 0.04, 0.07, 0.95)
-		if _wx_flash.has(e):
-			var col: Color = VK.EL_COLOR[e]
-			var fade := clampf(1.0 - (_t - float(_wx_flash[e])) / 0.55, 0.0, 1.0)
-			glow = 0.65 + 0.35 * fade
-			face = face.lerp(col, 0.12 + 0.35 * fade)
-		if glow > 0.0:
-			_wx_node(k, glow, face)
 	for h in near_lines:
 		_draw_line_path(int(h.li), Color(h.col.lightened(0.4), 0.55 * near_k), 1.6)
 	# các đường đang trúng (đậm)

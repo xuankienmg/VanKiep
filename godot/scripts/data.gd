@@ -3,16 +3,32 @@ extends RefCounted
 
 const Txt = preload("res://scripts/text.gd")
 
-const ELS := ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"]
-const EL_COLOR := {
-	"Kim": Color(0.88, 0.76, 0.35),
-	"Mộc": Color(0.36, 0.72, 0.36),
-	"Thủy": Color(0.29, 0.64, 0.91),
-	"Hỏa": Color(0.91, 0.34, 0.29),
-	"Thổ": Color(0.69, 0.48, 0.27),
+## Bảng màu của hiệu ứng (chỉ hình, không có luật). Đệ tử theo môn, yêu theo loài.
+const TONE := {
+	"vang": Color(0.88, 0.76, 0.35),
+	"luc": Color(0.36, 0.72, 0.36),
+	"lam": Color(0.29, 0.64, 0.91),
+	"do": Color(0.91, 0.34, 0.29),
+	"dat": Color(0.69, 0.48, 0.27),
 }
-## Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim.
-const KHAC := {"Kim": "Mộc", "Mộc": "Thổ", "Thổ": "Thủy", "Thủy": "Hỏa", "Hỏa": "Kim"}
+## Hậu tố tên file sheet (assets/fx/*_<hậu tố>.png) của từng màu.
+const TONE_FILE := {"vang": "kim", "luc": "moc", "lam": "thuy", "do": "hoa", "dat": "tho"}
+const SECT_TONE := {"the": "dat", "kiem": "vang", "loi": "lam", "dan": "luc", "thu": "do", "tran": "lam", "khoi": "vang"}
+const ENEMY_TONE := {
+	"bang_lang": "lam", "hoa_ho": "do", "ngoc_quy": "luc", "tu_lang": "dat", "kim_ho": "vang",
+	"lang": "luc", "ho": "do", "quy": "dat", "nha": "vang", "thi": "do", "vu": "luc",
+	"anh_bao": "vang", "chu_mau": "luc", "u_minh_loc": "lam", "nhen_con": "luc",
+	"lang_vuong": "luc", "ho_vuong": "do", "huyen_quy": "dat",
+}
+
+
+static func sect_tone(sect: String) -> String:
+	return SECT_TONE.get(sect, "vang")
+
+
+static func enemy_tone(type: String) -> String:
+	return ENEMY_TONE.get(type, "dat")
+
 
 const A := "res://assets/"
 const DAN_HEAL_MULT := 0.7
@@ -98,11 +114,6 @@ static func sym_name(id: String) -> String:
 	if id == "tap":
 		return Txt.t("name.sym.tap")
 	return sect_name(id) if SECT.has(id) else ""
-
-
-## Tên ngũ hành. Giá trị "Kim", "Mộc"… trong dữ liệu là khoá luật (KHAC, EL_COLOR), không đổi khi dịch.
-static func el_name(el: String) -> String:
-	return Txt.t("name.el." + String(HANH_ID[el]).trim_prefix("hanh.")) if HANH_ID.has(el) else el
 
 
 static func realm_name(realm: int) -> String:
@@ -252,12 +263,11 @@ const TKB_CRIT_KINDS := ["soul_link", "mark", "bomb", "devour", "stampede", "hun
 ## Nền 0 (2026-12-07, trước là 6): Đan sư không tự hồi máu — chỉ hồi theo nhịp khi có bị động/cây/item cộng "hồi máu".
 const DAN_HEAL_BASE := 0.0
 ## ---- Bộ bị động 5 cấp (đặc tả 2026-12-02-passive-skills-design.md) ----
-## stats = chỉ số cộng MỖI CẤP cho người sở hữu cùng môn (bị động kế thừa từ môn khác không cộng; ngũ hành Trúc Cơ cộng cho mọi môn): chỉ còn heal (hồi máu) và aspd_pct (% tốc đánh) — bị động không cộng công/máu phẳng (2026-12-14), chỉ có hiệu ứng; hiệu ứng % công/máu giữ nguyên.
+## stats = chỉ số cộng MỖI CẤP cho người sở hữu cùng môn (bị động kế thừa từ môn khác không cộng; công pháp chung Trúc Cơ cộng cho mọi môn): chỉ còn heal (hồi máu) và aspd_pct (% tốc đánh) — bị động không cộng công/máu phẳng (2026-12-14), chỉ có hiệu ứng; hiệu ứng % công/máu giữ nguyên.
 ## fx3 / fx5 = hiệu ứng ở Lv3 / Lv5. Hiệu ứng mở từ Lv1 và mạnh dần theo cấp: Lv1–2 = 1/3, 2/3 sức mạnh chính của Lv3, Lv4 = giữa Lv3–Lv5 (Passives.fx_at). Tham số xác suất `rate` chạy theo bộ tích lũy tất định.
 ## Hiệu ứng hoạt động với mọi người sở hữu; luyen_khi + truc_co_mon kế thừa từ môn khác thì không cộng stats (Passives.stat_active).
 ## Thứ tự khai báo quan trọng: a, b đứng đầu kho mỗi môn (dùng để phá hoà khi hợp thành khác môn).
 const MAX_LV := 5
-const HANH_ID := {"Kim": "hanh.kim", "Mộc": "hanh.moc", "Thủy": "hanh.thuy", "Hỏa": "hanh.hoa", "Thổ": "hanh.tho"}
 const FX_TYPES := [
 	"extra_strike", "bounce", "chain", "crit", "pierce", "blast", "stun_on_hit", "slow_override", "thorns",
 	"shield_start", "dodge", "regen", "on_hit_heal", "bonus_vs_status", "execute", "aura_aspd",
@@ -284,7 +294,7 @@ const FX_CAPS := {
 	"dr": 0.5, "slow": 0.9, "aspd_pct": 100.0, "weaken": 0.3,
 	"splash_pct": 0.9, "splash_r": 1.5, "lo_power": 0.4,
 }
-## Kiểu hiệu ứng → kind vfx (lớp hiển thị chơi sprite sheet pixelfx `assets/fx/skill_<kind bỏ sk_>_<hành>.png`).
+## Kiểu hiệu ứng → kind vfx (lớp hiển thị chơi sprite sheet pixelfx `assets/fx/skill_<kind bỏ sk_>_<màu>.png`).
 ## "thorns" (phản đòn) cố ý không có vfx: chỉ hiện số sát thương phản. Làm chậm / độc (slow_override, hit_slow_attacker,
 ## poison_on_hit) cũng không có vfx: yêu bị chậm/độc đổi màu trong battle_view.gd `_draw_enemy`.
 const FX_VFX := {
@@ -372,16 +382,16 @@ const PASSIVES := {
 		"fx3": [{"type": "weaken_aura", "pct": 0.10, "radius": 2.0}], "fx5": [{"type": "weaken_aura", "pct": 0.20, "radius": 2.0}]},
 	"dan.bach_thao": {"tier": "truc_co_mon", "sect": "dan", "stats": {"heal": 3},
 		"fx3": [{"type": "team_shield_pulse", "every": 5.0, "amt": 10.0}], "fx5": [{"type": "team_shield_pulse", "every": 5.0, "amt": 20.0}]},
-	# ---------- Ngũ hành (Trúc Cơ theo linh căn; hiệu ứng áp dụng cho mọi môn) ----------
-	"hanh.kim": {"tier": "truc_co_hanh", "element": "Kim", "stats": {},
+	# ---------- Công pháp chung (Trúc Cơ; mọi môn đều học được và được cộng chỉ số) ----------
+	"hanh.kim": {"tier": "truc_co_chung", "stats": {},
 		"fx3": [{"type": "wave_buff", "pct": 0.25, "dur": 6.0}], "fx5": [{"type": "wave_buff", "pct": 0.50, "dur": 8.0}]},
-	"hanh.moc": {"tier": "truc_co_hanh", "element": "Mộc", "stats": {"heal": 2},
+	"hanh.moc": {"tier": "truc_co_chung", "stats": {"heal": 2},
 		"fx3": [{"type": "on_kill_heal", "pct": 0.05}], "fx5": [{"type": "on_kill_heal", "pct": 0.10}]},
-	"hanh.thuy": {"tier": "truc_co_hanh", "element": "Thủy", "stats": {},
+	"hanh.thuy": {"tier": "truc_co_chung", "stats": {},
 		"fx3": [{"type": "hit_slow_attacker", "amt": 0.25, "dur": 2.0}], "fx5": [{"type": "hit_slow_attacker", "amt": 0.45, "dur": 3.0}]},
-	"hanh.hoa": {"tier": "truc_co_hanh", "element": "Hỏa", "stats": {"heal": 2},
+	"hanh.hoa": {"tier": "truc_co_chung", "stats": {"heal": 2},
 		"fx3": [{"type": "aura_power", "pct": 0.10, "radius": 1.5}], "fx5": [{"type": "aura_power", "pct": 0.20, "radius": 1.5}]},
-	"hanh.tho": {"tier": "truc_co_hanh", "element": "Thổ", "stats": {},
+	"hanh.tho": {"tier": "truc_co_chung", "stats": {},
 		"fx3": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.15}], "fx5": [{"type": "low_hp_dr", "threshold": 0.5, "pct": 0.25}]},
 	# ---------- Mở bằng cây Truyền Thừa (Công Pháp) — khai báo sau bộ cũ: thứ tự phá hoà của bộ cũ không đổi ----------
 	"the.thiet_son": {"tier": "luyen_khi", "sect": "the", "stats": {}, "unlock": "cp.the_lk", "icon_of": "the.thiet_bo",
@@ -470,43 +480,43 @@ static func enemy_role(type: String) -> String:
 	return String(ENEMY_ROLE.get(type, "chu_luc"))
 
 
-## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu: [loại, hành, số lượng, pha?].
+## Một sơn môn, 30 đợt; boss ở đợt 10/20/30. Mỗi đợt có 1–3 nhóm yêu: [loại, số lượng, pha?].
 ## Pha (mặc định 0, đọc qua group_phase): nhóm pha 1 ra sau khi mọi nhóm pha 0 đã ra hết + Battle.PHASE_GAP.
-## Đừng để hai nhóm cùng loại + hành trong một đợt (PlayUI.wave_groups đếm yêu còn sống theo loại + hành).
+## Đừng để hai nhóm cùng loại + pha trong một đợt (PlayUI.wave_groups đếm yêu còn sống theo loại + pha).
 ## Bố cục 2026-12-11: 3 chương × 10 đợt — dạy loài mới (Hắc Nha 6, Bạo Thi 12, Yêu Vu 14) → phối hợp →
-## đợt đơn hành ★ (9 Kim, 15 Hỏa, 24 Thủy) → boss. Yêu Vu không đi cùng boss (hồi 12% máu tối đa cả boss).
+## boss. Yêu Vu không đi cùng boss (hồi 12% máu tối đa cả boss).
 ## 2026-12-24: Ảnh Báo từ đợt 5, U Minh Lộc từ 7, Chu Mẫu từ 11; hai loài sau không đi cùng Yêu Vu.
 const WAVES := [
-	[["lang", "Mộc", 3]],
-	[["lang", "Mộc", 3], ["lang", "Thủy", 3, 1]],
-	[["ho", "Hỏa", 4], ["lang", "Kim", 2]],
-	[["lang", "Kim", 4], ["ho", "Thủy", 3, 1]],
-	[["quy", "Thổ", 2], ["ho", "Hỏa", 3, 1], ["anh_bao", "Mộc", 1, 1]], # dạy Ảnh Báo
-	[["lang", "Thủy", 5], ["nha", "Kim", 2, 1]], # dạy Hắc Nha
-	[["ngoc_quy", "Mộc", 2], ["u_minh_loc", "Thủy", 1], ["lang", "Hỏa", 3, 1]], # dạy U Minh Lộc
-	[["ho", "Thủy", 5], ["quy", "Thổ", 2], ["nha", "Kim", 2, 1]],
-	[["lang", "Kim", 6], ["kim_ho", "Kim", 3, 1], ["anh_bao", "Kim", 1, 1]], # ★ đơn hành Kim
-	[["lang_vuong", "Mộc", 1], ["lang", "Mộc", 3], ["ho", "Mộc", 3, 1]],
-	[["hoa_ho", "Hỏa", 5], ["quy", "Thủy", 2], ["chu_mau", "Thổ", 1]], # dạy Chu Mẫu
-	[["tu_lang", "Thổ", 6], ["thi", "Hỏa", 3, 1]], # dạy Bạo Thi
-	[["quy", "Kim", 4], ["hoa_ho", "Hỏa", 4], ["u_minh_loc", "Thổ", 1]],
-	[["quy", "Mộc", 4], ["ho", "Thủy", 4], ["vu", "Thổ", 1, 1]], # dạy Yêu Vu
-	[["lang", "Hỏa", 5], ["nha", "Hỏa", 3], ["thi", "Hỏa", 2, 1]], # ★ đơn hành Hỏa
-	[["ho", "Mộc", 6], ["ngoc_quy", "Thổ", 3, 1], ["anh_bao", "Mộc", 1, 1]],
-	[["bang_lang", "Thủy", 6], ["thi", "Thổ", 3, 1]],
-	[["ho", "Mộc", 6], ["nha", "Kim", 3], ["u_minh_loc", "Thổ", 1]],
-	[["quy", "Thổ", 4], ["vu", "Hỏa", 1], ["lang", "Thủy", 6, 1]],
-	[["ho_vuong", "Hỏa", 1], ["ho", "Hỏa", 4], ["nha", "Hỏa", 2, 1]],
-	[["quy", "Thủy", 4], ["tu_lang", "Kim", 5], ["chu_mau", "Thủy", 1]],
-	[["ho", "Mộc", 7], ["quy", "Thổ", 3], ["vu", "Mộc", 1, 1]],
-	[["tu_lang", "Hỏa", 6], ["nha", "Kim", 4, 1], ["anh_bao", "Kim", 1, 1]],
-	[["quy", "Thủy", 5], ["vu", "Thủy", 1], ["thi", "Thủy", 3, 1]], # ★ đơn hành Thủy
-	[["ho", "Thổ", 7], ["ngoc_quy", "Mộc", 4], ["u_minh_loc", "Thủy", 1]],
-	[["tu_lang", "Kim", 6], ["thi", "Thủy", 4, 1], ["anh_bao", "Thủy", 1, 1]],
-	[["quy", "Hỏa", 5], ["vu", "Hỏa", 1], ["ho", "Mộc", 6, 1]],
-	[["bang_lang", "Thủy", 7], ["nha", "Thổ", 4, 1], ["chu_mau", "Thủy", 2]],
-	[["hoa_ho", "Hỏa", 8], ["quy", "Kim", 3], ["vu", "Mộc", 2, 1]],
-	[["huyen_quy", "Thổ", 1], ["quy", "Thổ", 4], ["nha", "Thủy", 4, 1]],
+	[["lang", 3]],
+	[["lang", 3], ["lang", 3, 1]],
+	[["ho", 4], ["lang", 2]],
+	[["lang", 4], ["ho", 3, 1]],
+	[["quy", 2], ["ho", 3, 1], ["anh_bao", 1, 1]], # dạy Ảnh Báo
+	[["lang", 5], ["nha", 2, 1]], # dạy Hắc Nha
+	[["ngoc_quy", 2], ["u_minh_loc", 1], ["lang", 3, 1]], # dạy U Minh Lộc
+	[["ho", 5], ["quy", 2], ["nha", 2, 1]],
+	[["lang", 6], ["kim_ho", 3, 1], ["anh_bao", 1, 1]],
+	[["lang_vuong", 1], ["lang", 3], ["ho", 3, 1]],
+	[["hoa_ho", 5], ["quy", 2], ["chu_mau", 1]], # dạy Chu Mẫu
+	[["tu_lang", 6], ["thi", 3, 1]], # dạy Bạo Thi
+	[["quy", 4], ["hoa_ho", 4], ["u_minh_loc", 1]],
+	[["quy", 4], ["ho", 4], ["vu", 1, 1]], # dạy Yêu Vu
+	[["lang", 5], ["nha", 3], ["thi", 2, 1]],
+	[["ho", 6], ["ngoc_quy", 3, 1], ["anh_bao", 1, 1]],
+	[["bang_lang", 6], ["thi", 3, 1]],
+	[["ho", 6], ["nha", 3], ["u_minh_loc", 1]],
+	[["quy", 4], ["vu", 1], ["lang", 6, 1]],
+	[["ho_vuong", 1], ["ho", 4], ["nha", 2, 1]],
+	[["quy", 4], ["tu_lang", 5], ["chu_mau", 1]],
+	[["ho", 7], ["quy", 3], ["vu", 1, 1]],
+	[["tu_lang", 6], ["nha", 4, 1], ["anh_bao", 1, 1]],
+	[["quy", 5], ["vu", 1], ["thi", 3, 1]],
+	[["ho", 7], ["ngoc_quy", 4], ["u_minh_loc", 1]],
+	[["tu_lang", 6], ["thi", 4, 1], ["anh_bao", 1, 1]],
+	[["quy", 5], ["vu", 1], ["ho", 6, 1]],
+	[["bang_lang", 7], ["nha", 4, 1], ["chu_mau", 2]],
+	[["hoa_ho", 8], ["quy", 3], ["vu", 2, 1]],
+	[["huyen_quy", 1], ["quy", 4], ["nha", 4, 1]],
 ]
 ## Tăng sức yêu theo đợt (núm cân bằng): hệ số máu 1 + HP_PER_WAVE × (đợt − 1) + LATE_HP × max(0, đợt − LATE_WAVE), công tương tự.
 static var HP_PER_WAVE := 0.08
@@ -567,34 +577,15 @@ const ICON_DAO_VAN := A + "skills/dao_van.png"
 const ICON_LOCK := A + "board/cell_lock.png"
 
 
-static func mult(attacker: String, target: String) -> float:
-	if KHAC[attacker] == target:
-		return 1.3
-	if KHAC[target] == attacker:
-		return 0.8
-	return 1.0
-
-
-static func counter_of(el: String) -> String:
-	for k in KHAC:
-		if KHAC[k] == el:
-			return k
-	return ""
-
-
-static func el_tag(el: String) -> String:
-	return "[bgcolor=#%s][color=#111111] %s [/color][/bgcolor]" % [EL_COLOR[el].to_html(false), el_name(el)]
-
-
 ## Hệ số (máu, công) của yêu ở đợt w; đợt 1 = (1, 1).
 static func wave_scale(w: int) -> Vector2:
 	var late := float(maxi(0, w - LATE_WAVE))
 	return Vector2(1.0 + HP_PER_WAVE * (w - 1) + LATE_HP * late, 1.0 + DMG_PER_WAVE * (w - 1) + LATE_DMG * late)
 
 
-## Pha ra trận của một nhóm trong WAVES (phần tử thứ 4, mặc định 0).
+## Pha ra trận của một nhóm trong WAVES (phần tử thứ 3, mặc định 0).
 static func group_phase(g: Array) -> int:
-	return int(g[3]) if g.size() > 3 else 0
+	return int(g[2]) if g.size() > 2 else 0
 
 
 ## Phần hiệu ứng xấu còn tác dụng lên yêu e (boss: 1 − BOSS_RESIST).
@@ -606,12 +597,12 @@ static func is_boss(type: String) -> bool:
 	return bool(ENEMY[type].get("boss", false))
 
 
-## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, hành, số lượng]) sau hệ số số lượng và hệ số
+## Số yêu thật của một nhóm trong WAVES[wave − 1] ([loại, số lượng]) sau hệ số số lượng và hệ số
 ## yêu triều cảm ứng `surge` (Game.surge); boss giữ nguyên số lượng (surge nhân vào sức boss, xem Battle.enemy_stats).
 static func group_count(g: Array, wave: int, surge := 1.0) -> int:
 	if is_boss(g[0]) or bool(ENEMY[g[0]].get("fixed", false)):
-		return int(g[2])
-	return maxi(1, roundi(float(g[2]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1)) * surge))
+		return int(g[1])
+	return maxi(1, roundi(float(g[1]) * (COUNT_MULT + COUNT_PER_WAVE * (wave - 1)) * surge))
 
 
 ## Các đợt có boss (tăng dần).
@@ -630,14 +621,6 @@ static func enemy_tex(type: String) -> String:
 	if alt != "" and not ResourceLoader.exists(p) and not ResourceLoader.exists(chibi_path(p)):
 		return enemy_tex(alt)
 	return p
-
-
-static func wave_els(wave: int) -> Array:
-	var out := []
-	for g in WAVES[wave - 1]:
-		if not out.has(g[1]):
-			out.append(g[1])
-	return out
 
 
 ## Cache texture dùng chung.

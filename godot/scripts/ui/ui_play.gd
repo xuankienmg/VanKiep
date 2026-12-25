@@ -24,7 +24,15 @@ func _build_play() -> void:
 	board_banner.size = Vector2(320, 40)
 	board_banner.modulate = Color(1, 1, 1, 0)
 	board_banner.mouse_filter = MOUSE_FILTER_IGNORE
-	board_banner.z_index = 10
+	board_banner.z_index = 16 # như lớp băng chữ: trên mọi khung
+	var back := StyleBoxFlat.new() # nền tối: chữ đọc được trên vòng Bát Quái
+	back.bg_color = Color(0.06, 0.035, 0.025, 0.8)
+	back.set_corner_radius_all(10)
+	back.content_margin_left = 18
+	back.content_margin_right = 18
+	back.content_margin_top = 6
+	back.content_margin_bottom = 6
+	board_banner.add_theme_stylebox_override("normal", back)
 	play.add_child(board_banner)
 
 	_build_dock()
@@ -33,6 +41,12 @@ func _build_play() -> void:
 	play.add_child(tip)
 	bview.tip_layer = tip
 	tip.draw.connect(bview.draw_hover_tip)
+	var note := full(Control.new()) # băng chữ: trên mọi khung, dock và ảnh bay của màn chơi
+	note.mouse_filter = MOUSE_FILTER_IGNORE
+	note.z_index = 15
+	play.add_child(note)
+	bview.note_layer = note
+	note.draw.connect(bview.draw_notices)
 	_fit_field.call_deferred() # cỡ màn có thể đã chốt trước khi dựng xong: không còn tín hiệu resized nào
 
 
@@ -312,6 +326,11 @@ func _confirm_drop_run(cb: Callable) -> void:
 
 
 func start_battle() -> void:
+	if G != null and G.phase == "route_pick" and not rolling: # nút đang là "Chọn đường": mở lại bảng
+		stage_folded = false
+		side = ""
+		_sync_stage()
+		return
 	if G == null or rolling or not G.encounter.is_empty() or not G.can_begin_battle():
 		return # còn bảng chọn Trúc Cơ chưa chọn / vượt giới hạn đệ tử: chưa được vào trận
 	_save_run() # tắt game giữa trận thì mở lại ở đây
@@ -352,6 +371,7 @@ func _continue_after_battle() -> void:
 		meta.add_dao_van(G.dao_van_earned)
 		_save_run()
 		show_screen("result")
+		sfx.play("run_win" if G.result == "win" else "run_lose")
 	else:
 		_save_run()
 		render_play()

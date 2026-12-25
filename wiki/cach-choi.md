@@ -11,9 +11,8 @@ Bạn là chưởng môn giữ sơn môn qua **{{ waves.count }} đợt** yêu t
 
 ## Chiêu mộ trên vòng Bát Quái
 
-- Bàn 3×3 gồm 9 cung (8 cung trên vòng + trung cung). Mỗi lần chiêu mộ tốn linh thạch, mỗi cung rút một ký hiệu môn phái (hoặc Tạp khí — ô trống) và một hành viền.
+- Bàn 3×3 gồm 9 cung (8 cung trên vòng + trung cung). Mỗi lần chiêu mộ tốn linh thạch, mỗi cung rút một ký hiệu môn phái (hoặc Tạp khí — ô trống).
 - Ba cung cùng môn nằm trên một **đường** — hàng, cột, chéo, hoặc ba cung liền nhau trên vòng — thì chiêu mộ được một đệ tử môn đó.
-- Linh căn (hành) của đệ tử: hành chiếm ít nhất 2/3 cung của đường; ba hành khác nhau thì lấy hành cung giữa.
 - **Cải vận**: rút lại riêng một cung, có số lượt miễn phí mỗi đợt.
 - Mỗi đệ tử có máu, công, tốc đánh và tầm riêng, dao động quanh chỉ số của môn. Màu con số cho biết bậc: trắng 1/5, lục 2/5, lam 3/5, tím 4/5, vàng 5/5.
 - Càng nhiều cung cùng môn, đệ tử càng dễ ra phẩm chất cao:
@@ -25,7 +24,7 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu chạy vào từ phải sa
 
 ## Hợp thành & cảnh giới
 
-- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất và linh căn cao hơn. Máu, công, tốc đánh và tầm bẩm sinh giữ của người nhận.
+- Hợp hai đệ tử **cùng môn** để cộng tu vi. Kết quả giữ phẩm chất cao hơn. Máu, công, tốc đánh và tầm bẩm sinh giữ của người nhận.
 - Cảnh giới: {{ realms.join(' → ') }}. Đủ tu vi thì đệ tử **Viên Mãn**: không hợp thành thêm được tới khi dùng **đan đột phá** (Trúc Cơ Đan, Kết Đan Đan, Nguyên Anh Đan — mua ở [Phường Thị](./phuong-thi)). Cần 5 / 10 / 18 tu vi để lên Trúc Cơ / Kết Đan / Nguyên Anh; trần là 28.
 - Mỗi tu vi thêm 25% máu, công và hồi máu gốc, ở mọi cảnh giới.
 - Mỗi lần đột phá, tuyệt kĩ lên một bậc và bạn chọn một **thẻ đột phá**: tăng lực / hoá / đổi [tuyệt kĩ](./tuyet-ky). Riêng Trúc Cơ còn được chọn thêm một [bị động](./bi-dong).
@@ -36,10 +35,6 @@ Kéo đệ tử lên sân: 3 hàng chiều sâu, yêu chạy vào từ phải sa
 - Người dùng được sáng lên, người khác mờ đi kèm lý do. Rê chuột vào một người để xem trước thay đổi. Bấm nhầm người chưa dùng được thì không mất đan.
 - Đan cho cả tông môn (như Hồi Linh Đan) chỉ cần bấm **Dùng**.
 - Bấm nhãn **Đột phá** trên đệ tử đang Viên Mãn để vào thẳng bước này.
-
-## Ngũ hành
-
-Đòn khắc hành mục tiêu mạnh hơn hẳn — xem [Ngũ hành](./ngu-hanh) và hành của từng đợt ở [Các đợt](./cac-dot) để chuẩn bị linh căn.
 
 ## Thắng & thua
 

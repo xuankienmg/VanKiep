@@ -28,12 +28,12 @@ static func detect(field: Array, m: Dictionary) -> Dictionary:
 	if not m.get("line", false):
 		return groups
 	var pts := {}
-	var elements := {}
+	var sects := {}
 	for u in field:
 		pts[u.id] = Vector2(u.pos, u.row)
-		elements[u.el] = true
-	if m.get("elements", false) and elements.size() == 5:
-		_join(groups, "elements", pts.keys())
+		sects[u.sect] = true
+	if m.get("four_sects", false) and sects.size() >= 4: # Tứ Môn Trận
+		_join(groups, "four_sects", pts.keys())
 	for u in field:
 		var dirs := {}
 		var nearby := []

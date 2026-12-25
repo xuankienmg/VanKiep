@@ -141,7 +141,7 @@ static func tick_leap(b, pool: Array, foes: Array) -> void:
 				e.leap_tg = int(tg.ord)
 				e.leap_from = Vector2(e.pos, e.row)
 				e.leap_to = e.leap_from
-				b.add_vfx("anh_leap", e.pos, tg.pos, VK.EL_COLOR[e.el], 0.4, e.row, tg.row, e.el)
+				b.add_vfx("anh_leap", e.pos, tg.pos, VK.TONE[e.tone], 0.4, e.row, tg.row, e.tone)
 				b.note(Txt.t("log.anh_leap", {"enemy": e.name}))
 			2:
 				var tg = by_ord(pool, int(e.leap_tg))
@@ -156,7 +156,7 @@ static func tick_leap(b, pool: Array, foes: Array) -> void:
 					e.leap = 3
 					e.leap_hit = true
 					e.leap_n = b.n
-					b.add_vfx("anh_land", e.pos, e.pos, VK.EL_COLOR[e.el], 0.4, e.row, e.row, e.el)
+					b.add_vfx("anh_land", e.pos, e.pos, VK.TONE[e.tone], 0.4, e.row, e.row, e.tone)
 			3:
 				if int(e.get("leap_tg", -1)) >= 0 and by_ord(pool, int(e.leap_tg)) == null:
 					e.leap_tg = -1
@@ -204,7 +204,7 @@ static func on_basic_hit(b, e, u) -> void:
 				u.ven_next = 1.0 # đang độc thì chỉ tính lại giờ, giữ nhịp trừ máu
 			u.ven_t = VEN_DUR
 			u.ven_ps = e.dmg * VEN_PCT
-			u.ven_el = e.el
+			u.ven_tone = e.tone
 
 
 ## Hệ số tốc đánh của đệ tử u do Triền Ti.
@@ -224,7 +224,7 @@ static func tick_status(b) -> void:
 		if u.ven_next <= EPS:
 			u.ven_next += 1.0
 			# nguồn là "chất độc", không phải con nhện: không phản đòn / làm chậm con đã cắn (có thể đã chết hoặc ở xa)
-			b._unit_take({"is_unit": false, "alive": false, "el": u.ven_el}, u, float(u.ven_ps))
+			b._unit_take({"is_unit": false, "alive": false, "tone": u.ven_tone}, u, float(u.ven_ps))
 		u.ven_t = maxf(0.0, float(u.ven_t) - b.DT)
 
 
@@ -266,16 +266,16 @@ static func _brood(b, e) -> void:
 		var num := mini(BROOD_N, BROOD_CAP - alive)
 		for i in num:
 			var side := 0.0 if num == 1 else lerpf(-0.4, 0.4, float(i) / (num - 1))
-			var kid = b.spawn({"type": "nhen_con", "el": e.el, "row": clampf(e.brood_at.y + side, 0.0, 2.0)}, e.brood_at.x)
+			var kid = b.spawn({"type": "nhen_con", "row": clampf(e.brood_at.y + side, 0.0, 2.0)}, e.brood_at.x)
 			kid.mom = int(e.ord)
-		b.add_vfx("brood_out", e.brood_at.x, e.brood_at.x, VK.EL_COLOR[e.el], 0.5, e.brood_at.y, e.brood_at.y, e.el)
+		b.add_vfx("brood_out", e.brood_at.x, e.brood_at.x, VK.TONE[e.tone], 0.5, e.brood_at.y, e.brood_at.y, e.tone)
 		return
 	if e.brood_t > EPS or alive >= BROOD_CAP or not b.units.any(func(u): return u.alive):
 		return
 	e.brood_t = BROOD_EVERY
 	e.brood_c = BROOD_WINDUP
 	e.brood_at = center(b.units)
-	b.add_vfx("brood_dig", e.brood_at.x, e.brood_at.x, VK.EL_COLOR[e.el], BROOD_WINDUP, e.brood_at.y, e.brood_at.y, e.el)
+	b.add_vfx("brood_dig", e.brood_at.x, e.brood_at.x, VK.TONE[e.tone], BROOD_WINDUP, e.brood_at.y, e.brood_at.y, e.tone)
 	b.note(Txt.t("log.chu_mau_brood", {"enemy": e.name}))
 
 
@@ -292,7 +292,7 @@ static func _array(b, e) -> void:
 			e.array_c = 0.0
 			e.array_on = true
 			e.array_pos = e.array_at # trận mới thay trận cũ
-			b.add_vfx("minh_tran", e.array_at.x, e.array_at.x, VK.EL_COLOR[e.el], 0.5, e.array_at.y, e.array_at.y, e.el)
+			b.add_vfx("minh_tran", e.array_at.x, e.array_at.x, VK.TONE[e.tone], 0.5, e.array_at.y, e.array_at.y, e.tone)
 			b.note(Txt.t("log.minh_tran", {"enemy": e.name}))
 		return
 	if e.array_t > EPS or not b.units.any(func(u): return u.alive):
@@ -326,4 +326,4 @@ static func on_dead(b, e) -> void:
 	e.array_c = 0.0
 	if e.get("array_on", false):
 		e.array_on = false
-		b.add_vfx("minh_tan", e.array_pos.x, e.array_pos.x, VK.EL_COLOR[e.el], 0.6, e.array_pos.y, e.array_pos.y, e.el)
+		b.add_vfx("minh_tan", e.array_pos.x, e.array_pos.x, VK.TONE[e.tone], 0.6, e.array_pos.y, e.array_pos.y, e.tone)

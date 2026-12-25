@@ -7,7 +7,6 @@ var adm_status: Label # dòng báo thao tác gần nhất
 var adm_unit_lbl: RichTextLabel # thông tin đệ tử đang chọn
 var adm_wave: SpinBox
 var adm_sect: OptionButton
-var adm_el: OptionButton
 var adm_q: OptionButton
 var adm_tk: OptionButton
 var adm_pts: SpinBox
@@ -87,10 +86,6 @@ func _build_admin() -> void:
 		adm_sect.add_item(VK.sect_name(s))
 	adm_sect.item_selected.connect(func(_i): _adm_fill_tk())
 	_adm_field(g1, "Môn", adm_sect)
-	adm_el = OptionButton.new()
-	for e in VK.ELS:
-		adm_el.add_item(e)
-	_adm_field(g1, "Linh căn", adm_el)
 	adm_q = OptionButton.new()
 	for q in VK.QUALITY.size():
 		adm_q.add_item(VK.quality_name(q))
@@ -120,7 +115,6 @@ func _build_admin() -> void:
 		["Bật/tắt Hoá", _adm_unit_op.bind("tk_hoa", 0)],
 	])
 	_adm_row(v, [
-		["Đổi linh căn", _adm_unit_op.bind("el_next", 0)],
 		["Phẩm kế", _adm_unit_op.bind("q_next", 0)],
 	])
 	var pr := HBoxContainer.new()
@@ -298,7 +292,7 @@ func _adm_unlock_tree() -> String:
 
 
 func _adm_jump(w: int) -> String:
-	var err := _adm_prep()
+	var err := "" if G != null and G.phase == "route_pick" else _adm_prep() # đang ở ngã rẽ cũng nhảy đi được
 	if err != "":
 		return err
 	w = clampi(w, 1, Game.WAVE_COUNT)
@@ -311,6 +305,9 @@ func _adm_jump(w: int) -> String:
 	G.shop.team_sects = G.team_sects()
 	G.shop.merch_wave = -1
 	G.shop.restock()
+	G.offer_route()
+	G.phase = G.next_phase()
+	stage_folded = false # nhảy khỏi ngã rẽ đang thu bảng thì khung phải hiện lại
 	adm_wave.value = w
 	return "Chuyển tới đợt %d." % w
 
@@ -320,7 +317,7 @@ func _adm_add_unit() -> String:
 	if err != "":
 		return err
 	var sect: String = VK.SECT_KEYS[adm_sect.selected]
-	var u: Dictionary = G.recruit(sect, int(adm_pts.value), VK.ELS[adm_el.selected], null, "", adm_q.selected)
+	var u: Dictionary = G.recruit(sect, int(adm_pts.value), null, adm_q.selected)
 	if adm_tk.selected >= 0:
 		u.tk = String(adm_tk.get_item_metadata(adm_tk.selected))
 	u.tk_up = int(adm_tklv.value)
@@ -332,7 +329,7 @@ func _adm_add_team() -> String:
 	if err != "":
 		return err
 	for s in VK.SECT_KEYS:
-		G.recruit(s, int(adm_pts.value), "", null, "", adm_q.selected)
+		G.recruit(s, int(adm_pts.value), null, adm_q.selected)
 	return "Thêm 4 đệ tử (mỗi môn 1), tu vi %d." % int(adm_pts.value)
 
 
@@ -384,8 +381,6 @@ func _adm_unit_op(op: String, d: int) -> String:
 		"buff_pop":
 			if not u.get("tk_buffs", []).is_empty():
 				u.tk_buffs.pop_back()
-		"el_next":
-			u.el = VK.ELS[(VK.ELS.find(u.el) + 1) % VK.ELS.size()]
 		"q_next":
 			u.q = (int(u.q) + 1) % VK.QUALITY.size()
 		"passive_add":
@@ -437,8 +432,8 @@ func _adm_render_unit() -> void:
 	for key in Game.STAT_KEYS:
 		tiers.append("%s %s" % [{"hp": "Máu", "atk": "Công", "aspd": "Tốc đánh", "range": "Tầm"}[key], PlayUI.stat_bb(u, key, "%d/5" % Game.stat_tier(u, key))])
 	var tk := Actives.unit_tk(u)
-	adm_unit_lbl.text = "#%d %s · %s · %s · [color=%s]%s[/color]\nBậc chỉ số: %s\nTuyệt kĩ: %s%s\nBị động: %s" % [
-		int(u.id), VK.sect_name(u.sect), u.el, Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.quality_name(int(u.q)),
+	adm_unit_lbl.text = "#%d %s · %s · [color=%s]%s[/color]\nBậc chỉ số: %s\nTuyệt kĩ: %s%s\nBị động: %s" % [
+		int(u.id), VK.sect_name(u.sect), Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.quality_name(int(u.q)),
 		" · ".join(tiers), VK.skill_name(tk), " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
 
 

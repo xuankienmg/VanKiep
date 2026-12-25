@@ -39,18 +39,18 @@ static func icon(id: String) -> Texture2D:
 	return null
 
 
-## Skill id có hiệu ứng hoạt động với đệ tử u không (ngũ hành: mọi người; còn lại: cùng môn).
+## Skill id có hiệu ứng hoạt động với đệ tử u không (mọi bị động đang sở hữu).
 static func effect_active(u, id: String) -> bool:
 	return VK.PASSIVES.has(id)
 
 
-## Bị động có cộng chỉ số cơ bản (stats) cho u không: chỉ bị động cùng môn và bị động ngũ hành Trúc Cơ.
+## Bị động có cộng chỉ số cơ bản (stats) cho u không: chỉ bị động cùng môn và công pháp chung Trúc Cơ.
 ## Bị động kế thừa từ môn khác (hợp thành khác môn) chỉ có hiệu ứng, không cộng chỉ số (luật 2026-12-05).
 static func stat_active(u, id: String) -> bool:
 	var p: Dictionary = VK.PASSIVES.get(id, {})
 	if p.is_empty():
 		return false
-	return p.tier == "truc_co_hanh" or p.get("sect", "") == String(u.get("sect", ""))
+	return p.tier == "truc_co_chung" or p.get("sect", "") == String(u.get("sect", ""))
 
 
 ## Trường "sức mạnh chính" của mỗi kiểu hiệu ứng: Lv1/Lv2 lấy 1/3, 2/3 giá trị Lv3 của các trường này
@@ -157,8 +157,8 @@ static func _q_scale(c: Dictionary, qm: float) -> void:
 		c.amt = minf(float(c.amt), 0.9)
 
 
-## Bảng chọn khi Trúc Cơ: 2 skill Trúc Cơ theo môn chưa sở hữu (rút ngẫu nhiên bằng rng) + skill ngũ hành đúng linh căn
-## (đứng cuối, nếu chưa sở hữu). Có thể ít hơn 3 phần tử nếu đã sở hữu bớt; rỗng nếu không còn gì để chọn.
+## Bảng chọn khi Trúc Cơ: 2 skill Trúc Cơ theo môn chưa sở hữu (rút ngẫu nhiên bằng rng) + 1 công pháp chung
+## (đứng cuối, rút trong các chiêu chưa sở hữu). Có thể ít hơn 3 phần tử nếu đã sở hữu bớt; rỗng nếu không còn gì để chọn.
 static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 0) -> Array:
 	var own: Array = VK.pool(u.sect, "truc_co_mon", unlocked).filter(func(id): return not u.skills.has(id))
 	var picks: Array = []
@@ -166,9 +166,9 @@ static func offer(u, rng: RandomNumberGenerator, unlocked: Array = [], extra := 
 		var i := rng.randi_range(0, own.size() - 1)
 		picks.append(own[i])
 		own.remove_at(i)
-	var hid: String = VK.HANH_ID.get(u.el, "")
-	if hid != "" and not u.skills.has(hid):
-		picks.append(hid)
+	var shared: Array = VK.pool("", "truc_co_chung").filter(func(id): return not u.skills.has(id))
+	if not shared.is_empty():
+		picks.append(shared[rng.randi_range(0, shared.size() - 1)])
 	return picks
 
 
@@ -332,6 +332,6 @@ static func tooltip(id: String, realm := -1) -> String:
 		for e in fx_at(id, lv):
 			texts.append(fx_text(e))
 		lines.append("%s %s: %s" % ["▸" if r == mini(realm, last) else "  ", VK.realm_name(r), "; ".join(([st] if st != "" else []) + texts)])
-	if p.tier != "truc_co_hanh" and has_stat:
+	if p.tier != "truc_co_chung" and has_stat:
 		lines.append(Txt.t("passive.tip_stat"))
 	return "\n".join(lines)

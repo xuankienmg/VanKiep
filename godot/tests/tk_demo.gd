@@ -23,107 +23,107 @@ const ENEMY_SP_K := 0.35
 const CROP := Rect2(20, 90, 580, 290)
 const SECT_NAME := {"the": "Thể tu", "kiem": "Kiếm tu", "loi": "Lôi phù sư", "dan": "Đan sư", "thu": "Ngự Thú sư", "tran": "Trận sư", "khoi": "Khôi lỗi sư"}
 
-## Mỗi cảnh: id chiêu, hành người ra chiêu, chỗ đứng [pos, độ sâu], đồng đội [môn, hành, pos, độ sâu, phần máu],
-## yêu [loại, hành, pos, độ sâu] (máu ×hp_k nếu có phần tử thứ 5).
+## Mỗi cảnh: id chiêu, chỗ đứng [pos, độ sâu], đồng đội [môn, pos, độ sâu, phần máu],
+## yêu [loại, pos, độ sâu] (máu ×hp_k nếu có phần tử thứ 4).
 const SCENES := [
-	{"id": "the.su_tu_hong", "el": "Hỏa", "at": [2.0, 1.0], "allies": [],
-		"enemies": [["lang", "Mộc", 3.1, 1.0], ["lang", "Thủy", 3.2, 0.2], ["lang", "Kim", 3.2, 1.8], ["ho", "Mộc", 3.7, 1.0]]},
-	{"id": "the.minh_vuong", "el": "Thổ", "at": [2.4, 1.0], "allies": [["dan", "Mộc", 1.1, 1.0, 1.0]], "t": SEG_T_ZONE,
-		"enemies": [["lang", "Thủy", 3.5, 0.5], ["lang", "Kim", 3.5, 1.5], ["ho", "Mộc", 4.2, 1.0], ["quy", "Thủy", 4.5, 0.3]]},
-	{"id": "the.khang_long", "el": "Thủy", "at": [1.0, 1.0], "allies": [],
-		"enemies": [["lang", "Hỏa", 3.7, 1.0], ["quy", "Kim", 4.5, 1.0], ["lang", "Mộc", 4.2, 0.2], ["lang", "Thổ", 4.2, 1.8]]},
-	{"id": "kiem.luu_tinh", "el": "Kim", "at": [1.0, 1.0], "allies": [],
-		"enemies": [["lang", "Mộc", 4.3, 1.0], ["ho", "Thủy", 5.0, 0.3], ["quy", "Thổ", 5.3, 1.7], ["lang", "Hỏa", 5.8, 1.0]]},
-	{"id": "kiem.dai_canh", "el": "Kim", "at": [2.8, 1.0], "allies": [], "t": SEG_T_ZONE,
-		"enemies": [["lang", "Mộc", 4.2, 1.0], ["lang", "Thủy", 4.8, 1.0], ["ho", "Hỏa", 4.5, 0.3], ["ho", "Thổ", 4.5, 1.7], ["quy", "Mộc", 5.1, 0.6]]},
-	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 1.0], "allies": [],
-		"enemies": [["lang", "Hỏa", 4.4, 1.0], ["lang", "Mộc", 5.1, 1.0], ["ho", "Kim", 4.9, 0.3], ["quy", "Thổ", 4.9, 1.7]]},
-	{"id": "loi.tich_ta", "el": "Kim", "at": [2.0, 1.0], "allies": [],
-		"enemies": [["lang", "Mộc", 4.0, 1.0], ["ho", "Thủy", 4.3, 0.3], ["lang", "Thổ", 4.3, 1.7], ["quy", "Hỏa", 4.8, 1.0]]},
-	{"id": "loi.loi_tran", "el": "Thủy", "at": [2.0, 1.0], "allies": [], "t": SEG_T_ZONE,
-		"enemies": [["lang", "Mộc", 4.0, 1.0], ["lang", "Kim", 4.6, 1.0], ["ho", "Thổ", 4.3, 0.4], ["ho", "Hỏa", 4.3, 1.6]]},
-	{"id": "loi.ngu_loi", "el": "Hỏa", "at": [2.0, 1.0], "allies": [],
-		"enemies": [["quy", "Kim", 4.3, 1.0, 1.3], ["lang", "Mộc", 4.6, 0.3], ["lang", "Thủy", 4.6, 1.7], ["ho", "Thổ", 5.1, 1.0]]},
-	{"id": "dan.dai_hoan", "el": "Kim", "at": [1.4, 1.0], "t": SEG_T_ZONE,
-		"allies": [["kiem", "Kim", 2.1, 0.3, 1.0], ["the", "Thổ", 2.8, 1.0, 1.0], ["loi", "Thủy", 2.1, 1.7, 1.0]],
-		"enemies": [["lang", "Mộc", 4.3, 1.0], ["ho", "Thủy", 4.6, 0.3], ["quy", "Hỏa", 4.6, 1.7]]},
+	{"id": "the.su_tu_hong", "at": [2.0, 1.0], "allies": [],
+		"enemies": [["lang", 3.1, 1.0], ["lang", 3.2, 0.2], ["lang", 3.2, 1.8], ["ho", 3.7, 1.0]]},
+	{"id": "the.minh_vuong", "at": [2.4, 1.0], "allies": [["dan", 1.1, 1.0, 1.0]], "t": SEG_T_ZONE,
+		"enemies": [["lang", 3.5, 0.5], ["lang", 3.5, 1.5], ["ho", 4.2, 1.0], ["quy", 4.5, 0.3]]},
+	{"id": "the.khang_long", "at": [1.0, 1.0], "allies": [],
+		"enemies": [["lang", 3.7, 1.0], ["quy", 4.5, 1.0], ["lang", 4.2, 0.2], ["lang", 4.2, 1.8]]},
+	{"id": "kiem.luu_tinh", "at": [1.0, 1.0], "allies": [],
+		"enemies": [["lang", 4.3, 1.0], ["ho", 5.0, 0.3], ["quy", 5.3, 1.7], ["lang", 5.8, 1.0]]},
+	{"id": "kiem.dai_canh", "at": [2.8, 1.0], "allies": [], "t": SEG_T_ZONE,
+		"enemies": [["lang", 4.2, 1.0], ["lang", 4.8, 1.0], ["ho", 4.5, 0.3], ["ho", 4.5, 1.7], ["quy", 5.1, 0.6]]},
+	{"id": "kiem.luc_mach", "at": [1.4, 1.0], "allies": [],
+		"enemies": [["lang", 4.4, 1.0], ["lang", 5.1, 1.0], ["ho", 4.9, 0.3], ["quy", 4.9, 1.7]]},
+	{"id": "loi.tich_ta", "at": [2.0, 1.0], "allies": [],
+		"enemies": [["lang", 4.0, 1.0], ["ho", 4.3, 0.3], ["lang", 4.3, 1.7], ["quy", 4.8, 1.0]]},
+	{"id": "loi.loi_tran", "at": [2.0, 1.0], "allies": [], "t": SEG_T_ZONE,
+		"enemies": [["lang", 4.0, 1.0], ["lang", 4.6, 1.0], ["ho", 4.3, 0.4], ["ho", 4.3, 1.6]]},
+	{"id": "loi.ngu_loi", "at": [2.0, 1.0], "allies": [],
+		"enemies": [["quy", 4.3, 1.0, 1.3], ["lang", 4.6, 0.3], ["lang", 4.6, 1.7], ["ho", 5.1, 1.0]]},
+	{"id": "dan.dai_hoan", "at": [1.4, 1.0], "t": SEG_T_ZONE,
+		"allies": [["kiem", 2.1, 0.3, 1.0], ["the", 2.8, 1.0, 1.0], ["loi", 2.1, 1.7, 1.0]],
+		"enemies": [["lang", 4.3, 1.0], ["ho", 4.6, 0.3], ["quy", 4.6, 1.7]]},
 	# tâm trận = đồng đội đầu tiên (theo độ sâu) có đông người quanh nhất: Kiếm tu ở giữa cụm, trận bán kính 2,5 lọt khung
-	{"id": "dan.tu_linh", "el": "Mộc", "at": [2.9, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 3.8, 1.0, 0.4], ["kiem", "Kim", 3.2, 0.2, 0.45], ["loi", "Thủy", 3.2, 1.8, 0.5]],
-		"enemies": [["lang", "Hỏa", 5.3, 1.0], ["ho", "Kim", 5.7, 0.4], ["lang", "Thổ", 5.7, 1.6]]},
-	{"id": "dan.nhuyen_can", "el": "Mộc", "at": [2.0, 1.0], "allies": [], "t": SEG_T_ZONE,
-		"enemies": [["lang", "Thủy", 4.0, 1.0], ["lang", "Kim", 4.6, 1.0], ["ho", "Hỏa", 4.3, 0.4], ["ho", "Thổ", 4.3, 1.6], ["quy", "Mộc", 4.9, 0.8]]},
+	{"id": "dan.tu_linh", "at": [2.9, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 3.8, 1.0, 0.4], ["kiem", 3.2, 0.2, 0.45], ["loi", 3.2, 1.8, 0.5]],
+		"enemies": [["lang", 5.3, 1.0], ["ho", 5.7, 0.4], ["lang", 5.7, 1.6]]},
+	{"id": "dan.nhuyen_can", "at": [2.0, 1.0], "allies": [], "t": SEG_T_ZONE,
+		"enemies": [["lang", 4.0, 1.0], ["lang", 4.6, 1.0], ["ho", 4.3, 0.4], ["ho", 4.3, 1.6], ["quy", 4.9, 0.8]]},
 	# Cảnh phụ (chỉ chạy khi VK_DEMO_ONLY gọi tới): hai đệ tử cùng chiêu ra tay cùng lúc — mỗi người phải có cảnh riêng.
 	# Đồng đội có phần tử thứ 6 = id tuyệt kĩ thì cũng dùng chiêu đó ngay lúc CAST_AT.
-	{"id": "the.su_tu_hong", "el": "Hỏa", "at": [2.0, 0.3], "extra": true, "t": SEG_T_ZONE,
-		"allies": [["the", "Thủy", 2.0, 1.7, 1.0, "the.su_tu_hong"]],
-		"enemies": [["lang", "Mộc", 3.1, 0.2], ["lang", "Kim", 3.1, 1.8], ["ho", "Mộc", 3.6, 1.0]]},
-	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": SEG_T_ZONE,
-		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach"]],
-		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
+	{"id": "the.su_tu_hong", "at": [2.0, 0.3], "extra": true, "t": SEG_T_ZONE,
+		"allies": [["the", 2.0, 1.7, 1.0, "the.su_tu_hong"]],
+		"enemies": [["lang", 3.1, 0.2], ["lang", 3.1, 1.8], ["ho", 3.6, 1.0]]},
+	{"id": "kiem.luc_mach", "at": [1.4, 0.3], "extra": true, "t": SEG_T_ZONE,
+		"allies": [["kiem", 1.4, 1.7, 1.0, "kiem.luc_mach"]],
+		"enemies": [["lang", 4.4, 0.3], ["lang", 4.4, 1.7], ["quy", 5.0, 1.0]]},
 	# Chiêu ra trong lúc chiêu trước đang trình diễn (phần tử thứ 7 = giây trận ra chiêu): Ngự Lôi tụ lôi (trận chạy chậm)
 	# thì Sư Tử Hống ra tay; Lục Mạch đang bắn thì Lục Mạch thứ hai ra tay. Mỗi chiêu phải có đủ cảnh.
-	{"id": "loi.ngu_loi", "el": "Hỏa", "at": [1.6, 0.3], "extra": true, "t": 8.0,
-		"allies": [["the", "Thổ", 2.4, 1.7, 1.0, "the.su_tu_hong", 0.6]],
-		"enemies": [["quy", "Kim", 4.3, 0.3, 1.3], ["lang", "Mộc", 3.4, 1.7], ["lang", "Thủy", 3.5, 1.0]]},
-	{"id": "kiem.luc_mach", "el": "Thủy", "at": [1.4, 0.3], "extra": true, "t": 8.0,
-		"allies": [["kiem", "Hỏa", 1.4, 1.7, 1.0, "kiem.luc_mach", 0.5]],
-		"enemies": [["lang", "Hỏa", 4.4, 0.3], ["lang", "Mộc", 4.4, 1.7], ["quy", "Thổ", 5.0, 1.0]]},
-	{"id": "thu.thu_hong", "el": "Kim", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "thu.linh_khe", "el": "Mộc", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "thu.ho_anh", "el": "Thủy", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "tran.phong_an", "el": "Hỏa", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "tran.cam_lo", "el": "Thổ", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "tran.huyen_mon", "el": "Kim", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "khoi.thien_ti", "el": "Mộc", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "khoi.lien_no", "el": "Thủy", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "khoi.co_quan", "el": "Hỏa", "at": [2.2, 1.0], "t": SEG_T_ZONE,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "dan.tu_linh", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
-		"enemies": [["lang_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
-	{"id": "loi.tich_ta", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
-		"enemies": [["ho_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
-	{"id": "dan.nhuyen_can", "extra": true, "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
-		"enemies": [["huyen_quy", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
-	{"id": "khoi.khien_hon", "el": "Mộc", "at": [2.2, 1.0], "t": 8.0,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.5], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0], ["lang", "Kim", 4.6, 0.5]]},
-	{"id": "thu.an_hon", "el": "Thủy", "at": [2.2, 1.0], "t": 8.0,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7], ["kiem", "Kim", 2.9, 1.6, 0.7]],
-		"enemies": [["lang_vuong", "Thổ", 3.9, 1.0], ["lang", "Kim", 4.3, 0.3], ["ho", "Hỏa", 4.5, 1.8]]},
+	{"id": "loi.ngu_loi", "at": [1.6, 0.3], "extra": true, "t": 8.0,
+		"allies": [["the", 2.4, 1.7, 1.0, "the.su_tu_hong", 0.6]],
+		"enemies": [["quy", 4.3, 0.3, 1.3], ["lang", 3.4, 1.7], ["lang", 3.5, 1.0]]},
+	{"id": "kiem.luc_mach", "at": [1.4, 0.3], "extra": true, "t": 8.0,
+		"allies": [["kiem", 1.4, 1.7, 1.0, "kiem.luc_mach", 0.5]],
+		"enemies": [["lang", 4.4, 0.3], ["lang", 4.4, 1.7], ["quy", 5.0, 1.0]]},
+	{"id": "thu.thu_hong", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "thu.linh_khe", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "thu.ho_anh", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "tran.phong_an", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "tran.cam_lo", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "tran.huyen_mon", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "khoi.thien_ti", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "khoi.lien_no", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "khoi.co_quan", "at": [2.2, 1.0], "t": SEG_T_ZONE,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "dan.tu_linh", "extra": true, "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", 2.9, 0.4, 0.7], ["kiem", 2.9, 1.6, 0.7]],
+		"enemies": [["lang_vuong", 3.9, 1.0], ["lang", 4.3, 0.3], ["ho", 4.5, 1.8]]},
+	{"id": "loi.tich_ta", "extra": true, "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", 2.9, 0.4, 0.7], ["kiem", 2.9, 1.6, 0.7]],
+		"enemies": [["ho_vuong", 3.9, 1.0], ["lang", 4.3, 0.3], ["ho", 4.5, 1.8]]},
+	{"id": "dan.nhuyen_can", "extra": true, "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", 2.9, 0.4, 0.7], ["kiem", 2.9, 1.6, 0.7]],
+		"enemies": [["huyen_quy", 3.9, 1.0], ["lang", 4.3, 0.3], ["ho", 4.5, 1.8]]},
+	{"id": "khoi.khien_hon", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", 2.8, 0.2, 0.5], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0], ["lang", 4.6, 0.5]]},
+	{"id": "thu.an_hon", "at": [2.2, 1.0], "t": 8.0,
+		"allies": [["the", 2.9, 0.4, 0.7], ["kiem", 2.9, 1.6, 0.7]],
+		"enemies": [["lang_vuong", 3.9, 1.0], ["lang", 4.3, 0.3], ["ho", 4.5, 1.8]]},
 	# cast: giây trận ra chiêu; hoa: bản Hoá; lethal: giây có đòn chí tử lên người mang rối; bite: giây yêu đầu còn 6 máu.
-	{"id": "khoi.the_menh", "el": "Mộc", "at": [2.0, 1.0], "t": 8.0, "cast": 1.3, "lethal": 2.8,
-		"allies": [["the", "Thổ", 2.8, 0.2, 0.3], ["kiem", "Kim", 2.8, 1.8, 0.45]],
-		"enemies": [["lang", "Hỏa", 3.6, 0.1], ["ho", "Mộc", 3.9, 1.7], ["quy", "Thổ", 4.3, 1.0]]},
-	{"id": "khoi.bao_liet", "el": "Hỏa", "at": [1.6, 1.0], "t": 8.0, "cast": 1.3, "hoa": true,
-		"allies": [["the", "Thổ", 2.4, 0.2, 0.5]],
-		"enemies": [["lang", "Hỏa", 4.0, 0.6], ["ho", "Mộc", 4.2, 1.4], ["quy", "Thổ", 4.5, 1.0], ["lang", "Kim", 5.4, 0.3]]},
-	{"id": "thu.hop_nhat", "el": "Thủy", "at": [2.2, 1.0], "t": 10.0, "cast": 1.3, "hoa": true,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7]],
-		"enemies": [["lang", "Kim", 3.9, 1.0], ["ho", "Hỏa", 4.5, 1.8]]},
-	{"id": "thu.phe_linh", "el": "Thủy", "at": [2.2, 1.0], "t": 8.0, "cast": 1.3, "bite": 1.2,
-		"allies": [["the", "Thổ", 2.9, 0.4, 0.7]],
-		"enemies": [["lang", "Kim", 3.6, 1.0], ["ho", "Hỏa", 4.4, 1.8], ["quy", "Thổ", 4.6, 0.4]]},
+	{"id": "khoi.the_menh", "at": [2.0, 1.0], "t": 8.0, "cast": 1.3, "lethal": 2.8,
+		"allies": [["the", 2.8, 0.2, 0.3], ["kiem", 2.8, 1.8, 0.45]],
+		"enemies": [["lang", 3.6, 0.1], ["ho", 3.9, 1.7], ["quy", 4.3, 1.0]]},
+	{"id": "khoi.bao_liet", "at": [1.6, 1.0], "t": 8.0, "cast": 1.3, "hoa": true,
+		"allies": [["the", 2.4, 0.2, 0.5]],
+		"enemies": [["lang", 4.0, 0.6], ["ho", 4.2, 1.4], ["quy", 4.5, 1.0], ["lang", 5.4, 0.3]]},
+	{"id": "thu.hop_nhat", "at": [2.2, 1.0], "t": 10.0, "cast": 1.3, "hoa": true,
+		"allies": [["the", 2.9, 0.4, 0.7]],
+		"enemies": [["lang", 3.9, 1.0], ["ho", 4.5, 1.8]]},
+	{"id": "thu.phe_linh", "at": [2.2, 1.0], "t": 8.0, "cast": 1.3, "bite": 1.2,
+		"allies": [["the", 2.9, 0.4, 0.7]],
+		"enemies": [["lang", 3.6, 1.0], ["ho", 4.4, 1.8], ["quy", 4.6, 0.4]]},
 ]
 
 var main
@@ -245,9 +245,8 @@ func _snap(fr: Rect2) -> void:
 	cap_n += 1
 
 
-func _unit(G, sect: String, el: String, tk: String, pos: float, row: float) -> Dictionary:
+func _unit(G, sect: String, tk: String, pos: float, row: float) -> Dictionary:
 	var u: Dictionary = G.make_unit(sect)
-	u.el = el
 	u.pts = 2
 	u.skills = {} # không bị động: chỉ thấy tuyệt kĩ
 	u.tk = tk
@@ -268,20 +267,20 @@ func _start(i: int) -> void:
 	var a: Dictionary = VK.ACTIVES[id]
 	var G = main.G
 	G.units.clear()
-	var caster := _unit(G, String(a.sect), String(sc.el), id, float(sc.at[0]), float(sc.at[1]))
+	var caster := _unit(G, String(a.sect), id, float(sc.at[0]), float(sc.at[1]))
 	G.units.append(caster)
 	caster.tk_hoa = bool(sc.get("hoa", false))
 	staged = false
 	var hp_k := {}
 	var twins := {}
 	for al in sc.allies:
-		var o := _unit(G, String(al[0]), String(al[1]), String(al[5]) if al.size() > 5 else "", float(al[2]), float(al[3]))
-		if al.size() > 5:
-			twins[o.id] = float(al[6]) if al.size() > 6 else CAST_AT
+		var o := _unit(G, String(al[0]), String(al[4]) if al.size() > 4 else "", float(al[1]), float(al[2]))
+		if al.size() > 4:
+			twins[o.id] = float(al[5]) if al.size() > 5 else CAST_AT
 		else:
 			o.erase("tk")
 		G.units.append(o)
-		hp_k[o.id] = float(al[4])
+		hp_k[o.id] = float(al[3])
 	G.sel = -1
 	G.wave = 5
 	G.phase = "battle"
@@ -289,8 +288,8 @@ func _start(i: int) -> void:
 	G.cur_battle = weakref(b)
 	b.q.clear() # không ra yêu theo đợt: yêu đặt tay bên dưới
 	for en in sc.enemies:
-		var e: Dictionary = b.spawn({"type": en[0], "el": en[1], "row": float(en[3])}, float(en[2]))
-		e.hp = ENEMY_HP * (float(en[4]) if en.size() > 4 else 1.0)
+		var e: Dictionary = b.spawn({"type": en[0], "row": float(en[2])}, float(en[1]))
+		e.hp = ENEMY_HP * (float(en[3]) if en.size() > 3 else 1.0)
 		e.max_hp = e.hp
 		e.dmg = ENEMY_DMG
 		e.sp = float(e.sp) * ENEMY_SP_K

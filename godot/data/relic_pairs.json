@@ -9,7 +9,7 @@
     {"id":"thu_tran","a":"linh_thu_phu","b":"tran_ky","effects":[{"stat":"atk_pct","value":6,"sect":"thu"},{"stat":"hp_pct","value":6,"sect":"thu"},{"stat":"atk_pct","value":6,"sect":"tran"},{"stat":"hp_pct","value":6,"sect":"tran"}]},
     {"id":"thien_co","a":"co_quan_phu","b":"bat_quai_la_ban","effects":[{"stat":"reroll_add","value":1}]},
     {"id":"dinh_menh","a":"luyen_hu_dinh","b":"bat_quai_la_ban","effects":[{"stat":"spin_discount_pct","value":10}]},
-    {"id":"luan_chuyen","a":"ngu_hanh_chau","b":"thai_cuc_do","effects":[{"stat":"khac_dmg_pct","value":8}]},
+    {"id":"luan_chuyen","a":"ngu_hanh_chau","b":"thai_cuc_do","effects":[{"stat":"healthy_dmg_pct","value":8}]},
     {"id":"tam_loi","a":"tinh_tam_huong","b":"thien_loi_chung","effects":[{"stat":"tk_cd_pct","value":5}]},
     {"id":"dan_thanh","a":"ket_dan_bao_luc","b":"kim_dan_lo","effects":[{"stat":"wave_pts_low","value":1}]}
   ]

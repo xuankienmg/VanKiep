@@ -2,7 +2,8 @@ extends SceneTree
 ## Kiểm tra bộ âm thanh: godot --headless --path godot -s res://tests/audio_test.gd
 ## - mọi âm game gọi đều nạp từ file trong assets/sfx (không rơi về bản tổng hợp)
 ## - nhạc chuyển chéo qua bus riêng, không lấy player của hiệu ứng
-## - một đợt giao chiến có phát âm khắc hệ
+## - một đợt giao chiến có phát âm
+const VK = preload("res://scripts/data.gd")
 var main
 var f := 0
 var cleaning_up := false
@@ -58,24 +59,41 @@ func _process(_d: float) -> bool:
 	f += 1
 	if f == 3:
 		var sfx = main.sfx
-		for k in sfx.SUMMON + ["click", "tick", "stop", "hit_row", "tam_tai", "miss", "recruit", "drop", "pop", "unlock", "sword", "zap", "punch",
+		for k in sfx.SUMMON + sfx.EXTRA + ["click", "tick", "stop", "hit_row", "tam_tai", "miss", "recruit", "drop", "pop", "unlock", "sword", "zap", "punch",
 				"heal", "claw", "enemy_die", "unit_die", "leak", "wave_start", "win", "lose", "ult",
-				"khac_kim", "khac_moc", "khac_thuy", "khac_hoa", "khac_tho", "boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+				"boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 			check(sfx.streams.has(k), "thiếu âm " + k)
 			if sfx.streams.has(k):
 				check(sfx.streams[k].resource_path.begins_with("res://assets/sfx/"), "âm %s không nạp từ file" % k)
-		check(sfx.get_child_count() == sfx.players.size() + 2, "Sai số player")
+		check(sfx.get_child_count() == sfx.players.size() + sfx.music.size(), "Sai số player")
 		check(sfx.players.size() == 12, "Thiếu player hiệu ứng")
 		check_skill_chimes()
-		check(sfx.music.size() == 2 and sfx.music[0].playing, "Thiếu nhạc chuẩn bị")
+		check(sfx.music.size() == 3 and sfx.music[sfx.HOME].playing and not sfx.music[sfx.PREP].playing, "Màn chính phải phát nhạc riêng")
 		for track in sfx.music:
-			check(track.bus == "Music" and track.stream.loop_end > 0, "Sai bus hoặc vòng lặp")
+			check(track.bus == "Music" and track.stream.loop, "Sai bus hoặc vòng lặp")
+		sfx.at_home = false
+		sfx._process(0.9)
+		check(sfx.music[sfx.PREP].playing and not sfx.music[sfx.HOME].playing, "Thiếu nhạc chuẩn bị")
 		sfx.combat = true
 		sfx._process(0.4)
 		check(sfx.music[0].playing and sfx.music[1].playing, "Không chuyển chéo nhạc")
 		sfx._process(0.5)
 		check(not sfx.music[0].playing and sfx.music[1].playing, "Chưa chuyển sang nhạc chiến đấu")
+		# mọi môn (kể cả ba môn mở khoá) đánh thường đều có tiếng; Huyền Giáp cũng vậy
+		for k in VK.SECT_KEYS + ["huyen_giap"]:
+			var want: String = "boss_shell" if k == "huyen_giap" else "hit_" + k
+			sfx.voices.clear()
+			sfx._co.clear()
+			sfx.last_played.erase(want)
+			main.bview._vfx_sound({"kind": k})
+			check(sfx.last_played.has(want), "%s không có tiếng %s" % [k, want])
+		for p in sfx.players:
+			p.stop()
+		sfx.voices.clear()
+		sfx._co.clear()
+		sfx.last_played.clear()
+		sfx.duck_until = 0
 		# trộn âm: 4 đòn trúng cùng lúc (4 môn) gộp làm 1 tiếng
 		var d0: int = sfx.dropped
 		for k in ["hit_the", "hit_kiem", "hit_loi", "hit_dan"]:

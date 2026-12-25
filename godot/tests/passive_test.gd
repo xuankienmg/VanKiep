@@ -22,7 +22,7 @@ func check(cond: bool, name: String) -> void:
 
 
 ## Dựng một trận thử: mỗi phần tử specs = [môn, {kĩ năng}, pos, row]. Một yêu đứng im (không đánh, rất nhiều máu) ở (3,5; 1,0).
-## Trả về [battle, yêu]. Đệ tử và yêu cùng hành Thổ nên hệ số ngũ hành = 1.
+## Trả về [battle, yêu].
 func arena(specs: Array) -> Array:
 	var g = Game.new(1)
 	for s in specs:
@@ -33,7 +33,6 @@ func arena(specs: Array) -> Array:
 		for k in s[1]:
 			top = maxi(top, int(s[1][k]))
 		u.realm = clampi(top - VK.SKILL_BASE_LV, 0, 2)
-		u.el = "Thổ"
 
 		u.pos = float(s[2])
 		u.row = float(s[3])
@@ -53,7 +52,7 @@ func inject(u, effs: Array) -> void:
 
 ## Thêm một yêu đứng im, không đánh, máu khổng lồ.
 func add_dummy(b, pos: float, row: float):
-	var e = b.spawn({"type": "quy", "el": "Thổ", "row": row}, pos)
+	var e = b.spawn({"type": "quy", "row": row}, pos)
 	e.hp = 1e9
 	e.max_hp = 1e9
 	e.dmg = 0.0
@@ -74,6 +73,7 @@ func vfx_count(b, kind: String) -> int:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	Game.BOON_ON = false # bảng chọn Trúc Cơ kiểu cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
@@ -97,15 +97,14 @@ func _init() -> void:
 func test_data() -> void:
 	print("== Dữ liệu bị động")
 	check(VK.PASSIVES.size() == 55, "Có 55 skill (47 + 8 mở bằng cây)")
-	var tiers := {"luyen_khi": 0, "truc_co_mon": 0, "truc_co_hanh": 0}
+	var tiers := {"luyen_khi": 0, "truc_co_mon": 0, "truc_co_chung": 0}
 	for id in VK.PASSIVES:
 		tiers[VK.PASSIVES[id].tier] += 1
-	check(tiers.luyen_khi == 25 and tiers.truc_co_mon == 25 and tiers.truc_co_hanh == 5, "25 Luyện Khí + 25 Trúc Cơ theo môn + 5 ngũ hành")
+	check(tiers.luyen_khi == 25 and tiers.truc_co_mon == 25 and tiers.truc_co_chung == 5, "25 Luyện Khí + 25 Trúc Cơ theo môn + 5 công pháp chung")
 	for sect in VK.SECT_KEYS:
 		check(VK.pool(sect, "luyen_khi").size() == 3, "%s: 3 skill Luyện Khí" % sect)
 		check(VK.pool(sect, "truc_co_mon").size() == 3, "%s: 3 skill Trúc Cơ theo môn" % sect)
-	for el in VK.ELS:
-		check(VK.PASSIVES.has(VK.HANH_ID[el]) and VK.PASSIVES[VK.HANH_ID[el]].element == el, "Có skill ngũ hành %s" % el)
+	check(VK.pool("", "truc_co_chung").size() == 5, "5 công pháp chung không thuộc môn nào")
 	var ids_ok := true
 	for id in ["the.a", "the.b", "kiem.a", "kiem.b", "loi.a", "loi.b", "dan.a", "dan.b"]:
 		if not VK.PASSIVES.has(id):
@@ -151,7 +150,7 @@ func test_passives() -> void:
 	var cross := {"sect": "the", "skills": {"kiem.doc_co": 5}}
 	check(Passives.effects(cross).size() == 1, "Bị động kế thừa từ môn khác vẫn có hiệu ứng")
 	var hanh := {"sect": "dan", "skills": {"hanh.kim": 3}}
-	check(Passives.effects(hanh).size() == 1 and Passives.effects(hanh)[0].type == "wave_buff", "Skill ngũ hành: mọi môn đều có hiệu ứng")
+	check(Passives.effects(hanh).size() == 1 and Passives.effects(hanh)[0].type == "wave_buff", "Công pháp chung: mọi môn đều có hiệu ứng")
 	check(Passives.effect_active(cross, "kiem.doc_co") and Passives.effect_active(hanh, "hanh.kim"), "effect_active: mọi bị động")
 	print("== Passives: phẩm Chân truyền / Thiên kiêu mạnh bị động")
 	check(Passives.Q_SKILL == [1.0, 1.0, 1.2, 1.4], "Hệ số bị động theo phẩm: Ngoại/Nội ×1, Chân truyền ×1,2, Thiên kiêu ×1,4")
@@ -177,21 +176,30 @@ func test_passives() -> void:
 			"Phản đòn (thorns) Thiên kiêu: pct/flat ×1,4")
 	var no_q: Array = Passives.effects({"sect": "kiem", "realm": 2, "skills": {"kiem.doc_co": 1}})
 	check(is_equal_approx(no_q[0].rate, 0.30), "Thiếu trường q = Ngoại môn (không đổi)")
-	check(not Passives.stat_active(cross, "kiem.doc_co") and Passives.stat_active(hanh, "hanh.kim") and Passives.stat_active(lv5, "kiem.doc_co"), "stat_active: cùng môn / ngũ hành có, kế thừa khác môn không")
+	check(not Passives.stat_active(cross, "kiem.doc_co") and Passives.stat_active(hanh, "hanh.kim") and Passives.stat_active(lv5, "kiem.doc_co"), "stat_active: cùng môn / công pháp chung có, kế thừa khác môn không")
 
 	print("== Passives: bảng chọn Trúc Cơ")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 123
-	var u := {"sect": "kiem", "el": "Hỏa", "skills": {"kiem.a": 1}}
+	var u := {"sect": "kiem", "skills": {"kiem.a": 1}}
 	var offer: Array = Passives.offer(u, rng)
-	check(offer.size() == 3 and offer[2] == "hanh.hoa", "Bảng chọn: 2 skill theo môn + 1 skill theo linh căn (đứng cuối)")
+	check(offer.size() == 3 and VK.PASSIVES[offer[2]].tier == "truc_co_chung", "Bảng chọn: 2 skill theo môn + 1 công pháp chung (đứng cuối)")
 	check(VK.PASSIVES[offer[0]].tier == "truc_co_mon" and VK.PASSIVES[offer[1]].tier == "truc_co_mon" and offer[0] != offer[1], "2 skill đầu là Trúc Cơ theo môn, khác nhau")
 	check(VK.PASSIVES[offer[0]].sect == "kiem" and VK.PASSIVES[offer[1]].sect == "kiem", "Skill theo môn đúng môn của đệ tử")
-	var u2 := {"sect": "kiem", "el": "Hỏa", "skills": {"kiem.thanh_lien": 1, "hanh.hoa": 1}}
+	var u2 := {"sect": "kiem", "skills": {"kiem.thanh_lien": 1, "hanh.hoa": 1}}
 	var offer2: Array = Passives.offer(u2, rng)
-	check(offer2.size() == 2 and not offer2.has("kiem.thanh_lien") and not offer2.has("hanh.hoa"), "Không đưa skill đã sở hữu")
-	var u3 := {"sect": "kiem", "el": "Hỏa", "skills": {"kiem.thanh_lien": 1, "kiem.lang_ba": 1, "kiem.tru_tien": 1, "hanh.hoa": 1}}
+	check(offer2.size() == 3 and not offer2.has("kiem.thanh_lien") and not offer2.has("hanh.hoa"), "Không đưa skill đã sở hữu")
+	var u3 := {"sect": "kiem", "skills": {"kiem.thanh_lien": 1, "kiem.lang_ba": 1, "kiem.tru_tien": 1, "hanh.kim": 1, "hanh.moc": 1, "hanh.thuy": 1, "hanh.hoa": 1}}
+	check(Passives.offer(u3, rng) == ["hanh.tho"], "Đã có 4 công pháp chung: ra chiêu còn lại")
+	u3.skills["hanh.tho"] = 1
 	check(Passives.offer(u3, rng).is_empty(), "Sở hữu hết thì không còn lựa chọn")
+	var shared := {}
+	for sd in 100:
+		rng.seed = sd
+		var of: Array = Passives.offer(u, rng)
+		if of.filter(func(id): return VK.PASSIVES[id].tier == "truc_co_chung").size() == 1:
+			shared[of[-1]] = true
+	check(shared.size() == 5, "Qua nhiều seed: cả 5 công pháp chung đều xuất hiện")
 	var r1 := RandomNumberGenerator.new()
 	var r2 := RandomNumberGenerator.new()
 	r1.seed = 77
@@ -316,8 +324,8 @@ func test_truc_co() -> void:
 	g.merge(a.id, b.id)
 	check(a.choice.is_empty() and a.realm == 0, "Viên Mãn, trước khi đột phá: chưa có lựa chọn")
 	g.breakthrough(a)
-	check(a.realm == 1 and a.choice.size() == 3, "Đột phá Trúc Cơ: 3 lựa chọn (2 theo môn + 1 theo hành)")
-	check(a.choice[2] == VK.HANH_ID[a.el], "Lựa chọn thứ 3 là skill ngũ hành đúng linh căn")
+	check(a.realm == 1 and a.choice.size() == 3, "Đột phá Trúc Cơ: 3 lựa chọn (2 theo môn + 1 công pháp chung)")
+	check(VK.PASSIVES[a.choice[2]].tier == "truc_co_chung", "Lựa chọn thứ 3 là công pháp chung")
 	check(g.pending_choice_ids() == [a.id], "pending_choice_ids liệt kê đệ tử còn lựa chọn")
 	check(not g.choose_passive(a.id, "the.a"), "Không chọn được skill ngoài bảng")
 	check(not g.choose_passive(b.id, a.choice[0]), "Không chọn được cho người không có bảng chọn")
@@ -615,7 +623,7 @@ func test_fx_defense() -> void:
 	u3c.max_hp = 100.0
 	u3c.hp = 40.0
 	a3c[0].hit(a3c[1], u3c, 10.0)
-	check(is_equal_approx(u3c.hp, 40.0 - 8.5), "Ngũ hành hoạt động cả với Đan sư")
+	check(is_equal_approx(u3c.hp, 40.0 - 8.5), "Công pháp chung hoạt động cả với Đan sư")
 
 	print("== Phòng thủ: phản sát thương")
 	var a4 := arena([["the", {"the.thiet_bo": 3}, 3.0, 1.0]])
@@ -736,13 +744,13 @@ func test_fx_review() -> void:
 
 	print("== Yêu chết do Phần Thiên nổ lan cũng kích Ất Mộc")
 	var r4 := arena([["the", {"hanh.moc": 3}, 3.0, 1.0]])
-	r4[0].m["khac_burst"] = 100.0
+	r4[0].m["kill_burst"] = 100.0
 	var u4 = r4[0].units[0]
-	u4.dmg = 0.0 # để đòn của đệ tử không xoá cờ last_khac
+	r4[0].kill_n = 3 # con sắp gục là con thứ 4: nổ
+	u4.dmg = 0.0
 	var e2 = add_dummy(r4[0], 3.5, 1.0)
 	e2.hp = 50.0
 	r4[1].hp = 0.0
-	r4[1].last_khac = true
 	u4.hp = u4.max_hp * 0.5
 	var h4: float = u4.hp
 	r4[0].step()
@@ -912,7 +920,7 @@ func test_fx_heal() -> void:
 	var we = aw[1] # yêu ở (3,5; 1,0): cách Đan sư 0,5
 	aw[0].hit(we, wk, 10.0)
 	check(is_equal_approx(1000.0 - wk.hp, 9.0), "Lv3: yêu trong bán kính 2 gây ít hơn 10%: 10 → 9")
-	var we_far = aw[0].spawn({"type": "quy", "el": "Thổ", "row": 1.0}, 6.0)
+	var we_far = aw[0].spawn({"type": "quy", "row": 1.0}, 6.0)
 	wk.hp = 1000.0
 	aw[0].hit(we_far, wk, 10.0)
 	check(is_equal_approx(1000.0 - wk.hp, 10.0), "Yêu ngoài bán kính 2 (cách 3): gây đủ 10")
@@ -946,27 +954,27 @@ func test_vfx_assets() -> void:
 	var a := arena([["kiem", {"kiem.doc_co": 3}, 3.0, 1.0]])
 	run_attacks(a[0], a[0].units[0], 5)
 	var ev = a[0].vfx.filter(func(v): return v.kind == "sk_double_slash")
-	check(ev.size() == 1 and ev[0].el == "Thổ" and ev[0].on_enemy == true, "vfx mang el và on_enemy")
+	check(ev.size() == 1 and ev[0].tone == VK.sect_tone("kiem") and ev[0].on_enemy == true, "vfx mang tone và on_enemy")
 	var a2 := arena([["the", {"the.b": 3}, 3.0, 1.0]])
 	a2[0].step()
 	var ev2 = a2[0].vfx.filter(func(v): return v.kind == "sk_shield")
 	check(ev2.size() == 1 and ev2[0].on_enemy == false, "vfx lên chính mình: on_enemy = false")
 	var SkillVfx = load("res://scripts/skill_vfx.gd")
-	var sh: Dictionary = SkillVfx.sheet("sk_double_slash", "Hỏa")
+	var sh: Dictionary = SkillVfx.sheet("sk_double_slash", "do")
 	check(not sh.is_empty() and sh.frames > 1 and sh.fw > 0 and sh.tex != null, "SkillVfx.sheet đọc được sprite sheet")
-	check(SkillVfx.sheet("sk_khong_ton_tai", "Hỏa").is_empty(), "Kind không có sheet → rỗng (hiển thị bỏ qua lặng lẽ)")
-	var sl: Dictionary = SkillVfx.sheet("sk_stun", "Hỏa")
+	check(SkillVfx.sheet("sk_khong_ton_tai", "do").is_empty(), "Kind không có sheet → rỗng (hiển thị bỏ qua lặng lẽ)")
+	var sl: Dictionary = SkillVfx.sheet("sk_stun", "do")
 	check(float(sl.frames) / (float(sl.fps) * float(sl.speed)) <= 1.2 + 1e-6, "Tốc độ theo sheet: sk_stun phát không quá 1,2 s")
 	var worst := 0.0
 	var min_speed := 99.0
 	for kind in kinds:
-		for el in ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"]:
-			var s: Dictionary = SkillVfx.sheet(kind, el)
+		for tone in VK.TONE:
+			var s: Dictionary = SkillVfx.sheet(kind, tone)
 			worst = maxf(worst, float(s.frames) / (float(s.fps) * float(s.speed)))
 			min_speed = minf(min_speed, float(s.speed))
 	check(worst <= 1.2 + 1e-6, "Mọi sheet phát không quá 1,2 s (dài nhất %.2f s)" % worst)
 	check(is_equal_approx(min_speed, 1.6), "Sheet ngắn nhất phát đúng 1,6×")
-	check(is_equal_approx(float(SkillVfx.sheet("sk_exec_spark", "Hỏa").speed), 1.6), "sk_exec_spark ngắn: speed = 1,6")
+	check(is_equal_approx(float(SkillVfx.sheet("sk_exec_spark", "do").speed), 1.6), "sk_exec_spark ngắn: speed = 1,6")
 
 
 func test_tree_unlock() -> void:
@@ -1010,7 +1018,7 @@ func test_tree_unlock() -> void:
 	# Bác Lãm
 	var gu = Game.new(5)
 	var uu: Dictionary = gu.make_unit("kiem")
-	check(Passives.offer(uu, gu.skill_rng, [], 1).size() == 4, "Bác Lãm: 3 môn + 1 ngũ hành")
+	check(Passives.offer(uu, gu.skill_rng, [], 1).size() == 4, "Bác Lãm: 3 môn + 1 công pháp chung")
 	# Song Truyền
 	var t := {"sect": "the", "skills": {"the.a": 1}}
 	var d := {"sect": "kiem", "skills": {"kiem.a": 3, "kiem.b": 2}}

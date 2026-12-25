@@ -2,7 +2,7 @@
 import passives from './data/passives.json'
 import sects from './data/sects.json'
 const name = Object.fromEntries(sects.map(s => [s.id, s.name]))
-const TIER = { luyen_khi: 'Luyện Khí', truc_co_mon: 'Trúc Cơ', truc_co_hanh: 'Trúc Cơ (hành)' }
+const TIER = { luyen_khi: 'Luyện Khí', truc_co_mon: 'Trúc Cơ', truc_co_chung: 'Trúc Cơ (chung)' }
 const rows = passives.map(p => ({ ...p, mon: name[p.sect] ?? 'Chung', tang: TIER[p.tier] ?? p.tier, mo: p.unlock ? 'Mở bằng cây' : '' }))
 </script>
 

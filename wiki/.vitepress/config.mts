@@ -39,7 +39,6 @@ export default defineConfig({
     sidebar: [
       { text: 'Nhập môn', items: [
         { text: 'Cách chơi', link: '/cach-choi' },
-        { text: 'Ngũ hành', link: '/ngu-hanh' },
         { text: 'Thư viện VFX', link: '/vfx' },
       ] },
       { text: 'Đệ tử', items: [

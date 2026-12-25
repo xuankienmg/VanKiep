@@ -1,6 +1,6 @@
 extends SceneTree
 ## Chạy: godot --headless --path godot -s res://tests/fx_test.gd
-## Mọi đòn đánh có sprite sheet pixelfx đủ 5 hành.
+## Mọi đòn đánh có sprite sheet pixelfx đủ 5 màu.
 
 const SkillVfx = preload("res://scripts/skill_vfx.gd")
 const YeuFx = preload("res://scripts/yeu_fx.gd")
@@ -91,9 +91,9 @@ func _init() -> void:
 	check(s2_kinds.all(func(k): return View.BOSS_FX.has(k)) and View.BOSS_FX.has("huyen_giap"), "Mọi chiêu 2 của boss + Huyền Giáp có mục BOSS_FX")
 	check(ResourceLoader.exists(View.HOWL_PATH), "Có ảnh dáng hú Hồ Vương (Cửu Vĩ Hiệu Lệnh)")
 	for kind in View.BOSS_FX:
-		for el in SkillVfx.EL_KEY:
-			var shb: Dictionary = SkillVfx.sheet(kind, el, "boss")
-			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+		for tone in VK.TONE:
+			var shb: Dictionary = SkillVfx.sheet(kind, tone, "boss")
+			check(not shb.is_empty() and int(shb.frames) > 0, "boss_%s_%s có sprite" % [kind, VK.TONE_FILE[tone]])
 	check(View.BOSS_FX.values().all(func(x): return x.get("custom", false)), "Chiêu boss vẽ tay theo Yêu Thú v3 (yeu_fx.gd), không phát sheet boss_*")
 	check(ResourceLoader.exists(YeuFx.SPIRIT) and ResourceLoader.exists(YeuFx.QI), "Có shader hồn khí / dải khí yêu thú")
 	for kind in ["thi_boom", "vu_heal", "huyet_trao", "lang_beam", "vi_phong", "ho_hieu_lenh", "dia_chan", "huyen_giap"]:
@@ -114,20 +114,20 @@ func _init() -> void:
 	print("== Sprite sheet đòn đánh")
 	check(View.ATTACK_FX.size() == 6, "Bảng ATTACK_FX có 6 đòn")
 	for kind in View.ATTACK_FX:
-		for el in SkillVfx.EL_KEY:
-			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
-			check(not sh.is_empty() and int(sh.frames) > 0, "atk_%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+		for tone in VK.TONE:
+			var sh: Dictionary = SkillVfx.sheet(kind, tone, "atk")
+			check(not sh.is_empty() and int(sh.frames) > 0, "atk_%s_%s có sprite" % [kind, VK.TONE_FILE[tone]])
 	var worst_atk := 0.0
 	for kind in View.ATTACK_FX:
-		for el in SkillVfx.EL_KEY:
-			var sh: Dictionary = SkillVfx.sheet(kind, el, "atk")
+		for tone in VK.TONE:
+			var sh: Dictionary = SkillVfx.sheet(kind, tone, "atk")
 			if sh.is_empty():
 				continue
 			var d := float(sh.frames) / (float(sh.fps) * float(sh.speed))
 			worst_atk = maxf(worst_atk, d)
 	check(worst_atk <= 0.45 + 1e-6, "Đánh thường phát không quá 0,45 s (dài nhất %.2f s)" % worst_atk)
 	check(View.ATTACK_FX.claw.flip and not View.ATTACK_FX.kiem.flip, "Chỉ đòn yêu (claw) lật ngang")
-	check(not SkillVfx.sheet("sk_crit_hit", "Kim").is_empty(), "Sheet bị động skill_* vẫn đọc được")
+	check(not SkillVfx.sheet("sk_crit_hit", "vang").is_empty(), "Sheet bị động skill_* vẫn đọc được")
 	print("== Đạn bay (proj_*)")
 	var with_proj := ["heal"] # đánh thường 4 môn tự vẽ (chém ngang, Tam-Tu-Thuong), không đạn bay
 	for kind in View.ATTACK_FX:
@@ -139,12 +139,12 @@ func _init() -> void:
 			names[String(View.ATTACK_FX[kind].proj)] = true
 	check(names.keys() == ["missile"], "Chỉ dùng đạn missile (hồi máu) — đánh thường tự vẽ")
 	for proj in names:
-		for el in SkillVfx.EL_KEY:
-			var sh: Dictionary = SkillVfx.proj_sheet(proj, el)
+		for tone in VK.TONE:
+			var sh: Dictionary = SkillVfx.proj_sheet(proj, tone)
 			var ok := not sh.is_empty() and int(sh.frames) > 0
 			if proj != "missile": # magic-missile là one-shot (tụ → bay → nổ), các đạn khác phải lặp
 				ok = ok and bool(sh.loop)
-			check(ok, "Đạn %s_%s có sprite%s" % [proj, SkillVfx.EL_KEY[el], "" if proj == "missile" else " lặp"])
+			check(ok, "Đạn %s_%s có sprite%s" % [proj, VK.TONE_FILE[tone], "" if proj == "missile" else " lặp"])
 	check(View.ATTACK_FX.dan.get("custom", false) and View.ATTACK_FX.heal.get("hit", true), "Đan: đánh thường tự vẽ (Tam-Tu-Thuong), heal vẫn hiện sprite hồi máu")
 	print("== Sprite động idle / walk (assets/anim)")
 	for sect in VK.SECT:
@@ -195,7 +195,7 @@ func _init() -> void:
 		var b = g.begin_battle()
 		b.q.clear()
 		for p in [3.0, 3.6, 4.2]:
-			var e = b.spawn({"type": "quy", "el": "Thổ", "row": 1.0}, p)
+			var e = b.spawn({"type": "quy", "row": 1.0}, p)
 			e.hp = 1e9
 			e.max_hp = 1e9
 			e.dmg = 0.0
@@ -217,14 +217,14 @@ func _init() -> void:
 		tk_kinds.erase(key)
 	check(tk_kinds.size() == View.ACTIVE_FX.size() and tk_kinds.keys().all(func(k): return View.ACTIVE_FX.has(k)), "Mọi vfx tuyệt kĩ dùng sheet có mục ACTIVE_FX và ngược lại (%s)" % str(tk_kinds.keys()))
 	for kind in View.ACTIVE_FX:
-		for el in SkillVfx.EL_KEY:
-			var sht: Dictionary = SkillVfx.sheet(kind, el, "tk")
-			check(not sht.is_empty() and int(sht.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+		for tone in VK.TONE:
+			var sht: Dictionary = SkillVfx.sheet(kind, tone, "tk")
+			check(not sht.is_empty() and int(sht.frames) > 0, "%s_%s có sprite" % [kind, VK.TONE_FILE[tone]])
 	for kind in View.ACTIVE_LAYERS: # lớp pixelfx chồng (ACTIVE_FX.layers): đủ sheet 5 hành, được tham chiếu
 		check(View.ACTIVE_FX.values().any(func(a): return kind in a.get("layers", [])), "Lớp %s được ACTIVE_FX tham chiếu" % kind)
-		for el in SkillVfx.EL_KEY:
-			var shl: Dictionary = SkillVfx.sheet(kind, el, "tk")
-			check(not shl.is_empty() and int(shl.frames) > 0, "%s_%s có sprite" % [kind, SkillVfx.EL_KEY[el]])
+		for tone in VK.TONE:
+			var shl: Dictionary = SkillVfx.sheet(kind, tone, "tk")
+			check(not shl.is_empty() and int(shl.frames) > 0, "%s_%s có sprite" % [kind, VK.TONE_FILE[tone]])
 	print("== Tuyệt kĩ vẽ tay (fx/tk2)")
 	for kind in View.TK2:
 		var c: Dictionary = View.TK2[kind]

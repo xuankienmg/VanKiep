@@ -1,9 +1,10 @@
 extends "res://scripts/ui/ui_stage.gd"
-## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss.
+## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss, ngã rẽ.
 ## Giữa màn: bảng nâng cấp khi đột phá, 3 thẻ dọc (tuyệt kĩ, tăng lực cần thay, công pháp). Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
 
 const CARD_ROW_H := 120.0 # chiều cao tối thiểu của một thẻ; từ 4 thẻ thì CARD_ROW_LOW. Chữ dài thì thẻ tự cao thêm
 const CARD_ROW_LOW := 100.0
+const ROUTE_GUARD_MS := 400 # bảng ngã rẽ vừa hiện thì bỏ qua lần bấm: nhấn đúp thẻ cổ vật thưởng trúng luôn thẻ đường
 const CARD_ART := Vector2(172, 102)
 ## Màu số liệu của _skill_values (cho nền tối) → màu đọc được trên lụa.
 const SILK_COLORS := {"#87dfff": "#1d62a8", "#ffcf69": "#8a5200", "#79ffb5": "#1c7446", "#ff956b": "#a12c1f", "#87e7bd": "#1c7446", "#ffb282": "#a12c1f",
@@ -16,6 +17,7 @@ var aim_bad := false # vừa bấm người không dùng được: nhắc đan v
 var aim_box: VBoxContainer
 var aim_info: HBoxContainer
 var aim_body: HBoxContainer
+var route_shown_ms := 0 # lúc bảng ngã rẽ hiện
 var pick_key := "" # bảng đang hiện; đổi bảng thì chọn sẵn người liên quan và đóng Hồ sơ
 var pick_drop := "" # thẻ Tăng lực đang chờ chọn buff cũ để thay
 
@@ -142,7 +144,7 @@ func _render_aim() -> void:
 	var face := Panel.new()
 	face.custom_minimum_size = Vector2(150, 206)
 	face.size_flags_vertical = SIZE_SHRINK_CENTER
-	face.add_theme_stylebox_override("panel", box(Color("2c6157").lerp(VK.EL_COLOR[u.el], 0.25), Color("a9843f"), 2, 0, 0))
+	face.add_theme_stylebox_override("panel", box(Color("2c6157").lerp(VK.TONE[VK.sect_tone(u.sect)], 0.25), Color("a9843f"), 2, 0, 0))
 	face.clip_contents = true
 	aim_body.add_child(face)
 	var pic := texrect(VK.SECT[u.sect].portrait, 0)
@@ -155,7 +157,7 @@ func _render_aim() -> void:
 	v.add_theme_constant_override("separation", 6)
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	aim_body.add_child(v)
-	v.add_child(_ink("%s · %s" % [VK.sect_name(u.sect), VK.el_name(u.el)], 26, Da.INK, true, true))
+	v.add_child(_ink(VK.sect_name(u.sect), 26, Da.INK, true, true))
 	if why != "":
 		v.add_child(_para(Txt.t("ui.aim.no", {"why": why}), 18, 0, SON_CHU))
 		if aim_bad:
@@ -248,10 +250,13 @@ func _render_mid() -> bool:
 	return true
 
 
-## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
+## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → ngã rẽ ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
 func _render_pick() -> bool:
 	if G.phase == "relic_pick":
 		return _render_relic_pick()
+	if G.phase == "route_pick":
+		_render_route_pick()
+		return true
 	if G.phase != "prep":
 		return false
 	if not G.encounter.is_empty():
@@ -300,7 +305,7 @@ func _pick_list(title: String, sub: String) -> VBoxContainer:
 
 
 func _unit_list(u, title: String, detail := "") -> VBoxContainer:
-	var who := Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)})
+	var who: String = VK.sect_name(u.sect)
 	return _pick_list(title, who + (". " + detail if detail != "" else ""))
 
 
@@ -397,7 +402,7 @@ func _mid_row(u, title: String, detail: String) -> HBoxContainer:
 	var h := heading(title, 26)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(h)
-	var info := label("%s. %s" % [Txt.t("ui.pick.sect_el", {"sect": VK.sect_name(u.sect), "el": VK.el_name(u.el)}), detail], 15, Da.SILK2)
+	var info := label("%s. %s" % [VK.sect_name(u.sect), detail], 15, Da.SILK2)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(info)
 	var row := HBoxContainer.new()
@@ -452,7 +457,7 @@ func _render_passive_boon(u, two_step: bool) -> void:
 	for sid in u.choice:
 		var skill_id: String = sid
 		var p: Dictionary = VK.PASSIVES[skill_id]
-		var tag := Txt.t("ui.pick.tag_el", {"el": VK.el_name(p.element)}) if p.tier == "truc_co_hanh" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
+		var tag := Txt.t("ui.pick.tag_shared") if p.tier == "truc_co_chung" else Txt.t("ui.pick.tag_sect", {"sect": VK.sect_short(u.sect)})
 		list.add_child(_mid_passive(u, _once(func():
 			G.choose_passive(uid, skill_id, ver)
 			sfx.play("unlock")
@@ -549,7 +554,7 @@ func _render_swap(u) -> void:
 
 
 func _render_encounter(u: Dictionary) -> void:
-	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q), "el": VK.el_name(u.el)}))
+	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q)}))
 	for option in G.encounter.options:
 		list.add_child(_encounter_card(u, option))
 
@@ -568,14 +573,15 @@ func _encounter_card(u: Dictionary, tk: String) -> Control:
 		Txt.t("ui.encounter.cd", {"n": Actives.num(Actives.cd(tk, 1))}), _skill_values(Actives.effect_text(tk, 1)), Txt.t("ui.encounter.pick"))
 
 
-## Cổ vật thưởng boss: bấm một thẻ để nhận; không có nút bỏ qua.
+## Cổ vật thưởng boss hoặc thưởng chặng: bấm một thẻ để nhận; không có nút bỏ qua.
 func _render_relic_pick() -> bool:
 	var offer: Array = G.shop.relic_offer
 	var version: int = G.shop.offer_ver
 	if offer.is_empty():
 		return false
 	_focus_pick("co_vat:%d" % version, -1)
-	var list := _pick_list(Txt.t("ui.loot.title"), Txt.t("ui.loot.sub", {"n": int(G.wave - 1)}))
+	var sub := Txt.t("ui.loot.route_sub") if G.shop.relic_src == "route" else Txt.t("ui.loot.sub", {"n": int(G.wave - 1)})
+	var list := _pick_list(Txt.t("ui.loot.title"), sub)
 	var run_g = G
 	for id in offer:
 		var rid: String = id
@@ -593,3 +599,52 @@ func _render_relic_pick() -> bool:
 				bview.show_banner(Txt.t("ui.loot.got", {"item": Shop.item_name(rid)}), tier.color, 1.4),
 			offer.size(), Shop.item_name(rid), VK.tier_name(int(Shop.item(rid).tier)), tier.color.darkened(0.45), art, "", _relic_body(rid), Txt.t("ui.loot.pick")))
 	return true
+
+
+## Ngã rẽ: hai đường của chặng. Thu bảng lại (nút dưới, phím H) để xem đội; nút Vào trận mở lại.
+func _render_route_pick() -> void:
+	var key := "duong:%d" % int(G.wave)
+	if pick_key != key:
+		stage_folded = false # ngã rẽ mới thì luôn mở bảng
+		route_shown_ms = Time.get_ticks_msec()
+	_focus_pick(key, -1)
+	var list := _pick_list(Txt.t("ui.route.title"), Txt.t("ui.route.sub"))
+	for id in G.route_offer:
+		list.add_child(_route_card(id))
+	_pick_foot(Txt.t("ui.route.view_team"), _toggle_fold)
+
+
+func _route_card(id: String) -> Control:
+	var run_g = G
+	var info := PlayUI.route_info(G, id)
+	var lines := [Game.Routes.desc(id)]
+	var plain := [Game.Routes.desc(id)] # tooltip và trình đọc màn hình: tên yêu thay cho ảnh
+	for w in info.waves:
+		var pics := []
+		var names := []
+		for g in w.groups:
+			var path := VK.enemy_tex(g.type)
+			var chibi := VK.chibi_path(path)
+			if chibi != "" and ResourceLoader.exists(chibi):
+				path = chibi
+			pics.append("[img=20x20]%s[/img] %d" % [path, g.count]) # chỉ ảnh + số: mỗi đợt gọn một dòng, hai thẻ cùng hiện
+			names.append("%d %s" % [g.count, g.name])
+		lines.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": "   ".join(pics)}))
+		plain.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": ", ".join(names)}))
+	lines.append(Txt.t("ui.route.loss", {"n": info.loss}))
+	plain.append(lines.back())
+	var art := _card_art(VK.tex(VK.enemy_tex(Game.Routes.route(id).icon)), C_GOLD, false, 2)
+	var card := _pick_card(func():
+		if Time.get_ticks_msec() - route_shown_ms < ROUTE_GUARD_MS:
+			return
+		if G == run_g and G.pick_route(id): # pick_route tự từ chối lần bấm thứ hai
+			sfx.play("unlock")
+			_save_run()
+			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4) # trước render_play: thương nhân ghé cùng đợt thì băng của thương nhân thay chỗ
+			render_play(),
+		2, Game.Routes.title(id), info.reward, Color("1c6a4f"), art, "", "\n".join(lines), Txt.t("ui.route.pick"))
+	var b: Button = card.find_children("*", "Button", true, false)[0]
+	b.name = "duong_" + id
+	b.accessibility_description = "\n".join(plain)
+	b.tooltip_text = "\n".join(plain)
+	return card

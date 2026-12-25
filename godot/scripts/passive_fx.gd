@@ -106,9 +106,9 @@ static func emit(b, type: String, src, tgt, cd := 0.0, origin = null) -> void:
 		b.fxlast[key] = b.t
 	b.fxdup[key] = true
 	var o = src if origin == null else origin
-	b.add_vfx(kind, o.pos, tgt.pos, VK.EL_COLOR[src.el], 0.8, o.row, tgt.row)
+	b.add_vfx(kind, o.pos, tgt.pos, VK.TONE[src.tone], 0.8, o.row, tgt.row)
 	var v: Dictionary = b.vfx[b.vfx.size() - 1]
-	v["el"] = src.el
+	v["tone"] = src.tone
 	v["on_enemy"] = not tgt.is_unit
 	if origin != null:
 		v["link"] = true # vẽ nối từ v.from (mục tiêu chính) tới v.to
@@ -128,7 +128,7 @@ static func callout(b, type: String, src) -> void:
 	if b.t < float(b.fxlast.get(key, -999.0)) + CALLOUT_CD:
 		return
 	b.fxlast[key] = b.t
-	b.add_fx(src.pos, VK.passive_name(sid), VK.EL_COLOR[src.el], -6.0, true, src.is_unit, src.row)
+	b.add_fx(src.pos, VK.passive_name(sid), VK.TONE[src.tone], -6.0, true, src.is_unit, src.row)
 	var f: Dictionary = b.fx[b.fx.size() - 1]
 	# nhiều bị động cùng lúc trên một đệ tử: xếp tầng theo chiều cao nét bút (battle_view._draw_callout), không so le
 	var n := 0
@@ -261,7 +261,7 @@ static func aspd_bonus(b, u) -> float:
 
 
 ## Gọi ngay sau đòn thường của u lên in_r[0] (đòn chính đã được thêm vào ev). in_r: yêu trong tầm, gần nhất trước.
-## Các đòn phụ được thêm vào ev để battle.gd áp dụng bằng hit() (chịu ngũ hành như đòn thường).
+## Các đòn phụ được thêm vào ev để battle.gd áp dụng bằng hit() (như đòn thường).
 static func after_attack(b, u, in_r: Array, ev: Array) -> void:
 	u.atks += 1
 	for e in fx(u, "tk_charge_stacks"):
@@ -560,7 +560,7 @@ static func apply_poison(tg, src, per_sec: float, dur: float) -> void:
 
 
 ## Độc trên yêu (độc đan bẩm sinh + Mộc Linh Độc Đan): trừ máu theo giây, gom số hiện mỗi giây (chữ trắng như mọi sát thương).
-## Không tính ngũ hành, không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
+## Không gây hiệu ứng "khi đánh trúng"; vẫn qua enemy_dmg (giáp Huyền Quy).
 static func tick_poison(b, dt: float) -> void:
 	for en in b.enemies:
 		if not en.alive or float(en.get("psn_t", 0.0)) <= 0.0:
@@ -686,7 +686,7 @@ static func heal_round(b, u, c: Array, low_mul: float) -> void:
 		o.hp += amt
 		if b.m.get("overheal",false) and base > amt:
 			o.shield += minf(base - amt, maxf(0.0,0.15 * o.max_hp - o.shield))
-		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.el)
+		b.add_vfx("heal", u.pos, o.pos, Color(0.5, 0.95, 0.75), 0.45, u.row, o.row, u.tone)
 		if amt >= 0.5:
 			b.add_num(o, amt, "heal", C_HEAL, -12.0)
 		for e in fx(u, "heal_hot"):

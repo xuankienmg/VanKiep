@@ -1,5 +1,5 @@
 extends RefCounted
-## Thẻ tooltip đệ tử trên sân (vẽ tay lên battle_view.tip_layer): khung đồng, tên + hành + phẩm, cảnh giới và ngọc tu vi,
+## Thẻ tooltip đệ tử trên sân (vẽ tay lên battle_view.tip_layer): khung đồng, tên + phẩm, cảnh giới và ngọc tu vi,
 ## lưới chỉ số màu theo bậc bẩm sinh, dải thưởng phẩm, câu nhắc đột phá. Dữ liệu từ PlayUI.unit_card.
 
 const VK = preload("res://scripts/data.gd")
@@ -42,7 +42,7 @@ static func _cell_w(s: Dictionary) -> float:
 
 ## Cỡ thẻ theo nội dung: đủ rộng cho hàng tên, hàng cảnh giới và hai cột chỉ số.
 static func size_of(d: Dictionary) -> Vector2:
-	var head := _w(serif(), d.name, FS_NAME) + 10.0 + _w(F_BOLD, VK.el_name(d.el), 14) + 14.0
+	var head := _w(serif(), d.name, FS_NAME)
 	if d.quality != "":
 		head += 20.0 + _w(F_BOLD, d.quality, FS_TEXT)
 	var realm: float = _w(F_BOLD, d.realm, FS_TEXT) + 16.0 + d.pips.y * PIP
@@ -74,24 +74,17 @@ static func _para(c: Control, f: Font, at: Vector2, s: String, w: float, col: Co
 static func draw(c: Control, d: Dictionary, r: Rect2, frame := true) -> void:
 	if _frame == null:
 		_frame = Da.khung(Color(Da.INK, 0.97), 16.0, 0.0)
-	var el: Color = VK.EL_COLOR[d.el]
+	var tone: Color = VK.TONE[d.tone]
 	var x0 := r.position.x + PAD
 	var x1 := r.end.x - PAD
 	var y := r.position.y
 	if frame:
 		c.draw_style_box(_frame, r)
-	# ánh màu hành nhuốm phần đầu thẻ
-	glow(c, Rect2(r.position + Vector2(5, 5), Vector2(r.size.x - 10, HEAD_H + REALM_H)), el)
-	# tên · hành · phẩm
+	# ánh màu môn nhuốm phần đầu thẻ
+	glow(c, Rect2(r.position + Vector2(5, 5), Vector2(r.size.x - 10, HEAD_H + REALM_H)), tone)
+	# tên · phẩm
 	var by := y + 34.0
 	c.draw_string(serif(), Vector2(x0, by), d.name, L, -1, FS_NAME, Color.WHITE)
-	var px := x0 + _w(serif(), d.name, FS_NAME) + 10.0
-	var pill := StyleBoxFlat.new()
-	pill.bg_color = el
-	pill.set_corner_radius_all(5)
-	var en := VK.el_name(d.el)
-	c.draw_style_box(pill, Rect2(px, by - 16.0, _w(F_BOLD, en, 14) + 14.0, 20.0))
-	c.draw_string(F_BOLD, Vector2(px + 7.0, by - 1.0), en, L, -1, 14, Color(0.07, 0.06, 0.05))
 	if d.quality != "":
 		c.draw_string(F_BOLD, Vector2(x1 - _w(F_BOLD, d.quality, FS_TEXT), by - 1.0), d.quality, L, -1, FS_TEXT, d.quality_col)
 	y += HEAD_H

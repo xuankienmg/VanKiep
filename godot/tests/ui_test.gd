@@ -145,7 +145,7 @@ func _check_bag() -> void:
 		keys[i.key] = true
 	check(keys.size() == all.size(), "Mỗi ô một khoá riêng")
 	sh.bag = []
-	sh.slots = [{"id": "hoi_linh_dan", "sect": "", "el": "", "sold": false, "free": false}, {"id": "kiem_y_phu", "sect": "", "el": "", "sold": false, "free": false}]
+	sh.slots = [{"id": "hoi_linh_dan", "sect": "", "sold": false, "free": false}, {"id": "kiem_y_phu", "sect": "", "sold": false, "free": false}]
 	g.stones = 0
 	check(PlayUI.buy_block(g, 0, "counter") == VK.Txt.t("ui.shop.lack", {"n": sh.price(0)}), "Thiếu linh thạch: ghi số thiếu")
 	g.stones = 99
@@ -280,7 +280,7 @@ func _init() -> void:
 
 	print("== Nhóm yêu")
 	var g1: Array = PlayUI.wave_groups(1)
-	check(g1.size() == 1 and g1[0].type == "lang" and g1[0].el == "Mộc" and g1[0].count == 3 and g1[0].alive == 3 and not g1[0].boss, "đợt 1: 3 yêu lang Mộc, chưa giao chiến thì còn đủ")
+	check(g1.size() == 1 and g1[0].type == "lang" and g1[0].count == 3 and g1[0].alive == 3 and not g1[0].boss, "đợt 1: 3 yêu lang, chưa giao chiến thì còn đủ")
 	check(not PlayUI.wave_groups(6).any(func(x): return x.boss), "đợt 6 không còn boss")
 	var g10: Array = PlayUI.wave_groups(10)
 	check(g10[0].boss and g10[0].type == "lang_vuong" and g10[0].name == "Lang Vương", "đợt 10: nhóm boss Lang Vương mang tên boss")
@@ -304,21 +304,32 @@ func _init() -> void:
 	var bk = gk.begin_battle()
 	check(PlayUI.wave_groups(11, bk).size() == 3, "chưa gọi nhện con: 3 nhóm của đợt")
 	for i in 2:
-		bk.spawn({"type": "nhen_con", "el": "Thổ", "row": 1.0}, 3.0).mom = 0
+		bk.spawn({"type": "nhen_con", "row": 1.0}, 3.0).mom = 0
 	var kg: Array = PlayUI.wave_groups(11, bk)
 	check(kg.size() == 4 and kg[3].type == "nhen_con" and kg[3].alive == 2 and kg[3].count == 2, "nhện con còn sống có hàng riêng")
 	for e in bk.enemies:
 		e.alive = false
 	check(PlayUI.wave_groups(11, bk).size() == 3, "nhện con chết hết: hàng mất")
 
-	print("== Khắc chế")
-	check(PlayUI.khac_mark("Kim", "Mộc") == 1, "Kim khắc Mộc → 1")
-	check(PlayUI.khac_mark("Mộc", "Kim") == -1, "Mộc bị Kim khắc → -1")
-	check(PlayUI.khac_mark("Kim", "Thủy") == 0, "Kim với Thủy → 0")
+	print("== Nhóm yêu cùng loài khác pha")
+	var gp = Game.new(7)
+	gp.wave = 1 + range(VK.WAVES.size()).filter(func(i): return VK.WAVES[i].any(func(x): return VK.WAVES[i].any(func(y): return x[0] == y[0] and VK.group_phase(x) != VK.group_phase(y))))[0]
+	var bp = gp.begin_battle()
+	var twins: Array = PlayUI.wave_groups(gp.wave, bp)
+	var ia := range(twins.size()).filter(func(i): return twins[i].phase == 0 and twins.any(func(y): return y.type == twins[i].type and y.phase == 1))[0] as int
+	var ib := range(twins.size()).filter(func(i): return twins[i].type == twins[ia].type and twins[i].phase == 1)[0] as int
+	var si := range(bp.q.size()).filter(func(i): return bp.q[i].type == twins[ia].type and int(bp.q[i].phase) == 0)[0] as int
+	var sp0: Dictionary = bp.q[si]
+	bp.q.remove_at(si)
+	var one: Dictionary = bp.spawn(sp0, 9.0)
+	check(PlayUI.wave_groups(gp.wave, bp)[ia].alive == twins[ia].alive, "Ra sân thì vẫn tính là còn")
+	one.alive = false
+	var left: Array = PlayUI.wave_groups(gp.wave, bp)
+	check(left[ia].alive == twins[ia].alive - 1 and left[ib].alive == twins[ib].alive, "Hạ một con pha 0: chỉ nhóm pha 0 giảm")
 
 	print("== Tóm tắt đội hình")
 	var G2 = Game.new(3)
-	check(PlayUI.team_summary(G2).begins_with("0/%d đệ tử trên sân · khắc 0/" % G2.unit_cap()), "ván mới: chưa có đệ tử")
+	check(PlayUI.team_summary(G2).begins_with("0/%d đệ tử trên sân" % G2.unit_cap()) and not PlayUI.team_summary(G2).contains("khắc"), "ván mới: chưa có đệ tử")
 
 	print("== Chữ cảnh giới kế")
 	check(PlayUI.next_realm_text({"realm": 0, "pts": 1}) == "còn %d tu vi → Viên Mãn" % (Game.TRUC_CO_PTS - 1), "Luyện Khí tu vi 1")
@@ -330,7 +341,7 @@ func _init() -> void:
 
 	print("== Tooltip đệ tử")
 	var gt = Game.new(1)
-	var ut: Dictionary = gt.recruit("dan", Game.TRUC_CO_PTS, "Hỏa")
+	var ut: Dictionary = gt.recruit("dan", Game.TRUC_CO_PTS)
 	check(PlayUI.realm_badge(gt, ut) == PlayUI.BREAK_BUY, "Viên Mãn thiếu đan có badge vàng")
 	gt.shop.bag.append({"id": "ket_dan_dan"})
 	check(PlayUI.realm_badge(gt, ut) == PlayUI.BREAK_BUY, "Đan sai cảnh giới không đổi badge")
@@ -341,7 +352,7 @@ func _init() -> void:
 	check(PlayUI.realm_badge(gt, ut) == Color.TRANSPARENT, "Ẩn badge sau khi đột phá")
 	check(PlayUI.realm_badge(gt, {"realm": 3, "pts": Game.VIEN_MAN_PTS}) == PlayUI.BREAK_CAP, "Đạt trần hiện badge xám")
 	var tip: Array = PlayUI.unit_tip(gt, ut)
-	check(tip.size() >= 4 and tip[0].begins_with(VK.sect_name(ut.sect)) and tip[0].contains(ut.el), "dòng 1: môn phái · hành")
+	check(tip.size() >= 4 and tip[0].begins_with(VK.sect_name(ut.sect)), "dòng 1: môn phái")
 	check(tip[1].begins_with(Game.realm_name(ut)) and tip[1].contains("tu vi %d" % int(ut.pts)), "dòng 2: cảnh giới · tu vi")
 	var joined := "\n".join(tip)
 	check(joined.contains("Máu %d" % ceili(gt.u_max_hp(ut))) and joined.contains("Công %.1f" % gt.u_dmg(ut)) \
@@ -370,7 +381,7 @@ func _init() -> void:
 	check("\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư có Hồi Xuân Đan: hiện chỉ số Hồi")
 	ut.skills = {"dan.doc_dan": 1}
 	check(not "\n".join(PlayUI.unit_tip(gt, ut)).contains("Hồi"), "Đan sư không có bị động hồi: ẩn chỉ số Hồi")
-	var uk: Dictionary = gt.recruit("kiem", 1, "Kim")
+	var uk: Dictionary = gt.recruit("kiem", 1)
 	check(not "\n".join(PlayUI.unit_tip(gt, uk)).contains("Hồi"), "Kiếm tu không có chỉ số Hồi")
 	check(PlayUI.quality_bonus_text(0) == "" and PlayUI.quality_bonus_text(1) == "Công/máu/hồi ×1,15 · tốc đánh +5%", "Chữ thưởng phẩm: Ngoại môn trống, Nội môn có chỉ số + tốc đánh")
 	check(PlayUI.quality_bonus_text(2) == "Công/máu/hồi ×1,45 · tốc đánh +10% · tầm +0,25 · bị động mạnh +20%" and PlayUI.quality_bonus_text(3) == "Công/máu/hồi ×1,9 · tốc đánh +20% · tầm +0,5 · bị động mạnh +40%",
@@ -380,9 +391,9 @@ func _init() -> void:
 	uk.q = 0
 	check(PlayUI.unit_tip(gt, uk).size() == 4, "Ngoại môn: tooltip không thêm dòng thưởng phẩm")
 	var gq = Game.new(5)
-	var uq: Dictionary = gq.recruit("kiem", 1, "Kim", null, "", 2)
+	var uq: Dictionary = gq.recruit("kiem", 1, null, 2)
 	check(PlayUI.unit_tip(gq, uq)[0].contains("Chân truyền"), "Tooltip hiện tên phẩm khi q > 0")
-	var up: Dictionary = gq.recruit("kiem", 1, "Kim")
+	var up: Dictionary = gq.recruit("kiem", 1)
 	check(not PlayUI.unit_tip(gq, up)[0].contains("Ngoại môn"), "Ngoại môn không ghi tên bậc")
 	var bt = gt.begin_battle()
 	var fu = bt.units[0]

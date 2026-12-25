@@ -21,11 +21,7 @@ func check(cond: bool, name: String) -> void:
 func _init() -> void:
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var d: Dictionary = W.all()
-	print("== Ngũ hành")
-	check(d.elements.list.size() == 5, "5 hành")
-	check(String(d.elements.list[0].color).begins_with("#") and String(d.elements.list[0].color).length() == 7, "màu dạng #rrggbb")
-	check(d.elements.list.all(func(e): return e.khac != ""), "hành nào cũng khắc một hành")
-	check(d.elements.mult.Kim.Mộc > 1.0 and d.elements.mult.Mộc.Kim < 1.0, "Kim khắc Mộc có hệ số > 1")
+	check(not d.has("elements") and d.waves.list.all(func(w): return w.groups.all(func(g): return not g.has("e" + "l"))), "không còn ngũ hành trong dữ liệu wiki")
 	print("== Môn phái")
 	check(d.sects.size() == VK.SECT_KEYS.size(), "đủ môn")
 	for s in d.sects:

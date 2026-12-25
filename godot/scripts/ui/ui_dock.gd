@@ -12,7 +12,6 @@ const CARD_H := 180.0
 const CARD_MAX_W := 150.0
 const CARD_GAP := 7.0
 const STRIP_GAP := 6.0
-const KHAC_COLOR := {1: Color("6fdc9a"), -1: Color("f08b78"), 0: Color.TRANSPARENT} # bị người đang chọn khắc | khắc lại
 const KIND_COLOR := {"own": Color("c79d50"), "inherit": Color("8fa79d")}
 
 var dock_k := 0.0 # 0 = chuẩn bị, 1 = giao chiến (hàng thẻ giãn hết bề ngang)
@@ -88,6 +87,8 @@ func _build_end() -> void:
 	v.add_child(foe_box)
 	foe_note = _para("", 15, 4, Da.SILK)
 	foe_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foe_note.size_flags_vertical = SIZE_EXPAND_FILL
+	foe_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	v.add_child(foe_note)
 	field_btns = VBoxContainer.new()
 	field_btns.add_theme_constant_override("separation", 4)
@@ -284,7 +285,6 @@ func _render_char() -> void:
 	var uq := int(u.get("q", 0))
 	var who := _ink(VK.sect_name(u.sect), 23, Color.WHITE, true, true)
 	head.add_child(who)
-	head.add_child(el_pill(u.el, 12))
 	var qn := _quality_label(uq, 13)
 	qn.size_flags_vertical = SIZE_SHRINK_CENTER
 	qn.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -395,7 +395,7 @@ func _medallion(u) -> void:
 		c.draw_circle(o, 100, Color("a9843f"), true, -1.0, true)
 		c.draw_circle(o, 98.5, Color("10292a"), true, -1.0, true)
 		c.draw_circle(o, 95, Color("c79d50"), true, -1.0, true)
-		c.draw_circle(o, 92, Color("2c6157").lerp(VK.EL_COLOR[u.el], 0.18), true, -1.0, true)
+		c.draw_circle(o, 92, Color("2c6157").lerp(VK.TONE[VK.sect_tone(u.sect)], 0.18), true, -1.0, true)
 		c.draw_circle(o - Vector2(0, 18), 62, Color(Color("8fc3ab"), 0.35), true, -1.0, true)
 		var tre: Texture2D = VK.tex(UI + "deco_bamboo.png")
 		if tre != null:
@@ -512,7 +512,6 @@ func _render_profile() -> void:
 	v.add_child(nr)
 	var who := _ink(VK.sect_name(u.sect), 26, Da.INK, true, true)
 	nr.add_child(who)
-	nr.add_child(el_pill(u.el, 12))
 	var q := int(u.get("q", 0))
 	nr.add_child(_ink(VK.quality_name(q), 17, MUC2 if q == 0 else VK.QUALITY[q].color.darkened(0.45), true))
 	v.add_child(_ink("%s, %s" % [Game.realm_name(u), Txt.t("ui.unit.pts", {"n": int(u.pts)})], 17, MUC2))
@@ -665,7 +664,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	var uid: int = u.id
 	var fight: bool = bview.battle != null
 	var uq := int(u.get("q", 0))
-	var elc: Color = VK.EL_COLOR[u.el]
+	var elc: Color = VK.TONE[VK.sect_tone(u.sect)]
 	var pc := Panel.new()
 	var bands := [] # phần thêm dưới thẻ tooltip
 	var names: Array = PlayUI.skill_strip(u).filter(func(i): return i.kind != "empty").map(func(i): return Game.skill_name(i.id))
@@ -722,15 +721,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	frame.add_theme_stylebox_override("panel", Da.khung(Color.TRANSPARENT, 14.0 if small else 18.0, 0.0))
 	pc.add_child(full(frame))
-	# góc trên: hành, và "khắc" khi khắc được một nhóm yêu đợt này
-	var good: bool = PlayUI.wave_groups(G.wave, null, G.surge).any(func(g): return PlayUI.khac_mark(u.el, g.el) == 1)
-	var tag := el_pill(u.el, 12)
 	var extra: bool = not fight and G.over_cap_ids().has(uid) # người vượt giới hạn đệ tử (vào sau cùng)
-	if good and not extra:
-		tag.text = Txt.t("ui.roster.khac", {"el": VK.el_name(u.el)})
-	tag.position = Vector2(5, 5)
-	tag.mouse_filter = MOUSE_FILTER_IGNORE
-	pc.add_child(tag)
 	if extra:
 		var ex := _ink(Txt.t("ui.roster.extra"), 14, Color.WHITE, true)
 		var xs := box(Da.SON, Color.WHITE, 0, 5, 0)
@@ -833,20 +824,27 @@ func _grad(cols: Array, from: Vector2, to: Vector2, radial := false) -> Gradient
 
 
 # ================= KHUNG YÊU VÀ NÚT VÀO TRẬN =================
-## Mỗi nhóm yêu một hàng. Chuẩn bị: số lượng, vạch xanh = bị người đang chọn khắc, đỏ = khắc lại.
+## Mỗi nhóm yêu một hàng. Chuẩn bị: số lượng.
 ## Giao chiến: số còn / tổng, nhóm đã diệt hết thì mờ. Chỉ dựng lại khi dữ liệu đổi — dựng liên tục sẽ mất tooltip.
 func _render_foes() -> void:
 	if G == null:
 		return
 	var b = bview.battle
-	var su = G.get_unit(G.sel) if G.sel >= 0 and b == null else null
-	var groups: Array = PlayUI.wave_groups(G.wave, b, G.surge)
+	var groups: Array = PlayUI.wave_groups(G.wave, b, G.surge, G.waves)
 	var tight: bool = b != null or G.over_cap() > 0 # chừa chỗ cho nút tốc độ / Tự sắp xếp
-	var key := "%d|%s|%s|%s|%s|%s|%.2f" % [G.wave, tight, b != null, b.over if b != null else "", su.el if su != null else "", str(groups.map(func(x): return x.alive)), G.surge]
+	var key := "%d|%s|%s|%s|%s|%.2f" % [G.wave, tight, b != null, b.over if b != null else "", str(groups.map(func(x): return x.alive)), G.surge] + str(G.route_offer) + str(G.routes_taken)
 	if key == strip_key:
 		return
 	strip_key = key
 	clear(foe_box)
+	if not G.route_offer.is_empty(): # chưa chọn đường: chưa biết yêu
+		foe_title.text = Txt.t("ui.foes.title")
+		TipCard.put(foe_title, {"lines": [], "bands": []})
+		foe_box.visible = false
+		foe_note.visible = true
+		foe_note.text = Txt.t("ui.route.unknown")
+		p_track.next_tip = ""
+		return
 	if b == null:
 		foe_title.text = Txt.t("ui.foes.title")
 	else:
@@ -858,24 +856,24 @@ func _render_foes() -> void:
 		sum.bands.append({"col": Da.DONG, "text": Txt.t("ui.wave.surge_tip", {"mult": "%.2f" % G.surge, "pct": roundi(Game.SURGE_EASY * 100), "min": "%.2f" % Game.SURGE_MIN, "max": "%.2f" % Game.SURGE_MAX})})
 	TipCard.put(foe_title, sum)
 	for grp in groups:
-		_foe_row(grp, 0 if su == null else PlayUI.khac_mark(su.el, grp.el), b != null, tight, groups.size() > 3)
+		_foe_row(grp, b != null, tight, groups.size() > 3)
 	var done: bool = b != null and b.over != ""
 	foe_box.visible = not done
 	foe_note.visible = done
-	foe_note.size_flags_vertical = SIZE_EXPAND_FILL
-	foe_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if done:
 		foe_title.text = Txt.t("ui.foes.win" if b.over != "lose" else "ui.foes.lose")
 		foe_note.text = _battle_hint(b)
 	# đợt sau: xem ở tooltip của lộ trình
 	p_track.next_tip = ""
-	if G.wave < Game.WAVE_COUNT:
-		var parts: Array = PlayUI.wave_groups(G.wave + 1, null, G.surge).map(func(x): return Txt.t("ui.foes.item", {"n": x.count, "enemy": x.name, "el": VK.el_name(x.el)}))
+	if Game.ROUTES_ON and Game.Routes.leg_at(G.wave + 1) >= 0 and not G.routes_taken.has(Game.Routes.leg_at(G.wave + 1)):
+		p_track.next_tip = Txt.t("ui.wave.next") + ": " + Txt.t("ui.route.next")
+	elif G.wave < Game.WAVE_COUNT:
+		var parts: Array = PlayUI.wave_groups(G.wave + 1, null, G.surge, G.waves).map(func(x): return Txt.t("ui.foes.item", {"n": x.count, "enemy": x.name}))
 		p_track.next_tip = Txt.t("ui.wave.next") + ": " + ", ".join(parts)
 
 
 ## small: có hàng thứ tư (nhện con được gọi thêm) → hàng thấp lại cho vừa khung.
-func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool, small := false) -> void:
+func _foe_row(grp: Dictionary, fight: bool, tight: bool, small := false) -> void:
 	var d: Dictionary = VK.ENEMY[grp.type]
 	var st: Vector2 = Battle.enemy_stats(grp.type, G.wave, G.surge)
 	var h := HBoxContainer.new()
@@ -885,9 +883,7 @@ func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool, small := fal
 	TipCard.put(h, PlayUI.foe_card(grp, st.x, st.y))
 	h.draw.connect(func():
 		if h.get_index() > 0:
-			h.draw_line(Vector2(0, 0), Vector2(h.size.x, 0), Color(Color("a9843f"), 0.4), 1.0)
-		if mark != 0:
-			h.draw_rect(Rect2(-7, 4, 3, h.size.y - 8), KHAC_COLOR[mark]))
+			h.draw_line(Vector2(0, 0), Vector2(h.size.x, 0), Color(Color("a9843f"), 0.4), 1.0))
 	foe_box.add_child(h)
 	var ic := texrect(VK.enemy_tex(grp.type), 30)
 	ic.custom_minimum_size = Vector2(36, 17 if small else 24)
@@ -899,9 +895,6 @@ func _foe_row(grp: Dictionary, mark: int, fight: bool, tight: bool, small := fal
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	h.add_child(l)
-	var pill := el_pill(grp.el, 9 if small else 12)
-	pill.mouse_filter = MOUSE_FILTER_IGNORE
-	h.add_child(pill)
 	if fight and grp.alive == 0:
 		h.modulate.a = 0.4
 
@@ -968,28 +961,15 @@ func _battle_unit(b, uid: int):
 	return f
 
 
-## Viên màu hành (chữ tối trên nền màu ngũ hành).
-func el_pill(el: String, fs := 11) -> Label:
-	var l := label(VK.el_name(el), fs, Color(0.07, 0.06, 0.05))
-	var sb := box(VK.EL_COLOR[el], VK.EL_COLOR[el], 0, 5, 0)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 1
-	sb.content_margin_bottom = 1
-	l.add_theme_stylebox_override("normal", sb)
-	l.size_flags_vertical = SIZE_SHRINK_CENTER # không kéo giãn theo hàng
-	return l
-
-
 # ================= KĨ NĂNG VÀ VIỆC LÀM ĐƯỢC =================
 ## Phế bỏ đệ tử đang chọn (nút ở tiêu đề panel Nhân vật; chỉ lúc chuẩn bị).
 func _discard_sel() -> void:
 	var u = G.get_unit(G.sel) if G != null else null
-	if u == null or bview.battle != null:
+	if u == null or bview.battle != null or pick_open:
 		return
 	var uid: int = u.id
 	bview.summon_fx.show_unit(uid)
-	act(func(): G.tan_cong(uid))
+	_act_gain(func(): G.tan_cong(uid))
 
 
 ## Icon chỉ số trong panel Nhân vật: [ký tự, màu] — sáng, đọc rõ trên nền giấy tối.
@@ -1070,17 +1050,12 @@ func _char_tree_actions(body: VBoxContainer, uid: int) -> void:
 		tcb.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		tcb.tooltip_text = Txt.t("ui.char.transfer_tip", {"n": int(u.pts) / 3})
 		body.add_child(tcb)
-	if G.can_change_element(uid): # ◇ Tẩy Linh Căn: 1 lần mỗi đợt, chỉ Luyện Khí
-		var er := HBoxContainer.new()
-		er.add_theme_constant_override("separation", 6)
-		er.add_child(_ink(Txt.t("ui.char.change_el"), 17, MUC2))
-		for el in VK.ELS:
-			if el != u.el:
-				var e2: String = el
-				var eb := _silk_btn(VK.el_name(e2), func(): act(func(): G.change_element(uid, e2)), false, 15)
-				eb.tooltip_text = Txt.t("ui.char.change_el_tip", {"el": VK.el_name(e2)})
-				er.add_child(eb)
-		body.add_child(er)
+	if G.can_wash(uid) or G.can_wash_undo(uid): # ◇ Tẩy Tủy: 1 lần mỗi đợt, chỉ Luyện Khí
+		var undo: bool = G.can_wash_undo(uid)
+		var wb := _silk_btn(Txt.t("ui.char.wash_undo" if undo else "ui.char.wash"), func(): act(func(): G.wash_undo(uid) if undo else G.wash(uid)), false, 15)
+		wb.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		wb.tooltip_text = Txt.t("ui.char.wash_undo_tip" if undo else "ui.char.wash_tip")
+		body.add_child(wb)
 
 
 const MINI_IDS := [
@@ -1129,10 +1104,10 @@ func _skill_entries(u) -> Array:
 		var evolved: bool = u.get("evolved", "") == id
 		var summary := Passives.summary(id, Passives.eff_lv(u, id), own, evolved)
 		var star := Txt.t("ui.skill.evolved")
-		var from := String(id).get_slice(".", 0) # nguồn: ngũ hành, môn mình, hay kế thừa từ môn khác
+		var from := String(id).get_slice(".", 0) # nguồn: công pháp chung, môn mình, hay kế thừa từ môn khác
 		var src: String
 		if from == "hanh":
-			src = Txt.t("ui.pick.tag_el", {"el": VK.el_name(VK.PASSIVES[id].element)})
+			src = Txt.t("ui.pick.tag_shared")
 		else:
 			src = Txt.t("ui.pick.tag_sect" if own else "ui.skill.from", {"sect": VK.sect_short(from)})
 		out.append({"id": id, "name": Game.skill_name(id), "title": "[b]%s[/b]%s" % [Game.skill_name(id), " [color=#f0c96a]%s[/color]" % star if evolved else ""], "desc": summary, "tip": _skill_values(summary),
@@ -1213,7 +1188,7 @@ func _preview_on_hover(c: Control, e: Dictionary, beside: bool) -> void:
 
 
 # ================= THỐNG KÊ =================
-## Sát thương mỗi đệ tử (thanh màu hành, dài theo người cao nhất), Đợt này / Cả ván.
+## Sát thương mỗi đệ tử (thanh màu môn, dài theo người cao nhất), Đợt này / Cả ván.
 ## Trong trận: Đợt này = trận đang đánh; Cả ván = dmg_run + trận đang đánh (chưa finish_wave).
 func _render_stats() -> void:
 	if stats_list == null or G == null:
@@ -1250,11 +1225,7 @@ func _render_stats() -> void:
 		nm.custom_minimum_size.x = 84
 		row.add_child(nm)
 		_fit_label(nm, 84.0, 17)
-		var pill := el_pill(u.el, 12)
-		pill.custom_minimum_size.x = 40
-		pill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		row.add_child(pill)
-		var bar := _bar(VK.EL_COLOR[u.el])
+		var bar := _bar(VK.TONE[VK.sect_tone(u.sect)])
 		bar.add_theme_stylebox_override("background", box(Color(Da.INK, 0.14), Color.TRANSPARENT, 0, 2, 0))
 		bar.custom_minimum_size.y = 12
 		bar.value = float(r.dmg) / top if top > 0.0 else 0.0
