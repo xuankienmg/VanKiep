@@ -640,8 +640,8 @@ func _route_card(id: String) -> Control:
 		if G == run_g and G.pick_route(id): # pick_route tự từ chối lần bấm thứ hai
 			sfx.play("unlock")
 			_save_run()
-			render_play()
-			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4),
+			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4) # trước render_play: thương nhân ghé cùng đợt thì băng của thương nhân thay chỗ
+			render_play(),
 		2, Game.Routes.title(id), info.reward, Color("1c6a4f"), art, "", "\n".join(lines), Txt.t("ui.route.pick"))
 	var b: Button = card.find_children("*", "Button", true, false)[0]
 	b.name = "duong_" + id

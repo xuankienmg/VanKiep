@@ -119,7 +119,7 @@ func _celebrate_breakthrough(u: Dictionary) -> void:
 	bview.summon_fx.show_unit(u.id)
 	bview.banner_t = 0.0
 	realm_reveal.begin(u, sfx.low_flash)
-	sfx.play("summon_truc_co" if u.realm == 1 else "summon_ket_dan")
+	sfx.play(["summon_truc_co", "summon_ket_dan", "summon_nguyen_anh"][clampi(int(u.realm), 1, 3) - 1])
 	render_play()
 	var index: int = G.units.find(u)
 	if index >= 0:

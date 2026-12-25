@@ -259,6 +259,8 @@ var _hl = null # tên chiêu đang hiện: {u, name, t, out}
 var _zk := 0.0 # 0 → 1: mức phóng khung
 var _cam := Transform2D.IDENTITY # phép phóng của sân (mọi nét vẽ sân + lớp con skill_vfx/summon_fx/_tk_add/_tk_ui)
 var tip_layer: Control # lớp tooltip đệ tử do ui_play đặt: nằm trên khung phải, không phóng theo sân (chữ nét)
+var note_layer: Control # lớp thông báo (băng chữ, băng tên boss) do ui_play đặt: trên mọi khung của màn chơi; null = vẽ thẳng lên sân
+var banner_hold := false # đang có bảng che màn: băng chữ chờ, bảng đóng mới hiện và mới đếm giờ (main đặt)
 var tip_right := INF # mép phải còn trống cho tooltip (toạ độ tip_layer): mép trái khung phải, ui_stage đặt
 var prep_right := W # mép phải còn thấy của sân lúc chuẩn bị (bàn chiêu mộ che phần sau), ui_play đặt
 var _cam_c := Vector2(W / 2.0, H / 2.0)
@@ -431,7 +433,8 @@ func _process(delta: float) -> void:
 	clock += rdt
 	shake = maxf(0.0, shake - rdt * 2.5)
 	_flash = maxf(0.0, _flash - rdt / STRIKE_FLASH_T)
-	banner_t = maxf(0.0, banner_t - rdt)
+	if not banner_hold:
+		banner_t = maxf(0.0, banner_t - rdt)
 	_bb_t = maxf(0.0, _bb_t - rdt)
 	# parallax: theo chuột khi ở trong khung, cộng lắc rất chậm; làm mượt để không giật
 	var target := Vector2(sin(clock * 0.21) * PARALLAX_SWAY, 0.0)
@@ -539,7 +542,7 @@ func _process(delta: float) -> void:
 						_boss_intro(e)
 						break
 			elif s != "":
-				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ: nhỏ hơn đòn chính
+				snd(s)
 		battle.sfx_q.clear()
 		_consume_hits()
 		_tick_react(nt)
@@ -574,6 +577,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if tip_layer != null:
 		tip_layer.queue_redraw()
+	if note_layer != null:
+		note_layer.queue_redraw()
 	if _tk_add != null:
 		_tk_add.queue_redraw()
 		_tk_ui.queue_redraw()
@@ -592,6 +597,9 @@ func _vfx_sound(v) -> void:
 		"kiem": snd("hit_kiem")
 		"loi": snd("hit_loi")
 		"dan": snd("hit_dan")
+		"thu": snd("hit_thu")
+		"tran": snd("hit_tran")
+		"khoi": snd("hit_khoi", 1.15 if v.has("puppet") else 1.0) # rối con: tiếng gỗ cao hơn chủ
 		"heal": snd("heal")
 		"khoi_no": # Bạo Liệt Khôi; rối con (bán kính nhỏ) nhẹ hơn
 			var big: bool = float(v.get("r", 1.0)) > 1.0
@@ -614,6 +622,7 @@ func _vfx_sound(v) -> void:
 		"lang_beam": snd("zap", 0.45)
 		"huyet_trao": snd("claw", 0.6)
 		"vi_phong": snd("hit_row", 0.8)
+		"huyen_giap": snd("boss_shell")
 		"ho_hieu_lenh": snd("boss_appear", 1.25, -2.0)
 		"dia_chan":
 			snd("punch", 0.45)
@@ -1180,8 +1189,10 @@ func _consume_hits() -> void:
 				_spark(f, String(h.tone), h.heavy)
 			"dodge":
 				st.dg = DODGE_T
+				snd("dodge", randf_range(0.92, 1.1))
 			"armor":
 				st.sh = SHIELD_T
+				snd("block", randf_range(0.94, 1.08))
 			"kill":
 				st.fl = FLASH_T
 				_hit_stop(0.045)
@@ -2573,7 +2584,8 @@ func _draw() -> void:
 	if _flash > 0.0 and (sfx == null or not sfx.low_flash): # chớp sáng cả sân (thiên lôi giáng): sáng gắt rồi tắt nhanh
 		draw_rect(Rect2(0, 0, W, H), Color(_flash_col, 0.45 * _flash * _flash))
 	_draw_hl_name()
-	_draw_banner()
+	if note_layer == null:
+		draw_notices()
 
 
 ## Tooltip chỉ số + cảnh giới khi rê chuột lên đệ tử (chuẩn bị lẫn trong trận); ẩn khi đang kéo.
@@ -2605,22 +2617,75 @@ func draw_hover_tip() -> void:
 	UnitTip.draw(tip_layer, card, PlayUI.tip_rect(xf * head, half * xf.x.x, UnitTip.size_of(card), Vector2(minf(tip_right, tip_layer.size.x), tip_layer.size.y)))
 
 
-func _draw_banner() -> void:
-	_draw_boss_banner()
-	if banner_t <= 0.0 or banner_text == "":
+## Băng chữ và băng tên boss: vẽ trên note_layer (nối tín hiệu draw ở ui_play) nên khung, dock, hiệu ứng không đè lên được.
+## Căn giữa phần sân còn thấy (bên trái khung phải nếu khung đang mở), chữ dài thì tự co.
+func draw_notices() -> void:
+	if banner_hold:
 		return
+	var c: CanvasItem = self
+	var k := 1.0
+	var o := Vector2.ZERO # gốc sân trên lớp vẽ
+	var vw := W # bề ngang còn thấy
+	if note_layer != null:
+		c = note_layer
+		k = scale.x
+		o = position
+		vw = clampf(tip_right, note_layer.size.x * 0.3, note_layer.size.x)
+	_draw_boss_banner(c, Vector2(vw / 2.0, maxf(o.y + H * 0.3 * k, HUD_H + 52.0 * k)), k, vw)
+	if banner_t > 0.0 and banner_text != "":
+		_draw_banner(c, Vector2(vw / 2.0, o.y + H / 2.0 * k), k, vw)
+
+
+func _banner_w(s: String, fs: int) -> float:
+	return font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+
+
+## Ngắt câu thành hai dòng ở dấu cách gần giữa nhất; không có dấu cách thì giữ một dòng.
+func _banner_split(s: String) -> Array:
+	var best := -1
+	for i in s.length():
+		if s[i] == " " and (best < 0 or absi(i * 2 - s.length()) < absi(best * 2 - s.length())):
+			best = i
+	return [s] if best < 0 else [s.substr(0, best), s.substr(best + 1)]
+
+
+## at = tâm băng, k = tỉ lệ phóng của sân, vw = bề ngang được dùng.
+func _draw_banner(c: CanvasItem, at: Vector2, k: float, vw: float) -> void:
 	var p := 1.0 - banner_t / banner_max
 	var a := clampf(minf(p * 6.0, banner_t * 3.0), 0.0, 1.0)
 	var s := 1.0 + (1.0 - clampf(p * 5.0, 0.0, 1.0)) * 0.6
-	draw_rect(Rect2(0, H / 2.0 - 46, W, 106 if banner_detail != "" else 80), Color(0.06, 0.035, 0.025, (0.85 if banner_detail != "" else 0.45) * a))
-	draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2(s, s))
-	draw_string_outline(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, 10, Color(0, 0, 0, 0.8 * a))
-	draw_string(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, Color(banner_col, a))
+	var fs := roundi(42 * k)
+	var lines: Array = Array(banner_text.split("\n")) # chữ có sẵn chỗ xuống dòng thì theo đó
+	if banner_detail == "" and lines.size() == 1 and _banner_w(banner_text, fs) > vw * 0.95: # dài quá một dòng: ngắt đôi thay vì co nhỏ
+		lines = _banner_split(banner_text)
+	var tw := 0.0
+	for ln in lines:
+		tw = maxf(tw, _banner_w(ln, fs))
+	s = minf(s, vw * 0.84 / maxf(1.0, tw))
+	var lh := fs * 1.12 # cao một dòng
+	var extra := lh * minf(s, 1.0) * (lines.size() - 1)
+	# dải nền mờ dần ở hai đầu, nằm trọn trong phần sân còn thấy
+	var top := at.y - 46.0 * k - extra / 2.0
+	var bot := top + (106.0 if banner_detail != "" else 80.0) * k + extra
+	var dark := Color(0.06, 0.035, 0.025, (0.85 if banner_detail != "" else 0.62) * a)
+	var xs := [0.0, vw * 0.12, vw * 0.88, vw]
+	for i in 3:
+		var l := Color(dark, 0.0 if i == 0 else dark.a)
+		var r := Color(dark, 0.0 if i == 2 else dark.a)
+		c.draw_polygon(PackedVector2Array([Vector2(xs[i], top), Vector2(xs[i + 1], top), Vector2(xs[i + 1], bot), Vector2(xs[i], bot)]), PackedColorArray([l, r, r, l]))
+	c.draw_set_transform(at, 0.0, Vector2(s, s))
+	for i in lines.size():
+		var o := Vector2(-_banner_w(lines[i], fs) / 2.0, 14.0 * k + (i - (lines.size() - 1) / 2.0) * lh)
+		c.draw_string_outline(font(), o, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(10 * k), Color(0, 0, 0, 0.8 * a))
+		c.draw_string(font(), o, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(banner_col, a))
 	if banner_detail != "":
-		draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2.ONE)
-		draw_string_outline(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, 5, Color(0, 0, 0, a))
-		draw_string(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, Color(1, 0.92, 0.78, a))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var ds := roundi(19 * k)
+		var dw := font().get_string_size(banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds).x
+		var dk := minf(1.0, vw * 0.9 / maxf(1.0, dw))
+		c.draw_set_transform(at + Vector2(0, 44.0 * k), 0.0, Vector2(dk, dk))
+		c.draw_string_outline(font(), Vector2(-dw / 2.0, 0), banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, roundi(5 * k), Color(0, 0, 0, a))
+		c.draw_string(font(), Vector2(-dw / 2.0, 0), banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(1, 0.92, 0.78, a))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Hoa sen cảnh giới trên đầu lúc xếp quân: biểu tượng nhỏ, Luyện Khí không có; Trúc Cơ hé nở → Kết Đan ánh vàng → Nguyên Anh cánh tím, Viên Mãn thêm một nấc.
@@ -3428,10 +3493,10 @@ func _boss_intro(e) -> void:
 
 
 ## Băng tên boss kiểu nét bút mực (dùng CALLOUT_BRUSH): nét quét trái → phải, tên serif vàng ngà, danh hiệu tím.
-func _draw_boss_banner() -> void:
+## at = tâm băng trên lớp vẽ, k = tỉ lệ phóng của sân, vw = bề ngang được dùng.
+func _draw_boss_banner(cv: CanvasItem, at: Vector2, k: float, vw: float) -> void:
 	if _bb_t <= 0.0 or _bb_name == "":
 		return
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var age := BOSS_BANNER_T - _bb_t
 	var a := clampf(minf(age / 0.15, _bb_t / 0.45), 0.0, 1.0)
 	var cf := callout_font()
@@ -3439,22 +3504,24 @@ func _draw_boss_banner() -> void:
 	var tw: float = cf.get_string_size(_bb_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var bw := tw + 190.0
 	var bh := 104.0
-	# màn rộng hơn 16:9 cắt phần trời: hạ băng tên xuống dưới phần đầu màn (HUD_H điểm ảnh)
-	var c := Vector2(W / 2.0, maxf(H * 0.3, (HUD_H - position.y) / scale.y + bh * 0.5))
+	var z := k * minf(1.0, vw / (bw * k))
+	cv.draw_set_transform(at, 0.0, Vector2(z, z))
+	var c := Vector2.ZERO
 	var wipe := clampf(age / 0.32, 0.0, 1.0)
 	var ts: Vector2 = CALLOUT_BRUSH.get_size()
-	draw_texture_rect_region(CALLOUT_BRUSH, Rect2(c.x - bw * 0.5, c.y - bh * 0.5, bw * wipe, bh),
+	cv.draw_texture_rect_region(CALLOUT_BRUSH, Rect2(c.x - bw * 0.5, c.y - bh * 0.5, bw * wipe, bh),
 		Rect2(0, 0, ts.x * wipe, ts.y), Color(1, 1, 1, a))
 	var ta := a * clampf((age - 0.14) / 0.2, 0.0, 1.0)
 	var tx := lerpf(-10.0, 0.0, clampf((age - 0.14) / 0.2, 0.0, 1.0))
 	var o := Vector2(c.x - 350 + tx, c.y + 8)
-	draw_string_outline(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, 4, Color(0.05, 0.02, 0.01, 0.7 * ta))
-	draw_string(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, Color(CALLOUT_TXT, ta))
+	cv.draw_string_outline(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, 4, Color(0.05, 0.02, 0.01, 0.7 * ta))
+	cv.draw_string(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, Color(CALLOUT_TXT, ta))
 	if _bb_sub != "":
 		var sa := a * clampf((age - 0.3) / 0.25, 0.0, 1.0)
 		var so := Vector2(c.x - 350, c.y + 32)
-		draw_string_outline(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, 4, Color(0.04, 0.02, 0.01, 0.8 * sa))
-		draw_string(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, Color(BOSS_SUB_COL, sa))
+		cv.draw_string_outline(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, 4, Color(0.04, 0.02, 0.01, 0.8 * sa))
+		cv.draw_string(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, Color(BOSS_SUB_COL, sa))
+	cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_enemy(e, alpha: float) -> void:

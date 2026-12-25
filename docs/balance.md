@@ -469,3 +469,7 @@ Bảy đợt còn lại lệch từ −2% đến +5%. Máu gần như giữ nguy
 ### Bỏ ngũ hành (2026-12-24, chưa đo)
 
 Bỏ hệ số khắc ×1,3 / ×0,8 ở cả hai chiều. Hiệu ứng dựa vào khắc chế đổi thành: Công Pháp Tinh Thông +2% sát thương cả đội, Phần Thiên nổ ở mỗi yêu thứ 4 bị hạ, Phá Thế Châu +12% (cặp cộng hưởng +8%) lên yêu trên 80% máu, Tứ Môn Trận và Thái Cực Đồ cần đủ 4 môn, Thiên Phú cho đệ tử đầu ít nhất Nội môn, Hoành Chuyển không ra Tạp khí, Tẩy Tủy rút lại chỉ số bẩm sinh. Số đo ở các mốc trước không còn so trực tiếp được; **chưa chạy `balance.gd`**.
+
+### Thương nhân có thể vắng mặt (2026-12-24, chưa đo)
+
+`Shop.MERCHANT_SKIP` = 0,3: ở mỗi đợt chia hết 3, thương nhân có 30% không ghé (trung bình 7/10 lần mỗi ván). Ít cơ hội mua cổ vật hơn nên dự kiến khó hơn; cần đo lại `balance.gd`.

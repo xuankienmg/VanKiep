@@ -673,6 +673,7 @@ func _init() -> void:
 	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân luôn ghé; tỉ lệ vắng mặt có bài riêng ("Thương nhân vắng mặt")
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
 	test_relics()
@@ -1203,6 +1204,38 @@ func _init() -> void:
 	var keep_merch := JSON.stringify(smw.merch)
 	smw.restock()
 	check(JSON.stringify(smw.merch) == keep_merch, "Đánh lại cùng đợt: kệ thương nhân giữ nguyên")
+	# Thương nhân vắng mặt: MERCHANT_SKIP ở đợt lẽ ra ghé
+	Shop.MERCHANT_SKIP = 0.3
+	var came := 0
+	var stable := true
+	var off_wave := false
+	for sd in 100:
+		var sk = Shop.new(sd)
+		for w in range(1, Game.WAVE_COUNT + 1):
+			sk.wave = w
+			sk.restock()
+			var here: bool = not sk.merch.is_empty()
+			off_wave = off_wave or (here and not Shop.is_merchant_wave(w))
+			came += int(here)
+			sk.restock() # đánh lại cùng đợt
+			stable = stable and here == not sk.merch.is_empty()
+	check(came > 620 and came < 780, "Thương nhân vắng khoảng 30%% số lần (ghé %d/1000)" % came)
+	check(stable, "Đánh lại cùng đợt: thương nhân vắng vẫn vắng, có vẫn có")
+	check(not off_wave, "Thương nhân chỉ ghé ở đợt chia hết MERCHANT_EVERY")
+	Shop.MERCHANT_SKIP = 0.0
+	var skh = Shop.new(9, {"shop_hold": true})
+	skh.wave = Shop.MERCHANT_EVERY
+	skh.restock()
+	var skh_id: String = skh.merch[2].id
+	skh.toggle_hold(2)
+	Shop.MERCHANT_SKIP = 1.0
+	skh.wave = Shop.MERCHANT_EVERY * 2
+	skh.restock()
+	check(skh.merch.is_empty() and skh.merch_keep.get("id", "") == skh_id, "Thương nhân vắng: món Ký Gửi chờ tiếp")
+	Shop.MERCHANT_SKIP = 0.0
+	skh.wave = Shop.MERCHANT_EVERY * 3
+	skh.restock()
+	check(skh.merch[0].id == skh_id, "Thương nhân ghé lại: trả món Ký Gửi")
 	var sx = Shop.new(9)
 	sx.grant("kiem_y_phu")
 	var never := true

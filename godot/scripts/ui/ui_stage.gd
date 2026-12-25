@@ -662,7 +662,7 @@ func _merchant_unseen() -> bool:
 	return G.phase == "prep" and not G.shop.merch.is_empty() and merch_seen != _merchant_key()
 
 
-## Thương Nhân Thần Bí ghé: lần đầu vẽ màn chuẩn bị của đợt đó thì tự mở kệ của thương nhân, một lần.
+## Thương Nhân Thần Bí ghé: lần đầu vẽ màn chuẩn bị của đợt đó thì hiện băng chữ trên sân và tự mở kệ, một lần.
 func _greet_merchant() -> void:
 	if G.shop.merch.is_empty():
 		shop_view = "counter"
@@ -671,6 +671,8 @@ func _greet_merchant() -> void:
 		stage_tab = "shop"
 		stage_folded = false
 		shop_view = "merch"
+		sfx.play("merchant")
+		bview.show_banner(Txt.t("ui.shop.merchant_here"), Color(0.94, 0.79, 0.42), 2.6)
 
 
 func _render_shop() -> void:
@@ -817,6 +819,7 @@ func _ware(shelf: String, i: int, needed: Dictionary) -> void:
 func _buy_shop_item(index: int, shelf_name := "counter", card: Control = null) -> void:
 	if rolling or not G.shop.buy(G, index, shelf_name):
 		return
+	sfx.play("coin")
 	var id: String = G.shop.shelf(shelf_name)[index].id
 	var origin: Vector2 = card.get_child(0).get_global_rect().get_center() if card != null else get_global_mouse_position() # từ ảnh món trên kệ
 	if Game.BREAK_PILL.has(id): # mua đan đột phá là để dùng ngay
@@ -1059,7 +1062,7 @@ func _render_bag_item(cur: Dictionary) -> void:
 		wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		side.add_child(wl)
 	if G.mods.get("sell_pill", false): # ◇ Đan Thương
-		var sb := _silk_btn(Txt.t("ui.bag.sell", {"n": int(it.price) / 2}), func(): act(func(): G.shop.sell_pill(G, bi)), false, 15)
+		var sb := _silk_btn(Txt.t("ui.bag.sell", {"n": int(it.price) / 2}), func(): _act_gain(func(): G.shop.sell_pill(G, bi)), false, 15)
 		sb.tooltip_text = Txt.t("ui.bag.sell_tip", {"pill": Shop.item_name(cur.id)})
 		sb.disabled = G.phase != "prep" or rolling
 		side.add_child(sb)
@@ -1235,6 +1238,7 @@ func _fly_relic(id: String, origin: Vector2) -> void:
 	flight.tween_callback(func():
 		if not is_instance_valid(target) or not target.is_inside_tree():
 			return
+		sfx.play("bag_in", 0.85) # cổ vật: trầm hơn đan, bùa
 		_highlight_pair(id, true)
 		target.modulate = Color(1.8, 1.6, 1.3)
 		var flash := target.create_tween()
@@ -1286,6 +1290,7 @@ var bag_swing: Tween
 
 ## Phướn Túi nhận món: đung đưa quanh thanh treo, biểu tượng nảy lên.
 func _swing_bag() -> void:
+	sfx.play("bag_in")
 	var b: Button = stage_btns.bag
 	var icon: Control = b.get_node("icon")
 	if bag_swing != null:

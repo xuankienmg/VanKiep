@@ -37,6 +37,8 @@ func _ready() -> void:
 
 func _process(_d: float) -> void:
 	sfx.combat = screen == "play" and bview.battle != null and bview.battle.over == ""
+	bview.banner_hold = overlay.visible
+	sfx.at_home = screen == "home" or screen == "tree"
 	if not sfx.combat:
 		preload("res://scripts/cutout_rig.gd").warm_next() # dựng sẵn rối xương đệ tử, mỗi khung một môn (chỉ lúc chưa giao chiến)
 	if rolling and roll_t > -100.0:

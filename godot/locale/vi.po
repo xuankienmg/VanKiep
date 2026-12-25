@@ -4191,6 +4191,9 @@ msgstr "Tiếng Việt"
 msgid "ui.options.music"
 msgstr "Nhạc nền"
 
+msgid "ui.options.music_credit"
+msgstr "Nhạc nền: PeriTune (CC BY 4.0)"
+
 #. Bảng tuỳ chỉnh
 msgid "ui.options.battle"
 msgstr "Chiến đấu"
@@ -4641,7 +4644,7 @@ msgstr "Chưa có trên kệ · {list}\nLàm mới hoặc chờ đợt tiếp th
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub"
-msgstr "Thương nhân rời đi sau đợt này, trở lại ở đợt {next}."
+msgstr "Thương nhân rời đi sau đợt này, có thể trở lại ở đợt {next}."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub_last"
@@ -4699,9 +4702,13 @@ msgstr "Quầy Đan"
 msgid "ui.shop.merchant"
 msgstr "Thương Nhân"
 
+#. Phường Thị · băng chữ trên sân khi thương nhân ghé
+msgid "ui.shop.merchant_here"
+msgstr "Thương Nhân Thần Bí\nghé Phường Thị!"
+
 #. Phường Thị
 msgid "ui.shop.merchant_next"
-msgstr "Thương nhân thần bí ghé lại ở đợt {n}."
+msgstr "Thương nhân thần bí có thể ghé ở đợt {n}."
 
 #. Phường Thị
 msgid "ui.shop.pin_tip"

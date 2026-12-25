@@ -18,8 +18,15 @@ var allow_shake := true
 var low_flash := false
 var language := "" # ngôn ngữ người chơi đã chọn; "" = theo hệ điều hành
 var music: Array[AudioStreamPlayer] = []
+## Nhạc nền theo màn: 0 chuẩn bị, 1 giao chiến, 2 màn chính + cây. Số dB cân ba bản về cùng độ to (~-14 LUFS).
+const PREP := 0
+const BATTLE := 1
+const HOME := 2
+const TRACKS := [["prep_loop", -4.5], ["battle_loop", -6.0], ["home_loop", -7.0]]
 var combat := false
-var blend := 0.0
+var at_home := false
+var mix := [0.0, 0.0, 0.0] # mức hiện tại của từng bản khi chuyển chéo
+var resume := [0.0, 0.0, 0.0] # chỗ dừng (giây): quay lại thì nghe tiếp, không lặp mãi đoạn mở đầu mỗi đợt
 var duck := 0.0
 var muted := false:
 	set(value):
@@ -68,12 +75,11 @@ func _setup_music() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, channel)
 	apply_levels()
-	for source in [preload("res://assets/music/prep_loop.wav"), preload("res://assets/music/battle_loop.wav")]:
+	for t in TRACKS:
 		var track := AudioStreamPlayer.new()
-		var wav := source.duplicate() as AudioStreamWAV
-		wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		track.stream = wav
+		var ogg: AudioStreamOggVorbis = load("res://assets/music/%s.ogg" % t[0])
+		ogg.loop = true
+		track.stream = ogg
 		track.bus = "Music"
 		track.volume_db = -80
 		add_child(track)
@@ -81,18 +87,20 @@ func _setup_music() -> void:
 
 
 func _process(delta: float) -> void:
-	blend = move_toward(blend, 1.0 if combat else 0.0, delta / 0.8)
+	var want := BATTLE if combat else (HOME if at_home else PREP)
 	duck = maxf(0.0, duck - delta)
 	for i in music.size():
-		var gain := blend if i else 1.0 - blend
+		mix[i] = move_toward(mix[i], 1.0 if i == want else 0.0, delta / 0.8)
+		var gain: float = mix[i]
 		var track := music[i]
 		if gain <= 0.0:
 			if track.playing:
+				resume[i] = track.get_playback_position()
 				track.stop()
 			continue
-		track.volume_db = -15.0 + linear_to_db(gain) - 7.0 * minf(1.0, duck * 2.0)
+		track.volume_db = -15.0 + TRACKS[i][1] + linear_to_db(gain) - 7.0 * minf(1.0, duck * 2.0)
 		if not track.playing:
-			track.play()
+			track.play(resume[i])
 
 
 func _exit_tree() -> void:
@@ -111,10 +119,16 @@ const SUMMON := ["summon_seal", "spin_pop_0", "spin_pop_1", "spin_pop_2", "spin_
 	"spin_lock", "spin_win", "spin_win_chan", "spin_win_kieu", "summon_win", "summon_wind", "summon_triad", "summon_gather",
 	"summon_q0", "summon_q1", "summon_q2", "summon_q3",
 	"summon_moon", "summon_moon_fast", "summon_eclipse", "summon_eclipse_fast",
-	"summon_truc_co", "summon_ket_dan"]
+	"summon_truc_co", "summon_ket_dan", "summon_nguyen_anh"]
+## Âm tổng hợp bằng tools/sfx/build_extra.mjs (chỉ có ở dạng file).
+const EXTRA := ["hit_thu", "hit_tran", "hit_khoi", "boss_shell", "revive", "dodge", "block",
+	"coin", "bag_in", "merchant", "run_win", "run_lose"]
 const CAT := {
 	"ult": "big", "ult_the": "big", "ult_kiem": "big", "ult_loi": "big", "ult_dan": "big", "boss_appear": "big", "unit_die": "big", "leak": "big",
 	"hit_the": "hit", "hit_kiem": "hit", "hit_loi": "hit", "hit_dan": "hit",
+	"hit_thu": "hit", "hit_tran": "hit", "hit_khoi": "hit",
+	"boss_shell": "big", "revive": "big", "dodge": "accent", "block": "accent",
+	"coin": "ui", "bag_in": "ui", "merchant": "ui", "run_win": "ui", "run_lose": "ui",
 	"claw": "enemy",
 	"enemy_die": "die", "heal": "heal",
 	"click": "ui", "tick": "ui", "stop": "ui", "tam_tai": "ui", "miss": "ui", "recruit": "ui", "unlock": "ui", "drop": "ui", "pop": "ui",
@@ -230,7 +244,7 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	p.bus = "UI" if cat == "ui" else "SFX"
 	if name == "boss_appear" or name.begins_with("ult"):
 		duck = 1.2
-	if name in ["spin_win_chan", "spin_win_kieu", "summon_q2", "summon_q3", "summon_triad", "summon_truc_co", "summon_ket_dan"]:
+	if name in ["spin_win_chan", "spin_win_kieu", "summon_q2", "summon_q3", "summon_triad", "summon_truc_co", "summon_ket_dan", "summon_nguyen_anh", "run_win", "run_lose"]:
 		duck = maxf(duck, 1.0)
 	if name.begins_with("summon_moon") or name.begins_with("summon_eclipse"):
 		duck = maxf(duck, 0.8 if name.ends_with("_fast") else 2.1)
@@ -352,7 +366,7 @@ func _build() -> void:
 		"ult": _mix([_note(0.5, 200, 800, "saw", 0.15), _note(0.4, 6000, 2000, "noise", 0.15)], [0.0, 0.1]),
 	}
 	# Âm chỉ có ở dạng file (không có bản tổng hợp dự phòng)
-	for k in SUMMON + ["boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
+	for k in SUMMON + EXTRA + ["boss_appear", "wheel_tick", "wheel_stop", "wheel_final",
 			"blade", "arc", "dew", "hit_the", "ult_the", "hit_kiem", "ult_kiem", "hit_loi", "ult_loi", "hit_dan", "ult_dan"]:
 		for ext in ["ogg", "wav"]:
 			var path := "res://assets/sfx/%s.%s" % [k, ext]

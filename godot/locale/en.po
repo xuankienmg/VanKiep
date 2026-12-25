@@ -4191,6 +4191,9 @@ msgstr "English"
 msgid "ui.options.music"
 msgstr "Music"
 
+msgid "ui.options.music_credit"
+msgstr "Music: PeriTune (CC BY 4.0)"
+
 #. Bảng tuỳ chỉnh
 msgid "ui.options.battle"
 msgstr "Combat"
@@ -4641,7 +4644,7 @@ msgstr "Not on the shelf · {list}\nRefresh or wait for the next wave."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub"
-msgstr "The merchant leaves after this wave and returns on wave {next}."
+msgstr "The merchant leaves after this wave and may return on wave {next}."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub_last"
@@ -4699,9 +4702,13 @@ msgstr "Pill Counter"
 msgid "ui.shop.merchant"
 msgstr "Merchant"
 
+#. Phường Thị · băng chữ trên sân khi thương nhân ghé
+msgid "ui.shop.merchant_here"
+msgstr "The Mysterious Merchant\nhas arrived!"
+
 #. Phường Thị
 msgid "ui.shop.merchant_next"
-msgstr "The Mysterious Merchant returns on wave {n}."
+msgstr "The Mysterious Merchant may visit on wave {n}."
 
 #. Phường Thị
 msgid "ui.shop.pin_tip"

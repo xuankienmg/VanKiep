@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://kgk5fby3qmwr"
-path="res://.godot/imported/prep_loop.wav-608d6fdf27d7275cd5b1331403fc075a.sample"
+uid="uid://bglhbr3p6euov"
+path="res://.godot/imported/hit_khoi.wav-4ee1e2bbedad1b84f634e1e85fffbf6b.sample"
 
 [deps]
 
-source_file="res://assets/music/prep_loop.wav"
-dest_files=["res://.godot/imported/prep_loop.wav-608d6fdf27d7275cd5b1331403fc075a.sample"]
+source_file="res://assets/sfx/hit_khoi.wav"
+dest_files=["res://.godot/imported/hit_khoi.wav-4ee1e2bbedad1b84f634e1e85fffbf6b.sample"]
 
 [params]
 
