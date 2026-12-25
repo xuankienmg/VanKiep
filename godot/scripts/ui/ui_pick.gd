@@ -250,7 +250,7 @@ func _render_mid() -> bool:
 	return true
 
 
-## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → ngã rẽ ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
+## Bảng trong khung phải (riêng ngã rẽ: thẻ giữa màn), theo thứ tự: cổ vật sau boss ở pha riêng → ngã rẽ ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
 func _render_pick() -> bool:
 	if G.phase == "relic_pick":
 		return _render_relic_pick()
@@ -399,10 +399,14 @@ func _once(f: Callable) -> Callable:
 
 ## Đầu bảng giữa màn; trả về hàng chứa thẻ dọc.
 func _mid_row(u, title: String, detail: String) -> HBoxContainer:
+	return _mid_head(title, "%s. %s" % [VK.sect_name(u.sect), detail])
+
+
+func _mid_head(title: String, detail: String) -> HBoxContainer:
 	var h := heading(title, 26)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(h)
-	var info := label("%s. %s" % [VK.sect_name(u.sect), detail], 15, Da.SILK2)
+	var info := label(detail, 15, Da.SILK2)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(info)
 	var row := HBoxContainer.new()
@@ -424,8 +428,8 @@ const MID_ART := 148.0 # chiều cao tranh minh hoạ (tranh cảnh ra chiêu t�
 
 
 ## Một thẻ nâng cấp dọc: tranh, tên, số liệu, nhãn hành động ở đáy; cả thẻ là một nút.
-func _mid_card(cb: Callable, name_text: String, tag: String, accent: Color, image: Texture2D, sub: String, desc: String, action: String, illustration: bool) -> Control:
-	var card: Control = _preview_card(name_text, tag, accent, image, sub, desc, illustration, MID_W, MID_ART)
+func _mid_card(cb: Callable, name_text: String, tag: String, accent: Color, image: Texture2D, sub: String, desc: String, action: String, illustration: bool, width := MID_W) -> Control:
+	var card: Control = _preview_card(name_text, tag, accent, image, sub, desc, illustration, width, MID_ART)
 	card.add_theme_stylebox_override("panel", Da.nen_the(accent))
 	var act_label := heading(action, 18)
 	act_label.add_theme_color_override("font_color", Color("fff1c9"))
@@ -601,17 +605,21 @@ func _render_relic_pick() -> bool:
 	return true
 
 
-## Ngã rẽ: hai đường của chặng. Thu bảng lại (nút dưới, phím H) để xem đội; nút Vào trận mở lại.
+const ROUTE_W := 372.0 # bề ngang thẻ đường
+
+
+## Ngã rẽ: mỗi đường một thẻ dọc giữa màn. Thu bảng lại (nút dưới, phím H) để xem đội; nút Vào trận mở lại.
+## Ẩn / hiện theo `stage_folded` và Hồ sơ / Thống kê đang mở ở `ui_stage._sync_stage`.
 func _render_route_pick() -> void:
 	var key := "duong:%d" % int(G.wave)
 	if pick_key != key:
 		stage_folded = false # ngã rẽ mới thì luôn mở bảng
 		route_shown_ms = Time.get_ticks_msec()
 	_focus_pick(key, -1)
-	var list := _pick_list(Txt.t("ui.route.title"), Txt.t("ui.route.sub"))
+	var row := _mid_head(Txt.t("ui.route.title"), Txt.t("ui.route.sub"))
 	for id in G.route_offer:
-		list.add_child(_route_card(id))
-	_pick_foot(Txt.t("ui.route.view_team"), _toggle_fold)
+		row.add_child(_route_card(id))
+	_mid_foot(Txt.t("ui.route.view_team"), _toggle_fold)
 
 
 func _route_card(id: String) -> Control:
@@ -627,14 +635,14 @@ func _route_card(id: String) -> Control:
 			var chibi := VK.chibi_path(path)
 			if chibi != "" and ResourceLoader.exists(chibi):
 				path = chibi
-			pics.append("[img=20x20]%s[/img] %d" % [path, g.count]) # chỉ ảnh + số: mỗi đợt gọn một dòng, hai thẻ cùng hiện
+			pics.append("[img=32x32]%s[/img] %d" % [path, g.count]) # chỉ ảnh + số: mỗi đợt gọn một dòng
 			names.append("%d %s" % [g.count, g.name])
 		lines.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": "   ".join(pics)}))
 		plain.append(Txt.t("ui.route.wave", {"w": w.wave, "foes": ", ".join(names)}))
 	lines.append(Txt.t("ui.route.loss", {"n": info.loss}))
 	plain.append(lines.back())
-	var art := _card_art(VK.tex(VK.enemy_tex(Game.Routes.route(id).icon)), C_GOLD, false, 2)
-	var card := _pick_card(func():
+	var leg: Dictionary = Game.Routes.legs()[Game.Routes.leg_of(id)]
+	var card := _mid_card(func():
 		if Time.get_ticks_msec() - route_shown_ms < ROUTE_GUARD_MS:
 			return
 		if G == run_g and G.pick_route(id): # pick_route tự từ chối lần bấm thứ hai
@@ -642,7 +650,10 @@ func _route_card(id: String) -> Control:
 			_save_run()
 			bview.show_banner(Game.Routes.title(id), C_GOLD, 1.4) # trước render_play: thương nhân ghé cùng đợt thì băng của thương nhân thay chỗ
 			render_play(),
-		2, Game.Routes.title(id), info.reward, Color("1c6a4f"), art, "", "\n".join(lines), Txt.t("ui.route.pick"))
+		Game.Routes.title(id), Txt.t("ui.route.leg", {"from": int(leg.from), "to": int(leg.to)}), C_GOLD, VK.tex(VK.enemy_tex(Game.Routes.route(id).icon)),
+		info.reward, "\n".join(lines), Txt.t("ui.route.pick"), false, ROUTE_W)
+	for r in card.find_children("*", "RichTextLabel", true, false):
+		r.add_theme_font_size_override("normal_font_size", 16)
 	var b: Button = card.find_children("*", "Button", true, false)[0]
 	b.name = "duong_" + id
 	b.accessibility_description = "\n".join(plain)

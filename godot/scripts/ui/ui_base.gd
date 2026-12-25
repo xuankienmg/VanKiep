@@ -99,7 +99,7 @@ var meta
 var sfx
 
 
-var logo_font: Font # chữ "Cultivation Slots" (Charm)
+var logo_font: Font # chữ "Bagua Defense" (Charm)
 var serif_font: FontVariation # tiêu đề — xem heading() (Alegreya 700)
 var text_bold: Font # chữ đậm, chữ trên nút (Alegreya Sans Bold)
 var caps_font: FontVariation # chữ in hoa có chân: CHƯƠNG, số đợt, CHUẨN BỊ (Alegreya 700)
@@ -271,6 +271,7 @@ func presentation_options() -> void:
 	content.add_child(mode)
 	for pair in [["allow_shake", Txt.t("ui.options.shake")], ["low_flash", Txt.t("ui.options.low_flash")]]:
 		content.add_child(_option_toggle(pair[1], sfx.get(pair[0]), func(on): sfx.set(pair[0], on)))
+	_window_rows(content)
 	if screen == "home": # đổi ngôn ngữ phải dựng lại giao diện nên chỉ cho đổi ngoài ván
 		content.add_child(_language_row())
 	content.add_child(primary(btn(Txt.t("ui.options.done"), popup.hide)))
@@ -299,6 +300,32 @@ func _option_toggle(text: String, on: bool, changed: Callable) -> CheckBox:
 	toggle.button_pressed = on
 	toggle.toggled.connect(changed)
 	return toggle
+
+
+## Toàn màn hình + cỡ cửa sổ (display.gd). Đang toàn màn hình thì cỡ cửa sổ không có tác dụng nên khoá.
+func _window_rows(content: Control) -> void:
+	var Display := preload("res://scripts/display.gd")
+	var pick := OptionButton.new()
+	var sizes: Array = Display.sizes_for(DisplayServer.screen_get_usable_rect(get_window().current_screen).size)
+	var now: Vector2i = sfx.win_size if sfx.win_size != Vector2i.ZERO else get_window().size
+	for s in sizes:
+		pick.add_item("%d × %d" % [s.x, s.y])
+	pick.select(sizes.find(now)) # cỡ tự kéo tay: để trống
+	pick.disabled = sfx.fullscreen
+	pick.size_flags_horizontal = SIZE_EXPAND_FILL
+	pick.item_selected.connect(func(idx):
+		sfx.win_size = sizes[idx]
+		Display.apply(get_window(), sfx.fullscreen, sfx.win_size))
+	content.add_child(_option_toggle(Txt.t("ui.options.fullscreen"), sfx.fullscreen, func(on):
+		sfx.fullscreen = on
+		pick.disabled = on
+		Display.apply(get_window(), on, sfx.win_size)))
+	var row := HBoxContainer.new()
+	var caption := label(Txt.t("ui.options.win_size"), 16)
+	caption.custom_minimum_size.x = 110
+	row.add_child(caption)
+	row.add_child(pick)
+	content.add_child(row)
 
 
 ## Hàng chọn ngôn ngữ: mỗi file locale/*.po đã đăng ký là một mục, tên lấy từ chính file đó.

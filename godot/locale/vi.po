@@ -1,7 +1,7 @@
-# Cultivation Slots: toàn bộ chữ trong game, tiếng Việt (bản gốc). Cách sửa và thêm ngôn ngữ: docs/dich.md.
+# Bagua Defense: toàn bộ chữ trong game, tiếng Việt (bản gốc). Cách sửa và thêm ngôn ngữ: docs/dich.md.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cultivation Slots\n"
+"Project-Id-Version: Bagua Defense\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3816,6 +3816,10 @@ msgid "ui.route.sub"
 msgstr "Chọn đường đi. Số yêu ở các đợt sau là ước tính, còn đổi theo yêu triều."
 
 #. Ngã rẽ lộ trình
+msgid "ui.route.leg"
+msgstr "Đợt {from} đến {to}"
+
+#. Ngã rẽ lộ trình
 msgid "ui.route.wave"
 msgstr "Đợt {w}: {foes}"
 
@@ -4097,11 +4101,11 @@ msgstr "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trư�
 
 #. Màn chính
 msgid "ui.home.foot"
-msgstr "Bản thử · {n} đợt · 3 boss · 1 sơn môn · 7 môn phái"
+msgstr "{n} đợt · 3 boss · 1 sơn môn · 7 môn phái"
 
 #. Màn chính
 msgid "ui.home.title"
-msgstr "Cultivation Slots"
+msgstr "Bagua Defense"
 
 #. Màn chính
 msgid "ui.home.slogan"
@@ -4217,6 +4221,14 @@ msgstr "Hiệu ứng chiến đấu · Cao"
 #. Bảng tuỳ chỉnh
 msgid "ui.options.shake"
 msgstr "Rung màn hình"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fullscreen"
+msgstr "Toàn màn hình (F11)"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.win_size"
+msgstr "Cỡ cửa sổ"
 
 #. Bảng tuỳ chỉnh
 msgid "ui.options.low_flash"

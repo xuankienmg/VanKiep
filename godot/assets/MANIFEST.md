@@ -1,4 +1,4 @@
-# Asset đồ họa Cultivation Slots
+# Asset đồ họa Bagua Defense
 
 ## Cập nhật 2026-12-05 — biểu tượng cây kỹ năng cô đọng
 
@@ -394,7 +394,7 @@ Sinh bởi `node tools/export_skill_fx.mjs <repo pixelfx> --config tools/project
 |---|---|---|
 | `godot/assets/fonts/AlegreyaSans-Medium.ttf`, `AlegreyaSans-Bold.ttf` | github.com/google/fonts `ofl/alegreyasans`, chỉnh bằng `tools/make_fonts.py` | chữ thường, nút, nhãn trên sân, Thiên Bàn (`ui_base.gd` F_TEXT / F_TEXT_BOLD) từ 2026-12-22; giấy phép `OFL-AlegreyaSans.txt` |
 | `godot/assets/fonts/Alegreya-Variable.ttf` | github.com/google/fonts `ofl/alegreya` (`Alegreya[wght].ttf`), chỉnh bằng `tools/make_fonts.py` | tiêu đề, số đợt, tên bị động nổi (wght 700, `ui_base.gd` F_TITLE) từ 2026-12-22; giấy phép `OFL-Alegreya.txt` |
-| `godot/assets/fonts/Charm-Bold.ttf` | github.com/google/fonts `ofl/charm` | logo "Cultivation Slots" (`ui_base.gd` F_LOGO) từ 2026-12-22; giấy phép `OFL-Charm.txt` |
+| `godot/assets/fonts/Charm-Bold.ttf` | github.com/google/fonts `ofl/charm` | logo "Bagua Defense" (`ui_base.gd` F_LOGO) từ 2026-12-22; giấy phép `OFL-Charm.txt` |
 | `godot/assets/fonts/BeVietnamPro-Regular.ttf`, `BeVietnamPro-Bold.ttf` | github.com/google/fonts `ofl/bevietnampro` | không còn dùng làm chữ mặc định từ 2026-12-04 (giữ cho bản cũ); giấy phép `OFL-BeVietnamPro.txt` |
 | `godot/assets/fonts/NotoSerif-Variable.ttf` | github.com/google/fonts `ofl/notoserif` (`NotoSerif[wdth,wght].ttf`) | không còn dùng từ 2026-12-22 (tiêu đề và tên bị động chuyển sang Alegreya); giấy phép `OFL-NotoSerif.txt` |
 | `godot/assets/fonts/PatrickHand-Regular.ttf` | github.com/google/fonts `ofl/patrickhand` | không còn dùng từ 2026-12-22 (thay bằng Alegreya Sans); giấy phép `OFL-PatrickHand.txt` |

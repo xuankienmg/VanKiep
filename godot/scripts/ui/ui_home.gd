@@ -35,11 +35,6 @@ func _build_home() -> void:
 	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_row.add_theme_constant_override("separation", 16)
 	v.add_child(title_row)
-	var seal := PanelContainer.new()
-	seal.add_theme_stylebox_override("panel", box(C_RED, C_RED, 0, 8, 6))
-	seal.add_child(label("劫", 40, Color(0.96, 0.9, 0.81)))
-	seal.size_flags_vertical = SIZE_SHRINK_CENTER
-	title_row.add_child(seal)
 	var t := label(Txt.t("ui.home.title"), 60, C_GOLD)
 	t.add_theme_font_override("font", logo_font)
 	t.add_theme_constant_override("outline_size", 10)

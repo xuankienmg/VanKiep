@@ -1,4 +1,4 @@
-# Cultivation Slots
+# Bagua Defense
 
 Roguelite thủ thành chơi đơn, chủ đề tu tiên. Chiêu mộ đệ tử ngũ hành trên vòng Bát Quái, xếp đội hình trên sân, hợp thành để đột phá cảnh giới và giữ sơn môn qua **30 đợt** yêu thú (boss ở đợt 10/20/30). Giữa các ván, Đạo Vận mở khoá cây kĩ năng truyền thừa.
 
@@ -50,7 +50,7 @@ Trên Windows dùng bản `_console.exe` để thấy log và mã thoát khi ch�
 
 Trong game: **F1** (hoặc menu ⚙) mở bảng Admin để thử nhanh — thêm Đạo Vận, linh thạch, nhảy đợt, thêm đệ tử, bất tử…
 
-Dữ liệu lưu (`profile.json`) và ảnh chụp test nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Xoá `profile.json` để chơi lại từ đầu.
+Dữ liệu lưu (`profile.json`) và ảnh chụp test nằm ở `%APPDATA%\Bagua Defense\`. Xoá `profile.json` để chơi lại từ đầu.
 
 ## Chạy test
 

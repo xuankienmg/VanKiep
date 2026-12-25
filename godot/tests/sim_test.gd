@@ -1821,6 +1821,7 @@ func _init() -> void:
 	var mr3 = Meta.new(rp)
 	check(mr3.owned == ["goc", "kim.tu_bao"] and mr3.dao_van == 2 and mr3.refund_notes.is_empty(), "Hồ sơ cũ chưa có giá đã trả: giữ nguyên nút hợp lệ")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp) + ".bak")
 
 	print("== Cây kĩ năng: nút tài nguyên")
 	var mm = Meta.new("")
@@ -3171,7 +3172,7 @@ func test_paths() -> void:
 		var boss := boss_test.spawn(spawn_data,5.0)
 		boss_test.t = 5.0
 		boss_test._trial_tick(boss_test.units,boss_test.enemies)
-		check(boss.ki_next > 5.0,"Cultivation Slots · boss %d" % wave)
+		check(boss.ki_next > 5.0,"Bagua Defense · boss %d" % wave)
 	hard.wave = 10
 	hard.veins = 0
 	hard.finish_wave("lose")

@@ -152,7 +152,7 @@ const rendered = Object.entries(samples).map(([key, sample]) => {
   return { key, data: wav(left, right, false), duration: (left.length / SR).toFixed(2) };
 });
 let manifest = readFileSync(manifestPath, "utf8").replaceAll("\r\n", "\n");
-manifest = manifest.replace(/^[\s\S]*?(?=\| File)/, "# Âm thanh Cultivation Slots\n\n"
+manifest = manifest.replace(/^[\s\S]*?(?=\| File)/, "# Âm thanh Bagua Defense\n\n"
   + "Chạy `node tools/sfx/build_sfx.mjs` để xuất các bản **Mẫu mới** từ demo dưới dạng WAV stereo 16-bit, 44,1 kHz. "
   + "Các hàng đánh dấu Mẫu mới dùng công thức và [nguồn CC0](../../../design/sfx-samples.md) của trang nghe thử. "
   + "Các hàng còn lại ghi thời lượng của tài nguyên có sẵn.\n\n");
