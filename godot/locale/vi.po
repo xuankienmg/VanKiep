@@ -3816,6 +3816,10 @@ msgid "ui.route.sub"
 msgstr "Chọn đường đi. Số yêu ở các đợt sau là ước tính, còn đổi theo yêu triều."
 
 #. Ngã rẽ lộ trình
+msgid "ui.route.leg"
+msgstr "Đợt {from} đến {to}"
+
+#. Ngã rẽ lộ trình
 msgid "ui.route.wave"
 msgstr "Đợt {w}: {foes}"
 

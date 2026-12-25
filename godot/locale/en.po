@@ -3816,6 +3816,10 @@ msgid "ui.route.sub"
 msgstr "Choose a road. Counts for later waves are estimates and shift with the demon tide."
 
 #. Ngã rẽ lộ trình
+msgid "ui.route.leg"
+msgstr "Waves {from} to {to}"
+
+#. Ngã rẽ lộ trình
 msgid "ui.route.wave"
 msgstr "Wave {w}: {foes}"
 

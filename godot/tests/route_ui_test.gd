@@ -104,7 +104,21 @@ func body(u) -> Vector2:
 
 
 func cards() -> Array:
-	return main.modal_box.find_children("duong_*", "Button", true, false)
+	return main.mid_box.find_children("duong_*", "Button", true, false)
+
+
+## Bảng thẻ đường đang hiện giữa màn.
+func shown() -> bool:
+	return main.overlay.visible and main.mid.visible and cards().size() == 2
+
+
+## Hai thẻ bằng cỡ, cân giữa màn, không tràn ra ngoài.
+func check_layout(name: String) -> void:
+	var a: Rect2 = cards()[0].get_global_rect()
+	var b: Rect2 = cards()[1].get_global_rect()
+	var view: Rect2 = main.get_global_rect()
+	check(absf((a.position.x + b.end.x) / 2.0 - view.get_center().x) < 2.0 and a.size.is_equal_approx(b.size), name + ": hai thẻ cân giữa màn (%s, %s)" % [a, b])
+	check(view.encloses(main.mid_box.get_parent().get_global_rect()), name + ": bảng nằm gọn trong màn (%s)" % main.mid_box.get_parent().get_global_rect())
 
 
 func btn_named(at: Node, text: String) -> Button:
@@ -187,19 +201,18 @@ func _test_controls() -> void:
 func _test_locked() -> void:
 	var G = main.G
 	check(G.phase == "route_pick" and main.pick_open and cards().size() == 2, "Ngã rẽ hiện 2 thẻ")
-	check(main.stage.visible and main.stage_panes.pick.visible and not main.fold_btn.disabled, "Bảng đang mở và thu lại được")
+	check(shown() and not main.stage.visible and not main.fold_btn.disabled, "Thẻ hiện giữa màn, khung phải ẩn, thu lại được")
 	check(main.stage_btns.values().all(func(b): return not b.visible), "Ẩn phướn chiêu mộ, Phường Thị, túi")
-	var list: Control = main.modal_box.get_child(2)
-	check(list.get_child(0).size.y <= list.size.y + 1.0, "Hai thẻ nằm gọn, không phải cuộn (%d / %d)" % [list.get_child(0).size.y, list.size.y])
-	click(main.fold_btn)
+	check_layout("Đợt 3")
+	key(KEY_H)
 	await settle(30)
-	check(main.stage_folded and not main.stage.visible and main.pick_open and main.bview.no_merge, "Thu bảng: vẫn khoá hợp thành")
+	check(main.stage_folded and not main.overlay.visible and not main.stage.visible and main.pick_open and main.bview.no_merge, "Thu bảng: vẫn khoá hợp thành")
 	key(KEY_H)
 	await settle()
-	check(not main.stage_folded and main.stage.visible, "Phím H mở lại bảng")
-	click(btn_named(main.modal_box, main.Txt.t("ui.route.view_team")))
+	check(not main.stage_folded and shown(), "Phím H mở lại bảng")
+	click(btn_named(main.mid_box, main.Txt.t("ui.route.view_team")))
 	await settle(30)
-	check(main.stage_folded and not main.stage.visible, "Nút Xem đội thu bảng")
+	check(main.stage_folded and not main.overlay.visible, "Nút Xem đội thu bảng")
 
 	var was := snapshot()
 	await drag(body(G.units[0]), body(G.units[0]) + Vector2(45, 0))
@@ -239,12 +252,13 @@ func _test_locked() -> void:
 	check(not main.btn_go.disabled and main.btn_go.text == main.Txt.t("ui.route.open"), "Nút Vào trận thành nút Chọn đường")
 	click(main.btn_go)
 	await settle(8)
-	check(not main.stage_folded and main.stage.visible and main.bview.battle == null, "Bấm thì mở lại bảng, không vào trận")
+	check(not main.stage_folded and shown() and main.bview.battle == null, "Bấm thì mở lại bảng, không vào trận")
 	main._toggle_side("stats")
 	await settle()
+	check(not main.overlay.visible and main.stage.visible and main.stage_panes.stats.visible, "Mở Thống kê thì thẻ đường nhường chỗ")
 	click(main.btn_go)
 	await settle(8)
-	check(main.side == "" and main.stage_panes.pick.visible, "Đang xem Thống kê, bấm Chọn đường thì về bảng")
+	check(main.side == "" and shown(), "Đang xem Thống kê, bấm Chọn đường thì về bảng")
 
 
 ## Tắt game ở ngã rẽ rồi mở lại: bảng hiện ngay.
@@ -256,7 +270,7 @@ func _test_reload() -> void:
 	check(main.G != null and main.G.phase == "route_pick", "Ván lưu ở ngã rẽ mở lại đúng pha")
 	main.resume_run()
 	await settle(8)
-	check(main.pick_open and main.stage.visible and main.stage_panes.pick.visible and cards().size() == 2, "Mở lại ván: bảng hiện ngay")
+	check(main.pick_open and shown(), "Mở lại ván: bảng hiện ngay")
 
 
 func _test_pick() -> void:
@@ -271,7 +285,7 @@ func _test_pick() -> void:
 	await settle(8)
 	check(G.routes_taken == {0: "phong_lam"} and G.phase == "prep", "Bấm thẻ thì chọn đường, nhấn đúp không chọn hai lần")
 	check(snapshot() == was, "Nhấn đúp không bấm lọt xuống kệ hàng")
-	check(not main.pick_open and not main.stage_panes.pick.visible, "Chọn xong thì đóng bảng") # đợt 3 có thương nhân nên có thể mở Phường Thị
+	check(not main.pick_open and not main.overlay.visible and main.stage.visible, "Chọn xong thì đóng bảng, khung phải trở lại") # đợt 3 có thương nhân nên có thể mở Phường Thị
 	check(main.foe_box.visible and foe_text().contains("7 " + main.VK.enemy_name("ho")), "Khung yêu theo đường đã chọn (%s)" % foe_text()) # đợt gốc: 6 con
 	check(main.p_track.next_tip.contains(main.VK.enemy_name("nha")), "Đợt sau theo đường đã chọn") # đợt 4 gốc không có Hắc Nha
 	check(main.bview.banner_text == main.Txt.t("ui.shop.merchant_here") and main.stage_tab == "shop", "Thương nhân ghé cùng đợt: băng báo không bị băng tên đường che")
@@ -297,7 +311,8 @@ func _test_reward_chain() -> void:
 	var at: Vector2 = main.modal_box.get_child(2).find_children("*", "Button", true, false)[0].get_global_rect().get_center()
 	click_at(at)
 	await settle(6)
-	check(G.phase == "route_pick" and cards().size() == 2 and cards()[0].get_global_rect().has_point(at), "Nhận cổ vật xong thì hiện ngã rẽ ngay dưới con trỏ")
+	check(G.phase == "route_pick" and shown(), "Nhận cổ vật xong thì hiện ngã rẽ")
+	at = cards()[0].get_global_rect().get_center()
 	click_at(at)
 	await settle(6)
 	check(G.phase == "route_pick" and not G.routes_taken.has(1), "Nhấn đúp thẻ cổ vật không chọn luôn đường")
@@ -327,17 +342,16 @@ func _test_admin() -> void:
 		var w: int = step[0]
 		main._adm_do(main._adm_jump.bind(w))
 		await settle(8)
-		check(main.G.wave == w and main.pick_open and main.stage_panes.pick.visible and cards().size() == 2, "Admin nhảy tới đợt %d: bảng hiện" % w)
+		check(main.G.wave == w and main.pick_open and shown(), "Admin nhảy tới đợt %d: bảng hiện" % w)
 		main._toggle_fold()
 		main._adm_do(main._adm_jump.bind(w + 1))
 		await settle(8)
 		check(not main.stage_folded and main.stage.visible, "Nhảy khỏi ngã rẽ đang thu bảng: khung phải hiện lại")
-		check(main.G.wave == w + 1 and main.G.phase == "prep" and not main.pick_open and not main.stage_panes.pick.visible and cards().is_empty(), "Nhảy khỏi đợt %d: bảng biến mất" % w)
+		check(main.G.wave == w + 1 and main.G.phase == "prep" and not main.pick_open and not main.overlay.visible and cards().is_empty(), "Nhảy khỏi đợt %d: bảng biến mất" % w)
 		main._adm_do(main._adm_jump.bind(w))
 		await settle(8)
 		if cards().size() == 2:
-			var list: Control = main.modal_box.get_child(2)
-			check(list.get_child(0).size.y <= list.size.y + 1.0, "Đợt %d: hai thẻ nằm gọn, không phải cuộn (%d / %d)" % [w, list.get_child(0).size.y, list.size.y])
+			check_layout("Đợt %d" % w)
 			await past_guard()
 			click(cards()[1])
 		await settle(8)
