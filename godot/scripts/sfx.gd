@@ -16,6 +16,8 @@ var quality := 2
 var quick_spin := false
 var allow_shake := true
 var low_flash := false
+var fullscreen := false
+var win_size := Vector2i.ZERO # cỡ cửa sổ đã chọn; (0, 0) = mặc định của dự án (áp ở display.gd)
 var language := "" # ngôn ngữ người chơi đã chọn; "" = theo hệ điều hành
 var music: Array[AudioStreamPlayer] = []
 ## Nhạc nền theo màn: 0 chuẩn bị, 1 giao chiến, 2 màn chính + cây. Số dB cân ba bản về cùng độ to (~-14 LUFS).
@@ -38,7 +40,7 @@ var muted := false:
 
 func save_options() -> void:
 	var cfg := ConfigFile.new()
-	for key in ["levels", "muted", "quality", "allow_shake", "low_flash", "quick_spin", "language"]:
+	for key in ["levels", "muted", "quality", "allow_shake", "low_flash", "quick_spin", "language", "fullscreen", "win_size"]:
 		cfg.set_value("presentation", key, get(key))
 	if cfg.save(PREFS) != OK:
 		push_warning("Không lưu được tùy chọn âm thanh và hình ảnh.")
@@ -54,13 +56,16 @@ func apply_levels() -> void:
 func _setup_music() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PREFS) == OK:
-		for key in ["muted", "allow_shake", "low_flash", "quick_spin"]:
+		for key in ["muted", "allow_shake", "low_flash", "quick_spin", "fullscreen"]:
 			var flag = cfg.get_value("presentation", key, get(key))
 			if flag is bool:
 				set(key, flag)
 		var q = cfg.get_value("presentation", "quality", quality)
 		if q is int:
 			quality = clampi(q, 0, 2)
+		var size = cfg.get_value("presentation", "win_size", win_size)
+		if size is Vector2i:
+			win_size = size
 		var lang = cfg.get_value("presentation", "language", "")
 		if lang is String and Txt.locales().has(lang):
 			language = lang

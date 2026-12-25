@@ -4097,7 +4097,7 @@ msgstr "Drag disciples onto the left half of the field. Put Body Cultivators in 
 
 #. Màn chính
 msgid "ui.home.foot"
-msgstr "Demo · {n} waves · 3 bosses · 1 sect · 7 classes"
+msgstr "{n} waves · 3 bosses · 1 sect · 7 classes"
 
 #. Màn chính
 msgid "ui.home.title"
@@ -4217,6 +4217,14 @@ msgstr "Battle effects · High"
 #. Bảng tuỳ chỉnh
 msgid "ui.options.shake"
 msgstr "Screen shake"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fullscreen"
+msgstr "Fullscreen (F11)"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.win_size"
+msgstr "Window size"
 
 #. Bảng tuỳ chỉnh
 msgid "ui.options.low_flash"

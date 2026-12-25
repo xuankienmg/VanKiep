@@ -50,7 +50,7 @@ Trên Windows dùng bản `_console.exe` để thấy log và mã thoát khi ch�
 
 Trong game: **F1** (hoặc menu ⚙) mở bảng Admin để thử nhanh — thêm Đạo Vận, linh thạch, nhảy đợt, thêm đệ tử, bất tử…
 
-Dữ liệu lưu (`profile.json`) và ảnh chụp test nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Xoá `profile.json` để chơi lại từ đầu.
+Dữ liệu lưu (`profile.json`) và ảnh chụp test nằm ở `%APPDATA%\Bagua Defense\`. Xoá `profile.json` để chơi lại từ đầu.
 
 ## Chạy test
 

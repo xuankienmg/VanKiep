@@ -221,9 +221,9 @@ func _adm_fill_tk() -> void:
 
 
 # ---------- bật/tắt, làm mới ----------
-## Build có feature tag "no_admin" (preset xuất bản QA/người chơi) thì khoá bảng Admin.
+## Chỉ mở khi chạy từ editor / bản debug; bản release và build có feature tag "no_admin" luôn khoá.
 func admin_allowed() -> bool:
-	return not OS.has_feature("no_admin")
+	return OS.is_debug_build() and not OS.has_feature("no_admin")
 
 
 func _input(ev: InputEvent) -> void:

@@ -4097,7 +4097,7 @@ msgstr "Kéo đệ tử vào nửa sân bên trái. Đặt Thể tu phía trư�
 
 #. Màn chính
 msgid "ui.home.foot"
-msgstr "Bản thử · {n} đợt · 3 boss · 1 sơn môn · 7 môn phái"
+msgstr "{n} đợt · 3 boss · 1 sơn môn · 7 môn phái"
 
 #. Màn chính
 msgid "ui.home.title"
@@ -4217,6 +4217,14 @@ msgstr "Hiệu ứng chiến đấu · Cao"
 #. Bảng tuỳ chỉnh
 msgid "ui.options.shake"
 msgstr "Rung màn hình"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.fullscreen"
+msgstr "Toàn màn hình (F11)"
+
+#. Bảng tuỳ chỉnh
+msgid "ui.options.win_size"
+msgstr "Cỡ cửa sổ"
 
 #. Bảng tuỳ chỉnh
 msgid "ui.options.low_flash"

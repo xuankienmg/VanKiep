@@ -38,6 +38,8 @@ godot --headless --path godot -s res://tests/route_test.gd    # ngã rẽ lộ t
 godot --headless --path godot -s res://tests/route_ui_test.gd # bảng ngã rẽ bằng chuột thật: thẻ, thu/mở, khoá thao tác, tiếp tục ván, Admin nhảy đợt
 godot --headless --path godot -s res://tests/no_el_test.gd  # không còn sót ngũ hành: màu hiển thị, nhóm yêu, chữ, khoá cũ
 godot --headless --path godot -s res://tests/locale_test.gd  # file dịch locale/*.po: đủ khoá, không câu thừa, đúng chỗ trống
+godot --headless --path godot -s res://tests/release_test.gd # bản phát hành: ghi hồ sơ an toàn, chuyển thư mục lưu cũ, cỡ cửa sổ, export_presets.cfg
+godot --headless --path godot --export-release Windows       # xuất bản Windows -> build/windows (cần export template 4.7.2; Admin bị khoá)
 godot --headless --path godot -s res://tests/audio_test.gd   # mọi âm gọi tới đều có file trong assets/sfx
 godot --headless --path godot -s res://tests/fx_test.gd      # mọi đòn đánh có sprite pixelfx đủ 5 màu
 godot --headless --path godot -s res://tests/balance.gd      # bot cân bằng (300 ván/biến thể), in tỉ lệ thắng
@@ -67,7 +69,7 @@ godot --path godot                                           # chạy game
 
 **Test không được chạy quá lâu:** chỉ chạy các bộ nhanh (`sim_test`, `passive_test`, `active_test`, `ui_test`, `audio_test`, `fx_test`, `--check-only`), luôn đặt timeout ~3 phút. Quá thời gian thì dừng tiến trình Godot đó và báo lại, không chờ tiếp hay chạy nền dài. Khi người dùng yêu cầu đo cân bằng, hỏi trước nếu ước tính lâu và ưu tiên N nhỏ / ít phương án.
 
-Ảnh `user://` nằm ở `%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\`. Không có framework test: mỗi test là một `SceneTree` script với `check(cond, name)`; mặc định chỉ in `FAIL` + dòng tổng kết (đặt biến môi trường `VK_VERBOSE=1` để in cả `PASS`); muốn chạy một phần thì tạm comment các khối `print("== ...")` khác trong `_init`.
+Ảnh `user://` nằm ở `%APPDATA%\Bagua Defense\`. Không có framework test: mỗi test là một `SceneTree` script với `check(cond, name)`; mặc định chỉ in `FAIL` + dòng tổng kết (đặt biến môi trường `VK_VERBOSE=1` để in cả `PASS`); muốn chạy một phần thì tạm comment các khối `print("== ...")` khác trong `_init`.
 
 Công cụ asset (chạy từ thư mục gốc):
 - `node tools/sfx/build_sfx.mjs` — trích DSP từ `design/sfx-demo.html`, xuất `godot/assets/sfx/*.wav`. Nhạc nền `godot/assets/music/*_loop.ogg` là nhạc PeriTune (CC BY 4.0), nguồn ghi ở `assets/sfx/MANIFEST.md`.

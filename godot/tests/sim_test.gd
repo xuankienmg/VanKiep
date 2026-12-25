@@ -1821,6 +1821,7 @@ func _init() -> void:
 	var mr3 = Meta.new(rp)
 	check(mr3.owned == ["goc", "kim.tu_bao"] and mr3.dao_van == 2 and mr3.refund_notes.is_empty(), "Hồ sơ cũ chưa có giá đã trả: giữ nguyên nút hợp lệ")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(rp) + ".bak")
 
 	print("== Cây kĩ năng: nút tài nguyên")
 	var mm = Meta.new("")
