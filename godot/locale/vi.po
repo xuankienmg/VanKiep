@@ -863,9 +863,9 @@ msgstr "Mỗi lần chiêu mộ có 30% cơ hội xuất hiện ô sao vàng. Đ
 msgid "tree.tc.co_duyen"
 msgstr "Khi chiêu mộ trúng, có 20% cơ hội được chọn 1 trong 2 tuyệt kĩ cho đệ tử có phẩm cao nhất vừa nhận."
 
-#. Cây truyền thừa · Định Quẻ
+#. Cây truyền thừa · Hoán Cung
 msgid "tree.tc.giu_cot"
-msgstr "Có thể giữ nguyên ô giữa cho lần chiêu mộ sau. Lần đó tốn thêm 5 linh thạch."
+msgstr "Mỗi đợt 1 lần, đổi chỗ 2 ô liền nhau trên bàn chiêu mộ, miễn phí. Thành hàng thì nhận đệ tử ngay."
 
 #. Cây truyền thừa · Thương Lộ
 msgid "tree.pt.lam_moi_re"
@@ -2785,7 +2785,7 @@ msgstr "Cơ Duyên"
 
 #. Tên · Nút cây
 msgid "name.node.tc.giu_cot"
-msgstr "Định Quẻ"
+msgstr "Hoán Cung"
 
 #. Tên · Nút cây
 msgid "name.node.pt.lam_moi_re"
@@ -3320,6 +3320,12 @@ msgid "ui.bag.all"
 msgstr "Tất cả {n}"
 
 #. Túi trữ vật
+msgid "ui.pill.breakthrough"
+msgstr "Đột phá"
+
+msgid "ui.pill.wave_buff"
+msgstr "Tăng sức"
+
 msgid "ui.bag.dan"
 msgstr "Đan {n}/{max}"
 
@@ -3460,12 +3466,12 @@ msgid "ui.board.cell.se"
 msgstr "Đông Nam"
 
 #. Bàn chiêu mộ
-msgid "ui.board.holding"
-msgstr "✓ Đang giữ ô giữa"
+msgid "ui.board.swap_on"
+msgstr "Chọn 2 ô liền nhau"
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold"
-msgstr "Giữ ô giữa +{n}"
+msgid "ui.board.swap"
+msgstr "Hoán Cung"
 
 #. Bàn chiêu mộ
 msgid "ui.board.favored"
@@ -3493,15 +3499,15 @@ msgstr "Trúng nếu ra {list}."
 
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_pick"
-msgstr "Chọn 1 ô để đổi"
+msgstr "Chọn ô rút lại"
 
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_this"
-msgstr "Đổi ô này"
+msgstr "Rút lại ô này"
 
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_one"
-msgstr "Đổi 1 ô"
+msgstr "Rút lại 1 ô"
 
 #. Bàn chiêu mộ
 msgid "ui.board.fate_pick"
@@ -3526,6 +3532,14 @@ msgstr "Cải vận: bấm một ô trên vòng rồi bấm nút này để rút
 #. Bàn chiêu mộ
 msgid "ui.board.odds_head"
 msgstr "Tỉ lệ mỗi ô"
+
+#. Bàn chiêu mộ · Khí vận (rê chuột vào trung cung)
+msgid "ui.board.luck_tip"
+msgstr "Khí vận {n}/{need}: mỗi lần chiêu mộ trượt làm sáng Thái Cực. Cả hai nửa cùng sáng thì lần chiêu mộ sau chắc trúng."
+
+#. Bàn chiêu mộ · Khí vận (rê chuột vào trung cung)
+msgid "ui.board.luck_full"
+msgstr "Khí vận đầy: lần chiêu mộ sau chắc trúng."
 
 #. Bàn chiêu mộ
 msgid "ui.board.odds_hit"
@@ -3576,16 +3590,16 @@ msgid "ui.board.preview_tip"
 msgstr "Tiên Tri: biết trước ô giữa của lần chiêu mộ sau sẽ ra môn gì"
 
 #. Bàn chiêu mộ
-msgid "ui.board.holding_tip"
-msgstr "Định Quẻ — đang giữ: lần chiêu mộ sau ô giữa vẫn là {sect} (đã cộng {n} linh thạch vào giá). Bấm lần nữa để bỏ giữ."
+msgid "ui.board.swap_used"
+msgstr "Hoán Cung · đã dùng"
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold_tap_tip"
-msgstr "Định Quẻ: ô giữa đang là Tạp khí (ô trống) — không giữ được."
+msgid "ui.board.swap_used_tip"
+msgstr "Hoán Cung: đợt này đã dùng, sang đợt sau dùng lại được."
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold_tip"
-msgstr "Định Quẻ: bấm để lần chiêu mộ sau ô giữa vẫn giữ nguyên môn hiện tại (+{n} linh thạch). Các ô khác rút mới như thường."
+msgid "ui.board.swap_tip"
+msgstr "Hoán Cung: bấm nút này rồi bấm 2 ô liền nhau để đổi chỗ (miễn phí, 1 lần mỗi đợt). Ô giữa liền với cả 8 ô xung quanh. Thành hàng thì nhận đệ tử ngay."
 
 #. Bàn chiêu mộ
 msgid "ui.board.pick_sect"
@@ -3598,10 +3612,6 @@ msgstr "Nghịch Thiên Cải Mệnh · Chọn ô viền xanh, dùng 1 linh lự
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_left"
 msgstr "Cải vận ({n})"
-
-#. Bàn chiêu mộ
-msgid "ui.board.spin_hold"
-msgstr "Định Quẻ · {cost}"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.lv"
@@ -3778,6 +3788,10 @@ msgstr "Nhân vật"
 #. Panel Nhân vật
 msgid "ui.char.discard"
 msgstr "Giải tán +{n} ◆"
+
+#. Panel Nhân vật
+msgid "ui.char.discard_ask"
+msgstr "Chắc chưa? +{n} ◆"
 
 #. Panel Nhân vật
 msgid "ui.char.heir_tip"
@@ -4039,6 +4053,9 @@ msgstr "Bấm Chiêu mộ để nhận đệ tử"
 msgid "ui.field.pos"
 msgstr "vị trí {n}"
 
+msgid "ui.field.swap"
+msgstr "đổi chỗ"
+
 #. Chữ trên sân
 msgid "ui.field.over_cap"
 msgstr "Vượt giới hạn {n}/{max} đệ tử — hợp thành hoặc giải tán trước khi vào trận"
@@ -4046,6 +4063,50 @@ msgstr "Vượt giới hạn {n}/{max} đệ tử — hợp thành hoặc giải
 #. Chữ trên sân
 msgid "ui.field.merged"
 msgstr "Hợp thành! {sect} {realm}"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.title"
+msgstr "Thế trận"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.on"
+msgstr "Đang kích hoạt"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.off"
+msgstr "Chưa đủ điều kiện"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.locked"
+msgstr "Mở ở cây truyền thừa"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.line"
+msgstr "3 người thẳng hàng +{n}% tốc đánh"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.triangle"
+msgstr "3 người trong trận giảm {n}% sát thương nhận"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.square"
+msgstr "4 người trong trận nhận khiên {n}% máu tối đa"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.four_sects"
+msgstr "Cả đội +{n}% sát thương"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.heart"
+msgstr "Người ở giữa giảm {n}% sát thương nhận"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.wind"
+msgstr "Đòn thường Lôi phù sư làm chậm thêm {n}%"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.swords"
+msgstr "Mỗi 4 giây phóng kiếm khí {n}% công"
 
 #. Việc nút Tự sắp xếp sẽ làm
 msgid "ui.fit.merge"
@@ -5135,6 +5196,10 @@ msgid "log.fate_miss"
 msgstr "Nghịch Thiên Cải Mệnh · Trượt."
 
 #. Nhật ký
+msgid "log.swap_miss"
+msgstr "Hoán Cung: chưa thành hàng."
+
+#. Nhật ký
 msgid "log.recruit"
 msgstr "Chiêu mộ {sect} ({realm}) → ra sân."
 
@@ -5639,8 +5704,8 @@ msgid "stat.flag.preview_col"
 msgstr "Xem trước ô giữa"
 
 #. Tóm tắt cây
-msgid "stat.flag.hold_col"
-msgstr "Giữ ô giữa"
+msgid "stat.flag.swap_cell"
+msgstr "Đổi chỗ 2 ô trên bàn"
 
 #. Tóm tắt cây
 msgid "stat.flag.first_refresh_free"
@@ -6061,3 +6126,15 @@ msgstr "Bị động {n}/{max}"
 
 msgid "ui.skill.from"
 msgstr "Kế thừa từ môn {sect}"
+
+msgid "ui.unit.shiny"
+msgstr "Trên nền Thiên Kiêu · Máu, công và hồi phục +8% · Sức mạnh bị động và chủ động +15% · Tinh Tốc +{n}% tốc đánh"
+
+msgid "quality.peerless"
+msgstr "Tuyệt thế Thiên Kiêu"
+
+msgid "ui.reveal.fortune"
+msgstr "KHÍ VẬN CHI TỬ"
+
+msgid "ui.board.fortune"
+msgstr "Chiêu mộ {sect} · {quality}"

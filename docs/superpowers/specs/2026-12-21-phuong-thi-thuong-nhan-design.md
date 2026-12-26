@@ -42,7 +42,7 @@ Ngoài phạm vi: trang bị riêng từng đệ tử; chỉnh cây kĩ năng (c
 | `ngung_than_dan` (mới) | Ngưng Thần Đan | 2 | −25% hồi chiêu tuyệt kĩ cả đội trận kế | 8 |
 
 Đan bậc thấp vẫn bày khi đã có đan bậc cao (Hồi Linh Đan vẫn hữu ích). Icon đan mới thuộc §11.
-- Làm mới như cũ (`REFRESH_BASE` + `REFRESH_STEP × lần`), giá × `k` (§4).
+- Làm mới giá cố định `REFRESH_BASE` (3), không tăng theo số lần (đổi 2026-12-26, trước là +2 mỗi lần).
 
 ### 3.2 Thương Nhân Thần Bí — mỗi `MERCHANT_EVERY` đợt
 

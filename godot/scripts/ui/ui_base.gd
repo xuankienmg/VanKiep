@@ -155,7 +155,7 @@ var overlay: Control
 
 
 var modal_box: VBoxContainer # nội dung bảng chọn bắt buộc, trong cuộn lụa của khung phải
-var mid: Control # bảng nâng cấp 3 thẻ giữa màn (con của overlay), nội dung ở mid_box
+var mid: Control # bảng thẻ dọc giữa màn: nâng cấp, cổ vật sau boss (con của overlay), nội dung ở mid_box
 var mid_box: VBoxContainer
 var pick_open := false # đang có bảng chọn bắt buộc trong khung phải
 var aim_pill := "" # id đan đang chọn người dùng; rỗng = không. Giữ id vì túi đổi thứ tự sau mỗi lần dùng
@@ -197,7 +197,7 @@ var track_key := ""
 
 
 var char_box: Control # vùng đệ tử đang chọn (trái dock)
-var side := "" # cuộn thêm đang mở ở khung phải: "" | char (Hồ sơ) | stats (Thống kê)
+var side := "" # cuộn thêm đang mở ở khung phải: "" | char (Hồ sơ) | stats (Thống kê) | forms (Thế trận)
 var side_last := "" # cuộn thêm mở gần nhất trong trận này (giữ nội dung lúc khung trượt ra)
 var stage_tab := "recruit" # mục đang mở ở khung phải: recruit | shop | bag (ui_stage.gd)
 var stats_scope := "wave" # tab Thống kê: wave (đợt này) | run (cả ván)
@@ -349,7 +349,8 @@ var fate_btn: Button
 var reroll_sel := -1 # cung (0–8) người chơi đang chọn để rút lại; -1 = chưa chọn
 
 
-var hold_btn: Button # ◇ Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
+var swap_btn: Button # ◇ Hoán Cung: đổi chỗ hai cung liền nhau (Game.swap_cells)
+var swap_on := false # đang chọn hai cung để đổi; cung thứ nhất là reroll_sel
 
 
 var favored_pick: OptionButton
@@ -577,7 +578,7 @@ func portrait(u, sz: float) -> PanelContainer:
 	pc.mouse_filter = MOUSE_FILTER_IGNORE
 	pc.clip_contents = true
 	var t := TextureRect.new()
-	t.texture = VK.tex(VK.SECT[u.sect].portrait)
+	t.texture = VK.portrait_texture(u)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	t.mouse_filter = MOUSE_FILTER_IGNORE

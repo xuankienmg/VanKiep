@@ -31,7 +31,7 @@
     {"id": "tc.tu_linh", "region": "thien_co", "tier": "trung", "cost": 5, "ring": 4, "lane": 2, "requires": {"any": ["tc.khi_van"]}, "icon": "tc_khi_van", "effects": [{"type": "rule.flag", "flag": "tu_linh"}]},
     {"id": "tc.thien_co", "region": "thien_co", "tier": "trung", "cost": 7, "ring": 5, "lane": 0, "requires": {"any": ["tc.thien_co_2"]}, "icon": "thien_co", "effects": [{"type": "rule.flag", "flag": "thien_co"}]},
     {"id": "tc.co_duyen", "region": "thien_co", "tier": "trung", "cost": 8, "ring": 6, "lane": -1.5, "requires": {"any": ["tc.chu_mon"]}, "icon": "tc_chu_mon", "effects": [{"type": "rule.flag", "flag": "co_duyen"}]},
-    {"id": "tc.giu_cot", "region": "thien_co", "tier": "dai", "kind": "choice", "cost": 10, "ring": 6, "lane": 0, "requires": {"all": ["tc.chu_mon", "tc.combo"]}, "icon": "tc_giu_cot", "glyph": "定", "effects": [{"type": "rule.flag", "flag": "hold_col"}]},
+    {"id": "tc.giu_cot", "region": "thien_co", "tier": "dai", "kind": "choice", "cost": 10, "ring": 6, "lane": 0, "requires": {"all": ["tc.chu_mon", "tc.combo"]}, "icon": "tc_giu_cot", "glyph": "換", "effects": [{"type": "rule.flag", "flag": "swap_cell"}]},
 
     {"id": "pt.lam_moi_re", "region": "phuong_thi", "tier": "tieu", "cost": 3, "ring": 1, "lane": 0, "requires": {"any": ["goc"]}, "icon": "pt_lam_moi_re", "glyph": "商", "effects": [{"type": "shop.refresh_base", "add": -1}]},
     {"id": "pt.tui_dan", "region": "phuong_thi", "tier": "tieu", "cost": 3, "ring": 2, "lane": -0.6, "requires": {"any": ["pt.lam_moi_re"]}, "icon": "pt_tui_dan", "glyph": "袋", "effects": [{"type": "shop.bag", "add": 1}]},

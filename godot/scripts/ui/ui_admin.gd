@@ -18,6 +18,10 @@ var adm_passive_ids: Array = []
 var adm_buff: OptionButton # buff tuyệt kĩ (thẻ đột phá) để thêm cho đệ tử đang chọn
 var adm_buff_ids: Array = []
 var adm_god := false # bất tử: đệ tử được hồi đầy máu mỗi khung (chỉ lớp hiển thị chỉnh trận đang chạy)
+## Quay chắc trúng, đệ tử ra từ Chân truyền trở lên: đè Game.Q_WEIGHTS (cột 5 = Tuyệt thế, phẩm 4 của Game.recruit) + giữ Khí vận đầy.
+const ADM_HI_WEIGHTS := [0, 0, 50, 35, 15]
+var adm_hi_q := false
+var adm_q_keep: Dictionary = {} # Q_WEIGHTS gốc, trả lại khi tắt
 
 
 func _build_admin() -> void:
@@ -76,6 +80,11 @@ func _build_admin() -> void:
 		wr.add_child(btn("Boss %d" % bw, func(): _adm_do(_adm_jump.bind(int(bw)))))
 	v.add_child(wr)
 
+	var hi := CheckBox.new()
+	hi.text = "Quay chắc trúng, ra Chân truyền trở lên"
+	hi.toggled.connect(func(on): _adm_do(_adm_high_quality.bind(on)))
+	v.add_child(hi)
+
 	# ---------- Thêm đệ tử ----------
 	_adm_head(v, "Thêm đệ tử (pha chuẩn bị)")
 	var g1 := GridContainer.new()
@@ -89,6 +98,7 @@ func _build_admin() -> void:
 	adm_q = OptionButton.new()
 	for q in VK.QUALITY.size():
 		adm_q.add_item(VK.quality_name(q))
+	adm_q.add_item(Txt.t("quality.peerless"))
 	_adm_field(g1, "Phẩm", adm_q)
 	adm_pts = _adm_spin(1, 20, 1)
 	_adm_field(g1, "Tu vi", adm_pts)
@@ -312,6 +322,29 @@ func _adm_jump(w: int) -> String:
 	return "Chuyển tới đợt %d." % w
 
 
+func _adm_high_quality(on: bool) -> String:
+	if on != adm_hi_q:
+		adm_hi_q = on
+		if on:
+			adm_q_keep = Game.Q_WEIGHTS
+			var w := {}
+			for k in adm_q_keep:
+				w[k] = ADM_HI_WEIGHTS
+			Game.Q_WEIGHTS = w
+		else:
+			Game.Q_WEIGHTS = adm_q_keep
+			if G != null:
+				G.miss = 0
+	_adm_fill_qi()
+	return "Quay ra Chân truyền trở lên: %s." % ("bật" if on else "tắt")
+
+
+## Đang bật "Chân truyền trở lên": Khí vận luôn đầy nên hàng giữa chắc trúng.
+func _adm_fill_qi() -> void:
+	if adm_hi_q and G != null and G.phase == "prep":
+		G.miss = maxi(G.miss, G.qi_need())
+
+
 func _adm_add_unit() -> String:
 	var err := _adm_prep()
 	if err != "":
@@ -382,7 +415,9 @@ func _adm_unit_op(op: String, d: int) -> String:
 			if not u.get("tk_buffs", []).is_empty():
 				u.tk_buffs.pop_back()
 		"q_next":
-			u.q = (int(u.q) + 1) % VK.QUALITY.size()
+			var next := (4 if u.get("shiny", false) else int(u.q)) + 1
+			u.shiny = next == 4
+			u.q = mini(next % 5, 3)
 		"passive_add":
 			var id: String = adm_passive_ids[adm_passive.selected]
 			if not u.skills.has(id) and u.skills.size() >= Game.MAX_PASSIVES:
@@ -433,7 +468,7 @@ func _adm_render_unit() -> void:
 		tiers.append("%s %s" % [{"hp": "Máu", "atk": "Công", "aspd": "Tốc đánh", "range": "Tầm"}[key], PlayUI.stat_bb(u, key, "%d/5" % Game.stat_tier(u, key))])
 	var tk := Actives.unit_tk(u)
 	adm_unit_lbl.text = "#%d %s · %s · [color=%s]%s[/color]\nBậc chỉ số: %s\nTuyệt kĩ: %s%s\nBị động: %s" % [
-		int(u.id), VK.sect_name(u.sect), Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.quality_name(int(u.q)),
+		int(u.id), VK.sect_name(u.sect), Game.realm_name(u), VK.QUALITY[int(u.q)].color.to_html(false), VK.unit_quality(u),
 		" · ".join(tiers), VK.skill_name(tk), " (Thăng Cấp)" if Actives.unit_up(u) > 0 else "", ", ".join(ps)]
 
 
@@ -442,6 +477,7 @@ var _adm_sel_last := -2
 
 
 func _adm_frame() -> void:
+	_adm_fill_qi()
 	if adm_god and bview != null and bview.battle != null:
 		for f in bview.battle.units:
 			if f.alive:

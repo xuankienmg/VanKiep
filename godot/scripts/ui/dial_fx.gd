@@ -67,7 +67,7 @@ func _process(dt: float) -> void:
 	if _items.is_empty():
 		return
 	for it in _items:
-		it.age += dt * rate
+		it.age += dt * (1.0 if it.kind in ["fortune", "fortune_cell"] else rate)
 	_items = _items.filter(func(it): return it.age < it.dur)
 	_redraw()
 
@@ -140,6 +140,15 @@ func _draw_light() -> void:
 			continue
 		var u: float = it.age / it.dur
 		match it.kind:
+			"fortune_cell":
+				var opacity := smoothstep(0.0, 0.09, u) * (1.0 - smoothstep(0.75, 1.0, u)) * (0.4 if low else 1.0)
+				for i in 5:
+					var start := TAU * (i / 5.0 + u)
+					var col: Color = VK.FIVE_COLORS[i]
+					_add.draw_arc(it.p, it.r, start, start + TAU/5.0, 18, Color(col, opacity * 0.38), 6.0, true)
+					_add.draw_arc(it.p, it.r, start, start + TAU/5.0, 18, Color(col, opacity), 2.1, true)
+			"fortune":
+				_draw_fortune(it.age, it.peak, it.dur, it.radius)
 			"flash":
 				_add.draw_arc(it.p, it.r + 9.0 * ease(u, 0.33), 0, TAU, 48, Color(it.col, (1.0 - u) * it.k), 2.0, true)
 				if not low:
@@ -167,3 +176,73 @@ func _draw_light() -> void:
 					for j in range(1, 5):
 						if u > j * 0.07:
 							_glow(it.path.call(back_out(u - j * 0.07)), 11.0 - j * 1.6, it.col, 0.5 - j * 0.09)
+
+
+func fortune(peak: float, tail: float, radius: float) -> void:
+	_put({"kind": "fortune", "peak": peak, "radius": radius}, 0.0, peak + tail)
+
+
+func _draw_fortune(t: float, peak: float, duration: float, radius: float) -> void:
+	var charge := clampf(t / peak, 0.0, 1.0)
+	var burst := clampf((t - peak) / (duration - peak), 0.0, 1.0)
+	var alpha := smoothstep(0.0, 0.16, charge) * (1.0 - smoothstep(0.48, 1.0, burst))
+	if low:
+		alpha *= 0.42
+	var turn := charge * (1.4 + charge * 2.2) + burst * 0.7
+	var surge := 1.0 - pow(1.0 - burst, 3)
+	if burst > 0.0:
+		_fortune_waves(t - peak, radius, alpha)
+	for i in 5:
+		var col: Color = VK.FIVE_COLORS[i]
+		var a := TAU * i / 5.0 + turn
+		var rim := radius * (1.32 + 0.08 * surge)
+		_add.draw_arc(center, rim, a, a + 1.22, 32, Color(col, alpha * 0.26), 8.0, true)
+		_add.draw_arc(center, rim, a, a + 1.22, 32, Color(col, alpha), 1.8, true)
+		var path := PackedVector2Array()
+		for j in 41:
+			var v := j / 40.0
+			var pull := smoothstep(0.14, 1.0, charge - (1.0 - v) * 0.49)
+			var r := lerpf(rim, radius * 0.08, pull) + radius * surge * (1.27 * v - 0.2)
+			var angle := a + v * (1.08 + 1.7 * charge) - surge * v
+			path.append(center + Vector2.from_angle(angle) * r)
+		_add.draw_polyline(path, Color(col, alpha * 0.18), 10.0, true)
+		_add.draw_polyline(path, Color(col, alpha * 0.85), 2.1, true)
+		_glow(path[-1], 17.0, col, alpha * 0.78)
+		if burst > 0.0:
+			_add.draw_arc(center, radius * (0.08 + 1.62 * surge), a, a + 1.26, 32, Color(col, alpha * (1.0 - burst)), 4.0, true)
+	_glow(center, 48.0 + 72.0 * surge, Color("bdefff"), alpha * smoothstep(0.55, 1.0, charge) * (1.0 - burst))
+
+
+# Three expanding fronts; fixed directions keep the trails coherent across frames.
+func _fortune_waves(elapsed: float, radius: float, alpha: float) -> void:
+	for wave in 3:
+		var u := (elapsed - wave * 0.26) / 0.62
+		if u <= 0.0 or u >= 1.0:
+			continue
+		var advance := 1.0 - pow(1.0 - u, 2.0)
+		var fade := alpha * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.46, 1.0, u))
+		var front := radius * (0.16 + advance * (1.92 - wave * 0.1))
+		for i in 5:
+			var col: Color = VK.FIVE_COLORS[(i + wave) % 5]
+			var a := i * TAU / 5.0 + wave * 0.43 + advance * 0.38
+			_add.draw_arc(center, front, a, a + TAU / 5.0, 36, Color(col, fade * 0.18), 9.0, true)
+			_add.draw_arc(center, front, a, a + TAU / 5.0, 36, Color(col, fade * 0.88), 1.8, true)
+			for j in 7:
+				var seed := float(i * 7 + j + wave * 35)
+				var angle := a + (j + 0.5) * TAU / 35.0 + 0.05 * sin(seed * 17.0)
+				var dist := front * (1.04 + 0.19 * cos(seed * 9.2))
+				var tip := center + Vector2.from_angle(angle) * dist
+				var trail := PackedVector2Array()
+				var colors := PackedColorArray()
+				for k in 10:
+					var v := k / 9.0
+					var curl := (1.0 - v) * (1.0 - v) * (0.24 + 0.11 * sin(seed))
+					var r := dist * lerpf(0.66 + 0.09 * sin(seed), 1.0, v)
+					trail.append(center + Vector2.from_angle(angle - curl) * r)
+					colors.append(Color(col, fade * v * 0.9))
+				_add.draw_polyline_colors(trail, colors, 1.7, true)
+				_glow(tip, 11.0 + 3.0 * cos(seed), col, fade * 0.52)
+
+
+func fortune_cell(p: Vector2, radius: float, duration: float) -> void:
+	_put({"kind": "fortune_cell", "p": p, "r": radius}, 0.0, duration)

@@ -342,7 +342,7 @@ func _chip(text: String, on: bool, cb: Callable, px := 17) -> Button:
 	return b
 
 
-## Đĩa tròn đựng tranh món; viền màu phẩm với cổ vật, dấu ✦ khi cộng hưởng với món đang có.
+## Tranh món (không khung), dấu ✦ khi cộng hưởng với món đang có.
 func _dia(id: String, px: float) -> Control:
 	var it: Dictionary = Shop.item(id)
 	var relic: bool = it.kind == "co_vat"
@@ -351,15 +351,10 @@ func _dia(id: String, px: float) -> Control:
 	p.size_flags_vertical = SIZE_SHRINK_CENTER
 	p.mouse_filter = MOUSE_FILTER_IGNORE
 	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var ring: Color = VK.RELIC_TIER[int(it.tier)].color.darkened(0.15) if relic else Da.NET
-	p.draw.connect(func(): # vẽ tay có khử răng cưa: viền mực ngoài, vành màu, nét mảnh trong (như huy chương boss trên lộ trình)
-		var c := p.size / 2.0
-		var r := minf(c.x, c.y)
-		p.draw_circle(c, r, Da.INK, true, -1.0, true)
-		p.draw_circle(c, r - 1.5, ring, true, -1.0, true)
-		p.draw_circle(c, r - 5.0, Color("eef1e0"), true, -1.0, true)
-		p.draw_arc(c, r - 7.5, 0, TAU, 64, Color(ring, 0.6), 1.0, true))
-	_put_art(p, id, px * (0.6 if relic else 0.74))
+	if it.kind == "dan":
+		_put_art(p, id, px * 0.84)
+		return p
+	_put_art(p, id, px * 0.92)
 	if relic and G.shop.relics.matches_owned(id):
 		var star := _ink("✦", 20, Color("ffdc64"))
 		star.add_theme_color_override("font_outline_color", Color("382007"))
@@ -390,6 +385,15 @@ func _put_art(parent: Control, id: String, px: float) -> void:
 	c.offset_right = px / 2.0
 	c.offset_top = -px / 2.0
 	c.offset_bottom = px / 2.0
+
+
+func _pill_badge(id: String) -> String:
+	var item := Shop.item(id)
+	if item.kind != "dan":
+		return ""
+	if item.effects.any(func(e): return e.stat == "breakthrough"):
+		return "breakthrough"
+	return "wave_buff" if item.get("use_waves", 0) > 0 else ""
 
 
 ## Vạch ngăn vẽ ở mép trên một hàng trên lụa.
@@ -430,7 +434,7 @@ func _build_recruit(pane: Control) -> void:
 			if t != null:
 				may.draw_texture_rect(t, Rect2(m[1], 356, 140, 42), false))
 
-	# bốn góc ngoài vòng: "!" + Tiên Tri | tốc độ quay | Định Quẻ | Chủ Môn (chỉ hiện khi đã mở nút cây)
+	# bốn góc ngoài vòng: "!" + Tiên Tri | tốc độ quay | Hoán Cung | Chủ Môn (chỉ hiện khi đã mở nút cây)
 	odds_lbl = _corner_label("!")
 	odds_lbl.custom_minimum_size = Vector2(34, 34)
 	preview_lbl = _corner_label("")
@@ -447,9 +451,9 @@ func _build_recruit(pane: Control) -> void:
 	speed_btn.custom_minimum_size = Vector2(46, 34)
 	speed_btn.position = Vector2(PANE_W - 50, 8)
 	pane.add_child(speed_btn)
-	hold_btn = _corner_btn("", func(): act(func(): G.toggle_hold_center())) # ◇ Định Quẻ
-	hold_btn.position = Vector2(0, 420)
-	pane.add_child(hold_btn)
+	swap_btn = _corner_btn("", _toggle_swap) # ◇ Hoán Cung
+	swap_btn.position = Vector2(0, 420)
+	pane.add_child(swap_btn)
 	favored_box = VBoxContainer.new() # ◇ Chủ Môn
 	favored_box.add_theme_constant_override("separation", 2)
 	favored_box.position = Vector2(PANE_W - 124, 398)
@@ -773,6 +777,10 @@ func _ware(shelf: String, i: int, needed: Dictionary) -> void:
 		tag_col = VK.RELIC_TIER[int(it.tier)].color.darkened(0.45)
 	elif s.sect != "":
 		tag = VK.sect_name(s.sect)
+	var pill_type := _pill_badge(it.id)
+	if tag.is_empty() and not pill_type.is_empty():
+		tag = Txt.t("ui.pill." + pill_type)
+		tag_col = Color("88430d") if pill_type == "breakthrough" else Color("00605b")
 	var tl := _ink(tag, 15, tag_col, true)
 	tl.size_flags_horizontal = SIZE_EXPAND_FILL
 	tl.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -1014,6 +1022,9 @@ func _render_bag_item(cur: Dictionary) -> void:
 	bag_item.add_child(mid)
 	mid.add_child(_ink(Shop.item_name(cur.id), 22, Da.INK, true, true))
 	var kind := Txt.t("ui.bag.is_dan", {"n": cur.n})
+	var pill_type := _pill_badge(cur.id)
+	if not pill_type.is_empty():
+		kind = Txt.t("ui.pill." + pill_type) + " ×" + str(cur.n)
 	var kind_col := MUC2
 	var body := Shop.desc(cur.id)
 	if cur.kind == "bua":
@@ -1087,16 +1098,12 @@ func _breakthrough_hints() -> Dictionary:
 ## Điều khiển ◇ quanh bàn chiêu mộ: chỉ hiện khi nút cây tương ứng đã mở.
 func _render_board_choices(in_battle: bool) -> void:
 	var busy: bool = rolling or in_battle or G.phase != "prep"
-	hold_btn.visible = G.mods.get("hold_col", false)
-	hold_btn.disabled = busy or G.grid.size() != 9 or (not G.held_center and G.grid[Game.CENTER] == "tap") # không giữ Tạp khí
-	hold_btn.text = Txt.t("ui.board.holding" if G.held_center else "ui.board.hold", {"n": Game.HOLD_COST})
-	if G.held_center:
-		hold_btn.tooltip_text = Txt.t("ui.board.holding_tip", {"sect": VK.sym_name(G.grid[Game.CENTER]), "n": Game.HOLD_COST})
-	elif G.grid.size() == 9 and G.grid[Game.CENTER] == "tap":
-		hold_btn.tooltip_text = Txt.t("ui.board.hold_tap_tip")
-	else:
-		hold_btn.tooltip_text = Txt.t("ui.board.hold_tip", {"n": Game.HOLD_COST})
-	_gold_text(hold_btn, G.held_center)
+	swap_btn.visible = G.mods.get("swap_cell", false)
+	swap_btn.disabled = busy or not G.can_swap()
+	swap_on = swap_on and not swap_btn.disabled
+	swap_btn.text = Txt.t("ui.board.swap_used" if G.swap_used else ("ui.board.swap_on" if swap_on else "ui.board.swap"))
+	swap_btn.tooltip_text = Txt.t("ui.board.swap_used_tip" if G.swap_used else "ui.board.swap_tip")
+	_gold_text(swap_btn, swap_on)
 	favored_box.visible = G.mods.get("favored_sect", false)
 	var fav_locked: bool = G.wave_spins > 0
 	favored_lbl.text = Txt.t("ui.board.favored_locked" if fav_locked else "ui.board.favored")
@@ -1121,9 +1128,22 @@ func _render_board_choices(in_battle: bool) -> void:
 const CUNG_ID := ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]
 
 
-## Bấm vào một cung: chọn/bỏ chọn nó để rút lại (chỉ khi còn lượt và bàn đang yên).
+## Nút Hoán Cung: bật/tắt lượt chọn hai cung (cung đang chọn sẵn được tính là cung thứ nhất).
+func _toggle_swap() -> void:
+	if G == null or rolling or bview.battle != null or not G.can_swap():
+		return
+	swap_on = not swap_on
+	render_play()
+
+
+## Bấm vào một cung: chọn/bỏ chọn nó để rút lại (chỉ khi còn lượt và bàn đang yên). Đang Hoán Cung: bấm cung thứ hai thì đổi chỗ.
 func _select_cell(i: int) -> void:
-	if G == null or rolling or bview.battle != null or not (G.can_reroll(i) or G.can_change_fate(i)):
+	if G == null or rolling or bview.battle != null:
+		return
+	if swap_on and reroll_sel >= 0 and G.can_swap(reroll_sel, i):
+		do_swap(reroll_sel, i)
+		return
+	if not (swap_on or G.can_reroll(i) or G.can_change_fate(i)):
 		return
 	reroll_sel = -1 if reroll_sel == i else i
 	sfx.play("tick", 1.1)
@@ -1143,9 +1163,10 @@ func _render_reroll(in_battle: bool) -> void:
 		for sect in dial.fate_cells[reroll_sel]:
 			targets.append(VK.sect_name(sect))
 		fate_btn.tooltip_text += "\n" + Txt.t("ui.board.fate_targets", {"list": Txt.t("fmt.or").join(targets)})
-	if (not G.can_reroll() and fate_btn.disabled) or in_battle:
+	if (not G.can_reroll() and fate_btn.disabled and not swap_on) or in_battle:
 		reroll_sel = -1
 	dial.sel_cell = reroll_sel
+	dial.swap_cells = range(9).filter(func(i): return G.can_swap(reroll_sel, i)) if swap_on and reroll_sel >= 0 else []
 	var left: int = maxi(0, G.reroll_max() - G.rerolls_used)
 	reroll_btn.disabled = rolling or in_battle or reroll_sel < 0 or not G.can_reroll(reroll_sel)
 	var txt := Txt.t("ui.board.reroll_pick" if reroll_sel < 0 and G.can_reroll() else ("ui.board.reroll_this" if reroll_sel >= 0 else "ui.board.reroll_one"))
@@ -1157,7 +1178,7 @@ func _render_reroll(in_battle: bool) -> void:
 	reroll_btn.tooltip_text = tip + ("\n" + Txt.t("ui.board.reroll_no_tap") if G.mods.get("reroll_no_tap", false) else "")
 
 
-## Chữ vàng cho nút đang bật (giữ trung cung / môn ưu tiên), kể cả khi nút bị tắt.
+## Chữ vàng cho nút đang bật (Hoán Cung / môn ưu tiên), kể cả khi nút bị tắt.
 func _gold_text(b: Button, on: bool) -> void:
 	if on:
 		b.add_theme_color_override("font_color", C_GOLD)
@@ -1270,7 +1291,8 @@ func _fly_to_bag(id: String, origin: Vector2) -> void:
 			fly.draw_circle(trail[i], 7.0 * w, Color(Da.DONG, 0.42 * w * w), true, -1, true)
 		var px := lerpf(62.0, 30.0, smoothstep(0.35, 1.0, pose.k)) * (1.0 + 0.22 * sin(PI * minf(pose.k / 0.35, 1.0)))
 		fly.draw_circle(pose.p, px * 0.62, Color(Da.DONG, 0.22), true, -1, true)
-		fly.draw_texture_rect(tex, Rect2(pose.p - Vector2.ONE * px * 0.5, Vector2.ONE * px), false))
+		var corner: Vector2 = pose.p - Vector2.ONE * px * 0.5
+		fly.draw_texture_rect(tex, Rect2(corner, Vector2.ONE * px), false))
 	var t := fly.create_tween()
 	t.tween_method(func(k: float):
 		var b := inv * icon.get_global_rect().get_center() # phướn có thể đang trượt: lấy lại mỗi khung

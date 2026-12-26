@@ -89,7 +89,7 @@ Các nút phụ nằm ở bốn góc ngoài vòng, chỉ hiện khi đã mở n�
 |---|---|
 | Trên trái | nút "!" (tỉ lệ chiêu mộ) và Tiên Tri |
 | Trên phải | tốc độ quay ×1/×3 |
-| Dưới trái | Định Quẻ |
+| Dưới trái | Hoán Cung |
 | Dưới phải | Chủ Môn |
 
 Thanh linh khí nằm ở mép dưới nút Chiêu mộ như hiện nay. Đang quay thì khoá phướn, nút trong khung và Vào trận.

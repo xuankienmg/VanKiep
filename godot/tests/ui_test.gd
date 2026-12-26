@@ -199,6 +199,11 @@ func _init() -> void:
 	print("== So sánh chỉ số kĩ năng")
 	var stage := preload("res://scripts/ui/ui_stage.gd").new()
 	var pill_icons := {}
+	for id in ["truc_co_dan", "ket_dan_dan", "nguyen_anh_dan"]:
+		check(stage._pill_badge(id) == "breakthrough", "Dấu đột phá " + id)
+	for id in ["cuong_bao_dan", "ho_the_dan", "cuong_bao_dan_thuong", "ho_the_dan_thuong"]:
+		check(stage._pill_badge(id) == "wave_buff", "Dấu buff " + id)
+	check(stage._pill_badge("tay_tuy_dan") == "", "Tẩy Tủy Đan không có dấu buff hay đột phá")
 	for id in PlayUI.Shop.items():
 		if PlayUI.Shop.item(id).kind == "dan":
 			var icon := stage._shop_item_icon(id)
@@ -417,6 +422,10 @@ func _init() -> void:
 	print("== Linh mạch thấp")
 	check(PlayUI.low_veins(6, 22), "6/22 là thấp (< 30%)")
 	check(not PlayUI.low_veins(7, 22), "7/22 chưa thấp")
+
+	print("== Khí vận trên Thái Cực")
+	check([0, 1, 2, 3].map(func(m): return PlayUI.luck_halves(m, 2)) == [0, 1, 2, 2], "Cần 2 lần trượt: mỗi lần sáng một nửa")
+	check(PlayUI.luck_halves(0, 1) == 0 and PlayUI.luck_halves(1, 1) == 2, "Cần 1 lần trượt: sáng cả hai nửa cùng lúc")
 
 	print("== Tỉ lệ chiêu mộ")
 	var gw = Game.new(1)

@@ -23,8 +23,8 @@ var relic_rng := RandomNumberGenerator.new()
 var merch_rng := RandomNumberGenerator.new()
 var offer_ver := 0
 const BAG_MAX := 3
+## Giá làm mới Quầy Đan: cố định, không tăng theo số lần đã làm mới.
 const REFRESH_BASE := 3
-const REFRESH_STEP := 2
 ## Thuế sưu tầm: giá cổ vật × (1 + RELIC_TAX × số cổ vật đang có). 0 = tắt.
 static var RELIC_TAX := 0.15
 
@@ -309,7 +309,7 @@ func _pick_relic(tw: Array, taken: Array, sect_only := false, stream: RandomNumb
 	return by_tier[tier][stream.randi_range(0, by_tier[tier].size() - 1)]
 
 
-## Hàng mới cho đợt mới: rút lại Quầy Đan, giá làm mới về gốc; Thương Nhân rút ở _roll_merch (Task 4).
+## Hàng mới cho đợt mới: rút lại Quầy Đan, trả lại lượt làm mới miễn phí; Thương Nhân rút ở _roll_merch (Task 4).
 func restock() -> void:
 	refreshes = 0
 	bought_this_wave = 0
@@ -360,8 +360,7 @@ func _ensure_pills() -> void:
 func refresh_cost() -> int:
 	if refreshes == 0 and mods.get("first_refresh_free", false):
 		return 0
-	var base := maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0))) + REFRESH_STEP * refreshes
-	return base
+	return maxi(1, REFRESH_BASE + int(mods.get("refresh_base_add", 0)))
 
 
 ## Làm mới Quầy Đan (Thương Nhân không làm mới được).
