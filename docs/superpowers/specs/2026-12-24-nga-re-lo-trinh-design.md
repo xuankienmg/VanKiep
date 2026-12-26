@@ -1,6 +1,6 @@
 # Ngã rẽ lộ trình (bản nhỏ, đợt 1–10)
 
-Ngày: 2026-12-24. Trạng thái: **chờ duyệt đặc tả** (thiết kế đã duyệt trong trao đổi).
+Ngày: 2026-12-24. Trạng thái: **đã làm** (nhánh `feat/nga-re-lo-trinh`), chưa đo cân bằng.
 
 Làm sau: `2026-12-24-bo-ngu-hanh-design.md`. Đặc tả này dùng dạng nhóm yêu sau khi bỏ hành: `[loài, số, pha]`.
 
@@ -74,7 +74,7 @@ Yêu triều 1,0; chưa nhân `wave_scale` và `ENEMY_HP_MULT`. Mỗi ô: máu /
 - `pick_route(id) -> bool`: sai nếu không ở pha `route_pick` hoặc id không có trong `route_offer`, nên nhấn kép không có tác dụng.
 - Thứ tự pha sau khi thắng: `relic_pick` (nếu có) → `route_pick` (nếu có) → `prep`. Một hàm duy nhất quyết định pha kế; `finish_wave`, `choose_relic` và `pick_route` đều gọi nó.
 - Pha `route_pick` tự khoá vào trận, chiêu mộ và mua bán vì các hàm đó đòi `phase == "prep"`. Hợp thành và tán công trong `game.gd` không tự kiểm pha, nên giao diện phải khoá chúng khi `route_pick`, kể cả lúc bảng đang thu lại (như `pick_open` đang làm).
-- Phát thưởng đan trước khi tính `shop.need_pills` và làm mới kệ, để Quầy Đan không bày dư đan vừa được thưởng.
+- Phát thưởng trước khi quyết định pha kế. Quầy Đan giữ luật chung: còn đệ tử Viên Mãn thì vẫn bày đan đột phá họ cần, kể cả khi túi đã có viên vừa được thưởng.
 
 ### `shop.gd`
 - Thêm hàm rút cổ vật thưởng đường theo bậc và số lượng, đặt vào `relic_offer` và tăng `offer_ver`. `roll_relic_offer` của boss giữ nguyên. Nhật ký phân biệt thưởng boss và thưởng đường.
@@ -98,7 +98,7 @@ Các chỗ sau đổi từ `VK.WAVES` sang danh sách của ván:
 
 Bảng chọn dùng khung cuộn lụa và hàng thẻ dọc của `ui_pick._render_pick`. Mỗi thẻ có:
 - tên đường và một câu mô tả;
-- từng đợt: ảnh yêu và số con thật (đã tính yêu triều hiện tại). Số ở các đợt sau có ghi chú "ước tính" vì yêu triều còn đổi;
+- từng đợt một dòng: ảnh yêu và số con thật (đã tính yêu triều hiện tại), tên yêu ở tooltip. Số ở các đợt sau có ghi chú "ước tính" vì yêu triều còn đổi;
 - điểm nguy hiểm, ví dụ "Nhắm đệ tử ít máu", "Tuyệt kĩ hồi chậm";
 - "Thua có thể mất tới N linh mạch", N là số yêu của đợt đông nhất trong chặng;
 - phần thưởng.

@@ -302,7 +302,7 @@ func _adm_unlock_tree() -> String:
 
 
 func _adm_jump(w: int) -> String:
-	var err := _adm_prep()
+	var err := "" if G != null and G.phase == "route_pick" else _adm_prep() # đang ở ngã rẽ cũng nhảy đi được
 	if err != "":
 		return err
 	w = clampi(w, 1, Game.WAVE_COUNT)
@@ -315,6 +315,9 @@ func _adm_jump(w: int) -> String:
 	G.shop.team_sects = G.team_sects()
 	G.shop.merch_wave = -1
 	G.shop.restock()
+	G.offer_route()
+	G.phase = G.next_phase()
+	stage_folded = false # nhảy khỏi ngã rẽ đang thu bảng thì khung phải hiện lại
 	adm_wave.value = w
 	return "Chuyển tới đợt %d." % w
 

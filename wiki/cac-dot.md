@@ -6,6 +6,8 @@ import waves from './data/waves.json'
 
 Một ván có **{{ waves.count }} đợt**. Đợt có boss được đánh dấu ★. Số lượng ghi ở đây là số gốc, chưa tính *yêu triều* (đánh dễ thì đợt sau đông hơn, thua thì bớt). Hệ số máu/công nhân vào chỉ số gốc của yêu. Nhóm ghi "(ra sau)" xuất hiện sau khi nhóm đầu đã ra hết.
 
+Đợt 3–9 thay đổi theo đường bạn chọn ở ngã rẽ (trước đợt 3 và đợt 6); bảng dưới là đợt gốc.
+
 <table>
   <thead><tr><th>Đợt</th><th>Yêu</th><th>Máu ×</th><th>Công ×</th></tr></thead>
   <tbody>

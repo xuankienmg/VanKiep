@@ -6,6 +6,7 @@ const Txt = preload("res://scripts/text.gd")
 const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
+const Routes = preload("res://scripts/routes.gd")
 
 
 ## Thẻ tooltip cổ vật (ui/tip_card.gd): tên, phẩm, hiệu ứng, các cặp cộng hưởng.
@@ -179,11 +180,13 @@ static func road_note(wave: int) -> String:
 ## Các nhóm yêu của đợt: [{type, tone, count, alive, boss, name, phase}] (phase 1 = ra sau khi pha 0 ra hết; tone = màu của loài).
 ## Khi có battle: alive = yêu cùng loại + pha đang sống trên sân + còn chờ xuất hiện (battle.q).
 ## surge = Game.surge (yêu triều cảm ứng); khi có battle thì lấy theo ván của battle.
-static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
+## waves = Game.waves của ván; khi có battle thì lấy theo ván của battle.
+static func wave_groups(wave: int, battle = null, surge := 1.0, waves: Array = VK.WAVES) -> Array:
 	if battle != null:
 		surge = battle.g.surge
+		waves = battle.g.waves
 	var out := []
-	for g in VK.WAVES[wave - 1]:
+	for g in waves[wave - 1]:
 		var n: int = VK.group_count(g, wave, surge)
 		var alive := n
 		if battle != null:
@@ -195,7 +198,7 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 				if sp.type == g[0] and int(sp.phase) == VK.group_phase(g):
 					alive += 1
 		out.append({"type": g[0], "tone": VK.enemy_tone(g[0]), "count": n, "alive": mini(alive, n), "boss": VK.is_boss(g[0]), "name": VK.enemy_name(g[0]), "phase": VK.group_phase(g)})
-	if battle != null: # nhện con Chu Mẫu gọi thêm: không có trong VK.WAVES, count = số đang sống
+	if battle != null: # nhện con Chu Mẫu gọi thêm: không có trong waves, count = số đang sống
 		var called := {}
 		for e in battle.enemies:
 			if e.alive and int(e.get("mom", -1)) >= 0:
@@ -206,6 +209,27 @@ static func wave_groups(wave: int, battle = null, surge := 1.0) -> Array:
 				called[k].alive += 1
 		out.append_array(called.values())
 	return out
+
+
+## Một thẻ đường: {waves: [{wave, groups}], loss, reward}. loss = số yêu của đợt đông nhất (thua mất 1 linh mạch mỗi con).
+static func route_info(g, id: String) -> Dictionary:
+	var leg: Dictionary = Routes.legs()[Routes.leg_of(id)]
+	var ws := Routes.with_route(g.waves, id)
+	var out := {"waves": [], "loss": 0, "reward": route_reward(g, id)}
+	for w in range(int(leg.from), int(leg.to) + 1):
+		var groups := wave_groups(w, null, g.surge, ws)
+		out.waves.append({"wave": w, "groups": groups})
+		out.loss = maxi(out.loss, groups.reduce(func(s, x): return s + int(x.count), 0))
+	return out
+
+
+static func route_reward(g, id: String) -> String:
+	var rw: Dictionary = Routes.route(id).reward
+	if rw.type == "relic":
+		return Txt.t("ui.route.reward_relic", {"n": int(rw.n), "tier": VK.tier_name(int(rw.tier))})
+	if g.trial("pills"):
+		return Txt.t("ui.route.reward_cash", {"n": int(rw.n) * int(Shop.item(rw.item).price)})
+	return Txt.t("ui.route.reward_pill", {"n": int(rw.n), "item": Shop.item_name(rw.item)})
 
 
 ## Nhãn trên cùng "Đợt x/30  ●○○": mỗi chấm là một chương (boss đợt 10/20/30), đầy khi đã hạ boss chương đó.
@@ -490,15 +514,20 @@ static func realm_pips(u) -> Vector2i:
 	return Vector2i(clampi(int(u.pts) - from, 0, need), need)
 
 
-## Còn lựa chọn bắt buộc: Cơ Duyên, thẻ đột phá, giữ/thay bị động, cổ vật sau boss.
+## Còn lựa chọn bắt buộc: Cơ Duyên, thẻ đột phá, giữ/thay bị động, cổ vật sau boss, ngã rẽ.
 static func must_pick(g) -> bool:
-	return not g.encounter.is_empty() or not g.pending_choice_ids().is_empty() or not g.shop.relic_offer.is_empty()
+	return not g.encounter.is_empty() or not g.pending_choice_ids().is_empty() or not g.shop.relic_offer.is_empty() or not g.route_offer.is_empty()
 
 
 ## Nút Vào trận: {text, tip, enabled, fit}. fit = hiện nút phụ Tự sắp xếp.
 static func go_state(g, rolling: bool) -> Dictionary:
 	var out := {"text": Txt.t("ui.go"), "tip": Txt.t("ui.go"), "enabled": false, "fit": false}
 	var over: int = g.over_cap()
+	if g.phase == "route_pick": # nút mở lại bảng chọn khi đang thu
+		out.text = Txt.t("ui.route.open")
+		out.tip = Txt.t("ui.route.open_tip")
+		out.enabled = true
+		return out
 	if must_pick(g):
 		out.text = Txt.t("ui.go_pick")
 		out.tip = Txt.t("ui.go_pick_tip")

@@ -66,7 +66,7 @@ func _process(_d: float) -> bool:
 			check(sfx.streams.has(k), "thiếu âm " + k)
 			if sfx.streams.has(k):
 				check(sfx.streams[k].resource_path.begins_with("res://assets/sfx/"), "âm %s không nạp từ file" % k)
-		check(sfx.get_child_count() == sfx.players.size() + 3, "Sai số player")
+		check(sfx.get_child_count() == sfx.players.size() + sfx.music.size(), "Sai số player")
 		check(sfx.players.size() == 12, "Thiếu player hiệu ứng")
 		check_skill_chimes()
 		check(sfx.music.size() == 3 and sfx.music[sfx.HOME].playing and not sfx.music[sfx.PREP].playing, "Màn chính phải phát nhạc riêng")

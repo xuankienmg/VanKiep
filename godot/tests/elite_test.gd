@@ -438,6 +438,7 @@ func test_waves() -> void:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	Game.STAT_ROLL = false
 	Game.BOON_ON = false
 	Battle.TK_ON = false

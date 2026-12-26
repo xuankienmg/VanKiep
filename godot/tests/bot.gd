@@ -15,6 +15,7 @@ const Relics = preload("res://scripts/relics.gd")
 ## hoà thẻ đầu. Đủ ô buff mà chọn Tăng lực: thay buff cũ nhất.
 static var BOON_PICK := "first"
 static var RAND_SEED := 7
+static var ROUTE_PICK := [0, 0] # chỉ số đường bot chọn ở từng chặng
 static var rng := RandomNumberGenerator.new()
 ## Kiểu công pháp nhóm tuyệt kĩ / nhóm đồng môn (chiến lược synergy).
 const TK_TYPES := ["tk_cast_heal", "tk_charge_on_hurt", "tk_execute", "tk_charge_stacks", "tk_ally_cdr"]
@@ -28,6 +29,7 @@ static func play(s: int, m: Dictionary, do_merge := true, do_shop := true):
 	while G.phase != "end" and guard < 50:
 		guard += 1
 		pick_relic(G)
+		pick_route(G)
 		if do_shop:
 			shop_turn(G)
 			if do_merge: # đan đột phá trước chiêu mộ: người Viên Mãn kẹt lâu hơn đáng giá hơn một lần quay
@@ -266,6 +268,12 @@ static func pick_relic(G) -> void:
 		if delta > 0 or (delta == 0 and G.shop.relics.matches_owned(id) and not G.shop.relics.matches_owned(best)):
 			best = id
 	G.choose_relic(best)
+
+
+## Ngã rẽ: chọn đường theo ROUTE_PICK của chặng.
+static func pick_route(G) -> void:
+	if G.phase == "route_pick":
+		G.pick_route(G.route_offer[ROUTE_PICK[G.Routes.leg_at(G.wave)]])
 
 
 static func merchant_turn(G) -> void:

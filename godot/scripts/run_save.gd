@@ -6,9 +6,10 @@ extends RefCounted
 const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Shop = preload("res://scripts/shop.gd")
+const Routes = preload("res://scripts/routes.gd")
 
 ## Tăng khi đổi ý nghĩa / cấu trúc dữ liệu ván: bản lưu cũ bị bỏ qua.
-const VERSION := 3
+const VERSION := 4
 const RNG_KEY := "__rng"
 
 
@@ -89,8 +90,11 @@ static func _restore(o: Object, vars: Dictionary) -> void:
 			o.set(k, x)
 
 
-## Mọi môn, bị động, tuyệt kĩ, món trong bản lưu còn tồn tại trong dữ liệu game.
+## Mọi đường, môn, bị động, tuyệt kĩ, món trong bản lưu còn tồn tại trong dữ liệu game.
 static func _known(d: Dictionary) -> bool:
+	for id in d.game.get("route_offer", []) + d.game.get("routes_taken", {}).values():
+		if not Routes.has(id):
+			return false
 	for u in d.game.get("units", []):
 		if not VK.SECT.has(u.sect) or not VK.ACTIVES.has(u.tk) or not VK.PASSIVES.has_all(u.skills.keys()):
 			return false

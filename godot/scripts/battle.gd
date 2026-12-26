@@ -202,7 +202,7 @@ func _build_queue() -> void:
 	var idx := 0
 	var p0_end := 0.0
 	for ph in 2:
-		var grps: Array = VK.WAVES[g.wave - 1].filter(func(gr): return VK.group_phase(gr) == ph)
+		var grps: Array = g.waves[g.wave - 1].filter(func(gr): return VK.group_phase(gr) == ph)
 		if grps.is_empty():
 			continue
 		var lead := INF

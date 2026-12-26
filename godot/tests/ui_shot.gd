@@ -193,7 +193,14 @@ func _list_scenes() -> void:
 			main.G.wave = 11
 			main.G.shop.relic_offer = main.Shop.items().keys().filter(func(id): return main.Shop.item(id).get("kind", "") == "co_vat").slice(0, 4)
 			main.G.phase = "relic_pick"],
+		["nga_re", func():
+			main.G.shop.relic_offer = []
+			main.G.wave = 6
+			main.G.offer_route()
+			main.G.phase = main.G.next_phase()],
+		["nga_re_thu", func(): main._toggle_fold()],
 		["battle_10", func():
+			main.G.route_offer = []
 			main.G.shop.relic_offer = []
 			main.G.phase = "prep"
 			team(10)

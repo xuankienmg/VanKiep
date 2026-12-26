@@ -33,6 +33,22 @@ Chốt 2026-12-05 (sau cây truyền thừa v3, luật bị động kế thừa,
 - Cây trống thua sớm: đợt TB ~11, phần lớn ván không qua boss đầu (đợt 10). Nếu chơi thử thấy đầu ván quá gắt, núm đầu tiên nên xét là kinh tế đầu ván hoặc `ENEMY_HP_MULT`, không phải số yêu (số yêu không đổi ở đợt 1).
 - Cây kĩ năng (`data/skill_tree.json`) không sửa trong đợt này.
 
+## Ngã rẽ đợt 3–9 (chưa đo, 2026-12-24)
+
+Mỗi ván đi 1 trong 2 đường ở đợt 3–5 và 1 trong 2 ở đợt 6–9, thắng đợt cuối chặng thì có thưởng. Các tỉ lệ thắng trong tài liệu này đo **trước** khi có ngã rẽ. Khi đo, đặt `Bot.ROUTE_PICK` = `[0, 0]`, `[1, 0]`, `[0, 1]`, `[1, 1]` và so tỉ lệ qua đợt 10, linh mạch còn lại; đối chứng là `Game.ROUTES_ON = false`.
+
+Tổng máu gốc / số yêu, yêu triều 1,0, chưa nhân `wave_scale` và `ENEMY_HP_MULT`:
+
+| Đợt | Hiện tại | Đường thứ nhất | Đường thứ hai |
+|---|---|---|---|
+| 3 | 113 / 8 | Phong Lâm 107 / 8 | Thạch Cốc 112 / 4 |
+| 4 | 148 / 10 | 141 / 12 | 144 / 6 |
+| 5 | 189 / 10 | 172 / 13 | 192 / 7 |
+| 6 | 176 / 13 | Hắc Nha Lĩnh 168 / 14 | U Minh Đàm 172 / 6 |
+| 7 | 336 / 11 | 318 / 22 | 324 / 9 |
+| 8 | 290 / 18 | 288 / 22 | 292 / 7 |
+| 9 | 334 / 22 | 332 / 21 | 345 / 8 |
+
 ## 3. Núm chỉnh
 
 Tất cả là `static var`, nên test và bot đổi được. Giá trị dưới đây là mặc định hiện hành.

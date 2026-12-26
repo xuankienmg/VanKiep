@@ -772,6 +772,7 @@ func test_relic_battle() -> void:
 
 
 func _init() -> void:
+	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
 	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân luôn ghé; tỉ lệ vắng mặt có bài riêng ("Thương nhân vắng mặt")
