@@ -1,9 +1,10 @@
 extends Control
 ## Đột phá trên sân, chỉ hình (không đụng sim). Mốc phá cảnh `peak` khớp âm summon_truc_co / summon_ket_dan.
-## Trúc Cơ: linh khí xoáy về thân, trận ngọc tự vẽ dưới chân → cột sáng + sóng xung kích → sen ngọc hai tầng nở.
-## Kết Đan: linh khí tụ trên đầu thành kim đan, vòng quỹ đạo siết lại → hào quang bùng → đan chìm vào đan điền.
-## Lớp sáng (trận đồ, cột sáng, sóng, hào quang) ở shader realm_reveal.gdshader trên ColorRect cộng sáng `light`;
-## sen, kim đan, đốm linh khí, chữ vẽ ở _draw.
+## Sen ngọc, kim đan và nguyên thần dùng chung cho mọi môn phái.
+const LOTUS = preload("res://assets/fx/realm_lotus.png")
+const ORB = preload("res://assets/fx/realm_orb.png")
+const SPIRIT = preload("res://assets/fx/realm_spirit.png")
+const VIOLET := Color("b289ff")
 signal finished
 
 const VK = preload("res://scripts/data.gd")
@@ -12,11 +13,8 @@ const SHADER = preload("res://assets/fx/shader/realm_reveal.gdshader")
 const F_TITLE = preload("res://assets/fonts/Alegreya-Variable.ttf")
 const F_SUB = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 const JADE := Color("55ffd9")
-const JADE_HOT := Color("dcfff5")
-const JADE_DEEP := Color("0c7a68")
 const GOLD := Color("ffbf37")
 const GOLD_HOT := Color("fff1ad")
-const EMBER := Color("bf5213")
 const BOX := Vector2(640, 560) # khung lớp sáng, đơn vị chuẩn
 const BOX_FOOT := Vector2(320, 450) # chỗ chân đệ tử trong khung
 const DANTIAN := 46.0 # đan điền: độ cao so với chân
@@ -26,10 +24,13 @@ var s := 1.0 # cỡ người theo độ sâu
 var caption: String
 var title: String
 var golden: bool
+var ascended: bool
+var tint: Color
 var age := 0.0
 var peak := 0.55
 var end := 1.95
 var reduced: bool
+var shade := ColorRect.new()
 var light := ColorRect.new()
 var title_font := FontVariation.new()
 
@@ -40,6 +41,10 @@ func _ready() -> void:
 	title_font.base_font = F_TITLE
 	title_font.variation_opentype = {"wght": 700}
 	title_font.spacing_glyph = 2
+	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	shade.mouse_filter = MOUSE_FILTER_IGNORE
+	shade.show_behind_parent = true
+	add_child(shade)
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	light.material = mat
@@ -61,8 +66,10 @@ func begin(u, low_flash: bool) -> void:
 	title = VK.realm_name(u.realm)
 	caption = Txt.t("ui.reveal.realm", {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(u.realm)})
 	golden = u.realm >= 2
-	peak = 0.76 if golden else 0.55
-	end = 2.35 if golden else 1.95
+	ascended = u.realm == 3
+	tint = VIOLET if ascended else (GOLD if golden else JADE)
+	peak = 0.95 if ascended else (0.76 if golden else 0.55)
+	end = 2.85 if ascended else (2.35 if golden else 1.95)
 	reduced = low_flash
 	age = 0.0
 	light.size = BOX * s
@@ -73,8 +80,8 @@ func begin(u, low_flash: bool) -> void:
 	m.set_shader_parameter("s", s)
 	m.set_shader_parameter("peak", peak)
 	m.set_shader_parameter("golden", golden)
-	m.set_shader_parameter("col", GOLD if golden else JADE)
-	m.set_shader_parameter("hot", GOLD_HOT if golden else JADE_HOT)
+	m.set_shader_parameter("col", tint)
+	m.set_shader_parameter("hot", tint.lightened(0.72))
 	m.set_shader_parameter("power", 0.55 if reduced else 1.0)
 	m.set_shader_parameter("flare", 0.0 if reduced else 1.0)
 	_sync()
@@ -93,6 +100,8 @@ func _process(delta: float) -> void:
 
 func _sync() -> void:
 	var m: ShaderMaterial = light.material
+	var dim := smoothstep(0.0, peak, age) * _fade()
+	shade.color = Color(0.02, 0.045, 0.085, dim * (0.19 if reduced else 0.46))
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("fade", _fade())
 	m.set_shader_parameter("core_y", _core_h())
@@ -105,16 +114,13 @@ func _fade() -> float:
 
 ## Độ cao kim đan so với chân: tụ trên đầu, sau phá cảnh chìm xuống đan điền.
 func _core_h() -> float:
+	if ascended:
+		return CROWN + 9.0 + 3.0 * sin(age * 4.0)
 	return lerpf(CROWN, DANTIAN, _ease_in_out(clampf((age - peak - 0.32) / 0.6, 0.0, 1.0)))
 
 
 static func _ease_in_out(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)
-
-
-static func _ease_back(x: float) -> float:
-	var c := 1.9
-	return 1.0 + (c + 1.0) * pow(x - 1.0, 3.0) + c * pow(x - 1.0, 2.0)
 
 
 ## Điểm (đơn vị chuẩn, gốc chân) → toạ độ sân.
@@ -128,7 +134,7 @@ func _halo(p: Vector2, radius: float, color: Color, power: float) -> void:
 
 
 func _draw() -> void:
-	var color := GOLD if golden else JADE
+	var color := tint
 	var charge := smoothstep(0.0, peak, age)
 	var release := smoothstep(peak, peak + 0.8, age)
 	var fade := _fade()
@@ -140,7 +146,7 @@ func _draw() -> void:
 	if golden:
 		_draw_core(charge, release, power)
 	else:
-		_draw_lotus(release, power)
+		_draw_lotus(power)
 	_draw_sparks(color, release, power)
 	_draw_caption(color, fade)
 
@@ -165,80 +171,47 @@ func _draw_inflow(color: Color, charge: float, power: float) -> void:
 		draw_circle(pts[0], 2.2 * s, Color(color.lightened(0.6), a), true, -1, true)
 
 
-## Sen ngọc hai tầng nở dưới chân (cánh 3D chiếu phối cảnh: tầng sau vẽ trước, mờ hơn).
-func _draw_lotus(release: float, power: float) -> void:
-	var bloom := clampf((age - peak) / 0.55, 0.0, 1.0)
-	if bloom <= 0.0:
+## 24 khung, 4 cột. Giữ tâm hoa trong để nhân vật vẫn hiện rõ.
+func _draw_lotus(power: float) -> void:
+	var t := age - peak
+	if t <= 0.0:
 		return
-	var open := _ease_back(bloom)
-	var a_vis := power * smoothstep(0.0, 0.25, bloom)
-	var petals := [] # [độ sâu, điểm, màu]
-	for layer in 2:
-		var count := 9 if layer == 0 else 7
-		var tilt := lerpf(0.1, 1.2 if layer == 0 else 0.72, open)
-		var length := (40.0 if layer == 0 else 30.0) * (0.55 + 0.45 * open)
-		var width := (11.0 if layer == 0 else 9.0)
-		var rot := age * 0.25 + layer * PI / count
-		for i in count:
-			var a := TAU * i / count + rot
-			petals.append(_petal(a, tilt, length, width, 8.0 + layer * 2.0, layer))
-	petals.sort_custom(func(x, y): return x[0] < y[0])
-	_halo(_at(Vector2(0, -6)), 52.0 * s, JADE, a_vis * 0.6)
-	for p in petals:
-		var depth: float = p[0]
-		var shade := 0.55 + 0.45 * clampf(depth * 0.5 + 0.5, 0.0, 1.0)
-		var k := a_vis * shade
-		var cols := PackedColorArray()
-		for c in p[2]:
-			cols.append(Color(c, c.a * k))
-		if not Geometry2D.triangulate_polygon(p[1]).is_empty(): # cánh nhìn nghiêng sát cạnh thì chỉ vẽ viền
-			draw_polygon(p[1], cols)
-		var rim: PackedVector2Array = p[1].duplicate()
-		rim.append(rim[0])
-		draw_polyline(rim, Color(JADE_HOT, 0.75 * k), 1.3 * s, true)
-	# nhuỵ sen: đốm sáng giữa
-	_halo(_at(Vector2(0, -4)), 16.0 * s, JADE_HOT, a_vis * (1.0 - release * 0.5))
+	var frame := mini(int(t * 30.0), 23)
+	var cell := Vector2(384, 256)
+	var src := Rect2(Vector2(frame % 4, floori(frame / 4.0)) * cell, cell)
+	var scale_px := 0.49 * s
+	var dst := Rect2(foot - Vector2(192, 191) * scale_px, cell * scale_px)
+	draw_texture_rect_region(LOTUS, dst, src, Color(Color.WHITE, power * smoothstep(0, 0.15, t)))
 
 
-## Một cánh sen: gốc cách tâm `base_r`, góc quanh trục `a`, nghiêng `tilt` khỏi phương thẳng đứng.
-## Trả [độ sâu (sin a, dương = gần), điểm, màu theo đỉnh].
-func _petal(a: float, tilt: float, length: float, width: float, base_r: float, layer: int) -> Array:
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var steps := 7
-	var side_pts := []
-	for side: float in [1.0, -1.0]:
-		for j in steps + 1:
-			var t := float(j) / steps
-			if side < 0.0:
-				if j == 0 or j == steps: # đỉnh và gốc đã có ở nửa kia
-					continue
-				t = 1.0 - t
-			var half := width * pow(sin(PI * minf(t * 1.05, 1.0)), 0.75) * (1.0 - 0.35 * t)
-			var along := t * length
-			var cup := sin(PI * t) * 3.0 # cánh cong lòng chảo
-			var rr := base_r + along * sin(tilt) - cup * cos(tilt)
-			var hh := along * cos(tilt) + cup * sin(tilt)
-			var w := half * side
-			var x3 := cos(a) * rr - sin(a) * w
-			var z3 := sin(a) * rr + cos(a) * w
-			side_pts.append([Vector2(x3, z3 * 0.32 - hh), t])
-	for sp in side_pts:
-		pts.append(_at(sp[0]))
-		var t: float = sp[1]
-		var c := JADE_DEEP.lerp(JADE, smoothstep(0.0, 0.6, t)).lerp(JADE_HOT, smoothstep(0.6, 1.0, t))
-		c.a = lerpf(0.82, 0.55, t) if layer == 0 else lerpf(0.9, 0.7, t)
-		cols.append(c)
-	return [sin(a) - 0.01 * layer, pts, cols]
+func _draw_spirit(p: Vector2, power: float) -> void:
+	var birth := smoothstep(peak, peak + 0.37, age)
+	if birth <= 0.0:
+		return
+	var radius := s * (14.0 + birth * 24.0)
+	var alpha := birth * power
+	_halo(p, radius * 1.45, VIOLET, alpha * 0.6)
+	for i in 3:
+		var a := age * (1.2 if i != 1 else -1.5) + i * TAU / 3.0
+		var r := radius + i * 2.0 * s
+		draw_arc(p, r, a, a + TAU * 0.84, 64, Color(VIOLET.lightened(0.6), alpha * 0.82), s, true)
+		draw_circle(p + Vector2.from_angle(a) * r, 1.9 * s, Color(Color.WHITE, alpha))
+	var half := Vector2.ONE * radius * 1.13
+	draw_texture_rect(SPIRIT, Rect2(p - half, half * 2.0), false, Color(Color.WHITE, alpha))
 
 
 ## Kim đan: lõi lửa vàng, vòng quỹ đạo nghiêng siết lại khi tụ, sau phá cảnh chìm xuống đan điền rồi tan vào thân.
 func _draw_core(charge: float, release: float, power: float) -> void:
 	var h := _core_h()
 	var p := _at(Vector2(0, -h))
-	var sink := clampf((age - peak - 0.32) / 0.6, 0.0, 1.0)
-	var r := (3.0 + 12.0 * charge) * (1.0 - 0.45 * sink) * s
+	var sink := 0.0 if ascended else clampf((age - peak - 0.32) / 0.6, 0.0, 1.0)
+	var r := (3.0 + 15.0 * charge) * (1.0 - 0.45 * sink) * s
 	var vis := power * (1.0 - smoothstep(0.75, 1.0, sink) * 0.85)
+	if ascended:
+		_draw_spirit(p, power)
+		vis *= 1.0 - smoothstep(peak, peak + 0.24, age)
+		if vis <= 0.0:
+			return
 	_halo(p, (60.0 - 18.0 * sink) * s, GOLD, vis * charge)
 	# vòng quỹ đạo: 3 elip nghiêng, nửa sau mờ, đầu sao chổi sáng
 	var orbit := (78.0 - 44.0 * charge + 16.0 * release) * (1.0 - 0.5 * sink) * s
@@ -258,13 +231,11 @@ func _draw_core(charge: float, release: float, power: float) -> void:
 			var t := spin - k * 0.12
 			var q := Vector2(cos(t) * orbit, sin(t) * orbit * 0.34).rotated(rot)
 			draw_circle(p + q, (3.2 - k * 0.5) * s, Color(GOLD_HOT, ring_a * (1.0 - k * 0.18)), true, -1, true)
-	# lõi đan
-	draw_circle(p, r + 1.5 * s, Color(EMBER, vis), true, -1, true)
-	for i in range(8, 0, -1):
-		var k := i / 8.0
-		draw_circle(p - Vector2(1.5, 2.0) * s * (1.0 - k), r * k, Color(GOLD.lerp(Color.WHITE, (1.0 - k) * 0.85), vis), true, -1, true)
-	draw_arc(p, r + 1.0 * s, 0, TAU, 48, Color(GOLD_HOT, vis), 1.6 * s, true)
-	draw_arc(p, r * 0.62, PI * 1.05, PI * 1.55, 12, Color(Color.WHITE, vis * 0.9), 1.4 * s, true) # ánh bóng
+	# Vân vàng chuyển động, mỗi khung 101 px.
+	var frame := mini(int(age * 18.0), 35)
+	var src := Rect2(Vector2(frame % 6, floori(frame / 6.0)) * 101.0, Vector2.ONE * 101.0)
+	var half := Vector2.ONE * r * 1.1
+	draw_texture_rect_region(ORB, Rect2(p - half, half * 2.0), src, Color(Color.WHITE, vis))
 	if sink >= 1.0: # đan nhập đan điền: quầng loé ở bụng
 		var land := clampf((age - peak - 0.92) / 0.4, 0.0, 1.0)
 		_halo(_at(Vector2(0, -DANTIAN)), (20.0 + 46.0 * land) * s, GOLD_HOT, power * (1.0 - land))
@@ -300,14 +271,16 @@ func _draw_sparks(color: Color, release: float, power: float) -> void:
 		draw_line(q - Vector2(arm * 0.6, 0), q + Vector2(arm * 0.6, 0), c, 1.2 * s, true)
 
 
-## Tên cảnh giới trên đầu đệ tử: dải mực mờ, chữ lớn + dòng phụ, hai nét vạch vươn ra hai bên có hạt thoi.
+## Tên cảnh giới dưới chân hoặc trên đầu đệ tử: dải mực mờ, chữ lớn + dòng phụ, hai nét vạch vươn ra hai bên có hạt thoi.
 func _draw_caption(color: Color, fade: float) -> void:
 	var k := smoothstep(peak - 0.1, peak + 0.35, age)
 	var a := k * fade
 	if a <= 0.0:
 		return
 	var cx := clampf(foot.x, 230.0, size.x - 230.0)
-	var y := foot.y - (CROWN + 64.0) * s - 8.0 * k
+	var y := foot.y + 55.0 * s
+	if y + 42.0 > size.y:
+		y = maxf(42.0, foot.y - (CROWN + 86.0) * s)
 	var band_w := 230.0
 	var band := PackedVector2Array([Vector2(cx - band_w, y - 40), Vector2(cx, y - 40), Vector2(cx + band_w, y - 40),
 		Vector2(cx + band_w, y + 30), Vector2(cx, y + 30), Vector2(cx - band_w, y + 30)])

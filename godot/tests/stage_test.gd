@@ -19,6 +19,7 @@ func check(cond: bool, name: String) -> void:
 
 func _initialize() -> void:
 	preload("res://scripts/game.gd").STARTER_UNIT = true
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân chắc chắn ghé
 	main = load("res://main.tscn").instantiate()
 	main.meta = Meta.new("") # không đụng hồ sơ người chơi
 	root.add_child(main)
@@ -45,6 +46,10 @@ func price_btn(i: int) -> Button:
 
 func slot(id: String) -> Dictionary:
 	return {"id": id, "sect": "", "sold": false, "free": false}
+
+
+var swapped := false
+var n_units := 0
 
 
 func _process(_d: float) -> bool:
@@ -83,6 +88,7 @@ func _process(_d: float) -> bool:
 			main.render_play()
 		26:
 			check(main.stage_tab == "shop" and main.shop_view == "merch", "Thương nhân ghé thì tự mở kệ")
+			check(main.bview.banner_t > 0.0 and main.bview.banner_text == main.Txt.t("ui.shop.merchant_here"), "Thương nhân ghé thì có băng chữ trên sân")
 			check(main.shop_list.get_child_count() == G.shop.merch.size(), "Kệ thương nhân đủ hàng")
 			check(not main.overlay.visible, "Thương nhân không còn là bảng che màn")
 			click(main.shop_head.get_child(main.shop_head.get_child_count() - 1))
@@ -111,8 +117,30 @@ func _process(_d: float) -> bool:
 			click(main.stage_btns.shop)
 		34:
 			check(main.stage_tab == "recruit", "Đang quay bấm phướn không đổi mục")
+			main.start_run()
+			check(not main.rolling and not main.spin_btn.disabled and not main.dial.spinning, "Mở ván mới giữa lúc quay thì bàn mở khoá")
+			main.G.stones = 99
+			main.do_spin()
+			check(main.rolling, "Ván mới quay được ngay")
 			main.sfx.quick_spin = true
-	if f > 34 and f < 5000 and not main.rolling and main.overlay != null:
+	if f > 34 and f < 5000 and not main.rolling and main.overlay != null and not swapped: # Hoán Cung bằng chuột
+		swapped = true
+		f = 35
+		G.encounter = {}
+		G.mods.swap_cell = true
+		G.rerolls_used = G.reroll_max() # hết Cải vận vẫn chọn được cung để đổi
+		G.grid = ["the", "the", "kiem", "loi", "dan", "the", "tap", "kiem", "loi"]
+		G.hits = []
+		main.render_play()
+		n_units = G.units.size()
+		click(main.swap_btn)
+		check(main.swap_on, "Bấm Hoán Cung thì vào lượt chọn hai ô")
+		click(main.cells[2].pc)
+		check(main.dial.sel_cell == 2 and main.dial.swap_cells == [1, 4, 5], "Chọn ô thứ nhất thì sáng các ô liền nhau đổi được")
+		click(main.cells[5].pc)
+		check(main.rolling and G.swap_used and G.units.size() > n_units and not main.swap_on, "Bấm ô thứ hai thì đổi chỗ, thành hàng nhận đệ tử")
+		check(main.swap_btn.disabled, "Dùng rồi thì khoá nút tới đợt sau")
+	elif f > 34 and f < 5000 and not main.rolling and main.overlay != null:
 		f = 5000 # quay xong (thời gian tuỳ kết quả)
 		check(not main.stage_btns.shop.disabled, "Quay xong thì mở khoá phướn")
 		G.units = G.units.slice(0, 1)

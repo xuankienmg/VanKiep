@@ -453,3 +453,15 @@ Bảy đợt còn lại lệch từ −2% đến +5%. Máu gần như giữ nguy
 ### Bỏ ngũ hành (2026-12-24, chưa đo)
 
 Bỏ hệ số khắc ×1,3 / ×0,8 ở cả hai chiều. Hiệu ứng dựa vào khắc chế đổi thành: Công Pháp Tinh Thông +2% sát thương cả đội, Phần Thiên nổ ở mỗi yêu thứ 4 bị hạ, Phá Thế Châu +12% (cặp cộng hưởng +8%) lên yêu trên 80% máu, Tứ Môn Trận và Thái Cực Đồ cần đủ 4 môn, Thiên Phú cho đệ tử đầu ít nhất Nội môn, Hoành Chuyển không ra Tạp khí, Tẩy Tủy rút lại chỉ số bẩm sinh. Số đo ở các mốc trước không còn so trực tiếp được; **chưa chạy `balance.gd`**.
+
+### Thương nhân có thể vắng mặt (2026-12-24, chưa đo)
+
+`Shop.MERCHANT_SKIP` = 0,3: ở mỗi đợt chia hết 3, thương nhân có 30% không ghé (trung bình 7/10 lần mỗi ván). Ít cơ hội mua cổ vật hơn nên dự kiến khó hơn; cần đo lại `balance.gd`.
+
+### Dọn nhanh thì yêu sau ra sớm (2026-12-26, chưa đo)
+
+`Battle.RUSH_GAP` = 0,5: sân sạch yêu mà còn yêu chờ thì dời cả hàng đợi lên, bầy kế ra sau 0,5 giây (boss chừa 1,5 giây); < 0 = tắt. Đo mẫu một ván mỗi mức: trước khi sửa, đội mạnh có 5–7 giây trống sân ở đợt 8 / 12, đội yếu 0 giây. Chỉ đội dọn nhanh gặp mật độ yêu cao hơn, dự kiến cây đầy khó lên nhẹ; cần đo lại `balance.gd`.
+
+### Tăng máu gốc yêu +20% (2026-12-26, chưa đo)
+
+Máu gốc mọi loài trong `VK.ENEMY` (cả boss) × 1,2, làm tròn 0,5: Yêu lang 16 → 19, Phong hồ 13 → 15,5, Thạch quy 32 → 38,5, Chu Mẫu 130 → 156, U Minh Lộc 100 → 120, Lang Vương 160 → 192, Hồ Vương 220 → 264, Huyền Quy 360 → 432… `ENEMY_HP_MULT` giữ ×4,0, tức tương đương khoảng ×4,8 theo máu gốc cũ. Dự kiến cả cây trống lẫn cây đầy đều khó hơn; cần đo lại `balance.gd`.

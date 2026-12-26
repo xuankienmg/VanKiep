@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_pick.gd"
 ## Dock dưới màn chơi: đệ tử đang chọn, thẻ đội, khung yêu và nút Vào trận / tốc độ;
-## kèm hai cuộn mở trong khung phải: Hồ sơ đệ tử và Thống kê (`side`).
+## kèm ba cuộn mở trong khung phải: Hồ sơ đệ tử, Thống kê và chú thích Thế trận (`side`).
 ## Một tầng của giao diện main.gd (ui_stage → ui_dock → ui_play).
 
 const WHO_W := 496.0 # vùng đệ tử đang chọn
@@ -26,6 +26,8 @@ var foe_note: Label # kết quả đợt, hiện thay nút tốc độ khi trậ
 var char_body: VBoxContainer
 var char_scroll: ScrollContainer
 var stats_btn: Button
+var forms_btn: Button
+var forms_list: VBoxContainer
 var stats_chips: HBoxContainer
 
 
@@ -121,9 +123,9 @@ func _build_end() -> void:
 	speed_box.add_child(skb)
 
 
-## Hai cuộn thêm trong khung phải: Hồ sơ đệ tử, Thống kê.
+## Ba cuộn thêm trong khung phải: Hồ sơ đệ tử, Thống kê, Thế trận.
 func _build_side() -> void:
-	for k in ["char", "stats"]:
+	for k in ["char", "stats", "forms"]:
 		var pane := Control.new()
 		pane.size = Vector2(PANE_W, STAGE_SIZE.y)
 		pane.mouse_filter = MOUSE_FILTER_IGNORE
@@ -150,6 +152,25 @@ func _build_side() -> void:
 	stats_list.add_theme_constant_override("separation", 3)
 	stats_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	ssc.add_child(stats_list)
+	# Thế trận
+	var fv := _sheet(stage_panes["forms"], Txt.t("ui.forms.title"))
+	var fh: HBoxContainer = fv.get_child(0)
+	var gap := Control.new()
+	gap.size_flags_horizontal = SIZE_EXPAND_FILL
+	fh.add_child(gap)
+	fh.add_child(_silk_btn(Txt.t("ui.stage.close"), _toggle_side.bind("forms"), false, 16))
+	var fsc := ScrollContainer.new()
+	fsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fsc.size_flags_vertical = SIZE_EXPAND_FILL
+	fv.add_child(fsc)
+	forms_list = VBoxContainer.new()
+	forms_list.add_theme_constant_override("separation", 10)
+	forms_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	var fm := MarginContainer.new() # chừa chỗ cho thanh cuộn
+	fm.add_theme_constant_override("margin_right", 14)
+	fm.size_flags_horizontal = SIZE_EXPAND_FILL
+	fsc.add_child(fm)
+	fm.add_child(forms_list)
 
 
 # ================= ĐẶT CHỖ =================
@@ -195,10 +216,12 @@ func _render_dock() -> void:
 		_render_profile()
 	if side == "stats":
 		_render_stats()
+	if side == "forms":
+		_render_forms()
 
 
 # ================= HỒ SƠ / THỐNG KÊ TRONG KHUNG PHẢI =================
-## Mở hoặc đóng một cuộn thêm ("char" | "stats"). Trong trận khung phải trượt vào để xem rồi trượt ra.
+## Mở hoặc đóng một cuộn thêm ("char" | "stats" | "forms"). Trong trận khung phải trượt vào để xem rồi trượt ra.
 func _toggle_side(k: String) -> void:
 	if G == null or rolling:
 		return
@@ -219,6 +242,8 @@ func _sync_side() -> void:
 		_render_profile()
 	elif side == "stats":
 		_render_stats()
+	elif side == "forms":
+		_render_forms()
 
 
 ## Bấm thẻ hoặc người trên sân: chuẩn bị thì chọn / bỏ chọn; trong trận thì mở Hồ sơ (chỉ đọc).
@@ -273,6 +298,7 @@ func _render_char() -> void:
 		_render_guide()
 		return
 	_medallion(u)
+	_dismiss_btn(u)
 	var x := INFO.position.x
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
@@ -281,13 +307,13 @@ func _render_char() -> void:
 	head.mouse_filter = MOUSE_FILTER_IGNORE
 	char_box.add_child(head)
 	var uq := int(u.get("q", 0))
-	var who := _ink(VK.sect_name(u.sect), 23, Color.WHITE, true, true)
+	var who := _ink(("✦ " if u.get("shiny", false) else "") + VK.sect_name(u.sect), 23, Color.WHITE, true, true)
 	head.add_child(who)
-	var qn := _quality_label(uq, 13)
+	var qn := _quality_label(uq, 13, VK.unit_quality(u))
 	qn.size_flags_vertical = SIZE_SHRINK_CENTER
 	qn.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if uq > 0:
-		qn.tooltip_text = PlayUI.quality_bonus_text(uq)
+		qn.tooltip_text = PlayUI.quality_bonus_text(uq) + ("\n" + PlayUI.shiny_text() if u.get("shiny", false) else "")
 		qn.mouse_filter = MOUSE_FILTER_STOP
 	head.add_child(qn)
 	var more := _silk_btn(Txt.t("ui.char.profile"), _toggle_side.bind("char"), false, 14)
@@ -400,7 +426,7 @@ func _medallion(u) -> void:
 			c.draw_texture_rect(tre, Rect2(28, 28, 134, 134), false, Color(1, 1, 1, 0.5))
 		c.draw_arc(o, 87, 0, TAU, 64, Color(Color("a9843f"), 0.55), 1.0, true))
 	var t := TextureRect.new()
-	t.texture = VK.tex(VK.SECT[u.sect].portrait)
+	t.texture = VK.portrait_texture(u)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	t.mouse_filter = MOUSE_FILTER_IGNORE
@@ -408,6 +434,52 @@ func _medallion(u) -> void:
 	t.size = Vector2(210, 236)
 	t.material = _fade_mat()
 	char_box.add_child(t)
+
+
+## Nút Giải tán ở chân cửa tròn (chỉ lúc chuẩn bị, không có bảng bắt buộc đang mở).
+func _dismiss_btn(u) -> void:
+	if bview.battle != null or pick_open:
+		return
+	var b := _drop_btn(u, 14)
+	for st in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = b.get_theme_stylebox(st)
+		sb.content_margin_top = 1
+		sb.content_margin_bottom = 1
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+	char_box.add_child(b)
+	var fit := func():
+		b.size = b.get_combined_minimum_size()
+		b.position = Vector2(99.0 - b.size.x / 2.0, 186.0 - b.size.y)
+	b.minimum_size_changed.connect(fit) # chữ hỏi lại dài ngắn khác nhau: luôn canh giữa
+	fit.call()
+
+
+const DROP_ASK := 3.0 # giây chờ bấm lần hai
+
+
+## Nút Giải tán đệ tử u: bấm lần đầu thì hỏi lại (nền đỏ), bấm lần nữa trong DROP_ASK giây mới giải tán; quá giờ hoặc vẽ lại dock thì thôi.
+func _drop_btn(u, px: int) -> Button:
+	var n := int(G.discard_gain(u))
+	var b := _silk_btn(Txt.t("ui.char.discard", {"n": n}), func(): pass, false, px)
+	var paint := func(asking: bool):
+		b.set_meta("asking", asking)
+		b.text = Txt.t("ui.char.discard_ask" if asking else "ui.char.discard", {"n": n})
+		for st in ["normal", "hover", "pressed"]:
+			var sb: StyleBoxFlat = b.get_theme_stylebox(st)
+			sb.bg_color = SON_CHU.lightened(0.12 if st == "hover" else 0.0) if asking else (Color.WHITE if st == "hover" else Color("e3e8d5"))
+		for col in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(col, Color.WHITE if asking else SON_CHU)
+	paint.call(false)
+	b.pressed.connect(func():
+		if b.get_meta("asking"):
+			_discard_sel()
+			return
+		paint.call(true)
+		var tw := b.create_tween() # gắn với nút: nút bị bỏ thì tự dừng
+		tw.tween_interval(DROP_ASK)
+		tw.tween_callback(paint.bind(false)))
+	return b
 
 
 static var _fade: ShaderMaterial
@@ -508,17 +580,15 @@ func _render_profile() -> void:
 	var nr := HBoxContainer.new()
 	nr.add_theme_constant_override("separation", 8)
 	v.add_child(nr)
-	var who := _ink(VK.sect_name(u.sect), 26, Da.INK, true, true)
+	var who := _ink(("✦ " if u.get("shiny", false) else "") + VK.sect_name(u.sect), 26, Da.INK, true, true)
 	nr.add_child(who)
 	var q := int(u.get("q", 0))
-	nr.add_child(_ink(VK.quality_name(q), 17, MUC2 if q == 0 else VK.QUALITY[q].color.darkened(0.45), true))
+	nr.add_child(_ink(VK.unit_quality(u), 17, MUC2 if q == 0 else VK.QUALITY[q].color.darkened(0.45), true))
 	v.add_child(_ink("%s, %s" % [Game.realm_name(u), Txt.t("ui.unit.pts", {"n": int(u.pts)})], 17, MUC2))
 	var edit: bool = not in_battle and not pick_open # đang có bảng bắt buộc: chỉ xem
 	if edit:
-		var drop := _silk_btn(Txt.t("ui.char.discard", {"n": int(G.discard_gain(u))}), _discard_sel, false, 16)
+		var drop := _drop_btn(u, 16)
 		drop.size_flags_vertical = SIZE_SHRINK_BEGIN
-		drop.add_theme_color_override("font_color", SON_CHU)
-		drop.add_theme_color_override("font_hover_color", SON_CHU)
 		head.add_child(drop)
 	var shut := _silk_btn(Txt.t("ui.stage.close"), _toggle_side.bind("char"), false, 16)
 	shut.size_flags_vertical = SIZE_SHRINK_BEGIN
@@ -699,7 +769,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 	glow.mouse_filter = MOUSE_FILTER_IGNORE
 	clip.add_child(full(glow))
 	var t := TextureRect.new()
-	t.texture = VK.tex(VK.SECT[u.sect].portrait)
+	t.texture = VK.portrait_texture(u)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = MOUSE_FILTER_IGNORE
@@ -732,7 +802,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 		ex.offset_right = -5
 		ex.offset_top = 5
 		bands.append({"text": Txt.t("ui.roster.extra_tip", {"n": int(G.unit_cap())}), "col": Color("f0826f")})
-	var nm := _ink(VK.sect_name(u.sect), 16 if roster_cols >= 7 and not fight else 17, VK.QUALITY[uq].color.lightened(0.25) if uq > 0 else Color.WHITE, true, true)
+	var nm := _ink(("✦ " if u.get("shiny", false) else "") + VK.sect_name(u.sect), 16 if roster_cols >= 7 and not fight else 17, VK.QUALITY[uq].color.lightened(0.25) if uq > 0 else Color.WHITE, true, true)
 	_card_line(pc, nm, 66.0 if fight else (31.0 if small else 35.0))
 	var card := {"pc": pc, "hp": null, "cd": null, "dmg": null, "bands": bands}
 	if fight:
@@ -959,7 +1029,7 @@ func _discard_sel() -> void:
 		return
 	var uid: int = u.id
 	bview.summon_fx.show_unit(uid)
-	act(func(): G.tan_cong(uid))
+	_act_gain(func(): G.tan_cong(uid))
 
 
 ## Icon chỉ số trong panel Nhân vật: [ký tự, màu] — sáng, đọc rõ trên nền giấy tối.
@@ -986,8 +1056,8 @@ const QUALITY_FX_ARGS := [
 
 
 # Nhãn tên phẩm chất có hiệu ứng chữ (RichTextLabel đã cài hiệu ứng `qfx`).
-func _quality_label(q: int, fs := 12) -> RichTextLabel:
-	var r := rich(_quality_bb(q), fs)
+func _quality_label(q: int, fs := 12, label := "") -> RichTextLabel:
+	var r := rich(_quality_bb(q, label), fs)
 	r.install_effect(QUALITY_FX.new())
 	if q >= 3:
 		r.clip_contents = false # đốm/sao được tràn ra ngoài khung chữ
@@ -997,15 +1067,16 @@ func _quality_label(q: int, fs := 12) -> RichTextLabel:
 	return r
 
 
-func _quality_bb(q: int) -> String:
+func _quality_bb(q: int, label := "") -> String:
 	var col: Color = VK.QUALITY[q].color
 	var c := col.to_html(false)
-	var nm: String = VK.quality_name(q)
+	var nm: String = VK.quality_name(q) if label.is_empty() else label
+	var length := nm.length()
 	if q <= 0:
 		return "[color=#%s]%s[/color]" % [c, nm]
 	if q >= 3:
 		nm = "[b]%s[/b]" % nm
-	var txt := "[qfx %s len=%d][color=#%s]%s[/color][/qfx]" % [QUALITY_FX_ARGS[q], VK.quality_name(q).length(), c, nm]
+	var txt := "[qfx %s len=%d][color=#%s]%s[/color][/qfx]" % [QUALITY_FX_ARGS[q], length, c, nm]
 	if q >= 2: # viền sáng màu phẩm, độ đục do `glow` trong qfx làm thở
 		txt = "[outline_size=%d][outline_color=#%s]%s[/outline_color][/outline_size]" % [4 if q >= 3 else 3, col.lightened(0.15).to_html(false), txt]
 	return txt
@@ -1092,7 +1163,7 @@ func _skill_entries(u) -> Array:
 	for id in PlayUI.passive_order(u):
 		var own: bool = Passives.stat_active(u, id)
 		var evolved: bool = u.get("evolved", "") == id
-		var summary := Passives.summary(id, Passives.eff_lv(u, id), own, evolved)
+		var summary := Passives.summary(id, Passives.eff_lv(u, id), own, evolved, u)
 		var star := Txt.t("ui.skill.evolved")
 		var from := String(id).get_slice(".", 0) # nguồn: công pháp chung, môn mình, hay kế thừa từ môn khác
 		var src: String
@@ -1180,6 +1251,67 @@ func _preview_on_hover(c: Control, e: Dictionary, beside: bool) -> void:
 # ================= THỐNG KÊ =================
 ## Sát thương mỗi đệ tử (thanh màu môn, dài theo người cao nhất), Đợt này / Cả ván.
 ## Trong trận: Đợt này = trận đang đánh; Cả ván = dmg_run + trận đang đánh (chưa finish_wave).
+## Chú thích thế trận: [ô hình (cột, hàng; yêu ở bên phải), môn của từng ô ("" = môn nào cũng được)].
+const FORM_SHAPE := {
+	"line": [[Vector2(0, 1), Vector2(1, 1), Vector2(2, 1)], ["", "", ""]],
+	"triangle": [[Vector2(0.3, 2), Vector2(1, 0.2), Vector2(1.7, 2)], ["", "", ""]],
+	"square": [[Vector2(0.3, 0.2), Vector2(1.7, 0.2), Vector2(1.7, 1.8), Vector2(0.3, 1.8)], ["", "", "", ""]],
+	"four_sects": [[Vector2(0, 0.4), Vector2(0.8, 1.7), Vector2(1.3, 0.2), Vector2(2, 1.5)], ["kiem", "the", "loi", "dan"]],
+	"heart": [[Vector2(1, 1), Vector2(0, 1), Vector2(1, 0), Vector2(2, 1), Vector2(1, 2)], ["", "", "", "", ""]],
+	"wind": [[Vector2(0.4, 1), Vector2(1.6, 1)], ["loi", "the"]],
+	"swords": [[Vector2(0.4, 0.4), Vector2(1.4, 1), Vector2(0.4, 1.7)], ["kiem", "kiem", "kiem"]]}
+
+
+func _render_forms() -> void:
+	if forms_list == null or G == null:
+		return
+	clear(forms_list)
+	var F := preload("res://scripts/formations.gd")
+	var on := F.effects(G.on_field(), G.mods, G.heir_id, G.formation_focus)
+	for key in FORM_SHAPE:
+		var open: bool = G.mods.get("line", false) and G.mods.get(key, false)
+		var node: Dictionary = meta.tree.nodes.filter(func(n): return n.get("effects", []).any(func(e): return e.get("key", "") == key))[0]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		row.set_meta("form", key)
+		forms_list.add_child(row)
+		var pic := Control.new()
+		pic.custom_minimum_size = Vector2(104, 78)
+		pic.size_flags_vertical = SIZE_SHRINK_BEGIN
+		pic.draw.connect(_draw_form.bind(pic, key))
+		row.add_child(pic)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		v.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(v)
+		var h := HBoxContainer.new()
+		v.add_child(h)
+		var nm := _ink(F.title(key), 19, Da.INK, true, true)
+		nm.size_flags_horizontal = SIZE_EXPAND_FILL
+		h.add_child(nm)
+		h.add_child(_ink(Txt.t("ui.forms.on" if on.has(key) else ("ui.forms.off" if open else "ui.forms.locked")), 15, Color("1f7a52") if on.has(key) else MUC2, on.has(key)))
+		var how := rich(silk_bb(Meta.node_desc(node)), 15)
+		how.add_theme_color_override("default_color", MUC)
+		v.add_child(how)
+		if on.has(key): # số thật, đã gồm Bát Quái / Chân Truyền / Đại Đạo
+			v.add_child(_ink(on[key], 16, Color("1f7a52"), true))
+		if not open:
+			row.modulate.a = 0.72
+
+
+## Hình cách đứng: chấm = đệ tử (tô màu môn nếu trận đòi môn), mũi tên = phía yêu tới.
+func _draw_form(c: Control, key: String) -> void:
+	c.draw_style_box(box(Color(Da.INK, 0.08), Color(Da.INK, 0.25), 1, 6, 0), Rect2(Vector2.ZERO, c.size))
+	var spec: Array = FORM_SHAPE[key]
+	for i in spec[0].size():
+		var p := Vector2(16, 15) + Vector2(spec[0][i].x * 29.0, spec[0][i].y * 24.0)
+		var sect: String = spec[1][i]
+		var core: bool = key == "heart" and i == 0 # người được hưởng
+		c.draw_circle(p, 8.0, Da.INK, true, -1.0, true)
+		c.draw_circle(p, 6.0, VK.TONE[VK.sect_tone(sect)] if sect != "" else (Da.DONG if core else Da.SILK), true, -1.0, true)
+	c.draw_colored_polygon(PackedVector2Array([Vector2(97, 34), Vector2(97, 44), Vector2(90, 39)]), Color(Da.SON, 0.85))
+
+
 func _render_stats() -> void:
 	if stats_list == null or G == null:
 		return
@@ -1211,7 +1343,7 @@ func _render_stats() -> void:
 		row.add_theme_constant_override("separation", 10)
 		stats_list.add_child(row)
 		row.add_child(portrait(u, 34))
-		var nm := _ink(VK.sect_name(u.sect), 17, Da.INK, true)
+		var nm := _ink(("✦ " if u.get("shiny", false) else "") + VK.sect_name(u.sect), 17, Da.INK, true)
 		nm.custom_minimum_size.x = 84
 		row.add_child(nm)
 		_fit_label(nm, 84.0, 17)

@@ -77,6 +77,27 @@ func _init() -> void:
 		sim.add_num(foe, 5.0, "", Color.WHITE)
 		var got: Array = sim.fx.map(func(x): return x.text)
 		check(got == (["20", "5"] if boss else ["25"]), "Gộp số %s: %s" % ["boss" if boss else "yêu thường", got])
+	# thường + chí mạng của một mục tiêu gộp làm một; mục tiêu khác thì số riêng; số cũ nhường chỗ số mới
+	var foe_a := {"is_unit": false, "boss": false, "ord": 1, "pos": 3.0, "row": 1.0, "max_hp": 100.0}
+	var foe_b := {"is_unit": false, "boss": false, "ord": 2, "pos": 3.1, "row": 1.0, "max_hp": 100.0}
+	sim.fx.clear()
+	sim.add_num(foe_a, 10.0, "", Color.WHITE)
+	sim.add_num(foe_a, 30.0, "crit", Color.RED)
+	sim.add_num(foe_b, 7.0, "", Color.WHITE)
+	check(sim.fx.size() == 2 and sim.fx[0].text == "40" and sim.fx[0].kind == "crit" and sim.fx[1].text == "7", "Mỗi mục tiêu một số, gộp cả chí mạng")
+	view._text_boxes.clear()
+	view._num_bar = {view._rkey(foe_a): Rect2(400, 200, 50, 4), view._rkey(foe_b): Rect2(415, 216, 50, 4)}
+	for x in sim.fx:
+		view._place_num(x, Vector2(40, 19), Vector2.ZERO)
+	check(not view._text_boxes[0].grow_individual(0, -5, 0, -5).intersects(view._text_boxes[1]), "Hai mục tiêu sát nhau: số không đè nhau")
+	check(range(2).all(func(i): return view._text_boxes[i].grow(12).intersects(sim.fx[i].bar)), "Số luôn kề thanh máu của mục tiêu")
+	view._num_bar = {view._rkey(foe_a): Rect2(500, 200, 50, 4)}
+	view._text_boxes.clear()
+	view._place_num(sim.fx[0], Vector2(40, 19), Vector2.ZERO)
+	check(view._text_boxes[0].grow(12).intersects(Rect2(500, 200, 50, 4)), "Mục tiêu chạy thì số đi theo")
+	sim.fx[0].life = 0.4
+	sim.add_num(foe_a, 5.0, "", Color.WHITE)
+	check(sim.fx[0].get("old", false) and sim.fx[-1].text == "5", "Số cũ tắt, bật số mới")
 	var layer := SkillVfx.new()
 	layer.view = view
 	for x in [2.0, 2.2, 5.0]:

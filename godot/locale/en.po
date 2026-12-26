@@ -845,9 +845,9 @@ msgstr "Each recruit has a 30% chance to show a golden star cell. The first line
 msgid "tree.tc.co_duyen"
 msgstr "On a successful recruit, 20% chance to choose 1 of 2 skills for the highest-quality disciple just gained."
 
-#. Cây truyền thừa · Định Quẻ
+#. Cây truyền thừa · Hoán Cung
 msgid "tree.tc.giu_cot"
-msgstr "You can hold the center cell for the next recruit. That recruit costs 5 more spirit stones."
+msgstr "Once per wave, swap 2 adjacent cells on the recruit board for free. If they form a line, you recruit at once."
 
 #. Cây truyền thừa · Thương Lộ
 msgid "tree.pt.lam_moi_re"
@@ -2749,7 +2749,7 @@ msgstr "Lucky Encounter"
 
 #. Tên · Nút cây
 msgid "name.node.tc.giu_cot"
-msgstr "Fixed Hexagram"
+msgstr "Palace Swap"
 
 #. Tên · Nút cây
 msgid "name.node.pt.lam_moi_re"
@@ -3284,6 +3284,12 @@ msgid "ui.bag.all"
 msgstr "All {n}"
 
 #. Túi trữ vật
+msgid "ui.pill.breakthrough"
+msgstr "Ascension"
+
+msgid "ui.pill.wave_buff"
+msgstr "Buff"
+
 msgid "ui.bag.dan"
 msgstr "Pills {n}/{max}"
 
@@ -3424,12 +3430,12 @@ msgid "ui.board.cell.se"
 msgstr "Southeast"
 
 #. Bàn chiêu mộ
-msgid "ui.board.holding"
-msgstr "✓ Holding center"
+msgid "ui.board.swap_on"
+msgstr "Pick 2 adjacent cells"
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold"
-msgstr "Hold center +{n}"
+msgid "ui.board.swap"
+msgstr "Palace Swap"
 
 #. Bàn chiêu mộ
 msgid "ui.board.favored"
@@ -3491,6 +3497,14 @@ msgstr "Reroll: click a cell on the ring, then this button, to redraw only that 
 msgid "ui.board.odds_head"
 msgstr "Chance per cell"
 
+#. Bàn chiêu mộ · Khí vận (rê chuột vào trung cung)
+msgid "ui.board.luck_tip"
+msgstr "Fortune {n}/{need}: each missed recruit lights the Taiji. When both halves glow, the next recruit is guaranteed."
+
+#. Bàn chiêu mộ · Khí vận (rê chuột vào trung cung)
+msgid "ui.board.luck_full"
+msgstr "Fortune full: the next recruit is guaranteed."
+
 #. Bàn chiêu mộ
 msgid "ui.board.odds_hit"
 msgstr "≥1 line per recruit: ~{pct}%\n(combos and Fortune not included)"
@@ -3540,16 +3554,16 @@ msgid "ui.board.preview_tip"
 msgstr "Foresight: see which class the center cell of the next recruit will be"
 
 #. Bàn chiêu mộ
-msgid "ui.board.holding_tip"
-msgstr "Fixed Hexagram — holding: the center cell stays {sect} for the next recruit ({n} spirit stones added to the cost). Click again to release."
+msgid "ui.board.swap_used"
+msgstr "Palace Swap · used"
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold_tap_tip"
-msgstr "Fixed Hexagram: the center is Impure Qi (a blank) and cannot be held."
+msgid "ui.board.swap_used_tip"
+msgstr "Palace Swap: already used this wave. Available again next wave."
 
 #. Bàn chiêu mộ
-msgid "ui.board.hold_tip"
-msgstr "Fixed Hexagram: click to keep the center cell's class for the next recruit (+{n} spirit stones). The other cells are redrawn as usual."
+msgid "ui.board.swap_tip"
+msgstr "Palace Swap: click this button, then 2 adjacent cells to swap them (free, once per wave). The center is adjacent to all 8 cells around it. If they form a line, you recruit at once."
 
 #. Bàn chiêu mộ
 msgid "ui.board.pick_sect"
@@ -3562,10 +3576,6 @@ msgstr "Defy Fate · Choose a green-rimmed cell and spend 1 spirit force to redr
 #. Bàn chiêu mộ
 msgid "ui.board.reroll_left"
 msgstr "Reroll ({n})"
-
-#. Bàn chiêu mộ
-msgid "ui.board.spin_hold"
-msgstr "Fixed Hexagram · {cost}"
 
 #. Thẻ Tăng lực · Tác dụng
 msgid "ui.buff.lv"
@@ -3742,6 +3752,10 @@ msgstr "Character"
 #. Panel Nhân vật
 msgid "ui.char.discard"
 msgstr "Dismiss +{n} ◆"
+
+#. Panel Nhân vật
+msgid "ui.char.discard_ask"
+msgstr "Sure? +{n} ◆"
 
 #. Panel Nhân vật
 msgid "ui.char.heir_tip"
@@ -3951,6 +3965,9 @@ msgstr "Press Recruit to gain disciples"
 msgid "ui.field.pos"
 msgstr "position {n}"
 
+msgid "ui.field.swap"
+msgstr "swap places"
+
 #. Chữ trên sân
 msgid "ui.field.over_cap"
 msgstr "Over the limit of {n}/{max} disciples — merge or dismiss before battle"
@@ -3958,6 +3975,50 @@ msgstr "Over the limit of {n}/{max} disciples — merge or dismiss before battle
 #. Chữ trên sân
 msgid "ui.field.merged"
 msgstr "Merged! {sect} {realm}"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.title"
+msgstr "Formations"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.on"
+msgstr "Active"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.off"
+msgstr "Not met"
+
+#. Bảng chú thích thế trận
+msgid "ui.forms.locked"
+msgstr "Unlock in Sect Legacy"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.line"
+msgstr "3 in a row gain +{n}% attack speed"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.triangle"
+msgstr "3 members take {n}% less damage"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.square"
+msgstr "4 members gain a shield of {n}% max HP"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.four_sects"
+msgstr "Whole team deals +{n}% damage"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.heart"
+msgstr "The middle member takes {n}% less damage"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.wind"
+msgstr "Thunder Adept attacks slow by {n}% more"
+
+#. Băng báo thế trận kích hoạt · hiệu quả
+msgid "ui.formation.swords"
+msgstr "Sword qi every 4s for {n}% attack"
 
 #. Việc nút Tự sắp xếp sẽ làm
 msgid "ui.fit.merge"
@@ -4098,6 +4159,9 @@ msgstr "English"
 #. Bảng tuỳ chỉnh
 msgid "ui.options.music"
 msgstr "Music"
+
+msgid "ui.options.music_credit"
+msgstr "Music: PeriTune (CC BY 4.0)"
 
 #. Bảng tuỳ chỉnh
 msgid "ui.options.battle"
@@ -4549,7 +4613,7 @@ msgstr "Not on the shelf · {list}\nRefresh or wait for the next wave."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub"
-msgstr "The merchant leaves after this wave and returns on wave {next}."
+msgstr "The merchant leaves after this wave and may return on wave {next}."
 
 #. Phường Thị
 msgid "ui.shop.merchant_sub_last"
@@ -4607,9 +4671,13 @@ msgstr "Pill Counter"
 msgid "ui.shop.merchant"
 msgstr "Merchant"
 
+#. Phường Thị · băng chữ trên sân khi thương nhân ghé
+msgid "ui.shop.merchant_here"
+msgstr "The Mysterious Merchant\nhas arrived!"
+
 #. Phường Thị
 msgid "ui.shop.merchant_next"
-msgstr "The Mysterious Merchant returns on wave {n}."
+msgstr "The Mysterious Merchant may visit on wave {n}."
 
 #. Phường Thị
 msgid "ui.shop.pin_tip"
@@ -5034,6 +5102,10 @@ msgstr "Defy Fate · Hit!"
 #. Nhật ký
 msgid "log.fate_miss"
 msgstr "Defy Fate · Miss."
+
+#. Nhật ký
+msgid "log.swap_miss"
+msgstr "Palace Swap: no line formed."
 
 #. Nhật ký
 msgid "log.recruit"
@@ -5524,8 +5596,8 @@ msgid "stat.flag.preview_col"
 msgstr "Preview the center cell"
 
 #. Tóm tắt cây
-msgid "stat.flag.hold_col"
-msgstr "Hold the center cell"
+msgid "stat.flag.swap_cell"
+msgstr "Swap 2 board cells"
 
 #. Tóm tắt cây
 msgid "stat.flag.first_refresh_free"
@@ -5946,3 +6018,15 @@ msgstr "Passives {n}/{max}"
 
 msgid "ui.skill.from"
 msgstr "Inherited from {sect}"
+
+msgid "ui.unit.shiny"
+msgstr "Above Prodigy · HP, attack and healing +8% · Passive and active power +15% · Star Rush +{n}% attack speed"
+
+msgid "quality.peerless"
+msgstr "Peerless Prodigy"
+
+msgid "ui.reveal.fortune"
+msgstr "CHILD OF DESTINY"
+
+msgid "ui.board.fortune"
+msgstr "Recruited {sect} · {quality}"

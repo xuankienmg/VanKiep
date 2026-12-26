@@ -47,12 +47,23 @@ func count_fx(b, text: String) -> int:
 ## Bất biến vị trí: không yêu nào giật lùi về phía cổng quá (bước đi + KEEP_GAP_STEP + SEP_STEP) trong một bước.
 ## Kịch bản lỗi cũ: đội 6 người có Thể tu cận chiến đuổi tới sát mép phải (pos > 10 − gap boss) → keep_gap lật hướng,
 ## boss bị đẩy xuyên cả hàng đệ tử ra sau lưng (tới 5 ô mỗi bước). Seed 500/504/507 từng tái hiện lỗi ở cả 3 boss.
+## Mọi cặp đệ tử cách nhau đủ khoảng (nhân k) theo bề ngang hoặc chiều sâu.
+func spaced(g, k := 1.0) -> bool:
+	for a in g.units:
+		for b in g.units:
+			if a.id < b.id and absf(a.pos - b.pos) < Game.GAP_POS * k - 0.01 and absf(a.row - b.row) < Game.GAP_ROW * k - 0.01:
+				return false
+	return true
+
+
 func test_enemy_no_jump() -> void:
 	print("== Vị trí yêu không nhảy")
 	var worst := 0.0
 	var worst_txt := ""
 	var edge_seen := false
 	var sects := ["the", "dan", "kiem", "loi", "the", "the", "dan"]
+	var line: float = Battle.ADVANCE_MAX
+	Battle.ADVANCE_MAX = 10.0 # tắt vạch tiến quân để dựng lại đúng kịch bản lỗi (đệ tử áp sát mép phải)
 	for sd in [0, 4, 7]:
 		for w in [10, 20, 23, 30]:
 			var g = Game.new(500 + sd)
@@ -87,8 +98,99 @@ func test_enemy_no_jump() -> void:
 							worst = over
 							worst_txt = "seed %d đợt %d t=%.1f %s %.2f → %.2f" % [500 + sd, w, b.t, e.type, last[k], e.pos]
 					last[k] = e.pos
+	Battle.ADVANCE_MAX = line
 	check(edge_seen, "Vị trí yêu: kịch bản có đệ tử áp sát mép phải (điều kiện gây lỗi cũ)")
 	check(worst <= 0.0, "Vị trí yêu: không giật lùi quá bước đi + trần đẩy mỗi bước" + ("" if worst_txt == "" else " (" + worst_txt + ")"))
+
+
+## Đầu trận đệ tử chờ ở vạch Battle.ADVANCE_MAX; chỉ vượt khi yêu bắn xa đã đứng bắn; đứng sâu quá thì lùi về.
+func _check_advance() -> void:
+	print("== Vạch tiến quân")
+	var make := func(wave: int):
+		var g = Game.new(7)
+		g.wave = wave
+		for i in 4:
+			var u = g.make_unit(["the", "kiem", "the", "kiem"][i])
+			u.pos = 5.0 - i
+			u.row = [1.0, 0.4, 1.6, 1.0][i]
+			g.units.append(u)
+		var b = Battle.new(g)
+		for u in b.units:
+			u.hp = 1e9
+			u.max_hp = 1e9
+		return b
+	var edge: float = Battle.ADVANCE_MAX + Battle.SEP
+	for w in [1, 8, 10, 20, 30]:
+		var b = make.call(w)
+		var deep := 0.0
+		var met := false
+		while not met and b.t < 20.0:
+			b.step()
+			for u in b.units:
+				deep = maxf(deep, float(u.pos))
+			met = b.enemies.any(func(e): return b.units.any(func(u): return b.dist(e, u) <= float(e.range) + 0.01))
+		check(met and deep <= edge, "Đợt %d: tới lúc giáp mặt không ai quá vạch (sâu nhất %.2f)" % [w, deep])
+	# yêu bắn xa đứng ngoài tầm cận chiến: vẫn đuổi tới đánh được, xong thì lùi về vạch
+	var far = make.call(1)
+	far.q = [{"t": 0.0, "type": "chu_mau", "row": 1.0, "i": 0}]
+	far.enemies.clear()
+	var hp := 0.0
+	for i in 300:
+		far.step()
+		if far.enemies.size() > 0 and hp == 0.0:
+			hp = far.enemies[0].hp
+	check(hp > 0.0 and far.dmg_by.size() > 0, "Đội cận chiến không kẹt trước yêu bắn xa")
+	var back = make.call(1)
+	back.q = [{"t": 0.0, "type": "ngoc_quy", "row": 1.0, "i": 0}]
+	back.units[0].pos = 8.0
+	back.units[0].row = 0.0
+	back.units[0].range = 0.1
+	for i in 6:
+		back.step()
+	check(back.units[0].pos < 8.0, "Đứng sâu quá vạch, yêu còn xa thì lùi về")
+
+
+## Dọn sạch sân thì bầy kế ra sớm (Battle.RUSH_GAP), giữ thứ tự và khoảng cách; còn yêu sống thì đúng lịch cũ.
+func _check_rush() -> void:
+	print("== Dọn nhanh, yêu sau ra sớm")
+	var make := func(wave: int):
+		var g = Game.new(7)
+		g.wave = wave
+		return Battle.new(g)
+	var kill := func(b):
+		for e in b.enemies:
+			e.hp = 0.0
+			e.alive = false
+	var b = make.call(8)
+	b.step()
+	var plan: Array = b.q.map(func(s): return float(s.t))
+	b._rush_queue()
+	check(b.q.map(func(s): return float(s.t)) == plan, "Còn yêu trên sân: lịch ra không đổi")
+	kill.call(b)
+	b.t = 0.1
+	b._rush_queue()
+	var moved: Array = b.q.map(func(s): return float(s.t))
+	check(is_equal_approx(moved[0], 0.1 + Battle.RUSH_GAP), "Sân sạch: bầy kế ra sau RUSH_GAP giây")
+	check(range(plan.size()).all(func(i): return is_equal_approx(plan[i] - moved[i], plan[0] - moved[0])), "Cả hàng đợi dời đều")
+	b.t = 0.2
+	b._rush_queue()
+	check(is_equal_approx(float(b.q[0].t), moved[0]), "Đang chờ bầy kế: không dời thêm")
+	var bb = make.call(10)
+	bb.step()
+	kill.call(bb)
+	bb.q = bb.q.filter(func(s): return VK.is_boss(s.type))
+	bb.q[0].t = 9.0
+	bb._rush_queue()
+	check(is_equal_approx(float(bb.q[0].t), bb.t + Battle.RUSH_BOSS), "Boss ra sớm vẫn chừa RUSH_BOSS giây báo trước")
+	var gap: float = Battle.RUSH_GAP
+	Battle.RUSH_GAP = -1.0
+	var off = make.call(8)
+	off.step()
+	kill.call(off)
+	plan = off.q.map(func(s): return float(s.t))
+	off._rush_queue()
+	check(off.q.map(func(s): return float(s.t)) == plan, "RUSH_GAP < 0: tắt")
+	Battle.RUSH_GAP = gap
 
 
 ## Thứ tự ra yêu theo vai trò (VK.enemy_role + Battle.ROLE_DELAY): tường khiên mở màn, yêu nhanh / boss ập vào sau,
@@ -672,8 +774,11 @@ func test_relic_battle() -> void:
 func _init() -> void:
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../output"))
+	preload("res://scripts/shop.gd").MERCHANT_SKIP = 0.0 # thương nhân luôn ghé; tỉ lệ vắng mặt có bài riêng ("Thương nhân vắng mặt")
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn; chỉ số bẩm sinh có bài riêng (sim_test test_chi_so_bam_sinh)
 	Game.BOON_ON = false # luật hợp thành / đột phá cũ; thẻ đột phá (Boon) có bài riêng trong active_test.gd
+	_check_rush()
+	_check_advance()
 	test_relics()
 	test_thay_ngu_hanh()
 	print("== Khởi đầu")
@@ -717,6 +822,35 @@ func _init() -> void:
 		g.units.append(x)
 		g.place(x.id, 1.0 + (i % 4), 0 if i < 4 else 2)
 	check(g.on_field().size() == 10, "Sân đặt được cả khi vượt giới hạn đệ tử")
+
+	print("== Xếp quân không che hình nhau")
+	var xq_gd = Game.new(7)
+	xq_gd.units.clear()
+	var xq_da = xq_gd.make_unit("kiem")
+	var xq_db = xq_gd.make_unit("loi")
+	xq_gd.units.append_array([xq_da, xq_db])
+	xq_gd.place(xq_da.id, 3.0, 1.0)
+	xq_gd.place(xq_db.id, 1.0, 1.0)
+	var xq_ds: Dictionary = xq_gd.drop_spot(xq_db.id, 2.4, 1.0)
+	check(xq_ds.swap == -1 and is_equal_approx(xq_ds.pos, 3.0 - Game.GAP_POS) and is_equal_approx(xq_ds.row, 1.0) and is_equal_approx(xq_db.pos, 1.0), "Thả sát bên: dịch ngang ra vừa đủ, xem trước không đổi trạng thái")
+	xq_gd.place(xq_db.id, 3.1, 0.4)
+	check(is_equal_approx(xq_db.pos, 3.1) and is_equal_approx(xq_db.row, 1.0 - Game.GAP_ROW) and is_equal_approx(xq_da.pos, 3.0), "Đứng được ngay sau lưng người khác, không đổi chỗ")
+	xq_gd.place(xq_db.id, 3.3, 1.2)
+	check(is_equal_approx(xq_db.pos, 3.0) and is_equal_approx(xq_db.row, 1.0) and is_equal_approx(xq_da.pos, 3.1), "Thả trúng chân người khác: đứng đúng chỗ người đó")
+	var xq_dr := RandomNumberGenerator.new()
+	xq_dr.seed = 5
+	while xq_gd.units.size() < Game.MAX_UNITS_CAP:
+		xq_gd.recruit("dan")
+	var xq_all_ok := true
+	var same_spot := true
+	for i in 400:
+		var xq_du = xq_gd.units[xq_dr.randi() % xq_gd.units.size()]
+		var xq_sp: Dictionary = xq_gd.drop_spot(xq_du.id, xq_dr.randf_range(0.0, 5.5), xq_dr.randf_range(0.0, 2.0))
+		xq_gd.place(xq_du.id, xq_sp.pos, xq_sp.row)
+		same_spot = same_spot and is_equal_approx(xq_du.pos, xq_sp.pos) and is_equal_approx(xq_du.row, xq_sp.row)
+		xq_all_ok = xq_all_ok and spaced(xq_gd, 0.6)
+	check(xq_all_ok, "Kéo ngẫu nhiên 400 lần với đội đầy: không ai đứng đè lên ai")
+	check(same_spot, "Chỗ đứng thật luôn trùng dấu xem trước")
 
 	print("== Giới hạn đệ tử")
 	check(g.unit_cap() == Game.MAX_UNITS_BASE and g.over_cap() == 10 - Game.MAX_UNITS_BASE, "Đợt 1: giới hạn = MAX_UNITS_BASE, đếm đúng số dư")
@@ -783,11 +917,13 @@ func _init() -> void:
 	var rc1 = gr.recruit("kiem")
 	check(gr.units.size() == n0 + 1 and is_equal_approx(rc1.pos, 2.0) and is_equal_approx(rc1.row, 1.0), "Đệ tử mới ra sân ngay ở chỗ trống đầu tiên (2,0; độ sâu 1,0)")
 	var rc2 = gr.recruit("loi")
-	check(is_equal_approx(rc2.pos, 2.0) and is_equal_approx(rc2.row, 0.4), "Người kế tiếp đứng cạnh theo độ sâu (2,0; 0,4)")
-	for i in 3:
+	check(is_equal_approx(rc2.pos, 2.0) and is_equal_approx(rc2.row, 0.0), "Người kế tiếp đứng cạnh theo độ sâu (2,0; 0,0)")
+	gr.recruit("dan")
+	var rc4 = gr.recruit("the")
+	check(is_equal_approx(rc4.pos, 1.0) and is_equal_approx(rc4.row, 1.0), "Hết chỗ thoáng ở 2,0 thì lùi về 1,0")
+	while gr.units.size() < 12:
 		gr.recruit("dan")
-	var rc6 = gr.recruit("the")
-	check(is_equal_approx(rc6.pos, 1.5) and is_equal_approx(rc6.row, 1.0), "Hết 5 độ sâu ở 2,0 thì lùi về 1,5")
+	check(spaced(gr), "12 đệ tử chiêu mộ liên tiếp không che hình nhau")
 	check(gr.units.all(func(u): return u.pos >= 0.0), "Không còn ai ngoài sân (bỏ Tàng Kinh Các)")
 	var gfull = Game.new(32)
 	for i in 60:
@@ -815,7 +951,7 @@ func _init() -> void:
 	var a1p: float = a1.pos
 	var a1r: float = a1.row
 	gp.place(nb.id, a1p, a1r)
-	check(is_equal_approx(nb.pos, a1p) and is_equal_approx(nb.row, a1r) and is_equal_approx(a1.pos, 2.0) and is_equal_approx(a1.row, 0.4), "Thả người mới đè lên người cũ: người mới đứng đúng chỗ, người cũ dời sang chỗ trống (2,0; 0,4)")
+	check(is_equal_approx(nb.pos, a1p) and is_equal_approx(nb.row, a1r) and is_equal_approx(a1.pos, 2.0) and is_equal_approx(a1.row, 0.0), "Thả người mới đè lên người cũ: người mới đứng đúng chỗ, người cũ dời sang chỗ trống (2,0; 0,0)")
 	var gsw = Game.new(37)
 	var sw1 = gsw.recruit("kiem")
 	var sw2 = gsw.recruit("loi")
@@ -868,6 +1004,7 @@ func _init() -> void:
 	var y1 = g.make_unit("dan")
 	var y2 = g.make_unit("dan")
 	g.units.append_array([y1, y2])
+	g.units = [y1, y2]
 	g.place(y1.id, 3.0, 2)
 	g.place(y2.id, 3.0, 1)
 	check(y1.row == 2 and y2.row == 1 and y1.pos == y2.pos, "Hai hàng khác nhau đứng cùng vị trí được")
@@ -1173,9 +1310,9 @@ func _init() -> void:
 	sr.refresh(gr2)
 	var c2: int = sr.refresh_cost()
 	sr.refresh(gr2)
-	check(c1 == 3 and c2 == 5 and sr.refresh_cost() == 7 and gr2.stones == 92, "Làm mới 3 → 5 → 7")
+	check(c1 == 3 and c2 == 3 and sr.refresh_cost() == 3 and gr2.stones == 94, "Giá làm mới giữ 3, không tăng theo lần")
 	sr.restock()
-	check(sr.refresh_cost() == 3, "Sang đợt mới giá làm mới về 3")
+	check(sr.refresh_cost() == 3, "Sang đợt mới giá làm mới vẫn 3")
 	# Thương nhân: chỉ ở đợt chia hết MERCHANT_EVERY
 	var smw = Shop.new(9)
 	smw.wave = 2
@@ -1202,6 +1339,38 @@ func _init() -> void:
 	var keep_merch := JSON.stringify(smw.merch)
 	smw.restock()
 	check(JSON.stringify(smw.merch) == keep_merch, "Đánh lại cùng đợt: kệ thương nhân giữ nguyên")
+	# Thương nhân vắng mặt: MERCHANT_SKIP ở đợt lẽ ra ghé
+	Shop.MERCHANT_SKIP = 0.3
+	var came := 0
+	var stable := true
+	var off_wave := false
+	for sd in 100:
+		var sk = Shop.new(sd)
+		for w in range(1, Game.WAVE_COUNT + 1):
+			sk.wave = w
+			sk.restock()
+			var here: bool = not sk.merch.is_empty()
+			off_wave = off_wave or (here and not Shop.is_merchant_wave(w))
+			came += int(here)
+			sk.restock() # đánh lại cùng đợt
+			stable = stable and here == not sk.merch.is_empty()
+	check(came > 620 and came < 780, "Thương nhân vắng khoảng 30%% số lần (ghé %d/1000)" % came)
+	check(stable, "Đánh lại cùng đợt: thương nhân vắng vẫn vắng, có vẫn có")
+	check(not off_wave, "Thương nhân chỉ ghé ở đợt chia hết MERCHANT_EVERY")
+	Shop.MERCHANT_SKIP = 0.0
+	var skh = Shop.new(9, {"shop_hold": true})
+	skh.wave = Shop.MERCHANT_EVERY
+	skh.restock()
+	var skh_id: String = skh.merch[2].id
+	skh.toggle_hold(2)
+	Shop.MERCHANT_SKIP = 1.0
+	skh.wave = Shop.MERCHANT_EVERY * 2
+	skh.restock()
+	check(skh.merch.is_empty() and skh.merch_keep.get("id", "") == skh_id, "Thương nhân vắng: món Ký Gửi chờ tiếp")
+	Shop.MERCHANT_SKIP = 0.0
+	skh.wave = Shop.MERCHANT_EVERY * 3
+	skh.restock()
+	check(skh.merch[0].id == skh_id, "Thương nhân ghé lại: trả món Ký Gửi")
 	var sx = Shop.new(9)
 	sx.grant("kiem_y_phu")
 	var never := true
@@ -1868,7 +2037,7 @@ func _init() -> void:
 		print("  cây đầy (%d nút) — tỷ lệ thắng: %s" % [full.owned.size(), wins2 / 200.0])
 
 	print("== Rút lại 1 cung (1 lần mỗi đợt)")
-	var spirit_game = Game.new(42, {"tu_linh": true, "preview_col": true, "hold_col": true})
+	var spirit_game = Game.new(42, {"tu_linh": true, "preview_col": true, "swap_cell": true})
 	spirit_game.stones = 9999
 	var misses := 0
 	for attempt in 80:
@@ -1888,15 +2057,6 @@ func _init() -> void:
 	spirit_game.spin()
 	check(spirit_game.steps[0].hits.has(1) and spirit_game.steps[0].grid[4] == forecast, "Tụ Linh chắc trúng hàng giữa, đúng Tiên Tri")
 	check(spirit_game.spirit == 0 and spirit_game.paid_spins == paid_before and spirit_game.stones >= 0, "Tụ Linh dùng được khi hết đá, không đẩy giá")
-	spirit_game.spirit = Game.SPIRIT_MAX
-	spirit_game.grid[4] = spirit_game.sects[0]
-	spirit_game.stones = 0
-	check(spirit_game.toggle_hold_center() and spirit_game.spin_cost() == Game.HOLD_COST, "Tụ Linh vẫn thu phí Định Quẻ")
-	spirit_game.spin()
-	check(spirit_game.spirit_ready(), "Thiếu phụ phí không mất Tụ Linh")
-	spirit_game.stones = Game.HOLD_COST
-	spirit_game.spin()
-	check(spirit_game.steps[0].grid[4] == spirit_game.sects[0] and spirit_game.paid_spins == paid_before and not spirit_game.spirit_ready(), "Giữ trung cung, chỉ dùng Tụ Linh một lần")
 	var saw_omen := false
 	var saw_encounter := false
 	for event_seed in range(1, 101):
@@ -2214,7 +2374,7 @@ func test_tree_effects() -> void:
 		"f": [{"type": "board.weight", "symbol": "tap", "add": -3}],
 		"g": [{"type": "board.respin", "add": 1}],
 		"h": [{"type": "board.respin", "add": 1}],
-		"i": [{"type": "rule.flag", "flag": "hold_col"}],
+		"i": [{"type": "rule.flag", "flag": "swap_cell"}],
 		"j": [{"type": "passive.unlock", "passive": "the.thiet_son"}],
 		"k": [{"type": "econ.interest", "per": 20, "max": 3}],
 		"l": [{"type": "shop.rarity", "rarity": "hiem", "add": 1}],
@@ -2230,7 +2390,7 @@ func test_tree_effects() -> void:
 	check(m.all_stats == {"hp_pct": 5.0}, "stat.all")
 	check(m.tap_weight == -6, "Trần Tạp khí −6 (3 nút −3 → −6)")
 	check(m.respin_add == 1, "Trần xoay lại: tổng tối đa 2 lượt/đợt")
-	check(m.hold_col == true and m.preview_col == false, "Cờ mới thành khoá bool")
+	check(m.swap_cell == true and m.preview_col == false, "Cờ mới thành khoá bool")
 	check(m.passives_unlocked == ["the.thiet_son"], "passive.unlock")
 	check(m.interest == {"per": 20, "max": 3}, "econ.interest")
 	check(m.rarity_add == {"hiem": 1}, "shop.rarity")
@@ -2397,7 +2557,7 @@ func test_tree_shop() -> void:
 	check(sh.refresh_cost() == 0, "Tân Hoá: lần làm mới đầu miễn phí")
 	g.stones = 99
 	sh.refresh(g)
-	check(sh.refresh_cost() == Shop.REFRESH_BASE - 1 + Shop.REFRESH_STEP, "Thương Lộ: giá làm mới −1")
+	check(sh.refresh_cost() == Shop.REFRESH_BASE - 1, "Thương Lộ: giá làm mới −1")
 	var i0: int = 0
 	var base_price: int = int(Shop.item(sh.slots[i0].id).price)
 	check(sh.price(i0) == maxi(1, base_price - 2), "Khách Quen: món đầu −2")
@@ -2521,7 +2681,7 @@ func test_tree_board_choice() -> void:
 	print("== Cây v3: lựa chọn trên bàn chiêu mộ")
 	# không cờ: bàn y hệt bản cũ (rng không đổi)
 	var a = Game.new(51)
-	var b = Game.new(51, {"preview_col": true, "hold_col": true, "favored_sect": true, "reroll_no_tap": true})
+	var b = Game.new(51, {"preview_col": true, "swap_cell": true, "favored_sect": true, "reroll_no_tap": true})
 	a.stones = 99
 	b.stones = 99
 	a.spin()
@@ -2533,60 +2693,47 @@ func test_tree_board_choice() -> void:
 		b.spin()
 		same = same and a.steps[0].grid == b.steps[0].grid and a.units.size() == b.units.size()
 	check(same, "Có cờ nhưng không dùng: 12 lần chiêu mộ vẫn trùng luồng rng")
-	# Tiên Tri: thấy trước trung cung (kể cả khi đang giữ trung cung, Khí vận)
-	var p = Game.new(52, {"preview_col": true, "hold_col": true})
+	# Tiên Tri: thấy trước trung cung (kể cả khi vừa Hoán Cung, Khí vận)
+	var p = Game.new(52, {"preview_col": true, "swap_cell": true})
 	p.stones = 9999
 	var ok := true
 	var saw_qi := false
-	var saw_hold := false
 	for i in 15:
-		if i % 3 == 2 and p.toggle_hold_center():
-			saw_hold = true
+		if i == 2:
+			p.swap_cells(0, 1)
 		var pv: String = p.preview_center()
 		var will_qi: bool = p.miss >= p.qi_need()
 		p.spin()
 		saw_qi = saw_qi or will_qi
 		ok = ok and pv == p.steps[0].grid[Game.CENTER]
 	check(ok, "Tiên Tri: trung cung xem trước trùng trung cung của lần chiêu mộ thật (15 lần)")
-	check(saw_hold, "Tiên Tri: có lần xem trước khi đang giữ trung cung")
 	print("  (Khí vận trong 15 lần: %s)" % str(saw_qi))
 	check(Game.new(52).preview_center() == "", "Không có nút: không xem trước")
-	# Định Quẻ: giữ trung cung
-	var h = Game.new(53, {"hold_col": true})
-	check(not h.toggle_hold_center(), "Chưa có bàn thì chưa giữ được")
-	h.stones = 999
-	h.spin()
-	var hold_ok := true
-	var cost_ok := true
-	var held_n := 0
-	var tap_block := true
-	for i in 30:
-		if held_n >= 10:
-			break
-		var before: String = h.grid[Game.CENTER]
-		if before == "tap": # Tạp khí ở trung cung: không cho giữ, quay tiếp
-			tap_block = tap_block and not h.toggle_hold_center() and not h.held_center
-			h.spin()
-			continue
-		held_n += 1
-		var c0: int = h.spin_cost()
-		cost_ok = h.toggle_hold_center() and h.held_center and cost_ok
-		cost_ok = cost_ok and h.spin_cost() == c0 + Game.HOLD_COST
-		h.spin()
-		hold_ok = hold_ok and h.steps[0].grid[Game.CENTER] == before and not h.held_center
-	check(cost_ok, "Giá +5 khi giữ trung cung")
-	check(hold_ok and held_n == 10, "Trung cung giữ nguyên ở bàn mới (10 lần, cả khi Khí vận) và quay xong thì bỏ giữ")
-	check(tap_block, "Trung cung là Tạp khí thì không giữ được")
-	var h2 = Game.new(53, {"hold_col": true})
-	h2.stones = 99
-	h2.spin()
-	h2.toggle_hold_center()
-	h2.toggle_hold_center()
-	check(not h2.held_center, "Bấm lần nữa thì bỏ giữ")
+	# Hoán Cung: đổi chỗ hai cung liền nhau
+	check(Game.cells_adjacent(0, 1) and Game.cells_adjacent(3, 0) and Game.cells_adjacent(4, 8) and not Game.cells_adjacent(0, 2) and not Game.cells_adjacent(1, 3) and not Game.cells_adjacent(4, 4), "Hoán Cung: liền nhau = kề trên vòng ngoài hoặc với trung cung")
+	var h = Game.new(53, {"swap_cell": true})
+	check(not h.can_swap() and not h.swap_cells(0, 1), "Chưa có bàn thì chưa đổi được")
+	h.grid = ["the", "the", "kiem", "loi", "dan", "the", "tap", "kiem", "loi"]
+	h.miss = 1
+	var h_stones: int = h.stones
+	var h_units: int = h.units.size()
+	check(h.can_swap(2, 5) and not h.can_swap(0, 1) and not h.can_swap(0, 5), "Không đổi hai cung cùng ký hiệu hoặc không liền nhau")
+	check(h.swap_cells(2, 5) and h.steps[0].grid == ["the", "the", "the", "loi", "dan", "kiem", "tap", "kiem", "loi"], "Đổi đúng hai cung, các cung khác giữ nguyên")
+	check(h.steps[0].hits.has(0) and h.units.size() > h_units and h.units[h_units].sect == "the", "Thành hàng thì nhận đệ tử ngay")
+	check(h.stones >= h_stones and h.miss == 1 and h.stats.spins == 0, "Miễn phí, không đổi Khí vận, không tính lần chiêu mộ")
+	h.grid = ["the", "kiem", "the", "loi", "dan", "kiem", "tap", "kiem", "loi"]
+	check(not h.can_swap() and not h.swap_cells(0, 1), "Mỗi đợt chỉ một lần")
+	h.swap_used = false
+	h.grid = ["the", "the", "the", "loi", "dan", "kiem", "tap", "kiem", "loi"]
+	check(not h.can_swap(), "Bàn còn đường đã trúng thì không đổi (không nhận hai lần)")
+	h.swap_used = true
+	h.phase = "battle"
+	h.finish_wave("win")
+	check(not h.swap_used, "Đợt mới: đặt lại lượt Hoán Cung")
 	var h3 = Game.new(53)
 	h3.stones = 99
 	h3.spin()
-	check(not h3.toggle_hold_center(), "Không có nút: không giữ được")
+	check(not h3.can_swap() and not h3.swap_cells(0, 1), "Không có nút: không đổi được")
 	# Chủ Môn
 	var f = Game.new(54, {"favored_sect": true})
 	var w0: int = f.sym_weights().kiem
@@ -3027,6 +3174,8 @@ func test_formations() -> void:
 	for key in ["line","triangle","square","swords","four_sects","wind"]:
 		check(groups.has(key),"Kích hoạt " + key)
 	check(not groups.has("heart"),"Thiếu một hướng")
+	var told: Dictionary = Game.Formations.effects(g.on_field(), m, -1, "")
+	check(told.size() == groups.size() and told.four_sects.contains("12%"), "Mỗi thế trận đang hoạt động có câu hiệu quả để báo")
 	var middle = g.units[1]
 	var hp := g.u_max_hp(middle)
 	check(g.choose_heir(middle.id) and g.u_max_hp(middle) > hp,"Chân Truyền")

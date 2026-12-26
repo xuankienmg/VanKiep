@@ -1,5 +1,5 @@
 extends SceneTree
-## Dùng đan (chọn đan → chọn đệ tử) và các bảng chọn bắt buộc trong khung phải, bằng chuột thật.
+## Dùng đan (chọn đan → chọn đệ tử) và các bảng chọn bắt buộc (giữa màn và trong khung phải), bằng chuột thật.
 ## Chạy: godot --headless --path godot -s res://tests/aim_test.gd
 
 const Game = preload("res://scripts/game.gd")
@@ -111,6 +111,9 @@ func build_all_cards() -> void:
 		for c in h.choice:
 			if c == "tkh" or main.Actives.buff_ok(tk, c.substr(4), 1):
 				cards.append(main._boon_card(h, c, 2, none))
+	for id in main.Shop.items():
+		if main.Shop.item(id).get("kind", "") == "co_vat":
+			cards.append(main._relic_card(id, none))
 	for c in cards:
 		if is_equal_approx(c.custom_minimum_size.x, main.MID_W):
 			c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -281,10 +284,13 @@ func _process(_d: float) -> bool:
 			G.phase = "relic_pick"
 			main.render_play()
 		114:
-			check(open_pane() == "pick", "Cổ vật sau boss trong khung phải")
+			check(main.mid.visible and not main.pick_open and main.mid_box.get_child(2).get_child_count() == G.shop.relic_offer.size(), "Cổ vật sau boss: thẻ dọc giữa màn")
+			var loot_r: Rect2 = main.mid_box.get_parent().get_global_rect()
+			check(loot_r.size.y <= 810 and loot_r.get_center().distance_to(main.size / 2.0) < 2.0, "Bảng cổ vật nằm giữa và gọn trong màn cao 810")
+			check(main.btn_go.disabled, "Chưa chọn cổ vật thì khoá Vào trận")
 			click(card(0))
 		118:
-			check(G.shop.relics.has("kiem_y_phu") and G.phase == "prep" and open_pane() == "bag", "Nhận cổ vật")
+			check(G.shop.relics.has("kiem_y_phu") and G.phase == "prep" and not main.overlay.visible and open_pane() == "bag", "Nhận cổ vật")
 			build_all_cards()
 		124:
 			check_all_cards()

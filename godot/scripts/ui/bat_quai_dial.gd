@@ -69,6 +69,23 @@ func end_spin() -> void:
 	fx.wave(spin_soft)
 
 
+## Dừng ngay mọi chuyển động của bàn (bỏ lượt quay dở).
+func stop() -> void:
+	spinning = false
+	spin_goal = 0.0
+	near_lines = []
+	near_k = 0.0
+	hit_lines = []
+	sel_cell = -1
+	chain_time = 0.0
+	kick_time = 0.0
+	rotation = 0.0
+	if quaking():
+		_quake_t = _quake_peak + _quake_tail
+		_shake_board(0.0) # hết giờ rung: trả vòng và các cung về chỗ
+	fx.clear()
+
+
 ## Bàn chấn động khi ra Chân truyền / Thiên kiêu: rung tăng dần tới giây peak rồi tắt trong QUAKE_TAIL. Cả vòng lắc, từng cung
 ## bị xô lệch riêng, vành quay dồn, sóng sáng dội từ tâm. amp = biên độ px của vòng (0 = tắt rung màn: chỉ còn vành và sóng).
 ## Giây thật, không theo nút ×3 (như dị tượng).
@@ -80,19 +97,38 @@ var _quake_wave := 0.0 # giây tới đợt sóng kế
 var _quake_cells: Array = []
 
 
-func quake(peak: float, amp: float) -> void:
+const FORTUNE_LAG := 1.92
+const FORTUNE_TAIL := 1.14
+var _quake_tail := QUAKE_TAIL
+var _fortune := false
+
+
+func quake(peak: float, amp: float, fortune := false) -> void:
+	_fortune = fortune
 	_quake_t = 0.0
 	_quake_peak = peak
-	_quake_amp = amp
+	_quake_amp = amp * (1.65 if fortune else 1.0)
+	_quake_tail = FORTUNE_TAIL if fortune else QUAKE_TAIL
 	_quake_wave = 0.0
 	_quake_cells = get_children().filter(func(n): return n is PanelContainer) # 9 cung, theo thứ tự 0–8
 	pivot_offset = center()
 	fx.rate = 1.0
 	fx.low = soft_light
+	if fortune:
+		move_child(fx, -1)
+		fx.fortune(peak, _quake_tail, R)
+		var marked := {}
+		for hit in hit_lines:
+			if not hit.get("peerless", false):
+				continue
+			for i in Game.LINES[hit.li]:
+				if not marked.has(i):
+					marked[i] = true
+					fx.fortune_cell(cell_center(i), cell_size(i) * 0.5, peak + _quake_tail)
 
 
 func quaking() -> bool:
-	return _quake_t < _quake_peak + QUAKE_TAIL
+	return _quake_t < _quake_peak + _quake_tail
 
 
 func _shake_board(dt: float) -> void:
@@ -109,7 +145,10 @@ func _shake_board(dt: float) -> void:
 		return
 	var k := 0.3 + 0.7 * pow(minf(_quake_t / _quake_peak, 1.0), 1.6)
 	if _quake_t > _quake_peak:
-		k = pow(1.0 - (_quake_t - _quake_peak) / QUAKE_TAIL, 2.0)
+		var elapsed := _quake_t - _quake_peak
+		k = pow(1.0 - elapsed / _quake_tail, 2.0)
+		if _fortune:
+			k *= 0.64 + 0.48 * cos(elapsed * TAU / 0.26)
 	var t := _quake_t
 	var a := _quake_amp * k
 	position = Vector2(sin(t * 97.0) + 0.6 * sin(t * 61.0 + 1.3), sin(t * 83.0 + 0.7) + 0.6 * sin(t * 113.0)) * a * 0.6
@@ -117,18 +156,20 @@ func _shake_board(dt: float) -> void:
 	for i in _quake_cells.size():
 		var jolt := Vector2(sin(t * 103.0 + i * 2.1), sin(t * 89.0 + i * 3.7)) * a * 0.35
 		if i != Game.CENTER: # cung bị hất ra ngoài theo nhịp
-			jolt += (cell_center(i) - center()).normalized() * a * 0.45 * absf(sin(t * 31.0 + i))
+			jolt += (cell_center(i) - center()).normalized() * a * (0.95 if _fortune else 0.45) * absf(sin(t * 31.0 + i))
 		_quake_cells[i].position = cell_center(i) - _quake_cells[i].size / 2.0 + jolt
 	spin_goal = k if t < _quake_peak else 0.0
 	_quake_wave -= dt
 	if t < _quake_peak and _quake_wave <= 0.0: # sóng dội dày dần
 		_quake_wave = lerpf(0.26, 0.13, t / _quake_peak)
-		fx.wave(0.35 + 0.35 * k)
+		if not _fortune:
+			fx.wave(0.35 + 0.35 * k)
 	if before < _quake_peak and t >= _quake_peak:
 		_pulse = 1.0
-		fx.wave(1.0)
+		if not _fortune:
+			fx.wave(1.0)
 		for i in _quake_cells.size():
-			fx.flash(cell_center(i), cell_size(i) / 2.0, GOLD, 0.8)
+			fx.flash(cell_center(i), cell_size(i) / 2.0, VK.FIVE_COLORS[i % 5] if _fortune else GOLD, 0.8)
 
 
 func _wind() -> float:
@@ -138,8 +179,16 @@ func _wind() -> float:
 ## Cung (0–8) đang được chọn để rút lại: vẽ vòng vàng chập chờn quanh nó; -1 = không.
 var sel_cell := -1
 var fate_cells := {}
+var swap_cells: Array = [] # Hoán Cung: các cung đổi chỗ được với cung đang chọn
 var omen_cell := -1
 var spirit_ready := false
+## Khí vận: số nửa Thái Cực đang sáng (PlayUI.luck_halves; 2 = lần chiêu mộ sau chắc trúng). _luck = độ sáng hai nửa, đuổi theo luck.
+var luck := 0:
+	set(v):
+		if v == 2 and luck < 2:
+			_pulse = 1.0
+		luck = v
+var _luck := Vector2.ZERO
 var chain_level := 0
 var chain_time := 0.0
 var soft_light := false
@@ -204,6 +253,9 @@ func _ready() -> void:
 	_core.show_behind_parent = true
 	_core.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_core.paint = _paint_art.bind(CORE)
+	var luck_mat := ShaderMaterial.new()
+	luck_mat.shader = preload("res://assets/fx/shader/dial_luck.gdshader")
+	_core.material = luck_mat
 	add_child(_core)
 	_light = ColorRect.new()
 	_light.show_behind_parent = true
@@ -266,6 +318,8 @@ func _update_light() -> void:
 			halo.call(cell_center(i), cell_size(i) * 0.5, near_k * (0.55 + 0.12 * sin(_t * 18.0)), h.col)
 	if sel_cell >= 0 and sel_cell <= 8:
 		halo.call(cell_center(sel_cell), cell_size(sel_cell) * 0.5, 0.42 + 0.14 * sin(_t * 3.0), GOLD)
+	for i in swap_cells:
+		halo.call(cell_center(i), cell_size(i) * 0.5, 0.3 + 0.1 * sin(_t * 3.0), GOLD)
 	if omen_cell >= 0:
 		halo.call(cell_center(omen_cell), cell_size(omen_cell) * 0.5, 0.6 + 0.16 * sin(_t * 2.0), Color(1.0, 0.64, 0.12))
 	for i in fate_cells:
@@ -358,6 +412,12 @@ func _process(dt: float) -> void:
 	if paused and not busy:
 		return
 	_update_light()
+	_luck = _luck.move_toward(Vector2(float(luck >= 1), float(luck >= 2)), dt * rate * 3.0)
+	var lm: ShaderMaterial = _core.material
+	lm.set_shader_parameter("yang", _luck.x)
+	lm.set_shader_parameter("yin", _luck.y)
+	lm.set_shader_parameter("t", _t)
+	lm.set_shader_parameter("power", 0.5 if soft_light else 1.0)
 	_art.queue_redraw()
 	_core.queue_redraw()
 	queue_redraw()
@@ -446,6 +506,8 @@ func _draw() -> void:
 		var radius := cell_size(i) * 0.5 + 3.0
 		var cyan := Color(0.31, 1.0, 0.92, 0.78 + 0.2 * sin(_t * 4.0))
 		cv.draw_arc(cell_center(i), radius, 0, TAU, 48, cyan, 1.5, true)
+	for i in swap_cells:
+		cv.draw_arc(cell_center(i), cell_size(i) * 0.5 + 3.0, 0, TAU, 48, Color(1.0, 0.92, 0.6, 0.6 + 0.2 * sin(_t * 4.0)), 1.5, true)
 	if sel_cell >= 0 and sel_cell <= 8:
 		var sc := cell_center(sel_cell)
 		var rr := cell_size(sel_cell) / 2.0 + 5.0

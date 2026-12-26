@@ -193,8 +193,13 @@ var no_merge := false # đang có bảng chọn bắt buộc: chỉ đổi chỗ
 var shake := 0.0
 var banner_text := ""
 var banner_detail := ""
+const Formations = preload("res://scripts/formations.gd")
+const FORM_COL := Color("#b7ffdc")
+var _forms := {} # thế trận đang hoạt động lúc chuẩn bị: {thế: câu hiệu quả}, tính lại mỗi khung
+var _forms_told := {} # thế đã báo; thế tan thì bỏ ra để lập lại được báo lại
 var _enemy_labels: Array = []
 var _enemy_bars: Array[Rect2] = []
+var _num_bar := {} # _rkey(đệ tử / yêu) → thanh máu vẽ ở khung này: chỗ neo số sát thương / hồi máu
 var banner_col := GOLD
 var banner_t := 0.0
 var banner_max := 1.0
@@ -259,6 +264,8 @@ var _hl = null # tên chiêu đang hiện: {u, name, t, out}
 var _zk := 0.0 # 0 → 1: mức phóng khung
 var _cam := Transform2D.IDENTITY # phép phóng của sân (mọi nét vẽ sân + lớp con skill_vfx/summon_fx/_tk_add/_tk_ui)
 var tip_layer: Control # lớp tooltip đệ tử do ui_play đặt: nằm trên khung phải, không phóng theo sân (chữ nét)
+var note_layer: Control # lớp thông báo (băng chữ, băng tên boss) do ui_play đặt: trên mọi khung của màn chơi; null = vẽ thẳng lên sân
+var banner_hold := false # đang có bảng che màn: băng chữ chờ, bảng đóng mới hiện và mới đếm giờ (main đặt)
 var tip_right := INF # mép phải còn trống cho tooltip (toạ độ tip_layer): mép trái khung phải, ui_stage đặt
 var prep_right := W # mép phải còn thấy của sân lúc chuẩn bị (bàn chiêu mộ che phần sau), ui_play đặt
 var _cam_c := Vector2(W / 2.0, H / 2.0)
@@ -384,6 +391,26 @@ func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
 	banner_max = dur
 
 
+## Thế trận vừa lập lúc chuẩn bị thì hiện băng tên + hiệu quả; đang có băng khác / bảng che màn / kéo thả thì chờ.
+func _sync_formations() -> void:
+	if game == null or battle != null or game.phase != "prep":
+		_forms = {}
+		return
+	_forms = Formations.effects(game.on_field(), game.mods, game.heir_id, game.formation_focus) if game.mods.get("line", false) else {}
+	for key in _forms_told.keys():
+		if not _forms.has(key):
+			_forms_told.erase(key)
+	if banner_hold or banner_t > 0.0 or get_viewport().gui_is_dragging():
+		return
+	var fresh := _forms.keys().filter(func(key): return not _forms_told.has(key))
+	if fresh.is_empty():
+		return
+	for key in fresh:
+		_forms_told[key] = true
+	show_banner("  ·  ".join(fresh.map(func(key): return Formations.title(key))), FORM_COL, 2.4)
+	banner_detail = "   ·   ".join(fresh.map(func(key): return _forms[key]))
+
+
 func start(b) -> void:
 	skill_vfx.clear_all()
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
@@ -403,7 +430,12 @@ func start(b) -> void:
 	claw_tick = -1
 	notified = false
 	_bb_t = 0.0
-	show_banner(Txt.t("ui.field.wave", {"n": game.wave}))
+	# băng đầu trận kèm tên các thế trận có hiệu lực trong trận này
+	var on: Array = Formations.detect(game.on_field(), game.mods).keys()
+	show_banner(Txt.t("ui.field.wave", {"n": game.wave}), GOLD, 1.4 if on.is_empty() else 2.2)
+	banner_detail = "   ·   ".join(on.map(func(key): return Formations.title(key)))
+	for key in on:
+		_forms_told[key] = true
 	snd("wave_start")
 
 
@@ -431,7 +463,8 @@ func _process(delta: float) -> void:
 	clock += rdt
 	shake = maxf(0.0, shake - rdt * 2.5)
 	_flash = maxf(0.0, _flash - rdt / STRIKE_FLASH_T)
-	banner_t = maxf(0.0, banner_t - rdt)
+	if not banner_hold:
+		banner_t = maxf(0.0, banner_t - rdt)
 	_bb_t = maxf(0.0, _bb_t - rdt)
 	# parallax: theo chuột khi ở trong khung, cộng lắc rất chậm; làm mượt để không giật
 	var target := Vector2(sin(clock * 0.21) * PARALLAX_SWAY, 0.0)
@@ -440,6 +473,7 @@ func _process(delta: float) -> void:
 		target.x += clampf(mp.x / W * 2.0 - 1.0, -1.0, 1.0) * (1.0 - PARALLAX_SWAY)
 		target.y = mp.y / H * 2.0 - 1.0
 	par = par.lerp(target, 1.0 - exp(-rdt * 2.5))
+	_sync_formations()
 	_prep_motion(rdt)
 	_cheer_tick(rdt)
 	_sync_drag_preview()
@@ -539,7 +573,7 @@ func _process(delta: float) -> void:
 						_boss_intro(e)
 						break
 			elif s != "":
-				snd(s, randf_range(0.95, 1.05), -7.0) # lớp phủ: nhỏ hơn đòn chính
+				snd(s)
 		battle.sfx_q.clear()
 		_consume_hits()
 		_tick_react(nt)
@@ -574,6 +608,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if tip_layer != null:
 		tip_layer.queue_redraw()
+	if note_layer != null:
+		note_layer.queue_redraw()
 	if _tk_add != null:
 		_tk_add.queue_redraw()
 		_tk_ui.queue_redraw()
@@ -592,6 +628,9 @@ func _vfx_sound(v) -> void:
 		"kiem": snd("hit_kiem")
 		"loi": snd("hit_loi")
 		"dan": snd("hit_dan")
+		"thu": snd("hit_thu")
+		"tran": snd("hit_tran")
+		"khoi": snd("hit_khoi", 1.15 if v.has("puppet") else 1.0) # rối con: tiếng gỗ cao hơn chủ
 		"heal": snd("heal")
 		"khoi_no": # Bạo Liệt Khôi; rối con (bán kính nhỏ) nhẹ hơn
 			var big: bool = float(v.get("r", 1.0)) > 1.0
@@ -614,6 +653,7 @@ func _vfx_sound(v) -> void:
 		"lang_beam": snd("zap", 0.45)
 		"huyet_trao": snd("claw", 0.6)
 		"vi_phong": snd("hit_row", 0.8)
+		"huyen_giap": snd("boss_shell")
 		"ho_hieu_lenh": snd("boss_appear", 1.25, -2.0)
 		"dia_chan":
 			snd("punch", 0.45)
@@ -920,7 +960,9 @@ func _tk_release_rec(rec: Dictionary, s) -> void:
 				"fx":
 					it[1].held = false
 					it[1].life = 0.9
-					battle.fx.append(it[1])
+					var num: Dictionary = it[1]
+					if not num.has("kind") or not battle.merge_num(num.key, float(num.val), String(num.kind), num.col):
+						battle.fx.append(num)
 				"hits":
 					battle.hits.append(it[1])
 				"dvfx":
@@ -1180,8 +1222,10 @@ func _consume_hits() -> void:
 				_spark(f, String(h.tone), h.heavy)
 			"dodge":
 				st.dg = DODGE_T
+				snd("dodge", randf_range(0.92, 1.1))
 			"armor":
 				st.sh = SHIELD_T
+				snd("block", randf_range(0.94, 1.08))
 			"kill":
 				st.fl = FLASH_T
 				_hit_stop(0.045)
@@ -1501,38 +1545,32 @@ func _draw_drop_mark(c: Vector2, s: float) -> void:
 	_xf(Vector2.ZERO)
 
 
-## Khung thân đệ tử trên sân (dùng cho thả để hợp thành và viền sáng).
+## Khung thân đệ tử trên sân (chỗ đặt bảng xem trước hợp thành).
 func body_rect(u) -> Rect2:
 	var s := sc(u.row)
 	return Rect2(xp(u.pos) - 28 * s, gy(u.row) - 88 * s, 56 * s, 92 * s)
 
 
-## Người sẽ được hợp khi thả ở p: thả lên thân người khác là hợp thành (xét người ở gần trước, như unit_at).
+## Người có chân ngay dưới chân đệ tử đang kéo (con trỏ ở p). Tính theo chân chứ không theo thân dưới con trỏ:
+## thân cao gần bằng cả chiều sâu sân, tính theo thân thì không đặt được ai ở sau lưng người khác.
+func _drop_target(p: Vector2, did: int):
+	var feet := p + _grab
+	var u = game.occupant(game.snap_pos(pos_from_x(feet.x)), depth_from_y(feet.y), did)
+	return u if u != null and summon_fx.reveal(u.id) > 0.0 else null
+
+
+## Người sẽ được hợp khi thả ở p; null nếu không có.
 func merge_candidate(p: Vector2, did: int):
-	if no_merge:
-		return null
-	var f: Array = game.on_field()
-	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
-	for u in f:
-		if u.id == did or summon_fx.reveal(u.id) <= 0.0 or not game.can_merge(u.id, did):
-			continue
-		if body_rect(u).grow(4).has_point(p):
-			return u
-	return null
+	var u = null if no_merge else _drop_target(p, did)
+	return u if u != null and game.can_merge(u.id, did) else null
 
 
-## Người dưới điểm thả mà bình cảnh chặn hợp (để hiện lý do đỏ); null nếu không có.
+## Đồng môn dưới điểm thả mà không nhận hợp được (Viên Mãn, còn thẻ chưa chọn) để hiện lý do đỏ; null nếu không có.
+## Khác môn thì không bao giờ hợp được nên không tính là bị chặn: thả lên là đổi chỗ.
 func blocked_candidate(p: Vector2, did: int):
-	if no_merge:
-		return null
-	var f: Array = game.on_field()
-	f.sort_custom(func(a, b): return float(a.row) > float(b.row))
-	for u in f:
-		if u.id == did or summon_fx.reveal(u.id) <= 0.0 or game.merge_block_reason(u.id, did) == "":
-			continue
-		if body_rect(u).grow(4).has_point(p):
-			return u
-	return null
+	var u = null if no_merge else _drop_target(p, did)
+	var du = game.get_unit(did)
+	return u if u != null and du != null and u.sect == du.sect and game.merge_block_reason(u.id, did) != "" else null
 
 
 ## Bảng xem trước kết quả hợp thành, nổi phía trên đầu người nhận. bad = bị bình cảnh chặn (viền/chữ đỏ).
@@ -1571,7 +1609,10 @@ func _can_drop_data(at: Vector2, data) -> bool:
 	if not can_edit() or typeof(data) != TYPE_DICTIONARY or not data.has("unit"):
 		return false
 	var did := int(data.unit)
-	var tgt = merge_candidate(at, did) # thả lên thân người khác = hợp thành
+	var feet := at + _grab
+	if not zone_rect().has_point(at) and not zone_rect().has_point(feet): # nắm ở đầu người hàng xa thì con trỏ cao hơn vùng xếp
+		return false
+	var tgt = merge_candidate(at, did) # thả lên đồng môn = hợp thành
 	if tgt != null:
 		drop_hover = {"mode": "merge", "id": tgt.id, "unit": did}
 		return true
@@ -1579,11 +1620,9 @@ func _can_drop_data(at: Vector2, data) -> bool:
 	if blk != null:
 		drop_hover = {"mode": "blocked", "id": blk.id, "unit": did}
 		return false
-	var feet := at + _grab
-	if zone_rect().has_point(at) or zone_rect().has_point(feet): # nắm ở đầu người hàng xa thì con trỏ cao hơn vùng xếp
-		drop_hover = {"mode": "place", "pos": game.snap_pos(pos_from_x(feet.x)), "row": depth_from_y(feet.y), "unit": did}
-		return true
-	return false
+	var spot: Dictionary = game.drop_spot(did, pos_from_x(feet.x), depth_from_y(feet.y)) # chỗ sẽ đứng thật, đã dịch ra khỏi người bên cạnh
+	drop_hover = {"mode": "place", "pos": spot.pos, "row": spot.row, "swap": spot.swap, "unit": did}
+	return true
 
 
 func _drop_data(at: Vector2, data) -> void:
@@ -1655,8 +1694,9 @@ func ctext(s: String, c: Vector2, fs: int, col: Color, outline := true) -> void:
 
 
 ## Số sát thương (Lilita One): viền tối dày + bóng đổ để nổi trên nền cỏ/sprite; mới bật ra thì phóng to rồi thu về (life 0,9 → 0,75).
-## Cỡ số theo loại (battle.add_num): chí mạng to nhất, đệ tử bị đánh / hồi máu nhỏ hơn số đánh yêu.
-const DAMAGE_SIZE := {"crit": 30, "": 22, "hurt": 19, "heal": 19}
+## Cỡ số theo loại (battle.add_num): chí mạng to nhất; vừa một hàng thanh máu để bầy đông không đè nhau.
+const DAMAGE_SIZE := {"crit": 21, "": 17, "hurt": 18, "heal": 18}
+const HURT_COL := Color("#ff9c8a") # đệ tử mất máu: đỏ nhạt, phân biệt với số trắng đánh yêu
 
 
 func _draw_damage_number(text: String, center: Vector2, color: Color, life := 0.0, size := 22) -> void:
@@ -2298,7 +2338,7 @@ var _rig_ghost := false # đang vẽ bóng mờ chỗ cũ khi kéo thả: không
 
 
 func _rig_of(u) -> RefCounted:
-	if not RIG_ON or not VK.USE_CHIBI:
+	if u.get("shiny", false) or not RIG_ON or not VK.USE_CHIBI:
 		return null
 	var path := unit_sprite(u)
 	var e: Array = _rigs.get(u.id, [])
@@ -2367,11 +2407,52 @@ func _cheer_tick(dt: float) -> void:
 
 ## Ảnh đệ tử: mọi cảnh giới dùng chung ảnh của môn (2026-12-07); cảnh giới phân biệt bằng hoa trên đầu (lúc xếp quân) và vòng khí dưới chân.
 func unit_sprite(u) -> String:
-	return VK.SECT[u.sect].sprite
+	return VK.peerless_path(u) if u.get("shiny", false) else VK.SECT[u.sect].sprite
 
 
 ## Vẽ đệ tử theo cảnh giới: vòng khí dưới chân (Trúc Cơ bạc, Kết Đan vàng, Nguyên Anh tím; không còn vòng sau lưng),
 ## rồi sprite chung của môn, cùng cỡ và viền tối mảnh như Luyện Khí.
+static var PEERLESS_INDICES := _rim_indices()
+
+
+static func _rim_indices() -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for i in range(0, 24, 2):
+		indices.append_array(PackedInt32Array([i, i + 1, i + 2, i + 2, i + 1, i + 3]))
+	return indices
+
+
+func _peerless_body(u, foot: Vector2, size: float, tint: Color) -> void:
+	var art := VK.tex(VK.peerless_path(u))
+	if art == null:
+		return
+	var mask := _silhouette(art)
+	var phase := Time.get_ticks_msec() * 0.00042
+	_xf(foot, _rot, _sq)
+	var rect := Rect2(-size * 0.5, -size, size, size)
+	# Five interpolated hues follow the alpha contour, including weapons.
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var uv := PackedVector2Array()
+	for i in 13:
+		var v := i / 12.0
+		var hue := fposmod(v * 5.0 + phase, 5.0)
+		var j := int(hue)
+		var col: Color = VK.FIVE_COLORS[j].lerp(VK.FIVE_COLORS[(j + 1) % 5], hue - j)
+		for x in [0.0, 1.0]:
+			uv.append(Vector2(x, v))
+			points.append(rect.position + Vector2(x, v) * size)
+			colors.append(Color(col, tint.a))
+	if mask != null:
+		for i in 8:
+			var off := Vector2.from_angle(i * TAU / 8.0) * maxf(1.65, size * 0.023)
+			_xf(foot + off, _rot, _sq)
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PEERLESS_INDICES, points, colors, uv, PackedInt32Array(), PackedFloat32Array(), mask.get_rid())
+		_xf(foot, _rot, _sq)
+	draw_texture_rect(art, rect, false, tint)
+	_xf(Vector2.ZERO)
+
+
 func draw_unit_body(u, x: float, g: float, s: float, mod: Color, action := "idle", at := -1.0) -> void:
 	var rl: int = clampi(int(u.realm), 0, 3)
 	var size: float = 88.0 * s * REALM_SCALE[rl]
@@ -2383,6 +2464,9 @@ func draw_unit_body(u, x: float, g: float, s: float, mod: Color, action := "idle
 			_xf(Vector2(x, g - size * 0.06), 0.0, Vector2(1.0, 0.5)) # bàn chân nằm trên đáy ảnh một chút
 			draw_texture_rect(foot_ring, Rect2(-fw / 2.0, -fw / 2.0, fw, fw), false, [Color(1, 1, 1, 0.75 * a), Color(1, 0.86, 0.5, 0.85 * a), Color(0.82, 0.62, 1, 0.9 * a)][rl - 1])
 			_xf(Vector2.ZERO, 0.0, Vector2.ONE)
+	if u.get("shiny", false):
+		_peerless_body(u, Vector2(x, g), size, mod)
+		return
 	var rim_col: Color = REALM_RIM[rl]
 	var rim_w: float = REALM_RIM_W[rl]
 	var q := int(u.get("q", 0))
@@ -2573,7 +2657,8 @@ func _draw() -> void:
 	if _flash > 0.0 and (sfx == null or not sfx.low_flash): # chớp sáng cả sân (thiên lôi giáng): sáng gắt rồi tắt nhanh
 		draw_rect(Rect2(0, 0, W, H), Color(_flash_col, 0.45 * _flash * _flash))
 	_draw_hl_name()
-	_draw_banner()
+	if note_layer == null:
+		draw_notices()
 
 
 ## Tooltip chỉ số + cảnh giới khi rê chuột lên đệ tử (chuẩn bị lẫn trong trận); ẩn khi đang kéo.
@@ -2605,22 +2690,75 @@ func draw_hover_tip() -> void:
 	UnitTip.draw(tip_layer, card, PlayUI.tip_rect(xf * head, half * xf.x.x, UnitTip.size_of(card), Vector2(minf(tip_right, tip_layer.size.x), tip_layer.size.y)))
 
 
-func _draw_banner() -> void:
-	_draw_boss_banner()
-	if banner_t <= 0.0 or banner_text == "":
+## Băng chữ và băng tên boss: vẽ trên note_layer (nối tín hiệu draw ở ui_play) nên khung, dock, hiệu ứng không đè lên được.
+## Căn giữa phần sân còn thấy (bên trái khung phải nếu khung đang mở), chữ dài thì tự co.
+func draw_notices() -> void:
+	if banner_hold:
 		return
+	var c: CanvasItem = self
+	var k := 1.0
+	var o := Vector2.ZERO # gốc sân trên lớp vẽ
+	var vw := W # bề ngang còn thấy
+	if note_layer != null:
+		c = note_layer
+		k = scale.x
+		o = position
+		vw = clampf(tip_right, note_layer.size.x * 0.3, note_layer.size.x)
+	_draw_boss_banner(c, Vector2(vw / 2.0, maxf(o.y + H * 0.3 * k, HUD_H + 52.0 * k)), k, vw)
+	if banner_t > 0.0 and banner_text != "":
+		_draw_banner(c, Vector2(vw / 2.0, o.y + H / 2.0 * k), k, vw)
+
+
+func _banner_w(s: String, fs: int) -> float:
+	return font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+
+
+## Ngắt câu thành hai dòng ở dấu cách gần giữa nhất; không có dấu cách thì giữ một dòng.
+func _banner_split(s: String) -> Array:
+	var best := -1
+	for i in s.length():
+		if s[i] == " " and (best < 0 or absi(i * 2 - s.length()) < absi(best * 2 - s.length())):
+			best = i
+	return [s] if best < 0 else [s.substr(0, best), s.substr(best + 1)]
+
+
+## at = tâm băng, k = tỉ lệ phóng của sân, vw = bề ngang được dùng.
+func _draw_banner(c: CanvasItem, at: Vector2, k: float, vw: float) -> void:
 	var p := 1.0 - banner_t / banner_max
 	var a := clampf(minf(p * 6.0, banner_t * 3.0), 0.0, 1.0)
 	var s := 1.0 + (1.0 - clampf(p * 5.0, 0.0, 1.0)) * 0.6
-	draw_rect(Rect2(0, H / 2.0 - 46, W, 106 if banner_detail != "" else 80), Color(0.06, 0.035, 0.025, (0.85 if banner_detail != "" else 0.45) * a))
-	draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2(s, s))
-	draw_string_outline(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, 10, Color(0, 0, 0, 0.8 * a))
-	draw_string(font(), Vector2(-400, 14), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 800, 42, Color(banner_col, a))
+	var fs := roundi(42 * k)
+	var lines: Array = Array(banner_text.split("\n")) # chữ có sẵn chỗ xuống dòng thì theo đó
+	if banner_detail == "" and lines.size() == 1 and _banner_w(banner_text, fs) > vw * 0.95: # dài quá một dòng: ngắt đôi thay vì co nhỏ
+		lines = _banner_split(banner_text)
+	var tw := 0.0
+	for ln in lines:
+		tw = maxf(tw, _banner_w(ln, fs))
+	s = minf(s, vw * 0.84 / maxf(1.0, tw))
+	var lh := fs * 1.12 # cao một dòng
+	var extra := lh * minf(s, 1.0) * (lines.size() - 1)
+	# dải nền mờ dần ở hai đầu, nằm trọn trong phần sân còn thấy
+	var top := at.y - 46.0 * k - extra / 2.0
+	var bot := top + (106.0 if banner_detail != "" else 80.0) * k + extra
+	var dark := Color(0.06, 0.035, 0.025, (0.85 if banner_detail != "" else 0.62) * a)
+	var xs := [0.0, vw * 0.12, vw * 0.88, vw]
+	for i in 3:
+		var l := Color(dark, 0.0 if i == 0 else dark.a)
+		var r := Color(dark, 0.0 if i == 2 else dark.a)
+		c.draw_polygon(PackedVector2Array([Vector2(xs[i], top), Vector2(xs[i + 1], top), Vector2(xs[i + 1], bot), Vector2(xs[i], bot)]), PackedColorArray([l, r, r, l]))
+	c.draw_set_transform(at, 0.0, Vector2(s, s))
+	for i in lines.size():
+		var o := Vector2(-_banner_w(lines[i], fs) / 2.0, 14.0 * k + (i - (lines.size() - 1) / 2.0) * lh)
+		c.draw_string_outline(font(), o, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(10 * k), Color(0, 0, 0, 0.8 * a))
+		c.draw_string(font(), o, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(banner_col, a))
 	if banner_detail != "":
-		draw_set_transform(Vector2(W / 2.0, H / 2.0), 0.0, Vector2.ONE)
-		draw_string_outline(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, 5, Color(0, 0, 0, a))
-		draw_string(font(), Vector2(-475, 44), banner_detail, HORIZONTAL_ALIGNMENT_CENTER, 950, 19, Color(1, 0.92, 0.78, a))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var ds := roundi(19 * k)
+		var dw := font().get_string_size(banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds).x
+		var dk := minf(1.0, vw * 0.9 / maxf(1.0, dw))
+		c.draw_set_transform(at + Vector2(0, 44.0 * k), 0.0, Vector2(dk, dk))
+		c.draw_string_outline(font(), Vector2(-dw / 2.0, 0), banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, roundi(5 * k), Color(0, 0, 0, a))
+		c.draw_string(font(), Vector2(-dw / 2.0, 0), banner_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(1, 0.92, 0.78, a))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Hoa sen cảnh giới trên đầu lúc xếp quân: biểu tượng nhỏ, Luyện Khí không có; Trúc Cơ hé nở → Kết Đan ánh vàng → Nguyên Anh cánh tím, Viên Mãn thêm một nấc.
@@ -2756,33 +2894,14 @@ func _draw_prep() -> void:
 		draw_dashed_line(Vector2(z.end.x, z.position.y), Vector2(z.end.x, z.end.y), Color(GOLD, 0.8), 2.0, 8.0)
 		ctext(Txt.t("ui.field.middle"), Vector2(z.end.x, z.position.y - 4), 10, Color(GOLD, 0.9))
 	var f: Array = game.on_field()
-	if game.mods.get("line",false):
-		var groups := preload("res://scripts/formations.gd").detect(f,game.mods)
-		var links := {}
-		for key in groups:
-			for pair in groups[key].links:
-				links[pair] = links.get(pair,false) or key == game.formation_focus
-		for pair in links:
-			var first = game.get_unit(pair.x)
-			var second = game.get_unit(pair.y)
-			var start: Vector2 = _vis_of(first).p
-			var finish: Vector2 = _vis_of(second).p
-			draw_line(start,finish,Color(0.03,0.14,0.18,0.68),5,true)
-			var color := GOLD if links[pair] else Color("#66ffdc")
-			draw_line(start,finish,color,2,true)
-			for point in [start,finish]:
-				draw_circle(point,5,Color("#143033"))
-				draw_circle(point,3,color)
-			draw_circle(start.lerp(finish,fmod(clock * 0.6,1.0)),2.5,Color.WHITE)
-		if not groups.is_empty():
-			var names := PackedStringArray()
-			for key in groups:
-				var text: String = preload("res://scripts/formations.gd").title(key)
-				names.append(text + (" +50%" if key == game.formation_focus else ""))
-			var tag := "  ·  ".join(names.slice(0,2))
-			if names.size() > 2:
-				tag += "  +%d" % (names.size()-2)
-			ctext(tag,Vector2(z.get_center().x,106),13,Color("#b7ffdc"))
+	if not _forms.is_empty(): # tên thế trận đang hoạt động, luôn hiện trên đội hình (không vẽ dây nối giữa đồng đội)
+		var names := PackedStringArray()
+		for key in _forms:
+			names.append(Formations.title(key) + (" +50%" if key == game.formation_focus and game.mods.get("bagua", false) else ""))
+		var tag := "  ·  ".join(names.slice(0, 3)) + ("  +%d" % (names.size() - 3) if names.size() > 3 else "")
+		var tp := Vector2(z.get_center().x - _banner_w(tag, 17) / 2.0, 106)
+		draw_string_outline(font(), tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.85))
+		draw_string(font(), tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, FORM_COL)
 	if game.heir_id >= 0:
 		var heir = game.get_unit(game.heir_id)
 		if heir != null and heir.pos >= 0:
@@ -2800,7 +2919,7 @@ func _draw_prep() -> void:
 	if drop_hover.get("mode", "") == "place":
 		var mark := Vector2(xp(float(drop_hover.pos)), gy(drop_hover.row))
 		_draw_drop_mark(mark, sc(drop_hover.row))
-		ctext(Txt.t("ui.field.pos", {"n": "%.2f" % float(drop_hover.pos)}), mark + Vector2(0, 16), 10, GOLD)
+		ctext(Txt.t("ui.field.swap") if int(drop_hover.swap) >= 0 else Txt.t("ui.field.pos", {"n": "%.2f" % float(drop_hover.pos)}), mark + Vector2(0, 16), 10, GOLD)
 	# vẽ theo độ sâu; người đang kéo: bóng mờ ở chỗ cũ, thân thật vẽ sau cùng (đè lên mọi người)
 	var items: Array = []
 	for u in f:
@@ -2995,6 +3114,7 @@ func _draw_battle() -> void:
 		_xf(Vector2.ZERO,0,Vector2.ONE)
 		ctext(Txt.t("fx.sky_thunder"),origin-Vector2(0,70),14,Color("#f3bcff"))
 	_enemy_bars.clear()
+	_num_bar.clear()
 	_enemy_labels.clear()
 	_fx_mark()
 	_fx_dim()
@@ -3149,6 +3269,46 @@ func _place_fx(f: Dictionary, p: Vector2, size: Vector2, bars: int) -> Vector2:
 	return p + Vector2(f.shown)
 
 
+## Số của một mục tiêu (add_num): dính vào thanh máu của nó và đi theo nó. Yêu: cuối thanh máu, cùng hàng (bầy đông thì thanh máu
+## xếp tầng nên số cũng thành hàng); đệ tử: trên thanh máu. Bị thanh máu / số khác che thì dùng chỗ kia, cả hai đều vướng thì về
+## chỗ chính. Mục tiêu gục: số đứng lại chỗ cuối, bay nhẹ lên và tắt nhanh, không chiếm chỗ. Trả chân chữ như _place_fx.
+const NUM_RISE := 8.0
+const NUM_DEAD_LIFE := 0.5
+
+
+func _place_num(f: Dictionary, size: Vector2, fallback: Vector2) -> Vector2:
+	var live: bool = _num_bar.has(_rkey(f.key))
+	var bar: Rect2 = _num_bar.get(_rkey(f.key), f.get("bar", Rect2(fallback - Vector2(26, 0), Vector2(52, 4))))
+	f.bar = bar
+	if not live:
+		f.life = minf(f.life, NUM_DEAD_LIFE)
+	var c := bar.get_center()
+	var mark := 13.0 if float(f.key.get("nc_t", 0.0)) > 0.0 else 0.0 # chừa dấu giảm công ở cuối thanh máu
+	var spots := [Vector2(bar.end.x + 6.0 + mark, c.y - size.y * 0.5), Vector2(c.x - size.x * 0.5, bar.position.y - 3.0 - size.y)]
+	if f.key.is_unit:
+		spots.reverse()
+	var pick: int = f.get("spot", 0)
+	if live and _num_blocked(Rect2(spots[pick], size), bar):
+		pick = 1 if pick == 0 and not _num_blocked(Rect2(spots[1], size), bar) else 0
+	f.spot = pick
+	var at := Rect2(spots[pick], size)
+	if live:
+		_text_boxes.append(at)
+	var off: Vector2 = at.position - c # trượt theo độ lệch so với thanh máu: mục tiêu chạy thì số dính theo ngay
+	f.shown = Vector2(f.get("shown", off)).lerp(off, 1.0 - exp(-get_process_delta_time() * 20.0))
+	var rise := 0.0 if live else NUM_RISE * (1.0 - clampf(f.life / NUM_DEAD_LIFE, 0.0, 1.0))
+	return c + Vector2(f.shown) + Vector2(size.x * 0.5, size.y - 3.0 - rise)
+
+
+## Chỗ đặt số có ra ngoài sân, đè số khác hoặc đè thanh máu của con khác không (own = thanh máu của chính mục tiêu).
+## Cho phép chờm vài px theo chiều dọc: các hàng thanh máu xếp sát nhau.
+func _num_blocked(box: Rect2, own: Rect2) -> bool:
+	if box.position.x < 0.0 or box.end.x > W or box.position.y < _text_top:
+		return true
+	var core := box.grow_individual(0, -5, 0, -5)
+	return _text_boxes.any(func(o): return o.intersects(core) and not o.encloses(own))
+
+
 func _draw_combat_ui() -> void:
 	_tk_ui.draw_set_transform(_shake_off, 0.0, Vector2.ONE)
 	_draw_enemy_labels()
@@ -3170,7 +3330,13 @@ func _draw_combat_ui() -> void:
 		if _uses_damage_font(f.text):
 			var size := int(DAMAGE_SIZE.get(f.get("kind", ""), 22))
 			var width := DAMAGE_FONT.get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			p = _place_fx(f, p, Vector2(width * 1.22 + 5, size + 2), bars)
+			var box := Vector2(width * 1.22 + 5, size + 2)
+			if f.has("kind"):
+				if f.kind == "hurt":
+					color = Color(HURT_COL, color.a)
+				p = _place_num(f, box, p)
+			else:
+				p = _place_fx(f, p, box, bars)
 			_draw_damage_number(f.text, p, color, float(f.life), size)
 		else:
 			var size := 16 if f.big else 13
@@ -3272,6 +3438,7 @@ func _draw_battle_unit(u, alpha := 1.0) -> void:
 		sprite(unit_sprite(u.u), Vector2(cx, by), body, Color(0.75, 0.9, 1.0, 0.35 * (1.0 - dodge_p)), Color.TRANSPARENT, 0.0)
 		cx -= sin(dodge_p * PI) * 16.0 * s
 	var hp_track := Rect2(base_x - 26 * s, g - 98 * s * rs - 2, 52 * s, 5)
+	_num_bar[_rkey(u)] = hp_track
 	_hp_bar(self, hp_track, _disp_hp(u) / u.max_hp, st.gh, Color("#50d9a1"))
 	_draw_tk_bar(u, hp_track.position.x, hp_track.end.y + 2, hp_track.size.x, a)
 	EliteFx.unit_marks(self, u, hp_track, a)
@@ -3428,10 +3595,10 @@ func _boss_intro(e) -> void:
 
 
 ## Băng tên boss kiểu nét bút mực (dùng CALLOUT_BRUSH): nét quét trái → phải, tên serif vàng ngà, danh hiệu tím.
-func _draw_boss_banner() -> void:
+## at = tâm băng trên lớp vẽ, k = tỉ lệ phóng của sân, vw = bề ngang được dùng.
+func _draw_boss_banner(cv: CanvasItem, at: Vector2, k: float, vw: float) -> void:
 	if _bb_t <= 0.0 or _bb_name == "":
 		return
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var age := BOSS_BANNER_T - _bb_t
 	var a := clampf(minf(age / 0.15, _bb_t / 0.45), 0.0, 1.0)
 	var cf := callout_font()
@@ -3439,22 +3606,24 @@ func _draw_boss_banner() -> void:
 	var tw: float = cf.get_string_size(_bb_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var bw := tw + 190.0
 	var bh := 104.0
-	# màn rộng hơn 16:9 cắt phần trời: hạ băng tên xuống dưới phần đầu màn (HUD_H điểm ảnh)
-	var c := Vector2(W / 2.0, maxf(H * 0.3, (HUD_H - position.y) / scale.y + bh * 0.5))
+	var z := k * minf(1.0, vw / (bw * k))
+	cv.draw_set_transform(at, 0.0, Vector2(z, z))
+	var c := Vector2.ZERO
 	var wipe := clampf(age / 0.32, 0.0, 1.0)
 	var ts: Vector2 = CALLOUT_BRUSH.get_size()
-	draw_texture_rect_region(CALLOUT_BRUSH, Rect2(c.x - bw * 0.5, c.y - bh * 0.5, bw * wipe, bh),
+	cv.draw_texture_rect_region(CALLOUT_BRUSH, Rect2(c.x - bw * 0.5, c.y - bh * 0.5, bw * wipe, bh),
 		Rect2(0, 0, ts.x * wipe, ts.y), Color(1, 1, 1, a))
 	var ta := a * clampf((age - 0.14) / 0.2, 0.0, 1.0)
 	var tx := lerpf(-10.0, 0.0, clampf((age - 0.14) / 0.2, 0.0, 1.0))
 	var o := Vector2(c.x - 350 + tx, c.y + 8)
-	draw_string_outline(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, 4, Color(0.05, 0.02, 0.01, 0.7 * ta))
-	draw_string(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, Color(CALLOUT_TXT, ta))
+	cv.draw_string_outline(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, 4, Color(0.05, 0.02, 0.01, 0.7 * ta))
+	cv.draw_string(cf, o, _bb_name, HORIZONTAL_ALIGNMENT_CENTER, 700, fs, Color(CALLOUT_TXT, ta))
 	if _bb_sub != "":
 		var sa := a * clampf((age - 0.3) / 0.25, 0.0, 1.0)
 		var so := Vector2(c.x - 350, c.y + 32)
-		draw_string_outline(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, 4, Color(0.04, 0.02, 0.01, 0.8 * sa))
-		draw_string(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, Color(BOSS_SUB_COL, sa))
+		cv.draw_string_outline(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, 4, Color(0.04, 0.02, 0.01, 0.8 * sa))
+		cv.draw_string(cf, so, "— " + _bb_sub + " —", HORIZONTAL_ALIGNMENT_CENTER, 700, 15, Color(BOSS_SUB_COL, sa))
+	cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_enemy(e, alpha: float) -> void:
@@ -3601,7 +3770,7 @@ func _draw_enemy(e, alpha: float) -> void:
 		var top_y := by - hop - by_lift - sz * (1.0 - _sprite_top(path)) # đỉnh thật của hình (bỏ khoảng trống trong khung)
 		var height := 6.0 if e.boss else 4.0
 		var track := Rect2(cx - sz * 0.3, top_y - height - 4, sz * 0.6, height)
-		var bounds := track.grow_individual(9, 4, 8, 4)
+		var bounds := track.grow_individual(9, 6, 8, 6)
 		for lane in 5:
 			var occupied := false
 			for other in _enemy_bars:
@@ -3614,6 +3783,7 @@ func _draw_enemy(e, alpha: float) -> void:
 			bounds.position.y -= bounds.size.y
 		_enemy_bars.append(bounds)
 		_enemy_labels.append([e, track, st.gh])
+		_num_bar[_rkey(e)] = track
 		if e.alive and not _tk_hp0.has(_rkey(e)):
 			if e.slow_t > 0.0:
 				for side in [-1, 1]:

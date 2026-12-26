@@ -1,6 +1,6 @@
 extends "res://scripts/ui/ui_stage.gd"
-## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên, cổ vật sau boss.
-## Giữa màn: bảng nâng cấp khi đột phá, 3 thẻ dọc (tuyệt kĩ, tăng lực cần thay, công pháp). Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
+## Việc cần người chơi chỉ định. Trong khung phải: dùng đan (chọn đan → chọn đệ tử), giữ/thay bị động, Cơ Duyên.
+## Giữa màn, thẻ dọc: bảng nâng cấp khi đột phá (tuyệt kĩ, tăng lực cần thay, công pháp), cổ vật sau boss. Một tầng của main.gd (ui_stage → ui_pick → ui_dock).
 
 const CARD_ROW_H := 120.0 # chiều cao tối thiểu của một thẻ; từ 4 thẻ thì CARD_ROW_LOW. Chữ dài thì thẻ tự cao thêm
 const CARD_ROW_LOW := 100.0
@@ -145,7 +145,10 @@ func _render_aim() -> void:
 	face.add_theme_stylebox_override("panel", box(Color("2c6157").lerp(VK.TONE[VK.sect_tone(u.sect)], 0.25), Color("a9843f"), 2, 0, 0))
 	face.clip_contents = true
 	aim_body.add_child(face)
-	var pic := texrect(VK.SECT[u.sect].portrait, 0)
+	var pic := TextureRect.new()
+	pic.texture = VK.portrait_texture(u)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.mouse_filter = MOUSE_FILTER_IGNORE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.add_child(full(pic))
 	for s in [["left", 2], ["top", 2], ["right", -2], ["bottom", -2]]:
@@ -205,7 +208,7 @@ func _open_breakthrough(uid: int) -> void:
 
 
 # ================= BẢNG CHỌN BẮT BUỘC =================
-## Dựng lại bảng đang chờ: nâng cấp thì giữa màn, còn lại trong cuộn lụa. Cảnh đột phá đang diễn thì chỉ chặn thao tác.
+## Dựng lại bảng đang chờ: nâng cấp và cổ vật thì giữa màn, còn lại trong cuộn lụa. Cảnh đột phá đang diễn thì chỉ chặn thao tác.
 func _render_overlay() -> void:
 	var reveal: bool = realm_reveal != null and realm_reveal.visible and screen == "play"
 	clear(modal_box)
@@ -229,10 +232,14 @@ func _render_overlay() -> void:
 			_render_dock()
 
 
-## Bảng nâng cấp khi đột phá, giữa màn. Cổ vật ở pha riêng và Cơ Duyên đứng trước; false = không có thẻ nào chờ.
+## Bảng giữa màn, theo thứ tự: cổ vật sau boss ở pha riêng → (Cơ Duyên, trong khung phải) → nâng cấp khi đột phá → cổ vật. false = không có thẻ nào chờ.
 func _render_mid() -> bool:
-	if G.phase != "prep" or not G.encounter.is_empty() or G.pending_choice_ids().is_empty():
+	if G.phase == "relic_pick":
+		return _render_relic_pick()
+	if G.phase != "prep" or not G.encounter.is_empty():
 		return false
+	if G.pending_choice_ids().is_empty():
+		return _render_relic_pick()
 	var u = G.get_unit(G.pending_choice_ids()[0])
 	if u.choice.is_empty():
 		return false
@@ -248,10 +255,8 @@ func _render_mid() -> bool:
 	return true
 
 
-## Bảng trong khung phải, theo thứ tự: cổ vật sau boss ở pha riêng → Cơ Duyên → giữ/thay bị động → cổ vật.
+## Bảng trong khung phải, theo thứ tự: Cơ Duyên → giữ/thay bị động.
 func _render_pick() -> bool:
-	if G.phase == "relic_pick":
-		return _render_relic_pick()
 	if G.phase != "prep":
 		return false
 	if not G.encounter.is_empty():
@@ -261,7 +266,7 @@ func _render_pick() -> bool:
 		return true
 	var ids: Array = G.pending_choice_ids()
 	if ids.is_empty():
-		return _render_relic_pick() # thưởng boss chọn cổ vật
+		return false
 	var u = G.get_unit(ids[0])
 	if u.get("swap", []).is_empty(): # chỉ còn lượt chưa rút (không xảy ra trong luồng thường)
 		return false
@@ -392,12 +397,17 @@ func _once(f: Callable) -> Callable:
 		f.call()
 
 
-## Đầu bảng giữa màn; trả về hàng chứa thẻ dọc.
+## Đầu bảng nâng cấp của đệ tử u; trả về hàng chứa thẻ dọc.
 func _mid_row(u, title: String, detail: String) -> HBoxContainer:
+	return _mid_head(title, "%s. %s" % [VK.sect_name(u.sect), detail])
+
+
+## Đầu bảng giữa màn; trả về hàng chứa thẻ dọc.
+func _mid_head(title: String, sub: String) -> HBoxContainer:
 	var h := heading(title, 26)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(h)
-	var info := label("%s. %s" % [VK.sect_name(u.sect), detail], 15, Da.SILK2)
+	var info := label(sub, 15, Da.SILK2)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_box.add_child(info)
 	var row := HBoxContainer.new()
@@ -549,7 +559,7 @@ func _render_swap(u) -> void:
 
 
 func _render_encounter(u: Dictionary) -> void:
-	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.quality_name(u.q)}))
+	var list := _pick_list(Txt.t("ui.encounter.title"), Txt.t("ui.encounter.info", {"sect": VK.sect_name(u.sect), "quality": VK.unit_quality(u)}))
 	for option in G.encounter.options:
 		list.add_child(_encounter_card(u, option))
 
@@ -568,28 +578,34 @@ func _encounter_card(u: Dictionary, tk: String) -> Control:
 		Txt.t("ui.encounter.cd", {"n": Actives.num(Actives.cd(tk, 1))}), _skill_values(Actives.effect_text(tk, 1)), Txt.t("ui.encounter.pick"))
 
 
-## Cổ vật thưởng boss: bấm một thẻ để nhận; không có nút bỏ qua.
+## Cổ vật thưởng boss, thẻ dọc giữa màn: bấm một thẻ để nhận; không có nút bỏ qua.
 func _render_relic_pick() -> bool:
 	var offer: Array = G.shop.relic_offer
 	var version: int = G.shop.offer_ver
 	if offer.is_empty():
 		return false
 	_focus_pick("co_vat:%d" % version, -1)
-	var list := _pick_list(Txt.t("ui.loot.title"), Txt.t("ui.loot.sub", {"n": int(G.wave - 1)}))
+	var list := _mid_head(Txt.t("ui.loot.title"), Txt.t("ui.loot.sub", {"n": int(G.wave - 1)}))
 	var run_g = G
 	for id in offer:
 		var rid: String = id
-		var tier: Dictionary = VK.RELIC_TIER[int(Shop.item(rid).tier)]
-		var art := CenterContainer.new()
-		art.custom_minimum_size = Vector2(96, 84)
-		art.mouse_filter = MOUSE_FILTER_IGNORE
-		art.add_child(_dia(rid, 78))
-		list.add_child(_pick_card(func():
+		var at := list.get_child_count()
+		list.add_child(_relic_card(rid, _once(func():
+			var origin: Vector2 = list.get_child(at).get_global_rect().get_center()
 			if G == run_g and G.choose_relic(rid, version):
 				sfx.play("unlock")
-				var origin := art.get_global_rect().get_center()
 				render_play()
 				_fly_relic(rid, origin)
-				bview.show_banner(Txt.t("ui.loot.got", {"item": Shop.item_name(rid)}), tier.color, 1.4),
-			offer.size(), Shop.item_name(rid), VK.tier_name(int(Shop.item(rid).tier)), tier.color.darkened(0.45), art, "", _relic_body(rid), Txt.t("ui.loot.pick")))
+				bview.show_banner(Txt.t("ui.loot.got", {"item": Shop.item_name(rid)}), VK.RELIC_TIER[int(Shop.item(rid).tier)].color, 1.4))))
 	return true
+
+
+func _relic_card(id: String, cb: Callable) -> Control:
+	var tier := int(Shop.item(id).tier)
+	var card := _mid_card(cb, Shop.item_name(id), VK.tier_name(tier), VK.RELIC_TIER[tier].color, null, "", _skill_values(_relic_body(id)), Txt.t("ui.loot.pick"), true) # true: không lót tranh phong cảnh
+	var art: Control = card.get_child(0).get_child(0)
+	var cc := full(CenterContainer.new())
+	cc.mouse_filter = MOUSE_FILTER_IGNORE
+	cc.add_child(_dia(id, MID_ART * 0.92))
+	art.add_child(cc)
+	return card

@@ -123,13 +123,16 @@ var units: Array = []
 const FIELD_MIN := 0.5
 const FIELD_MAX := 5.0
 const DEPTH_MAX := 2.0
-const OVERLAP := 0.4 # lệch dưới mức này cả ngang lẫn sâu là đè lên nhau
+const OVERLAP := 0.5 # thả lệch chân người khác dưới mức này (cả ngang lẫn sâu) là nhắm người đó: hợp thành / đổi chỗ
+## Khoảng cách tối thiểu giữa hai đệ tử để không che hình nhau: gần hơn cả ngang lẫn sâu thì chỗ thả tự dịch ra.
+const GAP_POS := 0.9 # ≈ 68 px sân = bề ngang thân
+const GAP_ROW := 0.8 # ≈ 43 px sân: người đứng sau còn lộ đầu và vai
+const ROW_K := 0.71 # 1 độ sâu = 54 px, 1 vị trí = 76 px (battle_view: gy / xp) → đo khoảng cách theo màn
 const EPS := 0.001 # bù sai số dấu phẩy động (2,0 − 1,6 = 0,3999…)
 ## Chỗ trống đầu tiên cho đệ tử mới: vị trí 2,0 lùi về 0,5 rồi tiến tới 5,0 (bước 0,5);
 ## mỗi vị trí thử độ sâu 1,0 → 0,4 → 1,6 → 0 → 2,0. Thứ tự cố định → tất định.
 const SPOT_POS := [2.0, 1.5, 1.0, 0.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 const SPOT_DEPTH := [1.0, 0.4, 1.6, 0.0, 2.0]
-const MIN_GAP := 0.5
 ## Hợp thành (luật 2026-12-16): đệ tử chiêu mộ có tu vi mặc định 1 (mọi phẩm); hợp thành cộng tu vi người bị hợp.
 ## Mốc tuyệt đối: Luyện Khí đủ TRUC_CO_PTS, Trúc Cơ đủ KET_DAN_PTS, Kết Đan đủ NGUYEN_ANH_PTS, Nguyên Anh đủ VIEN_MAN_PTS (trần) → "Viên Mãn" (bình cảnh):
 ## không nhận hợp thành nữa; phải dùng đan đột phá (BREAK_PILL, mua ở Phường Thị) mới lên cảnh giới kế. Nguyên Anh Viên Mãn là trần.
@@ -147,6 +150,17 @@ static var MAX_PASSIVES := 5
 ## Chiêu mộ vẫn được khi đầy; vượt giới hạn thì phải hợp thành / tán công trước khi vào trận.
 static var MAX_UNITS_BASE := 7
 static var MAX_UNITS_CAP := 10
+const SHINY_RATE := 0.01
+const SHINY_SPEED := 15
+
+
+# Independent roll per recruit, reproducible after loading a run.
+func roll_shiny(uid: int) -> bool:
+	var stream := RandomNumberGenerator.new()
+	stream.seed = hash([seed_val, uid, "shiny"])
+	return stream.randf() < SHINY_RATE
+
+
 var nid := 1
 var sel := -1
 var log_lines: Array = []
@@ -339,7 +353,7 @@ static func skill_bonus(u, stat: String) -> int:
 	for id in u.skills:
 		if not Passives.stat_active(u, id):
 			continue
-		tot += int(VK.PASSIVES[id].stats.get(stat, 0)) * Passives.eff_lv(u, id) # bậc theo cảnh giới
+		tot += roundi(int(VK.PASSIVES[id].stats.get(stat, 0)) * Passives.eff_lv(u, id) * VK.skill_factor(u)) # bậc theo cảnh giới
 	return tot
 
 
@@ -418,7 +432,7 @@ static func stat_tier(u, key: String) -> int:
 
 
 func q_mult(u) -> float:
-	return float(Q_MULT[clampi(int(u.get("q", 0)), 0, Q_MULT.size() - 1)])
+	return (VK.PEERLESS_STATS if u.get("shiny", false) else 1.0) * float(Q_MULT[clampi(int(u.get("q", 0)), 0, Q_MULT.size() - 1)])
 
 
 ## Rút phẩm (0..3) theo n = số cung cùng môn với đường trúng; luôn rút đúng một lần trên q_rng.
@@ -488,7 +502,7 @@ func u_dmg(u) -> float:
 ## Tốc đánh: số đòn mỗi giây (Đan sư: số lần hồi máu mỗi giây).
 func u_aspd(u) -> float:
 	var pct := minf(float(VK.FX_CAPS.aspd_pct), float(skill_bonus(u, "aspd_pct")) + sect_stat(u, "aspd_pct"))
-	return (0.85 if way == "body" else 1.0) * base_stat(u, "aspd") * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)])
+	return (0.85 if way == "body" else 1.0) * base_stat(u, "aspd") * (1.0 + pct / 100.0) * (1.0 + shop.eff("aspd_pct", u.sect) / 100.0) * float(Q_ASPD[_q(u)]) * (1.0 + SHINY_SPEED / 100.0 if u.get("shiny", false) else 1.0)
 
 
 ## Tầm đánh (ô trên sân, đo theo khoảng cách thẳng cả ngang lẫn độ sâu).
@@ -513,14 +527,13 @@ func qi_need() -> int:
 
 ## Giá chiêu mộ: SPIN_BASE + SPIN_STEP × paid_spins, giảm theo item (Bát Quái La Bàn), tối thiểu 1.
 func spin_cost() -> int:
-	var hold := HOLD_COST if held_center else 0 # Định Quẻ: giữ trung cung tốn thêm
 	if spirit_ready() or (bool(mods.get("first_spin_free", false)) and stats.spins == 0):
-		return hold
+		return 0
 	var base := SPIN_BASE + SPIN_STEP * paid_spins
 	var k: float = 1.0 - shop.eff("spin_discount_pct") / 100.0
 	if paid_spins == 0: # Đại Diễn: lần quay trả phí đầu tiên của mỗi đợt (paid_spins reset mỗi đợt)
 		k *= 1.0 - float(mods.get("wave_first_spin_discount_pct", 0)) / 100.0
-	return maxi(1, roundi(base * k * (1.2 if way == "fate" else 1.0))) + hold
+	return maxi(1, roundi(base * k * (1.2 if way == "fate" else 1.0)))
 
 
 ## Trọng số rút mỗi ô: mỗi môn phái SECT_WEIGHT, Tạp khí TAP_WEIGHT (+ tap_weight của cây kĩ năng).
@@ -558,32 +571,26 @@ func roll_cell(_i: int) -> String:
 	return roll_sym()
 
 
-const HOLD_COST := 5
-var held_center := false # Định Quẻ: giữ nguyên trung cung ở lần chiêu mộ kế
+var swap_used := false # Hoán Cung đã dùng trong đợt
 var favored := "" # Chủ Môn: môn ưu tiên của đợt
 var wave_spins := 0 # số lần chiêu mộ trong đợt hiện tại
 
 
-## Rút bàn cho lần chiêu mộ kế trên rng: 9 ô (roll_cell; Định Quẻ giữ trung cung cũ, không rút),
-## rồi Khí vận đè hàng giữa (đang giữ trung cung thì hàng giữa theo môn trung cung, không rút).
+## Rút bàn cho lần chiêu mộ kế trên rng: 9 ô (roll_cell), rồi Khí vận đè hàng giữa.
 ## Dùng chung cho spin và preview_center — cây trống thì thứ tự rút y hệt luật gốc.
 func _draw_grid() -> Array:
-	var keep: bool = held_center and grid.size() == 9 and grid[CENTER] != "tap" # Cải vận có thể đổi trung cung đang giữ thành Tạp khí
 	var gr: Array = []
 	for i in 9:
-		if keep and i == CENTER:
-			gr.append(grid[CENTER])
-		else:
-			gr.append(roll_cell(i))
+		gr.append(roll_cell(i))
 	if miss >= qi_need() or spirit_ready():
-		var s: String = gr[CENTER] if keep else sects[rng.randi_range(0, sects.size()-1)] # không giữ được Tạp khí (toggle_hold_center)
+		var s: String = sects[rng.randi_range(0, sects.size()-1)]
 		gr[3] = s
 		gr[4] = s
 		gr[5] = s
 	return gr
 
 
-## Tiên Tri: ký hiệu trung cung (ô 4) của lần chiêu mộ kế (đã tính Khí vận, Định Quẻ); không đổi trạng thái. "" nếu không có nút.
+## Tiên Tri: ký hiệu trung cung (ô 4) của lần chiêu mộ kế (đã tính Khí vận); không đổi trạng thái. "" nếu không có nút.
 func preview_center() -> String:
 	if not bool(mods.get("preview_col", false)):
 		return ""
@@ -593,13 +600,36 @@ func preview_center() -> String:
 	return gr[CENTER]
 
 
-## Định Quẻ: bật/tắt giữ nguyên trung cung ở lần chiêu mộ kế (giá +HOLD_COST). Cần đã có bàn.
-func toggle_hold_center() -> bool:
-	if not bool(mods.get("hold_col", false)) or phase != "prep" or grid.size() != 9:
+## Vòng ngoài của bàn theo chiều kim đồng hồ.
+const RING := [0, 1, 2, 5, 8, 7, 6, 3]
+
+
+## Hai cung liền nhau trên vòng Bát Quái: kề nhau trên vòng ngoài, hoặc một trong hai là trung cung.
+static func cells_adjacent(a: int, b: int) -> bool:
+	if a == b or mini(a, b) < 0 or maxi(a, b) > 8:
 		return false
-	if not held_center and grid[CENTER] == "tap": # Tạp khí không bao giờ trúng: không cho giữ
+	return a == CENTER or b == CENTER or absi(RING.find(a) - RING.find(b)) in [1, RING.size() - 1]
+
+
+## Hoán Cung: 1 lần mỗi đợt, miễn phí, cần đã có bàn. a = b = -1: chỉ hỏi còn dùng được không.
+## Bàn còn đường trúng (combo chạm trần) thì không cho đổi, tránh nhận lại đệ tử của đường đã tính.
+func can_swap(a := -1, b := -1) -> bool:
+	if not bool(mods.get("swap_cell", false)) or phase != "prep" or swap_used or grid.size() != 9 or not line_hits(grid).is_empty():
 		return false
-	held_center = not held_center
+	return (a == -1 and b == -1) or (cells_adjacent(a, b) and grid[a] != grid[b])
+
+
+## Đổi chỗ hai cung liền nhau rồi xét đường + combo như Cải vận: không tính là một lần chiêu mộ, không đổi Khí vận.
+func swap_cells(a: int, b: int) -> bool:
+	if a < 0 or not can_swap(a, b):
+		return false
+	swap_used = true
+	fate_power = 0
+	var gr := grid.duplicate()
+	gr[a] = grid[b]
+	gr[b] = grid[a]
+	if not _resolve(gr):
+		add_log(Txt.t("log.swap_miss"))
 	return true
 
 
@@ -629,7 +659,6 @@ func spin() -> void:
 	if empowered:
 		spirit = 0
 		add_log(Txt.t("log.spirit_spin"))
-	held_center = false
 	var any_hit := _resolve(gr, omen_cell)
 	_next_omen()
 	fate_power = 0
@@ -804,13 +833,14 @@ func _resolve(gr: Array, omen := -1) -> bool:
 			if upgraded:
 				q += 1
 				omen = -1
+			var nu := recruit(s, 1, null, q)
+			q = nu.q
 			stats.q_counts[q] += 1
 			if wave <= 5:
 				stats.q_early = maxi(int(stats.q_early), q)
-			var nu := recruit(s, 1, null, q)
 			if upgraded:
 				st.omen_uid = nu.id
-				add_log(Txt.t("log.omen_up", {"sect": VK.sect_name(s), "quality": VK.quality_name(q)}))
+				add_log(Txt.t("log.omen_up", {"sect": VK.sect_name(s), "quality": VK.unit_quality(nu)}))
 			if candidate == null or nu.q > candidate.q:
 				candidate = nu
 			st.recruits.append(s)
@@ -854,7 +884,8 @@ static func line_cells(line_ids: Array) -> Array:
 ## r: xem make_unit. Trả về đệ tử đó.
 func recruit(sect: String, pts := 1, r: RandomNumberGenerator = null, q := 0) -> Dictionary:
 	var u := make_unit(sect, r)
-	u.q = q
+	u.shiny = q == 4 or roll_shiny(u.id)
+	u.q = 3 if u.shiny else q
 	_apply_first_quality(u)
 	if pts > 1:
 		set_pts(u, pts)
@@ -871,7 +902,7 @@ func recruit(sect: String, pts := 1, r: RandomNumberGenerator = null, q := 0) ->
 		heir_id = u.id
 	sel = u.id
 	add_log(Txt.t("log.recruit_quality" if int(u.q) > 0 else "log.recruit",
-		{"quality": VK.quality_name(int(u.q)), "sect": VK.sect_name(sect), "realm": realm_name(u)}))
+		{"quality": VK.unit_quality(u), "sect": VK.sect_name(sect), "realm": realm_name(u)}))
 	return u
 
 
@@ -933,49 +964,104 @@ func snap_pos(p: float) -> float:
 	return clampf(snappedf(p, 0.01), FIELD_MIN, FIELD_MAX)
 
 
-## Đặt đệ tử tại vị trí p (0,5 → 5), độ sâu row (0 → 2), ở bất kỳ đâu (vượt unit_cap vẫn đặt được, chỉ không được vào trận).
-## Đè lên người khác (quá gần cả ngang lẫn sâu): hai người đổi chỗ; nếu người được đặt chưa đứng đâu
-## (chỉ xảy ra trong test) thì người bị đè dời sang chỗ trống đầu tiên.
+## Đặt đệ tử quanh vị trí p (0,5 → 5), độ sâu row (0 → 2) (vượt unit_cap vẫn đặt được, chỉ không được vào trận).
+## Chỗ đứng thật do drop_spot() quyết định: trúng chân người khác thì đổi chỗ, sát quá thì dịch ra chỗ trống gần nhất.
+## Người được đặt chưa đứng đâu (chỉ xảy ra trong test) thì người bị đổi dời sang chỗ trống đầu tiên.
 func place(id: int, p: float, row := 1.0) -> bool:
 	var u = get_unit(id)
 	if u == null:
 		return false
-	p = snap_pos(p)
-	row = clampf(float(row), 0.0, DEPTH_MAX)
-	var from: float = u.pos
-	var from_row: float = float(u.row)
-	var was_on: bool = from >= 0.0
-	var occ = _occupant(p, row, id)
-	u.pos = p
-	u.row = row
+	var from := Vector2(float(u.pos), float(u.row))
+	var spot := drop_spot(id, p, row)
+	var occ = get_unit(int(spot.swap))
+	u.pos = spot.pos
+	u.row = spot.row
 	if occ != null:
-		if was_on:
-			occ.pos = from
-			occ.row = from_row
-		else:
+		if from.x < 0.0:
 			occ.pos = -1.0 # tạm rời sân để free_spot() không tính người này
-			var sp := free_spot()
-			occ.pos = sp.x
-			occ.row = sp.y
+			from = free_spot()
+		occ.pos = from.x
+		occ.row = from.y
 	sel = id
 	return true
 
 
+## Thả đệ tử id ở (p, row) thì đứng đâu: {pos, row, swap}. swap = id người sẽ đổi chỗ (−1 = không có); đổi chỗ thì
+## đứng đúng chỗ người đó. Không đổi trạng thái: sân dùng để vẽ dấu chỗ đứng, place() dùng để đặt thật.
+func drop_spot(id: int, p: float, row: float) -> Dictionary:
+	p = snap_pos(p)
+	row = clampf(row, 0.0, DEPTH_MAX)
+	var occ = occupant(p, row, id)
+	if occ != null:
+		return {"pos": float(occ.pos), "row": float(occ.row), "swap": int(occ.id)}
+	var at := _fit_spot(p, row, id)
+	return {"pos": at.x, "row": at.y, "swap": -1}
 
-## "Trống" = không ai trong ±(OVERLAP − EPS) cả hai chiều (như _occupant). Sân kín thì trả về (FIELD_MIN; 1,0).
+
+## Chỗ gần (p, row) nhất mà không che hình ai (đo theo màn). Vùng cấm quanh mỗi người là hình chữ nhật nên chỗ gần nhất luôn có
+## toạ độ là p / row hoặc mép một vùng cấm. Sân chật quá thì giảm dần khoảng cách.
+func _fit_spot(p: float, row: float, except_id: int) -> Vector2:
+	for k in [1.0, 0.8, 0.6]:
+		var xs := [p]
+		var ys := [row]
+		for o in units:
+			if o.id == except_id or o.pos < 0.0:
+				continue
+			for side in [-1.0, 1.0]:
+				var x: float = float(o.pos) + side * GAP_POS * k
+				var y: float = float(o.row) + side * GAP_ROW * k
+				if x >= FIELD_MIN - EPS and x <= FIELD_MAX + EPS:
+					xs.append(clampf(x, FIELD_MIN, FIELD_MAX))
+				if y >= -EPS and y <= DEPTH_MAX + EPS:
+					ys.append(clampf(y, 0.0, DEPTH_MAX))
+		var best := Vector2(-1, -1)
+		var best_d := INF
+		for x in xs:
+			for y in ys:
+				var d := Vector2(x - p, (y - row) * ROW_K).length_squared()
+				if d < best_d - EPS * EPS and _clear(x, y, except_id, k):
+					best = Vector2(x, y)
+					best_d = d
+		if best.x >= 0.0:
+			return best
+	return Vector2(p, row)
+
+
+## Không ai đứng trong khoảng GAP_POS × GAP_ROW (nhân k) quanh (p, row).
+func _clear(p: float, row: float, except_id: int, k := 1.0) -> bool:
+	for o in units:
+		if o.id != except_id and o.pos >= 0.0 and absf(float(o.pos) - p) < GAP_POS * k - EPS and absf(float(o.row) - row) < GAP_ROW * k - EPS:
+			return false
+	return true
+
+
+## Chỗ đứng cho đệ tử mới: ô đầu tiên trong SPOT_* không che hình ai; hết thì ô chưa ai đứng đè (OVERLAP). Sân kín: (FIELD_MIN; 1,0).
 func free_spot() -> Vector2:
 	for p in SPOT_POS:
 		for d in SPOT_DEPTH:
-			if _occupant(p, d, -1) == null:
+			if _clear(p, d, -1):
+				return Vector2(p, d)
+	for p in SPOT_POS:
+		for d in SPOT_DEPTH:
+			if occupant(p, d, -1) == null:
 				return Vector2(p, d)
 	return Vector2(FIELD_MIN, 1.0)
 
 
-func _occupant(p: float, row: float, except_id: int):
+## Người có chân gần (p, row) nhất trong khoảng OVERLAP: thả vào đó là nhắm người này (hợp thành / đổi chỗ).
+func occupant(p: float, row: float, except_id: int):
+	var best = null
+	var best_d := INF
 	for o in on_field():
-		if o.id != except_id and absf(float(o.row) - row) < OVERLAP - EPS and absf(o.pos - p) < OVERLAP - EPS:
-			return o
-	return null
+		var dx := absf(float(o.pos) - p)
+		var dy := absf(float(o.row) - row)
+		if o.id == except_id or dx >= OVERLAP - EPS or dy >= OVERLAP - EPS:
+			continue
+		var d := Vector2(dx, dy * ROW_K).length_squared()
+		if d < best_d:
+			best = o
+			best_d = d
+	return best
 
 
 var washed := false # Tẩy Tủy đã dùng trong đợt
@@ -1280,7 +1366,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 			learned.append([id, 1])
 			inherit.append(skill_name(id))
 	# chỉ số thật trước/sau khi hợp (máu, công) — giao diện hiện số, không hiện %
-	var sim := {"arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": q_to, "roll": t.get("roll", {})} # chỉ số bẩm sinh giữ của người nhận
+	var sim := {"shiny": t.get("shiny", false) or d.get("shiny", false), "arts": t.get("arts",false), "evolved": t.get("evolved",""), "id": t.id, "preview_count": on_field().size() - int(d.pos >= 0.0), "sect": t.sect, "skills": after, "pts": pts_to, "realm": realm_to, "q": q_to, "roll": t.get("roll", {})} # chỉ số bẩm sinh giữ của người nhận
 	var left: int = maxi(0, unit_threshold(sim) - pts_to)
 	var pill := break_pill(sim)
 	var tk: Array = Actives.merged(t, d)
@@ -1304,7 +1390,7 @@ func merge_preview(target_id: int, donor_id: int) -> Dictionary:
 		"free_break": trial("pills"), "left": left, "vien_man": left == 0, "pill": Shop.item_name(pill) if pill != "" else "",
 		"move_to_field": d.pos >= 0.0 and t.pos < 0.0,
 		"cross": cross, "sect_to": VK.sect_name(t.sect), "sect_from": VK.sect_name(d.sect),
-		"q_from": int(t.get("q", 0)), "q_to": q_to,
+		"promoted": d.get("shiny", false) and not t.get("shiny", false), "q_from": int(t.get("q", 0)), "q_to": q_to,
 	}
 
 
@@ -1336,7 +1422,9 @@ static func merge_preview_lines(p: Dictionary) -> Array:
 		lines.append(Txt.t("merge.learn_stat" if st != "" else "merge.learn", {"skill": skill_name(e[0]), "stat": st}))
 	for e in p.get("over", []):
 		lines.append(Txt.t("merge.over", {"n": MAX_PASSIVES, "skill": skill_name(e[0])}))
-	if int(p.get("q_to", 0)) != int(p.get("q_from", 0)):
+	if p.get("promoted", false):
+		lines.append(Txt.t("merge.quality", {"quality": Txt.t("quality.peerless")}))
+	elif int(p.get("q_to", 0)) != int(p.get("q_from", 0)):
 		lines.append(Txt.t("merge.quality", {"quality": VK.quality_name(int(p.q_to))}))
 	return lines
 
@@ -1350,6 +1438,9 @@ func merge(target_id: int, donor_id: int) -> bool:
 	var t = get_unit(target_id)
 	var d = get_unit(donor_id)
 	var gain: int = merge_gain(d)
+	var promoted: bool = d.get("shiny", false) and not t.get("shiny", false)
+	if promoted:
+		t.shiny = true
 	first_merge_used = true
 	t.pts = mini(VIEN_MAN_PTS, int(t.pts) + gain)
 	var cross: bool = t.sect != d.sect
@@ -1376,8 +1467,8 @@ func merge(target_id: int, donor_id: int) -> bool:
 	if not lost.is_empty():
 		changes.append(Txt.t("log.change.lost", {"list": Txt.list(lost)}))
 	var q_to := merged_q(t, d)
-	if q_to != int(t.get("q", 0)):
-		changes.append(Txt.t("log.change.quality", {"quality": VK.quality_name(q_to)}))
+	if promoted or q_to != int(t.get("q", 0)):
+		changes.append(Txt.t("log.change.quality", {"quality": Txt.t("quality.peerless") if promoted else VK.quality_name(q_to)}))
 	t.q = q_to
 	queue_swap(t, split.over)
 	if d.pos >= 0.0 and t.pos < 0.0:
@@ -1557,7 +1648,7 @@ func can_begin_battle() -> bool:
 func fit_cap_plan() -> Array:
 	var plan := []
 	var bonus_left := not first_merge_used
-	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts), "realm": int(u.realm), "busy": BOON_ON and has_pending(u)})
+	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": 4 if u.get("shiny", false) else int(u.get("q", 0)), "pts": int(u.pts), "realm": int(u.realm), "busy": BOON_ON and has_pending(u)})
 	var weaker := func(a, b): # a yếu hơn b?
 		if a.q != b.q:
 			return a.q < b.q
@@ -1836,7 +1927,7 @@ func finish_wave(res: String) -> void:
 	paid_spins = 0
 	rerolls_used = 0
 	boss_reroll = mods.get("cycle",false) and res == "win" and VK.boss_waves().has(wave)
-	held_center = false
+	swap_used = false
 	favored = ""
 	wave_spins = 0
 	washed = false

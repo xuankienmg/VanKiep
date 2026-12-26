@@ -24,7 +24,15 @@ func _build_play() -> void:
 	board_banner.size = Vector2(320, 40)
 	board_banner.modulate = Color(1, 1, 1, 0)
 	board_banner.mouse_filter = MOUSE_FILTER_IGNORE
-	board_banner.z_index = 10
+	board_banner.z_index = 16 # như lớp băng chữ: trên mọi khung
+	var back := StyleBoxFlat.new() # nền tối: chữ đọc được trên vòng Bát Quái
+	back.bg_color = Color(0.06, 0.035, 0.025, 0.8)
+	back.set_corner_radius_all(10)
+	back.content_margin_left = 18
+	back.content_margin_right = 18
+	back.content_margin_top = 6
+	back.content_margin_bottom = 6
+	board_banner.add_theme_stylebox_override("normal", back)
 	play.add_child(board_banner)
 
 	_build_dock()
@@ -33,6 +41,12 @@ func _build_play() -> void:
 	play.add_child(tip)
 	bview.tip_layer = tip
 	tip.draw.connect(bview.draw_hover_tip)
+	var note := full(Control.new()) # băng chữ: trên mọi khung, dock và ảnh bay của màn chơi
+	note.mouse_filter = MOUSE_FILTER_IGNORE
+	note.z_index = 15
+	play.add_child(note)
+	bview.note_layer = note
+	note.draw.connect(bview.draw_notices)
 	_fit_field.call_deferred() # cỡ màn có thể đã chốt trước khi dựng xong: không còn tín hiệu resized nào
 
 
@@ -141,6 +155,21 @@ func _build_hud() -> void:
 	stats_btn.offset_right = -72
 	stats_btn.offset_top = 13
 	stats_btn.offset_bottom = 55
+	forms_btn = Button.new() # chú thích các thế trận
+	forms_btn.icon = VK.tex(UI + "icon_taiji.png")
+	forms_btn.focus_mode = FOCUS_NONE
+	forms_btn.tooltip_text = Txt.t("ui.forms.title")
+	forms_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	forms_btn.add_theme_constant_override("icon_max_width", 25)
+	for st in ["normal", "hover", "pressed"]:
+		forms_btn.add_theme_stylebox_override(st, Da.nang(21, 7.0))
+	forms_btn.pressed.connect(_toggle_side.bind("forms"))
+	play.add_child(forms_btn)
+	forms_btn.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	forms_btn.offset_left = -214
+	forms_btn.offset_right = -172
+	forms_btn.offset_top = 13
+	forms_btn.offset_bottom = 55
 	fold_btn = Button.new() # ẩn / hiện khung phải lúc chuẩn bị
 	fold_btn.focus_mode = FOCUS_NONE
 	fold_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND
@@ -234,12 +263,14 @@ func start_run() -> void:
 
 ## Gắn ván G (mới tạo hoặc nạp từ file lưu) vào giao diện, xoá trạng thái hiển thị của ván trước.
 func _bind_run() -> void:
+	_cancel_roll()
 	G.shop.relics.pair_activated.connect(meta.discover_pair)
 	for pair in G.shop.relics.active_pairs():
 		meta.discover_pair(pair.id)
 	bview.game = G
 	bview.battle = null
 	bview.banner_t = 0.0
+	bview._forms_told.clear()
 	bview.skill_vfx.clear_all()
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
 	strip_key = ""
@@ -352,6 +383,7 @@ func _continue_after_battle() -> void:
 		meta.add_dao_van(G.dao_van_earned)
 		_save_run()
 		show_screen("result")
+		sfx.play("run_win" if G.result == "win" else "run_lose")
 	else:
 		_save_run()
 		render_play()
@@ -467,8 +499,6 @@ func render_play() -> void:
 			spirit_segments[i].color = (Color("ffe487") if G.spirit_ready() else Color("71ffdd")) if i < G.spirit else Color("60221b")
 		if dial.omen_cell >= 0:
 			spin_lbl.text = Txt.t("ui.board.spin_omen", {"cost": price})
-		if G.spirit_ready() and G.held_center:
-			spin_lbl.text = Txt.t("ui.board.spin_hold", {"cost": cost})
 	spin_ico.visible = cost > 0
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
 	spin_lbl.get_parent().modulate.a = 0.45 if spin_btn.disabled else 1.0
