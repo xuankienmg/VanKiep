@@ -1,7 +1,7 @@
 extends SceneTree
 ## Chụp các trạng thái màn chơi: godot --path godot --resolution 1920x1080 -s res://tests/ui_shot.gd
 ## Cuối cùng là bảng `scenes`: đội 1–12 người, dùng đan, Hồ sơ, từng bảng chọn, giao chiến 10 người. Đổi --resolution để xem tỉ lệ màn khác.
-## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\).
+## Ảnh ghi vào user://ui_<tên>.png (%APPDATA%\Bagua Defense\).
 
 var main
 var f := 0

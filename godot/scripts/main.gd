@@ -1,14 +1,22 @@
 extends "res://scripts/ui/ui_admin.gd"
-## Giao diện Cultivation Slots: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
+## Giao diện Bagua Defense: 4 màn — Màn hình chính, Tông Môn Truyền Thừa, Màn hình game, Màn hình tổng kết.
 ## Mã từng màn nằm ở scripts/ui/ (chuỗi kế thừa, cùng chung trạng thái); file này chỉ khởi động và nhịp khung.
+
+
+const Display = preload("res://scripts/display.gd")
 
 
 func _ready() -> void:
 	randomize()
+	var real := get_tree().current_scene == self # chạy game thật; test dựng main bằng tay thì không đụng bản lưu, cửa sổ
+	if real:
+		preload("res://scripts/user_dir.gd").migrate() # trước khi nạp hồ sơ và tùy chọn
 	if meta == null:
 		meta = Meta.new()
 	sfx = Sfx.new()
 	add_child(sfx)
+	if real:
+		Display.apply(get_window(), sfx.fullscreen, sfx.win_size)
 	_build_theme()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var bg := ColorRect.new()
@@ -26,13 +34,24 @@ func _ready() -> void:
 	add_child(pointer_layer)
 	pointer_layer.add_child(preload("res://scripts/ui/ink_pointer.gd").new())
 	bview.sfx = sfx
-	if run_path == "" and get_tree().current_scene == self: # test dựng main bằng tay thì không đụng ván của người chơi
+	if run_path == "" and real:
 		run_path = "user://profile_run.dat"
 	if run_path != "":
 		G = RunSave.read(run_path)
 		if G != null:
 			_bind_run()
 	show_screen("home")
+
+
+## F11 / Alt+Enter: bật tắt toàn màn hình.
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and (ev.keycode == KEY_F11 or (ev.keycode == KEY_ENTER and ev.alt_pressed)):
+		sfx.fullscreen = not sfx.fullscreen
+		sfx.save_options()
+		Display.apply(get_window(), sfx.fullscreen, sfx.win_size)
+		get_viewport().set_input_as_handled()
+		return
+	super(ev)
 
 
 func _process(_d: float) -> void:

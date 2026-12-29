@@ -2,7 +2,7 @@
 .godot/
 godot/.godot/
 *.import.tmp
-export_presets.cfg
+build/
 # Brainstorm scratch
 .superpowers/
 # OS / editor

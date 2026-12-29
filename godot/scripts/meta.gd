@@ -75,11 +75,31 @@ static func region_desc(id: String) -> String:
 	return Txt.opt("tree_region." + id)
 
 
+## Nội dung một file hồ sơ; null nếu không có hoặc hỏng.
+static func _parse(path: String):
+	if not FileAccess.file_exists(path):
+		return null
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d if typeof(d) == TYPE_DICTIONARY else null
+
+
+## Hồ sơ đã lưu. File chính hỏng thì lấy bản sao lưu .bak; mất file chính mà còn .tmp là tắt máy đúng lúc đổi tên.
+## Chỉ còn .bak = người chơi tự xoá profile.json để chơi lại từ đầu.
+func _read_profile():
+	if save_path == "":
+		return null
+	if not FileAccess.file_exists(save_path):
+		return _parse(save_path + ".tmp")
+	var d = _parse(save_path)
+	if d == null:
+		push_warning("Hồ sơ hỏng, dùng bản sao lưu: " + save_path)
+		d = _parse(save_path + ".bak")
+	return d
+
+
 func load_profile() -> void:
-	if save_path == "" or not FileAccess.file_exists(save_path):
-		return
-	var d = JSON.parse_string(FileAccess.open(save_path, FileAccess.READ).get_as_text())
-	if typeof(d) != TYPE_DICTIONARY:
+	var d = _read_profile()
+	if d == null:
 		return
 	if typeof(d.get("presets")) == TYPE_DICTIONARY:
 		presets = d.presets
@@ -158,12 +178,26 @@ func discover_pair(id: String) -> void:
 		save_profile()
 
 
+## Ghi qua file tạm rồi đổi tên, giữ bản trước ở .bak: tắt máy giữa chừng không mất tiến trình.
 func save_profile() -> void:
 	_sync_choices()
 	if save_path == "":
 		return
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	var tmp := save_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_warning("Không lưu được hồ sơ: " + save_path)
+		return
 	f.store_string(JSON.stringify({"dao_van": dao_van, "owned": owned, "paid": paid, "presets": presets, "target": target, "peak": peak, "way":way, "trials":trials, "ultimate":ultimate, "variant":variant, "relic_pairs_seen":relic_pairs_seen}))
+	var err := f.get_error()
+	f.close()
+	if err != OK: # vd đầy ổ đĩa: giữ nguyên hồ sơ cũ
+		push_warning("Không lưu được hồ sơ: " + save_path)
+		return
+	if _parse(save_path) != null:
+		DirAccess.copy_absolute(save_path, save_path + ".bak")
+	if DirAccess.rename_absolute(tmp, save_path) != OK:
+		push_warning("Không lưu được hồ sơ: " + save_path)
 
 
 func is_owned(id: String) -> bool:

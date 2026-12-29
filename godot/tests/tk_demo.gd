@@ -3,7 +3,7 @@ extends SceneTree
 ## Mỗi chiêu một trận nhỏ dựng tay (~4 giây): người ra chiêu Lv1 + đồng đội phụ khi chiêu nhắm đồng đội, 3–5 yêu đặt sẵn
 ## cho chiêu trúng rõ. Chỉ là cảnh trình diễn: yêu rất trâu, gần như không gây sát thương, đi chậm — không đổi luật game.
 ## VK_DEMO_CAPTURE=1: lưu khung (~0,1 giây thật/khung, cắt đúng phần sân) vào user://tk_demo/<NN>_<id>/f_###.png
-## (%APPDATA%\Godot\app_userdata\Vận Kiếp Demo\tk_demo\).
+## (%APPDATA%\Bagua Defense\tk_demo\).
 ## VK_DEMO_ONLY=9,2: chỉ diễn các cảnh này (số thứ tự 1-based trong SCENES), theo thứ tự đã cho.
 ## VK_DEMO_QUICK=1: chỉ kiểm tra 2 giây mở đầu mỗi cảnh (boss: 5 giây).
 ## VK_DEMO_SPEED=4: tốc trận (mặc định 1). Mỗi cảnh in thời gian trận đứng hình (giây thật) và thời gian chạy chậm chờ đòn.

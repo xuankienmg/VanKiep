@@ -105,6 +105,9 @@ func _set_dock_tab(k: String) -> void:
 func _sync_stage() -> void:
 	if stage == null or G == null:
 		return
+	if pick_open and G.phase == "route_pick": # thẻ đường giữa màn: thu bảng hoặc xem Hồ sơ / Thống kê thì ẩn
+		mid.visible = not stage_folded and side == ""
+		overlay.visible = mid.visible
 	_slide_stage(_stage_open())
 	var hints := _breakthrough_hints()
 	var fight: bool = bview.battle != null
@@ -162,6 +165,8 @@ func _pick_locked() -> bool:
 func _stage_open() -> bool:
 	if side != "":
 		return true
+	if G.phase == "route_pick": # thẻ đường nằm giữa màn, khung phải không có gì để hiện
+		return false
 	return bview.battle == null and (not stage_folded or _pick_locked() or _aiming() or rolling)
 
 

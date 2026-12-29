@@ -96,7 +96,7 @@ Các chỗ sau đổi từ `VK.WAVES` sang danh sách của ván:
 
 ## 6. Giao diện
 
-Bảng chọn dùng khung cuộn lụa và hàng thẻ dọc của `ui_pick._render_pick`. Mỗi thẻ có:
+Bảng chọn là hai thẻ dọc giữa màn hình, cùng kiểu bảng nâng cấp khi đột phá (`mid_box`, `ui_pick._mid_card`; đổi 2026-12-25, trước là hàng thẻ trong cuộn lụa khung phải). Mỗi thẻ có:
 - tên đường và một câu mô tả;
 - từng đợt một dòng: ảnh yêu và số con thật (đã tính yêu triều hiện tại), tên yêu ở tooltip. Số ở các đợt sau có ghi chú "ước tính" vì yêu triều còn đổi;
 - điểm nguy hiểm, ví dụ "Nhắm đệ tử ít máu", "Tuyệt kĩ hồi chậm";

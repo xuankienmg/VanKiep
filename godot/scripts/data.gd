@@ -1,5 +1,5 @@
 extends RefCounted
-## Dữ liệu tĩnh của Cultivation Slots — lấy từ van-kiep-dac-ta.md (bản 1 sơn môn).
+## Dữ liệu tĩnh của Bagua Defense — lấy từ van-kiep-dac-ta.md (bản 1 sơn môn).
 
 const Txt = preload("res://scripts/text.gd")
 
