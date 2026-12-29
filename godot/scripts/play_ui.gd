@@ -309,6 +309,10 @@ static func roll_card(u) -> Dictionary:
 
 
 ## Dữ liệu thẻ tooltip đệ tử trên sân (ui/unit_tip.gd vẽ). f như unit_tip: bản ghi trong trận, máu thành "còn/tối đa".
+static func shiny_text() -> String:
+	return Txt.t("ui.unit.shiny", {"n": Game.SHINY_SPEED})
+
+
 static func unit_card(game, u, f = null) -> Dictionary:
 	var hp := str(ceili(game.u_max_hp(u))) if f == null else "%d/%d" % [ceili(maxf(f.hp, 0.0)), ceili(f.max_hp)]
 	var stats := []
@@ -320,9 +324,9 @@ static func unit_card(game, u, f = null) -> Dictionary:
 		stats.append({"label": Txt.t("ui.char.heal"), "num": _vn_num(snappedf(game.u_heal(u), 0.1)), "col": Color.WHITE, "icon": "✚", "icon_col": Color("7ee07e")})
 	var q := int(u.get("q", 0))
 	var badge := realm_badge(game, u) if f == null else Color.TRANSPARENT
-	return {"name": VK.sect_name(u.sect), "tone": VK.sect_tone(u.sect), "quality": VK.quality_name(q) if q > 0 else "", "quality_col": VK.QUALITY[q].color,
+	return {"name": VK.sect_name(u.sect), "tone": VK.sect_tone(u.sect), "quality": VK.unit_quality(u) if q > 0 else "", "quality_col": VK.QUALITY[q].color,
 		"realm": Game.realm_name(u), "realm_col": VK.REALM_COLOR[int(u.realm)], "pips": realm_pips(u), "stats": stats,
-		"bonus": quality_bonus_text(q).replace(" ", "\u00a0").replace("·\u00a0", "· "), # chỉ xuống dòng sau dấu ·, không cắt giữa cụm
+		"bonus": shiny_text() if u.get("shiny", false) else quality_bonus_text(q).replace(" ", "\u00a0").replace("·\u00a0", "· "), # chỉ xuống dòng sau dấu ·, không cắt giữa cụm
 		"hint": break_hint(game, u, badge), "hint_col": badge}
 
 
@@ -343,7 +347,7 @@ static func unit_tip(game, u, f = null) -> Array:
 		return "%s (%d/5)" % [text, Game.stat_tier(u, key)]
 	var q := int(u.get("q", 0))
 	var lines := [
-		"%s%s" % [VK.sect_name(u.sect), (" · " + VK.quality_name(q)) if q > 0 else ""],
+		"%s%s" % [VK.sect_name(u.sect), (" · " + VK.unit_quality(u)) if q > 0 else ""],
 		"%s · %s" % [Game.realm_name(u), Txt.t("ui.unit.pts", {"n": int(u.pts)})],
 	]
 	if f != null:
@@ -354,8 +358,10 @@ static func unit_tip(game, u, f = null) -> Array:
 		lines.append("⚡ %s · ➶ %s" % [st.call("aspd", "%.2f" % game.u_aspd(u)), st.call("range", "%.2f" % game.u_range(u))])
 	if u.sect == "dan" and game.u_heal(u) > 0.0:
 		lines[3] += " · ✚ " + Txt.t("ui.unit.heal", {"n": "%.1f" % game.u_heal(u)})
-	if q > 0:
-		lines.append("✦ %s: %s" % [VK.quality_name(q), quality_bonus_text(q)])
+	if u.get("shiny", false):
+		lines.append(shiny_text())
+	elif q > 0:
+		lines.append("✦ %s: %s" % [VK.unit_quality(u), quality_bonus_text(q)])
 	if f == null:
 		var hint := break_hint(game, u, realm_badge(game, u))
 		if hint != "":
@@ -401,6 +407,11 @@ static func roll_odds(w: Dictionary) -> Dictionary:
 	for k in w:
 		out[k] = float(w.get(k, 0)) / total
 	return out
+
+
+## Khí vận trên Thái Cực: số nửa sáng sau miss lần trượt liên tiếp, cần need lần (2 = lần chiêu mộ sau chắc trúng).
+static func luck_halves(miss: int, need: int) -> int:
+	return 2 if miss >= need else mini(miss, 1)
 
 
 static var _hit_cache := {}

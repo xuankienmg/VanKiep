@@ -498,14 +498,14 @@ static func unit_preview(u, lv: int) -> Dictionary:
 	var id := unit_tk(u)
 	var buffs := unit_buffs(u)
 	var a := _area(params(id, is_hoa(u)), buffs)
-	var lines := PackedStringArray([_describe_effect(a, _preview_power(a, lv, buffs))])
+	var lines := PackedStringArray([_describe_effect(a, VK.skill_factor(u) * _preview_power(a, lv, buffs))])
 	if buffs.has("cd"):
 		lines.append(Txt.t("skill.preview.first", {"n": num(_first_cast(id, buffs))}))
 	if buffs.has("first_power"):
-		lines.append(Txt.t("skill.preview.first_power", {"effect": _conditional_effect(a, _preview_power(a, lv, buffs, true))}))
+		lines.append(Txt.t("skill.preview.first_power", {"effect": _conditional_effect(a, VK.skill_factor(u) * _preview_power(a, lv, buffs, true))}))
 	if buffs.has("crit") and VK.TKB_CRIT_KINDS.has(a.kind):
 		lines.append(Txt.t("skill.preview.crit", {"rate": _pct(VK.TKB_CRIT_RATE),
-			"effect": _conditional_effect(a, _preview_power(a, lv, buffs, false, true))}))
+			"effect": _conditional_effect(a, VK.skill_factor(u) * _preview_power(a, lv, buffs, false, true))}))
 	if is_hoa(u):
 		# Hệ số bán kính và sát thương Hoá đã nằm trong các số ở trên.
 		match String(a.kind):
@@ -534,7 +534,7 @@ static func buff_preview(u, added: String, removed := "") -> Array:
 
 		var a := _area(params(id, is_hoa(u)), buffs)
 		var first := added == "first_power"
-		var pw := _preview_power(a, lv, buffs, first, added == "crit" and upgraded)
+		var pw := VK.skill_factor(u) * _preview_power(a, lv, buffs, first, added == "crit" and upgraded)
 		var lines := PackedStringArray()
 		if added == "crit" or removed == "crit":
 			lines.append(Txt.t("skill.preview.crit_rate", {"v": _pct(VK.TKB_CRIT_RATE if buffs.has("crit") else 0.0)}))
@@ -697,7 +697,7 @@ static func _buff_pw(u, a: Dictionary) -> float:
 ## Thi triển tuyệt kĩ của u ngay. Trả false nếu không có mục tiêu (không hình, không tác dụng).
 static func cast(b, u, ev: Array) -> bool:
 	var a: Dictionary = _area(params(String(u.tk), bool(u.get("tk_hoa", false))), u.get("tkb", []))
-	var pw: float = power(int(u.tk_lv)) * _buff_pw(u, a)
+	var pw: float = power(int(u.tk_lv)) * _buff_pw(u, a) * VK.skill_factor(u.get("u", u))
 	var ok := false
 	_caster = u
 	match String(a.kind):

@@ -95,8 +95,8 @@ Các tài sản khác trong bảng dưới đây vẫn dùng mô tả nguồn tr
 | skills/tc_chu_mon_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Chủ Môn. | Biến thể xám tối từ bản màu, giữ alpha |
 | skills/tc_combo.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Liên Hoàn. | PNG có alpha |
 | skills/tc_combo_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Liên Hoàn. | Biến thể xám tối từ bản màu, giữ alpha |
-| skills/tc_giu_cot.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Định Quẻ. | PNG có alpha |
-| skills/tc_giu_cot_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Định Quẻ. | Biến thể xám tối từ bản màu, giữ alpha |
+| skills/tc_giu_cot.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoán Cung (hình cũ của Định Quẻ). | PNG có alpha |
+| skills/tc_giu_cot_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Hoán Cung (hình cũ của Định Quẻ). | Biến thể xám tối từ bản màu, giữ alpha |
 | skills/pt_lam_moi_re.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Lộ. | PNG có alpha |
 | skills/pt_lam_moi_re_locked.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Thương Lộ. | Biến thể xám tối từ bản màu, giữ alpha |
 | skills/pt_tui_dan.png | 192×192 | Ấn ngọc tròn viền vàng ấm, phù điêu mực tàu tiên hiệp cho Càn Khôn Đại. | PNG có alpha |

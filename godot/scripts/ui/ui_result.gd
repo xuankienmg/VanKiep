@@ -126,7 +126,7 @@ func _celebrate_breakthrough(u: Dictionary) -> void:
 		roster_scroll.ensure_control_visible.call_deferred(roster_row.get_child(index))
 
 
-## Lớp phủ giữa màn: chặn thao tác khi diễn cảnh đột phá, rồi hiện bảng nâng cấp 3 thẻ (ui_pick.gd `_render_mid`).
+## Lớp phủ giữa màn: chặn thao tác khi diễn cảnh đột phá, rồi hiện bảng thẻ dọc: nâng cấp, cổ vật sau boss (ui_pick.gd `_render_mid`).
 func _build_overlay() -> void:
 	overlay = full(Control.new())
 	overlay.visible = false

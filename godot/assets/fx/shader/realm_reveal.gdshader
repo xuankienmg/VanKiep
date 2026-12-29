@@ -117,8 +117,18 @@ void fragment() {
 		h += hot * exp(-rr / 11.0) * charge * (1.0 - release);
 	}
 
+	// Sương cuộn lên và ánh phản chiếu dọc mặt sân.
+	vec2 flow = p * 0.034 + vec2(0.0, age * 1.5);
+	float swirl = noise(flow + noise(flow * 0.7 - age));
+	float mist = smoothstep(0.34, 0.95, swirl * 0.72 + noise(flow * 3.4) * 0.28);
+	vec2 local = (p + vec2(0.0, 26.0)) / vec2(110.0, 40.0);
+	float reflection = exp(-dot(p / vec2(96.0, 15.0), p / vec2(96.0, 15.0)));
+	c += col * charge * (0.44 * mist * exp(-dot(local, local)) + reflection * (0.22 + 0.2 * swirl));
+
 	vec2 e = min(UV, 1.0 - UV);
 	float edge = smoothstep(0.0, 0.12, e.x) * smoothstep(0.0, 0.08, e.y);
-	vec3 o = (c + h) * power * fade * edge;
+	// Giữ rõ đường nét nhân vật trong cột sáng.
+	float silhouette = 1.0 - smoothstep(0.6, 1.65, body);
+	vec3 o = (c + h) * power * fade * edge * mix(0.82, 0.13, silhouette);
 	COLOR = vec4(o, 1.0);
 }

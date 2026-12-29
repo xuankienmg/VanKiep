@@ -2,11 +2,22 @@ extends RefCounted
 ## Đọc vị trí lúc chuẩn bị. Mỗi thế chỉ tính một lần cho từng người dù nhiều nhóm giao nhau.
 const Txt = preload("res://scripts/text.gd")
 const ALIGN := 0.22
+const PCT := {"line": 10.0, "triangle": 10.0, "square": 12.0, "four_sects": 12.0, "heart": 20.0, "wind": 10.0, "swords": 60.0} # hiệu quả gốc (%), battle.gd nhân với hệ số trong bonuses()
 
 
 ## Tên thế trận (khoá name.formation.<thế>).
 static func title(key: String) -> String:
 	return Txt.t("name.formation." + key)
+
+
+## Hiệu quả của từng thế đang hoạt động, đã nhân hệ số cây / Bát Quái / Chân Truyền: {thế: câu}.
+static func effects(field: Array, m: Dictionary, heir: int, focus: String) -> Dictionary:
+	var out := {}
+	for values in bonuses(field, m, heir, focus).values():
+		for key in values:
+			if PCT.has(key):
+				out[key] = Txt.t("ui.formation." + key, {"n": Txt.num(snappedf(PCT[key] * float(values[key]), 0.1))})
+	return out
 
 
 static func _join(groups: Dictionary, key: String, ids: Array, recipients: Array = []) -> void:

@@ -155,6 +155,21 @@ func _build_hud() -> void:
 	stats_btn.offset_right = -72
 	stats_btn.offset_top = 13
 	stats_btn.offset_bottom = 55
+	forms_btn = Button.new() # chú thích các thế trận
+	forms_btn.icon = VK.tex(UI + "icon_taiji.png")
+	forms_btn.focus_mode = FOCUS_NONE
+	forms_btn.tooltip_text = Txt.t("ui.forms.title")
+	forms_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	forms_btn.add_theme_constant_override("icon_max_width", 25)
+	for st in ["normal", "hover", "pressed"]:
+		forms_btn.add_theme_stylebox_override(st, Da.nang(21, 7.0))
+	forms_btn.pressed.connect(_toggle_side.bind("forms"))
+	play.add_child(forms_btn)
+	forms_btn.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	forms_btn.offset_left = -214
+	forms_btn.offset_right = -172
+	forms_btn.offset_top = 13
+	forms_btn.offset_bottom = 55
 	fold_btn = Button.new() # ẩn / hiện khung phải lúc chuẩn bị
 	fold_btn.focus_mode = FOCUS_NONE
 	fold_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND
@@ -248,12 +263,14 @@ func start_run() -> void:
 
 ## Gắn ván G (mới tạo hoặc nạp từ file lưu) vào giao diện, xoá trạng thái hiển thị của ván trước.
 func _bind_run() -> void:
+	_cancel_roll()
 	G.shop.relics.pair_activated.connect(meta.discover_pair)
 	for pair in G.shop.relics.active_pairs():
 		meta.discover_pair(pair.id)
 	bview.game = G
 	bview.battle = null
 	bview.banner_t = 0.0
+	bview._forms_told.clear()
 	bview.skill_vfx.clear_all()
 	bview.summon_fx.clear_all() # id đệ tử ván mới trùng ván cũ: bỏ trạng thái triệu hồi dở
 	strip_key = ""
@@ -487,8 +504,6 @@ func render_play() -> void:
 			spirit_segments[i].color = (Color("ffe487") if G.spirit_ready() else Color("71ffdd")) if i < G.spirit else Color("60221b")
 		if dial.omen_cell >= 0:
 			spin_lbl.text = Txt.t("ui.board.spin_omen", {"cost": price})
-		if G.spirit_ready() and G.held_center:
-			spin_lbl.text = Txt.t("ui.board.spin_hold", {"cost": cost})
 	spin_ico.visible = cost > 0
 	spin_btn.disabled = G.stones < cost or in_battle or rolling
 	spin_lbl.get_parent().modulate.a = 0.45 if spin_btn.disabled else 1.0

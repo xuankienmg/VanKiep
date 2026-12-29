@@ -134,7 +134,7 @@ static func effects(u) -> Array:
 		for e in fx_at(id, lv):
 			var c: Dictionary = e.duplicate()
 			c["src"] = id
-			var factor := qm * (1.25 if u.get("evolved","") == id else 1.0)
+			var factor := qm * VK.skill_factor(u) * (1.25 if u.get("evolved","") == id else 1.0)
 			if factor != 1.0:
 				_q_scale(c, factor)
 			out.append(c)
@@ -178,20 +178,20 @@ static func num(x: float) -> String:
 
 
 ## Chỉ số cộng ở cấp lv, vd "+1 công +8 máu".
-static func stat_text(id: String, lv: int) -> String:
+static func stat_text(id: String, lv: int, factor := 1.0) -> String:
 	var st: Dictionary = VK.PASSIVES[id].stats
 	var parts := []
 	for k in ["atk", "hp", "heal", "aspd_pct"]:
 		var v: int = int(st.get(k, 0))
 		if v != 0:
-			parts.append(Txt.t("passive.stat." + k, {"n": v * lv}))
+			parts.append(Txt.t("passive.stat." + k, {"n": roundi(v * lv * factor)}))
 	return " ".join(parts)
 
 
 ## Chữ chỉ số cho người sở hữu: "" nếu bị động không cộng chỉ số nào (đa số: bị động chỉ có hiệu ứng,
 ## 2026-12-14), "kế thừa: không cộng chỉ số" nếu có chỉ số nhưng kế thừa từ môn khác (own = stat_active).
-static func stat_note(id: String, lv: int, own: bool) -> String:
-	var st := stat_text(id, lv)
+static func stat_note(id: String, lv: int, own: bool, factor := 1.0) -> String:
+	var st := stat_text(id, lv, factor)
 	if st == "" or own:
 		return st
 	return Txt.t("passive.inherited")
@@ -301,15 +301,16 @@ static func fx_text(e: Dictionary) -> String:
 
 ## Mô tả ngắn hiện ngay dưới tên bị động (panel Nhân vật): chỉ số đang cộng (nếu cùng môn) + hiệu ứng ở bậc lv
 ## (bậc = realm_lv(cảnh giới), xem fx_at). own = Passives.stat_active(u, id). evolved = đã Tiến hoá (×1,25).
-static func summary(id: String, lv: int, own: bool, evolved := false) -> String:
+static func summary(id: String, lv: int, own: bool, evolved := false, unit := {}) -> String:
 	var parts := []
-	var st := stat_note(id, lv, own)
+	var st := stat_note(id, lv, own, VK.skill_factor(unit))
 	if st != "":
 		parts.append(st)
 	var texts := []
 	for e in fx_at(id, lv):
-		if evolved:
-			_q_scale(e, 1.25)
+		var factor := VK.skill_factor(unit) * float(Q_SKILL[unit.get("q", 0)]) * (1.25 if evolved else 1.0)
+		if factor != 1.0:
+			_q_scale(e, factor)
 		texts.append(fx_text(e))
 	parts.append(" ".join(texts))
 	return " · ".join(parts)

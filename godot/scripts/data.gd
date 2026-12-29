@@ -125,6 +125,32 @@ static func realm_short(realm: int) -> String:
 	return Txt.t("name.realm_short.%d" % realm)
 
 
+const FIVE_COLORS := [Color("ff526a"), Color("ffcf49"), Color("45f596"), Color("46cdff"), Color("bc80ff")]
+const PEERLESS_STATS := 1.08
+const PEERLESS_SKILL := 1.15
+
+
+static func skill_factor(u) -> float:
+	return PEERLESS_SKILL if u.get("shiny", false) else 1.0
+
+
+static func unit_quality(u) -> String:
+	return Txt.t("quality.peerless") if u.get("shiny", false) else quality_name(int(u.get("q", 0)))
+
+
+static func portrait_texture(u) -> Texture2D:
+	var path: String = SECT[u.sect].portrait
+	if u.get("shiny", false):
+		var special := tex(A + "peerless/" + path.get_file())
+		if special != null:
+			return special
+	return tex(path)
+
+
+static func peerless_path(u) -> String:
+	return A + "peerless/" + String(SECT[u.sect].sprite).get_file()
+
+
 static func quality_name(quality: int) -> String:
 	return Txt.t("name.quality.%d" % quality)
 
@@ -431,9 +457,9 @@ const SYM_TEX := {
 }
 ## Biểu tượng nét vàng trên vòng Bát Quái (bàn chiêu mộ). Tạp khí màu bạc xỉn (tools/make_tap_sym.py).
 const BQ_TEX := {
-	"thu": A + "skills/tm_mon_ngu_thu.png",
-	"tran": A + "skills/tm_mon_tran.png",
-	"khoi": A + "skills/tm_mon_khoi_loi.png",
+	"thu": A + "board/bat_quai/sym_thu.png",
+	"tran": A + "board/bat_quai/sym_tran.png",
+	"khoi": A + "board/bat_quai/sym_khoi.png",
 	"the": A + "board/bat_quai/sym_the.png", "kiem": A + "board/bat_quai/sym_kiem.png",
 	"loi": A + "board/bat_quai/sym_loi.png", "dan": A + "board/bat_quai/sym_dan.png",
 	"tap": A + "board/bat_quai/sym_tap.png",
@@ -441,26 +467,26 @@ const BQ_TEX := {
 const REALM_COUNT := 4
 
 const ENEMY := {
-	"bang_lang": {"hp": 15.0, "sp": 1.7, "dmg": 4.0, "aspd": 1.05, "range": 0.8, "tex": A + "enemies_chibi/bang_lang.png", "size": 62.0, "gait": "walk"},
-	"hoa_ho": {"hp": 12.0, "sp": 2.7, "dmg": 3.0, "aspd": 1.5, "range": 0.8, "tex": A + "enemies_chibi/hoa_ho.png", "size": 54.0, "gait": "walk"},
-	"ngoc_quy": {"hp": 35.0, "sp": 0.75, "dmg": 7.0, "aspd": 0.55, "range": 0.8, "tex": A + "enemies_chibi/ngoc_quy.png", "size": 72.0, "gait": "walk"},
-	"tu_lang": {"hp": 18.0, "sp": 1.35, "dmg": 5.0, "aspd": 0.78, "range": 0.8, "tex": A + "enemies_chibi/tu_lang.png", "size": 76.0, "gait": "walk"},
-	"kim_ho": {"hp": 14.0, "sp": 2.2, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies_chibi/kim_ho.png", "size": 70.0, "gait": "walk"},
-	"lang": {"hp": 16.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_lang.png", "size": 60.0},
-	"ho": {"hp": 13.0, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/phong_ho.png", "size": 52.0},
-	"quy": {"hp": 32.0, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/thach_quy.png", "size": 68.0},
+	"bang_lang": {"hp": 18.0, "sp": 1.7, "dmg": 4.0, "aspd": 1.05, "range": 0.8, "tex": A + "enemies_chibi/bang_lang.png", "size": 62.0, "gait": "walk"},
+	"hoa_ho": {"hp": 14.5, "sp": 2.7, "dmg": 3.0, "aspd": 1.5, "range": 0.8, "tex": A + "enemies_chibi/hoa_ho.png", "size": 54.0, "gait": "walk"},
+	"ngoc_quy": {"hp": 42.0, "sp": 0.75, "dmg": 7.0, "aspd": 0.55, "range": 0.8, "tex": A + "enemies_chibi/ngoc_quy.png", "size": 72.0, "gait": "walk"},
+	"tu_lang": {"hp": 21.5, "sp": 1.35, "dmg": 5.0, "aspd": 0.78, "range": 0.8, "tex": A + "enemies_chibi/tu_lang.png", "size": 76.0, "gait": "walk"},
+	"kim_ho": {"hp": 17.0, "sp": 2.2, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "tex": A + "enemies_chibi/kim_ho.png", "size": 70.0, "gait": "walk"},
+	"lang": {"hp": 19.0, "sp": 1.5, "dmg": 4.0, "aspd": 1.0, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_lang.png", "size": 60.0},
+	"ho": {"hp": 15.5, "sp": 2.5, "dmg": 3.0, "aspd": 1.4, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/phong_ho.png", "size": 52.0},
+	"quy": {"hp": 38.5, "sp": 0.8, "dmg": 7.0, "aspd": 0.6, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/thach_quy.png", "size": 68.0},
 	# Loài mới (2026-12-11): chưa có ảnh thì dùng ảnh loài "alt" (VK.enemy_tex). Luật ở battle.gd (_enemy_target, _vu_heal, _thi_boom).
-	"nha": {"hp": 8.0, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "gait": "move", "attack": "strike", "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back"},
-	"thi": {"hp": 12.0, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true},
-	"vu": {"hp": 16.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true},
+	"nha": {"hp": 9.5, "sp": 2.0, "dmg": 3.5, "aspd": 0.8, "range": 2.6, "gait": "move", "attack": "strike", "tex": A + "enemies/hac_nha.png", "size": 52.0, "alt": "ho", "ai": "back"},
+	"thi": {"hp": 14.5, "sp": 2.2, "dmg": 4.0, "aspd": 0.8, "range": 0.8, "gait": "move", "attack": "strike", "tex": A + "enemies/bao_thi.png", "size": 58.0, "alt": "lang", "boom": true},
+	"vu": {"hp": 19.0, "sp": 1.0, "dmg": 2.0, "aspd": 0.6, "range": 2.2, "gait": "move", "attack": "strike", "tex": A + "enemies/yeu_vu.png", "size": 60.0, "alt": "quy", "ai": "range", "heal": true},
 	# 2026-12-24: luật ở yeu_skills.gd. "fixed" = số lượng không nhân theo đợt / yêu triều. nhen_con chỉ do Chu Mẫu gọi.
-	"anh_bao": {"hp": 14.0, "sp": 2.2, "dmg": 5.0, "aspd": 1.1, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/anh_bao.png", "size": 64.0, "leap": true},
-	"chu_mau": {"hp": 130.0, "sp": 0.6, "dmg": 5.0, "aspd": 0.5, "range": 3.0, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/chu_mau.png", "size": 120.0, "gap": 1.0, "ai": "range", "fixed": true, "brood": true},
-	"u_minh_loc": {"hp": 100.0, "sp": 0.7, "dmg": 4.0, "aspd": 0.5, "range": 2.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/u_minh_loc.png", "size": 150.0, "gap": 1.0, "ai": "range", "fixed": true, "array": true},
-	"nhen_con": {"hp": 5.0, "sp": 1.8, "dmg": 2.0, "aspd": 1.0, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/nhen_con.png", "size": 36.0, "alt": "chu_mau"},
-	"lang_vuong": {"hp": 160.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam"},
-	"ho_vuong": {"hp": 220.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "vi_phong", "skill": "summon_fox"},
-	"huyen_quy": {"hp": 360.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell"},
+	"anh_bao": {"hp": 17.0, "sp": 2.2, "dmg": 5.0, "aspd": 1.1, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/anh_bao.png", "size": 64.0, "leap": true},
+	"chu_mau": {"hp": 156.0, "sp": 0.6, "dmg": 5.0, "aspd": 0.5, "range": 3.0, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/chu_mau.png", "size": 120.0, "gap": 1.0, "ai": "range", "fixed": true, "brood": true},
+	"u_minh_loc": {"hp": 120.0, "sp": 0.7, "dmg": 4.0, "aspd": 0.5, "range": 2.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/u_minh_loc.png", "size": 150.0, "gap": 1.0, "ai": "range", "fixed": true, "array": true},
+	"nhen_con": {"hp": 6.0, "sp": 1.8, "dmg": 2.0, "aspd": 1.0, "range": 0.8, "gait": "walk", "attack": "strike", "tex": A + "enemies_chibi/nhen_con.png", "size": 36.0, "alt": "chu_mau"},
+	"lang_vuong": {"hp": 192.0, "sp": 1.2, "dmg": 10.0, "aspd": 1.0, "range": 1.0, "tex": A + "enemies_chibi/lang_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "huyet_trao", "skill": "beam"},
+	"ho_vuong": {"hp": 264.0, "sp": 1.4, "dmg": 9.0, "aspd": 1.2, "range": 1.0, "tex": A + "enemies_chibi/ho_vuong.png", "size": 260.0, "gap": 1.7, "boss": true, "s2": "vi_phong", "skill": "summon_fox"},
+	"huyen_quy": {"hp": 432.0, "sp": 0.6, "dmg": 16.0, "aspd": 0.6, "range": 1.2, "tex": A + "enemies_chibi/huyen_quy.png", "size": 300.0, "gap": 1.9, "boss": true, "s2": "dia_chan", "skill": "shell"},
 }
 ## Vai trò từng loài, quyết định nhịp ra trong một pha (Battle.ROLE_DELAY): "khien" mai dày đi đầu làm tường, "chu_luc" cận chiến
 ## thường theo sau tường, "ho_tro" Yêu Vu nấp sau tường hồi máu, "bao" Bạo Thi lao vào lúc hai bên đã xáp lá cà, "nhanh" yêu

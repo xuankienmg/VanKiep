@@ -30,8 +30,14 @@ static func unpack(bytes: PackedByteArray):
 			return null
 	if not _known(d):
 		return null
+	for m in [d.mods, d.game.get("mods", {})]: # nút Định Quẻ cũ nay là Hoán Cung (2026-12-26): ván lưu trước đó vẫn dùng được
+		if m.get("hold_col", false):
+			m.swap_cell = true
 	var g = Game.new(int(d.seed), d.mods)
 	_restore(g, d.game)
+	for u in g.units:
+		if u.get("shiny", false):
+			u.q = 3
 	_restore(g.shop, d.shop)
 	_restore(g.shop.relics, d.relics)
 	g.shop.mods = g.mods # Game và Shop dùng chung một bộ modifier

@@ -4,6 +4,7 @@ extends Control
 ## 2) Shader draws a ring and pillar at the feet, peaking at REVEAL_FROM.
 const PILLAR = preload("res://assets/fx/shader/summon_pillar.gdshader")
 const SKY = preload("res://assets/fx/shader/summon_sky.gdshader")
+const FORTUNE = preload("res://assets/fx/shader/summon_fortune.gdshader")
 const SKY_END := 1.82
 var sky: ColorRect
 const VK = preload("res://scripts/data.gd")
@@ -42,16 +43,20 @@ func _update_sky() -> void:
 		return
 	var best = null
 	for it in items:
-		if it.quality < 2 or it.t >= SKY_END:
+		if it.quality < 2 or it.t >= (2.27 if it.peerless else SKY_END):
 			continue
-		if best == null or it.quality > best.quality or (it.quality == best.quality and it.t < best.t):
+		if best == null or it.priority > best.priority or (it.priority == best.priority and it.t < best.t):
 			best = it
 	sky.visible = best != null
 	if best == null:
 		return
 	var mat: ShaderMaterial = sky.material
+	var wanted := FORTUNE if best.peerless else SKY
+	if mat.shader != wanted:
+		mat.shader = wanted
 	mat.set_shader_parameter("age", best.t)
-	mat.set_shader_parameter("solar", best.quality == 3)
+	if not best.peerless:
+		mat.set_shader_parameter("solar", best.quality == 3)
 	mat.set_shader_parameter("subdued", view.sfx != null and view.sfx.low_flash)
 	mat.set_shader_parameter("field_size", sky.size)
 	mat.set_shader_parameter("foot", Vector2(view.xp(best.pos), view.gy(best.depth)))
@@ -95,21 +100,26 @@ func show_unit(id: int) -> void:
 
 
 ## Bắt đầu triệu hồi. from: điểm xuất phát theo toạ độ cục bộ của sân (thường là tâm ô trúng trên bàn quay).
-func spawn(id: int, tone: String, pos: float, depth: float, from: Vector2, quality := 0, rate := 1.0) -> void:
+func spawn(id: int, tone: String, pos: float, depth: float, from: Vector2, quality := 0, rate := 1.0, peerless := false) -> void:
 	waiting[id] = true
 	var pillar := ColorRect.new()
 	pillar.mouse_filter = MOUSE_FILTER_IGNORE
 	pillar.visible = false
 	var mat := ShaderMaterial.new()
-	mat.shader = PILLAR
-	mat.set_shader_parameter("grade", quality)
-	mat.set_shader_parameter("rank_color", VK.QUALITY[quality].color)
-	if view != null and view.sfx != null and view.sfx.low_flash:
-		mat.set_shader_parameter("intensity", 0.55)
-	mat.set_shader_parameter("tint", VK.TONE.get(tone, Color.WHITE))
+	mat.shader = FORTUNE if peerless else PILLAR
+	var low: bool = view != null and view.sfx != null and view.sfx.low_flash
+	if peerless:
+		mat.set_shader_parameter("ground", true)
+		mat.set_shader_parameter("subdued", low)
+	else:
+		mat.set_shader_parameter("grade", quality)
+		mat.set_shader_parameter("rank_color", VK.QUALITY[quality].color)
+		mat.set_shader_parameter("tint", VK.TONE.get(tone, Color.WHITE))
+		if low:
+			mat.set_shader_parameter("intensity", 0.55)
 	pillar.material = mat
 	add_child(pillar)
-	items.append({"rate": rate, "pillar": pillar, "id": id, "tone": tone, "pos": pos, "depth": depth, "from": from, "t": 0.0, "quality": quality, "gathered": false, "sounded": false})
+	items.append({"peerless": peerless, "priority": 4 if peerless else quality, "rate": 1.0 if peerless else rate, "pillar": pillar, "id": id, "tone": tone, "pos": pos, "depth": depth, "from": from, "t": 0.0, "quality": quality, "gathered": false, "sounded": false})
 
 
 ## Độ hiện của đệ tử: 0 = ẩn, 1 = hiện đủ. Ai không có hiệu ứng thì 1.
@@ -180,7 +190,7 @@ func _draw() -> void:
 			for j in range(1, 5 + 3 * it.quality):
 				var u := maxf(0.0, k - j * 0.022)
 				var tail: Vector2 = it.from.lerp(mid, u).lerp(mid.lerp(foot, u), u)
-				draw_circle(tail, 5.0 - j * 0.3, Color(VK.QUALITY[it.quality].color, 0.65 - j * 0.045))
+				draw_circle(tail, 5.0 - j * 0.3, Color(VK.FIVE_COLORS[(j - 1) % 5] if it.peerless else VK.QUALITY[it.quality].color, 0.65 - j * 0.045))
 			draw_circle(p, 14.0, Color(col, 0.25))
 			draw_circle(p, 6.0, Color(col.lightened(0.5), 0.95))
 			continue

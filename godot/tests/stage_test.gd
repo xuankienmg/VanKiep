@@ -48,6 +48,10 @@ func slot(id: String) -> Dictionary:
 	return {"id": id, "sect": "", "sold": false, "free": false}
 
 
+var swapped := false
+var n_units := 0
+
+
 func _process(_d: float) -> bool:
 	f += 1
 	var G = main.G
@@ -113,8 +117,30 @@ func _process(_d: float) -> bool:
 			click(main.stage_btns.shop)
 		34:
 			check(main.stage_tab == "recruit", "Đang quay bấm phướn không đổi mục")
+			main.start_run()
+			check(not main.rolling and not main.spin_btn.disabled and not main.dial.spinning, "Mở ván mới giữa lúc quay thì bàn mở khoá")
+			main.G.stones = 99
+			main.do_spin()
+			check(main.rolling, "Ván mới quay được ngay")
 			main.sfx.quick_spin = true
-	if f > 34 and f < 5000 and not main.rolling and main.overlay != null:
+	if f > 34 and f < 5000 and not main.rolling and main.overlay != null and not swapped: # Hoán Cung bằng chuột
+		swapped = true
+		f = 35
+		G.encounter = {}
+		G.mods.swap_cell = true
+		G.rerolls_used = G.reroll_max() # hết Cải vận vẫn chọn được cung để đổi
+		G.grid = ["the", "the", "kiem", "loi", "dan", "the", "tap", "kiem", "loi"]
+		G.hits = []
+		main.render_play()
+		n_units = G.units.size()
+		click(main.swap_btn)
+		check(main.swap_on, "Bấm Hoán Cung thì vào lượt chọn hai ô")
+		click(main.cells[2].pc)
+		check(main.dial.sel_cell == 2 and main.dial.swap_cells == [1, 4, 5], "Chọn ô thứ nhất thì sáng các ô liền nhau đổi được")
+		click(main.cells[5].pc)
+		check(main.rolling and G.swap_used and G.units.size() > n_units and not main.swap_on, "Bấm ô thứ hai thì đổi chỗ, thành hàng nhận đệ tử")
+		check(main.swap_btn.disabled, "Dùng rồi thì khoá nút tới đợt sau")
+	elif f > 34 and f < 5000 and not main.rolling and main.overlay != null:
 		f = 5000 # quay xong (thời gian tuỳ kết quả)
 		check(not main.stage_btns.shop.disabled, "Quay xong thì mở khoá phướn")
 		G.units = G.units.slice(0, 1)

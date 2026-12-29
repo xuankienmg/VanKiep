@@ -8,7 +8,7 @@ const Txt = preload("res://scripts/text.gd")
 ## Cờ luật (rule.flag) chỉ bật/tắt: mỗi cờ thành khoá bool cùng tên trong mods.
 const BOOL_FLAGS := [
 	"cai_menh", "tu_linh", "thien_co", "co_duyen",
-	"reroll_no_tap", "favored_sect", "preview_col", "hold_col", "first_refresh_free", "shop_hold", "sell_pill",
+	"reroll_no_tap", "favored_sect", "preview_col", "swap_cell", "first_refresh_free", "shop_hold", "sell_pill",
 	"shop_relic_sect", "boss_free_rare", "choose_starter_sect", "wash_roll", "starter_quality", "truyen_cong", "offer_reroll",
 	"cross_merge_two",
 ]

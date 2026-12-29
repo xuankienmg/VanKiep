@@ -1,10 +1,11 @@
 # Bàn chiêu mộ (vòng Bát Quái) — chi tiết luật trong `game.gd`
 
 - Bàn 3×3, 12 đường `LINES` (từ 2026-12-07): 3 hàng, 3 cột, 2 chéo + 4 cung tròn quanh ô góc (`[1,2,5]`, `[5,8,7]`, `[7,6,3]`, `[3,0,1]`), tức mọi bộ ba cung liền nhau trên vòng đều trúng. Phần tử giữa mỗi đường là cung giữa (dùng cho hiệu ứng triệu hồi). Rơi/combo, khí vận (trước gọi là "khai quẻ").
-- Trung cung ô `CENTER` = 4, rút như mọi cung, có thể ra Tạp khí (từ 2026-12-06; Định Quẻ không giữ được Tạp khí) — `roll_cell`.
+- Trung cung ô `CENTER` = 4, rút như mọi cung, có thể ra Tạp khí (từ 2026-12-06) — `roll_cell`.
 - Hành viền và linh căn đã bỏ (2026-12-24): bàn chỉ còn ký hiệu môn / Tạp khí.
 - **Cải vận** `reroll_cell(i)`: rút lại riêng cung i (0–8, cả trung cung) trên `rng`, miễn phí `reroll_max()` lần/đợt (`can_reroll(i)`; thay xoay vòng 45° từ 2026-12-05). Ký hiệu mới luôn khác cũ, 8 cung kia giữ nguyên, rồi `_resolve` như chiêu mộ (không tính Khí vận / lần chiêu mộ).
   - UI: bấm cung để chọn (`reroll_sel`, vòng vàng `bat_quai_dial.sel_cell`) rồi nút "Cải vận" (`do_reroll`).
-- Nút nhánh Thiên Cơ của cây: Tái Chuyển = thêm lượt Cải vận; Hoành Chuyển (cờ `reroll_no_tap`) = Cải vận không ra Tạp khí; Tiên Tri = `preview_center()`; Định Quẻ = `toggle_hold_center()`.
+- Nút nhánh Thiên Cơ của cây: Tái Chuyển = thêm lượt Cải vận; Hoành Chuyển (cờ `reroll_no_tap`) = Cải vận không ra Tạp khí; Tiên Tri = `preview_center()`; Hoán Cung (cờ `swap_cell`, id nút vẫn `tc.giu_cot`; thay Định Quẻ từ 2026-12-26) = `swap_cells(a, b)`: 1 lần mỗi đợt, miễn phí, đổi chỗ hai cung liền nhau (`cells_adjacent`: kề trên vòng ngoài, trung cung liền với cả 8 cung) rồi `_resolve`; không đổi Khí vận, không tính lần chiêu mộ. UI: nút Hoán Cung (`swap_on`) → bấm hai ô (`_select_cell` → `do_swap`).
 - Rút bàn chung ở `_draw_grid()`; cây trống thì thứ tự rút y hệt luật gốc. Có `rng` riêng (seed) cho bàn.
 - **Phẩm chất** (2026-12-07): mỗi đệ tử của đường trúng rút phẩm (Ngoại môn/Nội môn/Chân truyền/Thiên kiêu, khoá `u.q`) trên `q_rng` riêng (seed `s ^ 0x9A11`, không làm lệch `rng` bàn) theo n = số cung cùng môn ở bước rơi đó (`roll_quality(n)`, bảng `Game.Q_WEIGHTS`); 9 cung một môn → Thiên kiêu. Đệ tử khởi đầu, Thu Đồ, Phường Thị luôn Ngoại môn. Spec: `docs/superpowers/specs/2026-12-07-pham-chat-de-tu-design.md`.
+- **Khí vận** (`miss`, `qi_need()` = 2, cây/Luyện Hư Đỉnh giảm còn 1): mỗi lần chiêu mộ trượt làm sáng một nửa Thái Cực giữa bàn, cả hai nửa sáng = lần sau chắc trúng hàng giữa; trúng thì tắt (2026-12-26). Hình: `PlayUI.luck_halves` → `bat_quai_dial.luck`, shader `dial_luck`; Cải vận không đổi Khí vận.

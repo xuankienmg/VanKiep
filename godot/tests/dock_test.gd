@@ -93,10 +93,22 @@ func _process(_d: float) -> bool:
 			click(main.stats_btn)
 		26:
 			check(main.side == "stats" and main.stage_panes.stats.visible, "Nút Thống kê mở cuộn thống kê")
+			main._toggle_side("forms")
+			check(main.side == "forms" and main.stage_panes.forms.visible and main.forms_list.get_child_count() == 7, "Cuộn Thế trận chú thích đủ 7 thế")
 			click(main.stage_btns.shop)
 		30:
 			check(main.side == "" and main.stage_tab == "shop" and main.stage_panes.shop.visible, "Bấm phướn thì rời Thống kê")
 			main._set_dock_tab("recruit")
+			team(3)
+			G.sel = G.units[0].id
+			main.render_play()
+			var gone: int = G.sel
+			var had: int = G.stones
+			var gain: int = G.discard_gain(G.units[0])
+			click(btn_named(main.char_box, main.Txt.t("ui.char.discard", {"n": gain})))
+			check(G.get_unit(gone) != null, "Bấm Giải tán lần đầu chỉ hỏi lại")
+			click(btn_named(main.char_box, main.Txt.t("ui.char.discard_ask", {"n": gain})))
+			check(G.get_unit(gone) == null and G.units.size() == 2 and G.stones == had + gain, "Nút Giải tán ở dock: bỏ đệ tử, nhận linh thạch")
 			Game.MAX_UNITS_BASE = 10
 			team(10)
 		34:

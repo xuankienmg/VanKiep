@@ -12,6 +12,8 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
 const YeuSkills = preload("res://scripts/yeu_skills.gd")
+const Formations = preload("res://scripts/formations.gd")
+const FORM := Formations.PCT
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 4.0 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2; 2026-12-21: 4,2 → 3,8; 2026-12-24: 3,8 → 4,0)
@@ -25,6 +27,10 @@ static var SPAWN_PACK := 3
 static var SPAWN_EVERY := 1.5
 ## Nhóm pha 1 trong VK.WAVES ra sau khi con cuối của pha 0 xuất hiện PHASE_GAP giây (2026-12-11).
 static var PHASE_GAP := 2.0
+## Dọn nhanh thì yêu sau ra sớm: sân sạch yêu mà hàng đợi còn thì cả hàng đợi dời lên, bầy kế ra sau RUSH_GAP giây (< 0 = tắt).
+## Giữ nguyên thứ tự và khoảng cách giữa các bầy; boss luôn còn ít nhất RUSH_BOSS giây để kịp báo (battle_view.BOSS_WARN).
+static var RUSH_GAP := 0.5
+const RUSH_BOSS := 1.5
 ## Nhịp ra theo vai trò (VK.enemy_role), giây kể từ đầu pha: tường khiên mở màn, cận chiến theo sau, Yêu Vu nấp sau tường,
 ## Bạo Thi vào lúc xáp lá cà, yêu nhanh + boss ập vào khi đội đã vướng trận, Hắc Nha tới sau cùng (2026-12-21).
 ## Mỗi pha dời cả lịch cho vai trò sớm nhất có mặt ra ở giây 0 (pha chỉ có yêu nhanh thì vẫn ra ngay).
@@ -66,6 +72,9 @@ var dmg_by := {}
 var zones: Array = []
 var link_next := 1.0 # nhịp sét nối Cửu Thiên Lôi Ngục kế tiếp (PassiveFx.links)
 const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
+## Vạch tiến quân (2026-12-26): đệ tử không đuổi yêu quá vị trí này, đứng chờ yêu tới (giữa sân = Game.FIELD_MAX 5; yêu ra ở 10).
+## Chỉ vượt vạch khi yêu đã giao chiến (có người của ta trong tầm đánh của nó), nếu không đội cận chiến kẹt trước yêu bắn xa. ≥ 10 = tắt.
+static var ADVANCE_MAX := 6.0
 const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
 ## Khoảng cách tối thiểu yêu ↔ đệ tử, đo theo màn hình: độ sâu nhân GAP_DEPTH_K (1 độ sâu chỉ ~27 px, 1 vị trí ~76 px, sprite cao ~60 px: lệch sâu che gần như không tách hình)
 ## để yêu không đứng chồng che hình đệ tử. Yêu to (boss) khai "gap" riêng trong VK.ENEMY; phần dư so với UNIT_GAP
@@ -143,7 +152,7 @@ func _init(game) -> void:
 	tame_rng.seed = int(game.seed_val) ^ (int(game.wave) * 7919) ^ 0x7ABE
 	m = game.mods
 	var field: Array = g.on_field()
-	var bonuses := preload("res://scripts/formations.gd").bonuses(field,m,g.heir_id,g.formation_focus)
+	var bonuses := Formations.bonuses(field,m,g.heir_id,g.formation_focus)
 	var sects := {}
 	for u in field:
 		sects[u.sect] = true
@@ -173,10 +182,10 @@ func _init(game) -> void:
 		f["sword_hits"] = 0
 		f["sword_target"] = -1
 		f["counter_hits"] = 0
-		f.aspd *= 1.0 + 0.1 * float(buffs.get("line",0))
-		f.dr_base += 0.1 * float(buffs.get("triangle",0)) + 0.2 * float(buffs.get("heart",0))
-		f.shield += mh * (float(buffs.get("fortress",0)) + 0.12 * float(buffs.get("square",0)) + (0.05 if m.get("start_shield",false) else 0.0))
-		f.dmg *= 1.0 + 0.12 * float(buffs.get("four_sects",0)) + (0.02 * mini(4,sects.size()) if m.get("diversity",false) else 0.0)
+		f.aspd *= 1.0 + FORM.line / 100.0 * float(buffs.get("line",0))
+		f.dr_base += FORM.triangle / 100.0 * float(buffs.get("triangle",0)) + FORM.heart / 100.0 * float(buffs.get("heart",0))
+		f.shield += mh * (float(buffs.get("fortress",0)) + FORM.square / 100.0 * float(buffs.get("square",0)) + (0.05 if m.get("start_shield",false) else 0.0))
+		f.dmg *= 1.0 + FORM.four_sects / 100.0 * float(buffs.get("four_sects",0)) + (0.02 * mini(4,sects.size()) if m.get("diversity",false) else 0.0)
 		units.append(f)
 		ord += 1
 	for owner in units:
@@ -211,6 +220,19 @@ func _build_queue() -> void:
 					p0_end = maxf(p0_end, ts)
 				idx += 1
 	q.sort_custom(func(a, b): return a.t < b.t if a.t != b.t else a.i < b.i)
+
+
+## Sân đã sạch yêu: dời cả hàng đợi lên cho bầy kế ra sau RUSH_GAP giây.
+func _rush_queue() -> void:
+	if RUSH_GAP < 0.0 or q.is_empty() or enemies.is_empty() or enemies.any(func(e): return e.alive and not e.get("tamed", false)):
+		return
+	var early: float = float(q[0].t) - (t + RUSH_GAP)
+	for sp in q:
+		if VK.is_boss(sp.type):
+			early = minf(early, float(sp.t) - (t + RUSH_BOSS))
+	if early > EPS:
+		for sp in q:
+			sp.t -= early
 
 
 ## (máu, công) thật của một yêu loại `type` ở đợt `wave`: gốc × ENEMY_*_MULT × VK.wave_scale × (BOSS_*_MULT × surge nếu boss).
@@ -520,6 +542,20 @@ func approach(f, tgt, spd: float, r: float) -> void:
 	f.row = clampf(float(f.row) + dir.y * stepv, 0.0, 2.0)
 
 
+## Đệ tử u tiến tới yêu tg nhưng không quá vạch ADVANCE_MAX khi tg còn đang kéo tới; lỡ đứng sâu quá vạch (Long Trảo lao tới,
+## đuổi yêu bắn xa) mà tg ngoài tầm thì lùi về vạch. Quanh vạch ± SEP đứng yên để không giằng co với separate.
+func advance(u, tg, alive_u: Array) -> void:
+	var r: float = u.range + float(tg.get("body", 0.0))
+	if float(tg.pos) <= ADVANCE_MAX or dist(u, tg) <= r + EPS \
+			or (alive_u + companions).any(func(o): return o.alive and dist(tg, o) <= float(tg.range) + EPS):
+		approach(u, tg, VK.UNIT_SPEED, r)
+	elif float(u.pos) > ADVANCE_MAX + SEP:
+		u.pos = maxf(ADVANCE_MAX, float(u.pos) - VK.UNIT_SPEED * DT)
+	elif float(u.pos) < ADVANCE_MAX - SEP * 0.5:
+		approach(u, tg, VK.UNIT_SPEED, r)
+		u.pos = minf(float(u.pos), ADVANCE_MAX)
+
+
 ## Yêu tiến về ô đứng trước mặt đệ tử tu (cùng độ sâu, cách gap theo hướng yêu đang ở), dừng khi đã áp sát
 ## (cách ≤ gap + 0,1, không quá tầm đánh). Nhắm ô cùng làn thay vì nhắm thẳng người: yêu xếp hàng hai bên đệ tử
 ## thay vì đứng chồng trước/sau; boss to áp sát để chiêu vùng quanh thân (Địa Chấn, Vĩ Phong Quét) với tới.
@@ -621,19 +657,12 @@ const BOSS_NUM_SEC := 0.6
 ## Số sát thương / hồi máu lên một mục tiêu. Đòn cùng loại dồn dập vào cùng mục tiêu (số cũ còn mới, life > 0,5)
 ## được cộng dồn vào số đang hiện thay vì bật thêm số mới — đỡ rối khi nhiều đệ tử đánh một yêu.
 ## Boss bị đánh liên tục nên số gộp quá BOSS_NUM_SEC giây (f.age, giờ hiển thị do battle_view cộng) thì chốt, bật số mới.
+## Số neo theo thanh máu của mục tiêu (battle_view._place_num), không bay tự do.
 ## kind: "crit" (chí mạng), "" (thường), "hurt" (đệ tử bị đánh), "heal" (hồi máu, có dấu +).
+## Thường và chí mạng gộp chung (có chí mạng thì thành số chí mạng): mỗi mục tiêu chỉ một số sát thương đang chạy.
 func add_num(tgt, val: float, kind: String, col: Color, dy := 0.0) -> void:
-	for i in range(fx.size() - 1, maxi(-1, fx.size() - 16), -1):
-		var o: Dictionary = fx[i]
-		if is_same(o.get("key"), tgt) and o.get("kind") == kind and o.life > 0.5:
-			if tgt.get("boss", false) and float(o.get("age", 0.0)) >= BOSS_NUM_SEC:
-				break
-			o.val += val
-			o.text = ("+%d" % roundi(o.val)) if kind == "heal" else dmg_text(o.val)
-			o.life = 0.9 # bật lại (phóng to) và giữ chỗ cũ
-			o.dy = o.dy0
-			o.hide = num_hidden(tgt, float(o.val), kind)
-			return
+	if merge_num(tgt, val, kind, col):
+		return
 	var text := ("+%d" % roundi(val)) if kind == "heal" else dmg_text(val)
 	var hide := num_hidden(tgt, val, kind)
 	add_fx(tgt.pos, text, col, dy, false, tgt.is_unit, tgt.row, hide)
@@ -642,6 +671,30 @@ func add_num(tgt, val: float, kind: String, col: Color, dy := 0.0) -> void:
 	f.kind = kind
 	f.val = val
 	f.hide = hide
+
+
+## Cộng val vào số đang hiện của tgt nếu còn mới; không gộp được thì tắt số cũ, nhường chỗ số mới. Trả true = đã gộp.
+func merge_num(tgt, val: float, kind: String, col: Color) -> bool:
+	for i in range(fx.size() - 1, -1, -1):
+		var o: Dictionary = fx[i]
+		if not o.has("kind") or not is_same(o.get("key"), tgt) or o.get("old", false):
+			continue
+		if o.kind != kind and not (o.kind in ["", "crit"] and kind in ["", "crit"]):
+			continue
+		if o.life <= 0.5 or (tgt.get("boss", false) and float(o.get("age", 0.0)) >= BOSS_NUM_SEC):
+			o.old = true
+			o.life = 0.0 # khung sau battle_view dọn
+			return false
+		o.val += val
+		if kind == "crit" and o.kind != "crit":
+			o.kind = kind
+			o.col = col
+		o.text = ("+%d" % roundi(o.val)) if kind == "heal" else dmg_text(o.val)
+		o.life = 0.9 # bật lại (phóng to) và giữ chỗ cũ
+		o.dy = o.dy0
+		o.hide = num_hidden(tgt, float(o.val), o.kind)
+		return true
+	return false
 
 
 ## Số quá nhỏ thì không hiện (chỉ hình ảnh, 2026-12-19): vẫn cộng dồn ẩn, tổng đủ ngưỡng thì hiện như thường.
@@ -942,6 +995,7 @@ func step() -> void:
 		return
 	t = n / 10.0
 	fxdup.clear()
+	_rush_queue()
 	while not q.is_empty() and q[0].t <= t + EPS:
 		spawn(q.pop_front(), 10.0)
 	_release_beasts()
@@ -966,7 +1020,7 @@ func step() -> void:
 	for u in alive_u:
 		var tg = nearest(u, alive_e)
 		if tg != null:
-			approach(u, tg, VK.UNIT_SPEED, u.range + float(tg.get("body", 0.0)))
+			advance(u, tg, alive_u)
 	YeuSkills.tick_leap(self, alive_u, alive_e)
 	for e in alive_e:
 		if e.stun_t > 0.0 or beam_busy(e) or float(e.s2_c) > 0.0 or float(e.s3_c) > 0.0 or YeuSkills.busy(e): # boss đang chiêu: đứng yên
@@ -1005,7 +1059,7 @@ func step() -> void:
 			var foe = nearest(u,alive_e)
 			if foe != null:
 				u.sword_next = t + 4.0
-				ev.append([u,foe,u.dmg * 0.6 * u.formation.swords,false])
+				ev.append([u,foe,u.dmg * FORM.swords / 100.0 * u.formation.swords,false])
 				add_vfx("kiem",u.pos,foe.pos,C_YEL,0.32,u.row,foe.row,u.tone)
 		if u.dmg > 0.0 and u[ck] <= EPS and not in_r.is_empty():
 			var s0: Array = PassiveFx.strike(self, u, in_r[0], u.dmg)
@@ -1022,7 +1076,7 @@ func step() -> void:
 			if s0[1]:
 				PassiveFx.emit(self, "crit", u, in_r[0])
 			if u.sect == "loi":
-				var sa: float = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow") + 0.1 * float(u.formation.get("wind",0)) + (0.1 if u.u.get("evolved","") != "" else 0.0))
+				var sa: float = minf(float(VK.FX_CAPS.slow), PassiveFx.slow_amount(u) + g.sect_stat(u.u, "slow") + FORM.wind / 100.0 * float(u.formation.get("wind",0)) + (0.1 if u.u.get("evolved","") != "" else 0.0))
 				in_r[0].slow_t = 1.0
 				in_r[0].slow_amt = sa
 				_loi_splash(u, in_r[0], sa, ev)
@@ -1108,7 +1162,7 @@ func step() -> void:
 					var bd: float = enemy_dmg(o, burst)
 					credit(k.get("last_src"), o, bd)
 					o.hp -= bd
-					add_fx(o.pos, dmg_text(bd), C_DMG, 0.0, false, false, o.row)
+					add_num(o, bd, "", C_DMG)
 					react(o, "hit", "do")
 					if o.hp <= 0.0:
 						o.alive = false
