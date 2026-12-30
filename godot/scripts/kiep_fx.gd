@@ -9,7 +9,8 @@ const HUE := Color("a566ff")
 const GOLD := Color("ffd76a")
 const RED := Color("d8322b")
 const WARN := 1.0 # giây báo trước mỗi tia
-const BOLT_T := 0.35
+const BOLT_T := 0.6 # trọn một tia trong shader kiep_set: lao xuống, giáng, nháy lại, tàn
+const BOLT_SHADER := "res://assets/fx/shader/kiep_set.gdshader"
 const END_T := 1.8
 const BANNER_T := 1.8
 const DIM := 0.22
@@ -20,6 +21,8 @@ var started := false
 var ended := false
 var bolt_at := -99.0
 var end_at := -99.0
+var _quads: Array = [] # ColorRect shader sét, dùng lại mỗi khung (con của view._atk_sh)
+var _used := 0
 var splash: Array = [] # chân những người bị lan ở tia vừa giáng
 
 
@@ -31,6 +34,8 @@ func reset() -> void:
 	bolt_at = -99.0
 	end_at = -99.0
 	splash = []
+	for cr in _quads:
+		cr.visible = false
 
 
 static func result_text(b) -> Array:
@@ -138,9 +143,38 @@ func draw_floor(v) -> void:
 			ring(v, c, 0.75, Color(0.1, 0.03, 0.02, 0.5 * fade), 5.0, 0.5 * fade)
 
 
+## Đặt một tia sét shader từ a tới b (toạ độ sân), age = giây từ lúc bắt đầu lao xuống.
+func _bolt(v, a: Vector2, b: Vector2, age: float, width: float, key: float, col: Color, ground := false) -> void:
+	if _used >= _quads.size():
+		_quads.append(v._sh_quad(BOLT_SHADER))
+	var cr: ColorRect = _quads[_used]
+	_used += 1
+	var pad := Vector2(130, 46) if ground else Vector2(40, 40)
+	var top := Vector2(minf(a.x, b.x) - pad.x, minf(a.y, b.y) - (0.0 if ground else pad.y))
+	cr.visible = true
+	cr.position = top
+	cr.size = Vector2(maxf(a.x, b.x) + pad.x, maxf(a.y, b.y) + pad.y) - top
+	var m: ShaderMaterial = cr.material
+	m.set_shader_parameter("size", cr.size)
+	m.set_shader_parameter("from", a - top)
+	m.set_shader_parameter("to", b - top)
+	m.set_shader_parameter("hue", col)
+	m.set_shader_parameter("age", age)
+	m.set_shader_parameter("width", width)
+	m.set_shader_parameter("seed", key)
+	m.set_shader_parameter("ground", 1.0 if ground else 0.0)
+	m.set_shader_parameter("calm", 1.0 if v.sfx != null and v.sfx.low_flash else 0.0)
+
+
 func draw_top(v) -> void:
-	if not _on(v):
-		return
+	_used = 0
+	if _on(v):
+		_top(v)
+	for i in range(_used, _quads.size()):
+		_quads[i].visible = false
+
+
+func _top(v) -> void:
 	var f = v.battle.kiep.f
 	var c := foot(v, f)
 	var s: float = v.sc(f.row)
@@ -148,12 +182,10 @@ func draw_top(v) -> void:
 	_cloud(v, sky + Vector2(0, 46))
 	var ba: float = v.clock - bolt_at
 	if ba >= 0.0 and ba < BOLT_T:
-		var k := 1.0 - ba / BOLT_T
-		v._loi_bolt(sky, c, k, 7.0, 40 + seen, 6, HUE)
-		if v.sfx == null or not v.sfx.low_flash:
-			v._loi_light(c - Vector2(0, 20 * s), HUE.lightened(0.5), k, 70.0 * s)
-		for i in splash.size():
-			v._loi_bolt(c - Vector2(0, 24 * s), splash[i] - Vector2(0, 24 * s), k, 2.5, 80 + i, 1, HUE)
+		if not (ended and v.battle.kiep.end == "fail" and end_at - bolt_at < BOLT_T): # tia hạ gục: chỉ vẽ tia đỏ của _fail
+			_bolt(v, sky, c, ba, 5.0 * s, 40.0 + seen, HUE, true)
+		for i in splash.size(): # tia lan nhảy từ thân sang thân, sau khi tia chính chạm đất
+			_bolt(v, c - Vector2(0, 26 * s), splash[i] - Vector2(0, 26 * s), ba - 0.07, 2.4 * s, 80.0 + i + seen, HUE)
 	if not ended:
 		_pips(v, c - Vector2(0, 112.0 * s))
 		return
@@ -205,8 +237,8 @@ func _win(v, c: Vector2, sky: Vector2, s: float, age: float) -> void:
 
 
 func _fail(v, c: Vector2, sky: Vector2, s: float, age: float) -> void:
-	if age < 0.4:
-		v._loi_bolt(sky, c, 1.0 - age / 0.4, 10.0, 97, 8, RED)
+	if age < BOLT_T:
+		_bolt(v, sky, c, age, 7.0 * s, 97.0, RED, true)
 	for i in 16: # linh khí vỡ thành mảnh, văng ra rồi rơi
 		var an := TAU * i / 16.0 + 0.3 * sin(i * 5.0)
 		var sp := 46.0 + 9.0 * (i % 4)

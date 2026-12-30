@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 func setup() -> void:
 	TranslationServer.set_locale("vi")
+	preload("res://scripts/battle.gd").TK_ON = false # chiêu rút ngẫu nhiên có thể che chắn, đổi kết quả
 	main.run_path = ""
 	main.start_run()
 	var G = main.G
@@ -35,7 +36,7 @@ func setup() -> void:
 	u.kiep = true
 	main.render_play()
 	f = 1
-	todo = ["prep", "warn", "bolt", "end", "end_late", "after"]
+	todo = ["prep", "warn", "bolt_1", "bolt_2", "bolt_3", "end", "end_late", "after"]
 
 
 func ready_for(name: String) -> bool:
@@ -44,8 +45,10 @@ func ready_for(name: String) -> bool:
 	match name:
 		"prep": return f > 40
 		"warn": return b != null and k.warn_k(main.bview) > 0.6
-		"bolt": return k.seen > 0 and main.bview.clock - k.bolt_at < 0.12
-		"end": return k.ended and main.bview.clock - k.end_at > 0.3
+		"bolt_1": return k.seen > 0 and main.bview.clock - k.bolt_at > 0.03
+		"bolt_2": return k.seen > 0 and main.bview.clock - k.bolt_at > 0.09
+		"bolt_3": return k.seen > 0 and main.bview.clock - k.bolt_at > 0.22
+		"end": return k.ended and main.bview.clock - k.end_at > 0.12
 		"end_late": return k.ended and main.bview.clock - k.end_at > 0.9
 	if mode == "fail": # chờ băng nhắc thử lại hiện rõ
 		return b == null and k.ended and main.bview.banner_t > 0.5 and main.bview.banner_t < 1.4
