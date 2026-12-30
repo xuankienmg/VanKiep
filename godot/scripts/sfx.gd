@@ -122,13 +122,15 @@ const SUMMON := ["summon_seal", "spin_pop_0", "spin_pop_1", "spin_pop_2", "spin_
 	"summon_truc_co", "summon_ket_dan", "summon_nguyen_anh"]
 ## Âm tổng hợp bằng tools/sfx/build_extra.mjs (chỉ có ở dạng file).
 const EXTRA := ["hit_thu", "hit_tran", "hit_khoi", "boss_shell", "revive", "dodge", "block",
-	"coin", "bag_in", "merchant", "run_win", "run_lose"]
+	"coin", "bag_in", "merchant", "run_win", "run_lose",
+	"kiep_warn", "kiep_bolt", "kiep_win", "kiep_fail"]
 const CAT := {
 	"ult": "big", "ult_the": "big", "ult_kiem": "big", "ult_loi": "big", "ult_dan": "big", "boss_appear": "big", "unit_die": "big", "leak": "big",
 	"hit_the": "hit", "hit_kiem": "hit", "hit_loi": "hit", "hit_dan": "hit",
 	"hit_thu": "hit", "hit_tran": "hit", "hit_khoi": "hit",
 	"boss_shell": "big", "revive": "big", "dodge": "accent", "block": "accent",
 	"coin": "ui", "bag_in": "ui", "merchant": "ui", "run_win": "ui", "run_lose": "ui",
+	"kiep_warn": "fx", "kiep_bolt": "big", "kiep_win": "big", "kiep_fail": "big",
 	"claw": "enemy",
 	"enemy_die": "die", "heal": "heal",
 	"click": "ui", "tick": "ui", "stop": "ui", "tam_tai": "ui", "miss": "ui", "recruit": "ui", "unlock": "ui", "drop": "ui", "pop": "ui",

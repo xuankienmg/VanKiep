@@ -65,3 +65,5 @@ Tiếng quay bàn chiêu mộ (bóng vỡ) · `node tools/sfx/build_spin.mjs`, t
 | `merchant` | Thương Nhân Thần Bí ghé |
 | `run_win` / `run_lose` | Màn kết quả cả ván |
 | `summon_nguyen_anh` | Đột phá Nguyên Anh (phá cảnh ở 0,76 s, khớp `realm_reveal.gd`) |
+| `kiep_warn` / `kiep_bolt` | Độ kiếp: báo trước 1 giây / thiên lôi giáng |
+| `kiep_win` / `kiep_fail` | Độ kiếp thành công / thất bại |

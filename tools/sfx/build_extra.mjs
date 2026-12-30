@@ -37,6 +37,11 @@ return { SR, sounds: {
   run_lose: [.6, .36, nMix([drum(80, 36, 1.1, .8), bell(P.C4 / 2, 2.8, .4), flute(P.E5, .6, .16), flute(P.D5, .6, .15), flute(P.A4, 1.6, .18), pluck(P.A4 / 2, 1.8, .26)], [0, 0, .4, 1, 1.6, 1.6])],
   // phá cảnh ở 0,76 s (peak trong realm_reveal.gd)
   summon_nguyen_anh: [.5, .4, nMix([noise(.8, 'bp', 320, .9, .7, .7, 2400), drum(90, 38, 1.1, .95), drum(90, 38, .8, .45), bell(P.C4 / 2, 2.1, .42), bell(P.C4, 2, .26), seq([P.C5, P.E5, P.G5, P.A5, P.C6, P.E6], .06, 1.1, .22), flute(P.G5, .35, .13), flute(P.C6, 1.2, .18), bell(P.C6, 1.5, .12, STONE), bell(P.G6, 1.3, .06, STONE)], [0, .76, 1.12, .76, .78, .82, .92, 1.2, 1.2, 1.3])],
+  // độ kiếp: cảnh báo, sét giáng, thành công, thất bại (kiep_fx.gd)
+  kiep_warn: [.36, .2, nMix([noise(.7, 'bp', 420, 1.2, .8, .5, 1500), drum(70, 52, .6, .35)], [0, .1])],
+  kiep_bolt: [.62, .3, nMix([noise(.09, 'bp', 4200, .8, 1.2, .001, 900), noise(.7, 'lp', 900, .8, 1.1, .004, 120), drum(120, 34, .9, .95)], [0, .02, .02])],
+  kiep_win: [.56, .38, nMix([drum(100, 44, .8, .7), bell(P.C4, 2.2, .3), seq([P.G4, P.C5, P.E5, P.G5, P.C6], .08, 1.2, .24), flute(P.G5, 1.1, .16), bell(P.C6, 1.6, .14, STONE)], [0, 0, .06, .4, .46])],
+  kiep_fail: [.56, .34, nMix([noise(.1, 'bp', 3000, .8, 1, .001, 600), drum(84, 32, 1.1, .9), bell(P.C4 / 2, 2, .36), flute(P.D5, .5, .14), flute(P.A4, 1.1, .16)], [0, 0, .04, .3, .75])],
 } };`)();
 Math.random = random;
 const wavOf = s => {
