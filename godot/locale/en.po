@@ -6073,3 +6073,9 @@ msgstr "Awaiting tribulation"
 
 msgid "log.kiep_start"
 msgstr "{sect} will face the {realm} tribulation next wave"
+
+msgid "log.kiep_win"
+msgstr "{sect} survived the {realm} tribulation!"
+
+msgid "log.kiep_fail"
+msgstr "{sect} failed the {realm} tribulation; cultivation is kept"

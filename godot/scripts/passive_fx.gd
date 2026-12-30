@@ -347,6 +347,11 @@ static func incoming(b, src, tgt, d: float) -> Array:
 			b.add_fx(tgt.pos, Txt.t("fx.dodge"), C_YEL, 0.0, false, true, tgt.row)
 			lang_ba(b, tgt, 1.0, true)
 			return []
+	return mitigate(b, tgt, d)
+
+
+## Giảm sát thương và khiên, không xét né (thiên lôi độ kiếp dùng thẳng). Trả [còn lại, trước khiên].
+static func mitigate(b, tgt, d: float) -> Array:
 	var dr := 0.0
 	for e in fx(tgt, "kin_bond"):
 		if e.has("dr"):

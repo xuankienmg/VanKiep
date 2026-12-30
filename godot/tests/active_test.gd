@@ -25,6 +25,7 @@ func check(cond: bool, name: String) -> void:
 
 func _init() -> void:
 	Game.ROUTES_ON = false # ngã rẽ có bài riêng ở route_test.gd
+	Game.KIEP_ON = false # độ kiếp có bài riêng ở kiep_test.gd
 	Game.STAT_ROLL = false # số đo theo chỉ số gốc của môn
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	test_data()

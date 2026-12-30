@@ -1842,6 +1842,8 @@ func begin_battle():
 ## Mỗi đợt mới, giá chiêu mộ quay về SPIN_BASE.
 ## Đạo Vận: vượt N đợt → N / 3, mỗi boss đã hạ +DAO_VAN_PER_BOSS, thắng ván +DAO_VAN_WIN, mỗi Kết Đan +1 (+dao_van_per_ket_dan: Kết Đan Đạo Quả), Đạo Tâm thưởng theo boss và thắng ván.
 func finish_wave(res: String) -> void:
+	var bt = cur_battle.get_ref() if cur_battle != null else null
+	_settle_kiep(bt) # trước tu vi thưởng, Đạo Vận và hàng Phường Thị: cảnh giới mới có hiệu lực ngay
 	if res == "win":
 		var count := int(shop.eff("wave_pts_low"))
 		if count > 0:
@@ -1849,7 +1851,6 @@ func finish_wave(res: String) -> void:
 			eligible.sort_custom(func(a, b): return a.pts < b.pts if a.pts != b.pts else a.id < b.id)
 			for u in eligible.slice(0, count):
 				set_pts(u, int(u.pts) + 1)
-	var bt = cur_battle.get_ref() if cur_battle != null else null
 	cur_battle = null
 	if bt != null:
 		dmg_wave = bt.dmg_by.duplicate()
@@ -1944,3 +1945,18 @@ func finish_wave(res: String) -> void:
 	shop.on_wave_end()
 	offer_route()
 	phase = next_phase()
+
+
+## Kết quả độ kiếp của trận vừa xong: thành công thì lên cảnh giới, thất bại thì giữ tu vi và phải mua đan mới.
+func _settle_kiep(bt) -> void:
+	kiep_last = {}
+	if bt == null or bt.kiep.is_empty() or bt.kiep.end == "":
+		return
+	var u: Dictionary = bt.kiep.f.u
+	u.erase("kiep")
+	var won: bool = bt.kiep.end == "win"
+	kiep_last = {"uid": u.id, "win": won, "pill": "" if won else break_pill(u)}
+	if won:
+		_raise_realm(u, int(u.realm) + 1)
+	else:
+		add_log(Txt.t("log.kiep_fail", {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(int(u.realm) + 1)}))

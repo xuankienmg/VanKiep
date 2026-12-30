@@ -12,6 +12,7 @@ const Passives = preload("res://scripts/passives.gd")
 const PassiveFx = preload("res://scripts/passive_fx.gd")
 const Actives = preload("res://scripts/actives.gd")
 const YeuSkills = preload("res://scripts/yeu_skills.gd")
+const Kiep = preload("res://scripts/kiep.gd")
 const DT := 0.1
 const ROW_CYCLE := [1, 0, 2]
 static var ENEMY_HP_MULT := 4.0 # chỉnh thử cân bằng (2026-12-05: 3,5 → 3,25; 2026-12-08: 3,25 → 3,6 → 4,0; 2026-12-11: 4,0 → 4,2; 2026-12-21: 4,2 → 3,8; 2026-12-24: 3,8 → 4,0)
@@ -64,6 +65,7 @@ var survivors := 0 # số yêu còn sống/chưa ra khi thua trận
 var dmg_by := {}
 ## Vùng / hàng đợi tuyệt kĩ đang hiệu lực (Actives.tick chạy mỗi bước).
 var zones: Array = []
+var kiep := {} # người đang độ kiếp (kiep.gd); rỗng = không có
 var link_next := 1.0 # nhịp sét nối Cửu Thiên Lôi Ngục kế tiếp (PassiveFx.links)
 const TIME_LIMIT := 90.0 # quá giờ mà chưa diệt hết yêu thì tính thua
 const SEP := 0.45 # khoảng cách tối thiểu giữa hai người cùng phe (tránh chồng lên nhau)
@@ -182,6 +184,7 @@ func _init(game) -> void:
 	for owner in units:
 		if owner.sect in ["thu","khoi"]:
 			_summon(owner)
+	Kiep.setup(self)
 	_build_queue()
 
 
@@ -1069,6 +1072,7 @@ func step() -> void:
 		_trial_tick(alive_u,alive_e)
 	for x in ev:
 		hit(x[0], x[1], x[2], x.size() > 3 and bool(x[3]), int(x[4]) if x.size() > 4 else -1, x.size() > 5 and bool(x[5]))
+	Kiep.tick(self)
 	for u in units:
 		u.inv_t = maxf(0.0, u.inv_t - DT)
 	var died: Array = []
@@ -1165,6 +1169,7 @@ func step() -> void:
 		over = "win"
 	elif units.all(func(u): return not u.alive) or t >= TIME_LIMIT - EPS:
 		_lose()
+	Kiep.settle(self)
 
 
 ## Thua trận: mất 1 máu cho mỗi yêu còn sống hoặc chưa xuất hiện (boss tính BOSS_LOSS, nhện con không tính).

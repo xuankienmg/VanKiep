@@ -6073,3 +6073,9 @@ msgstr "Đang chờ độ kiếp"
 
 msgid "log.kiep_start"
 msgstr "{sect} sẽ độ kiếp {realm} ở đợt tới"
+
+msgid "log.kiep_win"
+msgstr "{sect} độ kiếp {realm} thành công!"
+
+msgid "log.kiep_fail"
+msgstr "{sect} độ kiếp {realm} thất bại, tu vi giữ nguyên"
