@@ -49,7 +49,7 @@ func update(v) -> void:
 		return
 	if not started:
 		started = true
-		v.queue_banner(Txt.t("ui.kiep.start", {"sect": VK.sect_name(b.kiep.f.sect), "realm": VK.realm_name(b.kiep.realm)}), HUE.lightened(0.45), 1.4)
+		v.queue_banner(Txt.t("ui.kiep.start", {"sect": VK.sect_name(b.kiep.f.sect), "realm": VK.realm_name(b.kiep.realm)}), HUE.lightened(0.45), 1.4, "", true)
 	if int(b.kiep.i) > seen:
 		seen = int(b.kiep.i)
 		bolt_at = v.clock
@@ -67,7 +67,7 @@ func update(v) -> void:
 		end_at = v.clock
 		var s := result_text(b)
 		var won: bool = b.kiep.end == "win"
-		v.queue_banner(s[0], GOLD if won else RED.lightened(0.25), BANNER_T, s[1])
+		v.queue_banner(s[0], GOLD if won else RED.lightened(0.25), BANNER_T, s[1], true)
 		v.snd("kiep_win" if won else "kiep_fail")
 
 
@@ -145,7 +145,7 @@ func draw_top(v) -> void:
 	var c := foot(v, f)
 	var s: float = v.sc(f.row)
 	var sky := Vector2(c.x, v.sky_y())
-	_cloud(v, sky)
+	_cloud(v, sky + Vector2(0, 46))
 	var ba: float = v.clock - bolt_at
 	if ba >= 0.0 and ba < BOLT_T:
 		var k := 1.0 - ba / BOLT_T
@@ -179,7 +179,9 @@ func _cloud(v, at: Vector2) -> void:
 		var side := -1.0 if i < 4 else 1.0
 		var x := (i - 4) * 17.0 + side * split + 4.0 * sin(v.clock * 0.9 + i)
 		var y := 6.0 * sin(i * 2.1) + 2.0 * sin(v.clock * 1.4 + i * 1.7)
-		v.draw_circle(at + Vector2(x, y), 21.0 - 1.6 * absf(i - 4), Color(0.16, 0.11, 0.24, 0.5 * a))
+		var r := 40.0 - 4.0 * absf(i - 4)
+		for j in 8: # nhiều lớp mờ chồng nhau cho mép mây mềm
+			v.draw_circle(at + Vector2(x, y), r * (1.0 - 0.115 * j), Color(0.13, 0.09, 0.22, 0.075 * a))
 
 
 ## Chấm báo số tia: đã giáng thì tối, chưa giáng thì sáng.
@@ -195,7 +197,7 @@ func _win(v, c: Vector2, sky: Vector2, s: float, age: float) -> void:
 	var a := smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(1.1, END_T, age))
 	for i in 5: # cột sáng nhiều lớp, hẹp dần vào trong
 		var w := (62.0 - 11.0 * i) * s
-		v.draw_rect(Rect2(c.x - w * 0.5, sky.y, w, c.y - sky.y), Color(GOLD.lerp(Color.WHITE, 0.16 * i), 0.09 * a))
+		v.draw_rect(Rect2(c.x - w * 0.5, sky.y, w, c.y - sky.y), Color(GOLD.lerp(Color.WHITE, 0.16 * i), 0.15 * a))
 	for i in 18: # đốm linh khí bay lên
 		var q := fposmod(age * 0.7 + i * 0.137, 1.0)
 		var x := sin(i * 2.4 + age * 1.6) * (14.0 + 2.0 * i) * s

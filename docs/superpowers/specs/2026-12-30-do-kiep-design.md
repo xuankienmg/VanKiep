@@ -1,6 +1,6 @@
 # Độ kiếp khi đột phá
 
-Ngày 2026-12-30 · **Đề xuất, chờ duyệt** · Lấy ý từ mục 2 của [spec roguelite](2026-12-02-roguelite-mo-rong-design.md), chỉnh theo luật đột phá bằng đan hiện hành.
+Ngày 2026-12-30 · **Đã làm, chưa đo cân bằng** · Lấy ý từ mục 2 của [spec roguelite](2026-12-02-roguelite-mo-rong-design.md), chỉnh theo luật đột phá bằng đan hiện hành.
 
 ## 1. Mục tiêu
 

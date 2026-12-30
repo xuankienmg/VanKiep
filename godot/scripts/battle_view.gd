@@ -382,18 +382,20 @@ func snd(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 
 func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
 	banner_detail = ""
+	banner_high = false
 	banner_text = text
 	banner_col = col
 	banner_t = dur
 	banner_max = dur
 
 
-var _banner_q: Array = [] # băng chờ tới lượt: [chữ, màu, giây, dòng nhỏ]
+var _banner_q: Array = [] # băng chờ tới lượt: [chữ, màu, giây, dòng nhỏ, đặt cao]
+var banner_high := false # băng đang hiện nằm ngang băng tên boss, chừa giữa sân cho cảnh độ kiếp
 
 
 ## Như show_banner nhưng không đè băng đang hiện hay băng tên boss: xếp hàng, hiện lần lượt.
-func queue_banner(text: String, col := GOLD, dur := 1.4, detail := "") -> void:
-	_banner_q.append([text, col, dur, detail])
+func queue_banner(text: String, col := GOLD, dur := 1.4, detail := "", high := false) -> void:
+	_banner_q.append([text, col, dur, detail, high])
 	_banner_next()
 
 
@@ -403,6 +405,7 @@ func _banner_next() -> void:
 	var it: Array = _banner_q.pop_front()
 	show_banner(it[0], it[1], it[2])
 	banner_detail = it[3]
+	banner_high = it[4]
 
 
 ## Giây còn phải chờ để băng cuối bắt đầu hiện (0 nếu không có hàng chờ).
@@ -2671,7 +2674,8 @@ func draw_notices() -> void:
 		vw = clampf(tip_right, note_layer.size.x * 0.3, note_layer.size.x)
 	_draw_boss_banner(c, Vector2(vw / 2.0, maxf(o.y + H * 0.3 * k, HUD_H + 52.0 * k)), k, vw)
 	if banner_t > 0.0 and banner_text != "":
-		_draw_banner(c, Vector2(vw / 2.0, o.y + H / 2.0 * k), k, vw)
+		var y := HUD_H + 50.0 * k if banner_high else o.y + H / 2.0 * k
+		_draw_banner(c, Vector2(vw / 2.0, y), k, vw)
 
 
 func _banner_w(s: String, fs: int) -> float:

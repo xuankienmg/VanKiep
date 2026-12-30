@@ -473,3 +473,7 @@ Bỏ hệ số khắc ×1,3 / ×0,8 ở cả hai chiều. Hiệu ứng dựa và
 ### Thương nhân có thể vắng mặt (2026-12-24, chưa đo)
 
 `Shop.MERCHANT_SKIP` = 0,3: ở mỗi đợt chia hết 3, thương nhân có 30% không ghé (trung bình 7/10 lần mỗi ván). Ít cơ hội mua cổ vật hơn nên dự kiến khó hơn; cần đo lại `balance.gd`.
+
+### Độ kiếp Kết Đan / Nguyên Anh (2026-12-30, chưa đo)
+
+Thẻ và bậc kĩ năng đến muộn ít nhất một đợt, có thể thất bại và mất đan. Dự kiến khó hơn, nhất là cây đầy. Khi đo: so `Game.KIEP_ON` bật / tắt, ghi tỉ lệ độ kiếp thành công từng cảnh giới. Quá khó thì giảm `Kiep.PCT` trước, chưa đụng sức yêu.

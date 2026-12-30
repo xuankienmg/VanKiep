@@ -382,7 +382,7 @@ func _continue_after_battle() -> void:
 			_celebrate_breakthrough(ku) # xong cảnh thì tự gọi _render_overlay
 		else:
 			if ku != null:
-				bview.queue_banner(Txt.t("ui.kiep.retry_free" if G.trial("pills") else "ui.kiep.retry", {"sect": VK.sect_name(ku.sect), "pill": Shop.item_name(kiep.pill)}), PlayUI.BREAK_WAIT, 2.0)
+				bview.queue_banner(Txt.t("ui.kiep.retry_free" if G.trial("pills") else "ui.kiep.retry", {"sect": VK.sect_name(ku.sect), "pill": Shop.item_name(kiep.pill)}), PlayUI.BREAK_WAIT, 2.0, "", true)
 			_render_overlay()
 
 

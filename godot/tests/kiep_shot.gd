@@ -1,12 +1,12 @@
 extends SceneTree
-## Chụp độ kiếp: godot --path godot --resolution 1920x1080 --fixed-fps 60 -s res://tests/kiep_shot.gd → user://kiep_*.png
+## Chụp độ kiếp: godot --path godot --resolution 1920x1080 --fixed-fps 60 -s res://tests/kiep_shot.gd -- win|fail → user://kiep_*.png
 
 const Game = preload("res://scripts/game.gd")
 const ENEMY = preload("res://scripts/data.gd").ENEMY
 
 var main
 var f := 0
-var mode := "win" # rồi "fail"
+var mode := "fail" if "fail" in OS.get_cmdline_user_args() else "win"
 var todo: Array = []
 
 
@@ -19,6 +19,7 @@ func _initialize() -> void:
 
 
 func setup() -> void:
+	TranslationServer.set_locale("vi")
 	main.run_path = ""
 	main.start_run()
 	var G = main.G
@@ -46,6 +47,8 @@ func ready_for(name: String) -> bool:
 		"bolt": return k.seen > 0 and main.bview.clock - k.bolt_at < 0.12
 		"end": return k.ended and main.bview.clock - k.end_at > 0.3
 		"end_late": return k.ended and main.bview.clock - k.end_at > 0.9
+	if mode == "fail": # chờ băng nhắc thử lại hiện rõ
+		return b == null and k.ended and main.bview.banner_t > 0.5 and main.bview.banner_t < 1.4
 	return b == null and k.ended and f % 45 == 0
 
 
@@ -72,9 +75,6 @@ func _process(_d: float) -> bool:
 				x.dmg = 1e5
 		todo.pop_front()
 		if todo.is_empty():
-			if mode == "fail":
-				quit(0)
-				return true
-			mode = "fail"
-			setup()
+			quit(0)
+			return true
 	return false

@@ -6093,7 +6093,7 @@ msgid "ui.kiep.fail"
 msgstr "Tribulation failed"
 
 msgid "ui.kiep.fail_dead"
-msgstr "Fell with {n} bolts left"
+msgstr "Fell before the end. Bolts left: {n}"
 
 msgid "ui.kiep.fail_last"
 msgstr "Fell to the final bolt"
