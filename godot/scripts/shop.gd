@@ -456,7 +456,7 @@ func pill_fits(g, bag_idx: int, target) -> bool:
 	for e in item(bag[bag_idx].id).effects:
 		match e.stat:
 			"breakthrough":
-				if target == null or g.break_pill(target) != bag[bag_idx].id:
+				if target == null or g.break_pill(target) != bag[bag_idx].id or g.kiep_block(target) != "":
 					return false
 			"pts_add":
 				if target == null or g.bottleneck(target):
@@ -493,7 +493,7 @@ func use_pill(g, bag_idx: int, target_id := -1) -> bool:
 				"pts_add":
 					g.set_pts(target, mini(int(target.pts) + int(e.value), g.unit_threshold(target)))
 				"breakthrough":
-					g.breakthrough(target)
+					g.start_break(target)
 	bag.remove_at(bag_idx)
 	if mods.get("alchemy",false):
 		g.pill_stacks = mini(5,g.pill_stacks + 1)

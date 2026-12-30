@@ -6061,3 +6061,15 @@ msgstr "Bị động {n}/{max}"
 
 msgid "ui.skill.from"
 msgstr "Kế thừa từ môn {sect}"
+
+msgid "ui.aim.kiep_self"
+msgstr "Đang chờ độ kiếp"
+
+msgid "ui.aim.kiep_busy"
+msgstr "{sect} đang chờ độ kiếp, mỗi đợt một người"
+
+msgid "merge.block_kiep"
+msgstr "Đang chờ độ kiếp"
+
+msgid "log.kiep_start"
+msgstr "{sect} sẽ độ kiếp {realm} ở đợt tới"

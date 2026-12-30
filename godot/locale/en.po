@@ -6061,3 +6061,15 @@ msgstr "Passives {n}/{max}"
 
 msgid "ui.skill.from"
 msgstr "Inherited from {sect}"
+
+msgid "ui.aim.kiep_self"
+msgstr "Awaiting tribulation"
+
+msgid "ui.aim.kiep_busy"
+msgstr "{sect} is awaiting tribulation, one per wave"
+
+msgid "merge.block_kiep"
+msgstr "Awaiting tribulation"
+
+msgid "log.kiep_start"
+msgstr "{sect} will face the {realm} tribulation next wave"

@@ -27,6 +27,8 @@ var boon_rng := RandomNumberGenerator.new() # luồng riêng rút thẻ tuyệt 
 static var BOON_ON := true
 ## Ngã rẽ lộ trình (núm cho test: false = mọi ván đi theo VK.WAVES).
 static var ROUTES_ON := true
+## Độ kiếp khi đột phá Kết Đan / Nguyên Anh (kiep.gd); false = dùng đan là lên ngay (đối chứng khi đo).
+static var KIEP_ON := true
 const ROUTE_NO_RELIC := 10 # linh thạch thay thưởng khi hết cổ vật đúng bậc
 const Formations = preload("res://scripts/formations.gd")
 var heir_id := -1
@@ -166,6 +168,7 @@ var leak_block_used := false
 var first_quality_used := false # Thiên Phú đã áp cho đệ tử đầu tiên
 var dao_van_earned := 0
 var dao_van_breakdown: Array = []
+var kiep_last := {} # kết quả độ kiếp của đợt vừa xong {uid, win, pill}; giao diện đọc một lần rồi xoá
 var stats := {
 	"early": 0, "recruited": 0, "spins": 0, "combos": 0,
 	"spend": {"boi": 0, "spin": 0}, "ket_dan": [], "merges": 0, "lost_waves": 0,
@@ -933,6 +936,27 @@ func breakthrough(u: Dictionary) -> bool:
 	return true
 
 
+## Vì sao u chưa được bắt đầu độ kiếp (đã có người chờ kiếp); rỗng = được.
+func kiep_block(u) -> String:
+	if not KIEP_ON or int(u.realm) < 1:
+		return ""
+	for o in units:
+		if o.get("kiep", false):
+			return Txt.t("ui.aim.kiep_self") if o.id == u.id else Txt.t("ui.aim.kiep_busy", {"sect": VK.sect_name(o.sect)})
+	return ""
+
+
+## Dùng đan (hoặc nút miễn phí của Vô Đan): Trúc Cơ lên ngay, Kết Đan / Nguyên Anh vào chờ kiếp ở đợt kế.
+func start_break(u: Dictionary) -> bool:
+	if break_pill(u) == "" or kiep_block(u) != "":
+		return false
+	if not KIEP_ON or int(u.realm) < 1:
+		return breakthrough(u)
+	u.kiep = true
+	add_log(Txt.t("log.kiep_start", {"sect": VK.sect_name(u.sect), "realm": VK.realm_name(int(u.realm) + 1)}))
+	return true
+
+
 # ---------- đội hình: xếp tự do trong khu vực chuẩn bị ----------
 func toggle_select(id: int) -> void:
 	sel = -1 if sel == id else id
@@ -1176,7 +1200,7 @@ static func bottleneck(u) -> bool:
 
 ## Đan cần để đột phá (id trong items.json); rỗng nếu chưa Viên Mãn hoặc đã ở cảnh giới cuối (trần).
 static func break_pill(u) -> String:
-	if int(u.realm) >= BREAK_PILL.size() or not bottleneck(u):
+	if u.get("kiep", false) or int(u.realm) >= BREAK_PILL.size() or not bottleneck(u):
 		return ""
 	return BREAK_PILL[int(u.realm)]
 
@@ -1216,6 +1240,8 @@ func merge_block_reason(target_id: int, donor_id: int) -> String:
 		return ""
 	if t.sect != d.sect:
 		return Txt.t("merge.block_sect")
+	if t.get("kiep", false) or d.get("kiep", false):
+		return Txt.t("merge.block_kiep")
 	if BOON_ON and (has_pending(t) or has_pending(d)): # BOON_ON = false: giữ luật cũ (hợp được khi còn bảng chọn)
 		return Txt.t("merge.block_choice")
 	if not bottleneck(t):
@@ -1616,7 +1642,7 @@ func can_begin_battle() -> bool:
 func fit_cap_plan() -> Array:
 	var plan := []
 	var bonus_left := not first_merge_used
-	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts), "realm": int(u.realm), "busy": BOON_ON and has_pending(u)})
+	var left: Array = units.map(func(u): return {"id": u.id, "sect": u.sect, "q": int(u.get("q", 0)), "pts": int(u.pts), "realm": int(u.realm), "busy": (BOON_ON and has_pending(u)) or bool(u.get("kiep", false)), "kiep": bool(u.get("kiep", false))})
 	var weaker := func(a, b): # a yếu hơn b?
 		if a.q != b.q:
 			return a.q < b.q
@@ -1639,7 +1665,8 @@ func fit_cap_plan() -> Array:
 			if not step.is_empty():
 				break
 		if step.is_empty():
-			step = {"op": "tan", "id": left[0].id}
+			var others := left.filter(func(x): return not x.kiep) # người chờ kiếp chỉ bị tán khi không còn ai khác
+			step = {"op": "tan", "id": (others[0] if not others.is_empty() else left[0]).id}
 		var gone: int = step.get("d", step.get("id", -1))
 		left = left.filter(func(x): return x.id != gone)
 		plan.append(step)
