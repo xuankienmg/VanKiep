@@ -317,9 +317,7 @@ func _render_char() -> void:
 	var pips := PlayUI.realm_pips(u)
 	rl.add_child(_pips(pips))
 	if G.trial("pills") and Game.break_pill(u) != "" and not Game.has_pending(u) and bview.battle == null:
-		rl.add_child(_silk_btn(Txt.t("ui.unit.free_break"), func():
-			if not rolling and G.phase == "prep" and G.breakthrough(u):
-				_celebrate_breakthrough(u), true, 14))
+		rl.add_child(_silk_btn(Txt.t("ui.unit.free_break"), _free_break.bind(u), true, 14))
 	else:
 		var left := _ink(Txt.t("ui.unit.full") if pips.x >= pips.y else Txt.t("ui.unit.need", {"n": pips.y - pips.x}), 15, Da.DONG if pips.x >= pips.y else Da.SILK2)
 		rl.add_child(left)
@@ -761,7 +759,7 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 			var pips := PlayUI.realm_pips(u)
 			_card_line(pc, _ink("%s %d/%d" % [VK.realm_short(int(u.realm)), pips.x, pips.y], 14, VK.REALM_COLOR[int(u.realm)]), 14.0 if small else 17.0)
 		else:
-			var badge := _ink(Txt.t("ui.roster.break" if col == PlayUI.BREAK_READY else "ui.full_badge"), 14, col, true)
+			var badge := _ink(Txt.t("ui.kiep.badge") if col == PlayUI.BREAK_WAIT else Txt.t("ui.roster.break" if col == PlayUI.BREAK_READY else "ui.full_badge"), 14, col, true)
 			var bs := PlayUI.badge_style(col)
 			if col == PlayUI.BREAK_READY:
 				bs.bg_color = Color("dfb863")
@@ -772,7 +770,9 @@ func _roster_card(u, f, selected: bool, small: bool) -> Panel:
 			badge.add_theme_stylebox_override("normal", bs)
 			badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_card_line(pc, badge, 12.0 if small else 15.0, 20.0)
-			if col != PlayUI.BREAK_CAP:
+			if col == PlayUI.BREAK_WAIT:
+				badge.tooltip_text = Txt.t("ui.kiep.hint")
+			elif col != PlayUI.BREAK_CAP:
 				clickable(badge, _open_breakthrough.bind(uid))
 				badge.tooltip_text = Txt.t("ui.roster.badge_free" if G.trial("pills") else ("ui.roster.badge_bag" if col == PlayUI.BREAK_READY else "ui.roster.badge_shop"))
 	roster_live[uid] = card
@@ -1236,3 +1236,14 @@ func _render_stats() -> void:
 		num.custom_minimum_size.x = 104
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(num)
+
+
+func _free_break(u: Dictionary) -> void:
+	var r0 := int(u.realm)
+	if rolling or G.phase != "prep" or not G.start_break(u):
+		return
+	if int(u.realm) > r0:
+		_celebrate_breakthrough(u)
+	else: # vào chờ kiếp
+		sfx.play("unlock")
+		render_play()

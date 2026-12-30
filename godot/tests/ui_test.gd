@@ -187,6 +187,7 @@ func _check_descriptions() -> void:
 
 
 func _init() -> void:
+	Game.KIEP_ON = false # so xem trước với chỉ số ngay sau khi dùng đan; độ kiếp có bài riêng ở kiep_test.gd
 	TranslationServer.set_locale("vi") # so chữ tiếng Việt, không theo ngôn ngữ của máy
 	var relics = Game.new(43).shop.relics
 	relics.add("kiem_y_phu")

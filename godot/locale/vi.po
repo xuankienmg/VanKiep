@@ -6079,3 +6079,42 @@ msgstr "{sect} độ kiếp {realm} thành công!"
 
 msgid "log.kiep_fail"
 msgstr "{sect} độ kiếp {realm} thất bại, tu vi giữ nguyên"
+
+msgid "ui.kiep.start"
+msgstr "{sect} độ kiếp {realm}"
+
+msgid "ui.kiep.win"
+msgstr "Độ kiếp thành công!"
+
+msgid "ui.kiep.win_sub"
+msgstr "{sect} sẽ bước vào {realm} sau trận"
+
+msgid "ui.kiep.fail"
+msgstr "Độ kiếp thất bại"
+
+msgid "ui.kiep.fail_dead"
+msgstr "Ngã khi còn {n} tia"
+
+msgid "ui.kiep.fail_last"
+msgstr "Ngã dưới tia cuối"
+
+msgid "ui.kiep.fail_lose"
+msgstr "Trận thua khi kiếp chưa xong"
+
+msgid "ui.kiep.badge"
+msgstr "Chờ độ kiếp"
+
+msgid "ui.kiep.hint"
+msgstr "Sẽ độ kiếp ở đợt tới. Người đứng trong vòng tím bị sét lan."
+
+msgid "ui.kiep.preview"
+msgstr "Đợt tới phải độ kiếp: {n} tia sét, mỗi tia {pct}% máu tối đa. Đồng đội trong {r} ô chịu một nửa."
+
+msgid "ui.kiep.preview_fail"
+msgstr "Ngã trước tia cuối thì thất bại: mất đan, giữ nguyên tu vi."
+
+msgid "ui.kiep.retry"
+msgstr "{sect} giữ nguyên tu vi, cần {pill} để thử lại"
+
+msgid "ui.kiep.retry_free"
+msgstr "{sect} giữ nguyên tu vi, có thể thử lại"

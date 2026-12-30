@@ -230,6 +230,8 @@ static func use_pills(G) -> bool:
 	var sh = G.shop
 	var broke := false
 	for i in range(sh.bag.size() - 1, -1, -1):
+		if Game.KIEP_ON and Game.BREAK_PILL.find(sh.bag[i].id) >= 1 and VK.boss_waves().has(G.wave):
+			continue # độ kiếp: để dành qua đợt boss
 		var best = null
 		for u in G.units:
 			if (not sh.pill_needs_target(i) or sh.pill_fits(G, i, u)) and (best == null or int(u.pts) > int(best.pts)):

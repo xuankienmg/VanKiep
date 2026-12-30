@@ -6079,3 +6079,42 @@ msgstr "{sect} survived the {realm} tribulation!"
 
 msgid "log.kiep_fail"
 msgstr "{sect} failed the {realm} tribulation; cultivation is kept"
+
+msgid "ui.kiep.start"
+msgstr "{sect} faces the {realm} tribulation"
+
+msgid "ui.kiep.win"
+msgstr "Tribulation survived!"
+
+msgid "ui.kiep.win_sub"
+msgstr "{sect} will enter {realm} after the battle"
+
+msgid "ui.kiep.fail"
+msgstr "Tribulation failed"
+
+msgid "ui.kiep.fail_dead"
+msgstr "Fell with {n} bolts left"
+
+msgid "ui.kiep.fail_last"
+msgstr "Fell to the final bolt"
+
+msgid "ui.kiep.fail_lose"
+msgstr "The battle was lost before the tribulation ended"
+
+msgid "ui.kiep.badge"
+msgstr "Tribulation"
+
+msgid "ui.kiep.hint"
+msgstr "Faces the tribulation next wave. Lightning spreads to allies inside the purple ring."
+
+msgid "ui.kiep.preview"
+msgstr "Tribulation next wave: {n} bolts, each {pct}% of max HP. Allies within {r} tiles take half."
+
+msgid "ui.kiep.preview_fail"
+msgstr "Falling before the last bolt fails it: the pill is lost, cultivation is kept."
+
+msgid "ui.kiep.retry"
+msgstr "{sect} keeps their cultivation and needs {pill} to try again"
+
+msgid "ui.kiep.retry_free"
+msgstr "{sect} keeps their cultivation and can try again"

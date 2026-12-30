@@ -17,6 +17,7 @@ const Battle = preload("res://scripts/battle.gd")
 const YeuFx = preload("res://scripts/yeu_fx.gd")
 const YeuSkills = preload("res://scripts/yeu_skills.gd") # chỉ đọc trạng thái nhảy / gọi con / lập trận để vẽ
 const EliteFx = preload("res://scripts/elite_fx.gd")
+const KiepFx = preload("res://scripts/kiep_fx.gd")
 const DAMAGE_FONT = preload("res://assets/fonts/LilitaOne-Regular.ttf")
 const GOLD := Color(0.85, 0.70, 0.37)
 ## Sân hẹp + chiều sâu: chân trời hạ xuống HORIZON_Y (≈50% khung), các lớp nền trước lớp trời dịch xuống BG_SHIFT_Y.
@@ -268,6 +269,7 @@ var _slow := 1.0 # hệ số tốc trận hiện tại (0 = đứng, 1 = thườ
 var _alpha := 1.0 # nội suy giữa hai bước trận (cảnh đọc để đặt hiệu ứng theo người)
 var _tk_add: Control = null # lớp con hoà cộng sáng của cảnh
 var _tk_ui: Control = null # lớp con chữ trạng thái của cảnh
+var _kiep := KiepFx.new() # hình, âm, băng chữ độ kiếp
 var _yeu = null # lớp con (trong _atk_sh): kĩ năng yêu thú — hồn khí + dải khí theo output/Yeu-Thu-v3 (yeu_fx.gd)
 var _chem: Array = [] # ColorRect dùng lại cho vòng chém
 var _tk_sh: Node2D = null # lớp con chứa node shader của cảnh (Sư Tử Hống: sư tử linh hồn, sóng âm), dưới _tk_add
@@ -386,6 +388,38 @@ func show_banner(text: String, col := GOLD, dur := 1.4) -> void:
 	banner_max = dur
 
 
+var _banner_q: Array = [] # băng chờ tới lượt: [chữ, màu, giây, dòng nhỏ]
+
+
+## Như show_banner nhưng không đè băng đang hiện hay băng tên boss: xếp hàng, hiện lần lượt.
+func queue_banner(text: String, col := GOLD, dur := 1.4, detail := "") -> void:
+	_banner_q.append([text, col, dur, detail])
+	_banner_next()
+
+
+func _banner_next() -> void:
+	if _banner_q.is_empty() or banner_t > 0.0 or _bb_t > 0.0:
+		return
+	var it: Array = _banner_q.pop_front()
+	show_banner(it[0], it[1], it[2])
+	banner_detail = it[3]
+
+
+## Giây còn phải chờ để băng cuối bắt đầu hiện (0 nếu không có hàng chờ).
+func banner_wait() -> float:
+	if _banner_q.is_empty():
+		return 0.0
+	var s := maxf(banner_t, _bb_t)
+	for i in _banner_q.size() - 1:
+		s += float(_banner_q[i][2])
+	return s
+
+
+func clear_banners() -> void:
+	_banner_q.clear()
+	banner_t = 0.0
+
+
 func start(b) -> void:
 	skill_vfx.clear_all()
 	summon_fx.clear_all() # vào trận thì mọi đệ tử hiện đủ
@@ -405,6 +439,8 @@ func start(b) -> void:
 	claw_tick = -1
 	notified = false
 	_bb_t = 0.0
+	_banner_q.clear()
+	_kiep.reset()
 	show_banner(Txt.t("ui.field.wave", {"n": game.wave}))
 	snd("wave_start")
 
@@ -436,6 +472,8 @@ func _process(delta: float) -> void:
 	if not banner_hold:
 		banner_t = maxf(0.0, banner_t - rdt)
 	_bb_t = maxf(0.0, _bb_t - rdt)
+	if not banner_hold:
+		_banner_next()
 	# parallax: theo chuột khi ở trong khung, cộng lắc rất chậm; làm mượt để không giật
 	var target := Vector2(sin(clock * 0.21) * PARALLAX_SWAY, 0.0)
 	var mp := get_local_mouse_position()
@@ -562,16 +600,16 @@ func _process(delta: float) -> void:
 		_alpha = clampf(acc / 0.1, 0.0, 1.0)
 		if battle.n == claw_tick:
 			_alpha = 1.0
+		_kiep.update(self)
 		if battle.over != "" and not notified and _tk_cur == null and _tk_q.is_empty(): # trình diễn xong tuyệt kĩ cuối mới báo
 			notified = true
 			if battle.over == "win":
-				show_banner(Txt.t("ui.field.win"), Color(0.5, 0.9, 0.6), 1.8)
+				queue_banner(Txt.t("ui.field.win"), Color(0.5, 0.9, 0.6), 1.8)
 				snd("win")
 				_cheer_start()
 			else:
-				show_banner(Txt.t("ui.field.lose"),Color(1, 0.4, 0.35), 2.2)
 				var timeout: bool = battle.t >= battle.TIME_LIMIT
-				banner_detail = Txt.t("ui.field.lose_timeout" if timeout else "ui.field.lose_dead", {"n": battle.veins_lost})
+				queue_banner(Txt.t("ui.field.lose"), Color(1, 0.4, 0.35), 2.2, Txt.t("ui.field.lose_timeout" if timeout else "ui.field.lose_dead", {"n": battle.veins_lost}))
 				snd("lose")
 			finished.emit()
 	queue_redraw()
@@ -2772,13 +2810,14 @@ func _draw_realm_badge(u, x: float, y: float) -> void:
 	if not _realm_styles.has(col):
 		_realm_styles[col] = PlayUI.badge_style(col)
 	var center := Vector2(clampf(x, 39.0, W - 39.0), y)
-	if col != PlayUI.BREAK_CAP and (sfx == null or not sfx.low_flash):
+	var idle: bool = col in [PlayUI.BREAK_CAP, PlayUI.BREAK_WAIT] # không bấm được
+	if not idle and (sfx == null or not sfx.low_flash):
 		center.y += 1.4 * sin(clock * 3.0)
 	var rect := Rect2((center - Vector2(36, 10)).round(), Vector2(72, 20))
-	if col != PlayUI.BREAK_CAP:
+	if not idle:
 		_badge_rects[u.id] = rect
 	draw_style_box(_realm_styles[col], rect)
-	draw_string(PlayUI.BADGE_FONT, rect.position + Vector2(0, 14), Txt.t("ui.full_badge"), HORIZONTAL_ALIGNMENT_CENTER, 72, 12, col)
+	draw_string(PlayUI.BADGE_FONT, rect.position + Vector2(0, 14), Txt.t("ui.kiep.badge" if col == PlayUI.BREAK_WAIT else "ui.full_badge"), HORIZONTAL_ALIGNMENT_CENTER, 72, 12, col)
 
 
 func _draw_unit_prep(u, alpha := 1.0, selected := false) -> void:
@@ -2820,6 +2859,7 @@ func _draw_prep() -> void:
 		draw_rect(z, Color(GOLD, 0.2 + 0.08 * pulse)) # mặt sân sáng nên cần đậm hơn mới thấy vùng xếp quân
 		draw_dashed_line(Vector2(z.end.x, z.position.y), Vector2(z.end.x, z.end.y), Color(GOLD, 0.8), 2.0, 8.0)
 		ctext(Txt.t("ui.field.middle"), Vector2(z.end.x, z.position.y - 4), 10, Color(GOLD, 0.9))
+	_kiep.draw_prep(self)
 	var f: Array = game.on_field()
 	if game.mods.get("line",false):
 		var groups := preload("res://scripts/formations.gd").detect(f,game.mods)
@@ -3094,6 +3134,7 @@ func _draw_battle() -> void:
 	for sc_ in scenes:
 		dim = maxf(dim, float(sc_.dim))
 	dim = maxf(dim, _boss_dim()) # boss sắp ra / đang vào sân: trời tối dần
+	dim = maxf(dim, _kiep.dim(self))
 	if dim > 0.01: # tuyệt kĩ tối sân (Ngự Lôi tụ mây)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_rect(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.06, dim))
@@ -3109,6 +3150,7 @@ func _draw_battle() -> void:
 	_bt_floor() # Bạo Liệt Khôi: đất nứt dưới chân
 	_arrays.floor_pass(self)
 	_yeu.draw_floor(self) # Huyết Trảo quầng đỏ, Địa Chấn đất nứt + đá nhô (Huyet-Trao-v3 / Dia-Chan-v3, yeu_fx.gd)
+	_kiep.draw_floor(self)
 	EliteFx.draw_floor(self) # vết báo Ảnh Báo, đất nứt Chu Mẫu, trận U Minh Lộc
 	_xf(Vector2.ZERO)
 	var items: Array = []
@@ -3160,6 +3202,7 @@ func _draw_battle() -> void:
 	for sc_ in scenes:
 		sc_.draw_pass(self, "top")
 	_xf(Vector2.ZERO)
+	_kiep.draw_top(self)
 	_draw_sparks()
 
 

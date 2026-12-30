@@ -6,6 +6,9 @@ const VK = preload("res://scripts/data.gd")
 const Game = preload("res://scripts/game.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Kiep = preload("res://scripts/kiep.gd")
+const KiepFx = preload("res://scripts/kiep_fx.gd")
+const PlayUI = preload("res://scripts/play_ui.gd")
+const Bot = preload("res://tests/bot.gd")
 const RunSave = preload("res://scripts/run_save.gd")
 
 var fails := 0
@@ -186,6 +189,51 @@ func test_same() -> void:
 	check(out[0] == out[1], "Hai lần chạy cùng seed giống nhau")
 
 
+func test_text() -> void:
+	print("== Chữ kết quả")
+	var b = arena()[1]
+	var seen := {}
+	for c in [["win", "bolts", 0], ["fail", "dead", 2], ["fail", "dead", 0], ["fail", "lose", 1]]:
+		b.kiep.end = c[0]
+		b.kiep.why = c[1]
+		b.kiep.left = c[2]
+		var s: Array = KiepFx.result_text(b)
+		check(s[0] != "" and s[1] != "" and not String(s[1]).contains("{") and not String(s[1]).begins_with("ui."), "Có chữ cho %s" % [c])
+		seen[s[1]] = true
+	check(seen.size() == 4, "Mỗi trường hợp một câu riêng")
+
+
+func test_ui() -> void:
+	print("== Chữ pha chuẩn bị")
+	var g = fresh(1)
+	var u = g.units[0]
+	var o = g.units[1]
+	var bi := give(g, "ket_dan_dan")
+	var lines: Array = PlayUI.pill_preview(g, bi, u)
+	check(lines.any(func(s): return String(s).contains("3") and String(s).contains("25%")), "Xem trước ghi số tia và sát thương")
+	var truc_co = fresh(0)
+	check(PlayUI.pill_preview(truc_co, give(truc_co, "truc_co_dan"), truc_co.units[0]).all(func(s): return not String(s).contains("25%")), "Trúc Cơ không nhắc kiếp")
+	g.shop.use_pill(g, bi, u.id)
+	give(g, "ket_dan_dan")
+	check(PlayUI.realm_badge(g, u) == PlayUI.BREAK_WAIT, "Nhãn chờ độ kiếp")
+	var why := {}
+	for t in PlayUI.pill_targets(g, 0):
+		why[t.uid] = t.reason
+	check(why[u.id] == g.kiep_block(u) and why[o.id] == g.kiep_block(o), "Bảng chọn người nêu đúng lý do")
+
+
+func test_bot() -> void:
+	print("== Bot")
+	var g = fresh(1)
+	g.wave = 10
+	give(g, "ket_dan_dan")
+	Bot.use_pills(g)
+	check(not g.units.any(func(u): return u.get("kiep", false)) and g.shop.bag.size() == 1, "Bot không độ kiếp ở đợt boss")
+	g.wave = 11
+	Bot.use_pills(g)
+	check(g.units.filter(func(u): return u.get("kiep", false)).size() == 1 and g.shop.bag.is_empty(), "Đợt thường: bot cho một người độ kiếp")
+
+
 func _init() -> void:
 	Battle.TK_ON = false # tuyệt kĩ (khiên, hồi máu) làm lệch số đo
 	Game.ROUTES_ON = false
@@ -194,5 +242,8 @@ func _init() -> void:
 	test_bolts()
 	test_result()
 	test_same()
+	test_text()
+	test_ui()
+	test_bot()
 	print("XONG kiep_test: ", "ĐẠT" if fails == 0 else "%d FAIL" % fails)
 	quit(1 if fails > 0 else 0)

@@ -4,6 +4,7 @@ extends RefCounted
 const VK = preload("res://scripts/data.gd")
 const Txt = preload("res://scripts/text.gd")
 const Game = preload("res://scripts/game.gd")
+const Kiep = preload("res://scripts/kiep.gd")
 const Shop = preload("res://scripts/shop.gd")
 const Passives = preload("res://scripts/passives.gd")
 const Routes = preload("res://scripts/routes.gd")
@@ -66,6 +67,8 @@ static func pill_targets(g, bi: int) -> Array:
 		var why := ""
 		if shut != "":
 			why = shut
+		elif not ok and need >= 0 and int(u.realm) == need and Game.bottleneck(u) and g.kiep_block(u) != "":
+			why = g.kiep_block(u)
 		elif not ok and need < 0:
 			why = Txt.t("ui.aim.is_full")
 		elif not ok and int(u.realm) != need:
@@ -117,6 +120,9 @@ static func pill_preview(g, bi: int, u) -> Array:
 		if old[i] != now[i]:
 			out.append(Txt.t("ui.aim.change", {"what": Txt.t("ui.char.hp" if i == 0 else "ui.char.atk"), "from": _vn_num(old[i]), "to": _vn_num(now[i])}))
 	if int(v.realm) > int(u.realm):
+		if Game.KIEP_ON and int(v.realm) >= 2:
+			out.append(Txt.t("ui.kiep.preview", {"n": Kiep.TIMES[int(v.realm)].size(), "pct": roundi(100.0 * float(Kiep.PCT[int(v.realm)])), "r": Txt.num(Kiep.SPLASH_R)}))
+			out.append(Txt.t("ui.kiep.preview_fail"))
 		out.append(Txt.t("ui.aim.then_passive" if int(v.realm) == 1 else "ui.aim.then_tk"))
 	elif Game.bottleneck(v):
 		out.append(Txt.t("ui.aim.then_full"))
@@ -249,6 +255,8 @@ static func team_summary(game) -> String:
 static func next_realm_text(u) -> String:
 	if not Game.bottleneck(u):
 		return Txt.t("ui.unit.left", {"n": int(Game.unit_threshold(u) - int(u.pts))})
+	if u.get("kiep", false):
+		return Txt.t("ui.kiep.hint")
 	if u.get("no_pills",false) and u.realm < VK.REALM_COUNT - 1:
 		return Txt.t("ui.unit.free_break")
 	var pill := Game.break_pill(u)
@@ -260,12 +268,15 @@ static func next_realm_text(u) -> String:
 const BREAK_BUY := Color("ffca54")
 const BREAK_READY := Color("5cface")
 const BREAK_CAP := Color("c3c0b9")
+const BREAK_WAIT := Color("c79bff") # đang chờ độ kiếp
 const BADGE_FONT = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 
 
 static func realm_badge(game, u) -> Color:
 	if game.phase != "prep" or not Game.bottleneck(u):
 		return Color.TRANSPARENT
+	if u.get("kiep", false):
+		return BREAK_WAIT
 	var pid := Game.break_pill(u)
 	if pid.is_empty() or Game.has_pending(u):
 		return BREAK_CAP
@@ -328,6 +339,8 @@ static func unit_card(game, u, f = null) -> Dictionary:
 
 ## Câu nhắc đột phá theo màu huy hiệu realm_badge; rỗng nếu chưa Viên Mãn hoặc đã tới trần.
 static func break_hint(game, u, badge: Color) -> String:
+	if badge == BREAK_WAIT:
+		return Txt.t("ui.kiep.hint")
 	if badge == BREAK_BUY:
 		return Txt.t("ui.unit.full_buy", {"pill": Shop.item_name(Game.break_pill(u))})
 	if badge == BREAK_READY:

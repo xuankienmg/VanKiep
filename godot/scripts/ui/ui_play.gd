@@ -353,18 +353,20 @@ func _on_battle_finished() -> void:
 	side = "" # không che băng kết quả
 	render_play()
 	var b = bview.battle
-	await get_tree().create_timer(AUTO_CONTINUE_S).timeout
+	await get_tree().create_timer(AUTO_CONTINUE_S + bview.banner_wait()).timeout
 	if G != null and b != null and bview.battle == b:
 		_continue_after_battle()
 
 
 func _continue_after_battle() -> void:
-	bview.banner_t = 0.0
+	bview.clear_banners()
 	var b = bview.battle
 	if G == null or b == null:
 		return # đã tự chuyển rồi
 	G.finish_wave(b.over)
 	bview.battle = null
+	var kiep: Dictionary = G.kiep_last
+	G.kiep_last = {} # xoá trước khi lưu: mở lại ván không báo lần nữa
 	side = ""
 	side_last = ""
 	if G.phase == "end":
@@ -375,7 +377,13 @@ func _continue_after_battle() -> void:
 	else:
 		_save_run()
 		render_play()
-		_render_overlay()
+		var ku = G.get_unit(kiep.uid) if not kiep.is_empty() else null
+		if ku != null and kiep.win:
+			_celebrate_breakthrough(ku) # xong cảnh thì tự gọi _render_overlay
+		else:
+			if ku != null:
+				bview.queue_banner(Txt.t("ui.kiep.retry_free" if G.trial("pills") else "ui.kiep.retry", {"sect": VK.sect_name(ku.sect), "pill": Shop.item_name(kiep.pill)}), PlayUI.BREAK_WAIT, 2.0)
+			_render_overlay()
 
 
 ## Lộ trình 30 đợt; chỉ vẽ lại khi đổi đợt hoặc hạ thêm boss.
